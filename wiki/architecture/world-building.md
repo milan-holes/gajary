@@ -3,7 +3,7 @@ title: "World building"
 type: architecture
 summary: "How map data becomes roads, houses, fences, signs and colliders; which file draws what; how collisions and floors work."
 updated: 2026-12-25
-tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, src/world/HeroLandmarks.ts, src/world/StreetDetails.ts, src/world/Fences.ts, src/world/PlotFences.ts, src/world/Hedge.ts, src/world/RoadSigns.ts, src/world/Kit.ts, src/world/Decorations.ts, src/world/HouseDetails.ts, src/world/Ponds.ts, src/world/SeenPlaces.ts, src/textures.ts, src/world/RoadBlocks.ts, src/world/SeenHouses.ts, src/world/Water.ts]
+tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, src/world/HeroLandmarks.ts, src/world/StreetDetails.ts, src/world/Fences.ts, src/world/PlotFences.ts, src/world/Hedge.ts, src/world/RoadSigns.ts, src/world/Kit.ts, src/world/Decorations.ts, src/world/HouseDetails.ts, src/world/Ponds.ts, src/world/SeenPlaces.ts, src/textures.ts, src/world/RoadBlocks.ts, src/world/SeenHouses.ts, src/world/Water.ts, src/world/Church.ts, src/world/TownHall.ts]
 ---
 
 # World building
@@ -14,7 +14,7 @@ tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, 
 |---|---|---|
 | Areas, water, roads | Fields, canal, carriageways | `GajaryWorld.ts` |
 | Buildings | Walls on the exact outline, fitted roofs, windows, numbers | `Footprint.ts` (`addBuilding`) |
-| Landmarks | Shop fronts, fire station tower, chapel, kiosk, signs | `HeroLandmarks.ts` |
+| Landmarks | Shop fronts, fire station tower, chapel, kiosk, signs; [church](../places/landmarks.md); municipal and post office | `HeroLandmarks.ts`, `Church.ts`, `TownHall.ts` |
 | Street details | Pavements, poles and wires, crossings, traffic signs, mirrors | `StreetDetails.ts`, `RoadSigns.ts` |
 | Fences | Mapped and seen barriers; plot boundaries; [gates that open](minigames.md#gates) | `Fences.ts`, `PlotFences.ts`, `Gates.ts` |
 | Places | [Rooms](../places/enterable-buildings.md), [cemetery](../places/cemetery.md), [stadium](../places/stadium.md), [bus stops](bus-line-260.md), playground, beds, house decorations | `Interiors.ts`, `Cemetery.ts`, `Stadium.ts`, `BusStops.ts`, `Decorations.ts` |
@@ -27,7 +27,7 @@ tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, 
 
 ## Buildings
 
-Every building gets walls and roof from the map data. `HERO_BUILDING_IDS` (only the chapel on Hlavná) are drawn entirely by
+Every building gets walls and roof from the map data. `HERO_BUILDING_IDS` are drawn entirely by
 hand; `OWN_FRONT_IDS` (both COOP shops, Pizzeria Kino, the fire station) get a front of their own on the measured walls;
 `ENTERABLE_IDS` have their walls drawn with real openings in `Interiors.ts`.
 
@@ -39,6 +39,15 @@ Front doors and gate posts carry a bell push (`world.bells`, `hangBells`), and t
 `addBuilding` reports each street front as a `HouseFront`; `decorateHouses` uses it for window boxes, letterboxes, benches and
 bins. What a house gets depends only on its id, so it never changes between visits. `detailHouses` works the same way: the details are a **guess** unless the map data names them (`bays`, `base`, `balcony`, `skylight`). `blank` in the map data keeps generated windows off walls that `SeenHouses.ts` draws.
 
+## Windows and doors
+
+Only 16 street pictures exist, so most windows stay a **guess**. The rules below are counted in those pictures; the user had found houses without windows, with too many, and with doors on the street that do not exist.
+
+- `frontBays`: street fronts of 9 to 12.4 m have two windows, one of 13.7 m has three. Other lengths follow from that (estimated).
+- `wallSide`: walls on the boundary to a neighbour have no windows, street and yard walls do. Every gable has a small window, as in all four pictures that show one.
+- The door is in the longest yard wall, near the street. It stands on the street only when a house has no free yard wall or a picture shows it (`door: 1`).
+- Sheds get a plank door and a small window towards the yard, halls a band of windows: which wall has them is a **guess**.
+
 ## Roadblocks
 
 `planRoadBlocks` finds every place where a drivable road leaves the map and puts a police roadblock 13 m before it: 25 on 2026-12-25. Named streets get two cars and two officers, paved
@@ -46,7 +55,7 @@ lanes one of each, field tracks only a barrier. They are invented. The [bus](bus
 
 ## Helpers
 
-- Add everything to a `Kit` **before** its `build()`. What comes later is silently lost; that hid the flower wall and the solar panels for a while.
+- Add everything to a `Kit` **before** its `build()`. What comes later is silently lost; that hid the flower wall, the solar panels and once the whole front of the municipal office. Such a front gets a `Kit` of its own.
 - `Kit` collects many small coloured parts into three meshes (solids, glass, plants). Use it for anything small and still.
 - `MapIndex` finds the nearest road or building quickly (`nearestRoad`).
 - `StreetDetails.PROFILES` holds pavement side, verge and usual fences per street.

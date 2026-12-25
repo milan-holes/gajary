@@ -11,6 +11,11 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-25, buildings and fences, third time:** nothing invented where reality is known: no doors, signs or fences that do not exist, no fences through each other, windows as many as in reality. See
+  [Windows and doors](architecture/world-building.md#windows-and-doors) and [Plot fences](data/plot-fences.md).
+- **2026-12-25, landmarks:** church, municipal office, post office, stand and small pitch as in reality. See [Landmarks](places/landmarks.md) and [Stadium](places/stadium.md).
+- **2026-12-25, police:** officers catch the player by hand and use handcuffs; a car nearby is not enough. See [Arrest](architecture/people-and-play.md#arrest).
+- **2026-12-25, solid world:** nobody walks through cars, the bus stops for people, nobody rides on water. Riding and fighting have to look real. See [Vehicles](architecture/vehicles.md).
 - **2026-12-25, author:** the settings name the user as developer, with a link to LinkedIn; the user's own wish and the one exception to "no private names". Reports go to the issues of `milan-holes/gajary`.
 - **2026-12-25, online:** people who log in are documented, a counter shows who is online, players see each other and play together, and can be kicked. See [Online play](architecture/online.md).
 - **2026-12-25, analytics:** Google Analytics to see how many people play. It runs only with an id and with the player's consent.

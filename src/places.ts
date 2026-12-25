@@ -21,9 +21,10 @@ export const SPAWNS: TravelPlace[] = [
   { id: 'school', icon: '🏫', x: 208.2, z: -9, yaw: -0.12, sk: 'Základná škola — vchod je otvorený', en: 'Primary school — the door is open' },
   { id: 'spek', icon: '🌉', x: -188, z: -779, yaw: 2.3, sk: 'Špek — nádrž, hrádza a mostíky', en: 'Špek — basin, dam and footbridges' },
   { id: 'coop', icon: '🛒', x: 88, z: 92, yaw: 0.4, sk: 'COOP Jednota & Obecný úrad', en: 'COOP Jednota & municipal office' },
-  { id: 'hall', icon: '🎭', x: 85.8, z: -36.5, yaw: 0.3, sk: 'Spoločenský dom — dvere sú otvorené', en: 'Community hall — the door is open' },
+  { id: 'hall', icon: '🎭', x: 77.6, z: -31.3, yaw: 1.33, sk: 'Spoločenský dom — dvere sú otvorené', en: 'Community hall — the door is open' },
   { id: 'bus', icon: '🚌', x: -824, z: 15.5, yaw: -1.2, sk: 'Garáže — konečná autobusu 260', en: 'Garáže — terminus of bus 260' },
   { id: 'haban', icon: '🎣', x: -985, z: 135, yaw: 1.6, sk: 'Rybníky Habán', en: 'Habán ponds' },
+  { id: 'templ', icon: '🎡', x: -33, z: -181, yaw: 1.2, sk: 'Templ — kolotoče', en: 'Templ — the fair' },
   { id: 'bunker', icon: '🪖', x: -385, z: -632, yaw: 1.5, sk: 'WWII Bunker LV/147', en: 'WWII bunker LV/147' },
 ];
 
@@ -40,7 +41,8 @@ export const TRAVEL: TravelPlace[] = [
   { id: 'tennis', icon: '🎾', sk: 'Tenisový kurt pri škole', en: 'Tennis court by the school', x: 214, z: 32, yaw: 1.29 },
   { id: 'canteen', icon: '🍽️', sk: 'Školská jedáleň', en: 'School canteen', x: 131, z: 24, yaw: 1.3 },
   { id: 'park', icon: '🌳', sk: 'Park pri kostole', en: 'Park by the church', x: 24, z: 38, yaw: 1 },
-  { id: 'hall', icon: '🎭', sk: 'Spoločenský dom (dnu)', en: 'Community hall (inside)', x: 86.5, z: -35 },
+  { id: 'hall', icon: '🎭', sk: 'Spoločenský dom (dnu)', en: 'Community hall (inside)', x: 77.6, z: -31.3, yaw: 1.33 },
+  { id: 'templ', icon: '🎡', sk: 'Templ — labute, autodróm, reťazák, Calypso', en: 'Templ — swans, dodgems, chain carousel, Calypso', x: -33, z: -181, yaw: 1.2 },
   { id: 'cemetery', icon: '🕯️', sk: 'Cintorín a Dom smútku', en: 'Cemetery and funeral hall', x: 254, z: -333 },
   { id: 'bus', icon: '🚌', sk: 'Autobus Garáže (konečná)', en: 'Garáže bus terminus', x: -826, z: 16 },
   { id: 'busNaRiadku', icon: '🚌', sk: 'Autobus Na Riadku', en: 'Na Riadku bus stop', x: -613, z: -207 },

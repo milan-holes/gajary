@@ -12,9 +12,9 @@ updated: 2026-12-25
 
 | Building | Where | Id | Drawn by |
 |---|---|---|---|
-| Kostol Zvestovania Pána, church | Hlavná 92, origin of the coordinates | 69870508 | data; tower 60 m, nave 15 m after the municipal information board |
-| Churchyard bastions, four chapels | Around the church | 386539235 to 386539238 | data |
-| Obecný úrad and post office | Hlavná 105 (67 in the audit and in mission texts) | 69871598 | front, with the flower-skirt figure |
+| Kostol Zvestovania Pána, church | Hlavná 92, origin of the coordinates | 69870508 | `Church.ts`; outline, eaves, ridge from lidar, front and tower after photos |
+| Churchyard wall, four corner chapels, gate, Calvary | Around the church | 386539235 to 386539238 | `Church.ts` |
+| Obecný úrad; post office behind it | Hlavná 105 (67 in the audit and in mission texts) | 69871598; 7000000532 | `TownHall.ts` |
 | COOP Jednota, centre | Hlavná | 69871708 | front |
 | COOP Jednota, east | Záhradná 47 | 69871937 | front, parcel lockers beside it |
 | Hostinec U Čermáka | Hlavná 53 | 69871118 | front, timber pergola |
@@ -38,6 +38,13 @@ updated: 2026-12-25
 Addresses follow the audit and OSM. The culture house has number 59 in OSM and 440 in the
 [audit](../sources/streetview-audit.md); 440 is probably the register number, not confirmed. The same may explain 105 and 67 for the
 municipal office.
+
+**Church:** the levels of front and tower are read from a photo with an error of about 5 %. That gives 50 m to the top of the cross; the municipal board says 60 m. Why the photo
+holds: [Pictures on the web](../sources/web-pictures.md#how-lengths-were-read). Heights of the choir are estimated, the figures of the Calvary much simplified. The churchyard really lies higher than the street; the ground of the game is
+flat, so a paved ramp leads down behind the gate.
+
+**Municipal office:** two storeys, yellow with white frames, eight axes, small pediment, brown windows, one small plate beside the door. The large signs of earlier versions were invented and are gone, as
+the user noticed. The two short sides follow the pattern of the front (estimated). The post office is a plain grey wing with barred windows and a small yellow sign.
 
 **Library:** OSM still has "Obecná knižnica" at Hlavná 86 (69870721); the [municipality](../sources/municipality-website.md) says it moved to the
 culture house. The municipality holds. The game has the library room in the culture house; the builder drops the old name (`NAMES_GONE`).

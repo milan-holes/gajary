@@ -1,5 +1,6 @@
 import { heroName } from '../entities/Characters';
 import { settings } from '../settings';
+import { ONLINE } from './offered';
 import { EVERY, PATH, PROTOCOL, fromRow, packPlace, type FromPlayer, type FromServer, type Goodbye, type MoveName, type Person, type Place, type Stats } from './protocol';
 
 const KEY = 'gta-gajary-online';
@@ -41,7 +42,7 @@ function secret(): string {
 
 /** Number of players at this moment, `null` if there is no online part here. */
 export async function fetchStats(): Promise<Stats | null> {
-  if (SERVER === 'off') return null;
+  if (!ONLINE || SERVER === 'off') return null;
   try {
     const r = await fetch(`${base()}${PATH}/stats`, { cache: 'no-store' });
     // A plain web server may answer with its start page
@@ -69,7 +70,7 @@ export class OnlineClient {
   constructor(private readonly on: OnlineEvents) {}
 
   public connect(): void {
-    if (this.ws || SERVER === 'off') return;
+    if (this.ws || !ONLINE || SERVER === 'off') return;
     window.clearTimeout(this.timer);
     this.why = null;
     this.set('connecting');

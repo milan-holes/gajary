@@ -27,12 +27,13 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `riders`: 90 seconds of traffic in which bicycles and scooters keep to their streets and every car gets on; theft and accident; hands on the bar of all four two-wheelers for three body heights.
 - `nature`: in and out of three ponds, dry over and wet under the bridges, animals stay where they belong, drunks come only when switched on. `fishing`: the rules.
 - `climbing`: which walls are climbed and which not, never through the wall, and most garden fences of the village in both directions. `floors`: storeys as high as real rooms, and split roofs that stay one house.
-- `match`, `fight`: the rules, and eight whole matches with fixed dice in which both sides score.
+- `match`, `fight`: the rules, that each fist arrives at the face, and eight whole matches with fixed dice in which both sides score.
+- `street`: cars are solid, bus and cars stop for people, canals and sinking, the whole arrest. `corrections`: what the user found wrong on 2026-12-25 and must not come back: crossing fences, windows, court, office.
 - `gates`: gates, doorbells, gossipers, falling beside a wall. `minigames`: drinking, the contest and a whole race. `online`: two players and a real server, kick, ban, delete, what is stored. `release`: versions and changelog.
 - `texts`: both languages, the start screen, settings, names, and that a report never holds the name of the character.
 - `browser/game`: start at a chosen place, walk, drive, wake a drunk, lose a fight, hit a villager, play a match, meet a roadblock, start and stop a mission,
   swim, catch a fish, climb the wall of the football ground, steal a scooter from its rider, see through the character's eyes, hide the mission box, meet the drunks of the night,
-  open the report form, switch to English; no error may appear.
+  open the report form, switch to English, be arrested, ride into a canal; no error may appear.
 - `browser/village`: a second player on a real connection, a gate, doorbells, gossipers, a fight to the ground, beer and blur, both minigames, news, remembered settings.
 
 On the first run they found four fast-travel points inside walls.
@@ -58,6 +59,8 @@ render, read the canvas. Not covered by tests: draw calls ([Performance](../arch
 - Without a graphics card blurred panels, animations and frames eat all time; the browser test switches them off. Remove `DISPLAY` and `WAYLAND_DISPLAY` under WSL.
 - A web server inside a test worker hangs. It runs in the global set-up instead.
 - A test run that is killed can leave a spinning `node (vitest)` or Chromium behind. That makes the next run look like a hang: `pgrep -af vitest`.
+- Do not run the unit tests and the browser tests at the same time: the walks across the village then run out of time.
+- The tests of `browser/game` build on each other. One that failed only now and then was a real fault: whoever was knocked out still reeled after waking up. Look for the cause before adding a wait.
 - `three` and the game share one page: at most three browser runs side by side.
 - Let every unit test file keep its own process: with `isolate: false` the walks across the village did not finish in 100 s.
 - A door 1 m wide needs a grid finer than 0.5 m, else the room behind counts as closed.

@@ -1,7 +1,7 @@
 ---
 title: "Bus line 260"
 type: architecture
-summary: "The red Arriva bus Gajary - Malacky: real stops and streets, the closed driving path, riding along, and what is simplified."
+summary: "The red Arriva bus Gajary - Malacky: real stops and streets, the closed driving path, riding along, stopping for people, and what is simplified."
 updated: 2026-12-25
 tracks: [src/entities/BusLine.ts, src/world/BusStops.ts]
 ---
@@ -27,6 +27,11 @@ At Na Riadku the bus goes round the flower bed, so that the shelter is on its do
 
 F or 🚪 at an open door gets on, the same key asks for the next stop. The parked bus
 at Garáže can be driven.
+
+## People in its way
+
+`personAhead` looks 34 m along its own path, round bends too. The bus brakes with up to 7.5 m/s² for a person, sounds the horn after 1.2 seconds and waits as long as they stand there. An abandoned car
+it shoves aside after seven seconds, never a person. Until 2026-12-25 it only looked for vehicles and drove through people.
 
 ## Simplified
 

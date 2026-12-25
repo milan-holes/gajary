@@ -59,7 +59,8 @@ describe('gates', () => {
 describe('doorbells', () => {
   it('hang at doors and at gates, where one can reach them', () => {
     const doors = world.bells.filter((b) => !b.gate);
-    expect(doors.length).toBeGreaterThan(300);
+    // Most houses are entered from the yard; their bell hangs at the gate
+    expect(doors.length).toBeGreaterThan(150);
     expect(world.bells.length - doors.length).toBeGreaterThan(500);
     const free = doors.filter((b) => !world.resolveCircleCollision(b.x, b.z, 0.2).hit).length;
     expect(free / doors.length).toBeGreaterThan(0.85);
@@ -131,5 +132,14 @@ describe('knocked out beside a wall', () => {
       for (const d of [0.8, 1.4, 2]) expect(world.resolveCircleCollision(x - Math.sin(yaw) * d, z - Math.cos(yaw) * d, 0.2).hit).toBe(false);
       p.getUp();
     }
+  });
+
+  it('the last blow does not go on hurting after waking up: one can strike at once', () => {
+    const p = new PlayerAndPeds(world), { x, z } = p.state;
+    p.takeBlow({ x, z: z + 1 }, 'uppercut');
+    expect(p.strike('punch', 0)).toBe(false);
+    p.knockOut();
+    p.getUp();
+    expect(p.strike('punch', 0)).toBe(true);
   });
 });

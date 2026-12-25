@@ -17,7 +17,7 @@ let time = 0;
 
 function pass(seconds: number, watch?: () => void): void {
   for (let t = 0; t < seconds; t += 1 / 20) {
-    fleet.update(1 / 20, (time += 1 / 20), null, player, 0, () => undefined, () => undefined);
+    fleet.update(1 / 20, (time += 1 / 20), null, player, 0, () => undefined);
     riders.update(1 / 20, player, null, () => undefined);
     watch?.();
   }
@@ -95,14 +95,22 @@ describe('holding on', () => {
   it.each(kinds.flatMap((kind) => sizes.map((height) => [kind, height] as const)))('%s: someone %s m tall has both hands on the bar', (kind, height) => {
     const body = new Humanoid({ ...villagerLook(0), height }), m = bikeModel(kind), frame = new THREE.Group();
     for (const turn of [0, 0.3]) {
-      body.mount({ pose: kind === 'jawa' || kind === 'babetta' ? 'moto' : kind, saddle: m.saddle, seatZ: m.seatZ, grip: m.grip, crank: 0, steer: 0, turn, frame });
+      body.mount({ pose: kind === 'jawa' || kind === 'babetta' ? 'moto' : kind, saddle: m.saddle, seatZ: m.seatZ, grip: m.grip, crank: 0, steer: 0, turn, frame, pegs: m.pegs, speed: 6, mounted: 1 });
       body.root.updateMatrixWorld(true);
       // Points fixed to the bones: palm and ankle, measured from elbow and knee in the resting figure
       for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
         const palm = body.root.getObjectByName(`fore${side}`)!.localToWorld(new THREE.Vector3(sign * 0.014, -0.3, 0));
         const grip = new THREE.Vector3(sign * m.grip.x * Math.cos(turn), m.grip.y, m.seatZ + m.grip.ahead - sign * m.grip.x * Math.sin(turn));
         expect(palm.distanceTo(grip), `${side}, bar turned by ${turn}`).toBeLessThan(turn ? 0.13 : 0.075);
-        if (kind !== 'scooter') continue;
+        if (kind !== 'scooter') {
+          // Soles on the footrests, or on the pedals: one up, one down
+          const foot = body.root.getObjectByName(`shin${side}`)!.localToWorld(new THREE.Vector3(0, -0.45, 0));
+          const y = kind === 'bicycle' ? m.pegs.y + sign * 0.17 : m.pegs.y;
+          // Somebody small only touches the lower pedal with the toes
+          expect(Math.abs(foot.y - 0.05 * (height / 1.78) - y), `${side} foot`).toBeLessThan(kind === 'bicycle' && height < 1.7 ? 0.11 : 0.05);
+          expect(Math.abs(foot.z - m.seatZ - m.pegs.z), `${side} foot`).toBeLessThan(0.12);
+          continue;
+        }
         const ankle = body.root.getObjectByName(`shin${side}`)!.localToWorld(new THREE.Vector3(0, -0.45, 0));
         expect(Math.abs(ankle.y - m.saddle - 0.05 * (height / 1.78)), 'foot on the deck').toBeLessThan(0.03);
         expect(Math.abs(ankle.x)).toBeLessThan(0.09);

@@ -12,6 +12,8 @@ Change the inputs in `scripts/build_gajary_map.py`, then rebuild. Never edit `ga
 | Wrong thing | Change |
 |---|---|
 | Colour, wall height, roof form, windows, door of a house | `OBSERVED[id]`, or `OBSERVED_AT` with a point for buildings without an OSM id. `eave` is a height measured in a picture and beats lidar |
+| Door on the street although it is in the yard, or the other way round | `door` in `OBSERVED`: 0 a picture shows none on the street, 1 it shows one |
+| Cadastral lines without fences over a larger area | `NO_FENCES`, a polygon; works with a normal rebuild |
 | House has two storeys | `TWO_STOREY` |
 | One roof drawn as two houses | `ONE_ROOF` in `scripts/lidar_buildings.py`, with the positions in the raw list |
 | Roof hipped instead of gabled, or the ridge wrong | `FORMS` in the same file |
@@ -26,7 +28,7 @@ Change the inputs in `scripts/build_gajary_map.py`, then rebuild. Never edit `ga
 | Flower bed, bus stop | `BEDS`, `STOP_LOOKS` |
 | Street too wide or beside its place | `scripts/gajary_road_adjustments.json`; joined ways share their end points, move them together |
 | Pavement side, usual fences of a street | `PROFILES` in `src/world/StreetDetails.ts` |
-| Shop front, landmark | `src/world/HeroLandmarks.ts`; a single sign or object: `src/world/SeenPlaces.ts` |
+| Shop front, landmark | `src/world/HeroLandmarks.ts`, church `Church.ts`, municipal office `TownHall.ts`; a single sign or object: `src/world/SeenPlaces.ts` |
 
 Write next to each entry what it was read from (picture, orthophoto, the user). The id of a building is in the map file; search by
 `street` and `num`.

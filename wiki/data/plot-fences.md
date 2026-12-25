@@ -3,13 +3,13 @@ title: "Plot fences from the cadastre"
 type: data
 summary: "Where fence and garden wall lines come from, how gates and low fronts are decided, and how to remove a wrong fence."
 updated: 2026-12-25
-tracks: [scripts/derive_plot_fences.py]
+tracks: [scripts/derive_plot_fences.py, scripts/build_gajary_map.py]
 ---
 
 # Plot fences from the cadastre
 
-Fences stand on the plot boundaries of the state cadastre ([source](../sources/state-survey-data.md)): 6,848 lines with 1,289 gates (2026-12-25, with the
-west quarter). Earlier versions invented fences between houses, which the user noticed as "walls are off".
+Fences stand on the plot boundaries of the state cadastre ([source](../sources/state-survey-data.md)): 6,896 lines with 1,525 gates (2026-12-25, yard fences
+included). Earlier versions invented fences between houses, which the user noticed as "walls are off".
 
 - `extract` reads the cadastre file into `gajary_parcels.json`; `fences` writes `gajary_plot_fences.json`.
 - **Gate:** where the ground along the line is least green in the orthophoto. Estimated.
@@ -22,6 +22,13 @@ west quarter). Earlier versions invented fences between houses, which the user n
 boundary (`close_yards` in the builder: 340 yards, 2.3 km). Four street pictures show it (Gagarinova 36, Štefánikova 12, 1. mája 15, Mládežnícka 21);
 everywhere else it is estimated, although the aerial photo shows gates at many of these places. Houses in `OBSERVED` are left out, their fences
 stand in `EXTRA_BARRIERS`.
+
+**Tidied** (`tidy_fences` in the builder): cadastre and lidar outlines differ by up to a metre, so one boundary could stand twice or cut a corner of a house. The user saw fences going
+through each other. On 2026-12-25 this went from 79 crossings to 2, from 187 doubles to 8 and from 5 fences through houses to none:
+
+- what lies inside a house or along its wall is cut away;
+- a line that runs beside a longer one, or beside a barrier placed after a picture, within 0.9 m is dropped; street fronts stay, they carry the gates;
+- where two cross, stubs shorter than 3 m are dropped.
 
 All gates can be [opened in the game](../architecture/minigames.md#gates).
 

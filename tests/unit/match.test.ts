@@ -73,3 +73,25 @@ describe('football match', () => {
 
   it('pays for a win', () => expect([reward(2, 1), reward(1, 1), reward(0, 1)]).toEqual([300, 100, 0]));
 });
+
+describe('the ground on a day without a match of the player', () => {
+  it('two full teams play, and at night nobody does', () => {
+    const ball = new Football(field), scored: number[] = [];
+    const match = new FootballMatch(ball, { kick: () => undefined, whistle: () => undefined, note: () => undefined, end: () => undefined });
+    const visible = () => match.group.children.filter((c) => c.visible && c.type === 'Group').length;
+    match.watch(true);
+    expect(match.friendly).toBe(true);
+    expect(match.running).toBe(false);
+    const players = visible();
+    expect(players).toBe(FORMATION.length * 2);
+    const from = { ...ball };
+    // Somebody watching from the stand
+    for (let t = 0; t < 40; t += 1 / 30) {
+      ball.update(1 / 30, { x: PITCH.x + 60, z: PITCH.z + 60, vx: 0, vz: 0, r: 0.38, y: 0 }, () => undefined, (_, e) => scored.push(e));
+      match.update(1 / 30, { x: PITCH.x + 60, z: PITCH.z + 60 });
+    }
+    expect(ball).not.toEqual(from);
+    match.watch(false);
+    expect(visible()).toBe(players - FORMATION.length * 2);
+  });
+});

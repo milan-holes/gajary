@@ -333,6 +333,8 @@ export interface BikeModel {
   grip: { x: number; y: number; ahead: number };
   crank: THREE.BufferGeometry | null;
   crankAt: P3;
+  /** Sole of the left foot, height above ground and distance ahead of the seat; for a bicycle the axle of the crank. */
+  pegs: { x: number; y: number; z: number };
 }
 
 const bikes = new Map<BikeKind, BikeModel>();
@@ -379,7 +381,7 @@ export function bikeModel(kind: BikeKind): BikeModel {
         box(0.012, 0.17, 0.022, 0.06, 0.085, 0, CHROME), box(0.012, 0.17, 0.022, -0.06, -0.085, 0, CHROME),
         box(0.09, 0.02, 0.07, 0.115, 0.17, 0, rubber), box(0.09, 0.02, 0.07, -0.115, -0.17, 0, rubber),
       ]),
-      crankAt: bb,
+      crankAt: bb, pegs: { x: 0.115, y: bb[1] + 0.02, z: bb[2] + 0.3 },
     };
   } else if (kind === 'scooter') {
     // Electric kick scooter of the common kind: 1.1 m long, 1.14 m to the handlebar, 8.5-inch tyres
@@ -403,7 +405,7 @@ export function bikeModel(kind: BikeKind): BikeModel {
       head: ball(0.026, 0.026, 0.02, 0, top[1] - 0.08, top[2] + 0.035, W),
       wheel: bikeWheel(r, 0.021, 5), wheelR: r, axleF: zf, axleR: zr, saddle: deck, seatZ: 0.03,
       grip: { x: 0.19, y: foot[1] + top[1], ahead: foot[2] + top[2] - 0.03 },
-      crank: null, crankAt: [0, 0, 0],
+      crank: null, crankAt: [0, 0, 0], pegs: { x: 0.05, y: deck, z: 0 },
     };
   } else {
     const jawa = kind === 'jawa';
@@ -461,7 +463,7 @@ export function bikeModel(kind: BikeKind): BikeModel {
       ]),
       head: ball(jawa ? 0.082 : 0.058, jawa ? 0.082 : 0.058, 0.03, 0, 0.03, jawa ? 0.185 : 0.18, W),
       wheel: bikeWheel(r, ty, 20), wheelR: r, axleF: zf, axleR: zr, saddle: jawa ? 0.84 : 0.85, seatZ: jawa ? -0.26 : -0.28, grip: { x: (jawa ? 0.35 : 0.3) * 0.93, y: head[1] + (jawa ? 0.12 : 0.16) + 0.05, ahead: head[2] - 0.1 + (jawa ? 0.26 : 0.28) },
-      crank: null, crankAt: [0, 0, 0],
+      crank: null, crankAt: [0, 0, 0], pegs: jawa ? { x: 0.21, y: 0.285, z: 0.24 } : { x: 0.17, y: 0.295, z: 0.23 },
     };
   }
   bikes.set(kind, m);

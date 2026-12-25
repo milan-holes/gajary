@@ -32,10 +32,22 @@ export function reachable(world: GajaryWorld, radius: number, S = 0.5): (x: numb
   // Squares of one metre without any wall in or near them need no closer look
   const C = 1, cx = Math.ceil((b.maxX - b.minX) / C), busy = new Uint8Array(cx * Math.ceil((b.maxZ - b.minZ) / C));
   const clamp = (v: number, max: number) => Math.max(0, Math.min(max, v));
+  const near = (x0: number, z0: number, x1: number, z1: number): void => {
+    const ax = clamp(Math.floor((x0 - radius - b.minX) / C), cx - 1), bx = clamp(Math.floor((x1 + radius - b.minX) / C), cx - 1);
+    const az = clamp(Math.floor((z0 - radius - b.minZ) / C), busy.length / cx - 1), bz = clamp(Math.floor((z1 + radius - b.minZ) / C), busy.length / cx - 1);
+    for (let z = az; z <= bz; z++) busy.fill(1, z * cx + ax, z * cx + bx + 1);
+  };
   for (const w of world.colliders) {
-    const [x0, x1] = [w.minX, w.maxX].map((x, i) => clamp(Math.floor((x - b.minX + (i ? 1 : -1) * radius) / C), cx - 1));
-    const [z0, z1] = [w.minZ, w.maxZ].map((z, i) => clamp(Math.floor((z - b.minZ + (i ? 1 : -1) * radius) / C), busy.length / cx - 1));
-    for (let z = z0; z <= z1; z++) busy.fill(1, z * cx + x0, z * cx + x1 + 1);
+    if (!w.pts) near(w.minX, w.minZ, w.maxX, w.maxZ);
+    // Along the outline, metre by metre: the box around a slanted wall is mostly empty. Nobody gets inside without crossing it.
+    else for (let i = 0; i < w.pts.length; i++) {
+      const p = w.pts[i], q = w.pts[(i + 1) % w.pts.length], n = Math.ceil(Math.max(Math.abs(q[0] - p[0]), Math.abs(q[1] - p[1])) / C) || 1;
+      for (let k = 0; k < n; k++) {
+        const x0 = p[0] + ((q[0] - p[0]) * k) / n, x1 = p[0] + ((q[0] - p[0]) * (k + 1)) / n;
+        const z0 = p[1] + ((q[1] - p[1]) * k) / n, z1 = p[1] + ((q[1] - p[1]) * (k + 1)) / n;
+        near(Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1));
+      }
+    }
   }
   // Fifty million cells: plain loops over plain numbers, anything finer takes half a minute
   const colX = new Int32Array(nx), rowZ = new Int32Array(nz);

@@ -13,12 +13,17 @@ import { ENTRY } from './BeerRules';
 import { Doorbells } from './Doorbells';
 import { BEER, Drinking, LIMIT, PRICE, WINE } from './Drinking';
 import { Race, clock } from './Race';
+import { hours, type Feast } from './Calendar';
+import { Feasts } from './feasts/Feasts';
+import { Rides, TICKET, fairOpen, type Steering } from './Rides';
 
 /** What the activities need from the game around them. */
 export interface Host {
   cash: number;
   readonly wantedLevel: number;
   readonly hour: number;
+  /** Game day, see Calendar.ts. */
+  readonly day: number;
   setHour(hour: number): void;
   banner(title: string, text: string, ms: number): void;
   addWanted(stars: number): void;
@@ -39,18 +44,35 @@ export class Activities {
   public readonly drinking = new Drinking();
   public readonly beer: Beer;
   public readonly race: Race;
+  public readonly rides: Rides;
+  public readonly feasts: Feasts;
   private readonly bells: Doorbells;
   private readonly gossips: Gossips;
   /** Seconds until the police mind drunken driving again. */
   private lenient = 0;
   private elapsed = 0;
+  /** A feast that has begun and has not been announced yet. */
+  private news: Feast | null = null;
 
   constructor(private readonly world: GajaryWorld, private readonly peds: PlayerAndPeds, vehicles: VehicleSystem, private readonly sound: SoundEngine, private readonly host: Host) {
     this.beer = new Beer(world.pub, peds);
     this.race = new Race(world, vehicles);
     this.bells = new Doorbells(world.bells);
     this.gossips = new Gossips(world);
-    this.group.add(this.beer.group, this.race.group, this.gossips.group);
+    this.rides = new Rides({ thud: (force) => this.sound.playCrash(force * 0.4), note: (n, away) => this.sound.playOrgan(n, away) });
+    this.feasts = new Feasts({
+      world, vehicles, peds,
+      get hour() { return host.hour; },
+      setHour: (h) => host.setHour(h),
+      earn: (euros) => (host.cash = Math.max(0, host.cash + euros)),
+      heal: (hp) => (peds.state.hp = Math.min(100, peds.state.hp + hp)),
+      banner: (title, text, ms) => host.banner(title, text, ms),
+      place: (x, z, yaw) => host.place(x, z, yaw),
+      sound: (what) => ({
+        swish: () => sound.playSwish(), splash: () => sound.playSplash(0.5), heave: () => sound.playHeave(), done: () => sound.playMissionComplete(), chime: () => sound.playChime(), horn: () => sound.playHorn(), drink: () => sound.playDrink(),
+      })[what](),
+    });
+    this.group.add(this.beer.group, this.race.group, this.gossips.group, this.rides.group, this.feasts.group);
     this.vehicles = vehicles;
   }
 
@@ -58,7 +80,7 @@ export class Activities {
 
   /** A minigame is running. */
   public get busy(): boolean {
-    return this.race.running || this.beer.contest !== null;
+    return this.race.running || this.beer.contest !== null || this.rides.on !== null || this.feasts.busy;
   }
 
   private bar(x: number, z: number): boolean {
@@ -69,6 +91,10 @@ export class Activities {
   /** F on foot. True if there was something to do here. */
   public use(x: number, z: number, yaw: number, vehicleNear: boolean): boolean {
     if (this.beer.contest) return true;
+    if (this.rides.on) return this.getOff();
+    if (this.feasts.now?.use(x, z)) return true;
+    const ride = this.rides.near(x, z);
+    if (ride) return this.getOn(ride);
     if (this.race.near(x, z)) return this.startRace();
     if (this.beer.near(x, z)) return this.startContest();
     if (this.bar(x, z)) return this.buyBeer();
@@ -93,6 +119,33 @@ export class Activities {
     return !this.busy && this.bells.near(x, z) !== null;
   }
 
+  private getOn(ride: NonNullable<ReturnType<Rides['near']>>): boolean {
+    const { host } = this;
+    if (!fairOpen(host.hour)) host.banner(tr('ZATVORENÉ', 'CLOSED'), tr('Kolotoče sa točia od 10:00 do 22:00', 'The rides turn from 10:00 to 22:00'), 2200);
+    else if (host.cash < this.ticket) host.banner(tr('LÍSTOK €2', 'A TICKET IS €2'), tr('Bez lístka sa nevozí', 'No ticket, no ride'), 1800);
+    else {
+      host.cash -= this.ticket;
+      this.rides.board(ride);
+      this.peds.perch = this.rides.mount;
+      this.sound.playChime();
+      host.track('ride', { ride: ride.plan.id });
+      host.banner(tr(ride.plan.sk, ride.plan.en).toUpperCase(), tr('Drž sa, ideme!', 'Hold on, here we go!'), 1800);
+    }
+    return true;
+  }
+
+  /** Free on the day of the parish feast. */
+  private get ticket(): number {
+    return this.feasts.now?.feast.id === 'hody' ? 0 : TICKET;
+  }
+
+  private getOff(): boolean {
+    this.peds.perch = null;
+    const to = this.rides.leave();
+    this.host.place(to.x, to.z, to.yaw);
+    return true;
+  }
+
   private buyBeer(): boolean {
     if (this.host.cash < PRICE) {
       this.host.banner(tr('NA SEKERU NEDÁVAME', 'NO CREDIT HERE'), tr('Najprv si niečo zarob', 'Earn something first'), 1800);
@@ -112,7 +165,7 @@ export class Activities {
     const lost = Math.min(this.host.cash, 20);
     this.host.cash -= lost;
     this.drinking.level = 1;
-    this.host.setHour((this.host.hour + 7) % 24);
+    this.host.setHour(this.host.hour + 7);
     this.host.place(PARK.x, PARK.z, PARK.yaw);
     this.host.banner(tr('OKNO', 'BLACKOUT'), tr(`${gendered('Zobudil', 'Zobudila')} si sa o sedem hodín v parku • -€${lost}`, `You woke up in the park seven hours later • -€${lost}`), 4200);
   }
@@ -130,6 +183,10 @@ export class Activities {
   }
 
   private startRace(): boolean {
+    if (this.feasts.driving) {
+      this.host.banner('NEED FOR TRACTOR', tr('Cez obec práve ide spanilá jazda, počkaj chvíľu', 'The parade is on its way through the village, wait a moment'), 2400);
+      return true;
+    }
     this.host.track('race_start');
     this.host.board(this.race.start(heroName()));
     this.host.banner('NEED FOR TRACTOR', touchOn() ? tr('Jedno kolo po Gajaroch. ⚡ = turbo.', 'One lap through Gajary. ⚡ = turbo.') : tr('Jedno kolo po Gajaroch. [Shift] turbo, [X] vzdať.', 'One lap through Gajary. [Shift] turbo, [X] give up.'), 3200);
@@ -171,11 +228,13 @@ export class Activities {
   public giveUp(quiet = false): void {
     if (this.race.running) this.race.stop();
     else if (this.beer.contest) this.leaveTable();
+    else if (this.rides.on) return void this.getOff();
+    else if (this.feasts.busy) return this.feasts.now!.leave();
     else return;
     if (!quiet) this.host.banner(tr('HRA UKONČENÁ', 'GAME ABANDONED'), tr('Skúsiť to môžeš kedykoľvek znova', 'You can try again any time'), 2000);
   }
 
-  public update(dt: number, me: { x: number; z: number }, vehicle: Vehicle | null, boost: boolean): void {
+  public update(dt: number, me: { x: number; z: number }, vehicle: Vehicle | null, boost: boolean, steering: Steering, evening: number): void {
     this.elapsed += dt;
     this.drinking.update(dt);
     this.peds.drunk = this.drinking.wobble;
@@ -196,6 +255,22 @@ export class Activities {
       this.lenient = 45;
       host.addWanted(1);
       host.banner(tr('FÚKAŤ!', 'BREATHALYSER!'), tr('Hliadka si všimla, že jazdíš pod vplyvom', 'The patrol noticed that you are driving drunk'), 2600);
+    }
+
+    // Not over the welcome at the start of the game
+    this.news = this.feasts.update(dt, host.day, host.hour, me) ?? this.news;
+    if (!this.feasts.now) this.news = null;
+    const begun = this.elapsed > 4.5 ? this.news : null;
+    if (begun) {
+      this.news = null;
+      this.sound.playChime();
+      host.banner(`${begun.icon} ${tr(begun.sk, begun.en).toUpperCase()}`, `${tr(begun.placeSk, begun.placeEn)} • ${hours(begun)}`, 5000);
+    }
+    if (this.rides.on && vehicle) this.getOff();
+    if (this.rides.update(dt, me, host.hour, evening, steering)) {
+      this.getOff();
+      this.sound.playChime();
+      host.banner(tr('KONIEC JAZDY', 'END OF THE RIDE'), this.ticket ? tr('Ešte raz? Lístok stojí €2', 'Once more? A ticket is €2') : tr('Ešte raz? Na hody zadarmo!', 'Once more? Free on the feast day!'), 2200);
     }
 
     if (this.beer.contest) {
@@ -220,8 +295,12 @@ export class Activities {
   /** Hint for whoever stands here on foot, most important first. `last`: things that only count when nothing else is at hand. */
   public prompt(x: number, z: number, yaw: number, last: boolean): string | null {
     const key = touchOn() ? '🚪 ' : '[F] ';
-    if (this.beer.contest) return null;
+    if (this.beer.contest || this.rides.on || this.feasts.busy) return null;
     if (!last) {
+      const feast = this.feasts.now?.prompt(x, z);
+      if (feast) return `${key}${feast}`;
+      const ride = this.rides.near(x, z);
+      if (ride) return `${key}🎡 ${tr(ride.plan.sk, ride.plan.en)} — ${fairOpen(this.host.hour) ? this.ticket ? tr('odviezť sa (€2)', 'have a ride (€2)') : tr('odviezť sa zadarmo', 'have a free ride') : tr('otvorené 10:00 – 22:00', 'open 10:00 – 22:00')}`;
       if (this.race.near(x, z)) return `${key}🚜 ${tr('Need for Tractor — preteky traktorov', 'Need for Tractor — tractor race')}${settings.bestRace ? ` (${tr('rekord', 'best')} ${clock(settings.bestRace)})` : ''}`;
       if (this.beer.near(x, z)) return `${key}🍺 ${tr('Posledný pri pive — pivný súboj (€10)', 'Last beer standing — drinking contest (€10)')}`;
       if (this.bar(x, z)) return `${key}🍺 ${tr('Objednať pivo', 'Order a beer')} (€${PRICE})`;
@@ -239,11 +318,11 @@ export class Activities {
   }
 
   public speeches(me: { x: number; z: number }): Speech[] {
-    return [...this.bells.speeches().filter((s) => Math.hypot(s.x - me.x, s.z - me.z) < 30), ...this.gossips.speeches(me), ...this.beer.speeches()];
+    return [...this.bells.speeches().filter((s) => Math.hypot(s.x - me.x, s.z - me.z) < 30), ...this.gossips.speeches(me), ...this.feasts.speeches(me), ...this.beer.speeches()];
   }
 
   public panel(): PanelState | null {
-    return this.beer.panel(touchOn()) ?? this.race.panel(touchOn());
+    return this.beer.panel(touchOn()) ?? this.race.panel(touchOn()) ?? this.rides.panel() ?? this.feasts.panel();
   }
 
   /** Tables, benches and tractors in the list of places to travel to. */

@@ -14,8 +14,8 @@ tracks: [references/streetview/manifest.json, references/streetview/dense-manife
 ## Rules
 
 Google refuses automated browsers. That is not worked around: no scraping, no bulk download, and `capture_streetview_frames.mjs` is not run
-again. Live viewing in the game with the user's own key is fine. No open alternative exists: KartaView, Panoramax and Wikimedia Commons
-had nothing for Gajary on 2026-12-24.
+again. Live viewing in the game with the user's own key is fine. For streets no open alternative exists: KartaView and Panoramax
+had nothing for Gajary on 2026-12-24. An earlier version said the same of Wikimedia Commons; that was wrong, it has [photos of the church](web-pictures.md).
 
 ## Measuring in the pictures
 

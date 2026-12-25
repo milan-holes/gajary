@@ -16,7 +16,8 @@ Some pages name employees with contacts; those are left out here on purpose.
 | [Library](https://www.gajary.sk/kniznica.html) | The library moved into the culture house |
 | [Cemetery](https://www.gajary.sk/cintorin.html) | Opening hours |
 | [History](https://www.gajary.sk/historia.html) | [History of the village](../places/village.md) |
-| [Information board](https://www.gajary.sk/tabula-2.html) | Church tower 60 m, nave 15 m |
+| [Information board](https://www.gajary.sk/tabula-2.html) | Church tower 60 m, nave 15 m. [A photo](web-pictures.md#how-lengths-were-read) gives about 50 m for the tower |
+| [Municipal buildings, photos](https://www.gajary.sk/obecne-budovy-foto-kat/mid/255742/.html) | Look of the municipal office and the post office |
 | [Gajarské noviny](https://www.gajary.sk/download_file_f.php?id=1350590) | Photos of events in the hall |
 
 Good for finding changes: the projects page lists new works every year. Compare it with [Open gaps](../open-gaps.md) from time to time.

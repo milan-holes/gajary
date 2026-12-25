@@ -20,7 +20,12 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | Wall colour, about 40 buildings | Observed | [Street View pictures](sources/street-view.md) | |
 | Wall colour, 463 houses | Estimated | Strip of wall visible from the air | White, light or tinted is reliable, the shade is not |
 | Wall colour, the rest | **Guess** | Drawn from the measured mix | |
-| Windows, doors, chimneys | **Guess** | Style by age and house id; real only where a photo shows them | |
+| Windows and doors: which wall, how many | Estimated | [Rules](architecture/world-building.md#windows-and-doors) counted in the street pictures | Real only where a photo shows the house |
+| Windows and doors: form and colour; chimneys | **Guess** | Style by age and house id | |
+| [Church](places/landmarks.md): front, tower, gate, chapels | Observed | Open photos, lidar outline | About 5 %; choir estimated |
+| Municipal office and post office: front | Observed | Photos on gajary.sk | About 0.2 m; short sides estimated |
+| Stand, court, fences of [ŠK Gajary](places/stadium.md): look | Observed | Pictures of the football school | Heights about 0.3 m |
+| Canals: line | Real | OSM | Width and depth are a **guess** |
 | Floors, raised cellars, steps to the door | Estimated | Measured wall height, usual room height | See [World building](architecture/world-building.md#floors-of-a-house) |
 | Street lines | Measured | OSM, nine ways re-centred on the orthophoto | 28 of 932 camera positions lie off the carriageway |
 | Street widths | Estimated | Aerial cross-sections of 59 ways | |

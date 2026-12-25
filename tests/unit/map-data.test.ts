@@ -60,3 +60,25 @@ describe('map', () => {
     for (const t of map.trees!) expect(ponds.some((p) => pointInPolygon(t[0], t[1], p.pts)), `tree in the water at ${t[0]}, ${t[1]}`).toBe(false);
   });
 });
+
+describe('after the survey', () => {
+  it('houses built since the laser survey stand, with a height and under ids of their own', () => {
+    const added = map.buildings.filter((b) => b.source === 'orthophoto');
+    expect(added.length).toBeGreaterThanOrEqual(27);
+    for (const b of added) {
+      expect(b.id).toBeGreaterThan(7100000000);
+      expect(b.h, String(b.id)).toBeGreaterThan(2);
+    }
+    expect(new Set(map.buildings.map((b) => b.id)).size).toBe(map.buildings.length);
+  });
+
+  it('what was pulled down is gone: 1. mája 8A, the old Hlavná 67 yard, Pivovar 87', () => {
+    for (const [x, z] of [[-47, -290.8], [-1009.8, 86.3], [742, 232.1], [298.6, 155]]) expect(map.buildings.filter((b) => pointInPolygon(x, z, b.pts)).map((b) => b.id), `${x}, ${z}`).toEqual([]);
+  });
+
+  it('the new streets are there and no house stands on them', () => {
+    const roads = map.roads.filter((r) => r.id > 7200000000);
+    expect(roads).toHaveLength(4);
+    for (const r of roads) for (const [x, z] of r.pts.slice(1, -1)) expect(map.buildings.filter((b) => pointInPolygon(x, z, b.pts)).map((b) => b.id), `${x}, ${z}`).toEqual([]);
+  });
+});

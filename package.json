@@ -1,6 +1,6 @@
 {
   "name": "gta-gajary",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Grand Theft Auto: Gajary — 3D browser open-world game built on real streets and landmarks of Gajary, Slovakia",
   "type": "module",

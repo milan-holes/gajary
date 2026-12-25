@@ -5,19 +5,39 @@ type Pt = [number, number];
 
 /** Height of the sheet of water, see GajaryWorld.buildAreasAndWater. */
 export const WATER_LEVEL = 0.095;
+/** Half the width of a canal as drawn. */
+export const CANAL_HALF = 1.6;
 /** From this depth on the feet leave the ground. */
 export const SWIM_DEPTH = 1.05;
 
 /**
  * Where the ponds are and how deep. Outlines are from OpenStreetMap; the depth is a guess: a bank that falls by 60 cm per metre down to 1.6 m.
- * Canals are left out, they are narrow ditches.
+ * Canals are ditches one can wade through: drawn 3.2 m wide, and knee to hip deep (both guessed). Under roads and paths they run in a pipe.
  */
 export class Lakes {
   public readonly waters: AreaData[];
   /** Edges with land on the other side; where two pieces of water meet there is none. */
   private readonly shore: [Pt, Pt][] = [];
+  /** Middle lines of the canals where they lie open. */
+  public readonly canals: [Pt, Pt][] = [];
 
-  constructor(map: GajaryMapData) {
+  /** `road`: is there a road or a path within this many metres of its edge? */
+  constructor(map: GajaryMapData, road: (x: number, z: number, beside: number) => boolean = () => false) {
+    const { bounds } = map.meta;
+    for (const w of map.waterways) for (let i = 1; i < w.pts.length; i++) {
+      const [a, b] = [w.pts[i - 1], w.pts[i]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1])));
+      const at = (k: number): Pt => [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n];
+      let from: number | null = null;
+      for (let k = 0; k <= n; k++) {
+        const [x, z] = at(Math.min(n, k + 0.5));
+        const open = k < n && x > bounds.minX && x < bounds.maxX && z > bounds.minZ && z < bounds.maxZ && !road(x, z, 0.3);
+        if (open) from ??= k;
+        else if (from !== null) {
+          this.canals.push([at(from), at(k)]);
+          from = null;
+        }
+      }
+    }
     this.waters = map.areas.filter((a) => a.kind === 'water' && a.pts.length > 2);
     for (const w of this.waters) w.pts.forEach((a, i) => {
       const b = w.pts[(i + 1) % w.pts.length];
@@ -41,7 +61,16 @@ export class Lakes {
 
   /** 0 on land. */
   public depth(x: number, z: number): number {
-    return this.under(x, z) ? Math.min(1.6, 0.12 + this.toShore(x, z) * 0.6) : 0;
+    return this.under(x, z) ? Math.min(1.6, 0.12 + this.toShore(x, z) * 0.6) : this.inCanal(x, z);
+  }
+
+  private inCanal(x: number, z: number): number {
+    let d = CANAL_HALF;
+    for (const [a, b] of this.canals) {
+      if (x < Math.min(a[0], b[0]) - d || x > Math.max(a[0], b[0]) + d || z < Math.min(a[1], b[1]) - d || z > Math.max(a[1], b[1]) + d) continue;
+      d = Math.min(d, closestOnSegment(x, z, a, b).d);
+    }
+    return d < CANAL_HALF ? Math.min(0.85, 0.12 + (CANAL_HALF - d) * 0.8) : 0;
   }
 
   /** Where a float would land when cast from here, as close to the wanted direction as possible. `null` when there is no water within reach. */

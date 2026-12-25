@@ -47,8 +47,11 @@ export interface BuildingData {
   facade?: 'raisedWhite' | 'raisedBrown' | 'wideWhite' | 'wideBrown';
   /** A roof window in its own little gable on the street side, seen in Street View. */
   dormer?: 1;
-  /** 0 = a street photo shows no door on the street side. */
-  door?: 0;
+  /** 0 = a street photo shows no door on the street side, 1 = it shows one. Without it the door is on the yard side, unless the house has none. */
+  door?: 0 | 1;
+  /** Sides of the outline (side i runs from point i to the next) with a named street straight ahead, and those on the boundary to a neighbour. */
+  front?: number[];
+  cold?: number[];
   /** Colour of the garage door, seen in a street photo. */
   garage?: string;
   /** Walls that get no generated windows, because a street photo shows them otherwise; SeenHouses.ts draws what is really there. */
@@ -67,8 +70,8 @@ export interface BuildingData {
   roofColor: string;
   kind: string;
   h: number;
-  source?: 'osm' | 'aerial-detection' | 'lidar';
-  heightSource?: 'estimate' | 'observed-estimate' | 'osm' | 'aerial-height-estimate' | 'lidar';
+  source?: 'osm' | 'aerial-detection' | 'lidar' | 'orthophoto';
+  heightSource?: 'estimate' | 'observed-estimate' | 'osm' | 'aerial-height-estimate' | 'aerial-estimate' | 'lidar';
   cx: number;
   cz: number;
   area: number;
@@ -189,6 +192,8 @@ export interface GajaryMapData {
   /** Bus waiting at the terminus in the orthophoto: x, z, yaw. */
   parkedBus?: [number, number, number];
   spek?: SpekData;
+  /** Children's traffic ground: middle lines of its streets, and the roundabout as x, z, radius. */
+  trafficGround?: { roads: [number, number][][]; ring: [number, number, number] };
 }
 
 /** The lake Špek, read from the orthophoto. */

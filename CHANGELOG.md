@@ -2,11 +2,10 @@
 
 Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 
-## Unreleased
+## 1.1.0 (2026-12-25)
 
 ### New
 
-- Online play: see the other players on the map, ride and fight together. The start screen shows how many are online.
 - Fights are more realistic: a series of four punches, a kick, blocking, breath, staggering and falls.
 - Minigame Last Beer Standing in the Matelko pub.
 - Minigame Need for Tractor: a tractor race on the real streets.
@@ -15,12 +14,34 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Old ladies gossip on the benches in front of the houses. They know everything about you.
 - Walls and fences can be climbed over.
 - The window with the news you are reading.
+- Police officers get out of the car, run after you even over fences, grab you and put handcuffs on you.
+- Whoever drives a car or a bicycle into a canal or a pond goes down. No more riding on water.
+- Getting on a bicycle, moped or motorbike looks real: a leg over the saddle, feet on the pegs, leaning into bends and a foot down when standing.
+- Rides stand on Templ: a chain carousel, a Calypso, swans and dodgems. You can ride on every one of them.
+- A calendar of customs: Easter whipping, the maypole, the parish feast, Gajarský Fičák and the burial of the double bass, each on a day of its own. The game tells you what is on, and the I key takes you there.
+- The game speaks the dialect of Záhorie, right from the start. Slovak and English are in the settings.
+- Cars really crumple in a crash: panels, scraped paint, broken lamps, cracked glass and splinters on the road.
+- The settings are sorted into tabs by subject.
+- The start screen tells you at once when there is a new version of the game.
 
 ### Fixed and improved
 
 - The game remembers the starting place, the radio, the aerial photo and the camera distance.
 - Houses with several floors, fences and walls are closer to reality.
 - Bug reports and ideas go to their new place on GitHub, and the settings show who made the game.
+- You can no longer walk or ride through cars, and a moving car knocks you down.
+- The bus and the cars stop when somebody stands in their way.
+- Every blow in a fight can be seen: the fighters step in, the fist lands and whoever is hit reels.
+- The church has a new front after photographs, a tower with clock and gallery, its gate, the wall with corner chapels and the Calvary.
+- The municipal office and the post office look as they really do, without invented signs.
+- The small pitch has wooden boards, nets and goals, and the stand of ŠK Gajary matches the real one.
+- Houses: gables and yard walls have windows, the street side has as many as in the photos, and doors are where they usually are. Fences no longer cross.
+- Playing with others is switched off for now.
+- A jump is low and short like that of a person, with bent knees and swinging arms.
+- By day only footballers play on the football ground. Chickens and strollers stay away.
+- The community hall has its details after photographs and no invented sign.
+- Flower beds no longer reach into the streets.
+- The whole village checked house by house against the aerial photo of 2023: new houses, four new streets and the traffic playground of the kindergarten were added, and what no longer stands is gone.
 
 ## 1.0.0 (2026-12-25)
 

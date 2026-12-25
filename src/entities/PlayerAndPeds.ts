@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { GajaryWorld } from '../world/GajaryWorld';
+import { onGround } from '../world/Stadium';
 import { settings } from '../settings';
 import { hero } from './Characters';
 import { Humanoid, villagerLook, type Look, type Seat } from './Humanoid';
@@ -7,7 +8,8 @@ import { LINES, lateHour, roamer, type Bed } from './Drunks';
 import { stick } from './Shapes';
 import { SWIM_DEPTH, WATER_LEVEL } from '../world/Lakes';
 import { VAULT_TOP, climbAt, wallAhead, type Climb } from './Climbing';
-import { Arms, BLOCKED, MOVES, anger, pursue, takeHit, target, turnTo, type Fighter, type Move } from '../gameplay/Fight';
+import { Arms, BLOCKED, MOVES, anger, pursue, reel, stepIn, takeHit, target, turnTo, type Fighter, type Move } from '../gameplay/Fight';
+import type { Contact } from './VehicleSystem';
 
 export interface PlayerState {
   x: number;
@@ -25,11 +27,14 @@ const fallen = (t: number): number => (t < 0.55 ? (t / 0.55) ** 2 : t < 0.75 ? 1
 
 const EULER = new THREE.Euler();
 const EYES = new THREE.Vector3();
+const SCALE = new THREE.Vector3();
 const LYING = new THREE.Quaternion();
 const UPRIGHT = new THREE.Quaternion();
 
 /** Drunks around the player after midnight. */
 const ROAMERS = 16;
+/** Upward speed of a jump, m/s: with the gravity below 0.86 m high and over in 0.57 s. */
+const TAKE_OFF = 6;
 
 type Role = 'villager' | 'drunk' | 'officer';
 
@@ -74,7 +79,21 @@ export interface Pedestrian extends Fighter {
   robbed: number;
   /** Used to ride by; leaves the village for good once out of sight. */
   passer: boolean;
+  /** Officers on duty: where they run to and how close they want to get. See gameplay/Police.ts. */
+  chase: { x: number; z: number; stop: number; pace: number } | null;
+  /** Seconds they have not got ahead, seconds left of going round something, and of the jump over a fence. */
+  held: number;
+  trail: [number, number];
+  detour: number;
+  hop: number;
 }
+
+/** Seconds of an arrest: seized, handcuffs on, led away. */
+export const ARREST = { cuffs: 1.35, lead: 2, end: 5 };
+
+/** Highest fence an officer gets over. */
+const HOP = 2.3;
+const HOP_TIME = 0.75;
 
 /** Another person playing at the same time, as far as fists are concerned. */
 export interface Rival {
@@ -113,9 +132,16 @@ export class PlayerAndPeds {
   private peds: Pedestrian[] = [];
   /** Drunks and officers: always there, whatever the number of villagers is set to. */
   private others: Pedestrian[] = [];
-  /** Ground that villagers leave free, such as the pitch during a match. */
-  public keepOut: ((x: number, z: number) => { x: number; z: number } | null) | null = null;
   private arms = new Arms();
+  /** Jumped and not yet back; then how much the knees still give, 1 to 0. */
+  private inAir = false;
+  private landed = 0;
+  /** The one the current blow is meant for: the player steps towards them. */
+  private aim: { x: number; z: number } | null = null;
+  /** Keeps people out of cars, see VehicleSystem.keepOff. */
+  public solid: ((x: number, z: number, r: number) => Contact | null) | null = null;
+  /** Seized by an officer: nothing can be done any more but walk along. */
+  private captive: { by: Pedestrian; t: number; yaw: number; car: { x: number; z: number } | null; at: [number, number]; told: boolean } | null = null;
   /** Fist or foot has arrived; also told when it hit nobody. */
   public onBlow: ((blow: Blow) => void) | null = null;
   /** Other players within sight. */
@@ -129,10 +155,17 @@ export class PlayerAndPeds {
   private still = 0;
   /** Sits here and cannot walk off: at the table in the pub. `sip` 0 … 1 lifts the glass. */
   public chair: { x: number; z: number; y: number; yaw: number; sip: number } | null = null;
+  /** Rides in something that moves, for instance a swan of the carousel: the feet are at the origin of this object. */
+  public perch: THREE.Object3D | null = null;
+  /** How they hold themselves there; sitting if nothing is said. */
+  public perched: ((body: Humanoid, time: number) => void) | null = null;
+  /** Dances, pushes or weeps for so many seconds; the first step ends it. */
+  public act: { pose: (body: Humanoid, time: number) => void; left: number } | null = null;
   /** Sways and walks in curves, 0 … 1. */
   public drunk = 0;
   private kicking = 0;
   private staggered = 0;
+  private reeling = 0.3;
   /** Depth of the water the player stands or swims in; 0 on land and on bridges. */
   public depth = 0;
   /** 0 upright in the water, 1 stretched out for the crawl. */
@@ -198,7 +231,7 @@ export class PlayerAndPeds {
       { x: 76, z: 112 },   // Pošta / Obecný úrad
       { x: 86, z: -20 },   // Spoločenský dom / Fontána
       { x: 16, z: -42 },   // DHZO Gajary
-      { x: -102, z: -555 },// ŠK Gajary
+      { x: -34, z: -603 }, // Na Riadku in front of ŠK Gajary; the ground itself belongs to the footballers
       { x: 376, z: 180 },  // Pohostinstvo Čermák
       { x: -390, z: -380 },// Pohostinstvo Fabiš
       { x: 188, z: -220 }, // RAJA PNEU / Levárska
@@ -236,6 +269,7 @@ export class PlayerAndPeds {
       fleeing: 0, knockedDown: 0, hp: 100, mood: 'calm', temper: 0, cooldown: 0, stagger: 0, guard: 0, move: null, wind: 0, retreat: 0, side: Math.random() < 0.5 ? -1 : 1,
       brave: role !== 'villager', swing: 9, striking: 'jab', hitBy: 'jab', px: 0, pz: 0, fallen: 9, rising: 0,
       bed: null, post: null, says: '', saying: 0, roamer: false, gone: false, company: 0, robbed: 0, passer: false,
+      chase: null, held: 0, trail: [x, z], detour: 0, hop: 0,
     };
   }
 
@@ -250,14 +284,112 @@ export class PlayerAndPeds {
   }
 
   public addOfficers(posts: { x: number; z: number; yaw: number }[]): void {
-    posts.forEach((post, i) => {
-      const p = this.person('officer', {
-        build: i % 3 === 2 ? 'f' : 'm', height: i % 3 === 2 ? 1.72 : 1.84, girth: 1.06, skin: 0xe0b08e, hair: [0x2b1d14, 0x4b3322, 0x6b4a2c][i % 3], hairStyle: 'cap',
-        top: 0x1f2f3a, accent: 0x16222b, sleeves: 'long', bottoms: 0x1b2730, lower: 'trousers', shoes: 0x101214,
-      }, post.x, post.z, post.yaw);
-      p.post = post;
-      this.others.push(p);
-    });
+    posts.forEach((post, i) => (this.officer(i, post.x, post.z, post.yaw).post = post));
+  }
+
+  private officer(i: number, x: number, z: number, yaw: number): Pedestrian {
+    const p = this.person('officer', {
+      build: i % 3 === 2 ? 'f' : 'm', height: i % 3 === 2 ? 1.72 : 1.84, girth: 1.06, skin: 0xe0b08e, hair: [0x2b1d14, 0x4b3322, 0x6b4a2c][i % 3], hairStyle: 'cap',
+      top: 0x1f2f3a, accent: 0x16222b, sleeves: 'long', bottoms: 0x1b2730, lower: 'trousers', shoes: 0x101214,
+    }, x, z, yaw);
+    this.others.push(p);
+    return p;
+  }
+
+  private spare: Pedestrian[] = [];
+
+  /** Somebody gets out of a patrol car. */
+  public patrol(i: number, x: number, z: number, yaw: number): Pedestrian {
+    const p = this.spare.pop() ?? this.officer(i, x, z, yaw);
+    Object.assign(p, { x, z, yaw, gone: false, hp: 100, mood: 'calm', knockedDown: 0, fallen: 9, stagger: 0, saying: 0, held: 0, detour: 0, hop: 0, idle: 0, px: 0, pz: 0 });
+    p.mesh.position.set(x, this.world.floorHeight(x, z), z);
+    this.say(p, LINES.stop());
+    return p;
+  }
+
+  /** Back in the car. */
+  public dismiss(p: Pedestrian): void {
+    p.gone = true;
+    p.mesh.visible = false;
+    p.chase = null;
+    this.spare.push(p);
+  }
+
+  public get officers(): Pedestrian[] {
+    return this.others.filter((p) => p.role === 'officer' && !p.gone);
+  }
+
+  /** The officer has hold of the player. `car`: where they walk to afterwards. */
+  public arrest(by: Pedestrian, car: { x: number; z: number } | null): void {
+    const { state } = this;
+    this.arms.stop();
+    this.climbing = null;
+    this.rod = null;
+    this.captive = { by, t: 0, yaw: Math.atan2(state.x - by.x, state.z - by.z), car: car && Math.hypot(car.x - state.x, car.z - state.z) < 30 ? { x: car.x, z: car.z } : null, at: [state.x, state.z], told: false };
+    this.say(by, LINES.cuffs());
+  }
+
+  /** Seconds since the officer took hold, or `null`. */
+  public get arrested(): number | null {
+    return this.captive?.t ?? null;
+  }
+
+  public release(): void {
+    if (this.captive) this.captive.by.chase = null;
+    this.captive = null;
+    this.body.handcuffs(false);
+  }
+
+  /** One frame of being arrested: turned round, hands behind the back, handcuffs, and off to the car. */
+  private led(dt: number): boolean {
+    const { state } = this, c = this.captive!;
+    if (Math.hypot(state.x - c.at[0], state.z - c.at[1]) > 0.3) {
+      this.release();
+      return false;
+    }
+    c.t += dt;
+    let speed = 0;
+    if (c.t > ARREST.lead && c.car) {
+      const dx = c.car.x - state.x, dz = c.car.z - state.z;
+      if (Math.hypot(dx, dz) > 1.9) {
+        c.yaw += turnTo(c.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 3);
+        speed = 1.3;
+        const to = this.world.resolveCircleCollision(state.x + Math.sin(c.yaw) * speed * dt, state.z + Math.cos(c.yaw) * speed * dt, 0.4), off = this.solid?.(to.x, to.z, 0.4);
+        [state.x, state.z] = off ? [off.x, off.z] : [to.x, to.z];
+      }
+    }
+    c.at = [state.x, state.z];
+    state.yaw += turnTo(state.yaw, c.yaw) * Math.min(1, dt * 8);
+    state.y = this.world.floorHeight(state.x, state.z);
+    state.vy = 0;
+    state.animTime += dt * 6.2;
+    this.body.walk(state.animTime, speed, dt);
+    this.body.cuffed(Math.min(1, Math.max(0, (c.t - 0.35) / 0.75)));
+    this.body.handcuffs(c.t > ARREST.cuffs);
+    this.playerMesh.position.set(state.x, state.y, state.z);
+    this.playerMesh.rotation.set(0, state.yaw, 0);
+    // The officer stands right behind, and beside the shoulder when they walk
+    const { by } = this.captive!, lead = c.t > ARREST.lead, side = lead ? -0.3 : 0, back = lead ? 0.5 : 0.56, k = Math.min(1, dt * 9);
+    by.x += (state.x - Math.sin(state.yaw) * back + Math.cos(state.yaw) * side - by.x) * k;
+    by.z += (state.z - Math.cos(state.yaw) * back - Math.sin(state.yaw) * side - by.z) * k;
+    by.yaw += turnTo(by.yaw, state.yaw) * k;
+    by.phase += dt * 6.2;
+    by.body.walk(by.phase + 0.6, speed, dt);
+    by.body.seize(Math.min(1, c.t / 0.35), lead);
+    by.mesh.position.set(by.x, this.world.floorHeight(by.x, by.z), by.z);
+    by.mesh.rotation.set(0, by.yaw, 0);
+    return true;
+  }
+
+  /** Hit by a car: thrown the way it drives. */
+  public thrown(nx: number, nz: number, speed: number): void {
+    [this.px, this.pz] = [nx * speed, nz * speed];
+  }
+
+  /** Everybody on foot who could stand in the street, for the traffic. */
+  public *inStreet(player: boolean): Iterable<{ x: number; z: number }> {
+    if (player) yield this.state;
+    for (const p of this.everybody()) if (p.mood !== 'asleep') yield p;
   }
 
   /**
@@ -371,12 +503,12 @@ export class PlayerAndPeds {
 
   /** Begin a punch or a kick in the direction the camera looks. It lands a moment later, see `onBlow`. False while the arms are still busy. */
   public strike(what: 'punch' | 'kick', yaw: number): boolean {
-    if (this.staggered > 0.2 || this.down > 0 || this.depth > 0.6 || this.rod !== null || this.climbing) return false;
+    if (this.captive || this.staggered > 0.2 || this.down > 0 || this.depth > 0.6 || this.rod !== null || this.climbing) return false;
     if (!this.arms.strike(what)) return false;
     this.fists = 3;
     this.state.yaw = yaw;
     // Turn to the one it is meant for
-    const foe = this.foe(2.6);
+    const foe = this.aim = this.foe(2.6);
     if (foe) this.state.yaw = Math.atan2(foe.x - this.state.x, foe.z - this.state.z);
     return true;
   }
@@ -415,7 +547,8 @@ export class PlayerAndPeds {
       p.yaw = this.roomToFall(p.x, p.z, yaw + Math.PI);
       this.say(p, p.role === 'drunk' ? LINES.beaten() : LINES.hurt());
     } else if (p.role === 'officer') {
-      anger(p, 40);
+      // On an arrest they do not box, they come again
+      if (!p.chase) anger(p, 40);
       this.say(p, LINES.officer());
     } else if (p.brave) {
       anger(p, 18);
@@ -438,7 +571,7 @@ export class PlayerAndPeds {
     this.fists = 3;
     this.hitBy = move;
     if (blocked) return BLOCKED;
-    this.staggered = 0.3;
+    this.staggered = this.reeling = reel(move);
     this.arms.stop();
     return 1;
   }
@@ -460,7 +593,8 @@ export class PlayerAndPeds {
   }
 
   public getUp(): void {
-    this.down = 0;
+    // The last blow must not go on hurting after waking up
+    this.down = this.staggered = 0;
     this.px = this.pz = 0;
   }
 
@@ -489,7 +623,7 @@ export class PlayerAndPeds {
   public eyes(out: THREE.Vector3): THREE.Vector3 {
     const { x, z } = this.state, size = this.playerMesh.scale.y;
     this.body.eyes(out);
-    if (this.state.inVehicle) return out;
+    if (this.state.inVehicle || this.perch) return out;
     if (this.swimming) return out.setY(Math.max(out.y, WATER_LEVEL + 0.2));
     return out.lerp(EYES.set(x, this.playerMesh.position.y + 1.66 * size, z), 0.65);
   }
@@ -514,6 +648,17 @@ export class PlayerAndPeds {
 
     const { state } = this;
     if (this.down > 0) return this.lie(dt);
+    if (this.captive && this.led(dt)) return;
+    if (this.perch) {
+      const { position: at, quaternion: turn } = this.playerMesh;
+      this.perch.updateWorldMatrix(true, false);
+      this.perch.matrixWorld.decompose(at, turn, SCALE);
+      const ahead = EYES.set(0, 0, 1).applyQuaternion(turn);
+      Object.assign(state, { x: at.x, y: at.y, z: at.z, vy: 0, yaw: Math.atan2(ahead.x, ahead.z) });
+      if (this.perched) this.perched(this.body, this.clock);
+      else this.body.sit(this.clock, 0.47);
+      return;
+    }
     if (this.chair) {
       const c = this.chair;
       Object.assign(state, { x: c.x, y: c.y, z: c.z, vy: 0 });
@@ -523,6 +668,14 @@ export class PlayerAndPeds {
       this.playerMesh.position.set(c.x, c.y, c.z);
       this.playerMesh.rotation.set(0, c.yaw, this.drunk * Math.sin(this.clock * 1.7) * 0.06);
       return;
+    }
+    // The step into the blow, so that the fist gets there
+    const { move, left } = this.arms;
+    if (move && left > 0 && this.aim && this.depth < 0.3) {
+      const dx = this.aim.x - state.x, dz = this.aim.z - state.z, d = Math.hypot(dx, dz), v = d < 2.7 ? stepIn(move, d, left) : 0;
+      const to = this.world.resolveCircleCollision(state.x + ((dx * v) / (d || 1)) * dt, state.z + ((dz * v) / (d || 1)) * dt, 0.4, Math.max(0, state.y));
+      if (this.world.floorHeight(to.x, to.z) <= state.y + 0.5) [state.x, state.z] = [to.x, to.z];
+      if (d > 0.3) state.yaw += turnTo(state.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 14);
     }
     // Whoever has just been hit, or is hitting, does not run
     const hold = this.arms.busy ? 0.35 : this.staggered > 0.05 ? 0.3 : 1;
@@ -570,6 +723,13 @@ export class PlayerAndPeds {
 
     if (this.faceCamera) state.yaw = cameraYaw;
 
+    // Cars are solid
+    const off = this.solid?.(state.x, state.z, 0.36);
+    if (off) {
+      const to = this.world.resolveCircleCollision(off.x, off.z, 0.36, Math.max(0, state.y), this.depth > 0 ? 'in' : 'enter');
+      [state.x, state.z] = [to.x, to.z];
+    }
+
     // Whoever is in the water stays in it below a bridge; whoever walks on the bridge stays dry
     const before = this.depth;
     this.depth = state.y < 1 && (before > 0 || !this.world.onDeck(state.x, state.z)) ? this.world.lakes.depth(state.x, state.z) : 0;
@@ -578,7 +738,8 @@ export class PlayerAndPeds {
     // Jump & gravity
     const groundY = this.depth > 0 ? -Math.min(this.depth, SWIM_DEPTH) : this.world.floorHeight(state.x, state.z);
     if (jump && state.y <= groundY + 0.06 && this.depth < 0.6) {
-      state.vy = 7.4;
+      state.vy = TAKE_OFF;
+      this.inAir = true;
     }
     const was = state.y;
     state.vy -= 21 * dt;
@@ -588,8 +749,10 @@ export class PlayerAndPeds {
     if (state.y <= groundY) {
       // Kerbs and the bank are taken in one soft step
       state.y = Math.min(groundY, Math.max(was, groundY - 0.6) + dt * (1.5 + speed * 0.4));
+      if (this.inAir) [this.inAir, this.landed] = [false, Math.min(1, -state.vy / TAKE_OFF)];
       state.vy = 0;
     }
+    this.landed = Math.max(0, this.landed - dt * 4.5);
 
     if (this.arms.update(dt) && !this.swimming) this.onBlow?.(this.arrive());
     this.staggered = Math.max(0, this.staggered - dt);
@@ -597,12 +760,16 @@ export class PlayerAndPeds {
     this.fists = Math.max(0, this.fists - dt);
     if (this.swimming) return this.float(dt, len > 0.05);
     this.flat = 0;
-    if (state.y > groundY + 0.2) this.body.airborne();
+    // Down a step or a kerb nobody jumps
+    if (state.y > groundY + (this.inAir ? 0.02 : 0.35)) this.body.airborne(THREE.MathUtils.clamp(state.vy / TAKE_OFF, -1, 1));
+    else if (this.landed > 0) this.body.crouch(Math.sin(Math.min(1, this.landed) * Math.PI * 0.75) * (len > 0.05 ? 0.45 : 1));
     if (this.rod !== null) this.body.angle(this.rod);
     else if (this.arms.move) this.body.blow(this.arms.t / this.arms.time, this.arms.move);
-    else if (this.staggered > 0) this.body.hurt(this.staggered / 0.3, this.hitBy);
+    else if (this.staggered > 0) this.body.hurt(this.staggered / this.reeling, this.hitBy);
     else if (this.kicking > 0) this.body.kick(1 - this.kicking / 0.32);
+    else if (this.act && len < 0.05 && !this.inAir) this.act.pose(this.body, this.clock);
     else if (this.fists > 0 && len < 0.05) this.body.guard(this.clock);
+    if (this.act && ((this.act.left -= dt) <= 0 || len > 0.05)) this.act = null;
 
     this.playerMesh.position.set(state.x, state.y, state.z);
     this.playerMesh.rotation.set(0, state.yaw, this.drunk * Math.sin(this.clock * 1.7) * 0.12);
@@ -745,6 +912,7 @@ export class PlayerAndPeds {
       }
       return;
     }
+    if (this.captive?.by === p) return;
     if (p.knockedDown > 0) {
       if (p.fallen === 9) p.fallen = 0;
       p.knockedDown -= dt;
@@ -777,6 +945,13 @@ export class PlayerAndPeds {
       return;
     }
 
+    // Cars are solid for them as well, and hurt when they are fast
+    const car = shown ? this.solid?.(p.x, p.z, 0.42) ?? null : null;
+    if (car) {
+      [p.x, p.z] = [car.x, car.z];
+      if (!car.v.isPlayer && Math.abs(car.v.speed) > 6 && (Math.sin(car.v.yaw) * car.nx + Math.cos(car.v.yaw) * car.nz) * car.v.speed > 5) return this.runOver(p, car);
+    }
+
     // Check car danger / collision
     if (playerCar) {
       const dx = p.x - playerCar.x;
@@ -784,12 +959,9 @@ export class PlayerAndPeds {
       const dist = Math.hypot(dx, dz);
       // Whoever runs after the thief from behind does not get run over by them
       const behind = p.robbed > 0 && dx * Math.sin(this.state.yaw) + dz * Math.cos(this.state.yaw) < 0.8;
-      if (dist < 2.2 && Math.abs(playerCar.speed) > 4.5 && !behind) {
-        p.knockedDown = 5.5;
-        p.x += (dx / (dist || 1)) * 2.5;
-        p.z += (dz / (dist || 1)) * 2.5;
+      if (car?.v.isPlayer && Math.abs(playerCar.speed) > 4.5 && !behind) {
         onPedestrianHit();
-        return;
+        return this.runOver(p, car);
       } else if (dist < 11 && Math.abs(playerCar.speed) > 8 && p.role === 'villager' && !p.robbed) {
         p.fleeing = 3.0;
         p.yaw = Math.atan2(dx, dz);
@@ -799,7 +971,15 @@ export class PlayerAndPeds {
     let spd = 0, aside = 0;
     const drunk = p.role === 'drunk';
     this.shove(p, dt);
-    if (p.mood === 'angry') {
+    p.hop = Math.max(0, p.hop - dt);
+    if (p.chase && p.mood !== 'angry') {
+      // After the player, or back to the car: straight there, round corners, over fences
+      const g = p.chase;
+      p.detour = Math.max(0, p.detour - dt);
+      p.yaw += turnTo(p.yaw, Math.atan2(g.x - p.x, g.z - p.z) + (p.detour > 0 ? p.side * 1.35 : 0)) * Math.min(1, dt * 10);
+      spd = p.stagger > 0 || Math.hypot(g.x - p.x, g.z - p.z) < g.stop ? 0 : g.pace;
+      if (p.saying <= 0 && away < 40 && spd > 5 && Math.random() < dt * 0.4) this.say(p, LINES.stop());
+    } else if (p.mood === 'angry') {
       const was = p.move;
       const next = pursue(p, { x: this.state.x, z: this.state.z, striking: this.arms.busy }, dt, onFoot && this.down <= 0 ? (drunk ? 3.7 : p.role === 'officer' ? 5.8 : 4.9) : 0, this.turns.includes(p));
       spd = next.speed;
@@ -869,20 +1049,35 @@ export class PlayerAndPeds {
       }
       if (p.idle > 0) p.idle -= dt;
       spd = p.idle > 0 ? 0 : p.speed;
-      const out = this.keepOut?.(p.x, p.z);
-      if (out) {
-        p.yaw = Math.atan2(out.x - p.x, out.z - p.z);
-        spd = 3.2;
+      // The football ground is for footballers: a stroller who gets there turns round
+      if (!p.roamer && onGround(p.x, p.z)) {
+        p.yaw += turnTo(p.yaw, Math.atan2(p.homeX - p.x, p.homeZ - p.z)) * Math.min(1, dt * 4);
+        spd = p.speed;
       }
     }
 
     if (spd !== 0 || aside !== 0) {
       const nx = p.x + (Math.sin(p.yaw) * spd + Math.cos(p.yaw) * aside) * dt;
       const nz = p.z + (Math.cos(p.yaw) * spd - Math.sin(p.yaw) * aside) * dt;
-      const col = this.world.resolveCircleCollision(nx, nz, 0.5);
+      const col = this.world.resolveCircleCollision(nx, nz, p.chase ? 0.36 : 0.5, p.hop > 0 ? HOP : 0);
+      if (p.chase && spd) {
+        // Measured over a whole frame: a car pushes back only in the next one
+        const got = Math.hypot(p.x - p.trail[0], p.z - p.trail[1]);
+        p.trail = [p.x, p.z];
+        p.held = got < spd * dt * 0.4 ? p.held + dt : Math.max(0, p.held - dt * 2);
+        if (p.held > 0.3) {
+          p.held = 0;
+          // A house or a car in the way is walked round, first on one side, then on the other
+          if (!car && p.hop <= 0 && p.detour <= 0 && !this.world.index.buildingAt(p.x + Math.sin(p.yaw) * 1.1, p.z + Math.cos(p.yaw) * 1.1, 0.3)) p.hop = HOP_TIME;
+          else {
+            p.side = -p.side;
+            p.detour = 0.8 + Math.random() * 1.6;
+          }
+        }
+      }
       p.x = col.x;
       p.z = col.z;
-      if (col.hit && p.mood !== 'angry') p.yaw += p.bed || p.post ? 0.9 : Math.PI * 0.7;
+      if (col.hit && p.mood !== 'angry' && !p.chase) p.yaw += p.bed || p.post ? 0.9 : Math.PI * 0.7;
       p.phase += dt * (spd > 3 ? 10.5 : (1.6 + Math.hypot(spd, aside) * 3.4) * (spd < 0 ? -1 : 1));
     }
     p.swing += dt;
@@ -890,7 +1085,8 @@ export class PlayerAndPeds {
       p.body.walk(p.phase, Math.hypot(spd, aside), dt);
       // Same stretch of time as in `pursue`: slower at the start, so that it can be seen coming
       const { time, lands } = MOVES[p.striking], pace = p.swing < lands + 0.2 ? (p.swing * lands) / (lands + 0.2) : p.swing - 0.2;
-      if (p.stagger > 0) p.body.hurt(p.stagger / (p.hitBy === 'uppercut' || p.hitBy === 'kick' ? 0.5 : 0.32), p.hitBy);
+      if (p.stagger > 0) p.body.hurt(p.stagger / reel(p.hitBy), p.hitBy);
+      else if (p.hop > 0) p.body.airborne((p.hop / HOP_TIME) * 2 - 1);
       else if (pace < time) p.body.blow(pace / time, p.striking);
       else if (p.mood === 'angry' && away < 4) p.body.guard(this.clock + i, p.guard > 0);
     }
@@ -898,7 +1094,14 @@ export class PlayerAndPeds {
     const sway = !drunk ? 0 : p.roamer ? Math.sin(this.clock * 1.9 + i * 1.7) * 0.13 : spd > 0 ? Math.sin(p.phase * 0.5) * 0.09 : 0;
     // Kerbs in one soft step
     const floor = this.world.floorHeight(p.x, p.z), now = p.mesh.position.y;
-    p.mesh.position.set(p.x, Math.abs(floor - now) > 0.3 ? floor : now + (floor - now) * Math.min(1, dt * 9), p.z);
+    if (p.hop > 0) p.mesh.position.set(p.x, floor + Math.sin((1 - p.hop / HOP_TIME) * Math.PI) * 1.35, p.z);
+    else p.mesh.position.set(p.x, Math.abs(floor - now) > 0.3 ? floor : now + (floor - now) * Math.min(1, dt * 9), p.z);
     p.mesh.rotation.set(0, p.yaw, sway);
+  }
+
+  /** Thrown aside by a car. */
+  private runOver(p: Pedestrian, by: Contact): void {
+    const push = Math.min(9, 2 + Math.abs(by.v.speed) * 0.45);
+    Object.assign(p, { knockedDown: 5.5, px: by.nx * push, pz: by.nz * push, move: null, wind: 0 });
   }
 }

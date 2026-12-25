@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { BuildingData, ColliderBox, GajaryMapData, PoiData, RoadData } from '../types';
+import type { ColliderBox, GajaryMapData, PoiData, RoadData } from '../types';
 import type { TextureBundle, WallStyle } from '../textures';
 import { SatelliteGround } from './SatelliteGround';
-import { HERO_BUILDING_IDS, OWN_FRONT_IDS, buildPhase2HeroLandmarks, computeMinOBB } from './HeroLandmarks';
+import { HERO_BUILDING_IDS, OWN_FRONT_IDS, buildPhase2HeroLandmarks } from './HeroLandmarks';
 import { MapIndex, MeshBucket, addBuilding, closestOnSegment, pointInPolygon, type HouseFront } from './Footprint';
 import { buildBarriers, type AddWall } from './Fences';
 import { StaticScene } from './StaticScene';
@@ -13,18 +13,21 @@ import { buildPhase1StreetDetails, cellOf } from './StreetDetails';
 import { Kit } from './Kit';
 import { buildBusStops } from './BusStops';
 import { buildCemetery } from './Cemetery';
+import { buildChurch } from './Church';
 import { buildStadium } from './Stadium';
+import { buildFair } from './Fair';
+import { POST_OFFICE, TOWN_HALL, buildTownHall } from './TownHall';
 import { ENTERABLE, ENTERABLE_IDS, buildInteriors, type Platform, type PubPlan, type Room } from './Interiors';
 import { buildPonds } from './Ponds';
 import { beds, bottles, type Bed } from '../entities/Drunks';
 import { buildRoadBlocks, planRoadBlocks, type RoadBlock } from './RoadBlocks';
-import { Lakes, WATER_LEVEL } from './Lakes';
+import { CANAL_HALF, Lakes, WATER_LEVEL } from './Lakes';
 import { Paving } from './Paving';
 import { waterMaterial, waterSheet } from './Water';
 import { detailHouses } from './HouseDetails';
 import { buildSeenHouses } from './SeenHouses';
 import { buildSeenPlaces } from './SeenPlaces';
-import { buildMonuments, buildPlayground, decorateHouses, dressBenches, hangBells, plantBeds } from './Decorations';
+import { buildMonuments, buildPlayground, buildTrafficGround, decorateHouses, dressBenches, hangBells, plantBeds } from './Decorations';
 import type { Bell } from '../gameplay/Doorbells';
 import type { Gates } from './Gates';
 
@@ -34,7 +37,7 @@ const HERO_SIGNED_POIS = new Set([
   'Slovenská pošta / Obecný úrad',
   'Pizzeria Kino',
   'DHZO Gajary',
-  'Spoločenský dom',
+  'Spoločenský dom', 'Fontána',
   'Zdravotné stredisko',
   'KOVIAN, s.r.o.',
 ]);
@@ -119,7 +122,7 @@ export class GajaryWorld {
     this.mapData = mapData;
     this.textures = textures;
     this.index = new MapIndex(mapData);
-    this.lakes = new Lakes(mapData);
+    this.lakes = new Lakes(mapData, (x, z, beside) => this.index.nearestRoad(x, z, 12, () => true, beside) !== null);
     this.drivableRoads = mapData.roads.filter((r) => r.drivable && r.pts.length >= 2);
     this.streetLampLights = new THREE.MeshBasicMaterial({ color: 0xffe49e });
     this.roadBlocks = planRoadBlocks(mapData);
@@ -220,7 +223,7 @@ export class GajaryWorld {
   }
 
   /** Thin solid strip between two points: fences and garden walls. */
-  private addWall: AddWall = (x1, z1, x2, z2, thick, top, wet) => {
+  public addWall: AddWall = (x1, z1, x2, z2, thick, top, wet) => {
     const len = Math.hypot(x2 - x1, z2 - z1) || 1;
     const ox = (-(z2 - z1) / len) * (thick / 2);
     const oz = ((x2 - x1) / len) * (thick / 2);
@@ -288,21 +291,32 @@ export class GajaryWorld {
 
           if (box.pts) {
             if (rx < box.minX - radius || rx > box.maxX + radius || rz < box.minZ - radius || rz > box.maxZ + radius) continue;
-            let near = { x: rx, z: rz, d: Infinity };
-            for (let i = 0; i < box.pts.length; i++) {
-              const c = closestOnSegment(rx, rz, box.pts[i], box.pts[(i + 1) % box.pts.length]);
-              if (c.d < near.d) near = c;
+            // Plain numbers instead of closestOnSegment: this runs for every wall near everybody, every frame
+            const pts = box.pts;
+            let nearX = rx, nearZ = rz, best = Infinity;
+            for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+              const ax = pts[j][0], az = pts[j][1], ex = pts[i][0] - ax, ez = pts[i][1] - az, l2 = ex * ex + ez * ez;
+              let t = l2 > 1e-9 ? ((rx - ax) * ex + (rz - az) * ez) / l2 : 0;
+              if (t < 0) t = 0;
+              else if (t > 1) t = 1;
+              const px = ax + ex * t, pz = az + ez * t, d2 = (rx - px) * (rx - px) + (rz - pz) * (rz - pz);
+              if (d2 < best) {
+                best = d2;
+                nearX = px;
+                nearZ = pz;
+              }
             }
-            const inside = pointInPolygon(rx, rz, box.pts);
-            if (!inside && near.d >= radius) continue;
+            const inside = pointInPolygon(rx, rz, pts);
+            if (!inside && best >= radius * radius) continue;
             hit = true;
-            if (near.d > 1e-4) {
+            const d = Math.sqrt(best);
+            if (d > 1e-4) {
               const sign = inside ? -1 : 1;
-              hitNx = (sign * (rx - near.x)) / near.d;
-              hitNz = (sign * (rz - near.z)) / near.d;
+              hitNx = (sign * (rx - nearX)) / d;
+              hitNz = (sign * (rz - nearZ)) / d;
             }
-            rx = near.x + hitNx * radius;
-            rz = near.z + hitNz * radius;
+            rx = nearX + hitNx * radius;
+            rz = nearZ + hitNz * radius;
             continue;
           }
 
@@ -734,7 +748,7 @@ export class GajaryWorld {
       });
 
       if (b.kind === 'church') {
-        this.buildKostolZvestovaniaPana(b);
+        this.group.add(buildChurch(b, this.mapData.buildings.filter((q) => q.kind === 'bastion'), this.textures, this.index, this.addWall, this.platforms));
         continue;
       }
       if (b.kind === 'bastion' || HERO_BUILDING_IDS.has(b.id) || b.id === ENTERABLE.stand) continue;
@@ -775,208 +789,6 @@ export class GajaryWorld {
         );
     };
     return mat;
-  }
-
-  private buildKostolZvestovaniaPana(b: BuildingData): void {
-    // The municipal information board documents the 15 m nave and 60 m tower.
-    // https://www.gajary.sk/tabula-2.html
-    const obb = computeMinOBB(b.pts, b.area);
-    const churchGroup = new THREE.Group();
-    churchGroup.position.set(obb.cx, 0, obb.cz);
-    const naveWidth = Math.min(obb.lenX, obb.lenZ);
-    const naveLength = Math.max(obb.lenX, obb.lenZ);
-    let rotation = obb.rotY + (obb.lenX > obb.lenZ ? Math.PI / 2 : 0);
-    // The entrance and tower stand at the south-west end.
-    if (Math.cos(rotation) < 0) rotation += Math.PI;
-    churchGroup.rotation.y = rotation;
-
-    const yellowMat = new THREE.MeshLambertMaterial({ color: 0xe8d08a });
-    const towerMat = new THREE.MeshLambertMaterial({ color: 0xf3ead0 });
-    const paneMat = new THREE.MeshLambertMaterial({ color: 0x39434d });
-    const trimMat = new THREE.MeshLambertMaterial({ color: 0xf2efe6 });
-    // Terracotta in the orthophoto; the lidar survey puts the ridge at 25 m.
-    const roofMat = new THREE.MeshLambertMaterial({ map: this.textures.roofTiles, color: 0xb8714f, side: THREE.DoubleSide });
-    const slateSpireMat = new THREE.MeshStandardMaterial({
-      color: 0x3f444a,
-      roughness: 0.48,
-      metalness: 0.45,
-    });
-    const goldMat = new THREE.MeshStandardMaterial({
-      color: 0xc9a449,
-      roughness: 0.25,
-      metalness: 0.85,
-    });
-
-    // Extrude the surveyed wall polygon in the church's local coordinate system.
-    const shape = new THREE.Shape();
-    b.pts.forEach(([x, z], i) => {
-      const dx = x - obb.cx, dz = z - obb.cz;
-      const u = dx * Math.cos(rotation) - dz * Math.sin(rotation);
-      const v = dx * Math.sin(rotation) + dz * Math.cos(rotation);
-      if (i === 0) shape.moveTo(u, -v);
-      else shape.lineTo(u, -v);
-    });
-    shape.closePath();
-    const naveGeometry = new THREE.ExtrudeGeometry(shape, { depth: 15, bevelEnabled: false });
-    naveGeometry.rotateX(-Math.PI / 2);
-    const nave = new THREE.Mesh(naveGeometry, yellowMat);
-    nave.castShadow = true;
-    nave.receiveShadow = true;
-    churchGroup.add(nave);
-
-    // Arched nave windows and belfry openings
-    for (const side of [-1, 1]) {
-      for (const wz of [-12, -6, 0, 6]) {
-        const trim = new THREE.Mesh(new THREE.BoxGeometry(0.1, 5.2, 2.4), trimMat);
-        trim.position.set(side * (naveWidth / 2 + 0.03), 7.6, wz);
-        const pane = new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.6, 1.8), paneMat);
-        pane.position.set(side * (naveWidth / 2 + 0.05), 7.6, wz);
-        churchGroup.add(trim, pane);
-      }
-    }
-    // From below, as in the Hlavná photo: small window, clock, gallery with a railing, belfry opening
-    for (const [ox, oz, w, d] of [[3.82, 0, 0.1, 1.5], [-3.82, 0, 0.1, 1.5], [0, 3.82, 1.5, 0.1], [0, -3.82, 1.5, 0.1]]) {
-      const louvre = new THREE.Mesh(new THREE.BoxGeometry(w, 2.3, d), paneMat);
-      louvre.position.set(ox, 29.4, 15.5 + oz);
-      const small = new THREE.Mesh(new THREE.BoxGeometry(w * 0.6 + 0.04, 1.5, d * 0.6 + 0.04), paneMat);
-      small.position.set(ox, 20.6, 15.5 + oz);
-      churchGroup.add(louvre, small);
-    }
-    const ironMat = new THREE.MeshLambertMaterial({ color: 0x3a3632 });
-    const gallery = new THREE.Mesh(new THREE.BoxGeometry(9.3, 0.3, 9.3), trimMat);
-    gallery.position.set(0, 27.3, 15.5);
-    churchGroup.add(gallery);
-    for (let s = 0; s < 4; s++) {
-      const a = (s * Math.PI) / 2, along = s % 2 === 1;
-      const put = (w: number, h: number, l: number, y: number) => {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(along ? w : l, h, along ? l : w), ironMat);
-        m.position.set(Math.sin(a) * 4.55, y, 15.5 + Math.cos(a) * 4.55);
-        churchGroup.add(m);
-        return m;
-      };
-      put(0.07, 0.07, 9.1, 28.45);
-      put(0.05, 0.05, 9.1, 27.95);
-      for (let k = 0; k <= 9; k++) {
-        const bar = put(0.05, 1, 0.05, 27.95);
-        bar.position.x += Math.cos(a) * (k - 4.5);
-        bar.position.z += Math.sin(a) * (k - 4.5);
-      }
-    }
-
-    // Long gabled roof, with the ridge following the nave's real axis.
-    const roof = new MeshBucket();
-    const gables = new MeshBucket();
-    const white = new THREE.Color(0xffffff);
-    const halfWidth = naveWidth / 2 + 0.35;
-    const halfLength = naveLength / 2 + 0.35;
-    const ridgeY = 25.2;
-    for (const side of [-1, 1]) {
-      roof.quad([side * halfWidth, 15, -halfLength * side], [side * halfWidth, 15, halfLength * side],
-        [0, ridgeY, halfLength * side], [0, ridgeY, -halfLength * side], naveLength / 2, 0, 5, white);
-      const end = naveLength / 2 * side;
-      gables.tri([-naveWidth / 2 * side, 15, end], [naveWidth / 2 * side, 15, end], [0, ridgeY, end], [0, 0, 1, 0, 0.5, 1], white);
-    }
-    const roofMesh = roof.build(roofMat);
-    const gableMesh = gables.build(new THREE.MeshLambertMaterial({ color: 0xe8d08a, side: THREE.DoubleSide }));
-    if (roofMesh) churchGroup.add(roofMesh);
-    if (gableMesh) churchGroup.add(gableMesh);
-
-    // Tall slender Baroque Bell Tower
-    const towerBase = new THREE.Mesh(new THREE.BoxGeometry(7.6, 32, 7.6), towerMat);
-    towerBase.position.set(0, 16, 15.5);
-    towerBase.castShadow = true;
-    churchGroup.add(towerBase);
-
-    // White cornice ring & authentic white circular clock faces with black rims
-    const cornice = new THREE.Mesh(new THREE.BoxGeometry(8.5, 1.05, 8.5), trimMat);
-    cornice.position.set(0, 31.8, 15.5);
-    churchGroup.add(cornice);
-
-    const clockDialMat = new THREE.MeshLambertMaterial({ color: 0xf4f2ec });
-    const clockRimMat = new THREE.MeshLambertMaterial({ color: 0x222426 });
-    for (let s = 0; s < 4; s++) {
-      const ang = (s * Math.PI) / 2;
-      const rim = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.42, 0.24, 16), clockRimMat);
-      rim.rotation.x = Math.PI / 2;
-      rim.rotation.z = ang;
-      rim.position.set(Math.sin(ang) * 3.85, 25.1, 15.5 + Math.cos(ang) * 3.85);
-      const face = new THREE.Mesh(new THREE.CylinderGeometry(1.22, 1.22, 0.28, 16), clockDialMat);
-      face.rotation.copy(rim.rotation);
-      face.position.copy(rim.position);
-      churchGroup.add(rim, face);
-      for (const [l, turn] of [[0.95, 0.5], [0.65, -1.1]]) {
-        const hand = new THREE.Mesh(new THREE.BoxGeometry(0.09, l, 0.04), clockRimMat);
-        const arm = new THREE.Group();
-        hand.position.y = l / 2;
-        arm.add(hand);
-        arm.rotation.set(0, ang, turn, 'YXZ');
-        arm.position.set(Math.sin(ang) * 4.02, 25.1, 15.5 + Math.cos(ang) * 4.02);
-        churchGroup.add(arm);
-      }
-    }
-
-    // Authentic dark slate-grey flared bell-cast octagonal needle spire + gilded makovica orb & cross
-    const spireFlare = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 4.6, 4.2, 8), slateSpireMat);
-    spireFlare.position.set(0, 34.4, 15.5);
-    const spireNeedle = new THREE.Mesh(new THREE.ConeGeometry(3.2, 19.2, 8), slateSpireMat);
-    spireNeedle.position.set(0, 46.05, 15.5);
-    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.75, 10, 10), goldMat);
-    orb.position.set(0, 56.1, 15.5);
-    const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.4, 0.28), goldMat);
-    crossV.position.set(0, 58.3, 15.5);
-    const crossH = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.28, 0.28), goldMat);
-    crossH.position.set(0, 58.9, 15.5);
-    churchGroup.add(spireFlare, spireNeedle, orb, crossV, crossH);
-
-    this.buildChurchyardWall();
-
-    this.group.add(churchGroup);
-  }
-
-  /** Whitewashed churchyard wall strung between the four corner chapels at their surveyed positions. */
-  private buildChurchyardWall(): void {
-    const wallMat = new THREE.MeshLambertMaterial({ color: 0xede9de });
-    const copingMat = new THREE.MeshLambertMaterial({ color: 0xa9503b });
-    const roofMat = new THREE.MeshLambertMaterial({ map: this.textures.roofTerracotta });
-    const corners = this.mapData.buildings.filter((b) => b.kind === 'bastion');
-    if (!corners.length) return;
-    const mx = corners.reduce((s, b) => s + b.cx, 0) / corners.length;
-    const mz = corners.reduce((s, b) => s + b.cz, 0) / corners.length;
-    corners.sort((a, b) => Math.atan2(a.cz - mz, a.cx - mx) - Math.atan2(b.cz - mz, b.cx - mx));
-
-    corners.forEach((b, i) => {
-      const obb = computeMinOBB(b.pts, b.area);
-      const body = new THREE.Mesh(new THREE.BoxGeometry(obb.lenX, 4.4, obb.lenZ), wallMat);
-      body.position.set(obb.cx, 2.2, obb.cz);
-      body.rotation.y = obb.rotY;
-      body.castShadow = true;
-      const cone = new THREE.ConeGeometry(1 / Math.SQRT2, 3.2, 4);
-      cone.rotateY(Math.PI / 4);
-      const roof = new THREE.Mesh(cone, roofMat);
-      roof.scale.set(obb.lenX + 0.6, 1, obb.lenZ + 0.6);
-      roof.position.set(obb.cx, 6.0, obb.cz);
-      roof.rotation.y = obb.rotY;
-      this.group.add(body, roof);
-
-      const n = corners[(i + 1) % corners.length];
-      const len = Math.hypot(n.cx - b.cx, n.cz - b.cz);
-      const dx = (n.cx - b.cx) / len;
-      const dz = (n.cz - b.cz) / len;
-      // Footpaths pass through gates; leave the wall open wherever one crosses it.
-      const step = 1;
-      for (let s = 2; s + step <= len - 2; s += step) {
-        const x = b.cx + dx * (s + step / 2);
-        const z = b.cz + dz * (s + step / 2);
-        if (this.index.nearestRoad(x, z, 1.4, () => true) || this.index.buildingAt(x, z)) continue;
-        const seg = new THREE.Mesh(new THREE.BoxGeometry(step + 0.02, 2.5, 0.5), wallMat);
-        seg.position.set(x, 1.25, z);
-        const cap = new THREE.Mesh(new THREE.BoxGeometry(step + 0.02, 0.25, 0.75), copingMat);
-        cap.position.set(x, 2.6, z);
-        seg.rotation.y = cap.rotation.y = -Math.atan2(dz, dx);
-        this.addWall(x - dx * 0.5, z - dz * 0.5, x + dx * 0.5, z + dz * 0.5, 0.5, 2.7);
-        this.group.add(seg, cap);
-      }
-    });
   }
 
   /** Point on the street-side wall of the building a POI belongs to. */
@@ -1139,11 +951,22 @@ export class GajaryWorld {
     this.group.add(buildStadium(ground, addWall, this.platforms));
     this.group.add(ground.build(1, true));
 
+    const fair = new Kit();
+    buildFair(fair, addWall, this.platforms, this.lamps, this.textures, this.group);
+    this.group.add(fair.build(0, true));
+
     const small = new Kit();
+    const office = map.buildings.find((b) => b.id === TOWN_HALL);
+    if (office) {
+      const front = new Kit();
+      buildTownHall(office, map.buildings.find((b) => b.id === POST_OFFICE), front, small, addWall);
+      this.group.add(front.build(0, true));
+    }
     this.group.add(buildBusStops(map.busStops, index, small, addWall));
     if (map.graves) buildCemetery(map.graves, small, addWall);
     buildMonuments(map, small, addWall);
     buildPlayground(small, addWall);
+    buildTrafficGround(map, small);
     plantBeds(map, small);
 
     const paved = [...(map.surfaces ?? []), ...(map.parkings ?? []), ...(map.beds ?? [])];
@@ -1158,6 +981,7 @@ export class GajaryWorld {
     detailHouses(this.fronts, map.buildings, small, (x, z) => walks.has(cellOf(x, z)) || index.nearestRoad(x, z, 8, () => true, 0) !== null);
     const places = new Kit();
     buildPonds(map, places, small, addWall, this.platforms);
+    this.closeCanals();
     this.beds = beds(map, index);
     bottles(small, this.beds);
     const warning = new THREE.MeshLambertMaterial({ map: this.textures.createSignTexture('STOP — POLÍCIA', 'CESTA UZAVRETÁ', '#f4f3ee', '#b3202c', '#cf2230') });
@@ -1171,6 +995,26 @@ export class GajaryWorld {
     buildSeenHouses(map, places, small, index, addWall);
     buildSeenPlaces(map, places, small, this.textures, index, addWall, this.group);
     this.group.add(places.build(1), small.build(2, true));
+  }
+
+  /** The banks of the canals hold villagers, animals and traffic back, like those of the ponds. The player may walk, or drive, into the water. */
+  private closeCanals(): void {
+    for (const [a, b] of this.lakes.canals) {
+      const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2)), len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      for (const s of [-1, 1]) {
+        const ox = ((s * (b[1] - a[1])) / len) * CANAL_HALF, oz = ((-s * (b[0] - a[0])) / len) * CANAL_HALF;
+        let from: number | null = null;
+        const at = (k: number): [number, number] => [a[0] + ((b[0] - a[0]) * k) / n + ox, a[1] + ((b[1] - a[1]) * k) / n + oz];
+        for (let k = 0; k <= n; k++) {
+          const free = k < n && this.index.nearestRoad(...at(k + 0.5), 12, () => true, 0.2) === null && !this.lakes.under(...at(k + 0.5));
+          if (free) from ??= k;
+          else if (from !== null) {
+            this.addWall(...at(from), ...at(k), 0.2, 3, 'shore');
+            from = null;
+          }
+        }
+      }
+    }
   }
 
   /** Things that only the street photos show. */
@@ -1462,7 +1306,7 @@ export class GajaryWorld {
       { x: -69, z: -12, label: 'Pizzeria Kino' },
       { x: 84, z: 118, label: 'Z-Box & Pošta Hlavná 67' },
       { x: 97, z: 84, label: 'COOP Jednota Centrum' },
-      { x: -109, z: -584, label: 'Stred ihriska ŠK Gajary' },
+      { x: -76.5, z: -541, label: 'Tribúna ŠK Gajary' },
       { x: -395, z: -644, label: 'WWII Bunker LV/147' },
       { x: 184, z: -992, label: 'WWII Bunker LV/238' },
       { x: 380, z: 177.3, label: 'Pohostinstvo Čermák' },

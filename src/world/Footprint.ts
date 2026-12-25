@@ -61,8 +61,7 @@ export class MeshBucket {
 export function pointInPolygon(x: number, z: number, pts: Pt[]): boolean {
   let inside = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const [xi, zi] = pts[i];
-    const [xj, zj] = pts[j];
+    const xi = pts[i][0], zi = pts[i][1], xj = pts[j][0], zj = pts[j][1];
     if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
   }
   return inside;
@@ -75,7 +74,7 @@ export function closestOnSegment(x: number, z: number, a: Pt, b: Pt): { x: numbe
   const t = l2 > 1e-9 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l2)) : 0;
   const px = a[0] + dx * t;
   const pz = a[1] + dz * t;
-  return { x: px, z: pz, d: Math.hypot(x - px, z - pz) };
+  return { x: px, z: pz, d: Math.sqrt((x - px) * (x - px) + (z - pz) * (z - pz)) };
 }
 
 /** Uniform-grid lookup over road segments and building outlines. */
@@ -341,6 +340,19 @@ const WINDOW_AT: Record<WallStyle, [number, number]> = {
 };
 
 const WINDOW_BAY = 3.1;
+
+/**
+ * Windows in one storey of a street front. Counted in the stored pictures: fronts of 9 to 12.4 m have two, one of 13.7 m has three
+ * (Továrenská 2, Gagarinova 36, Štefánikova 12, Hlavná 217). Everything else follows from that and is estimated.
+ */
+export const frontBays = (len: number): number => (len < 4.6 ? 1 : len < 12.8 ? 2 : len < 17 ? 3 : Math.round(len / 5));
+
+/** What a wall of a house is: on a street, on the boundary to a neighbour (no windows there), or on the yard. */
+export type WallSide = 'street' | 'cold' | 'yard';
+export function wallSide(b: Pick<BuildingData, 'front' | 'cold'>, side: number): WallSide {
+  return b.front?.includes(side) ? 'street' : b.cold?.includes(side) ? 'cold' : 'yard';
+}
+
 const DARK = new THREE.Color(0x2b3036);
 const tone = (h: number) => new THREE.Color(h);
 const DOORS = [0x6b4128, 0x4d3222, 0xe9e7e0, 0x7c5434, 0x3f4a44, 0x8a6a45].map(tone);
@@ -420,7 +432,29 @@ export function addBuilding(
   const hasWindows = !ownFront && b.kind !== 'shed' && b.kind !== 'bastion' && b.kind !== 'industrial';
   const { storeys, foot: sill, tile, head } = floorPlan(b);
   const windowed = out.walls[wallStyle(b)];
-  let door = ownFront || b.door === 0 || b.blank === 'all' || b.kind === 'shed' || b.kind === 'industrial' || b.kind === 'bastion' || (b.kind === 'house' && b.id % 5 === 4);
+  let door = ownFront || b.door === 0 || b.blank === 'all' || b.kind === 'shed' || b.kind === 'industrial' || b.kind === 'bastion';
+  const sideOf = (i: number): WallSide => wallSide(b, signed > 0 ? (2 * pts.length - 2 - i) % pts.length : i);
+  const free = ring.map(([x1, z1], i) => {
+    const [x2, z2] = ring[(i + 1) % ring.length], l = Math.hypot(x2 - x1, z2 - z1) || 1;
+    return !occupied((x1 + x2) / 2 - ((z2 - z1) / l) * 0.45, (z1 + z2) / 2 + ((x2 - x1) / l) * 0.45);
+  });
+  // The pictures show the way in through the yard: gate, then a door in the long side. A door on the street stays for houses without a yard wall.
+  let yardDoor = -1;
+  if (b.kind === 'house' && b.door !== 1 && !b.blank && !ownFront && !noWalls) {
+    let best = 3;
+    ring.forEach(([x1, z1], i) => {
+      const [x2, z2] = ring[(i + 1) % ring.length], l = Math.hypot(x2 - x1, z2 - z1);
+      if (!free[i] || sideOf(i) !== 'yard' || Math.min(l, 9) <= best) return;
+      best = Math.min(l, 9);
+      yardDoor = i;
+    });
+    if (yardDoor >= 0) door = true;
+  }
+  /** Longest wall of a shed that is free and looks on the yard. */
+  const longest = b.kind !== 'shed' ? 0 : Math.max(0, ...ring.map(([x1, z1], i) => {
+    const [x2, z2] = ring[(i + 1) % ring.length];
+    return free[i] && sideOf(i) === 'yard' ? Math.hypot(x2 - x1, z2 - z1) : 0;
+  }));
   let addressWall: { x: number; z: number; dx: number; dz: number; nx: number; nz: number; distance: number } | null = null;
 
   for (let i = 0; i < ring.length; i++) {
@@ -440,14 +474,14 @@ export function addBuilding(
       addressWall = { x: x1 + dx * 0.65, z: z1 + dz * 0.65, dx, dz, nx, nz, distance: toRoad };
     }
     if (noWalls) continue;
-    const party = occupied(mx + nx * 0.45, mz + nz * 0.45);
-    const open = hasWindows && !party && len > 2.2 && !(b.blank === 'all' || (b.blank && !facing)) && (facing || b.area > 240 || (b.id + i * 7) % 5 < 2);
+    const party = !free[i], side = sideOf(i);
+    const open = hasWindows && !party && len > 2.2 && !(b.blank === 'all' || (b.blank && !facing)) && (b.kind !== 'house' || side !== 'cold');
     const quad = (y0: number, y1: number, bucket: MeshBucket, u: number, v0: number, u0 = 0, colour = wall) =>
       bucket.quad([x1, y0, z1], [x2, y0, z2], [x2, y1, z2], [x1, y1, z1], u, v0, 1, colour, u0);
     const cellar = (y1: number) => out.plain.quad([x1, 0, z1], [x2, 0, z2], [x2, y1, z2], [x1, y1, z1], len / WINDOW_BAY, 0.3, 0.45, wall.clone().multiplyScalar(0.66));
     const report = facing && !party && !ownFront && b.blank !== 'all' && b.kind === 'house' && toRoad < 24 && len > 4 && b.h > 2.3;
     if (open) {
-      const bays = (facing && b.bays) || Math.max(1, Math.round(len / WINDOW_BAY));
+      const bays = b.kind !== 'house' ? Math.max(1, Math.round(len / WINDOW_BAY)) : (facing && b.bays) || (side === 'street' || facing ? frontBays(len) : Math.max(1, Math.round(len / 4.4)));
       const foot = b.base && storeys > 1 ? new THREE.Color(b.base) : wall;
       // Only the ground floor shows the plinth strip painted in the bottom of the tile.
       const raised = sill > 0.05;
@@ -462,9 +496,33 @@ export function addBuilding(
         pane(0.42, sill - 0.5, sill - 0.08, 0.025, CAP);
         pane(0.35, sill - 0.44, sill - 0.14, 0.035, GLASS);
       }
-      for (let s = 0; s < storeys; s++) quad(sill + tile * s, sill + tile * (s + 1), windowed, bays, s || raised ? 0.14 : 0, (b.id * 7 + i * 31 + s * 57) % 400, s ? wall : foot);
+      // The painted tile keeps its natural width, plain wall fills the space between the windows
+      const pitch = len / bays, glazed = b.kind === 'house' ? Math.min(pitch, WINDOW_BAY) : pitch;
+      const strip = (l0: number, l1: number, y0: number, y1: number, bucket: MeshBucket, u: number, v0: number, u0: number, colour: THREE.Color) => {
+        const at = (l: number, y: number) => [x1 + ((x2 - x1) * l) / len, y, z1 + ((z2 - z1) * l) / len];
+        bucket.quad(at(l0, y0), at(l1, y0), at(l1, y1), at(l0, y1), u, v0, 1, colour, u0);
+      };
+      for (let s = 0; s < storeys; s++) {
+        const [y0, y1, v0, colour] = [sill + tile * s, sill + tile * (s + 1), s || raised ? 0.14 : 0, s ? wall : foot];
+        const u0 = (b.id * 7 + i * 31 + s * 57) % 400;
+        if (pitch - glazed < 0.05) { strip(0, len, y0, y1, windowed, bays, v0, u0, colour); continue; }
+        const rest = (pitch - glazed) / 2;
+        for (let k = 0; k < bays; k++) strip(k * pitch + rest, (k + 1) * pitch - rest, y0, y1, windowed, 1, v0, u0 + k, colour);
+        for (let k = 0; k <= bays; k++) {
+          const [l0, l1] = [Math.max(0, k * pitch - rest), Math.min(len, k * pitch + rest)];
+          strip(l0, l1, y0, y1, out.plain, (l1 - l0) / WINDOW_BAY, v0, 0, colour);
+        }
+      }
       if (head < b.h - 0.01) quad(head, b.h, out.plain, len / WINDOW_BAY, 0.5);
       let doorAt: number | null = null, doorY = 0;
+      if (i === yardDoor) {
+        // Towards the street end of the yard wall, between two windows
+        const t = Math.max(1, Math.floor(bays / 2)) / (bays > 1 ? bays : 2);
+        const at = bays > 1 ? t : 0.12;
+        const [px, pz] = [x1 + (x2 - x1) * at, z1 + (z2 - z1) * at];
+        const up = sill > 0.35 && !occupied(px + nx * 1.1, pz + nz * 1.1) ? sill : 0;
+        addDoor(b, px, pz, (x2 - x1) / len, (z2 - z1) / len, nx, nz, out.dark, up, 1);
+      }
       if (!door && facing && bays >= 2 && len > 4.5) {
         // Between two window bays, off centre on longer fronts
         const t = Math.max(1, Math.min(bays - 1, Math.round(bays * (b.id % 2 ? 0.34 : 0.66)))) / bays;
@@ -481,18 +539,34 @@ export function addBuilding(
           const floor = sill + tile * (s + 1);
           return { floor, sill: floor + (tile * (v - 0.14)) / 0.86, head: floor + tile * 0.76 };
         });
-        out.fronts?.push({ id: b.id, x: mx, z: mz, nx, nz, len, h: b.h, bays, window: (w * len) / bays, sill: sill + (tile * (v - v0)) / (1 - v0), door: doorAt, doorY, upper, toRoad });
+        out.fronts?.push({ id: b.id, x: mx, z: mz, nx, nz, len, h: b.h, bays, window: w * glazed, sill: sill + (tile * (v - v0)) / (1 - v0), door: doorAt, doorY, upper, toRoad });
       }
     } else {
       quad(0, b.h, out.plain, len / WINDOW_BAY, 0);
       if (report) out.fronts?.push({ id: b.id, x: mx, z: mz, nx, nz, len, h: b.h, bays: 0, window: 0, sill: 0, door: null, doorY: 0, upper: [], toRoad });
+      const at = (l: number, y: number, o: number) => [mx + ((x2 - x1) / len) * l + nx * o, y, mz + ((z2 - z1) / len) * l + nz * o];
+      const panel = (l0: number, l1: number, y0: number, y1: number, o: number, colour: THREE.Color) => out.dark.quad(at(l0, y0, o), at(l1, y0, o), at(l1, y1, o), at(l0, y1, o), 1, 0, 1, colour);
+      // Sheds and halls: plank door and a small window towards the yard, a band of windows in halls. Which wall has them is a guess.
+      if (!party && !facing && side !== 'cold' && b.kind === 'shed' && b.h > 2.1 && len > 3 && len === longest) {
+        const wood = DOORS[(b.id + 1) % DOORS.length], l = len * (b.id % 2 ? 0.22 : -0.22);
+        panel(l - 0.52, l + 0.52, 0.04, Math.min(2.05, b.h - 0.12), 0.03, wood.clone().multiplyScalar(0.7));
+        panel(l - 0.45, l + 0.45, 0.06, Math.min(1.98, b.h - 0.16), 0.045, wood);
+        if (len > 4.4) for (const [w, o, colour] of [[0.42, 0.03, CAP], [0.34, 0.045, GLASS]] as const) panel(-l - w, -l + w, 1.24 - w * 0.2, 1.24 + w * 1.5, o, colour);
+      }
+      if (!party && b.kind === 'industrial' && len > 5 && b.h > 3) {
+        const n = Math.max(1, Math.round(len / 5.2)), top = b.h - 0.7;
+        for (let k = 0; k < n; k++) {
+          const l = ((k + 0.5) / n - 0.5) * len;
+          panel(l - 1.35, l + 1.35, top - 1.05, top + 0.05, 0.03, CAP);
+          for (const q of [-0.87, 0, 0.87]) panel(l + q - 0.4, l + q + 0.4, top - 0.98, top - 0.02, 0.045, GLASS);
+        }
+        if (facing && len > 9) panel(-1.7, 1.7, 0.04, Math.min(3.4, top - 1.3), 0.04, GARAGES[b.id % GARAGES.length]);
+      }
       // Garages open onto the street
       if (b.kind === 'shed' && facing && !party && toRoad < 14 && len > 2.6 && len < 8 && b.h > 2) {
-        const dx = (x2 - x1) / len, dz = (z2 - z1) / len;
         const w = Math.min(1.35, len / 2 - 0.25), top = Math.min(2.25, b.h - 0.2);
-        const at = (l: number, y: number, o: number) => [mx + dx * l + nx * o, y, mz + dz * l + nz * o];
         const colour = b.garage ? new THREE.Color(b.garage) : GARAGES[b.id % GARAGES.length];
-        for (const [l0, l1] of [[-w, -0.02], [0.02, w]]) out.dark.quad(at(l0, 0.06, 0.04), at(l1, 0.06, 0.04), at(l1, top, 0.04), at(l0, top, 0.04), 1, 0, 1, colour);
+        for (const [l0, l1] of [[-w, -0.02], [0.02, w]]) panel(l0, l1, 0.06, top, 0.04, colour);
       }
     }
   }
@@ -783,16 +857,21 @@ function addDormer(b: BuildingData, w: number[], roof: THREE.Color, front: { x: 
   }
 }
 
-/** One or two small windows in a street gable: `m` is the foot of the ridge, d along the wall, n outwards. */
+/**
+ * Windows in a gable: `m` is the foot of the ridge, d along the wall, n outwards. One or two towards the street. The gables that look at a
+ * neighbour have a single small window or hatch in all four pictures that show one, so every such gable gets one.
+ */
 function atticWindows(b: BuildingData, m: Pt, dx: number, dz: number, nx: number, nz: number, span: number, rise: number, front: { x: number; z: number } | null, out: BuildingBuckets): void {
-  if (b.kind !== 'house' || !front || rise <= 1.9 || b.blank) return;
-  const d = Math.hypot(front.x - m[0], front.z - m[1]);
-  if (d >= 24 || (nx * (front.x - m[0]) + nz * (front.z - m[1])) / Math.max(d, 0.1) <= 0.6) return;
+  if (b.kind !== 'house' || rise <= 1.5 || b.blank) return;
+  const d = front ? Math.hypot(front.x - m[0], front.z - m[1]) : 99;
+  const street = front !== null && d < 24 && (nx * (front.x - m[0]) + nz * (front.z - m[1])) / Math.max(d, 0.1) > 0.6;
   const v = (l: number, y: number, o: number) => [m[0] + dx * l + nx * o, b.h + y, m[1] + dz * l + nz * o];
   const y = rise * 0.26;
-  for (const l of span > 4.2 && rise > 3 ? [-0.95, 0.95] : [0]) {
-    out.dark.quad(v(l - 0.5, y - 0.06, 0.03), v(l + 0.5, y - 0.06, 0.03), v(l + 0.5, y + 1.0, 0.03), v(l - 0.5, y + 1.0, 0.03), 1, 0, 1, GUTTERS[2]);
-    out.dark.quad(v(l - 0.42, y, 0.045), v(l + 0.42, y, 0.045), v(l + 0.42, y + 0.92, 0.045), v(l - 0.42, y + 0.92, 0.045), 1, 0, 1, DARK);
+  const [half, tall] = street && rise > 1.9 ? [0.42, 0.92] : [0.3, 0.62];
+  const frame = b.id % 3 ? GUTTERS[2] : DOORS[1];
+  for (const l of street && span > 4.2 && rise > 3 ? [-0.95, 0.95] : [0]) {
+    out.dark.quad(v(l - half - 0.08, y - 0.06, 0.03), v(l + half + 0.08, y - 0.06, 0.03), v(l + half + 0.08, y + tall + 0.08, 0.03), v(l - half - 0.08, y + tall + 0.08, 0.03), 1, 0, 1, frame);
+    out.dark.quad(v(l - half, y, 0.045), v(l + half, y, 0.045), v(l + half, y + tall, 0.045), v(l - half, y + tall, 0.045), 1, 0, 1, DARK);
   }
 }
 

@@ -23,9 +23,14 @@
       <div class="splash-tools">
         <button class="lang-pill open-news" title="Čo je nové v hre" data-en-title="What is new in the game">📰<span class="label" data-en=" What’s new"> Novinky</span></button>
         <button class="lang-pill hidden" id="btn-install" data-en="📲 Install">📲 Nainštalovať</button>
+        <button class="lang-pill" data-lang="zah" title="Záhoráčtina">ZÁH</button>
         <button class="lang-pill" data-lang="sk" title="Slovenčina">SK</button>
         <button class="lang-pill" data-lang="en" title="English">EN</button>
         <button class="lang-pill open-settings" title="Nastavenia" data-en-title="Settings">⚙️</button>
+      </div>
+      <div id="update-note" class="update-note big hidden" role="status">
+        <span data-en="🆕 A new version of the game is ready!">🆕 Je tu nová verzia hry!</span>
+        <button id="btn-update" class="mini-btn go" data-en="🔄 Restart into the new version">🔄 Spustiť novú verziu</button>
       </div>
       <div class="splash-badge">OKRES MALACKY • ZÁHORIE • SLOVAKIA • 48.4667°N 16.9240°E</div>
       <h1 class="gta-title">GRAND THEFT AUTO</h1>
@@ -53,6 +58,7 @@
           <button class="spawn-pill" data-spawn="hall" data-en="🎭 Community hall">🎭 Spoločenský dom</button>
           <button class="spawn-pill" data-spawn="bus" data-en="🚌 Bus terminus Garáže">🚌 Konečná Garáže</button>
           <button class="spawn-pill" data-spawn="haban" data-en="🎣 Habán ponds">🎣 Rybníky Habán</button>
+          <button class="spawn-pill" data-spawn="templ" data-en="🎡 Templ (fair)">🎡 Templ — kolotoče</button>
           <button class="spawn-pill" data-spawn="bunker">🪖 WWII Bunker</button>
         </div>
       </div>
@@ -72,10 +78,6 @@
         <button id="consent-no" class="mini-btn" data-en="No">Nie</button>
       </div>
 
-      <div id="update-note" class="update-note hidden" role="status">
-        <span data-en="A new version of the game is ready.">Nová verzia hry je pripravená.</span>
-        <button id="btn-update" class="mini-btn go" data-en="🔄 Restart">🔄 Reštartovať</button>
-      </div>
       <button id="btn-play" class="btn-play" disabled data-en="LOADING MAP...">NAČÍTAVAM MAPU...</button>
 
       <div class="controls-preview for-keys">
@@ -91,8 +93,10 @@
         <div data-en="<span>V</span> Real Google Street View"><span>V</span> Skutočný Google Street View</div>
         <div data-en="<span>Tab</span> Map of the whole village"><span>Tab</span> Celá mapa Gajar</div>
         <div data-en="<span>T</span> Skip time (day and night change by themselves)"><span>T</span> Posunúť čas (deň a noc sa striedajú samy)</div>
+        <div data-en="<span>I</span> Calendar: customs and feasts, skip to any of their days"><span>I</span> Kalendár: zvyky a slávnosti, preskočiť na ktorýkoľvek deň</div>
         <div data-en="<span>Mouse</span> Camera • <span>Wheel</span> Zoom • <span>Esc</span> Free the cursor"><span>Myš</span> Kamera • <span>Koliesko</span> Priblíženie • <span>Esc</span> Uvoľniť kurzor</div>
-        <div data-en="<span>C</span> View, also first-person • <span>R</span> Radio • <span>H</span> Horn • <span>O</span> Settings • <span>P</span> Players • <span>1–6</span> Say something"><span>C</span> Pohľad, aj z vlastných očí • <span>R</span> Rádio • <span>H</span> Klaksón • <span>O</span> Nastavenia • <span>P</span> Hráči • <span>1–6</span> Povedať niečo</div>
+        <div data-en="<span>C</span> View, also first-person • <span>R</span> Radio • <span>H</span> Horn • <span>O</span> Settings"><span>C</span> Pohľad, aj z vlastných očí • <span>R</span> Rádio • <span>H</span> Klaksón • <span>O</span> Nastavenia</div>
+        <div class="for-online" data-en="<span>P</span> Players • <span>1–6</span> Say something"><span>P</span> Hráči • <span>1–6</span> Povedať niečo</div>
       </div>
       <div class="controls-preview for-touch">
         <div data-en="<span>Left thumb</span> Walk and drive"><span>Ľavý palec</span> Chôdza a jazda</div>
@@ -158,6 +162,8 @@
         <button id="btn-satellite" class="tool-btn active" title="Prepnúť satelitnú mapu [G]" data-en-title="Switch the aerial photograph [G]">🛰️ Satelit [G]</button>
         <button id="btn-time" class="tool-btn" title="Preskočiť na ráno / obed / západ slnka / noc [T]" data-en-title="Skip to morning / noon / sunset / night [T]">☀️ 10:00 [T]</button>
         <button id="btn-map" class="tool-btn" title="Veľká mapa Gajar [Tab]" data-en-title="Large map of Gajary [Tab]" data-en="🗺️<i> Map [Tab]</i>">🗺️<i> Mapa [Tab]</i></button>
+        <button id="btn-calendar" class="tool-btn" title="Zvyky a slávnosti v Gajaroch [I]" data-en-title="Customs and feasts in Gajary [I]">📅</button>
+        <button id="btn-update-hud" class="tool-btn accent hidden" title="Je tu nová verzia hry" data-en-title="A new version of the game is ready">🆕</button>
         <button id="btn-online" class="tool-btn hidden" title="Hráči online [P]" data-en-title="Players online [P]">👥 <b id="hud-online">1</b></button>
         <button id="btn-gamepad" class="tool-btn" title="Ukázať / skryť gamepad na obrazovke" data-en-title="Show / hide the on-screen gamepad"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4M15.5 11.5h.01M18 13.5h.01"/></svg></button>
         <button class="tool-btn" data-report="bug" title="Nahlásiť chybu na tomto mieste (GitHub)" data-en-title="Report a bug at this place (GitHub)">🐞</button>
@@ -235,7 +241,8 @@
         <h3 id="settings-title" data-en="⚙️ Settings">⚙️ Nastavenia</h3>
         <button id="btn-close-settings" class="close-btn" aria-label="Zavrieť">✕</button>
       </div>
-      <div id="settings-body"></div>
+      <div id="settings-tabs" role="tablist"></div>
+      <div id="settings-body" role="tabpanel"></div>
     </div>
   </div>
 
@@ -247,6 +254,18 @@
         <button id="btn-close-news" class="close-btn" aria-label="Zavrieť">✕</button>
       </div>
       <div id="news-body"></div>
+    </div>
+  </div>
+
+  <!-- Customs and feasts -->
+  <div id="calendar-modal" class="modal hidden">
+    <div class="settings-card calendar-card" role="dialog" aria-modal="true" aria-labelledby="calendar-title">
+      <div class="fullmap-header">
+        <h3 id="calendar-title" data-en="📅 What is on in Gajary">📅 Čo sa deje v Gajaroch</h3>
+        <button id="btn-close-calendar" class="close-btn" aria-label="Zavrieť">✕</button>
+      </div>
+      <p class="calendar-note" data-en="Every game day (24 minutes) the village keeps one custom, never two at once.">Každý herný deň (24 minút) sa v obci koná jeden zvyk, nikdy nie dva naraz.</p>
+      <div id="calendar-body"></div>
     </div>
   </div>
 

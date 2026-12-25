@@ -11,10 +11,13 @@ tracks: [src/world/Lakes.ts, src/entities/WaterLife.ts, src/gameplay/Fishing.ts,
 ## Water
 
 `Lakes` knows every pond of the map: is a point in the water, how far is the bank, how deep is it. Outlines are measured (OSM, see [Špek](../places/spek.md)); the depth is a
-**guess**: 60 cm per metre from the bank, down to 1.6 m. Canals are left out: one still walks over them.
+**guess**: 60 cm per metre from the bank, down to 1.6 m.
 
-- Only the player on foot gets in. The colliders along the bank carry `wet: 'shore'`, the railings of bridges `wet: 'rail'`; `resolveCircleCollision` skips the first for a
-  player who may enter and both for one who swims. Everybody else, cars included, asks without that and stops.
+**Canals** are part of it since 2026-12-25 (`canals`): 3.2 m wide as drawn and at most 0.85 m deep, both a **guess**, so one wades instead of swimming. Under roads and paths they run in a pipe. Both
+banks carry the same colliders as a pond (`closeCanals` in `GajaryWorld.ts`).
+
+- Only the player gets in, on foot or with a vehicle, which then [goes down](vehicles.md#water). The colliders along the bank carry `wet: 'shore'`, the railings of bridges `wet: 'rail'`; `resolveCircleCollision` skips the first for a
+  player who may enter and both for one who swims. Everybody else asks without that and stops.
 - From 1.05 m the player swims (`Humanoid.swim`): crawl when moving, treading water otherwise. Shift or the run button is faster.
 - Whoever comes from land onto a bridge stays dry; whoever is in the water already swims below it (`PlayerAndPeds.depth`).
 

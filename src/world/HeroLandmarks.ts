@@ -13,6 +13,8 @@ export const OWN_FRONT_IDS = new Set<number>([
   69871937,   // COOP Jednota East (Záhradná 47)
   904706064,  // Pizzeria Kino (Gráfova 1A)
   69870151,   // DHZO Gajary
+  69871598,   // Obecný úrad (TownHall.ts)
+  7000000532, // Pošta (TownHall.ts)
 ]);
 
 export interface MinOBB {
@@ -206,88 +208,6 @@ export function buildPhase2HeroLandmarks(
 
   const byId = new Map<number, BuildingData>();
   for (const b of mapData.buildings) byId.set(b.id, b);
-
-  // 1. Obecný úrad Gajary + Attached Pošta Gajary + Flower-Skirt Mannequin (Hlavná 67/105)
-  // Uses exact 11-point L-shaped OSM polygon so it NEVER clips sidewalks or roads!
-  const obec = byId.get(69871598);
-  if (obec) {
-    const roadPt = findNearestRoadPoint(mapData, obec.cx, obec.cz);
-    const obb = computeMinOBB(obec.pts, obec.area, roadPt);
-    const h = obec.h;
-
-
-    // Street-facing architectural attachments aligned to exact OBB & facing Hlavná (+Z)
-    const g = new THREE.Group();
-    g.position.set(obb.cx, 0, obb.cz);
-    g.rotation.y = obb.rotY;
-
-    const trimMat = new THREE.MeshLambertMaterial({ color: 0xf5f0dc });
-    const frontZ = obb.lenZ * 0.5;
-
-    // Subtle ridge parapet & civil siren mast
-    const mast = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.08, 0.1, 3.8, 6),
-      new THREE.MeshLambertMaterial({ color: 0x64748b })
-    );
-    mast.position.set(0, h + 3.4, 0);
-    g.add(mast);
-
-    // Slovak national flag & green Gajary municipal flag on front facade
-    const poleMat = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
-    for (const [fx, flagColor] of [[-2.4, 0x1d4ed8], [2.4, 0x2b6a3e]] as const) {
-      const fp = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.8, 6), poleMat);
-      fp.position.set(fx, 5.6, frontZ + 0.6);
-      fp.rotation.x = 0.5;
-      const flag = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.3, 0.8),
-        new THREE.MeshLambertMaterial({ color: flagColor, side: THREE.DoubleSide })
-      );
-      flag.position.set(fx, 6.4, frontZ + 1.2);
-      g.add(fp, flag);
-    }
-
-    // OBECNÝ ÚRAD GAJARY nameplate facing Hlavná
-    const obecSign = new THREE.Mesh(
-      new THREE.BoxGeometry(6.4, 1.2, 0.14),
-      new THREE.MeshLambertMaterial({
-        map: textures.createSignTexture('OBECNÝ ÚRAD GAJARY', 'HLAVNÁ 67/105', '#f5f0dc', '#1e293b', '#2b6a3e'),
-      })
-    );
-    obecSign.position.set(0, 5.1, frontZ + 0.2);
-    g.add(obecSign);
-
-    // Yellow SLOVENSKÁ POŠTA sign on right wing
-    const postaSign = new THREE.Mesh(
-      new THREE.BoxGeometry(4.2, 0.95, 0.14),
-      new THREE.MeshLambertMaterial({
-        map: textures.createSignTexture('SLOVENSKÁ POŠTA', 'GAJARY', '#f2c229', '#1a1a1a', '#1d4ed8'),
-      })
-    );
-    postaSign.position.set(-obb.lenX * 0.28, 3.8, frontZ + 0.25);
-    const canopy = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.24, 1.8), trimMat);
-    canopy.position.set(-obb.lenX * 0.28, 3.0, frontZ + 0.9);
-    g.add(postaSign, canopy);
-
-    // Iconic corner flower-skirt mannequin sculpture in round planter (kept neatly inside yard)
-    const planter = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.15, 1.0, 0.65, 14),
-      new THREE.MeshLambertMaterial({ color: 0xb5aea2 })
-    );
-    planter.position.set(obb.lenX * 0.42, 0.32, frontZ + 1.6);
-    const skirt = new THREE.Mesh(
-      new THREE.ConeGeometry(0.95, 1.5, 12),
-      new THREE.MeshLambertMaterial({ color: 0xe11d48 })
-    );
-    skirt.position.set(obb.lenX * 0.42, 1.35, frontZ + 1.6);
-    const torso = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.2, 0.25, 0.7, 8),
-      new THREE.MeshLambertMaterial({ color: 0xf8fafc })
-    );
-    torso.position.set(obb.lenX * 0.42, 2.35, frontZ + 1.6);
-    g.add(planter, skirt, torso);
-
-    group.add(g);
-  }
 
   // 2. COOP Jednota Center: hipped roof from the map data; canopy on columns and U Býka as on the Hlavná frame
   const coopC = byId.get(69871708);
@@ -601,7 +521,6 @@ export function buildPhase2HeroLandmarks(
 
   // 7. Signs for landmarks drawn by the generic builder (their gabled roofs come from the map data)
   for (const [id, title, sub, bg, fg, y] of [
-    [69871494, 'SPOLOČENSKÝ DOM', 'GAJARY', '#e6dec1', '#2b2d2f', 6.0],
     [308706278, 'ZDRAVOTNÉ STREDISKO', 'GAJARY', '#ffffff', '#1d4ed8', 2.75],
   ] as const) {
     const b = byId.get(id);

@@ -125,6 +125,7 @@ export class HudAndStreetView {
 
   /** Scoreboard of the football match. */
   private others: { x: number; z: number; name: string }[] = [];
+  private feast: { x: number; z: number; icon: string; name: string; on: boolean } | null = null;
 
   public updateMatch(m: { score: readonly [number, number]; left: number } | null): void {
     this.toggle('match-panel', m === null);
@@ -327,8 +328,11 @@ export class HudAndStreetView {
     goal: { x: number; z: number } | null;
     /** Other players. */
     others: { x: number; z: number; name: string }[];
+    /** What the village celebrates today; `on` while it lasts. */
+    feast: { x: number; z: number; icon: string; name: string; on: boolean } | null;
   }): void {
     this.others = opts.others;
+    this.feast = opts.feast;
     this.toggle('breath-row', opts.breath > 99.5);
     this.width('breath-fill', opts.breath);
     // Convert Three.js yaw (0 = +Z South, PI = -Z North, PI/2 = +X East) to compass degrees (0 = North, 90 = East)
@@ -513,6 +517,25 @@ export class HudAndStreetView {
       ctx.stroke();
     }
 
+    // Today's feast: its sign, at the edge when it is further away
+    if (this.feast) {
+      let [fx, fy] = [toMX(this.feast.x), toMY(this.feast.z)];
+      const far = Math.hypot(fx, fy) / (cx - 13);
+      if (far > 1) [fx, fy] = [fx / far, fy / far];
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.fillStyle = this.feast.on ? '#f59e0b' : 'rgba(15, 23, 42, 0.85)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(this.feast.icon, 0, 1);
+      ctx.restore();
+    }
+
     // Target blip (Mission step or Custom GPS Waypoint) — clamped to radar edge if far!
     const target = step ? { x: step.x, z: step.z, color: '#facc15' } : this.customWaypoint ? { ...this.customWaypoint, color: '#ec4899' } : null;
     if (target) {
@@ -676,6 +699,27 @@ export class HudAndStreetView {
       ctx.fillRect(lx - 2, ly - 10, labelW, 13);
       ctx.fillStyle = '#f8fafc';
       ctx.fillText(p.name, lx + 1, ly);
+    }
+
+    if (this.feast) {
+      const [fx, fz] = [mx(this.feast.x), mz(this.feast.z)];
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(fx, fz, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = '14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(this.feast.icon, fx, fz + 1);
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#111a26';
+      ctx.strokeText(this.feast.name, fx + 15, fz);
+      ctx.fillStyle = '#fde68a';
+      ctx.fillText(this.feast.name, fx + 15, fz);
+      ctx.textBaseline = 'alphabetic';
     }
 
     // Custom Waypoint

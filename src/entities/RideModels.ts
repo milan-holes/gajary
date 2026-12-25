@@ -1,0 +1,87 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { blob, join, paint, stick } from './Shapes';
+
+/** Moving parts of the rides on Templ, as one geometry each with the colours in the vertices. Shapes are typical of such rides, not of one real fair. */
+const WHITE = 0xf6f4ee, RED = 0xc9302c, YELLOW = 0xf2bd33, BLUE = 0x2f62ad, STEEL = 0xb7bdc3, DARK = 0x2a2c30;
+
+const box = (w: number, h: number, d: number, x: number, y: number, z: number, colour: number): THREE.BufferGeometry => paint(new THREE.BoxGeometry(w, h, d).translate(x, y, z), colour);
+const round = (r0: number, r1: number, h: number, y: number, colour: number, sides = 24): THREE.BufferGeometry => paint(new THREE.CylinderGeometry(r1, r0, h, sides).translate(0, y + h / 2, 0), colour);
+
+/** Cone or ring cut into slices of two colours. */
+function striped(r0: number, r1: number, h: number, y: number, colours: number[], n = 16): THREE.BufferGeometry {
+  return join(Array.from({ length: n }, (_, i) => paint(new THREE.CylinderGeometry(r1, r0, h, 2, 1, true, (i / n) * Math.PI * 2, (Math.PI * 2) / n).translate(0, y + h / 2, 0), colours[i % colours.length])));
+}
+
+/** Rows of bulbs, drawn with a material of their own that lights up in the evening. */
+export function bulbs(r: number, y: number, n: number, size = 0.06): THREE.BufferGeometry {
+  return mergeGeometries(Array.from({ length: n }, (_, i) => new THREE.IcosahedronGeometry(size, 0).translate(Math.cos((i / n) * Math.PI * 2) * r, y, Math.sin((i / n) * Math.PI * 2) * r)));
+}
+
+/** A white swan one sits in: hollow back with a red seat, wings laid on, long neck. Faces +Z, its underside is at 0. */
+export const swan = (): THREE.BufferGeometry => {
+  const neck: [number, number, number][] = [[0, 0.62, 0.62], [0, 0.95, 0.96], [0, 1.28, 0.99], [0, 1.55, 0.84], [0, 1.72, 0.84], [0, 1.76, 0.97]];
+  const parts = [
+    blob(0.47, 0.42, 0.92, [0, 0.42, 0], WHITE, 14), blob(0.3, 0.2, 0.42, [0, 0.72, -0.82], WHITE, 10), blob(0.16, 0.12, 0.3, [0, 0.9, -1.12], WHITE, 8),
+    blob(0.3, 0.3, 0.32, [0, 0.62, 0.66], WHITE, 10), blob(0.34, 0.36, 0.09, [0, 0.98, -0.42], RED, 10),
+    blob(0.12, 0.11, 0.17, [0, 1.76, 0.98], WHITE, 9), stick([0, 1.75, 1.1], [0, 1.69, 1.34], 0.06, 0.02, 0xe8791e, 7), blob(0.05, 0.05, 0.06, [0, 1.8, 1.12], DARK, 6),
+    stick([0, 1.02, 0.62], [0, 1.02, 0.36], 0.02, 0.02, STEEL),
+  ];
+  for (let i = 0; i + 1 < neck.length; i++) parts.push(stick(neck[i], neck[i + 1], 0.15 - i * 0.018, 0.13 - i * 0.018, WHITE, 10), blob(0.132 - i * 0.018, 0.132 - i * 0.018, 0.132 - i * 0.018, neck[i + 1], WHITE, 9));
+  for (const s of [-1, 1]) {
+    parts.push(blob(0.04, 0.03, 0.04, [s * 0.09, 1.8, 1.05], DARK, 5));
+    for (let k = 0; k < 3; k++) parts.push(blob(0.07, 0.2 - k * 0.03, 0.62 - k * 0.12, [s * (0.47 + k * 0.03), 0.66 + k * 0.07, -0.22 - k * 0.12], k % 2 ? 0xe4e6e8 : WHITE, 9));
+  }
+  return join(parts);
+};
+export const swanArm = (r: number): THREE.BufferGeometry => join([stick([0.4, 0, 0.12], [r - 0.35, 0, 0.12], 0.05, 0.04, BLUE), stick([0.4, 0, -0.12], [r - 0.35, 0, -0.12], 0.05, 0.04, BLUE), box(0.12, 0.1, 0.5, r - 0.32, 0, 0, STEEL)]);
+/** Middle of the swan carousel: painted drum and a small striped roof with a ball on top. */
+export const swanHub = (): THREE.BufferGeometry => join([
+  round(1.05, 0.95, 0.75, 0.12, BLUE), striped(0.72, 0.72, 2, 0.85, [WHITE, 0x8fc3e8, WHITE, 0xf3a9bf]), striped(2, 0.05, 0.95, 2.95, [RED, WHITE]), striped(2, 2, 0.22, 2.75, [YELLOW, BLUE]), blob(0.17, 0.17, 0.17, [0, 3.98, 0], YELLOW, 8),
+]);
+
+/** Mast and turning crown of the chain carousel. */
+export const mast = (h: number): THREE.BufferGeometry => join([round(0.42, 0.3, h, 0.3, BLUE, 14), striped(1.35, 0.42, 1.2, 0.35, [WHITE, RED], 12), round(0.5, 0.5, 0.3, h - 0.5, YELLOW, 14)]);
+export const crown = (r: number): THREE.BufferGeometry => {
+  const parts = [striped(r + 0.45, 0.25, 1.15, 0.12, [RED, YELLOW], 16), striped(r + 0.45, r + 0.45, 0.55, -0.42, [WHITE, BLUE, WHITE, RED], 16), striped(0.9, 0.6, 0.9, -1.1, [YELLOW, RED], 12), blob(0.22, 0.22, 0.22, [0, 1.42, 0], YELLOW, 8)];
+  for (let i = 0; i < 8; i++) {
+    const a = ((i + 0.5) / 8) * Math.PI * 2;
+    parts.push(stick([0, 0, 0], [Math.cos(a) * (r + 0.4), -0.05, Math.sin(a) * (r + 0.4)], 0.05, 0.04, STEEL));
+  }
+  return join(parts);
+};
+/** Seat on four chains; hangs from the origin, looks towards +Z. The seat itself is `long` below. */
+export const chainSeat = (long: number, colour: number): THREE.BufferGeometry => {
+  const y = -long, parts = [box(0.46, 0.05, 0.42, 0, y, 0, colour), box(0.46, 0.4, 0.05, 0, y + 0.2, -0.22, colour), stick([-0.24, y + 0.3, 0.24], [0.24, y + 0.3, 0.24], 0.012, 0.012, STEEL, 5)];
+  for (const s of [-1, 1]) {
+    parts.push(stick([s * 0.13, 0, 0], [s * 0.24, y + 0.75, 0], 0.011, 0.011, 0x8f969c, 4), stick([s * 0.24, y + 0.75, 0], [s * 0.24, y, 0.2], 0.01, 0.01, 0x8f969c, 4), stick([s * 0.24, y + 0.75, 0], [s * 0.24, y, -0.2], 0.01, 0.01, 0x8f969c, 4));
+  }
+  return join(parts);
+};
+
+/** Turning plate of the Calypso with its lit column, and one of the four crosses with four cars. */
+export const calypsoPlate = (r: number): THREE.BufferGeometry => join([
+  striped(r, 0.6, 0.12, 0.32, [0x31508c, 0x3f66ab], 24), striped(r, r, 0.24, 0.1, [YELLOW, RED, WHITE], 24), striped(0.62, 0.42, 1.9, 0.4, [YELLOW, RED], 12), striped(1.15, 0.1, 0.55, 2.3, [WHITE, BLUE], 12), blob(0.2, 0.2, 0.2, [0, 2.95, 0], YELLOW, 8),
+]);
+export const calypsoCross = (r: number, colour: number): THREE.BufferGeometry => {
+  const parts = [round(0.3, 0.2, 0.42, 0.42, STEEL, 10)];
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2, turn = (g: THREE.BufferGeometry) => g.rotateY(-a);
+    parts.push(turn(stick([0, 0.6, 0], [r, 0.6, 0], 0.06, 0.05, STEEL)));
+    // Tub, open towards the front, with a padded back; the one inside looks along +Z
+    parts.push(turn(blob(0.5, 0.32, 0.56, [r, 0.82, 0.02], colour, 12)), turn(blob(0.42, 0.42, 0.12, [r, 1.22, -0.42], colour, 10)), turn(blob(0.34, 0.33, 0.06, [r, 1.22, -0.35], WHITE, 10)));
+    parts.push(turn(stick([r - 0.4, 1.12, 0.32], [r + 0.4, 1.12, 0.32], 0.022, 0.022, STEEL)));
+  }
+  return join(parts);
+};
+
+/** Dodgem: rubber ring, rounded body, wheel, and the pole up to the live netting. */
+export const dodgem = (colour: number, up: number): THREE.BufferGeometry => {
+  const ring = paint(new THREE.TorusGeometry(0.66, 0.13, 8, 20).rotateX(Math.PI / 2).scale(0.92, 1, 1.32).translate(0, 0.27, 0), DARK);
+  return join([
+    ring, blob(0.6, 0.3, 0.86, [0, 0.36, 0], colour, 14), blob(0.42, 0.22, 0.36, [0, 0.56, 0.5], colour, 10), blob(0.4, 0.4, 0.12, [0, 0.82, -0.48], colour, 10), blob(0.32, 0.3, 0.07, [0, 0.82, -0.4], DARK, 10),
+    stick([0, 0.62, 0.5], [0, 0.86, 0.24], 0.02, 0.02, DARK), paint(new THREE.TorusGeometry(0.15, 0.018, 6, 14).rotateX(-0.75).translate(0, 0.87, 0.23), DARK),
+    stick([0, 0.4, -0.66], [0, up, -0.86], 0.022, 0.014, STEEL), box(0.04, 0.04, 0.34, 0, up, -0.86, STEEL),
+    blob(0.07, 0.06, 0.03, [-0.24, 0.52, 0.82], 0xfff3c4, 6), blob(0.07, 0.06, 0.03, [0.24, 0.52, 0.82], 0xfff3c4, 6),
+  ]);
+};

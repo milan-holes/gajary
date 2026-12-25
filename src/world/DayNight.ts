@@ -52,6 +52,8 @@ export interface DayNightTargets {
 /** Continuous clock: sky dome, sun and moon, stars, street lamps, lit windows, headlight beam. */
 export class DayNight {
   public hour = 10;
+  /** Game days since the first visit: the village celebrates something else on each, see gameplay/Calendar.ts. */
+  public day = 0;
   public night = 0;
   private readonly dome: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
   private readonly pool: THREE.PointLight[] = [];
@@ -175,10 +177,18 @@ export class DayNight {
     this.target = next;
   }
 
+  /** An hour past midnight, such as 26, is that of the next day. */
   public set(hour: number): void {
+    this.day += Math.max(0, Math.floor(hour / 24));
     this.hour = ((hour % 24) + 24) % 24;
     this.target = null;
     this.apply();
+  }
+
+  /** Go straight to a moment of a later day. */
+  public jump(days: number, hour: number): void {
+    this.day += Math.max(0, days);
+    this.set(hour);
   }
 
   public clock(): string {
@@ -201,6 +211,7 @@ export class DayNight {
     }
     if (this.hour >= 24) {
       this.hour -= 24;
+      this.day++;
       if (this.target !== null) this.target -= 24;
     }
     this.apply();

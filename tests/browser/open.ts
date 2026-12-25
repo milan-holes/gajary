@@ -1,21 +1,23 @@
 import { chromium, type Browser, type Page } from 'playwright';
 
 export interface Person { x: number; z: number; role: string; mood: string; brave?: boolean; knockedDown: number }
-export interface Machine { x: number; z: number; yaw: number; speed: number; ridden?: boolean; parked: boolean; spec: { kind: string; height: number } }
+export interface Machine { x: number; z: number; yaw: number; speed: number; ridden?: boolean; parked: boolean; isPolice: boolean; isPlayer: boolean; guard?: boolean; sink: number; hp: number; spec: { kind: string; height: number } }
 /** Private parts of the game the tests look at. */
 interface Game {
-  playerPeds: { state: { x: number; y: number; z: number; yaw: number; hp: number }; others: (Person & { roamer: boolean; gone: boolean; robbed: number })[]; peds: Person[]; swimming: boolean };
+  playerPeds: { state: { x: number; y: number; z: number; yaw: number; hp: number }; others: (Person & { roamer: boolean; gone: boolean; robbed: number })[]; peds: Person[]; swimming: boolean; depth: number; arrested: number | null };
   fishing: { phase: string; left: number; caught: number };
-  dayNight: { set(hour: number): void };
-  match: { running: boolean; left: number; score: [number, number] };
-  world: { roadBlocks: { x: number; z: number; yaw: number }[]; resolveCircleCollision(x: number, z: number, r: number): { hit: boolean }; roomAt(x: number, z: number): { id: string } | null; gates: { list: { a: [number, number]; b: [number, number]; swing: number }[] }; bells: { x: number; z: number; gate: boolean }[]; pub: { bar: { x: number; z: number } }; lakes: { waters: { name: string; cx: number; cz: number }[]; under(x: number, z: number): object | null } };
+  dayNight: { hour: number; day: number; set(hour: number): void };
+  match: { running: boolean; friendly: boolean; left: number; score: [number, number] };
+  world: { roadBlocks: { x: number; z: number; yaw: number }[]; resolveCircleCollision(x: number, z: number, r: number): { hit: boolean }; roomAt(x: number, z: number): { id: string } | null; gates: { list: { a: [number, number]; b: [number, number]; swing: number }[] }; bells: { x: number; z: number; gate: boolean }[]; pub: { bar: { x: number; z: number } }; lakes: { canals: [[number, number], [number, number]][]; waters: { name: string; cx: number; cz: number }[]; under(x: number, z: number): object | null } };
   missions: { activeMission: { title: string } | null };
   startMission(): void;
   stopMission(): void;
-  vehicleSystem: { vehicles: Machine[] };
+  vehicleSystem: { damage: { has(v: Machine): boolean }; vehicles: Machine[]; spawnVehicle(kind: string, x: number, z: number, yaw: number, colour: number, plate: string): Machine };
   riders: { list: { v: Machine; body: { root: { visible: boolean } } }[] };
   activeVehicle: Machine | null;
   activities: {
+    rides: { on: { left: number; plan: { id: string } } | null; list: { plan: { id: string; x: number; z: number; gate: { x: number; z: number } } }[] };
+    feasts: { now: { feast: { id: string }; calls?: { x: number; z: number; done: boolean }[]; use(x: number, z: number): boolean } | null };
     drinking: { level: number };
     race: { running: boolean; signUp: { x: number; z: number }; drivers: { me: boolean; s: number; v: Machine }[]; course: { length: number; point(s: number): { x: number; z: number; yaw: number } } };
     beer: { contest: { round: number; pause: number; mark: number; zone: number; lives: number; over: string | null } | null; place: { x: number; z: number } };
@@ -66,9 +68,11 @@ export async function openGame(url: string, settings: Record<string, unknown> = 
     if (held.length === code.length) throw new Error('main.ts no longer has the lines this test holds on to');
     await r.fulfill({ response: answer, body: held });
   });
+  // Playing with others is switched off in the game for now; what is there of it goes on being tested
+  if (settings.online) await page.route('**/online/offered.ts*', (r) => r.fulfill({ contentType: 'text/javascript', body: 'export const ONLINE = true;' }));
   await page.addInitScript((saved) => {
     // Only at the first visit: a reload finds what the player has set
-    if (!localStorage.getItem('gta-gajary-settings')) localStorage.setItem('gta-gajary-settings', JSON.stringify({ quality: 'low', lang: 'sk', ...saved }));
+    if (!localStorage.getItem('gta-gajary-settings')) localStorage.setItem('gta-gajary-settings', JSON.stringify({ quality: 'low', lang: 'sk', langPicked: true, ...saved }));
     // A headless browser that has caught the mouse sends itself mouse events without end, until nothing else gets through.
     // The game can do without: it is refused after Esc and in embedded pages as well
     Element.prototype.requestPointerLock = () => Promise.reject(new Error('refused by the test'));

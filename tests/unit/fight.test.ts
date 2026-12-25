@@ -1,5 +1,8 @@
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { Arms, BLOCKED, MOVES, anger, lands, pursue, takeHit, target, type Fighter, type Move } from '../../src/gameplay/Fight';
+import { Arms, BLOCKED, MOVES, anger, lands, pursue, stepIn, takeHit, target, type Fighter, type Move } from '../../src/gameplay/Fight';
+import { HEROES } from '../../src/entities/Characters';
+import { Humanoid } from '../../src/entities/Humanoid';
 
 const someone = (x: number, z: number, patch: Partial<Fighter> = {}): Fighter => ({ x, z, yaw: 0, hp: 100, mood: 'calm', temper: 0, cooldown: 0, knockedDown: 0, stagger: 0, guard: 0, move: null, wind: 0, retreat: 0, side: 1, ...patch });
 
@@ -44,7 +47,7 @@ describe('fight', () => {
     const arms = new Arms();
     expect(arms.strike('kick')).toBe(true);
     expect(arms.update(0.1)).toBe(false);
-    expect(arms.update(0.2)).toBe(true);
+    expect(arms.update(0.25)).toBe(true);
     expect(arms.strike('punch')).toBe(false);
     arms.update(0.4);
     expect(arms.move).toBe('jab');
@@ -93,6 +96,31 @@ describe('fight', () => {
     pursue(f, me, 0.01, 3, true, () => 0.1);
     expect(f.move).toBe('jab');
     expect(pursue(f, { x: 0, z: -2 }, 1, 3).strike).toBeNull();
+  });
+
+  it.each([['jab', 'foreL'], ['cross', 'foreR'], ['hook', 'foreL'], ['uppercut', 'foreR']] as const)('%s: the fist arrives at the face, not beside it', (move, arm) => {
+    const body = new Humanoid(HEROES[0].look);
+    body.blow(0.45, move);
+    body.root.updateMatrixWorld(true);
+    const fist = body.root.getObjectByName(arm)!.localToWorld(new THREE.Vector3(0, -0.29, 0));
+    expect(Math.abs(fist.x)).toBeLessThan(0.1);
+    expect(fist.y).toBeGreaterThan(1.42);
+    expect(fist.y).toBeLessThan(1.62);
+    // Not further away than where the other one stands when it lands
+    expect(fist.z).toBeGreaterThan(MOVES[move].touch - 0.2);
+    expect(fist.z).toBeLessThan(MOVES[move].touch + 0.12);
+  });
+
+  it('whoever strikes steps in until the fist touches', () => {
+    for (const move of Object.keys(MOVES) as Move[]) {
+      const spec = MOVES[move];
+      expect(spec.touch).toBeLessThan(spec.reach);
+      // From the edge of its reach, over the time the blow takes to arrive
+      let d = Math.min(spec.reach, 1.6);
+      for (let left = spec.lands; left > 0; left -= 1 / 60) d -= stepIn(move, d, left) / 60;
+      expect(d, move).toBeLessThan(spec.touch + 0.12);
+      expect(d, move).toBeGreaterThan(spec.touch - 0.12);
+    }
   });
 
   it('those whose turn it is not keep their distance', () => {

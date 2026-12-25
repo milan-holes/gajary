@@ -15,17 +15,28 @@ export interface MoveSpec {
   push: number;
   /** Breath it costs, of 100. */
   effort: number;
+  /** Metres between the two at which fist or foot touches. Whoever strikes from further away steps in while the blow is on its way. */
+  touch: number;
 }
 
 /** The four punches follow each other as long as one keeps hitting; together they put a fresh person down. */
 export const MOVES: Record<Move, MoveSpec> = {
-  jab: { reach: 1.65, damage: 16, time: 0.3, lands: 0.11, push: 1.2, effort: 7 },
-  cross: { reach: 1.7, damage: 22, time: 0.36, lands: 0.14, push: 1.8, effort: 9 },
-  hook: { reach: 1.5, damage: 28, time: 0.42, lands: 0.18, push: 2.4, effort: 12 },
-  uppercut: { reach: 1.45, damage: 36, time: 0.5, lands: 0.21, push: 3.2, effort: 16 },
-  kick: { reach: 2.05, damage: 30, time: 0.6, lands: 0.25, push: 4.6, effort: 20 },
+  jab: { reach: 1.65, damage: 16, time: 0.42, lands: 0.17, push: 1.6, effort: 7, touch: 0.86 },
+  cross: { reach: 1.7, damage: 22, time: 0.5, lands: 0.2, push: 2.3, effort: 9, touch: 0.86 },
+  hook: { reach: 1.5, damage: 28, time: 0.56, lands: 0.24, push: 2.8, effort: 12, touch: 0.72 },
+  uppercut: { reach: 1.45, damage: 36, time: 0.62, lands: 0.27, push: 3.6, effort: 16, touch: 0.66 },
+  kick: { reach: 2.05, damage: 30, time: 0.72, lands: 0.3, push: 5, effort: 20, touch: 1.08 },
 };
 const COMBO: Move[] = ['jab', 'cross', 'hook', 'uppercut'];
+
+/** Fastest step into a blow, metres per second: a step back in time still helps. */
+const LUNGE = 5.2;
+
+/** Speed towards the other one, `d` metres away, with `left` seconds until the blow arrives. */
+export const stepIn = (move: Move, d: number, left: number): number => Math.max(-1, Math.min(LUNGE, (d - MOVES[move].touch) / Math.max(0.05, left)));
+
+/** How long somebody reels from a blow. */
+export const reel = (move: Move): number => (move === 'uppercut' || move === 'kick' ? 0.62 : 0.44);
 
 /** Half of the angle in front of the striker. */
 const AIM = 1.05;
@@ -84,7 +95,7 @@ export function takeHit(f: Fighter, damage: number, move: Move = 'jab', down = 7
   const blocked = f.guard > 0 && f.stagger <= 0 && move !== 'kick';
   f.hp -= damage * (blocked ? BLOCKED : 1);
   if (blocked && f.hp > 0) return 'blocked';
-  f.stagger = move === 'uppercut' || move === 'kick' ? 0.5 : 0.32;
+  f.stagger = reel(move);
   // Whoever is hit does not finish their own blow
   f.move = null;
   f.wind = f.guard = 0;
@@ -152,6 +163,11 @@ export class Arms {
     this.step = 0;
   }
 
+  /** Seconds until the current blow arrives, 0 once it has. */
+  public get left(): number {
+    return this.move && !this.arrived ? Math.max(0, (MOVES[this.move].lands * this.time) / MOVES[this.move].time - this.t) : 0;
+  }
+
   /** `true` in the moment the blow arrives. */
   public update(dt: number): boolean {
     this.rest += dt;
@@ -210,11 +226,12 @@ export function pursue(f: Fighter, foe: { x: number; z: number; striking?: boole
   if (f.stagger > 0) return next;
   if (f.move) {
     f.wind -= dt;
-    if (f.wind > 0) return { ...next, speed: 0.6 };
+    // Weight back first, then the step in
+    if (f.wind > 0) return { ...next, speed: f.wind < MOVES[f.move].lands ? stepIn(f.move, d, f.wind) : 0 };
     if (lands(f, foe, MOVES[f.move].reach)) next.strike = f.move;
     f.move = null;
     f.cooldown = 0.7 + rand() * 0.9;
-    if (rand() < 0.35) f.retreat = 0.45;
+    if (rand() < 0.6) f.retreat = 0.4;
     return next;
   }
   if (f.retreat > 0 && d < 3) return { ...next, speed: -1.8 };

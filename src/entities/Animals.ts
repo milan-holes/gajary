@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { AreaData } from '../types';
 import type { GajaryWorld } from '../world/GajaryWorld';
+import { onGround } from '../world/Stadium';
 import { WATER_LEVEL } from '../world/Lakes';
 import { hash } from '../world/Decorations';
 import { turnTo } from '../gameplay/Fight';
@@ -84,7 +85,7 @@ interface Duck {
 /** How far animals are drawn and kept moving. */
 const REACH = 95;
 /** Places with people, crumbs and flat ground. That pigeons sit there is a guess. */
-const SQUARES: [number, number][] = [[-20, 30], [30, 34], [98, 70], [80, 104], [150, -8], [92, -5], [-66, -4], [-40, -596]];
+const SQUARES: [number, number][] = [[-20, 30], [30, 34], [98, 70], [80, 104], [150, -8], [92, -5], [-66, -4]];
 
 const EYE = 0x14110f;
 
@@ -164,7 +165,7 @@ export class Animals {
         if (i === 0 ? Math.hypot(px, pz) > 90 : Math.hypot(px, pz) > 750) continue;
         const at = this.world.resolveCircleCollision(px + 3, pz + 3, 0.6);
         const d = Math.min(400, ...this.dogs.map((o) => Math.hypot(o.x - at.x, o.z - at.z)));
-        if (d > far && this.free(at.x, at.z, 0.5)) [best, far] = [at, d];
+        if (d > far && this.free(at.x, at.z, 0.5) && !onGround(at.x, at.z, 5)) [best, far] = [at, d];
       }
       const at = best ?? this.world.resolveCircleCollision(-24 + i, 38, 0.6);
       this.dogs.push({
@@ -184,7 +185,7 @@ export class Animals {
       const away = Math.atan2(b.cx - road.x, b.cz - road.z);
       for (const [turn, far] of [[0, 11], [0.6, 11], [-0.6, 11], [1.3, 10], [-1.3, 10], [0, 15]]) {
         const x = b.cx + Math.sin(away + turn) * far, z = b.cz + Math.cos(away + turn) * far;
-        if (homes.some((h) => Math.hypot(h.x - x, h.z - z) < 110) || !this.free(x, z, 1.8) || this.world.index.nearestRoad(x, z, 6, () => true)) continue;
+        if (homes.some((h) => Math.hypot(h.x - x, h.z - z) < 110) || !this.free(x, z, 1.8) || onGround(x, z, 14) || this.world.index.nearestRoad(x, z, 6, () => true)) continue;
         homes.push({ x, z });
         break;
       }
@@ -380,7 +381,7 @@ export class Animals {
       if (!road) continue;
       const l = road.d || 1, off = road.road.width / 2 + 0.7;
       const to = { x: road.x + ((x - road.x) / l) * off, z: road.z + ((z - road.z) / l) * off };
-      if (!this.free(to.x, to.z, 0.4)) continue;
+      if (!this.free(to.x, to.z, 0.4) || onGround(to.x, to.z)) continue;
       Object.assign(d, { mood: 'roam', to, left: 25 });
       return;
     }

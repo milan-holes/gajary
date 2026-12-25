@@ -1,7 +1,7 @@
 ---
 title: "Vehicles"
 type: architecture
-summary: "Vehicle kinds, models near and far, traffic, villagers on bicycles and scooters, stealing, the view from the driver's seat, and how parked vehicles are placed."
+summary: "Vehicle kinds, models near and far, traffic, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the view from the driver's seat, and how parked vehicles are placed."
 updated: 2026-12-25
 tracks: [src/entities/VehicleSystem.ts, src/entities/VehicleModels.ts, src/entities/ParkedFleet.ts, src/entities/Riders.ts, src/entities/Cockpit.ts]
 ---
@@ -28,7 +28,25 @@ bicycles were buried up to a third of the wheel. See [Paving](world-building.md#
 the right half, two-wheelers 0.7 m from the edge. Cars slow down behind a rider and swing round to the left. A rider who meets something at the edge keeps to the middle for a while; only when that does not help do they
 turn back. Cars stop for a player nearby, riders only for one who stands in their way.
 
+Since 2026-12-25 cars also stop for any person standing in their lane (`people`, set each frame), not only for the player.
+
 `closeStreets` empties the streets for the [tractor race](minigames.md#need-for-tractor). A vehicle with `puppet` is moved by somebody else, a rival or another [player](online.md): the traffic code leaves it alone and it cannot be stolen.
+
+## Solid bodies
+
+- `keepOff(x, z, r)` pushes a person out of every vehicle as an oriented box; `PlayerAndPeds.solid` asks it after the walls. Before that one walked through cars.
+- `bump` handles two vehicles as rows of circles along their length. The lighter one gives way, a parked one has its handbrake on, the bus never moves.
+- A moving vehicle that meets the player on foot throws them down (`runDown` in `main.ts`), harder with more speed.
+
+## Water
+
+`surface` lowers the wheels into [ponds and canals](nature.md#water). Where it is too deep the engine drowns: `sink` and `sunk` let the vehicle go down, `onSink` puts the player into the water, and
+after half a minute out of sight the vehicle returns to a road. Bridges and pipes under roads carry everybody.
+
+## Sitting on two wheels
+
+`Seat` (from `VehicleSystem.riderSeat`) tells `Humanoid.mount` where saddle, grips and pegs are. Getting on takes 0.85 s (`MOUNTING`): beside it, a leg over the saddle, down. Feet are on pegs or pedals, the body leans with the
+bend, and one foot goes to the ground when standing. A scooter is pushed off with one foot.
 
 ## Riders
 

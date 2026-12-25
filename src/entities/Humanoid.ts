@@ -39,6 +39,11 @@ export interface Seat {
   steer: number;
   /** Angle of the handlebar. */
   turn: number;
+  /** Where the left foot rests, seen from the ground below the saddle; for a bicycle the axle of the pedals. */
+  pegs: { x: number; y: number; z: number };
+  speed: number;
+  /** 0 … 1: how far the rider has got on. */
+  mounted: number;
   frame: THREE.Object3D;
 }
 
@@ -470,15 +475,45 @@ export class Humanoid {
     this.rot('head', -run * 0.12 - breathe, s * 0.07 * k);
     this.rot('hips', 0, s * 0.07 * k, Math.cos(phase) * 0.025 * k);
     this.bones[B.hips].position.y = JOINT.hips[1] - 0.012 * k + Math.abs(Math.cos(phase)) * (0.022 + run * 0.03) * k;
+    this.bones[B.hips].position.z = 0;
   }
 
-  airborne(): void {
-    this.rot('thighL', -0.7);
-    this.rot('thighR', -0.15);
-    this.rot('shinL', 0.95);
-    this.rot('shinR', 0.6);
-    this.rot('armL', -0.5, 0, 0.5);
-    this.rot('armR', -0.3, 0, -0.5);
+  /**
+   * In the air. `rise`: upward speed as a share of the take-off, 1 at the start, -1 when landing. The arms stay close to the body and bent; from
+   * standing both swing up in front, out of a run they go on as in a stride. Laid over `walk`.
+   */
+  airborne(rise = 0.3): void {
+    const run = Math.min(1, this.blend), up = Math.max(0, rise), down = Math.max(0, -rise), top = 1 - Math.abs(rise);
+    const mix = (stand: number, running: number) => stand + (running - stand) * run;
+    // Pushing off with stretched legs, knees drawn up at the top, legs reaching for the ground
+    this.rot('thighL', mix(-0.12 - top * 0.62 - down * 0.32, -0.75 - top * 0.35 + down * 0.35), 0, 0.03);
+    this.rot('thighR', mix(-0.05 - top * 0.5 - down * 0.28, 0.55 - top * 0.35 - down * 0.65), 0, -0.03);
+    this.rot('shinL', mix(0.12 + top * 1.05 + down * 0.42, 0.75 + top * 0.4 - down * 0.5));
+    this.rot('shinR', mix(0.12 + top * 0.95 + down * 0.38, 0.85 + top * 0.35 - down * 0.5));
+    this.rot('armL', mix(-0.95 - up * 0.45 + down * 0.6, 0.62 - down * 0.35), 0, 0.1 + down * 0.14);
+    this.rot('armR', mix(-0.85 - up * 0.45 + down * 0.55, -0.8 + down * 0.35), 0, -0.1 - down * 0.14);
+    this.rot('foreL', mix(-0.95, -1.25));
+    this.rot('foreR', mix(-0.9, -1.3));
+    this.rot('spine', 0.1 + top * 0.12 + down * 0.1 + run * 0.06, 0);
+    this.rot('head', -0.08 - top * 0.05 + down * 0.1);
+    this.rot('hips', 0);
+    this.bones[B.hips].position.y = JOINT.hips[1];
+  }
+
+  /** Giving way in the knees: before a jump and after landing. `k` from 0 to 1, laid over `walk`. */
+  crouch(k: number): void {
+    const bend = 0.95 * k;
+    for (const side of ['L', 'R'] as const) {
+      const b = this.bones[B[`thigh${side}`]].rotation, s = this.bones[B[`shin${side}`]].rotation, a = this.bones[B[`arm${side}`]].rotation;
+      b.x -= bend * 0.55;
+      s.x += bend;
+      a.x += 0.35 * k;
+    }
+    this.bones[B.spine].rotation.x += 0.3 * k;
+    this.bones[B.head].rotation.x -= 0.18 * k;
+    // Thigh and shin fold, the feet stay where they are
+    this.bones[B.hips].position.y -= 0.11 * k;
+    this.bones[B.hips].position.z -= 0.05 * k;
   }
 
   /**
@@ -531,86 +566,147 @@ export class Humanoid {
 
   /**
    * One blow, `t` from 0 to 1: drawing back, out, and home again. It arrives where `out` is largest, at about 0.4, as in `MOVES`. The whole body goes
-   * with it: hips and shoulders turn, the weight comes forward.
+   * with it: it winds up away from the fist, then hips and shoulders turn into it and the weight goes onto the front foot. The angles of the arm at
+   * `out` = 1 are solved so that the fist is on the middle line at the height of the other's face; a test holds on to that.
    */
   blow(t: number, move: Move): void {
     if (move === 'kick') return this.boot(t);
     this.guard();
-    const back = Math.sin(Math.min(1, t / 0.2) * Math.PI) * 0.6;
-    const out = t < 0.14 ? 0 : t < 0.42 ? Math.sin(((t - 0.14) / 0.28) * (Math.PI / 2)) : Math.max(0, Math.cos(((t - 0.42) / 0.5) * (Math.PI / 2)));
-    const lift = this.bones[B.hips].position;
+    const back = Math.sin(Math.min(1, t / 0.26) * Math.PI);
+    // Slow start, fast end, a moment of standing still where it hits
+    const out = t < 0.16 ? 0 : t < 0.4 ? ((t - 0.16) / 0.24) ** 1.7 : t < 0.52 ? 1 : Math.max(0, Math.cos(((t - 0.52) / 0.44) * (Math.PI / 2)));
+    const at = this.bones[B.hips].position;
+    // A step: front knee bent, back leg stretched
+    at.z = out * 0.13 - back * 0.05;
+    at.y -= out * 0.06;
+    this.rot('thighL', -0.45 - out * 0.4, 0, 0.06);
+    this.rot('shinL', 0.42 + out * 0.3);
+    this.rot('thighR', 0.12 + out * 0.42, 0, -0.1);
+    this.rot('shinR', 0.32 - out * 0.12);
     if (move === 'jab') {
-      this.rot('armL', -0.85 - out * 0.75 + back * 0.15, 0.25 - out * 0.3, 0.1);
-      this.rot('foreL', -1.85 + out * 1.75);
-      this.rot('spine', 0.14 + out * 0.1, -0.3 - out * 0.3);
-      this.rot('thighL', -0.45 - out * 0.22, 0, 0.06);
+      this.rot('armL', -0.85 - out * 1.41 + back * 0.35, 0.25 - out * 0.32, 0.1 + out * 0.42);
+      this.rot('foreL', -1.85 + out * 1.51 - back * 0.25);
+      this.rot('spine', 0.14 + out * 0.16, -0.3 + back * 0.2 - out * 0.5);
+      this.rot('head', 0.1, 0.25 * out);
     } else if (move === 'cross') {
-      this.rot('armR', -0.62 - out * 0.98 + back * 0.35, -0.25 + out * 0.4, -0.1);
-      this.rot('foreR', -1.98 + out * 1.9);
-      this.rot('spine', 0.14 + out * 0.16, -0.3 + out * 1.05 - back * 0.2);
-      this.rot('hips', 0, -0.2 + out * 0.5);
-      this.rot('thighR', 0.12 + out * 0.3, 0, -0.1);
-      this.rot('shinR', 0.32 + out * 0.3);
+      this.rot('armR', -0.62 - out * 2 + back * 0.6, -0.25 + out * 0.4, -0.1 - out * 0.61 - back * 0.2);
+      this.rot('foreR', -1.98 + out * 1.64);
+      this.rot('spine', 0.14 + out * 0.22, -0.3 - back * 0.35 + out * 1.2);
+      this.rot('hips', 0, -0.2 - back * 0.15 + out * 0.6);
+      this.rot('head', 0.1, -0.6 * out);
     } else if (move === 'hook') {
       // Elbow up, the fist comes round from the side
-      this.rot('armL', -1.1 - out * 0.3, 0.9 * back - out * 0.55, 0.35 + out * 0.95 + back * 0.4);
-      this.rot('foreL', -1.6);
-      this.rot('spine', 0.14, -0.3 + back * 0.55 - out * 0.85);
-      this.rot('hips', 0, -0.2 - out * 0.35);
+      this.rot('armL', -1.15 - out * 1.55, 1.1 * back - out * 0.26, 0.35 + out * 0.48 + back * 0.6);
+      this.rot('foreL', -1.55 - out * 0.2);
+      this.rot('spine', 0.14 + out * 0.08, -0.3 + back * 0.75 - out * 1.05);
+      this.rot('hips', 0, -0.2 + back * 0.2 - out * 0.45);
+      this.rot('head', 0.05, 0.5 * out);
     } else {
       // Down first, then up from the legs
-      const down = Math.sin(Math.min(1, t / 0.34) * Math.PI);
-      lift.y -= down * 0.1;
-      lift.y += out * 0.05;
-      this.rot('armR', 0.25 * down - out * 1.75, 0.1 * out, -0.08);
-      this.rot('foreR', -1.7 - out * 0.35);
-      this.rot('spine', 0.14 + down * 0.3 - out * 0.22, -0.3 + out * 0.8);
-      this.rot('shinL', 0.42 + down * 0.35);
-      this.rot('shinR', 0.32 + down * 0.35 - out * 0.2);
+      const down = Math.sin(Math.min(1, t / 0.36) * Math.PI);
+      at.y += out * 0.14 - down * 0.17;
+      this.rot('armR', 0.5 * down - out * 0.44, -0.37 * out, -0.07);
+      this.rot('foreR', -1.7 - out * 0.25);
+      this.rot('spine', 0.14 + down * 0.45 - out * 0.32, -0.3 - down * 0.3 + out * 0.95);
+      this.rot('hips', 0, -0.2 + out * 0.45);
+      this.rot('thighL', -0.45 - down * 0.35, 0, 0.06);
+      this.rot('shinL', 0.42 + down * 0.65);
+      this.rot('shinR', 0.32 + down * 0.6 - out * 0.25);
     }
   }
 
-  /** Front kick into the belly: the knee comes up, the foot goes out, arms balance. */
+  /** Front kick into the belly: the knee comes up, the hip pushes the foot out, the body leans back and the arms balance. */
   private boot(t: number): void {
     this.guard();
-    const knee = Math.sin(Math.min(1, t / 0.78) * Math.PI), out = t < 0.2 || t > 0.75 ? 0 : Math.sin(((t - 0.2) / 0.55) * Math.PI);
-    this.rot('thighR', 0.12 - knee * 1.55, 0, -0.04);
-    this.rot('shinR', 0.32 + knee * 1.5 - out * 1.65);
-    this.rot('spine', 0.14 - out * 0.42, -0.1 + out * 0.2);
-    this.rot('hips', 0, out * 0.15);
-    this.rot('shinL', 0.42 - out * 0.25);
-    this.rot('armL', -0.85 + out * 0.35, 0.25, 0.12 + out * 0.5);
-    this.rot('armR', -0.62 + out * 0.8, -0.25, -0.12 - out * 0.45);
+    const up = Math.sin(Math.min(1, Math.max(0, t / 0.82)) * Math.PI);
+    const out = t < 0.22 ? 0 : t < 0.42 ? ((t - 0.22) / 0.2) ** 1.5 : t < 0.52 ? 1 : Math.max(0, 1 - (t - 0.52) / 0.24);
+    this.rot('thighR', 0.12 - up * 1.62, 0, -0.04);
+    this.rot('shinR', 0.32 + up * 1.65 - out * 1.85);
+    this.rot('spine', 0.14 - out * 0.55, -0.1 + out * 0.3);
+    this.rot('hips', -out * 0.12, out * 0.3);
+    this.rot('head', 0.35 * out);
+    this.rot('thighL', -0.2 + out * 0.3, 0, 0.05);
+    this.rot('shinL', 0.42 - out * 0.3);
+    this.rot('armL', -0.85 + out * 0.35, 0.25, 0.12 + out * 0.6);
+    this.rot('armR', -0.62 + out * 1.1, -0.25, -0.12 - out * 0.5);
+    this.bones[B.hips].position.z = out * 0.12;
   }
 
-  /** What a hit does to the body; `k` goes from 1 to 0. The head flies away from the fist, a kick folds the belly. */
+  /** What a hit does to the body; `k` goes from 1 to 0. The head snaps away from the fist, a kick folds the belly, the feet step back. */
   hurt(k: number, by: Move = 'cross'): void {
-    const snap = Math.sin(Math.min(1, k * 1.15) * Math.PI * 0.62);
+    // There at once, and slowly back
+    const snap = k > 0.85 ? 0.75 + (1 - k) * 1.67 : Math.sin((k / 0.85) * (Math.PI / 2));
+    const at = this.bones[B.hips].position;
+    at.z = -0.12 * snap;
     if (by === 'kick') {
-      this.rot('spine', 0.85 * snap);
-      this.rot('head', -0.25 * snap);
+      this.rot('spine', 1.05 * snap);
+      this.rot('head', -0.3 * snap);
+      at.y = JOINT.hips[1] - 0.12 * snap;
       for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
         this.rot(`arm${side}`, -0.75 * snap, 0, sign * 0.12);
-        this.rot(`fore${side}`, -1.55 * snap, 0, -sign * 0.5 * snap);
-        this.rot(`shin${side}`, 0.45 * snap);
-        this.rot(`thigh${side}`, -0.35 * snap);
+        this.rot(`fore${side}`, -1.65 * snap, 0, -sign * 0.55 * snap);
+        this.rot(`shin${side}`, 0.75 * snap);
+        this.rot(`thigh${side}`, -0.55 * snap);
       }
       return;
     }
-    const up = by === 'uppercut', side = by === 'hook' ? 1 : by === 'cross' ? -0.6 : 0.25;
-    this.rot('head', (up ? -0.75 : by === 'jab' ? -0.35 : -0.2) * snap, -side * 0.85 * snap, side * 0.3 * snap);
-    this.rot('spine', (up ? -0.34 : -0.16) * snap, -side * 0.45 * snap, side * 0.1 * snap);
-    this.rot('armL', -0.5 * snap, 0, 0.2 + 0.45 * snap);
-    this.rot('foreL', -0.9 * snap - 0.2);
-    this.rot('armR', -0.35 * snap, 0, -0.2 - 0.45 * snap);
-    this.rot('foreR', -0.9 * snap - 0.2);
-    this.rot('thighR', 0.35 * snap, 0, -0.08);
+    const up = by === 'uppercut', side = by === 'hook' ? 1 : by === 'cross' ? -0.7 : 0.25;
+    this.rot('head', (up ? -0.95 : by === 'jab' ? -0.55 : -0.35) * snap, -side * 1.05 * snap, side * 0.4 * snap);
+    this.rot('spine', (up ? -0.5 : -0.3) * snap, -side * 0.6 * snap, side * 0.16 * snap);
+    this.rot('armL', -0.55 * snap, 0, 0.2 + 0.65 * snap);
+    this.rot('foreL', -1 * snap - 0.2);
+    this.rot('armR', -0.3 * snap, 0, -0.2 - 0.6 * snap);
+    this.rot('foreR', -0.95 * snap - 0.2);
+    this.rot('thighL', -0.35 * snap, 0, 0.08);
+    this.rot('shinL', 0.4 * snap);
+    this.rot('thighR', 0.5 * snap, 0, -0.1);
     this.rot('shinR', 0.35 * snap);
+  }
+
+  /** Hands behind the back; `k` 0 … 1 is how far they have been drawn there. Laid over standing or walking. */
+  cuffed(k: number): void {
+    const pull = Math.sin(Math.min(1, k) * Math.PI);
+    this.rot('armL', 0.62 * k, -0.5 * k, 0.1 + 0.1 * pull);
+    this.rot('foreL', -0.32 * k, 0, -0.95 * k);
+    this.rot('armR', 0.62 * k, 0.5 * k, -0.1 - 0.1 * pull);
+    this.rot('foreR', -0.32 * k, 0, 0.95 * k);
+    this.bones[B.spine].rotation.x += 0.2 * k;
+    this.bones[B.head].rotation.x += 0.22 * k;
+  }
+
+  /** Both hands on somebody's wrists right in front, then one hand on their arm. Laid over standing or walking. `k` 0 … 1 as in `cuffed`. */
+  seize(k: number, lead: boolean): void {
+    this.rot('armR', -0.7 * k, 0.2 * k, 0.05);
+    this.rot('foreR', -0.55 * k);
+    this.rot('armL', lead ? -0.95 * k : -0.7 * k, -0.2 * k, 0.05);
+    this.rot('foreL', lead ? -0.35 * k : -0.55 * k);
+    this.bones[B.spine].rotation.x += lead ? 0.05 : 0.18 * k;
+  }
+
+  private steel: THREE.Mesh[] | null = null;
+
+  /** Handcuffs on both wrists. */
+  handcuffs(on: boolean): void {
+    if (on && !this.steel) {
+      const metal = new THREE.MeshStandardMaterial({ color: 0xc9ced3, metalness: 0.8, roughness: 0.28 });
+      const ring = new THREE.TorusGeometry(0.043, 0.0095, 6, 14).rotateX(Math.PI / 2);
+      this.steel = (['foreL', 'foreR'] as const).map((bone) => {
+        const m = new THREE.Mesh(ring, metal);
+        m.position.set(0, -0.235, 0);
+        const link = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.005, 4, 8), metal);
+        link.position.set(bone === 'foreL' ? -0.055 : 0.055, 0, -0.01);
+        m.add(link);
+        this.bones[B[bone]].add(m);
+        return m;
+      });
+    }
+    for (const m of this.steel ?? []) m.visible = on;
   }
 
   /** On the way to the ground and lying there; `k` 0 … 1 is how far down, the root is tipped by the caller. */
   fall(k: number): void {
     this.blend = 0;
+    this.bones[B.hips].position.z = 0;
     const fly = Math.sin(k * Math.PI), lie = k * k;
     this.rot('hips', 0);
     this.rot('spine', 0.28 * fly - 0.02);
@@ -679,7 +775,7 @@ export class Humanoid {
   sit(time: number, seat: number, talk = 0, look = 0): void {
     this.blend = 0;
     const hip = seat / this.root.scale.y + 0.09, breath = Math.sin(time * 1.4) * 0.012;
-    this.bones[B.hips].position.y = hip + 0.03;
+    this.bones[B.hips].position.set(0, hip + 0.03, 0);
     this.rot('hips', 0);
     this.rot('spine', 0.05 + breath + talk * 0.06, look * 0.25);
     this.rot('head', 0.04 - breath + talk * Math.sin(time * 5.2) * 0.05, look * 0.75, talk * Math.sin(time * 2.3) * 0.05);
@@ -725,6 +821,93 @@ export class Humanoid {
     this.bones[B.foreR].add(thing);
   }
 
+  /** Hat, apron, instrument: moves with that part of the body. The origin is its joint. */
+  attach(bone: 'head' | 'spine' | 'hips' | 'foreL' | 'foreR', thing: THREE.Object3D): void {
+    this.bones[B[bone]].add(thing);
+  }
+
+  /** Both arms up against something heavy overhead, `k` 0 … 1 how high; knees give with every heave. Laid over standing. */
+  lift(k: number, time: number): void {
+    const heave = 0.5 + 0.5 * Math.sin(time * 3.2);
+    this.rot('spine', 0.22 - k * 0.12 - heave * 0.06);
+    this.rot('head', -0.3 * k);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, -1.05 - k * 1.45 - heave * 0.12, 0, sign * 0.1);
+      this.rot(`fore${side}`, -0.75 + heave * 0.35);
+    }
+    this.rot('thighL', -0.5 + heave * 0.15, 0, 0.05);
+    this.rot('shinL', 0.55 - heave * 0.2);
+    this.rot('thighR', 0.35 - heave * 0.1, 0, -0.05);
+    this.rot('shinR', 0.25);
+    this.bones[B.hips].position.y = JOINT.hips[1] - 0.07 + heave * 0.03;
+  }
+
+  /** Folk dance: hands on the hips, a hop on every beat, knees up in turn. Arms up while `cheer`. */
+  dance(time: number, cheer = false): void {
+    const beat = time * 7.2, hop = Math.abs(Math.sin(beat / 2)), left = Math.sin(beat / 2) > 0;
+    this.rot('hips', 0, Math.sin(beat / 4) * 0.22);
+    this.rot('spine', 0.02, -Math.sin(beat / 4) * 0.12);
+    this.rot('head', -0.05, 0, Math.sin(beat / 4) * 0.08);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      const up = (side === 'L') === left ? hop : 0;
+      this.rot(`thigh${side}`, -up * 0.75, 0, sign * 0.06);
+      this.rot(`shin${side}`, 0.12 + up * 1.05);
+      if (cheer) {
+        this.rot(`arm${side}`, -2.55, 0, sign * (0.35 + hop * 0.15));
+        this.rot(`fore${side}`, -0.45);
+      } else {
+        this.rot(`arm${side}`, 0.25, 0, sign * 0.72);
+        this.rot(`fore${side}`, -0.45, 0, -sign * 1.5);
+      }
+    }
+    this.bones[B.hips].position.y = JOINT.hips[1] - 0.05 + hop * 0.07;
+  }
+
+  /** Playing the accordion or, with the right hand low, the bass. Laid over standing. */
+  play(time: number, low = false): void {
+    const pull = Math.sin(time * 3.6);
+    this.rot('head', 0.12, Math.sin(time * 0.8) * 0.25, pull * 0.05);
+    if (low) {
+      this.rot('armL', -1.55, 0, 0.35);
+      this.rot('foreL', -1.55 + Math.sin(time * 2) * 0.12);
+      this.rot('armR', -0.55 + Math.sin(time * 7.2) * 0.06, 0, -0.18);
+      this.rot('foreR', -0.65 + Math.sin(time * 7.2) * 0.16);
+      return;
+    }
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, -0.32, 0, sign * (0.32 + pull * 0.07));
+      this.rot(`fore${side}`, -1.5, 0, -sign * (0.42 - pull * 0.1));
+    }
+  }
+
+  /** One soft swing of the willow whip at the skirt or the legs, `t` 0 … 1. Laid over standing. */
+  swish(t: number): void {
+    const out = Math.sin(Math.min(1, t) * Math.PI);
+    this.rot('armR', -0.95 + out * 0.6, -0.35 + out * 0.6, -0.3);
+    this.rot('foreR', -1.1 + out * 0.75);
+    this.rot('spine', 0.06 + out * 0.08, out * 0.25);
+  }
+
+  /** Clapping the hands. Laid over standing. */
+  clap(time: number): void {
+    const open = Math.abs(Math.sin(time * 6));
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, -0.75, 0, sign * (0.05 + open * 0.12));
+      this.rot(`fore${side}`, -1.15, 0, -sign * (0.62 - open * 0.3));
+    }
+  }
+
+  /** Face in the hands, shoulders shaking. Laid over standing. */
+  weep(time: number): void {
+    const sob = Math.sin(time * 8) * 0.03;
+    this.rot('spine', 0.22 + sob);
+    this.rot('head', 0.42 + sob);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, -0.95, 0, sign * 0.02);
+      this.rot(`fore${side}`, -2.1, 0, -sign * 0.38);
+    }
+  }
+
   /** Kick; `t` from 0 to 1. Laid over the walking pose. */
   kick(t: number): void {
     const out = Math.sin(t * Math.PI);
@@ -736,11 +919,39 @@ export class Humanoid {
 
   /** Sit or stand on a two-wheeler and move with it. */
   mount(seat: Seat): void {
-    if (seat.pose === 'scooter') this.scoot(seat.saddle, seat.steer);
-    else this.ride(seat.pose, seat.saddle, seat.crank, seat.steer);
+    this.blend = 0;
+    this.bones[B.hips].position.set(0, JOINT.hips[1], 0);
+    // Standing still, one foot is on the ground
+    const rest = 1 - THREE.MathUtils.smoothstep(Math.abs(seat.speed), 0.3, 1.9), on = seat.mounted;
+    if (seat.pose === 'scooter') this.scoot(seat, rest);
+    else this.ride(seat, rest);
+    if (on < 1) this.swingOver(on, seat);
     this.holdOn(seat);
-    this.root.position.set(0, 0, seat.seatZ).applyEuler(seat.frame.rotation).add(seat.frame.position);
+    const side = (1 - THREE.MathUtils.smoothstep(on, 0.25, 0.95)) * 0.5;
+    this.root.position.set(side, 0, seat.seatZ).applyEuler(seat.frame.rotation).add(seat.frame.position);
     this.root.rotation.copy(seat.frame.rotation);
+  }
+
+  /** Getting on: standing on the left with both hands on the bar, then the right leg goes back and over the saddle. */
+  private swingOver(k: number, seat: Seat): void {
+    const sit = THREE.MathUtils.smoothstep(k, 0.3, 1), swing = Math.sin(THREE.MathUtils.clamp((k - 0.15) / 0.8, 0, 1) * Math.PI);
+    const mix = (bone: BoneName, x: number, z: number) => {
+      const r = this.bones[B[bone]].rotation;
+      this.rot(bone, x + (r.x - x) * sit, r.y * sit, z + (r.z - z) * sit);
+    };
+    const at = this.bones[B.hips].position;
+    at.y = JOINT.hips[1] - 0.03 + (at.y - JOINT.hips[1] + 0.03) * sit + swing * 0.05;
+    at.z *= sit;
+    mix('spine', 0.3, 0);
+    mix('thighL', -0.12, 0.04);
+    mix('shinL', 0.16, 0);
+    mix('thighR', 0.05, -0.04);
+    mix('shinR', 0.12, 0);
+    if (seat.pose === 'scooter') return;
+    const leg = this.bones[B.thighR].rotation;
+    this.rot('thighR', leg.x + swing * 0.75, 0, leg.z - swing * 1.15);
+    this.bones[B.shinR].rotation.x += swing * 0.75;
+    this.bones[B.spine].rotation.z += swing * 0.16;
   }
 
   /** Both hands on the bar, wherever it is turned; call once hips and spine are in place. */
@@ -748,7 +959,7 @@ export class Humanoid {
     const s = this.root.scale.y, lean = this.bones[B.spine].rotation.x, up = JOINT.armL[1] - JOINT.spine[1];
     const y = grip.y / s + 0.02 - (this.bones[B.hips].position.y + JOINT.spine[1] - JOINT.hips[1] + Math.cos(lean) * up);
     for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
-      const z = (grip.ahead - sign * grip.x * Math.sin(turn)) / s - Math.sin(lean) * up;
+      const z = (grip.ahead - sign * grip.x * Math.sin(turn)) / s - this.bones[B.hips].position.z - Math.sin(lean) * up;
       const [line, fold] = reach(0.287, 0.3, z, y), elbow = bend(0.287, 0.3, z, y);
       // The hand hangs 24 cm from the middle by itself; the rest is spread or drawn in
       const out = Math.asin(THREE.MathUtils.clamp(((grip.x * Math.cos(turn)) / s - 0.236) / (0.287 + 0.3 * Math.cos(elbow)), -0.5, 0.5));
@@ -757,46 +968,54 @@ export class Humanoid {
     }
   }
 
-  /** Standing on a deck, one foot ahead of the other, hands on the bar. */
-  private scoot(deck: number, steer: number): void {
-    const s = this.root.scale.y, lean = 0.05;
-    const hip = deck / s + JOINT.thighL[1] - 0.02;
-    this.bones[B.hips].position.y = hip + JOINT.hips[1] - JOINT.thighL[1];
-    this.rot('hips', 0);
-    this.rot('spine', lean);
-    this.rot('head', -lean, steer * 0.3);
-    for (const [side, sign, z] of [['L', 1, 0.15], ['R', -1, -0.15]] as const) {
-      // Legs down to the ankles, 5 cm above the soles
-      const y = deck / s + 0.05 - hip;
-      const [line, up] = reach(0.42, 0.45, z, y);
-      // Feet stand behind one another on a narrow deck
-      this.rot(`thigh${side}`, -(line + up), 0, -sign * 0.06);
-      this.rot(`shin${side}`, bend(0.42, 0.45, z, y));
-    }
+  /** One leg from the hip joint to a sole at `x` to the side, `y` above the ground and `z` ahead of the root. All in metres of the world. */
+  private leg(side: 'L' | 'R', x: number, y: number, z: number, roll = 0): void {
+    const s = this.root.scale.y, hips = this.bones[B.hips].position, sign = side === 'L' ? 1 : -1;
+    // Thigh and shin end at the ankle, 5 cm above the sole
+    const down = hips.y + JOINT.thighL[1] - JOINT.hips[1] - y / s - 0.05, ahead = z / s - hips.z, out = x / s - JOINT.thighL[0];
+    const long = Math.hypot(down, out);
+    const [line, fold] = reach(0.42, 0.45, ahead, -long);
+    this.rot(`thigh${side}`, -(line + fold), 0, sign * Math.atan2(out, down) - roll);
+    this.rot(`shin${side}`, bend(0.42, 0.45, ahead, -long));
+  }
+
+  /** Standing on a deck, one foot ahead of the other, hands on the bar, knees soft. */
+  private scoot({ saddle: deck, steer, frame, speed }: Seat, rest: number): void {
+    const s = this.root.scale.y, roll = frame.rotation.z, crouch = 0.05 + Math.min(0.05, Math.abs(speed) * 0.005);
+    this.bones[B.hips].position.y = (deck * (1 - rest * 0.55)) / s + JOINT.hips[1] - crouch;
+    this.rot('hips', 0, 0.25 * (1 - rest));
+    this.rot('spine', 0.1 + Math.min(0.1, Math.abs(speed) * 0.01), -0.2 * (1 - rest), -roll * 0.4);
+    this.rot('head', -0.08, steer * 0.3 - 0.05, -roll * 0.4);
+    // The rear foot stands behind the front one; at a halt the left one is on the ground
+    this.leg('L', 0.03 + rest * 0.2, deck * (1 - rest), 0.16 - rest * 0.02);
+    this.leg('R', 0.03, deck, -0.15);
   }
 
   /** Seated on a two-wheeler; root origin stays on the ground below the saddle. */
-  private ride(pose: 'moto' | 'bicycle', saddle: number, crank: number, steer: number): void {
-    const s = this.root.scale.y;
-    this.bones[B.hips].position.y = saddle / s + 0.1;
-    const moto = pose === 'moto';
-    const lean = moto ? 0.27 : 0.42;
-    this.rot('hips', 0);
-    this.rot('spine', lean);
-    this.rot('head', -lean * 0.85, steer * 0.3);
+  private ride({ pose, saddle, crank, steer, pegs, speed, frame }: Seat, rest: number): void {
+    const s = this.root.scale.y, moto = pose === 'moto', roll = frame.rotation.z, fast = Math.min(1, Math.abs(speed) / 24);
+    const push = moto ? 0 : Math.sin(crank) * (1 - rest);
+    const at = this.bones[B.hips].position;
+    at.y = saddle / s + 0.1;
+    if (!moto) {
+      // Off the saddle and astride the frame at a halt
+      at.y += (0.9 - at.y) * rest;
+      at.z = 0.16 * rest;
+    }
+    // Short arms have to come closer to the bar
+    const lean = moto ? 0.16 + fast * 0.24 + Math.max(0, 1 - s) * 1.2 : 0.4 - rest * 0.14;
+    this.rot('hips', 0, 0, push * 0.035);
+    // The body leans less than the machine, and the eyes stay level
+    this.rot('spine', lean, steer * 0.12, -roll * 0.3 - push * 0.05);
+    this.rot('head', -lean * 0.8, steer * 0.35, -roll * 0.5 + push * 0.02);
     for (const [side, sign, ph] of [['L', 1, 0], ['R', -1, Math.PI]] as const) {
-      if (moto) {
-        this.rot(`thigh${side}`, -1.28, 0, sign * 0.24);
-        this.rot(`shin${side}`, 1.42);
-      } else {
-        // Two-bone leg solved against the pedal circle
-        const px = 0.12 + Math.sin(crank + ph) * 0.17;
-        const py = -(saddle + 0.07 - 0.36) + Math.cos(crank + ph) * 0.17;
-        const a = 0.42 * s, b = 0.45 * s;
-        const [line, hip] = reach(a, b, px, py);
-        this.rot(`thigh${side}`, -(line + hip), 0, sign * 0.02);
-        this.rot(`shin${side}`, bend(a, b, px, py));
-      }
+      const foot = moto ? pegs : { x: 0.12, y: pegs.y - Math.cos(crank + ph) * -0.17, z: pegs.z + Math.sin(crank + ph) * 0.17 };
+      const down = side === 'L' ? rest : 0;
+      // The ground under a leaning machine is a little closer on that side
+      const x = foot.x + (0.27 - foot.x) * down, y = foot.y * (1 - down) - Math.sin(roll) * 0.27 * down * -sign, z = foot.z + (at.z * s + 0.08 - foot.z) * down;
+      this.leg(side, x, y, z);
+      // Knees at the tank
+      if (moto && !down) this.bones[B[`thigh${side}`]].rotation.z += sign * 0.05;
     }
   }
 }

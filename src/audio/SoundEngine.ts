@@ -191,6 +191,14 @@ export class SoundEngine {
     }, 480);
   }
 
+  /** Handcuffs close: two quick ratchets. */
+  public playHandcuffs(): void {
+    for (const at of [0, 60, 110, 330, 390, 440]) window.setTimeout(() => {
+      this.blip('square', 2300, 1500, 0.02, 0.03);
+      this.hiss(0.04, 0.03, 5200, 3000);
+    }, at);
+  }
+
   /** An electric doorbell: ding, dong. */
   public playDoorbell(): void {
     this.blip('sine', 988, 980, 0.06, 0.55);
@@ -280,6 +288,26 @@ export class SoundEngine {
   }
 
   /** Bell of a bicycle or a scooter. */
+  /** Willow whip through the air. */
+  public playSwish(): void {
+    for (const at of [0, 380, 760]) window.setTimeout(() => this.hiss(0.07, 0.16, 3200, 900), at);
+  }
+
+  /** Many men groan at once. */
+  public playHeave(): void {
+    this.blip('sawtooth', 118, 96, 0.05, 0.42);
+    this.blip('triangle', 148, 121, 0.06, 0.4);
+    this.hiss(0.02, 0.3, 700, 380);
+  }
+
+  /** One note of the fairground organ, `semitone` above C4. */
+  public playOrgan(semitone: number, distance: number): void {
+    const f = 261.6 * 2 ** (semitone / 12), volume = 0.028 * Math.max(0, 1 - distance / 62) ** 1.5;
+    if (volume < 0.0008) return;
+    this.blip('triangle', f, f * 0.999, volume, 0.32);
+    this.blip('square', f * 2, f * 2, volume * 0.16, 0.2);
+  }
+
   public playBell(): void {
     for (const at of [0, 130]) window.setTimeout(() => this.blip('sine', 2350, 2300, 0.05, 0.4), at);
   }

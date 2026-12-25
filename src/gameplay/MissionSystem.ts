@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { MissionDef, MissionStep } from '../types';
 import { settings } from '../settings';
+import { zah } from '../zahoractina';
 
 export const GAJARY_MISSIONS: MissionDef[] = [
   {
@@ -207,7 +208,7 @@ const ENGLISH: Record<string, [string, string, ...[string, string][]]> = {
 /** The mission with its texts in the player's language. */
 export function missionInLanguage(m: MissionDef): MissionDef {
   const en = settings.lang === 'en' ? ENGLISH[m.id] : undefined;
-  if (!en) return m;
+  if (!en) return settings.lang === 'zah' ? { ...m, title: zah(m.title), subtitle: zah(m.subtitle), steps: m.steps.map((s) => ({ ...s, label: zah(s.label), hint: zah(s.hint) })) } : m;
   const [title, subtitle, ...steps] = en;
   return { ...m, title, subtitle, steps: m.steps.map((s, i) => ({ ...s, label: steps[i]?.[0] ?? s.label, hint: steps[i]?.[1] ?? s.hint })) };
 }

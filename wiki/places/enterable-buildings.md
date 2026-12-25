@@ -15,7 +15,7 @@ tracks: [src/world/Interiors.ts, src/world/School.ts]
 | Matelko (`pub`) | Bar, tables, scarves, window to the pitch | It is the pub in the football club's building; [beer and the contest](../architecture/minigames.md) are invented |
 | Základná škola (`schoolLobby`, `schoolLink`, `school`) | Lobby, corridor, three classrooms, computer room, cloakroom, staff room; ground floor of the north wing only | Outlines, heights and how the parts join |
 | Gym (`gymChanging`, `gym`) | Changing rooms, hall with baskets and wall bars | Its use and outline |
-| Stand (`stand`) | Rows that can be climbed | Outline and roof |
+| Stand (`stand`) | Four rows of benches and the walkway behind them can be climbed | Outline, roof, benches, colours ([pictures](../sources/web-pictures.md)); the changing rooms stay closed |
 
 Outlines and heights are measured. **Layouts and furniture are guesses.** Uses come from the
 [municipal website](../sources/municipality-website.md), which has no floor plans.

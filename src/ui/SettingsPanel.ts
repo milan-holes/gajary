@@ -4,6 +4,7 @@ import { analyticsOffered } from '../analytics';
 import { released } from '../changelog';
 import { heroPicker } from './HeroPicker';
 import { openReport } from './Report';
+import { ONLINE } from '../online/offered';
 import { autoPreset, onSettings, setSettings, settings, type Quality } from '../settings';
 
 /** Who made the game. */
@@ -11,10 +12,18 @@ const AUTHOR = { name: 'Milan Holes', url: 'https://www.linkedin.com/in/milanhol
 
 type Choice = [value: string, sk: string, en: string];
 
+const TABS = [
+  ['game', '🎮', 'Hra', 'Game'], ['hero', '🧍', 'Postava', 'Character'], ['graphics', '🖥️', 'Grafika', 'Graphics'], ['controls', '🕹️', 'Ovládanie', 'Controls'],
+  ['online', '👥', 'Online', 'Online'], ['app', '📲', 'Aplikácia', 'App'], ['help', '💬', 'Pomoc', 'Help'],
+] as const;
+export type Tab = (typeof TABS)[number][0];
+
 /** Window with everything that can be configured; opens from the start screen and from the game. */
 export class SettingsPanel {
   private readonly root = document.getElementById('settings-modal')!;
   private readonly body = document.getElementById('settings-body')!;
+  private readonly tabs = document.getElementById('settings-tabs')!;
+  private tab: Tab = 'game';
 
   private appBox: HTMLElement | null = null;
 
@@ -23,14 +32,19 @@ export class SettingsPanel {
     this.root.addEventListener('click', (e) => e.target === this.root && this.close());
     for (const b of document.querySelectorAll('.open-settings')) b.addEventListener('click', () => this.open());
     onSettings(() => this.isOpen() && this.draw());
-    onApp(() => this.isOpen() && this.drawApp());
+    onApp(() => {
+      if (!this.isOpen()) return;
+      this.drawTabs();
+      if (this.tab === 'app') this.drawApp();
+    });
   }
 
   public isOpen(): boolean {
     return !this.root.classList.contains('hidden');
   }
 
-  public open(): void {
+  public open(tab?: Tab): void {
+    if (tab) this.tab = tab;
     document.exitPointerLock?.();
     this.draw();
     this.root.classList.remove('hidden');
@@ -44,32 +58,62 @@ export class SettingsPanel {
   private draw(): void {
     const scroll = this.body.scrollTop;
     const focus = document.activeElement?.id;
+    this.drawTabs();
     this.body.replaceChildren();
-    this.pills('lang', tr('Jazyk', 'Language'), [['sk', 'Slovenčina', 'Slovenčina'], ['en', 'English', 'English']]);
+    ({ game: () => this.game(), hero: () => this.body.appendChild(heroPicker('set-hero')), graphics: () => this.graphics(), controls: () => this.controls(), online: () => this.onlinePlay(), app: () => this.application(), help: () => this.help() })[this.tab]();
+    this.body.scrollTop = scroll;
+    if (focus) document.getElementById(focus)?.focus();
+  }
 
-    this.head(tr('Tvoja postava', 'Your character'));
-    this.body.appendChild(heroPicker('set-hero'));
+  /** One tab for each purpose. Arrow keys go through them. */
+  private drawTabs(): void {
+    const tabs = TABS.filter(([id]) => id !== 'online' || ONLINE);
+    this.tabs.setAttribute('aria-label', tr('Nastavenia', 'Settings'));
+    this.tabs.replaceChildren(...tabs.map(([id, icon, sk, en], i) => {
+      const b = document.createElement('button'), on = id === this.tab;
+      Object.assign(b, { id: `settings-tab-${id}`, className: on ? 'on' : '', tabIndex: on ? 0 : -1, textContent: `${icon} ${tr(sk, en)}` });
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(on));
+      b.setAttribute('aria-controls', 'settings-body');
+      // News that waits behind a tab
+      if (id === 'app' && app.status === 'update') b.classList.add('unseen');
+      b.addEventListener('click', () => this.show(id));
+      b.addEventListener('keydown', (e) => {
+        const step = e.code === 'ArrowRight' ? 1 : e.code === 'ArrowLeft' ? -1 : 0;
+        if (!step) return;
+        const next = tabs[(i + step + tabs.length) % tabs.length][0];
+        this.show(next);
+        document.getElementById(`settings-tab-${next}`)?.focus();
+      });
+      return b;
+    }));
+    this.body.setAttribute('aria-labelledby', `settings-tab-${this.tab}`);
+  }
 
-    this.head(tr('Hra', 'Game'));
+  private show(tab: Tab): void {
+    this.tab = tab;
+    this.body.scrollTop = 0;
+    this.draw();
+    // On a phone the row of tabs is wider than the screen
+    document.getElementById(`settings-tab-${tab}`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  private game(): void {
+    this.pills('lang', tr('Jazyk', 'Language'), [['zah', 'Záhoráčtina', 'Záhoráčtina'], ['sk', 'Slovenčina', 'Slovenčina'], ['en', 'English', 'English']]);
     this.pills('camera', tr('Pohľad (kláves C)', 'View (key C)'), [['classic', 'Spoza postavy', 'From behind'], ['first', 'Z vlastných očí', 'First person'], ['close', 'Zblízka', 'Close'], ['high', 'Zhora', 'From above']]);
     this.check('missionBox', tr('Ukázať okno s misiou', 'Show the mission card'));
     this.check('nightDrunks', tr('Po polnoci chodia po obci opití', 'Drunks roam the village after midnight'));
-
     this.check('satellite', tr('Letecká snímka na zemi (kláves G)', 'Aerial photo on the ground (key G)'));
+  }
 
-    this.head('Online');
+  private onlinePlay(): void {
     this.check('online', tr('Hrať s ostatnými', 'Play with others'));
     this.check('pvp', tr('Bitky s hráčmi (vypnuté: nikoho neudrieš a nikto neudrie teba)', 'Fights with players (off: you cannot hit anybody, nobody can hit you)'));
     this.line(tr('Server si o online hráčoch pamätá meno, postavu, časy prihlásenia a odohraný čas. Kto rok nehrá, je zabudnutý.', 'About online players the server remembers name, character, login times and time played. Whoever does not play for a year is forgotten.'));
     this.button('forget-online', tr('🗑️ Vymazať môj online profil', '🗑️ Delete my online profile'), this.forgetOnline, !settings.online);
-    if (analyticsOffered) {
-      const id = 'set-analytics', r = this.row(tr('Google Analytics smie počítať moje návštevy', 'Google Analytics may count my visits'), id), i = document.createElement('input');
-      Object.assign(i, { type: 'checkbox', id, checked: settings.analytics === 'yes' });
-      i.addEventListener('change', () => setSettings({ analytics: i.checked ? 'yes' : 'no' }));
-      r.appendChild(i);
-    }
+  }
 
-    this.head(tr('Grafika', 'Graphics'));
+  private graphics(): void {
     const auto = { low: tr('nízka', 'low'), medium: tr('stredná', 'medium'), high: tr('vysoká', 'high') }[autoPreset()];
     this.pills('quality', tr('Kvalita', 'Quality'), [
       ['auto', `Automaticky (${auto})`, `Automatic (${auto})`], ['low', 'Nízka', 'Low'], ['medium', 'Stredná', 'Medium'], ['high', 'Vysoká', 'High'],
@@ -85,48 +129,42 @@ export class SettingsPanel {
     this.check('fineGround', tr('Jemná letecká snímka na zemi', 'Fine aerial photo on the ground'));
     this.check('adaptive', tr('Znížiť ostrosť, keď hra seká', 'Lower the sharpness when the game stutters'));
     this.check('fps', tr('Ukázať počet snímok za sekundu', 'Show frames per second'));
+  }
 
-    this.head(tr('Ovládanie', 'Controls'));
+  private controls(): void {
     this.pills('touch', tr('Gamepad na obrazovke', 'On-screen gamepad'), [['auto', 'Podľa zariadenia', 'By device'], ['on', 'Zapnutý', 'On'], ['off', 'Vypnutý', 'Off']]);
     this.slider('sensitivity', tr('Citlivosť kamery', 'Camera sensitivity'), 0.3, 2.5, 0.1, (v) => `${Math.round(v * 100)} %`);
-    if (document.documentElement.requestFullscreen) {
-      const b = document.createElement('button');
-      b.className = 'mini-btn wide';
-      b.textContent = document.fullscreenElement ? tr('Ukončiť celú obrazovku', 'Leave full screen') : tr('⛶ Celá obrazovka', '⛶ Full screen');
-      b.addEventListener('click', () => {
-        const done = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-        void done.catch(() => undefined).then(() => this.isOpen() && this.draw());
-      });
-      this.body.appendChild(b);
-    }
-    this.head(tr('Chyby a nápady', 'Bugs and ideas'));
-    const tip = document.createElement('p');
-    tip.className = 'app-line';
-    tip.textContent = tr('Otvorí sa predvyplnený formulár na GitHube (treba účet). Nič sa neodošle, kým ho sám neodošleš.', 'Opens a form on GitHub, already filled in (an account is needed). Nothing is sent until you submit it.');
-    this.body.appendChild(tip);
-    for (const [kind, text] of [['bug', tr('🐞 Nahlásiť chybu', '🐞 Report a bug')], ['idea', tr('💡 Navrhnúť vylepšenie', '💡 Suggest a feature')]] as const) {
-      const b = document.createElement('button');
-      b.id = `report-${kind}`;
-      b.className = 'mini-btn wide';
-      b.textContent = text;
-      b.addEventListener('click', () => openReport(kind));
-      this.body.appendChild(b);
-    }
+    if (!document.documentElement.requestFullscreen) return;
+    this.button('settings-fullscreen', document.fullscreenElement ? tr('Ukončiť celú obrazovku', 'Leave full screen') : tr('⛶ Celá obrazovka', '⛶ Full screen'), () => {
+      const done = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+      void done.catch(() => undefined).then(() => this.isOpen() && this.draw());
+    });
+  }
 
-    this.head(tr('Aplikácia', 'App'));
-    this.button('settings-news', tr('📰 Čo je nové v hre', '📰 What is new in the game'), () => document.querySelector<HTMLElement>('.open-news')!.click());
+  private application(): void {
     this.appBox = document.createElement('div');
     this.body.appendChild(this.appBox);
     this.drawApp();
+    this.button('settings-news', tr('📰 Čo je nové v hre', '📰 What is new in the game'), () => document.querySelector<HTMLElement>('.open-news')!.click());
+    if (!analyticsOffered) return;
+    this.head(tr('Súkromie', 'Privacy'));
+    const id = 'set-analytics', r = this.row(tr('Google Analytics smie počítať moje návštevy', 'Google Analytics may count my visits'), id), i = document.createElement('input');
+    Object.assign(i, { type: 'checkbox', id, checked: settings.analytics === 'yes' });
+    i.addEventListener('change', () => setSettings({ analytics: i.checked ? 'yes' : 'no' }));
+    r.appendChild(i);
+  }
 
+  private help(): void {
+    this.head(tr('Chyby a nápady', 'Bugs and ideas'));
+    this.line(tr('Otvorí sa predvyplnený formulár na GitHube (treba účet). Nič sa neodošle, kým ho sám neodošleš.', 'Opens a form on GitHub, already filled in (an account is needed). Nothing is sent until you submit it.'));
+    this.button('report-bug', tr('🐞 Nahlásiť chybu', '🐞 Report a bug'), () => openReport('bug'));
+    this.button('report-idea', tr('💡 Navrhnúť vylepšenie', '💡 Suggest a feature'), () => openReport('idea'));
     this.head(tr('O hre', 'About the game'));
     const about = document.createElement('p'), author = document.createElement('a');
     about.className = 'app-line';
     Object.assign(author, { id: 'author-link', href: AUTHOR.url, target: '_blank', rel: 'noopener', textContent: AUTHOR.name });
     about.append(tr('Hru vytvoril ', 'Developed by '), author, ' (LinkedIn).');
     this.body.appendChild(about);
-    this.body.scrollTop = scroll;
-    if (focus) document.getElementById(focus)?.focus();
   }
 
   /** Offline play, updates and installation. */

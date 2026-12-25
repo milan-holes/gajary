@@ -135,13 +135,15 @@ export function plantBeds(map: GajaryMapData, kit: Kit): void {
   const g = kit.at(0, 0, 0);
   (map.beds ?? []).forEach((bed, n) => {
     const { pts, kind } = bed;
-    g.flat(pts, 0.17, kind === 'mulch' ? 0x5e4026 : 0x54422f);
+    // Fine gravel between the perennials, a flush edge: no high kerb on any picture
+    const gravel = kind === 'perennials';
+    g.flat(pts, gravel ? 0.09 : 0.17, kind === 'mulch' ? 0x5e4026 : gravel ? 0xa3927c : 0x54422f);
     pts.forEach((a, i) => {
       const b = pts[(i + 1) % pts.length];
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      g.box(len + 0.08, 0.24, 0.09, (a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, 0xc2beb4, 0, -Math.atan2(b[1] - a[1], b[0] - a[0]));
+      g.box(len + 0.08, gravel ? 0.11 : 0.24, 0.09, (a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, 0xc2beb4, 0, -Math.atan2(b[1] - a[1], b[0] - a[0]));
     });
-    const step = kind === 'mulch' ? 1 : kind === 'shrubs' || kind === 'juniper' ? 0.8 : 0.62;
+    const step = kind === 'mulch' ? 1 : kind === 'shrubs' || kind === 'juniper' ? 0.8 : gravel ? 0.9 : 0.62;
     const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
     const kinds: Plant[] = kind === 'flowers' ? ['red', 'yellow', 'red', 'white', 'pink'] : kind === 'juniper' ? ['shrub'] : kind === 'shrubs' ? ['shrub', 'rose', 'shrub'] : kind === 'mulch' ? ['lavender', 'grass', 'shrub'] : ['lavender', 'grass', 'pink', 'yellow', 'grass', 'white'];
     let i = 0;
@@ -151,8 +153,8 @@ export function plantBeds(map: GajaryMapData, kit: Kit): void {
       if (!pointInPolygon(px, pz, pts) || pts.some((p, k) => closestOnSegment(px, pz, p, pts[(k + 1) % pts.length]).d < 0.22)) continue;
       // Drifts of one kind, not confetti
       const k = kinds[Math.floor((Math.sin(px * 0.9 + n) + Math.cos(pz * 0.8) + 2) * 0.249 * kinds.length)];
-      const s = k === 'shrub' || k === 'rose' ? 0.95 : k === 'grass' ? 0.9 : 0.62;
-      g.plant(k, px, 0.14, pz, s * (0.85 + hash(n, i + 9) * 0.3), s * (0.8 + hash(n, i + 7) * 0.3), i, 0.88 + hash(n, i + 3) * 0.16);
+      const s = k === 'shrub' || k === 'rose' ? 0.95 : k === 'grass' ? (gravel ? 0.6 : 0.9) : gravel ? 0.42 : 0.62;
+      g.plant(k, px, gravel ? 0.07 : 0.14, pz, s * (0.85 + hash(n, i + 9) * 0.3), s * (0.8 + hash(n, i + 7) * 0.3), i, 0.88 + hash(n, i + 3) * 0.16);
     }
   });
 }
@@ -254,4 +256,37 @@ export function buildPlayground(kit: Kit, addWall: AddWall): void {
     for (const z of [-0.45, 0.45]) arch.bar([p[0], p[1], z], [q[0], q[1], z], 0.03, RED, 5);
     if (i) arch.bar([p[0], p[1], -0.45], [p[0], p[1], 0.45], 0.022, YELLOW, 4);
   }
+}
+
+/**
+ * The children's traffic ground in the kindergarten garden: little black streets with white edges, dashes, zebras and a roundabout.
+ * The lines are traced from the orthophoto; the width (2.2 m) is measured there, the number of zebra stripes is estimated.
+ */
+export function buildTrafficGround(map: GajaryMapData, kit: Kit): void {
+  if (!map.trafficGround) return;
+  const { roads, ring: [rx, rz, r] } = map.trafficGround;
+  const g = kit.at(0, 0, 0);
+  const disc = (x: number, z: number, radius: number, y: number, c: number, n = 12) => g.flat(Array.from({ length: n }, (_, i): Pt => [x + Math.cos((i / n) * Math.PI * 2) * radius, z + Math.sin((i / n) * Math.PI * 2) * radius]), y, c);
+  const strip = (a: Pt, b: Pt, half: number, y: number, c: number) => {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (-(b[1] - a[1]) / l) * half, nz = ((b[0] - a[0]) / l) * half;
+    g.flat([[a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz], [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz]], y, c);
+  };
+  const [WHITE, BLACK] = [0xe9ebec, 0x34383c];
+  for (const [half, y, c] of [[1.1, 0.1, WHITE], [0.98, 0.112, BLACK]]) {
+    for (const line of roads) line.forEach((p, i) => { disc(p[0], p[1], half, y, c); if (i) strip(line[i - 1], p, half, y, c); });
+    disc(rx, rz, r + half - 0.98, y, c, 24);
+  }
+  for (const line of roads) {
+    for (let i = 1; i < line.length; i++) {
+      const [a, b] = [line[i - 1], line[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const at = (s: number): Pt => [a[0] + ((b[0] - a[0]) * s) / l, a[1] + ((b[1] - a[1]) * s) / l];
+      for (let s = 0.4; s < l - 0.5; s += 1.3) strip(at(s), at(s + 0.6), 0.05, 0.12, WHITE);
+      // Zebras on the two cross streets
+      if (line.length > 2) continue;
+      const n: Pt = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l];
+      for (const s of [2.2, l - 3.4]) for (let k = -2; k <= 2; k++) strip([at(s)[0] + n[0] * k * 0.4, at(s)[1] + n[1] * k * 0.4], [at(s + 1.3)[0] + n[0] * k * 0.4, at(s + 1.3)[1] + n[1] * k * 0.4], 0.1, 0.124, WHITE);
+    }
+  }
+  disc(rx, rz, 1.35, 0.126, WHITE, 20);
+  disc(rx, rz, 1.2, 0.132, 0x9c8d79, 20);
 }

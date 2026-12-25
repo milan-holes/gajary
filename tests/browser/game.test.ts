@@ -53,6 +53,8 @@ describe('the game', () => {
   it('wakes a drunk in the park, who gets angry and hits; the loser wakes at the health centre', async () => {
     const r = await page.evaluate(() => {
       const g = window.game, s = g.playerPeds.state;
+      // The police may still be after the driver of the test before
+      g.wantedLevel = 0;
       g.fastTravel(24, 38, 'park');
       const sleepers = g.playerPeds.others.filter((p) => p.role === 'drunk' && p.mood === 'asleep').length;
       const one = g.playerPeds.others.find((p) => p.role === 'drunk')!;
@@ -237,6 +239,55 @@ describe('the game', () => {
     expect(at.hit).toBe(false);
   });
 
+  it('is caught on foot by the police, handcuffed and fined', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, s = g.playerPeds.state, title = () => document.getElementById('banner-title')!.textContent ?? '';
+      Object.assign(g, { wantedLevel: 1, wantedDecayTimer: 60, cash: 500 });
+      g.fastTravel(-24, 38, 'church');
+      const car = g.vehicleSystem.vehicles.find((v) => v.isPolice && !v.guard && !v.isPlayer)!;
+      Object.assign(car, { x: s.x - 12, z: s.z + 2, yaw: Math.PI / 2, speed: 0 });
+      const titles = new Set<string>();
+      let led = 0, t = 0;
+      for (; t < 25 && g.cash === 500; t += 0.1) {
+        window.pass(0.1);
+        titles.add(title());
+        led = Math.max(led, g.playerPeds.arrested ?? 0);
+      }
+      titles.add(title());
+      return { titles: [...titles].join(' | '), led, cash: g.cash, stars: g.wantedLevel, free: g.playerPeds.arrested };
+    });
+    expect(r.titles).toMatch(/STOJ, POLÍCIA/);
+    expect(r.titles).toMatch(/CHYTILI ŤA/);
+    expect(r.titles).toMatch(/ZATKNUT/);
+    expect(r.led).toBeGreaterThan(4);
+    expect(r).toMatchObject({ cash: 350, stars: 0, free: null });
+  });
+
+  it('cannot ride over a canal: the bicycle sinks and its rider stands in the water', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game;
+      const [a, b] = g.world.lakes.canals.find(([p, q]) => Math.hypot(q[0] - p[0], q[1] - p[1]) > 25)!;
+      const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, yaw = Math.atan2(b[0] - a[0], b[1] - a[1]) + Math.PI / 2;
+      const v = g.vehicleSystem.spawnVehicle('bicycle', x - Math.sin(yaw) * 5, z - Math.cos(yaw) * 5, yaw, 0xffffff, '');
+      v.parked = true;
+      Object.assign(g.playerPeds.state, { x: v.x, z: v.z + 0.8, y: 0 });
+      window.pass(0.1);
+      g.command('KeyF');
+      const on = g.activeVehicle === v;
+      window.pass(1);
+      for (let i = 0; i < 40 && g.activeVehicle; i++) {
+        v.speed = 6;
+        window.pass(0.1);
+      }
+      window.pass(1);
+      return { on, off: g.activeVehicle === null, depth: g.playerPeds.depth, sunk: v.sink };
+    });
+    expect(r.on).toBe(true);
+    expect(r.off).toBe(true);
+    expect(r.depth).toBeGreaterThan(0.2);
+    expect(r.sunk).toBeGreaterThan(0.4);
+  });
+
   it('hides the mission card and brings it back', async () => {
     const shown = () => page.evaluate(() => { window.pass(0.1); return ['mission-box', 'btn-show-mission'].map((i) => getComputedStyle(document.getElementById(i)!).display !== 'none'); });
     expect(await shown()).toEqual([true, false]);
@@ -251,7 +302,7 @@ describe('the game', () => {
     const drunks = () => page.evaluate(() => { window.game.dayNight.set(0.5); window.pass(6); return window.game.playerPeds.others.filter((p) => p.roamer && !p.gone).length; });
     await page.evaluate(() => window.game.fastTravel(-16, 32, 'church'));
     expect(await drunks()).toBe(0);
-    await page.evaluate(() => { window.game.command('KeyO'); document.getElementById('set-nightDrunks')!.click(); document.getElementById('btn-close-settings')!.click(); });
+    await page.evaluate(() => { window.game.command('KeyO'); document.getElementById('settings-tab-game')!.click(); document.getElementById('set-nightDrunks')!.click(); document.getElementById('btn-close-settings')!.click(); });
     expect(await drunks()).toBeGreaterThan(10);
     await page.evaluate(() => window.game.dayNight.set(12));
   });
@@ -268,6 +319,7 @@ describe('the game', () => {
   it('names its author in the settings', async () => {
     const link = await page.evaluate(() => {
       window.game.command('KeyO');
+      document.getElementById('settings-tab-help')!.click();
       const a = document.querySelector<HTMLAnchorElement>('#author-link')!, out = [a.textContent, a.href, a.target, a.rel];
       document.getElementById('btn-close-settings')!.click();
       return out;

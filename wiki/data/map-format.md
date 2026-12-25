@@ -8,7 +8,7 @@ tracks: [src/types.ts, public/data/gajary-map.json]
 
 # Map file format
 
-`public/data/gajary-map.json` (2 MB) is the only map file the game loads. It is made by [the pipeline](pipeline.md); never edit it by
+`public/data/gajary-map.json` (2.3 MB) is the only map file the game loads. It is made by [the pipeline](pipeline.md); never edit it by
 hand. The exact fields are in `src/types.ts` (`GajaryMapData`). Points are `[x, z]` in metres, see
 [Coordinates](../architecture/runtime.md#coordinates). Playable area: x from -1340 to 1120, z from -1050 to 800.
 
@@ -16,14 +16,14 @@ hand. The exact fields are in `src/types.ts` (`GajaryMapData`). Points are `[x, 
 |---|---|---|
 | `roads` | 217 | 15 named streets; `widthSource` tells how the width is known |
 | `buildings` | 3,726 | 3,502 lidar, 145 OSM, 79 aerial; 2,205 sheds, 1,454 houses |
-| `plotFences` | 7,180 | [Cadastre lines](plot-fences.md); `front` low or high on the street side, `gate` in metres along the line |
-| `barriers` | 67 | Fences, walls, hedges from OSM, pictures or orthophoto |
-| `trees` | 8,611 | `[x, z, crown radius, kind?, height?]`; kind 0 broadleaf, 1 conifer, 2 thuja |
-| `surfaces` | 31 | Paved ground. Kind `open` draws nothing, it only keeps generated fences, poles and trees away |
+| `plotFences` | 6,896 | [Cadastre lines](plot-fences.md); `front` low or high on the street side, `gate` in metres along the line |
+| `barriers` | 72 | Fences, walls, hedges from OSM, pictures or orthophoto |
+| `trees` | 8,606 | `[x, z, crown radius, kind?, height?]`; kind 0 broadleaf, 1 conifer, 2 thuja |
+| `surfaces` | 32 | Paved ground. Kind `open` draws nothing, it only keeps generated fences, poles and trees away |
 | `spek` | 1 | Dam, gaps, footbridges and concrete panels of [Špek](../places/spek.md) |
 | `graves` | 1,186 slabs | [Cemetery](../places/cemetery.md) |
 | `busStops`, `parkedBus` | 8, 1 | [Line 260](../architecture/bus-line-260.md) |
-| `pois`, `beds`, `props`, `benches`, `crossings`, `powerPoles`, `streetPoles`, `parkings`, `areas`, `waterways` | 42, 15, 5, 16, 8, 85, 11, 9, 28, 10 | `areas` of kind `water` are ponds |
+| `pois`, `beds`, `props`, `benches`, `crossings`, `powerPoles`, `streetPoles`, `parkings`, `areas`, `waterways` | 42, 18, 5, 16, 8, 85, 11, 9, 28, 10 | `areas` of kind `water` are ponds |
 
 ## Buildings
 
@@ -31,5 +31,7 @@ hand. The exact fields are in `src/types.ts` (`GajaryMapData`). Points are `[x, 
   changes, so prefer matching by a point (`OBSERVED_AT`) for those.
 - `h` is the wall (eave) height; roofs come on top as `wings`: four corners, ridge height above the eave, flags.
 - `bays`, `base`, `balcony`, `skylight` are set only where a picture shows them: number of window bays, colour of the ground floor, balcony, roof window.
+- `front` and `cold` list sides of the outline, by number: those with a named street straight ahead, and those within 0.8 m of a neighbour's plot. They decide
+  [where windows and doors go](../architecture/world-building.md#windows-and-doors). `door` is 0 or 1 where a picture shows the street side.
 - `blank` (`sides` or `all`) marks walls whose windows are drawn by hand after a picture.
 - `source` and `heightSource` say where outline and height come from.

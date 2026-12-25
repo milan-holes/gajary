@@ -244,15 +244,17 @@ export class BusLine {
       let want = Math.min(CRUISE, Math.sqrt(2 * 1.5 * Math.max(0, toStop)) + 0.25);
       const i0 = Math.floor(((r.s % this.length) / this.length) * this.at.length);
       for (let k = 0; k < 40; k += 4) want = Math.min(want, Math.sqrt(this.limit[(i0 + k) % this.limit.length] ** 2 + 2 * 1.4 * Math.max(0, k - 6)));
-      const ahead = this.clear(v, player, passenger === v);
-      if (ahead < 14) want = Math.min(want, Math.max(0, (ahead - 3) * 0.9));
+      const person = this.personAhead(r.s), ahead = Math.min(this.clear(v), person);
+      want = Math.min(want, Math.sqrt(2 * 2.4 * Math.max(0, ahead - 2.4)));
       if (want < 0.4 && toStop > 1) {
         r.blocked += dt;
-        if (r.blocked > 3 && r.blocked - dt <= 3) hooks.horn();
+        const patience = person < 6 ? 1.2 : 3;
+        if (r.blocked > patience && r.blocked - dt <= patience) hooks.horn();
         // It cannot wait for ever: it shoves an abandoned car aside, but never a person
-        if (r.blocked > 7 && !this.personAhead(v, player, passenger === v)) want = 1.6;
+        if (r.blocked > 7 && person > 9) want = 1.6;
       } else if (v.speed > 2.5) r.blocked = 0;
-      v.speed += THREE.MathUtils.clamp(want - v.speed, -4.5 * dt, 1.35 * dt);
+      // Full braking for a person who steps out in front of it
+      v.speed += THREE.MathUtils.clamp(want - v.speed, (person < 14 ? -7.5 : -4.5) * dt, 1.35 * dt);
       v.speed = Math.max(0, v.speed);
       r.s += v.speed * dt;
       if (r.s >= this.length) r.s -= this.length;
@@ -282,8 +284,14 @@ export class BusLine {
     v.y = 0;
   }
 
-  private personAhead(v: Vehicle, player: { x: number; z: number }, aboard: boolean): boolean {
-    return !aboard && this.gap(v, player.x, player.z, 1.7) < 9;
+  /** Metres from the front bumper to the first person standing where the bus is about to drive. It looks along its own path, also round bends. */
+  private personAhead(s: number): number {
+    const at = this.point(s), close = this.fleet.people.filter((p) => Math.abs(p.x - at.x) < 45 && Math.abs(p.z - at.z) < 45);
+    if (close.length) for (let k = 0; k < 34; k += 1) {
+      const q = this.point(s + 6 + k);
+      if (close.some((p) => Math.hypot(p.x - q.x, p.z - q.z) < 1.75)) return k;
+    }
+    return Infinity;
   }
 
   private gap(v: Vehicle, x: number, z: number, half: number): number {
@@ -293,9 +301,9 @@ export class BusLine {
     return along > 4 && across < half ? along - 6 : Infinity;
   }
 
-  /** Free metres ahead of the front bumper. */
-  private clear(v: Vehicle, player: { x: number; z: number }, aboard: boolean): number {
-    let d = aboard ? Infinity : this.gap(v, player.x, player.z, 1.9);
+  /** Free metres to the next vehicle ahead of the front bumper. */
+  private clear(v: Vehicle): number {
+    let d = Infinity;
     for (const o of this.fleet.vehicles) {
       if (o === v || Math.abs(o.x - v.x) > 24 || Math.abs(o.z - v.z) > 24) continue;
       // Oncoming traffic in the other lane does not count

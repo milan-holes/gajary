@@ -40,7 +40,7 @@ export class News {
   private draw(): void {
     const section = (title: string, date: string, changes: readonly Change[]): HTMLElement => {
       const s = document.createElement('section'), h = document.createElement('h4'), ul = document.createElement('ul');
-      h.textContent = date ? `${title} · ${new Date(`${date}T12:00:00`).toLocaleDateString(settings.lang === 'sk' ? 'sk-SK' : 'en-GB')}` : title;
+      h.textContent = date ? `${title} · ${new Date(`${date}T12:00:00`).toLocaleDateString(settings.lang === 'en' ? 'en-GB' : 'sk-SK')}` : title;
       for (const c of changes) {
         const li = document.createElement('li');
         li.textContent = `${c.type === 'feat' ? '✨' : '🔧'} ${tr(c.sk, c.en)}`;

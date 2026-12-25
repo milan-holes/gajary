@@ -22,8 +22,13 @@ export interface Detail {
   people: number;
 }
 
+/** Záhoráčtina (the dialect of the village), Slovak, English. */
+export type Lang = 'zah' | 'sk' | 'en';
+
 export interface Settings extends Detail {
-  lang: 'sk' | 'en';
+  lang: Lang;
+  /** The player has picked the language; otherwise it is Záhoráčtina, by the user's wish. */
+  langPicked: boolean;
   quality: Quality;
   /** Lower the resolution by itself when the picture stutters. */
   adaptive: boolean;
@@ -44,6 +49,8 @@ export interface Settings extends Detail {
   spawn: string;
   /** Radio station, 0 is off. */
   radio: number;
+  /** Game days played so far: decides what the village celebrates. */
+  day: number;
   /** Aerial photograph on the ground. */
   satellite: boolean;
   /** Distance of the camera, 1 is normal. */
@@ -83,11 +90,10 @@ export function autoPreset(): 'low' | 'medium' | 'high' {
 const KEY = 'gta-gajary-settings';
 
 function load(): Settings {
-  const slavic = /^(sk|cs)/i.test(navigator.language || 'sk');
   const base: Settings = {
-    ...PRESETS[autoPreset()], quality: 'auto', lang: slavic ? 'sk' : 'en', adaptive: true, touch: 'auto', sensitivity: 1, fps: false,
+    ...PRESETS[autoPreset()], quality: 'auto', lang: 'zah', langPicked: false, adaptive: true, touch: 'auto', sensitivity: 1, fps: false,
     missionBox: true, nightDrunks: false, camera: 'classic',
-    hero: 'driver', name: '', spawn: 'church', radio: 0, satellite: true, zoom: 1,
+    hero: 'driver', name: '', spawn: 'church', radio: 0, day: 0, satellite: true, zoom: 1,
     online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestBeer: 0,
   };
   try {
@@ -99,7 +105,8 @@ function load(): Settings {
     // Unreadable or blocked storage: play with the defaults
   }
   if (!(base.quality === 'auto' || base.quality === 'custom' || base.quality in PRESETS)) base.quality = 'auto';
-  if (base.lang !== 'en') base.lang = 'sk';
+  // Earlier versions chose by the browser and wrote that down: not a choice of the player
+  if (!base.langPicked || !['zah', 'sk', 'en'].includes(base.lang)) base.lang = 'zah';
   if (!VIEWS.includes(base.camera)) base.camera = 'classic';
   base.name = tidyName(base.name);
   if (!['ask', 'yes', 'no'].includes(base.analytics)) base.analytics = 'ask';
@@ -117,6 +124,7 @@ export const onSettings = (l: Listener): void => void listeners.push(l);
 /** Change settings, remember them and tell everyone. Touching a single detail makes the quality "custom". */
 export function setSettings(patch: Partial<Settings>): void {
   const next = { ...patch };
+  if (next.lang) next.langPicked = true;
   if (next.quality && next.quality !== 'custom') Object.assign(next, PRESETS[next.quality === 'auto' ? autoPreset() : next.quality]);
   else if (!next.quality && Object.keys(PRESETS.low).some((k) => k in next)) next.quality = 'custom';
   const changed = (Object.keys(next) as (keyof Settings)[]).filter((k) => next[k] !== settings[k]);

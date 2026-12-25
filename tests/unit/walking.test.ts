@@ -3,7 +3,9 @@ import { CLINIC, SPAWNS, TRAVEL } from '../../src/places';
 import { GAJARY_MISSIONS } from '../../src/gameplay/MissionSystem';
 import { SIGN_UP } from '../../src/gameplay/FootballMatch';
 import type { GajaryWorld } from '../../src/world/GajaryWorld';
+import { CHURCH } from '../../src/world/Church';
 import { ENTERABLE } from '../../src/world/Interiors';
+import { COURT, STAND } from '../../src/world/Stadium';
 import { reachable, village } from './map';
 
 let world: GajaryWorld, onFoot: (x: number, z: number) => boolean;
@@ -14,7 +16,7 @@ const near = (x: number, z: number, r: number) => {
 beforeAll(async () => {
   ({ world } = await village());
   onFoot = reachable(world, 0.38, 0.3);
-}, 90_000);
+}, 180_000);
 
 describe('on foot from the church', () => {
   it.each([...SPAWNS, ...TRAVEL, { id: 'clinic', ...CLINIC }].map((p) => [p.id, p.x, p.z]))('one arrives on free ground: %s', (_, x, z) => {
@@ -50,6 +52,22 @@ describe('on foot from the church', () => {
       }
     }
     expect(lost).toEqual([]);
+  });
+
+  it('one gets onto both halves of the small court and up to the last row of the stand', () => {
+    // The net hangs across the middle
+    const half = (along: number) => near(COURT.x + Math.sin(COURT.yaw) * along, COURT.z + Math.cos(COURT.yaw) * along, 0.5);
+    expect([half(-8), half(8)]).toEqual([true, true]);
+    let top = 0;
+    for (let x = -110; x < -50; x += 0.5) for (let z = -640; z < -585; z += 0.5) if (onFoot(x, z)) top = Math.max(top, world.floorHeight(x, z));
+    expect(top).toBeGreaterThan(STAND.floor - 0.1);
+  });
+
+  it('one gets up the steps and through the gate of the churchyard', () => {
+    const [x, z] = CHURCH.gate;
+    expect(world.floorHeight(x, z)).toBeGreaterThan(0.5);
+    expect(near(x, z, 0.5)).toBe(true);
+    expect(near(x + 1, z - 6, 1)).toBe(true);
   });
 
   it('one can sign up for the match and reach every mission step', () => {

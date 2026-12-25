@@ -1,0 +1,140 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { FEASTS, daysUntil, feastNow, feastOn } from '../../src/gameplay/Calendar';
+import { TICKET, fairOpen } from '../../src/gameplay/Rides';
+import { Bumpers, RUBBER, SWING, tilt } from '../../src/gameplay/RideRules';
+import { pickHouses } from '../../src/gameplay/feasts/Easter';
+import { parade } from '../../src/gameplay/feasts/Ficak';
+import { HOLE, START, raised } from '../../src/gameplay/feasts/Maypole';
+import { RIDES } from '../../src/world/Fair';
+import { pointInPolygon } from '../../src/world/Footprint';
+import type { GajaryWorld } from '../../src/world/GajaryWorld';
+import { village } from './map';
+
+describe('calendar', () => {
+  it('has the customs the village is known for, and never two on one day', () => {
+    expect(FEASTS.map((f) => f.id).sort()).toEqual(['basa', 'ficak', 'hody', 'maj', 'sibacka']);
+    for (let day = 0; day < 15; day++) for (let h = 0; h < 24; h += 0.5) {
+      const on = FEASTS.filter((f) => feastNow(day, h) === f);
+      expect(on.length).toBeLessThanOrEqual(1);
+      if (on.length) expect(on[0]).toBe(feastOn(day));
+    }
+  });
+
+  it('counts the days to the next one, also when today\'s is over', () => {
+    for (const f of FEASTS) for (let day = 0; day < 7; day++) for (const h of [0, 8, 12, 18, 23.5]) {
+      const n = daysUntil(f, day, h);
+      expect(feastOn(day + n)).toBe(f);
+      expect(n > 0 || h < f.to).toBe(true);
+      expect(n).toBeLessThanOrEqual(FEASTS.length);
+    }
+  });
+
+  it('the maypole goes up by itself, faster with help, and stays up', () => {
+    expect(raised(START - 0.1, 5)).toBe(0);
+    expect(raised(START + 0.1, 3)).toBeGreaterThan(raised(START + 0.1, 0));
+    expect(raised(21, 0)).toBe(1);
+    expect(raised(21, 99)).toBe(1);
+  });
+
+  it('the boys do not call at two houses side by side, nor at a garden gate', () => {
+    const doors = Array.from({ length: 40 }, (_, i) => ({ x: i * 10, z: 0, gate: i === 0 }));
+    const picked = pickHouses(doors, { x: 0, z: 0 });
+    expect(picked).toHaveLength(5);
+    expect(picked[0].x).toBe(10);
+    picked.forEach((a, i) => picked.slice(i + 1).forEach((b) => expect(Math.abs(a.x - b.x)).toBeGreaterThan(26)));
+  });
+});
+
+describe('rides', () => {
+  it('the seats of the chain carousel swing out with the speed, as far as physics lets them', () => {
+    expect(tilt(0)).toBeCloseTo(0);
+    let last = 0;
+    for (let w = 0.2; w <= SWING.w; w += 0.1) {
+      const a = tilt(w);
+      expect(a).toBeGreaterThan(last);
+      expect(Math.tan(a) * 9.81).toBeCloseTo(w * w * (SWING.arm + SWING.long * Math.sin(a)), 1);
+      last = a;
+    }
+    // Nobody touches the ground
+    expect(SWING.top - SWING.long).toBeGreaterThan(0.9);
+  });
+
+  it('dodgems stay on their floor, do not run through each other, and bump', () => {
+    let seed = 5;
+    const b = new Bumpers(8, 5, 8, () => (seed = (seed * 16807) % 2147483647) / 2147483647);
+    let felt = 0;
+    for (let t = 0; t < 60; t += 1 / 30) {
+      felt = Math.max(felt, b.update(1 / 30, 1, { throttle: 1, steer: 0.2 }));
+      for (const c of b.cars) {
+        expect(Math.abs(c.x)).toBeLessThanOrEqual(5 - RUBBER + 0.35);
+        expect(Math.abs(c.z)).toBeLessThanOrEqual(8 - RUBBER + 0.35);
+      }
+      b.cars.forEach((c, i) => b.cars.slice(i + 1).forEach((d) => expect(Math.hypot(c.x - d.x, c.z - d.z)).toBeGreaterThan(RUBBER)));
+    }
+    expect(felt).toBeGreaterThan(0.5);
+  });
+
+  it('dodgems stand when the current is off', () => {
+    const b = new Bumpers(4, 5, 8, () => 0.5), before = b.cars.map((c) => [c.x, c.z]);
+    for (let t = 0; t < 5; t += 1 / 30) b.update(1 / 30, 0, null);
+    b.cars.forEach((c, i) => expect(Math.hypot(c.x - before[i][0], c.z - before[i][1])).toBeLessThan(0.1));
+  });
+
+  it('are open by day for a small price', () => {
+    expect([fairOpen(3), fairOpen(12), fairOpen(23)]).toEqual([false, true, false]);
+    expect(TICKET).toBeGreaterThan(0);
+  });
+});
+
+describe('in the village', () => {
+  let world: GajaryWorld;
+  beforeAll(async () => void ({ world } = await village()), 90_000);
+  const road = (x: number, z: number, margin: number) => world.index.nearestRoad(x, z, 14, () => true, margin);
+
+  it('the four rides stand apart from each other, from houses and from the streets', () => {
+    expect(RIDES.map((r) => r.id).sort()).toEqual(['calypso', 'cars', 'chains', 'swans']);
+    RIDES.forEach((r, i) => {
+      for (const o of RIDES.slice(i + 1)) expect(Math.hypot(r.x - o.x, r.z - o.z), `${r.id} ${o.id}`).toBeGreaterThan(r.r + o.r);
+      expect(world.index.nearestBuilding(r.x, r.z, r.r), r.id).toBeNull();
+      expect(world.index.nearestRoad(r.x, r.z, 30, (q) => q.name !== '', r.r), r.id).toBeNull();
+      expect(world.resolveCircleCollision(r.gate.x, r.gate.z, 0.38).hit, `${r.id}: gate`).toBe(false);
+    });
+  });
+
+  it('one is put down on free ground at every feast', () => {
+    for (const f of FEASTS) expect(world.resolveCircleCollision(f.x, f.z, 0.38).hit, f.id).toBe(false);
+  });
+
+  it('the maypole stands in the park, not on a path of the cars or in a wall', () => {
+    expect(road(HOLE.x, HOLE.z, 0)).toBeNull();
+    expect(world.resolveCircleCollision(HOLE.x, HOLE.z, 0.3).hit).toBe(false);
+  });
+
+  it('the parade of old cars keeps to the ways and comes back', () => {
+    const c = parade(world.drivableRoads);
+    expect(c.length).toBeGreaterThan(600);
+    const at = FEASTS.find((f) => f.id === 'ficak')!;
+    for (const p of [c.pts[0], c.pts[c.pts.length - 1]]) expect(Math.hypot(p.x - at.x, p.z - at.z)).toBeLessThan(80);
+    const stuck: string[] = [];
+    for (let s = 0; s < c.length; s += 2) {
+      const p = c.point(s);
+      if (world.resolveCircleCollision(p.x, p.z, 0.9).hit) stuck.push(`${p.x.toFixed(0)}, ${p.z.toFixed(0)}`);
+    }
+    expect(stuck).toEqual([]);
+  });
+
+  it('flower beds lie beside the carriageways, not on them', () => {
+    // Left over: one bed on Na Riadku and the edge of one on Hlavná, where outline and street width disagree by some decimetres
+    let on = 0, all = 0;
+    for (const b of world.mapData.beds ?? []) {
+      const xs = b.pts.map((p) => p[0]), zs = b.pts.map((p) => p[1]);
+      for (let x = Math.min(...xs); x < Math.max(...xs); x += 0.25) for (let z = Math.min(...zs); z < Math.max(...zs); z += 0.25) {
+        if (!pointInPolygon(x, z, b.pts)) continue;
+        all++;
+        if (world.index.nearestRoad(x, z, 12, (r) => r.name !== '', 0)) on++;
+      }
+    }
+    expect(all).toBeGreaterThan(1000);
+    expect(on / 16, 'square metres').toBeLessThan(5);
+  });
+});

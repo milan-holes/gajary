@@ -45,6 +45,7 @@ The first-person view (`lookThroughEyes`) works on foot, swimming, on two wheels
 - `playerPeds.state` is the player's position; `activeVehicle` and `riding` say whether they drive or sit in the bus.
 - `src/places.ts` lists the starting places and the fast-travel places; [a test](../guides/testing.md) checks that each lies on free ground.
 - F does the nearest thing: sign up for the match, wake a sleeper, [a gate, a beer or a minigame](minigames.md), take a vehicle. Q strikes, or passes the ball during a match.
+- `keepOrder` runs the [police](people-and-play.md#arrest), `runDown` lets vehicles hit the player, `capsize` handles a vehicle in the water. After a blow `hitStop` slows the clock for some hundredths of a second and `shake` moves the camera, not when the player prefers less motion.
 - All settings are saved in the browser, also starting place, radio, aerial photo, camera distance, best results and whether to play [online](online.md).
 - `online.update` and `swim()` (blur) run in `animate`, not in `updateSimulation`, because the others go on while a window is open. Tests call them on their own.
 - The Google key is read by `src/config/mapsKey.ts` from `.env` or the browser's storage. It is optional.

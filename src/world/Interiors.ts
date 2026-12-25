@@ -205,34 +205,91 @@ function buildHall(out: Kit, inn: Kit, addWall: AddWall, platforms: Platform[], 
   const yaw = Math.atan2(-(NE[1] - NW[1]), NE[0] - NW[0]);
   const o = out.at(NW[0], NW[1], yaw), g = inn.at(NW[0], NW[1], yaw);
   const H = 8.1, C = 6.2, LOW = 3.1;
-  const skin = { out: 0xe8dfc0, inn: 0xf0ead9, plinth: 0x9a8f80 };
-  const tall = (at: number): Opening => ({ at, w: 1.3, y0: 1.1, y1: 5.2 });
-  // North, along Skuteckého: porch door near the corner, tall windows of the hall
-  wall(out, inn, addWall, NW, NE, H, skin, [
-    { at: 2.4, w: 1.9, y0: 0, y1: 2.4, door: true, frame: 0x6b4630 }, { at: 6.2, w: 1.8, y0: 1.1, y1: 2.4 },
-    ...[12, 15.2, 18.4, 21.6, 24.8].map(tall),
-  ], C);
-  // East gable: stage door
-  wall(out, inn, addWall, NE, SE, H, skin, [{ at: 3.2, w: 1.1, y0: 0, y1: 2.2, door: true, frame: 0x6b4630 }], C);
-  // South: small canopied kitchen door, tall windows
-  wall(out, inn, addWall, SE, SW, H, skin, [
-    { at: L - 3.4, w: 1.1, y0: 0, y1: 2.15, door: true, frame: 0x6b4630 }, { at: L - 6.6, w: 1.8, y0: 1.1, y1: 2.4 },
-    ...[8.3, 11.5, 14.7, 17.9, 21.1].map(tall),
-  ], C);
-  // West gable towards the car park: six windows above, six small ones below
-  wall(out, inn, addWall, SW, NW, H, skin, Array.from({ length: 6 }, (_, i) => W * (0.12 + i * 0.152)).flatMap((at): Opening[] => [{ at, w: 1.5, y0: 4.3, y1: 5.9 }, { at, w: 1.1, y0: 1.9, y1: 2.5 }]), C);
-  // Yellow band below the eaves, as painted
-  for (const [a, b] of [[NW, NE], [SE, SW], [SW, NW], [NE, SE]] as [Pt, Pt][]) {
-    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l;
-    const p = (q: Pt, y: number) => [q[0] + nx * 0.02, y, q[1] + nz * 0.02];
-    out.quad(p(a, 6.55), p(b, 6.55), p(b, 7.15), p(a, 7.15), 0xe0b64a);
+  // Outside after the photograph on gajary.sk/obecne-budovy and the orthophoto of 2025; measured in the photograph to about 0.2 m
+  const YELLOW = 0xe8c876, CLAD = 0x8f3130, BAND = 1.25, RISE = 2.12;
+  const skin = { out: 0xefe8cd, inn: 0xf0ead9, plinth: 0x9c9890 };
+  const HIGH = Array.from({ length: 7 }, (_, i) => 10.15 + i * 2.17), GABLE = Array.from({ length: 6 }, (_, i) => 9.7 + i * 1.53);
+  const tall = (at: number): Opening => ({ at, w: 1.1, y0: 2, y1: 5.8 });
+  // North, along Skuteckého: on no picture; the hall gets its light from both sides, so the windows of the south side again (estimated)
+  const north = HIGH.map(tall);
+  wall(out, inn, addWall, NW, NE, H, skin, north, C);
+  // East gable: stage door, its landing is seen from the air
+  wall(out, inn, addWall, NE, SE, H, skin, [{ at: 4.6, w: 1.1, y0: 0, y1: 2.2, door: true, frame: 0x6b4630 }], C);
+  // South: small kitchen door under a sheet canopy, seven tall windows
+  const south = [{ at: L - 6.2, w: 1.1, y0: 0, y1: 2.3, door: true }, ...HIGH.map((x) => tall(L - x))];
+  wall(out, inn, addWall, SE, SW, H, skin, south, C);
+  // West gable towards the church: six windows above, six small ones below, the porch at the north corner
+  const west = GABLE.flatMap((z): Opening[] => [{ at: W - z, w: 1.05, y0: 4.2, y1: 6.27 }, { at: W - z, w: 1.05, y0: 1.9, y1: 2.35 }]);
+  wall(out, inn, addWall, SW, NW, H, skin, [...west, { at: W - 2.5, w: 1.9, y0: 0, y1: 2.4, door: true }], C);
+  /** Strip on a wall from a to b, `off` in front of it. */
+  const strip = (a: Pt, b: Pt, l0: number, l1: number, y: [number, number, number, number], col: number, off = 0.02) => {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l;
+    const p = (m: number, h: number) => [a[0] + dx * m + dz * off, h, a[1] + dz * m - dx * off];
+    out.quad(p(l0, y[0]), p(l1, y[1]), p(l1, y[2]), p(l0, y[3]), col);
+  };
+  // Dark yellow band under the eaves, on the gables along the slope of the roof, with the red edge above it
+  for (const [a, b] of [[NW, NE], [SE, SW]] as [Pt, Pt][]) strip(a, b, 0, L, [H - BAND, H - BAND, H, H], YELLOW);
+  for (const [a, b] of [[SW, NW], [NE, SE]] as [Pt, Pt][]) {
+    const m = W / 2, top = H + RISE;
+    strip(a, b, 0, m, [H - BAND, top - BAND, top, H], YELLOW, 0.03);
+    strip(a, b, m, W, [top - BAND, H - BAND, H, top], YELLOW, 0.03);
+    strip(a, b, 0, m, [H - 0.12, top - 0.12, top + 0.1, H + 0.1], CLAD, 0.14);
+    strip(a, b, m, W, [top - 0.12, H - 0.12, H + 0.1, top + 0.1], CLAD, 0.14);
   }
-  // Porch with its ramp and rails
-  o.box(3.6, 0.12, 2.4, 2.4, 2.75, -1.1, 0x9b4335).box(3.4, 0.1, 2.2, 2.4, 0, -1.1, 0xa8a59d);
-  for (const x of [0.8, 4]) o.box(0.12, 2.7, 0.12, x, 0, -2.1, 0xe9e6dc);
-  o.bar([4.2, 0.95, -0.4], [8, 0.75, -0.4], 0.03, STEEL).bar([4.2, 0.95, -1.9], [8, 0.75, -1.9], 0.03, STEEL);
-  for (const x of [4.2, 6.1, 8]) for (const z of [-0.4, -1.9]) o.bar([x, 0, z], [x, 0.9, z], 0.025, STEEL);
-  o.box(1.7, 0.08, 1, 3.4, 2.4, W + 0.5, 0x9b4335);
+  // Painted surrounds
+  const surround = (a: Pt, b: Pt, list: Opening[], w = 0.2) => {
+    for (const { at, w: wide, y0, y1 } of list) {
+      const l0 = at - wide / 2, l1 = at + wide / 2;
+      strip(a, b, l0 - w, l0, [y0, y0, y1 + 0.12, y1 + 0.12], YELLOW);
+      strip(a, b, l1, l1 + w, [y0, y0, y1 + 0.12, y1 + 0.12], YELLOW);
+      strip(a, b, l0, l1, [y1, y1, y1 + 0.12, y1 + 0.12], YELLOW);
+    }
+  };
+  surround(SW, NW, west);
+  surround(SE, SW, south, 0.13);
+  surround(NW, NE, north, 0.13);
+  // Canopy of the kitchen door hangs on two rods
+  o.box(2.1, 0.08, 1.1, 6.2, 2.62, W + 0.55, CLAD, 0.16).box(1.5, 0.16, 0.9, 6.2, 0, W + 0.5, 0xb6b2a8);
+  for (const s of [-0.85, 0.85]) o.bar([6.2 + s, 3.7, W + 0.03], [6.2 + s, 2.62, W + 0.95], 0.02, CLAD);
+  // Downpipe with a yellow foot, floodlight at the corner
+  for (const [x, z] of [[0.18, W + 0.1], [L - 0.18, W + 0.1], [L - 0.18, -0.1]]) o.cyl(0.06, 0.06, H - 1.5, x, 1.4, z, 0xe9e7e0, 8).cyl(0.075, 0.075, 1.4, x, 0, z, YELLOW, 8);
+  o.box(0.45, 0.16, 0.3, -0.25, 5.1, W - 0.1, 0xe9ebec, 0.3);
+  // Aerial and vent on the roof, where the orthophoto has them
+  o.cyl(0.03, 0.04, 2.9, 2, H + 1.7, 11.6, 0x8b8f92, 6).box(0.9, 0.03, 0.03, 2, H + 4.2, 11.6, 0x8b8f92).box(0.03, 0.03, 0.7, 2, H + 3.8, 11.6, 0x8b8f92);
+  o.cyl(0.14, 0.14, 0.9, 30, H + 1.2, 13, 0x6f3a34, 8);
+  // White canopy on the north side and the landing of the stage door, both seen from the air only: heights estimated
+  o.box(3.2, 0.1, 1.1, 6.4, 2.7, -0.55, 0xe4e6e6).box(1.1, 2.15, 0.06, 6.4, 0.1, -0.02, 0xdfe1e0);
+  for (const s of [-1.5, 1.5]) o.bar([6.4 + s, 3.4, -0.03], [6.4 + s, 2.75, -1], 0.02, STEEL);
+  o.box(1.6, 0.16, 3.4, L + 0.85, 0, 4.6, 0xb6b2a8);
+
+  // Porch at the north end of the west gable: small red gable roof, yellow band, recessed glass door, window in the side towards the south
+  {
+    const Q = (x: number, z: number): Pt => { const q = o.p(x, 0, z); return [q[0], q[2]]; };
+    const D = -3, B = 5, eave = 3.7, apex = 5.15, m = B / 2;
+    const [pa, pb, pc, pd] = [Q(0, B), Q(D, B), Q(D, 0), Q(0, 0)];
+    const side: Opening[] = [{ at: 1.6, w: 0.9, y0: 0.9, y1: 2.5 }];
+    wall(out, inn, addWall, pa, pb, eave, skin, side, 3.1, 0.2);
+    wall(out, inn, addWall, pb, pc, eave, skin, [{ at: m, w: 2, y0: 0, y1: 2.6, door: true }], 3.1, 0.35);
+    wall(out, inn, addWall, pc, pd, eave, skin, [], 3.1, 0.2);
+    surround(pa, pb, side);
+    surround(pb, pc, [{ at: m, w: 2, y0: 0, y1: 2.6 }], 0.24);
+    strip(pa, pb, 0, -D, [eave - 0.6, eave - 0.6, eave, eave], YELLOW);
+    strip(pc, pd, 0, -D, [eave - 0.6, eave - 0.6, eave, eave], YELLOW);
+    strip(pb, pc, 0, m, [eave - 0.6, eave - 0.6, apex, eave], YELLOW);
+    strip(pb, pc, m, B, [eave - 0.6, eave - 0.6, eave, apex], YELLOW);
+    const slope = Math.hypot(m + 0.3, apex - eave), tilt = Math.atan2(apex - eave, m + 0.3);
+    for (const s of [-1, 1]) o.box(-D + 0.35, 0.09, slope, D / 2 - 0.17, (apex + eave) / 2 - 0.06, m + (s * (m + 0.3)) / 2, CLAD, s * tilt);
+    plate(inn, [Q(D + 0.3, 0.2), Q(0, 0.2), Q(0, B - 0.2), Q(D + 0.3, B - 0.2)], 0.12, 0xc9bda6);
+    plate(inn, [Q(D + 0.3, 0.2), Q(0, 0.2), Q(0, B - 0.2), Q(D + 0.3, B - 0.2)], 3.05, 0xf1efe8);
+    // Newer than the photograph: a red canopy beside the porch and the light ramp in front, from the orthophoto
+    o.box(1.9, 0.08, 3.4, -1, 2.75, B + 1.75, CLAD, 0, 0);
+    for (const z of [B + 0.3, B + 3.2]) o.cyl(0.04, 0.04, 2.75, -1.85, 0, z, STEEL, 8);
+    o.box(1.9, 0.06, 7.6, D - 1.15, 0, 5, 0xc9c6bd);
+    for (const x of [D - 0.3, D - 2]) {
+      o.bar([x, 0.95, 4], [x, 0.95, 8.7], 0.025, STEEL).bar([x, 0.55, 4], [x, 0.55, 8.7], 0.02, STEEL);
+      for (const z of [4, 5.6, 7.2, 8.7]) o.bar([x, 0, z], [x, 0.95, z], 0.022, STEEL);
+    }
+  }
 
   // Floors and ceilings
   const P = (x: number, z: number): Pt => { const q = g.p(x, 0, z); return [q[0], q[2]]; };
@@ -308,7 +365,7 @@ function buildHall(out: Kit, inn: Kit, addWall: AddWall, platforms: Platform[], 
     for (let k = 0; k < 8; k++) g.ball(0.1, x + Math.cos(k * 0.785) * 0.72, C - 0.92, W / 2 + Math.sin(k * 0.785) * 0.72, 0xfff6d8, 1.2, 6);
     lamps.push({ x: c[0], y: 4.6, z: c[2] });
   }
-  for (const [side, z] of [[0, 0.42], [1, W - 0.42]]) for (const m of [12, 15.2, 18.4, 21.6, 24.8]) for (const e of [-0.85, 0.85]) g.box(0.34, 4.7, 0.1, (side ? L - 0.1 - (L - m) : m) + e, 0.7, z, 0x8c2f33);
+  for (const z of [0.42, W - 0.42]) for (const m of HIGH) for (const e of [-0.72, 0.72]) g.box(0.3, 4.9, 0.1, m + e, 1, z, 0x8c2f33);
   // Wood panelling
   for (const z of [0.33, W - 0.33]) g.box(S - X, 0.9, 0.03, (S + X) / 2, 0.16, z, 0x9a6d40);
 

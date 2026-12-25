@@ -38,3 +38,7 @@ Roofs of all tall houses compared with the aerial photo: 33 split roofs joined, 
 ## [2026-12-25] code | Online play, minigames, better fights, releases
 
 Players see and fight each other through a small server (`npm start`) that writes down logins; kick and ban with `npm run players`. Google Analytics with consent. Last beer standing and Need for Tractor, drinking with blurred vision, gates, doorbells, gossipers. Fights with a series of punches, kicks, blocks, breath and falls. Changelog in the game, release script, Conventional Commits in AGENTS.md. New pages: online.md, minigames.md, releasing.md. Found by looking at pictures, not by tests: all gates were drawn black.
+
+## [2026-12-25] code | Sixteen corrections: church, office, stadium, windows, fences, police, riding, water
+
+Church, municipal office, post office, stand and court rebuilt after photos found on the web (new page web-pictures.md; the claim that Commons has nothing was wrong). Rules for windows and doors counted in the street pictures. Crossing and doubled fences removed (79 to 2, 187 to 8). Cars are solid, bus and traffic stop for people, vehicles sink in ponds and canals. Officers get out, run and use handcuffs (Police.ts). Fists arrive at the face, riders swing a leg over the saddle. Found by a test that failed now and then: after a knock-out the player still reeled at the health centre.

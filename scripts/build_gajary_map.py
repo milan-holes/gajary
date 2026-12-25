@@ -84,6 +84,7 @@ OBSERVED = {
     771889831: {"wall": "#eeebe4", "h": 3.0, "roofSlope": 0.6},  # Na Riadku 97A
     308706278: {"wall": "#f0eee9", "h": 3.4, "roof": "gable"},  # Zdravotné stredisko, low, red roof
     1463401347: {"wall": "#eceae6", "h": 11.6, "roof": "gable", "kind": "apartments", "storeys": 4, "base": "#b9b6b0"},  # white block, four rows of windows, grey ground floor
+    69871598: {"wall": "#ecd27a", "roofColor": "#a4503c"},     # Obecný úrad, yellow (photo on gajary.sk), red tiles (orthophoto)
     69871494: {"wall": "#e6dec1", "h": 7.2, "roof": "gable"},   # Spoločenský dom, red gabled roof
     69872187: {"wall": "#ece7da", "h": 3.8, "roof": "flat", "kind": "kindergarten"},  # Materská škola
     # Seen from above: white rendered walls, tiled roofs hipped at both ends
@@ -104,6 +105,7 @@ OBSERVED_AT = [
     (91.9, -500.8, {"wall": "#a87f69"}),                                # brick gable behind the pink wall, Športová
     (-229.1, -345.5, {"wall": "#e6e6e3", "roofColor": "#4a4d50"}),      # white and grey building with a dark roof at the Štúrova fork
     (-6.17, -516.01, {"wall": "#f0e3b6", "roof": "mono", "roofColor": "#b98a72"}),   # lean-to of Mládežnícka 21, hidden behind the wall with the door
+    (71.5, 118.6, {"wall": "#b7b1a2", "door": 0}),                      # post office behind the municipal office, grey-beige (photo on gajary.sk)
     (435.1, -11.2, {"wall": "#aba196", "eave": 3.3, "roof": "mono"}),                   # bare concrete garage, Záhorácka 25
 ]
 
@@ -135,7 +137,9 @@ STREET_POLES = [
 
 # Trees: x, z, crown radius, kind (0 broadleaf, 1 conifer, 2 thuja), height
 SEEN_TREES = [
-    [58.6, -5.5, 2.6, 1, 11], [77.5, -1.5, 3.2, 1, 14], [466.9, -196.0, 3.2, 1, 12], [90.3, -520.0, 2.4, 1, 10.7], [94.5, -519.3, 1.8, 1, 7],
+    [77.5, -1.5, 3.2, 1, 14],
+    [101.2, -34.7, 3.3, 1, 12], [109.2, -29.6, 3.1, 1, 11],    # north of the culture house: places from the orthophoto, heights estimated
+    [466.9, -196.0, 3.2, 1, 12], [90.3, -520.0, 2.4, 1, 10.7], [94.5, -519.3, 1.8, 1, 7],
     [-201.4, -603.3, 0.9, 2, 5.1], [-201.3, -602.1, 1.0, 2, 5.4], [-200.4, -607.7, 1.0, 2, 5.9],
     [-624.1, -152.8, 1.1, 2, 7.4], [-624.9, -149.8, 1.1, 2, 7.2], [-625.3, -146.8, 1.1, 2, 7.5], [-625.7, -143.7, 1.1, 2, 7.4],
     [-626.6, -140.6, 1.1, 2, 7.3], [-627.5, -137.6, 1.1, 2, 7.5], [-628.4, -134.6, 1.1, 2, 7.2], [-629.3, -131.6, 1.1, 2, 7.4],
@@ -215,6 +219,15 @@ WOODS = [
 # Shores and woods where the cadastral lines carry no fence
 NO_FENCES = [[[-203, -789.5], [-186, -783], [-60, -848], [20, -860], [30, -935], [62, -1000], [62, -1050], [-120, -1050], [-120, -905], [-203, -845]]]
 
+# ŠK Gajary: pitch with its surroundings. The plot lines there are no fences; what stands is built in src/world/Stadium.ts.
+NO_FENCES.append([[-196.0, -603.0], [-143.0, -665.0], [-40.0, -589.0], [-46.0, -574.0], [-83.0, -520.0], [-87.4, -522.4]])
+
+# Plots of the new estate in the south-west, still open meadow in the orthophoto: only on paper
+NO_FENCES += [
+    [[-300.0, 12.0], [-268.0, 20.0], [-290.0, 45.0], [-303.0, 64.0], [-323.0, 87.0], [-340.0, 95.0], [-352.0, 82.0], [-322.0, 57.0], [-306.0, 41.0]],
+    [[-500.0, 30.0], [-496.0, 14.0], [-470.0, 12.0], [-440.0, 10.0], [-392.0, 4.0], [-380.0, 8.0], [-392.0, 30.0], [-425.0, 44.0], [-452.0, 50.0], [-476.0, 53.0], [-492.0, 60.0], [-508.0, 62.0]],
+]
+
 # Named places without a building: name, kind, x, z
 PLACES = [("Špek", "water", -120.0, -790.0)]
 
@@ -222,6 +235,75 @@ PLACES = [("Špek", "water", -120.0, -790.0)]
 NOT_BUILDINGS = {
     1617992964716,   # Továrenská 15: a pale heap in the yard, where the street photo shows baskets of stone
     7000000247,      # Pivovar 2: the caravan of the street photo (SeenHouses.ts)
+}
+
+# Pulled down between the laser survey (2018-2021) and the orthophoto (2023): a point inside each. Found on 2026-12-25 by laying the
+# whole map over the orthophoto, square by square.
+GONE_AT = [
+    (-47.0, -290.8), (-46.6, -286.1), (-41.3, -295.4), (-37.5, -289.5), (-35.7, -282.7), (-49.9, -300.9), (-43.6, -290.3),   # 1. mája 8A, sheds where there is lawn now
+    (-1009.8, 86.3),                                       # Pivovar 87, grass
+    (298.6, 155.0), (303.0, 139.0), (287.0, 148.3), (306.5, 129.7),   # Hlavná 68, 70 and 72, building land with a new street
+    (742.0, 232.1),                                        # Gagarinova 8, grass
+    (256.1, 189.2), (245.1, 208.1),                        # Hlavná 67, the old farmhouse; the new one is in EXTRA_BUILDINGS
+    (-434.5, 58.3),                                        # half of a house, whole in EXTRA_BUILDINGS
+    (610.3, 19.7),                                         # Záhorácka 20, concrete floor
+    (-371.5, -212.0),                                      # Hlavná 154, shed replaced by a bigger one
+    (-379.8, -371.5), (70.0, -376.6), (876.8, 195.6),      # grass: Skuteckého 74, 1. mája 29, east of the sawmill
+    (267.2, 219.5), (242.1, 217.0),                        # Hlavná 67, now a driveway and weeds
+]
+
+# Built after the laser survey: outlines from the orthophoto, +-0.5 m. Heights are estimates from storeys and shadows, walls a guess.
+# Houses that were still shells in the picture stand finished here.
+WHITE, SLATE, BROWN = "#eceae4", "#4a5058", "#5a5054"
+EXTRA_BUILDINGS = [
+    # kind, roof, roof colour, wall, eaves, outline[, street, number]
+    ("house", "flat", "#dcdcd0", WHITE, 3.5, [[434.8, -779.5], [454.6, -764.1], [451.5, -760.3], [450.4, -761.6], [445.6, -755.1], [440.7, -758.4], [442.8, -761.3], [428.8, -771.5]]),
+    ("house", "flat", "#e6e8ea", WHITE, 3.5, [[-529.1, 6.3], [-521.6, 7.8], [-524.4, 20.6], [-528.2, 19.8], [-528.7, 22.8], [-532.1, 22.0], [-533.2, 26.5], [-536.6, 25.9],
+                                              [-537.3, 28.7], [-540.8, 27.8], [-537.4, 11.5], [-530.4, 12.9]]),
+    ("house", "flat", "#e6e8ea", WHITE, 3.5, [[-350.1, 7.3], [-338.1, 18.0], [-347.2, 28.6], [-359.6, 17.7]]),            # shell in 2023
+    ("house", "flat", "#e6e8ea", WHITE, 3.5, [[-372.4, 37.6], [-365.3, 46.8], [-378.8, 57.4], [-386.3, 48.3], [-381.0, 45.0], [-379.7, 43.0]]),   # shell in 2023
+    ("house", "flat", "#b9b7b0", WHITE, 3.5, [[306.9, 98.0], [316.2, 101.5], [308.6, 121.5], [299.2, 118.3]]),            # row of four, shell in 2023
+    ("house", "hip", "#6b5a50", WHITE, 3.1, [[488.5, -572.8], [505.1, -570.2], [504.4, -564.1], [487.6, -565.4]]),        # brick walls without a roof in 2023
+    ("house", "hip", SLATE, WHITE, 3.1, [[-446.7, 54.8], [-431.1, 52.4], [-429.2, 62.2], [-436.4, 63.4], [-436.7, 65.1], [-444.1, 66.9]]),
+    ("house", "hip", SLATE, WHITE, 3.2, [[256.1, 191.7], [271.0, 200.0], [262.6, 215.0], [253.3, 211.6], [249.4, 205.3]], "Hlavná", "67"),
+    ("industrial", "gable", BROWN, "#d9d5cc", 3.8, [[292.7, 73.3], [303.9, 77.3], [295.1, 99.0], [283.7, 94.3]]),         # long building behind the school field
+    ("house", "gable", "#50565e", WHITE, 3.0, [[604.5, 25.0], [618.6, 29.4], [615.4, 39.4], [602.2, 35.0]]),              # behind Záhorácka 20
+    ("shed", "gable", BROWN, "#cfc8bc", 2.6, [[623.6, 26.6], [629.5, 28.4], [626.3, 40.1], [620.0, 38.3]]),
+    ("shed", "gable", "#5f7180", WHITE, 2.6, [[-429.9, 75.1], [-425.7, 73.8], [-421.4, 83.6], [-426.2, 85.4]]),
+    ("shed", "mono", "#d38f45", WHITE, 2.5, [[-337.8, -557.0], [-333.9, -551.8], [-337.3, -549.4], [-341.2, -555.1]]),
+    ("shed", "gable", SLATE, WHITE, 2.3, [[-213.4, -592.9], [-209.7, -587.0], [-213.9, -585.0], [-216.8, -591.0]]),       # Na Riadku 95, carport
+    ("shed", "gable", SLATE, "#8a6f55", 2.3, [[-153.2, -547.0], [-150.2, -544.6], [-153.8, -539.6], [-157.7, -542.2]]),   # pavilion by a pool
+    ("industrial", "gable", "#3f9f8b", "#c9cfcd", 3.4, [[422.4, -439.6], [432.3, -432.6], [428.3, -427.1], [418.9, -433.9]]),   # builders' merchant on Levárska
+    ("shed", "gable", "#5f7180", WHITE, 2.6, [[422.7, -219.6], [428.9, -217.7], [426.6, -210.0], [420.4, -212.4]]),       # Záhradná 38A
+    ("shed", "mono", BROWN, WHITE, 2.8, [[596.3, -214.9], [601.9, -212.9], [595.5, -193.7], [589.9, -195.6]]),            # Štefánikova, long yard sheds
+    ("shed", "flat", "#e6e8ea", WHITE, 2.6, [[603.6, -224.8], [608.1, -223.1], [603.9, -212.1], [600.0, -213.9]]),
+    ("shed", "mono", "#5b5f63", WHITE, 2.6, [[599.6, -198.3], [602.5, -197.1], [598.3, -185.3], [594.9, -185.6]]),
+    ("shed", "gable", "#5f7180", WHITE, 2.5, [[697.6, -223.6], [702.5, -220.5], [699.4, -214.3], [694.9, -216.7]]),       # Záhorácka 21B
+    ("shed", "gable", SLATE, WHITE, 2.7, [[-491.5, -21.6], [-484.3, -20.0], [-485.6, -10.8], [-492.7, -11.8]]),
+    ("shed", "mono", "#5f7180", "#c9cfcd", 2.6, [[-85.2, -52.8], [-79.6, -50.4], [-82.6, -42.5], [-88.2, -44.8]]),
+    ("shed", "gable", "#8e3a3f", "#7a5a40", 2.3, [[-875.0, 40.5], [-871.7, 45.1], [-876.8, 49.3], [-879.9, 45.0]]),       # shelter by the bike track, Garáže
+    ("shed", "mono", "#c3cdd2", "#d8d4cb", 2.6, [[-247.5, 15.1], [-224.3, 34.3], [-228.2, 39.3], [-251.4, 20.1]]),        # kindergarten, long light roof towards the garden
+    ("shed", "mono", "#a33a3f", "#8a3338", 2.4, [[749.5, 226.0], [759.8, 226.2], [759.7, 229.8], [749.2, 229.7]]),
+    ("shed", "mono", "#a9b0b4", "#c9cfcd", 3.6, [[-378.1, -222.6], [-370.0, -219.8], [-375.5, -203.4], [-384.2, -206.0]]),   # Hlavná 154, roof timbers in 2023
+]
+
+# Streets of the newest estates, missing from OpenStreetMap: name, surface, width, middle line from the orthophoto
+EXTRA_ROADS = [
+    ("concrete", 4.8, [[297.0, 170.2], [300.1, 158.9], [305.8, 142.0], [311.8, 125.1], [321.2, 105.0], [324.6, 92.9], [327.6, 81.5], [326.0, 73.6], [316.5, 71.6]]),   # Hlavná 68, to the houses 68D-68G
+    ("asphalt", 4.6, [[-428.62, 68.37], [-422.5, 63.0], [-407.5, 56.8], [-396.6, 50.5], [-393.8, 41.8], [-388.8, 36.1], [-380.1, 29.0], [-368.2, 17.7], [-361.4, 8.8]]),
+    ("gravel", 4.6, [[-511.5, 66.0], [-493.0, 50.5], [-475.6, 43.3], [-452.7, 39.7], [-435.0, 36.1], [-410.0, 30.5], [-397.5, 24.3], [-387.0, 13.6], [-385.2, 5.0]]),
+    ("gravel", 4.4, [[-413.06, 127.52], [-408.0, 121.0], [-393.0, 109.0], [-376.4, 97.6], [-352.4, 80.5], [-333.5, 65.0], [-314.6, 46.9], [-302.5, 31.5], [-298.0, 20.0]]),
+]
+
+# Children's traffic ground of the kindergarten: middle lines of the little streets, orthophoto. Drawn in Decorations.ts.
+TRAFFIC_GROUND = {
+    "roads": [
+        [[-257.2, 77.2], [-259.4, 77.1], [-261.6, 75.6], [-262.4, 73.4], [-261.8, 71.6], [-257.6, 65.8], [-252.2, 58.6], [-250.4, 57.2], [-248.2, 57.2], [-244.4, 59.8],
+         [-238.6, 63.3], [-236.6, 65.0], [-236.4, 67.4], [-241.4, 74.4], [-246.8, 81.8], [-249.0, 83.8], [-251.4, 83.4], [-253.2, 81.6], [-253.6, 79.4]],
+        [[-243.6, 60.3], [-252.4, 74.4]],
+        [[-255.4, 63.0], [-240.8, 73.4]],
+    ],
+    "ring": [-254.6, 76.9, 2.9],
 }
 
 # The library moved into the culture house; OpenStreetMap still has it at Hlavná 86
@@ -236,9 +318,12 @@ BEDS = [
     {"kind": "juniper", "pts": [[843.2, 21.6], [845.2, 22.2], [848.6, 13.2], [846.4, 12.6]]},                                 # Gagarinova 36, juniper before the house, street photo
     {"kind": "juniper", "pts": [[830.6, 15.2], [831.8, 15.4], [832.8, 12.2], [831.6, 11.8]]},                                 # Gagarinova 17
     {"kind": "flowers", "pts": [[-611.2, -196], [-610, -200.4], [-606.4, -202.6], [-602.2, -200.4], [-599.9, -195.5], [-600.2, -190.6], [-603.4, -188.2], [-607.6, -189], [-610.4, -192]]},   # Na Riadku island
-    {"kind": "shrubs", "pts": [[-828.6, 0.6], [-826.4, -3.4], [-820.4, -10.6], [-818.6, -10.2], [-820.0, -6.4], [-824.6, 0.0], [-827.0, 1.6]]},   # island at Garáže
-    {"kind": "perennials", "pts": [[80.6, -39.6], [87.6, -38.4], [92.6, -35.4], [88.4, -34], [82, -36.4]]},                     # Spoločenský dom, north side
-    {"kind": "perennials", "pts": [[118.6, -36.6], [131.4, -37.4], [136.6, -34], [136, -28], [129, -27], [121.6, -28.6], [118.4, -31]]},
+    {"kind": "shrubs", "pts": [[-827.3, -1.4], [-826.1, -2.1], [-823, -5], [-820.6, -7.1], [-818.2, -8.6], [-817.7, -8.1], [-818.6, -6.4], [-821.5, -0.6], [-824.6, 1.8]]},   # island at Garáže
+    # Round the Spoločenský dom, measured again on the orthophoto on 2026-12-25: the bed at the crossing had lain on the carriageway of Skuteckého
+    {"kind": "perennials", "pts": [[80.7, -40.2], [81.4, -41.1], [87.5, -39.9], [89, -37.4], [92.6, -35.9], [97.6, -36.1], [97.6, -33.8], [90.4, -34.5], [85.4, -35.6], [81, -35.4]]},
+    {"kind": "perennials", "pts": [[112, -33.4], [114.2, -33.8], [116.3, -32.3], [118.6, -29.4], [118.3, -27.3], [115.2, -29.4], [112.7, -30.2]]},
+    {"kind": "perennials", "pts": [[121.2, -28.7], [125, -30.5], [130.7, -32], [135, -31.2], [137.1, -28], [137.0, -24.6], [132.9, -24.6], [129.3, -26.6], [123.5, -24.8], [120.4, -25]]},
+    {"kind": "shrubs", "pts": [[77.4, -11.6], [79.4, -12.4], [84.4, -10.4], [83.8, -8.6], [79, -9.4]]},
     {"kind": "perennials", "pts": [[95.6, -7.6], [103, -5.9], [111.6, -3.9], [111.4, -2.6], [102.6, -4.4], [95.4, -6.2]]},
     {"kind": "perennials", "pts": [[114.6, -5.6], [117.2, -16.4], [119.6, -15.8], [117, -5]]},
     {"kind": "mulch", "pts": [[73.6, 93.4], [77, 92.7], [84.2, 95.9], [82.6, 100.9], [75.2, 97.8]]},                            # verge by the municipal office
@@ -279,7 +364,10 @@ SURFACES = [
     {"kind": "open", "pts": [[-237.1, -338.6], [-225.2, -340.6], [-226.0, -349.6], [-237.9, -348.5]]},      # Štúrova 64, lawn by the white house
     # Turning place at Garáže: the cadastral line runs through the island, the orthophoto shows no fence on it
     {"kind": "open", "pts": [[-831.6, 5.8], [-825.8, -0.4], [-817.6, 4.2], [-819.0, 7.4], [-825.4, 4.4], [-829.6, 7.8]]},
+    # ŠK Gajary, strip between the pitch and the court: the row of trees found there is the ball net and its shadow
+    {"kind": "open", "pts": [[-86.0, -529.0], [-59.5, -565.0], [-54.0, -562.6], [-79.6, -527.0]]},
     # Plot boundaries without a fence in the photos
+    {"kind": "open", "pts": [[277.0, 152.0], [297.0, 152.0], [297.0, 173.0], [277.0, 167.0]]},              # Hlavná 72, building land
     {"kind": "open", "pts": [[46.5, -59], [50, -55.5], [59.5, -54.2], [61, -60], [54, -63.5]]},             # Skuteckého 64, terrace of the pub
     {"kind": "open", "pts": [[-34.0, -367.5], [-36.4, -367.5], [-36.4, -370.4], [-34.0, -370.4]]},           # 1. mája 15, brown pickets instead (EXTRA_BARRIERS)
     {"kind": "open", "pts": [[-3.0, -506.6], [-10.6, -510.8], [-11.4, -508.6], [-4.0, -505.0]]},            # Mládežnícka 21, see EXTRA_BARRIERS
@@ -312,7 +400,9 @@ def spek_water():
 # Structures missing from OSM, traced from the aerial image.
 EXTRA_BARRIERS = [
     {"kind": "wall", "color": "#ffffff", "pts": [[-179.6, -606.5], [-179.6, -551.0]]},   # ŠK Gajary stadium wall, Na Riadku side
-    {"kind": "wall", "color": "#ece9e4", "pts": [[-181.0, -613.2], [-128.5, -664.8]]},   # ŠK Gajary stadium wall, north-west side
+    {"kind": "wall", "color": "#ece9e4", "pts": [[-179.4, -612.3], [-135.8, -654.4]]},   # ŠK Gajary stadium wall, north-west side
+    {"kind": "wall", "color": "#ffffff", "pts": [[-172.5, -586.6], [-179.4, -590.4]]},   # ŠK Gajary, from the brown fence to the wall
+    {"kind": "mesh", "pts": [[-43.6, -579.2], [-55.2, -562.2]]},                         # ŠK Gajary, posts between the pitch and the lawn by the court, orthophoto
     # Long pink rendered wall on Športová, placed from the Street View frame
     {"kind": "wall", "color": "#dfc9c0", "pts": [[97.6, -503.9], [104.4, -498.9], [110.4, -494.7]]},
     # Fences and gates in the Street View frames, placed by projecting the photo onto the ground
@@ -366,6 +456,16 @@ EXTRA_BARRIERS = [
     {"kind": "mesh", "pts": [[-196.0, -4.5], [-193.5, -2.2]]},
     {"kind": "gate", "pts": [[-193.5, -2.2], [-190.0, 1.2]]},
     {"kind": "mesh", "pts": [[-226.0, -31.0], [-251.0, 0.3], [-280.2, 42.8], [-301.5, 65.0], [-258.6, 104.6]]},
+    # Dark concrete panels round the new houses in the north, orthophoto; their height is estimated from the shadows
+    {"kind": "panel", "color": "#5a5d60", "h": 1.8, "frame": "pillars", "pts": [[419.1, -862.0], [436.6, -851.6], [425.4, -838.0], [411.5, -848.5]]},   # 1385
+    {"kind": "panel", "color": "#5a5d60", "h": 1.8, "frame": "pillars", "pts": [[340.0, -812.8], [349.1, -805.4]]},   # 1376
+    {"kind": "panel", "color": "#5a5d60", "h": 1.8, "frame": "pillars", "pts": [[369.3, -814.1], [384.6, -803.0], [403.2, -792.0], [410.0, -787.7]]},   # 1378, 1379
+    {"kind": "panel", "color": "#5a5d60", "h": 1.8, "frame": "pillars", "pts": [[384.6, -803.0], [369.3, -784.4]]},   # 1378
+    {"kind": "panel", "color": "#5a5d60", "h": 1.8, "frame": "pillars", "pts": [[399.4, -793.7], [391.7, -785.5]]},   # 1379 / 1380
+    {"kind": "panel", "color": "#5a5d60", "h": 1.8, "frame": "pillars", "pts": [[413.2, -785.6], [417.6, -782.8]]},   # 1380
+    {"kind": "panel", "color": "#5a5d60", "h": 1.8, "frame": "pillars", "pts": [[431.5, -785.6], [463.4, -760.6], [454.7, -745.6]]},   # beside 1352
+    {"kind": "panel", "color": "#5a5d60", "h": 1.8, "frame": "pillars", "pts": [[421.0, -773.3], [451.5, -748.3]]},   # 1351, 1352
+    {"kind": "panel", "color": "#5a5d60", "h": 1.8, "frame": "pillars", "pts": [[456.4, -809.6], [482.0, -788.9], [491.0, -804.7], [476.8, -815.1]]},   # 1356
     # Village cemetery: solid pale wall, open at the approach from Dom smútku
     {"kind": "wall", "pts": [[261.5, -305.0], [269.5, -332.5], [298.0, -311.0], [345.0, -355.5], [398.5, -409.5], [410.5, -431.5], [270.0, -508.5], [260.0, -499.0], [194.5, -393.0], [230.5, -366.0], [231.5, -353.0]]},
 ]
@@ -828,6 +928,26 @@ def by_square(buildings, size=25):
     return lambda x, z: any(inside(x, z, b["pts"]) for b in cells.get((int(x // size), int(z // size)), []))
 
 
+def newer_than_the_survey(buildings):
+    """Takes out what is gone and puts in what was built since."""
+    gone = set()
+    for x, z in GONE_AT:
+        hit = [b["id"] for b in buildings if inside(x, z, b["pts"])]
+        if not hit:
+            print(f"  GONE_AT: no building at {x}, {z}")
+        gone.update(hit)
+    out = [b for b in buildings if b["id"] not in gone]
+    for i, (kind, roof, colour, wall, h, pts, *address) in enumerate(EXTRA_BUILDINGS):
+        street, num = address or ("", "")
+        out.append({
+            "id": 7100000001 + i, "name": "", "street": street, "num": num, "kind": kind, "wall": wall, "roof": roof, "roofColor": colour, "h": h,
+            "source": "orthophoto", "heightSource": "aerial-estimate",
+            "cx": round(sum(p[0] for p in pts) / len(pts), 2), "cz": round(sum(p[1] for p in pts) / len(pts), 2), "area": round(polygon_area(pts), 1), "pts": pts,
+        })
+    print(f"  {len(gone)} buildings gone since the survey, {len(EXTRA_BUILDINGS)} new")
+    return out
+
+
 def drop_doubles(buildings):
     """An unnamed shed lying mostly inside another building is the same thing seen twice, by two surveys."""
     from shapely.geometry import Polygon
@@ -896,6 +1016,133 @@ def open_ways(fences, roads, openings=()):
             out.append(part)
     print(f"  {cuts} fences opened for a way or a house")
     return out
+
+
+def cut_fence(f, line, rest):
+    """The pieces of a fence that are left, each with the gate if it still has room for it."""
+    out = []
+    for g in getattr(rest, "geoms", [rest]):
+        if g.geom_type != "LineString" or g.length < 0.6:
+            continue
+        part = {**f, "pts": [[round(x, 2), round(z, 2)] for x, z in g.coords]}
+        if "gate" in f:
+            at = f["gate"] - line.project(g.interpolate(0))
+            part.pop("gate")
+            if 1.7 < at < g.length - 1.7 or (g.length > 1.2 and g.length > 0.9 * line.length):
+                part["gate"] = round(max(0.6, min(g.length - 0.6, at)), 1)
+        out.append(part)
+    return out
+
+
+def tidy_fences(fences, buildings, barriers):
+    """No fence runs through a house, along its wall, beside another fence or across one.
+
+    The cadastre and the lidar outlines differ by up to a metre, so one real boundary can appear twice or cut a corner of a house."""
+    from shapely.geometry import LineString, Polygon
+    from shapely.ops import unary_union
+    from shapely.strtree import STRtree
+    shapes = [Polygon(b["pts"]).buffer(0) for b in buildings]
+    houses = STRtree(shapes)
+    tight, wide = [p.buffer(0.04, join_style="mitre") for p in shapes], [p.buffer(0.6, quad_segs=2) for p in shapes]
+    out = []
+    for f in fences:
+        line = LineString(f["pts"])
+        hit = houses.query(line, predicate="dwithin", distance=0.7)
+        if not len(hit):
+            out.append(f)
+            continue
+        rest = line.difference(unary_union([tight[k] for k in hit]))
+        beside = unary_union([wide[k] for k in hit])
+        parts = [f] if rest.equals(line) else cut_fence(f, line, rest)
+        out += [q for q in parts if LineString(q["pts"]).intersection(beside).length < 0.75 * LineString(q["pts"]).length]
+    through = len(fences) - len(out)
+
+    # Beside a longer one, or beside a barrier placed from a photo
+    lines = [LineString(f["pts"]) for f in out]
+    fixed = [LineString(b["pts"]) for b in barriers if len(b["pts"]) > 1]
+    tree, seen = STRtree(lines), STRtree(fixed)
+    # Street fronts first: they carry the gates
+    rank = lambda i: ("front" in out[i], lines[i].length, i)
+    bands, fixed_bands = ([g.buffer(0.9, cap_style="flat", quad_segs=2) for g in gs] for gs in (lines, fixed))
+    gone = set()
+    for i in sorted(range(len(out)), key=rank):
+        band = [bands[j] for j in tree.query(lines[i], predicate="dwithin", distance=0.9) if j != i and j not in gone and rank(j) > rank(i)]
+        band += [fixed_bands[j] for j in seen.query(lines[i], predicate="dwithin", distance=0.9)]
+        if band and lines[i].intersection(unary_union(band)).length > 0.7 * lines[i].length:
+            gone.add(i)
+    out = [f for i, f in enumerate(out) if i not in gone]
+
+    # What sticks out beyond a crossing fence is a stub of a boundary, not a fence
+    lines = [LineString(f["pts"]) for f in out] + fixed
+    tree = STRtree(lines)
+    left, stubs = [], 0
+    for i, f in enumerate(out):
+        others = [lines[j] for j in tree.query(lines[i], predicate="crosses")]
+        if not others:
+            left.append(f)
+            continue
+        pieces = cut_fence(f, lines[i], lines[i].difference(unary_union([g.buffer(0.02) for g in others])))
+        keep = [q for q in pieces if LineString(q["pts"]).length > 3]
+        stubs += len(pieces) - len(keep)
+        left += keep
+    print(f"  fences tidied: {through} at house walls, {len(gone)} doubles, {stubs} stubs dropped, {len(left)} left")
+    return left
+
+
+def clear_barriers(barriers, buildings):
+    """Fences and hedges placed by hand end at the walls of buildings."""
+    from shapely.geometry import LineString, Polygon
+    from shapely.ops import unary_union
+    out = []
+    for b in barriers:
+        if b["kind"] not in ("mesh", "hedge", "fence", "panel"):
+            out.append(b)
+            continue
+        line = LineString(b["pts"])
+        hit = [p for p in (Polygon(q["pts"]).buffer(0) for q in buildings if abs(q["cx"] - b["pts"][0][0]) < 160 and abs(q["cz"] - b["pts"][0][1]) < 160) if p.intersects(line)]
+        out += [{**b, "pts": q["pts"]} for q in cut_fence(b, line, line.difference(unary_union(hit)))] if hit else [b]
+    return out
+
+
+def wall_sides(buildings, roads):
+    """Which walls look on a street and which stand on the boundary to a neighbour, as numbers of the outline's sides.
+
+    `front`: a named street lies straight ahead within 26 m with nothing built between. `cold`: the wall stands within 0.8 m of a plot
+    boundary; such walls have no windows (building rules, and so in the photos of Mládežnícka 23, Gagarinova 38 and Štefánikova 12)."""
+    from shapely.geometry import LineString, Point, Polygon
+    from shapely.strtree import STRtree
+    with open(PARCELS_PATH, "r", encoding="utf-8") as f:
+        plots = [LineString(r["rings"][0]) for r in json.load(f) if len(r["rings"][0]) > 3]
+    streets = [LineString(r["pts"]) for r in roads if r["drivable"] and r["name"] and len(r["pts"]) > 1]
+    shapes = [Polygon(b["pts"]).buffer(0) for b in buildings]
+    st, pt, bt = STRtree(streets), STRtree(plots), STRtree(shapes)
+    fronts = colds = 0
+    for b, p in zip(buildings, shapes):
+        pts = b["pts"]
+        turn = 1 if sum(a[0] * q[1] - q[0] * a[1] for a, q in zip(pts, pts[1:] + pts[:1])) > 0 else -1
+        front, cold = [], []
+        for i, (a, q) in enumerate(zip(pts, pts[1:] + pts[:1])):
+            ln = math.dist(a, q)
+            if ln < 2.2:
+                continue
+            nx, nz = (q[1] - a[1]) / ln * turn, -(q[0] - a[0]) / ln * turn
+            mx, mz = (a[0] + q[0]) / 2, (a[1] + q[1]) / 2
+            ray = LineString([(mx + nx * 0.3, mz + nz * 0.3), (mx + nx * 26, mz + nz * 26)])
+            at = min((Point(ray.coords[0]).distance(ray.intersection(streets[k])) for k in st.query(ray, predicate="intersects")), default=None)
+            if at is not None:
+                way = LineString([ray.coords[0], ray.interpolate(at)])
+                if not any(shapes[k] is not p for k in bt.query(way, predicate="intersects")):
+                    front.append(i)
+                    continue
+            out_there = Point(mx + nx * 0.2, mz + nz * 0.2)
+            if len(pt.query(out_there, predicate="dwithin", distance=0.8)):
+                cold.append(i)
+        if front:
+            b["front"] = front
+        if cold:
+            b["cold"] = cold
+        fronts, colds = fronts + len(front), colds + len(cold)
+    print(f"  {fronts} walls on a street, {colds} on the boundary to a neighbour")
 
 
 def main():
@@ -1079,6 +1326,10 @@ def main():
                 "pts": pts,
             })
 
+    for i, (surface, width, pts) in enumerate(EXTRA_ROADS):
+        roads.append({"id": 7200000001 + i, "name": "", "type": "service" if surface != "gravel" else "track", "drivable": True, "width": width, "lanes": 0,
+                      "surface": surface, "pts": pts, "widthSource": "aerial-estimate"})
+
     # Unaddressed buildings standing well back from every street are barns and outbuildings.
     named = [r for r in roads if r["drivable"] and r["name"]]
     for bd in buildings:
@@ -1114,7 +1365,8 @@ def main():
     split_houses(buildings)
     apply_seen(buildings)
 
-    buildings = drop_doubles([b for b in buildings if b["id"] not in NOT_BUILDINGS])
+    buildings = newer_than_the_survey([b for b in buildings if b["id"] not in NOT_BUILDINGS])
+    buildings = drop_doubles(buildings)
     paint_annexes(buildings)
     covered = by_square(buildings)
     city_limits = []
@@ -1248,7 +1500,9 @@ def main():
         openings = json.load(f)["openings"]
     plot_fences = close_yards(open_ways(plot_fences, roads, openings), buildings, barriers + EXTRA_BARRIERS, roads)
     plot_fences = [f for f in plot_fences if not any(s["kind"] == "open" and inside(*middle(f["pts"]), s["pts"]) for s in SURFACES)]
+    plot_fences = tidy_fences(plot_fences, buildings, barriers + EXTRA_BARRIERS)
     barriers = open_ways(barriers, roads)
+    wall_sides(buildings, roads)
     with open(GRAVES_PATH, "r", encoding="utf-8") as f:
         graves = json.load(f)
     for stop in bus_stops:
@@ -1270,7 +1524,7 @@ def main():
         "buildings": buildings,
         "areas": areas,
         "waterways": waterways,
-        "barriers": barriers + EXTRA_BARRIERS,
+        "barriers": clear_barriers(barriers + EXTRA_BARRIERS, buildings),
         "plotFences": plot_fences,
         "parkings": parkings,
         "crossings": crossings,
@@ -1289,6 +1543,7 @@ def main():
         "beds": BEDS,
         "parkedBus": PARKED_BUS,
         "spek": SPEK,
+        "trafficGround": TRAFFIC_GROUND,
     }
 
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)

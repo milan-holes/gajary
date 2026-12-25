@@ -1,9 +1,9 @@
 ---
 title: "People, missions, football, sound"
 type: architecture
-summary: "Player's character and name, villagers, drunks in the park and after midnight, fights, the five missions and how they are stopped or skipped, service zones, the football match, and generated sound."
+summary: "Player's character and name, villagers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and generated sound."
 updated: 2026-12-25
-tracks: [src/entities/Climbing.ts, src/entities/Characters.ts, src/entities/Humanoid.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts, src/entities/Drunks.ts, src/gameplay/Fight.ts, src/gameplay/FootballMatch.ts, src/gameplay/MatchRules.ts, src/ui/Speech.ts]
+tracks: [src/entities/Climbing.ts, src/entities/Characters.ts, src/entities/Humanoid.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts, src/entities/Drunks.ts, src/gameplay/Fight.ts, src/gameplay/Police.ts, src/entities/Impact.ts, src/gameplay/FootballMatch.ts, src/gameplay/MatchRules.ts, src/ui/Speech.ts]
 ---
 
 # People, missions, football, sound
@@ -23,12 +23,24 @@ Four invented men sleep in the park by the church (`Drunks.ts`): three on real b
 or the fist button strikes, L, the right button or the boot kicks. The rules are in `Fight.ts`, without any drawing, so that tests can use them.
 
 - Punches follow each other: jab, cross, hook, uppercut. Each has its own reach, force and time, and lands a moment after it starts, so one can step away. The whole series puts a fresh person down; a pause starts it again.
+- **Contact:** whoever strikes steps in while the blow is on its way (`stepIn`), so that it lands at the distance `touch`. The angles of the arm are solved so that the fist reaches the middle of the other's face; `tests/unit/fight.test.ts`
+  measures it. `Impact.ts` draws a flash there, the picture holds for some hundredths of a second, the hit one reels (`Humanoid.hurt`). Before, fists stopped short or beside the head.
 - Every blow costs breath (bar `DYCH`); out of breath one hits weakly. Standing still with the fists up blocks: 30 % of a punch gets through, a kick entirely.
 - Opponents circle, step back, raise their arms; at most two attack at a time, the others wait. Whoever is hit staggers and is pushed back.
 - People fall on their backs, away from the blow; `roomToFall` turns them so that they do not end up in a wall. After some seconds they are up and calm again. Some villagers hit back, others run.
 - Hitting a peaceful villager gives one star, an officer three, self-defence none.
 - Health comes back nine seconds after the last blow. At zero the player falls, and two seconds later wakes in front of the health centre and pays up to €100.
 - `Speech.ts` shows what people say as bubbles over their heads. It is mild and in both languages.
+
+## Arrest
+
+`Police.ts` decides, `PlayerAndPeds` moves the officers. The patrol car only brings them; standing near it does nothing. The user asked for this.
+
+1. Within 15 m, or 60 m when the car is stuck, two officers get out and run at 7 m/s: faster than jogging, slower than a sprint. They climb fences and go round cars and houses.
+2. From a car that stands still they pull the player out after 1.1 seconds.
+3. At arm's length one seizes the player: turned round, hands behind the back, handcuffs after 1.35 s, led to the car, fine of up to €150 after 5 s (`ARREST`).
+
+One gets away by sprinting, driving off, knocking them down or getting further than 50 m. Officers at a [roadblock](world-building.md#roadblocks) join in within 22 m of their post. Speeds and distances are invented.
 
 ## Drunks after midnight
 

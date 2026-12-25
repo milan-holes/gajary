@@ -20,6 +20,8 @@ interface Footballer extends Spot {
   /** Seconds until they may touch the ball again. */
   wait: number;
   kicking: number;
+  /** Takes the place of the player while the player only watches. */
+  extra: boolean;
 }
 
 export interface MatchEvents {
@@ -35,10 +37,12 @@ const TACKLE = 0.3;
 /** Where the player signs up: by the touchline on the side of the stand. */
 export const SIGN_UP = fromPitch(8, -28.4);
 
-/** Six against six on the real pitch for three minutes. The opponents are invented and simply called guests. */
+/** Six against six on the real pitch: by day the teams play for themselves, and the player can join for a match of three minutes. The opponents are invented and simply called guests. */
 export class FootballMatch {
   public readonly group = new THREE.Group();
   public running = false;
+  /** The two teams play among themselves: what one meets at the ground during the day. */
+  public friendly = false;
   public left = 0;
   public readonly score: [number, number] = [0, 0];
   private readonly men: Footballer[] = [];
@@ -66,6 +70,7 @@ export class FootballMatch {
   public start(): { x: number; z: number; yaw: number } {
     if (!this.men.length) this.recruit();
     this.running = true;
+    this.friendly = false;
     this.ring.visible = false;
     this.left = MATCH_SECONDS;
     this.score[0] = this.score[1] = 0;
@@ -83,14 +88,35 @@ export class FootballMatch {
     this.ball.kickOff();
   }
 
+  /** By day the teams play whenever somebody is near enough to see them; at night the pitch is empty. Called every frame. */
+  public watch(on: boolean): void {
+    if (this.running || on === this.friendly) return;
+    this.friendly = on;
+    if (!on) {
+      for (const m of this.men) m.body.root.visible = false;
+      return;
+    }
+    if (!this.men.length) this.recruit();
+    this.left = MATCH_SECONDS * 3;
+    this.score[0] = this.score[1] = 0;
+    this.lineUp();
+    // Not every visit begins with the kick-off
+    this.ball.kick(5 - Math.random() * 10, 0.3, 5 - Math.random() * 10);
+    this.free = null;
+  }
+
+  /** Those who are on the pitch now. */
+  private get squad(): Footballer[] {
+    return this.friendly ? this.men : this.men.filter((m) => !m.extra);
+  }
+
   private recruit(): void {
     for (const side of [0, 1] as Side[]) FORMATION.forEach((_, index) => {
-      if (side === 0 && index === FORMATION.length - 1) return;
       const kit = side === 0 ? HOME_KIT : GUEST_KIT;
       const look = villagerLook(200 + side * 40 + index * 2);
       const body = new Humanoid({ ...look, height: 1.72 + ((index * 5 + side * 3) % 7) * 0.025, girth: 0.97, hairStyle: look.hairStyle === 'cap' ? 'short' : look.hairStyle, ...kit, ...(index === 0 ? KEEPERS[side] : {}) });
       this.group.add(body.root);
-      this.men.push({ side, index, body, along: 0, across: 0, yaw: 0, phase: index, speed: 0, wait: 0, kicking: 0 });
+      this.men.push({ side, index, body, along: 0, across: 0, yaw: 0, phase: index, speed: 0, wait: 0, kicking: 0, extra: side === 0 && index === FORMATION.length - 1 });
     });
   }
 
@@ -101,7 +127,7 @@ export class FootballMatch {
       m.across = f.across * d;
       m.yaw = PITCH.yaw + (m.side ? Math.PI : 0);
       m.wait = m.kicking = m.speed = 0;
-      m.body.root.visible = true;
+      m.body.root.visible = this.friendly || !m.extra;
     }
     this.ball.place(PITCH.x, PITCH.z);
     this.free = { side: this.kickOffFor, time: 4 };
@@ -126,7 +152,7 @@ export class FootballMatch {
   /** Pass by the player: to the mate they look at, else straight ahead. */
   public pass(x: number, z: number, yaw: number): void {
     const from = onPitch(x, z), rel = yaw - PITCH.yaw;
-    const mates = this.men.filter((m) => m.side === 0);
+    const mates = this.men.filter((m) => m.side === 0 && !m.extra);
     const to = bestPass(from, { along: Math.cos(rel), across: Math.sin(rel) }, mates, this.men.filter((m) => m.side === 1), 0);
     if (to >= 0) this.send(mates[to].along + 1.5, mates[to].across, from);
     else this.ball.kick(Math.sin(yaw) * 11, 0.4, Math.cos(yaw) * 11);
@@ -147,7 +173,7 @@ export class FootballMatch {
 
   public update(dt: number, player: { x: number; z: number }): void {
     this.ring.scale.setScalar(1 + Math.sin(performance.now() * 0.004) * 0.05);
-    if (!this.running) return;
+    if (!this.running && !this.friendly) return;
     this.player = onPitch(player.x, player.z);
     const ball = onPitch(this.ball.pos.x, this.ball.pos.z);
     if (this.ball.celebrating) {
@@ -168,6 +194,11 @@ export class FootballMatch {
   }
 
   private finish(): void {
+    if (this.friendly) {
+      this.on.whistle();
+      this.friendly = false;
+      return this.watch(true);
+    }
     const [h, g] = this.score;
     this.stop();
     this.on.whistle();
@@ -180,7 +211,7 @@ export class FootballMatch {
       this.out = 0;
       return;
     }
-    if (this.out === 0) this.on.note(back.kind, back.side);
+    if (this.out === 0 && this.running) this.on.note(back.kind, back.side);
     this.out += dt;
     if (this.out < 0.8) return;
     this.out = 0;
@@ -191,18 +222,18 @@ export class FootballMatch {
   }
 
   private play(dt: number, ball: Spot): void {
-    const flying = this.ball.pos.y;
+    const flying = this.ball.pos.y, men = this.squad;
     const s = Math.sin(PITCH.yaw), c = Math.cos(PITCH.yaw), v = this.ball.vel;
     const move = { along: v.x * s + v.z * c, across: v.x * c - v.z * s };
     const ahead = { along: ball.along + move.along * 0.45, across: ball.across + move.across * 0.45 };
-    const playerOnBall = Math.hypot(this.player.along - ball.along, this.player.across - ball.across) < 2.6;
+    const playerOnBall = this.running && Math.hypot(this.player.along - ball.along, this.player.across - ball.across) < 2.6;
     const dead = this.ball.celebrating || this.out > 0;
     const chasers = [0, 1].map((side) => {
       if (dead || (this.free && this.free.side !== side) || (side === 0 && playerOnBall)) return null;
-      return this.men.filter((m) => m.side === side && m.index > 0).reduce((p, q) => (Math.hypot(p.along - ahead.along, p.across - ahead.across) < Math.hypot(q.along - ahead.along, q.across - ahead.across) ? p : q));
+      return men.filter((m) => m.side === side && m.index > 0).reduce((p, q) => (Math.hypot(p.along - ahead.along, p.across - ahead.across) < Math.hypot(q.along - ahead.along, q.across - ahead.across) ? p : q));
     });
 
-    for (const m of this.men) {
+    for (const m of men) {
       const d = dir(m.side);
       m.wait = Math.max(0, m.wait - dt);
       m.kicking = Math.max(0, m.kicking - dt);
@@ -240,7 +271,7 @@ export class FootballMatch {
     }
 
     // Elbow room
-    for (const [i, a] of this.men.entries()) for (const b of [...this.men.slice(i + 1), null]) {
+    for (const [i, a] of men.entries()) for (const b of [...men.slice(i + 1), null]) {
       const q = b ?? this.player, dx = a.along - q.along, dz = a.across - q.across, gap = Math.hypot(dx, dz);
       if (gap > 0.75 || gap < 0.001) continue;
       const push = (0.75 - gap) / 2;
@@ -248,8 +279,9 @@ export class FootballMatch {
       a.across += (dz / gap) * push * (b ? 1 : 2);
       if (b) [b.along, b.across] = [b.along - (dx / gap) * push, b.across - (dz / gap) * push];
     }
-    for (const m of this.men) {
+    for (const m of men) {
       const p = fromPitch(m.along, m.across);
+      m.body.setDetail(Math.hypot(m.along - this.player.along, m.across - this.player.across) < 13);
       m.body.root.position.set(p.x, GRASS, p.z);
       m.body.root.rotation.y = m.yaw;
       m.body.walk(m.phase, m.speed, dt);
@@ -280,9 +312,9 @@ export class FootballMatch {
     this.lastTouch = m.side;
     this.free = null;
     m.wait = 0.45;
-    const foes = this.men.filter((o) => o.side !== m.side).map((o): Spot => o);
-    const mates = this.men.filter((o) => o.side === m.side && o !== m).map((o): Spot => o);
-    (m.side === 0 ? mates : foes).push(this.player);
+    const foes = this.squad.filter((o) => o.side !== m.side).map((o): Spot => o);
+    const mates = this.squad.filter((o) => o.side === m.side && o !== m).map((o): Spot => o);
+    if (this.running) (m.side === 0 ? mates : foes).push(this.player);
     const toGoal = Math.hypot(d * PITCH.halfLength - ball.along, ball.across);
     const pressed = foes.some((f) => Math.hypot(f.along - m.along, f.across - m.across) < 3.2);
     if (m.index === 0) {
