@@ -28,7 +28,16 @@ export interface Settings extends Detail {
   touch: 'auto' | 'on' | 'off';
   sensitivity: number;
   fps: boolean;
+  /** Which character the player is (`HEROES` in entities/Characters.ts). */
+  hero: string;
+  /** Name the player gave the character; may be empty. Stays in this browser. */
+  name: string;
 }
+
+export const NAME_MAX = 20;
+
+/** One line, single spaces, not too long for the screen. */
+export const tidyName = (s: string): string => [...s.replace(/[\p{C}\s]+/gu, ' ').trim()].slice(0, NAME_MAX).join('').trim();
 
 export const PRESETS: Record<'low' | 'medium' | 'high', Detail> = {
   low: { view: 320, detail: 70, shadows: 0, pixels: 1.25, fineGround: false, carDetail: 20, lights: 0, people: 16 },
@@ -52,6 +61,7 @@ function load(): Settings {
   const slavic = /^(sk|cs)/i.test(navigator.language || 'sk');
   const base: Settings = {
     ...PRESETS[autoPreset()], quality: 'auto', lang: slavic ? 'sk' : 'en', adaptive: true, touch: 'auto', sensitivity: 1, fps: false,
+    hero: 'driver', name: '',
   };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Settings>;
@@ -63,6 +73,7 @@ function load(): Settings {
   }
   if (!(base.quality === 'auto' || base.quality === 'custom' || base.quality in PRESETS)) base.quality = 'auto';
   if (base.lang !== 'en') base.lang = 'sk';
+  base.name = tidyName(base.name);
   if (base.quality !== 'custom') Object.assign(base, PRESETS[base.quality === 'auto' ? autoPreset() : base.quality]);
   return base;
 }

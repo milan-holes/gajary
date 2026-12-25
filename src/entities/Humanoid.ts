@@ -374,6 +374,12 @@ export class Humanoid {
     this.mesh.geometry = near ? this.full! : this.simple;
   }
 
+  dispose(): void {
+    this.simple.dispose();
+    this.full?.dispose();
+    this.mesh.skeleton.dispose();
+  }
+
   private rot(b: BoneName, x: number, y = 0, z = 0): void {
     this.bones[B[b]].rotation.set(x, y, z);
   }

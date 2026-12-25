@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import type { GajaryWorld } from '../world/GajaryWorld';
 import { settings } from '../settings';
-import { Humanoid, PLAYER_LOOK, villagerLook } from './Humanoid';
+import { hero } from './Characters';
+import { Humanoid, villagerLook } from './Humanoid';
 
 export interface PlayerState {
   x: number;
@@ -33,10 +34,9 @@ interface Pedestrian {
 
 export class PlayerAndPeds {
   public readonly group = new THREE.Group();
-  public readonly playerMesh: THREE.Group;
   public readonly state: PlayerState;
 
-  private readonly body: Humanoid;
+  private body = new Humanoid(hero().look);
   private peds: Pedestrian[] = [];
   private tick = 0;
   private world: GajaryWorld;
@@ -54,13 +54,28 @@ export class PlayerAndPeds {
       animTime: 0,
     };
 
-    this.body = new Humanoid(PLAYER_LOOK);
     this.body.setDetail(true);
-    this.playerMesh = this.body.root;
     this.playerMesh.position.set(this.state.x, 0, this.state.z);
     this.group.add(this.playerMesh);
 
     this.spawnVillagers();
+  }
+
+  public get playerMesh(): THREE.Group {
+    return this.body.root;
+  }
+
+  /** The player picked another character: same place, new body. */
+  public changePlayer(): void {
+    const old = this.body;
+    this.body = new Humanoid(hero().look);
+    this.body.setDetail(true);
+    this.body.root.position.copy(old.root.position);
+    this.body.root.rotation.copy(old.root.rotation);
+    this.body.root.visible = old.root.visible;
+    this.group.remove(old.root);
+    old.dispose();
+    this.group.add(this.body.root);
   }
 
   /** Bring the number of villagers up to the setting; the surplus just stays hidden. */

@@ -10,6 +10,8 @@ updated: 2026-12-25
 Gajary lies in Záhorie, district Malacky, Bratislava region, on a terrace of the river Morava near the Austrian border. The land is flat,
 with sand, meadows and small pine woods. The ground in the game is flat too.
 
+In the west of the village, in the quarter Pivovar, lie two ponds named Habán (OpenStreetMap), beside a canal.
+
 ## History
 
 From the [municipal website](../sources/municipality-website.md): finds near the Morava reach back to the Neolithic; the dune Stolička was
@@ -26,7 +28,7 @@ village and are part of a mission.
 | 2025, 2023 | School bicycle shelters with planted roofs | No |
 | 2025 | Outdoor classroom at the kindergarten; trail "Jantárová cesta" | No |
 | 2024 | Bus stops Gagarinova, Záhorácka, Kostol and Na Riadku rebuilt | [Yes](../architecture/bus-line-260.md) |
-| 2024 | Solar panels on the gym and the municipal office | No |
+| 2024 | Solar panels on the gym and the municipal office | Yes, layout guessed |
 
 What is missing is collected in [Open gaps](../open-gaps.md).
 

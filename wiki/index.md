@@ -14,7 +14,8 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 
 - [Bus line 260](architecture/bus-line-260.md): The red Arriva bus Gajary - Malacky: real stops and streets, the closed driving path, riding along, and what is simplified.
 - [Interface, touch and languages](architecture/interface.md): HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys.
-- [People, missions, football, sound](architecture/people-and-play.md): Player and villagers, the five missions, service zones, the ball at the football ground, and generated sound.
+- [Installed app, offline play and updates](architecture/offline-app.md): How a build stores itself on the device, how updates are downloaded and applied, what still needs the internet, how to test it.
+- [People, missions, football, sound](architecture/people-and-play.md): Player's character and name, villagers, the five missions and how they are stopped or skipped, service zones, the ball at the football ground, and generated sound.
 - [Rendering and performance](architecture/rendering-performance.md): Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls.
 - [Runtime and main loop](architecture/runtime.md): How the page starts, what main.ts owns, the frame loop, keys, saving of settings, and names the test harness relies on.
 - [Vehicles](architecture/vehicles.md): Vehicle kinds, models near and far, traffic and police, and how the parked cars and bicycles are placed.

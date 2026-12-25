@@ -23,6 +23,7 @@ from shapely.strtree import STRtree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, "gajary_lidar_raw.json")
+WEST = os.path.join(HERE, "gajary_lidar_west.json")   # the quarter beyond the bus terminus, made by extend_west.py
 
 
 # Renders of outbuildings nobody has described: grey, cream, brick
@@ -362,6 +363,9 @@ def merge(osm, road_dist):
     with open(RAW, encoding="utf-8") as f:
         data = json.load(f)
     raw, later, gone = data["roofs"], data["later"], set(data["gone"])
+    # Appended, never mixed in: `pairs` and the ids of unnamed buildings count on the order of the roofs
+    with open(WEST, encoding="utf-8") as f:
+        raw = raw + json.load(f)["roofs"]
     osm = [dict(b) for b in osm if b["id"] not in gone]
     op = [Polygon(b["pts"]).buffer(0) for b in osm]
     roofs = []

@@ -1,0 +1,98 @@
+import * as THREE from 'three';
+import { settings, tidyName } from '../settings';
+import { Humanoid, PLAYER_LOOK, type Look } from './Humanoid';
+
+/** Someone the player can be. All of them are invented types, not people from the village. */
+export interface Hero {
+  id: string;
+  sk: string;
+  en: string;
+  look: Look;
+}
+
+export const HEROES: Hero[] = [
+  { id: 'driver', sk: 'Šofér', en: 'Driver', look: PLAYER_LOOK },
+  {
+    id: 'footballer', sk: 'Futbalista', en: 'Footballer',
+    look: { build: 'm', height: 1.8, girth: 0.95, skin: 0xd9a582, hair: 0x8a5a2e, hairStyle: 'short', top: 0x1f7a3d, accent: 0xf2f2ee, sleeves: 'short', bottoms: 0xf0efe9, lower: 'shorts', shoes: 0x1b1b1d },
+  },
+  {
+    id: 'fireman', sk: 'Hasič', en: 'Firefighter',
+    look: { build: 'm', height: 1.86, girth: 1.08, skin: 0xe3b594, hair: 0x1c1614, hairStyle: 'cap', top: 0x1d2b4d, accent: 0xc8281e, sleeves: 'long', bottoms: 0x1a2338, lower: 'trousers', shoes: 0x141416 },
+  },
+  {
+    id: 'winegrower', sk: 'Vinár', en: 'Winegrower',
+    look: { build: 'm', height: 1.74, girth: 1.2, skin: 0xcf9a76, hair: 0xb8b4ac, hairStyle: 'bald', top: 0x8a3038, accent: 0xd8c9a0, sleeves: 'short', bottoms: 0x5a5243, lower: 'trousers', shoes: 0x3a2a1e, beard: true },
+  },
+  {
+    id: 'student', sk: 'Študentka', en: 'Student',
+    look: { build: 'f', height: 1.7, girth: 0.95, skin: 0xecc3a5, hair: 0x6b3a20, hairStyle: 'long', top: 0xd9a21c, accent: 0x2f3a4a, sleeves: 'long', bottoms: 0x33455f, lower: 'trousers', shoes: 0xe8e6e0 },
+  },
+  {
+    id: 'waitress', sk: 'Čašníčka', en: 'Waitress',
+    look: { build: 'f', height: 1.67, girth: 0.98, skin: 0xe3b594, hair: 0x1c1614, hairStyle: 'bun', top: 0xece9e2, accent: 0x1b1b1d, sleeves: 'short', bottoms: 0x1e1f24, lower: 'skirt', shoes: 0x1b1b1d },
+  },
+  {
+    id: 'cyclist', sk: 'Cyklistka', en: 'Cyclist',
+    look: { build: 'f', height: 1.73, girth: 0.94, skin: 0xd9a582, hair: 0xa57c48, hairStyle: 'cap', top: 0x1595a8, accent: 0xe8501e, sleeves: 'short', bottoms: 0x17181c, lower: 'shorts', shoes: 0xdeddd8, glasses: true },
+  },
+  {
+    id: 'granny', sk: 'Babka', en: 'Granny',
+    look: { build: 'f', height: 1.6, girth: 1.16, skin: 0xe3b594, hair: 0xd9d6cf, hairStyle: 'scarf', top: 0x4c5b7a, accent: 0xb0303a, sleeves: 'long', bottoms: 0x2c2f3a, lower: 'skirt', shoes: 0x2a211b },
+  },
+];
+
+export const hero = (): Hero => HEROES.find((h) => h.id === settings.hero) ?? HEROES[0];
+
+/** The name the player typed, or else the kind of character. */
+export const heroName = (): string => tidyName(settings.name) || (settings.lang === 'en' ? hero().en : hero().sk);
+
+/** Slovak past tense and adjectives follow the character: `gendered('Vystúpil', 'Vystúpila')`. */
+export const gendered = (m: string, f: string): string => (hero().look.build === 'f' ? f : m);
+
+const pictures = new Map<string, string>();
+
+/** Portrait of a character as an image address; empty until `drawPortraits` has run. */
+export const portrait = (id: string): string => pictures.get(id) ?? '';
+
+/**
+ * Photograph every character with the game's own renderer. Call it before the picture is shown to
+ * the player: it draws over the canvas and leaves it blank.
+ */
+export function drawPortraits(renderer: THREE.WebGLRenderer): void {
+  const [w, h] = [96, 128];
+  const size = renderer.getSize(new THREE.Vector2());
+  const ratio = renderer.getPixelRatio();
+  renderer.setPixelRatio(1);
+  renderer.setSize(w * 2, h * 2, false);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x24344a);
+  scene.add(new THREE.HemisphereLight(0xdfeaff, 0x5c5348, 1.7));
+  const sun = new THREE.DirectionalLight(0xfff1dc, 2.2);
+  sun.position.set(1.6, 3, 3);
+  scene.add(sun);
+  const camera = new THREE.PerspectiveCamera(24, w / h, 0.1, 10);
+
+  const copy = document.createElement('canvas');
+  [copy.width, copy.height] = [w * 2, h * 2];
+  const ctx = copy.getContext('2d')!;
+  for (const hero of HEROES) {
+    const body = new Humanoid(hero.look);
+    body.setDetail(true);
+    body.walk(0.7, 0.35, 0.1);
+    body.root.rotation.y = 0.32;
+    scene.add(body.root);
+    // From the hips up, everyone's eyes at the same height in the picture
+    const eyes = hero.look.height * 0.94;
+    camera.position.set(0, eyes - 0.05, 2.05);
+    camera.lookAt(0, eyes - 0.24, 0);
+    renderer.render(scene, camera);
+    ctx.drawImage(renderer.domElement, 0, 0);
+    pictures.set(hero.id, copy.toDataURL('image/webp', 0.85));
+    scene.remove(body.root);
+    body.dispose();
+  }
+  renderer.setPixelRatio(ratio);
+  renderer.setSize(size.x, size.y);
+}

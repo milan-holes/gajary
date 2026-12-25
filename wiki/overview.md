@@ -20,7 +20,8 @@ at the football ground and can enter four buildings.
 3. In the browser [the world builder](architecture/world-building.md) turns that file into geometry and colliders and
    [bakes it](architecture/rendering-performance.md) into few meshes.
 4. [Vehicles](architecture/vehicles.md), [the bus](architecture/bus-line-260.md),
-   [people and play](architecture/people-and-play.md) live in that world; [the interface](architecture/interface.md) sits on top.
+   [people and play](architecture/people-and-play.md) live in that world; [the interface](architecture/interface.md) sits on top, and a build can be
+   [installed and played offline](architecture/offline-app.md).
    [The runtime](architecture/runtime.md) ties it together.
 
 ## Where to look
@@ -36,5 +37,5 @@ at the football ground and can enter four buildings.
 
 ## Size of it (2026-12-25)
 
-About 14,000 lines of TypeScript and CSS, 189 roads, 3,474 buildings, 6,311 plot fences, 6,754 trees, 1,186 graves. The only
-runtime dependency is Three.js. The repository had no commits yet on that date. Sources and method of this wiki: [LLM wiki pattern](sources/llm-wiki-pattern.md).
+About 15,200 lines of TypeScript and CSS, 216 roads, 3,760 buildings, 6,848 plot fences, 8,257 trees, 1,186 graves. The only
+runtime dependency is Three.js. Sources and method of this wiki: [LLM wiki pattern](sources/llm-wiki-pattern.md).

@@ -14,3 +14,7 @@ Pattern adopted: schema in AGENTS.md, three skills, hooks for Claude Code, Codex
 ## [2026-12-25] decision | The Street View audit is closed
 
 docs/STREETVIEW_AUDIT.md stays unchanged as a record; new findings go into the wiki.
+
+## [2026-12-25] code | Missions, west quarter, characters, installed app
+
+Missions can be stopped and skipped. The west of Pivovar with the ponds Habán added from OSM, lidar and cadastre; 73 fences opened so that every building can be reached. Buildings cross-checked (scripts/check_buildings.py), overlaps removed, house details and single places added. Eight characters with a name. Builds can be installed, played offline and update themselves (offline-app.md).

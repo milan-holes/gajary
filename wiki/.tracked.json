@@ -4,33 +4,40 @@
   "src/world/BusStops.ts": "70633ad979c4b626"
  },
  "wiki/architecture/interface.md": {
-  "index.html": "7b260e8240757c08",
-  "public/manifest.webmanifest": "e95612c617602dff",
+  "index.html": "6d4ee3fe23ee9b0c",
   "src/i18n.ts": "0c74cf0e6b121957",
-  "src/style.css": "1a579938285b0f6c",
-  "src/ui/HudAndStreetView.ts": "2d8efcc526ccdc8f",
+  "src/style.css": "f05d15c526750200",
+  "src/ui/HeroPicker.ts": "b30ce7f2a16ed181",
+  "src/ui/HudAndStreetView.ts": "7d1f62376c7d5524",
   "src/ui/RealityCheckOverlay.ts": "4b8fd38234454192",
-  "src/ui/SettingsPanel.ts": "610eaa3b3944226e",
+  "src/ui/SettingsPanel.ts": "ab6834a6bc925a02",
   "src/ui/TouchControls.ts": "22cc5c5e604e22dc"
+ },
+ "wiki/architecture/offline-app.md": {
+  "public/manifest.webmanifest": "7403c88d9305cfc6",
+  "pwa/plugin.ts": "6463e940bf724f47",
+  "pwa/service-worker.js": "5fe2a5f34b552c5b",
+  "src/offline.ts": "2f55fdf7ba10f8f7"
  },
  "wiki/architecture/people-and-play.md": {
   "src/audio/SoundEngine.ts": "1a582ce1dd01d7ea",
-  "src/entities/Humanoid.ts": "2f496aabaf8290d4",
-  "src/entities/PlayerAndPeds.ts": "d1a247c050cb4652",
+  "src/entities/Characters.ts": "cb5e97bf76274445",
+  "src/entities/Humanoid.ts": "33d8423b837df64e",
+  "src/entities/PlayerAndPeds.ts": "8cc1cee47f3de9cc",
   "src/gameplay/Football.ts": "775697d5764bf795",
-  "src/gameplay/MissionSystem.ts": "0c8fdefe3bf6c715"
+  "src/gameplay/MissionSystem.ts": "7fc25d9debaf6c11"
  },
  "wiki/architecture/rendering-performance.md": {
-  "src/settings.ts": "46e86e528144b565",
+  "src/settings.ts": "7e20b166e18dc65c",
   "src/world/DayNight.ts": "ff1461e713f35087",
-  "src/world/SatelliteGround.ts": "f25d6fbbf95ddb5a",
+  "src/world/SatelliteGround.ts": "a400bd612ddf2f87",
   "src/world/StaticScene.ts": "172fc4ed731e30e5"
  },
  "wiki/architecture/runtime.md": {
   "src/config/mapsKey.ts": "bd0ab616410b646a",
-  "src/main.ts": "42b6f4c3ec2579a5",
+  "src/main.ts": "fb1db5743ec742ec",
   "src/vite-env.d.ts": "92aa293340e96b69",
-  "vite.config.ts": "efc50f1b389146bb"
+  "vite.config.ts": "96ada52c48bf7bd8"
  },
  "wiki/architecture/vehicles.md": {
   "src/entities/ParkedFleet.ts": "e188e0c31166b7bf",
@@ -39,32 +46,38 @@
  },
  "wiki/architecture/world-building.md": {
   "src/textures.ts": "2d020d8e86f7c1aa",
-  "src/world/Decorations.ts": "1ba1b3e8332c7745",
+  "src/world/Decorations.ts": "44bf392143af78bc",
   "src/world/Fences.ts": "6e42a4de524523a8",
-  "src/world/Footprint.ts": "46b55ad272b2e0b9",
-  "src/world/GajaryWorld.ts": "a328049eaae85ee6",
-  "src/world/HeroLandmarks.ts": "50c46cc5f9b1a180",
+  "src/world/Footprint.ts": "81c89101d550d24a",
+  "src/world/GajaryWorld.ts": "403729b49c9c2d9d",
+  "src/world/HeroLandmarks.ts": "4e4fd47a84bbf5a1",
+  "src/world/HouseDetails.ts": "b30b5b2131a6a147",
   "src/world/Kit.ts": "19ed2551eb9baca7",
   "src/world/PlotFences.ts": "80bc873d62111e55",
+  "src/world/Ponds.ts": "5e371193245161e5",
   "src/world/RoadSigns.ts": "4ad446341e856b7a",
+  "src/world/SeenPlaces.ts": "a3113e733687536d",
   "src/world/StreetDetails.ts": "1a5c8e11d2c3cec3"
  },
  "wiki/data/buildings.md": {
   "scripts/gajary_lidar_raw.json": "0564003782ead0ae",
+  "scripts/gajary_lidar_west.json": "739549d8a7c74d9a",
   "scripts/gajary_wall_colours.json": "28a7cf50fa5e49c2",
-  "scripts/lidar_buildings.py": "c0226545a42edddc"
+  "scripts/lidar_buildings.py": "1ec2ccaceb7a0fb7"
  },
  "wiki/data/map-format.md": {
-  "public/data/gajary-map.json": "d978ba0a98840485",
-  "src/types.ts": "8d7fd47eed449556"
+  "public/data/gajary-map.json": "6893255987b1a24e",
+  "src/types.ts": "3bd6cf1f6befbb5a"
  },
  "wiki/data/pipeline.md": {
-  "scripts/build_gajary_map.py": "e88ae83ea1f3b4c3",
-  "scripts/derive_aerial_attributes.py": "585152d2a1da6ff0",
-  "scripts/derive_graves.py": "499e0b6270906fba"
+  "scripts/build_gajary_map.py": "7bd04afcd3f5b0d0",
+  "scripts/check_buildings.py": "0f46c51c3e376f7c",
+  "scripts/derive_aerial_attributes.py": "b418837fc04898b3",
+  "scripts/derive_graves.py": "499e0b6270906fba",
+  "scripts/extend_west.py": "d5f370ae45d28f09"
  },
  "wiki/data/plot-fences.md": {
-  "scripts/derive_plot_fences.py": "0cea9911def539e7"
+  "scripts/derive_plot_fences.py": "5658c70145822d58"
  },
  "wiki/decisions.md": {},
  "wiki/guides/correcting-the-map.md": {},
@@ -98,6 +111,7 @@
  "wiki/sources/municipality-website.md": {},
  "wiki/sources/openstreetmap.md": {
   "scripts/gajary_osm_raw.json": "18414684ac0d7601",
+  "scripts/gajary_osm_west.json": "a99d2b3a0c3534bd",
   "scripts/gajary_road_adjustments.json": "0ca56f20d4b3360b"
  },
  "wiki/sources/state-survey-data.md": {},

@@ -15,6 +15,9 @@ import { buildBusStops } from './BusStops';
 import { buildCemetery } from './Cemetery';
 import { buildStadium } from './Stadium';
 import { ENTERABLE, ENTERABLE_IDS, buildInteriors, type Platform, type Room } from './Interiors';
+import { buildPonds } from './Ponds';
+import { detailHouses } from './HouseDetails';
+import { buildSeenPlaces } from './SeenPlaces';
 import { buildMonuments, buildPlayground, decorateHouses, dressBenches, plantBeds } from './Decorations';
 
 /** POIs whose hero model already carries its own sign. */
@@ -759,10 +762,33 @@ export class GajaryWorld {
         churchGroup.add(trim, pane);
       }
     }
+    // From below, as in the Hlavná photo: small window, clock, gallery with a railing, belfry opening
     for (const [ox, oz, w, d] of [[3.82, 0, 0.1, 1.5], [-3.82, 0, 0.1, 1.5], [0, 3.82, 1.5, 0.1], [0, -3.82, 1.5, 0.1]]) {
-      const louvre = new THREE.Mesh(new THREE.BoxGeometry(w, 3.2, d), paneMat);
-      louvre.position.set(ox, 22.4, 15.5 + oz);
-      churchGroup.add(louvre);
+      const louvre = new THREE.Mesh(new THREE.BoxGeometry(w, 2.3, d), paneMat);
+      louvre.position.set(ox, 29.4, 15.5 + oz);
+      const small = new THREE.Mesh(new THREE.BoxGeometry(w * 0.6 + 0.04, 1.5, d * 0.6 + 0.04), paneMat);
+      small.position.set(ox, 20.6, 15.5 + oz);
+      churchGroup.add(louvre, small);
+    }
+    const ironMat = new THREE.MeshLambertMaterial({ color: 0x3a3632 });
+    const gallery = new THREE.Mesh(new THREE.BoxGeometry(9.3, 0.3, 9.3), trimMat);
+    gallery.position.set(0, 27.3, 15.5);
+    churchGroup.add(gallery);
+    for (let s = 0; s < 4; s++) {
+      const a = (s * Math.PI) / 2, along = s % 2 === 1;
+      const put = (w: number, h: number, l: number, y: number) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(along ? w : l, h, along ? l : w), ironMat);
+        m.position.set(Math.sin(a) * 4.55, y, 15.5 + Math.cos(a) * 4.55);
+        churchGroup.add(m);
+        return m;
+      };
+      put(0.07, 0.07, 9.1, 28.45);
+      put(0.05, 0.05, 9.1, 27.95);
+      for (let k = 0; k <= 9; k++) {
+        const bar = put(0.05, 1, 0.05, 27.95);
+        bar.position.x += Math.cos(a) * (k - 4.5);
+        bar.position.z += Math.sin(a) * (k - 4.5);
+      }
     }
 
     // Long gabled roof, with the ridge following the nave's real axis.
@@ -801,11 +827,20 @@ export class GajaryWorld {
       const rim = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.42, 0.24, 16), clockRimMat);
       rim.rotation.x = Math.PI / 2;
       rim.rotation.z = ang;
-      rim.position.set(Math.sin(ang) * 3.85, 27.5, 15.5 + Math.cos(ang) * 3.85);
+      rim.position.set(Math.sin(ang) * 3.85, 25.1, 15.5 + Math.cos(ang) * 3.85);
       const face = new THREE.Mesh(new THREE.CylinderGeometry(1.22, 1.22, 0.28, 16), clockDialMat);
       face.rotation.copy(rim.rotation);
       face.position.copy(rim.position);
       churchGroup.add(rim, face);
+      for (const [l, turn] of [[0.95, 0.5], [0.65, -1.1]]) {
+        const hand = new THREE.Mesh(new THREE.BoxGeometry(0.09, l, 0.04), clockRimMat);
+        const arm = new THREE.Group();
+        hand.position.y = l / 2;
+        arm.add(hand);
+        arm.rotation.set(0, ang, turn, 'YXZ');
+        arm.position.set(Math.sin(ang) * 4.02, 25.1, 15.5 + Math.cos(ang) * 4.02);
+        churchGroup.add(arm);
+      }
     }
 
     // Authentic dark slate-grey flared bell-cast octagonal needle spire + gilded makovica orb & cross
@@ -1046,7 +1081,11 @@ export class GajaryWorld {
       && !paved.some((s) => pointInPolygon(x, z, s.pts));
     decorateHouses(this.fronts, small, free);
     dressBenches(map, index, small, free);
-    this.group.add(small.build(2, true));
+    detailHouses(this.fronts, map.buildings, small, (x, z) => walks.has(cellOf(x, z)) || index.nearestRoad(x, z, 8, () => true, 0) !== null);
+    const places = new Kit();
+    buildPonds(map, places, addWall);
+    buildSeenPlaces(map, places, small, this.textures, index, addWall, this.group);
+    this.group.add(places.build(1), small.build(2, true));
   }
 
   /** Things that only the street photos show. */

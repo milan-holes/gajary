@@ -8,7 +8,7 @@ Output: scripts/gajary_aerial_attributes.json, consumed by build_gajary_map.py
          ridge 0 = along the long footprint axis, 1 = across it
   trees: [[x, z, crown_radius_m], ...]
 
-Needs: pillow numpy shapely (~15 s with cached tiles).   Usage: derive_aerial_attributes.py [tile_cache_dir]
+Needs: pillow numpy shapely (~15 s with cached tiles).   Usage: derive_aerial_attributes.py [tile_cache_dir] [only trees west of x]
 """
 import concurrent.futures as cf
 import json
@@ -26,13 +26,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/.cache/gajary-aerial")
 MAP = os.path.join(HERE, "../public/data/gajary-map.json")
 OUT = os.path.join(HERE, "gajary_aerial_attributes.json")
+# With a second argument, e.g. -818, only trees west of that line are written, to gajary_trees_west.json:
+# the rest of the village keeps the trees that were checked against it.
+WEST = float(sys.argv[2]) if len(sys.argv) > 2 else None
 URL = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
 Z = 18
 WORLD = 2 ** Z * 256
 
 data = json.load(open(MAP, encoding="utf-8"))
 m = data["meta"]
-b = m["bounds"]
+b = dict(m["bounds"])
+if len(sys.argv) > 2:
+    b["maxX"] = float(sys.argv[2]) + 60
+    data["buildings"] = [x for x in data["buildings"] if x["cx"] < b["maxX"]]
 
 
 def to_px(x, z):
@@ -169,7 +175,7 @@ def main():
     for w in data["waterways"]:
         fill(LineString(w["pts"]).buffer(2.5))
     for a in data["areas"]:
-        if a["kind"].startswith("pitch"):
+        if a["kind"].startswith("pitch") or a["kind"] == "water":
             fill(Polygon(a["pts"]).buffer(0))
     score[np.asarray(ban) > 0] = 0
 
@@ -192,6 +198,12 @@ def main():
         if b["minX"] <= x <= b["maxX"] and b["minZ"] <= z <= b["maxZ"]:
             trees.append([round(float(x), 1), round(float(z), 1), round(float(1.1 + cover[v, u] * 1.6), 1)])
 
+    if WEST is not None:
+        trees = [t for t in trees if t[0] < WEST]
+        with open(os.path.join(HERE, "gajary_trees_west.json"), "w", encoding="utf-8") as fh:
+            json.dump({"source": "ESRI World Imagery z18", "trees": trees}, fh, separators=(",", ":"))
+        print(f"{len(trees)} trees west of {WEST}")
+        return
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump({"source": "ESRI World Imagery z18", "roofs": roofs, "trees": trees}, fh, separators=(",", ":"))
     print(f"roofs {len(roofs)} flat {sum(r['flat'] for r in roofs.values())} "

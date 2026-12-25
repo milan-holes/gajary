@@ -25,10 +25,14 @@ function tileYToLat(ty: number, z: number): number {
 export class SatelliteGround {
   public readonly group = new THREE.Group();
   private tilesLoaded = 0;
+  /** Some tiles could not be fetched. */
+  private missing = false;
 
   constructor(private readonly meta: MapMeta) {
     this.group.name = 'SatelliteGround';
     this.loadTiles(meta);
+    // Played without the internet: fetch the photograph as soon as there is a connection
+    window.addEventListener('online', () => this.missing && this.reload());
   }
 
   /** Fetch the photograph again in the resolution the settings now ask for. */
@@ -43,6 +47,7 @@ export class SatelliteGround {
   }
 
   private loadTiles(meta: MapMeta): void {
+    this.missing = false;
     const zoom = settings.fineGround ? 18 : 17;
     const block = 4; // tiles per side stitched into one 1024 px texture
     const { minX, maxX, minZ, maxZ } = meta.bounds;
@@ -73,6 +78,7 @@ export class SatelliteGround {
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = settings.fineGround ? 8 : 4;
         let left = block * block;
+        let failed = 0;
 
         const x0 = toWorldX(tileXToLon(bx, zoom));
         const x1 = toWorldX(tileXToLon(bx + block, zoom));
@@ -92,7 +98,8 @@ export class SatelliteGround {
         mesh.receiveShadow = true;
         this.group.add(mesh);
 
-        // Show tiles as they come in, batching uploads; a tile that fails just stays meadow-coloured.
+        // Show tiles as they come in, batching uploads; a tile that fails just stays meadow-coloured,
+        // and a block without any gives way to the drawn ground beneath.
         let timer = 0;
         const refresh = () => {
           if (timer) return;
@@ -116,6 +123,8 @@ export class SatelliteGround {
             };
             img.onerror = () => {
               left--;
+              this.missing = true;
+              if (++failed === block * block) mesh.visible = false;
               refresh();
             };
             img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${by + j}/${bx + i}`;

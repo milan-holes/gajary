@@ -16,12 +16,14 @@ Change the inputs in `scripts/build_gajary_map.py`, then rebuild. Never edit `ga
 | One outline, two different houses | `SPLITS` |
 | Fence where there is none | `SURFACES` with kind `open`, then the three-step rebuild below |
 | Fence, wall, hedge or gate missing | `EXTRA_BARRIERS` (`panel` with colour and height, `wall`, `hedge`, `mesh`, `gate`) |
+| Fence keeps people out of a house or path | `scripts/gajary_fence_openings.json`, a point on the fence |
+| Number of windows, balcony, roof window, colour of the ground floor | `bays`, `balcony`, `skylight`, `base` in `OBSERVED` |
 | Tree, pole, statue, parcel locker | `SEEN_TREES`, `STREET_POLES`, `PROPS`, `SEEN_LOCKERS` |
 | Paved or gravel ground | `SURFACES` |
 | Flower bed, bus stop | `BEDS`, `STOP_LOOKS` |
 | Street too wide or beside its place | `scripts/gajary_road_adjustments.json`; joined ways share their end points, move them together |
 | Pavement side, usual fences of a street | `PROFILES` in `src/world/StreetDetails.ts` |
-| Shop front, landmark | `src/world/HeroLandmarks.ts` |
+| Shop front, landmark | `src/world/HeroLandmarks.ts`; a single sign or object: `src/world/SeenPlaces.ts` |
 
 Write next to each entry what it was read from (picture, orthophoto, the user). The id of a building is in the map file; search by
 `street` and `num`.

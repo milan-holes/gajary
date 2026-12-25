@@ -51,6 +51,14 @@ export interface BuildingData {
   door?: 0;
   /** Colour of the garage door, seen in a street photo. */
   garage?: string;
+  /** Windows in the ground floor of the street front, counted in a street photo. */
+  bays?: number;
+  /** Colour of the foot of the wall, or of the whole ground floor of a taller building, seen in a street photo. */
+  base?: string;
+  /** A street photo shows a balcony door behind a railing in the middle of the front. */
+  balcony?: 1;
+  /** Number of roof windows a street photo shows on the street side. */
+  skylight?: number;
   /** Floors counted in a street photo; else taken from the wall height. */
   storeys?: number;
   /** Roof colour sampled from aerial imagery. */

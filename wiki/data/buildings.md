@@ -3,7 +3,7 @@ title: "Buildings from lidar"
 type: data
 summary: "How outlines, roofs, wall heights and colours are derived, how exact they are, and known faults."
 updated: 2026-12-25
-tracks: [scripts/lidar_buildings.py, scripts/gajary_lidar_raw.json, scripts/gajary_wall_colours.json]
+tracks: [scripts/lidar_buildings.py, scripts/gajary_lidar_raw.json, scripts/gajary_lidar_west.json, scripts/gajary_wall_colours.json]
 ---
 
 # Buildings from lidar
@@ -24,8 +24,12 @@ supplies what lidar cannot: names, house numbers, use, and buildings newer than 
 
 ## Result (2026-12-25)
 
-3,474 buildings, none with an invalid outline, 16 overlaps of more than 1 m². House walls: median 3.7 m. 1,179 of 1,182 house numbers
-stand on a building. Hlavná 153, Záhradná 92 and 1079 are left out on purpose: no survey shows a house there any more.
+3,760 buildings, no overlap of more than 1 m² (16 before neighbours were clipped), no house number used twice. House walls: median 3.7 m. All house numbers in
+OSM but three stand on a building. Hlavná 153, Záhradná 92 and 1079 are left out on purpose: no survey shows a house there any more. Five more OSM outlines without a number (14 to 80 m²) have no roof in the survey and are
+left out. Ten corners still reach 1 to 4 m² into a carriageway. `check_buildings.py` prints both lists.
+
+**West of x = -860** wall heights are less certain: the mean roof height comes from the usual slope, not from the surface model. Gable or flat was
+decided by the lit and dark half where the survey is silent, right in 81 % of 134 test roofs.
 
 Rays cast from inside every attic found openings in 283 buildings before the wall fix and 50 after, mostly sheds with slits of a few
 centimetres.

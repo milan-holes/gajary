@@ -1,10 +1,12 @@
 import * as THREE from 'three';
+import './fonts/fonts.css';
 import './style.css';
 import type { GajaryMapData } from './types';
 import { createTextureBundle } from './textures';
 import { GajaryWorld } from './world/GajaryWorld';
 import { DayNight } from './world/DayNight';
 import { VehicleSystem, vehicleName, type Vehicle } from './entities/VehicleSystem';
+import { drawPortraits, gendered, heroName } from './entities/Characters';
 import { PlayerAndPeds } from './entities/PlayerAndPeds';
 import { BusLine, type LineStop } from './entities/BusLine';
 import { Football } from './gameplay/Football';
@@ -12,9 +14,11 @@ import { MissionSystem } from './gameplay/MissionSystem';
 import { SoundEngine } from './audio/SoundEngine';
 import { HudAndStreetView } from './ui/HudAndStreetView';
 import { RealityCheckOverlay, type CameraSnapTarget } from './ui/RealityCheckOverlay';
+import { heroPicker } from './ui/HeroPicker';
 import { SettingsPanel } from './ui/SettingsPanel';
 import { TouchControls } from './ui/TouchControls';
 import { tr, translatePage } from './i18n';
+import { app, install, onApp, restart, startOffline } from './offline';
 import { isTouchDevice, onSettings, setSettings, settings, touchOn, type Settings } from './settings';
 
 /** Key hint in front of a prompt; players without a keyboard see the button of the gamepad. */
@@ -27,6 +31,7 @@ const SPAWN_PRESETS: Record<string, { x: number; z: number; yaw: number; sk: str
   coop: { x: 88, z: 92, yaw: 0.4, sk: 'COOP Jednota & Obecný úrad', en: 'COOP Jednota & municipal office' },
   hall: { x: 85.8, z: -36.5, yaw: 0.3, sk: 'Spoločenský dom — dvere sú otvorené', en: 'Community hall — the door is open' },
   bus: { x: -824, z: 15.5, yaw: -1.2, sk: 'Garáže — konečná autobusu 260', en: 'Garáže — terminus of bus 260' },
+  haban: { x: -985, z: 135, yaw: 1.6, sk: 'Rybníky Habán', en: 'Habán ponds' },
   bunker: { x: -385, z: -632, yaw: 1.5, sk: 'WWII Bunker LV/147', en: 'WWII bunker LV/147' },
 };
 
@@ -74,6 +79,8 @@ class GtaGajaryGame {
   private cash = 500;
   private wantedLevel = 0;
   private wantedDecayTimer = 0;
+  /** Stars the running mission gave at its start; 0 once the player has added to them. */
+  private missionStars = 0;
   private bustProgress = 0;
   private packagesFound = 0;
   private dayNight!: DayNight;
@@ -92,7 +99,8 @@ class GtaGajaryGame {
     this.translate();
     this.arrangeControls();
     onSettings((changed) => this.applySettings(changed));
-    this.boot();
+    this.followApp();
+    this.boot().finally(() => startOffline());
   }
 
   private setupSplashListeners(): void {
@@ -107,12 +115,42 @@ class GtaGajaryGame {
     document.getElementById('btn-gamepad')!.addEventListener('click', () => setSettings({ touch: touchOn() ? 'off' : 'on' }));
   }
 
+  /** Offer to install the game, and tell about a new version once it has been downloaded. */
+  private followApp(): void {
+    const button = document.getElementById('btn-install')!;
+    button.addEventListener('click', () => void install());
+    document.getElementById('btn-update')!.addEventListener('click', () => restart());
+    let was = app.status;
+    onApp(() => {
+      button.classList.toggle('hidden', !app.installable);
+      document.getElementById('update-note')!.classList.toggle('hidden', app.status !== 'update');
+      // Never restart by itself: money and the running mission would be gone
+      if (app.status === 'update' && was !== 'update' && this.started) {
+        this.hud.showBanner(tr('NOVÁ VERZIA HRY', 'NEW VERSION'), tr('Je stiahnutá — reštartuješ ju v nastaveniach ⚙️', 'Downloaded — restart it in the settings ⚙️'), 4000);
+      }
+      was = app.status;
+    });
+  }
+
   private translate(): void {
     translatePage();
     document.querySelectorAll<HTMLElement>('[data-lang]').forEach((b) => b.classList.toggle('active', b.dataset.lang === settings.lang));
     if (this.ready) document.getElementById('btn-play')!.textContent = tr('▶ HRAŤ GTA: GAJARY', '▶ PLAY GTA: GAJARY');
     this.touch.translate();
+    this.drawPicker();
     this.hud?.refreshTexts();
+  }
+
+  /** Characters on the start screen. */
+  private drawPicker(): void {
+    const focus = document.activeElement?.id;
+    const old = document.querySelector('#hero-picker .hero-row')?.scrollLeft;
+    document.getElementById('hero-picker')!.replaceChildren(heroPicker('hero'));
+    const row = document.querySelector<HTMLElement>('#hero-picker .hero-row')!;
+    // Upright phones show only a few at a time: begin at the chosen one
+    const chosen = row.querySelector<HTMLElement>('.on')!;
+    row.scrollLeft = old || chosen.offsetLeft - row.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2;
+    if (focus?.startsWith('hero-')) document.getElementById(focus)?.focus();
   }
 
   /** Gamepad on the screen, or keyboard and mouse. */
@@ -128,6 +166,7 @@ class GtaGajaryGame {
     const has = (...k: (keyof Settings)[]) => k.some((x) => changed.includes(x));
     if (has('lang')) this.translate();
     if (has('touch')) this.arrangeControls();
+    if (has('hero', 'name')) this.drawPicker();
     document.getElementById('fps')!.classList.toggle('hidden', !settings.fps);
     if (!this.renderer) return;
     if (has('pixels', 'adaptive', 'quality')) {
@@ -141,6 +180,7 @@ class GtaGajaryGame {
     if (!this.ready) return;
     if (has('shadows', 'lights')) this.dayNight.configure();
     if (has('fineGround')) this.world.satellite.reload();
+    if (has('hero')) this.playerPeds.changePlayer();
     if (has('people')) this.playerPeds.spawnVillagers();
   }
 
@@ -162,6 +202,8 @@ class GtaGajaryGame {
       const mapData: GajaryMapData = await resp.json();
 
       this.initThree();
+      drawPortraits(this.renderer);
+      this.drawPicker();
       const textures = createTextureBundle();
       this.world = new GajaryWorld(mapData, textures);
       playBtn.removeAttribute('data-en');
@@ -183,7 +225,9 @@ class GtaGajaryGame {
       this.scene.add(this.missions.group);
 
       this.hud = new HudAndStreetView(mapData, {
-        onStartNextMission: () => this.startMission(),
+        onStartMission: () => this.startMission(),
+        onSkipMission: () => this.skipMission(),
+        onStopMission: () => this.stopMission(),
         onToggleSatellite: () => {
           const next = !this.world.satellite.isVisible();
           this.world.satellite.setVisible(next);
@@ -343,7 +387,7 @@ class GtaGajaryGame {
     this.captureMouse();
     if (isTouchDevice()) this.fullScreen();
 
-    this.hud.showBanner(tr('VITAJ V GAJAROCH!', 'WELCOME TO GAJARY!'), tr(preset.sk, preset.en), 3000);
+    this.hud.showBanner(`${tr('VITAJ', 'WELCOME')}, ${heroName().toUpperCase()}!`, tr(preset.sk, preset.en), 3000);
   }
 
   /** Phones: hide the browser bars and turn the picture sideways where that is allowed. */
@@ -374,14 +418,40 @@ class GtaGajaryGame {
     this.hud.showBanner(tr('RÝCHLY PRESUN', 'FAST TRAVEL'), label, 2200);
   }
 
+  /** Begin the mission on offer. While one is running this does nothing: leaving it takes a deliberate stop or skip. */
   private startMission(): void {
-    const m = this.missions.startNextMission();
+    if (this.missions.activeMission) return;
+    const m = this.missions.start();
     if (m.wantedOnStart && this.wantedLevel < m.wantedOnStart) {
+      this.missionStars = m.wantedOnStart;
       this.wantedLevel = m.wantedOnStart;
       this.wantedDecayTimer = 28;
     }
     this.sound.playPickup();
     this.hud.showBanner(`${tr('MISIA', 'MISSION')}: ${m.title}`, m.subtitle, 3400);
+  }
+
+  private stopMission(): void {
+    const was = this.missions.stop();
+    if (!was) return;
+    this.dropMissionStars();
+    this.hud.showBanner(tr('MISIA ZASTAVENÁ', 'MISSION STOPPED'), `${was.title} — ${tr('môžeš ju spustiť znova', 'you can start it again')}`, 2400);
+  }
+
+  /** On to the next mission: it starts at once if one was running, otherwise it is only offered. */
+  private skipMission(): void {
+    const running = this.missions.activeMission !== null;
+    this.missions.skip();
+    this.dropMissionStars();
+    if (running) return this.startMission();
+    const { mission, no, of } = this.missions.offer;
+    this.hud.showBanner(`${tr('ĎALŠIA MISIA', 'NEXT MISSION')} ${no}/${of}`, mission.title, 2000);
+  }
+
+  /** Police called by the mission itself go home with it; stars earned by the player's own driving stay. */
+  private dropMissionStars(): void {
+    if (this.missionStars && this.wantedLevel <= this.missionStars) this.wantedLevel = 0;
+    this.missionStars = 0;
   }
 
   private bindControls(): void {
@@ -460,6 +530,10 @@ class GtaGajaryGame {
       if (this.activeVehicle) this.sound.playHorn();
     } else if (code === 'KeyN') {
       this.startMission();
+    } else if (code === 'KeyK') {
+      this.skipMission();
+    } else if (code === 'KeyX') {
+      this.stopMission();
     } else if (code === 'KeyB') {
       document.exitPointerLock?.();
       this.realityCheck.toggle();
@@ -506,7 +580,7 @@ class GtaGajaryGame {
     const col = this.world.resolveCircleCollision(v.x + s * 4.6 - c * side, v.z + c * 4.6 + s * side, 0.45);
     Object.assign(this.playerPeds.state, { x: col.x, y: 0, z: col.z, inVehicle: false, yaw: v.yaw - Math.PI / 2 });
     this.lastFoot = { x: col.x, z: col.z };
-    if (stop) this.hud.showBanner(stop.name.toUpperCase(), tr('Vystúpil si z autobusu', 'You got off the bus'), 1800);
+    if (stop) this.hud.showBanner(stop.name.toUpperCase(), tr(`${gendered('Vystúpil', 'Vystúpila')} si z autobusu`, 'You got off the bus'), 1800);
   }
 
   private toggleEnterExitVehicle(): void {
@@ -560,6 +634,7 @@ class GtaGajaryGame {
       this.sound.playPickup();
       if (nearest.isPolice) {
         this.wantedLevel = Math.max(this.wantedLevel, 2);
+        this.missionStars = 0;
         this.wantedDecayTimer = 30;
         this.hud.showBanner(tr('UKRADNUTÉ POLICAJNÉ AUTO!', 'STOLEN POLICE CAR!'), tr('POLÍCIA SR ťa prenasleduje!', 'The Slovak police are after you!'), 2600);
       } else {
@@ -575,6 +650,7 @@ class GtaGajaryGame {
 
   private addWanted(stars: number): void {
     this.wantedLevel = Math.min(5, Math.max(this.wantedLevel, stars));
+    this.missionStars = 0;
     this.wantedDecayTimer = 26;
   }
 
@@ -712,7 +788,7 @@ class GtaGajaryGame {
 
       // Vehicle destroyed check
       if (this.activeVehicle.hp <= 0) {
-        this.hud.showBanner(tr('AUTO ZNIČENÉ!', 'CAR WRECKED!'), tr('Vystúpil si na poslednú chvíľu — choď do RAJA PNEU!', 'You got out just in time — go to RAJA PNEU!'), 3000);
+        this.hud.showBanner(tr('AUTO ZNIČENÉ!', 'CAR WRECKED!'), tr(`${gendered('Vystúpil', 'Vystúpila')} si na poslednú chvíľu — choď do RAJA PNEU!`, 'You got out just in time — go to RAJA PNEU!'), 3000);
         this.activeVehicle.hp = 45;
         this.toggleEnterExitVehicle();
       }
@@ -739,7 +815,7 @@ class GtaGajaryGame {
       () => {
         this.sound.playCrash(0.45);
         this.addWanted(Math.max(1, this.wantedLevel + 1));
-        this.hud.showBanner(tr('POLÍCIA SR VOLANÁ!', 'POLICE CALLED!'), tr('Zrazil si Gajarana — utekaj do RAJA PNEU!', 'You knocked down a local — run to RAJA PNEU!'), 2300);
+        this.hud.showBanner(tr('POLÍCIA SR VOLANÁ!', 'POLICE CALLED!'), tr(`${gendered('Zrazil', 'Zrazila')} si Gajarana — utekaj do RAJA PNEU!`, 'You knocked down a local — run to RAJA PNEU!'), 2300);
       }
     );
 
@@ -750,7 +826,7 @@ class GtaGajaryGame {
         this.wantedLevel = Math.max(0, this.wantedLevel - 1);
         this.wantedDecayTimer = 22;
         if (this.wantedLevel === 0) {
-          this.hud.showBanner(tr('UNIKOL SI POLÍCII!', 'YOU LOST THE POLICE!'), tr('Ulice Gajar sú opäť čisté.', 'The streets of Gajary are quiet again.'), 2200);
+          this.hud.showBanner(tr(`${gendered('UNIKOL', 'UNIKLA')} SI POLÍCII!`, 'YOU LOST THE POLICE!'), tr('Ulice Gajar sú opäť čisté.', 'The streets of Gajary are quiet again.'), 2200);
         }
       }
     } else {
@@ -829,12 +905,13 @@ class GtaGajaryGame {
       this.hud.showBanner('CHECKPOINT!', `${tr('Ďalší cieľ', 'Next')}: ${mRes.stepLabel}`, 2000);
     } else if (mRes.event === 'complete') {
       this.cash += mRes.reward || 500;
-      this.wantedLevel = 0;
+      this.wantedLevel = this.missionStars = 0;
       this.sound.playMissionComplete();
-      this.hud.showBanner(tr('MISIA SPLNENÁ!', 'MISSION PASSED!'), `${mRes.missionTitle} • + €${mRes.reward}`, 3800);
+      this.hud.showBanner(tr('MISIA SPLNENÁ!', 'MISSION PASSED!'), `${heroName()} • ${mRes.missionTitle} • + €${mRes.reward}`, 3800);
     } else if (mRes.event === 'failed') {
       this.sound.playCrash(0.8);
-      this.hud.showBanner(tr('ČAS VYPRŠAL!', 'TIME IS UP!'), touchOn() ? String(mRes.missionTitle) : `${mRes.missionTitle} — ${tr('stlač [N] pre novú misiu', 'press [N] for a new mission')}`, 3200);
+      this.dropMissionStars();
+      this.hud.showBanner(tr('ČAS VYPRŠAL!', 'TIME IS UP!'), touchOn() ? String(mRes.missionTitle) : `${mRes.missionTitle} — ${tr('[N] skúsiť znova, [K] preskočiť', '[N] try again, [K] skip')}`, 3600);
     }
 
     // Sound engine update
@@ -879,6 +956,7 @@ class GtaGajaryGame {
       vehicle: this.activeVehicle,
       allVehicles: this.vehicleSystem.vehicles,
       mission: this.missions.activeMission,
+      offer: this.missions.offer,
       missionStep: this.missions.getCurrentStep(),
       missionTimeLeft: this.missions.timeLeft,
       interactionPrompt: prompt,
@@ -895,7 +973,7 @@ class GtaGajaryGame {
     // Respawn right outside Obecný úrad / Kostol in central Gajary
     this.playerPeds.state.x = -24;
     this.playerPeds.state.z = 38;
-    this.hud.showBanner(tr('ZATKNUTÝ POLÍCIOU SR!', 'BUSTED!'), tr(`Pokuta -€${fine} • Prepustený na Hlavnej ulici`, `Fine -€${fine} • Released on Hlavná street`), 3500);
+    this.hud.showBanner(`${heroName().toUpperCase()} — ${tr(gendered('ZATKNUTÝ', 'ZATKNUTÁ'), 'BUSTED')}!`, tr(`Pokuta -€${fine} • ${gendered('Prepustený', 'Prepustená')} na Hlavnej ulici`, `Fine -€${fine} • Released on Hlavná street`), 3500);
   }
 
   private updateCamera(dt: number): void {

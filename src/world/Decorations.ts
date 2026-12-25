@@ -8,7 +8,7 @@ import { bench } from './Cemetery';
 type Pt = [number, number];
 
 /** Same numbers for the same house every time. */
-const hash = (id: number, n: number): number => {
+export const hash = (id: number, n: number): number => {
   let h = Math.imul((id % 2147483647) ^ (n * 374761393), 668265263);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;

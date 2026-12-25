@@ -14,6 +14,6 @@ from north-west to south-east (`PITCH` in `Stadium.ts`). Goals have the standard
 - Green court with a red tennis field beside it: position from the orthophoto.
 - Roofed stand (69872391): outline from lidar, seats modelled freely. It [can be climbed](enterable-buildings.md).
 - Matelko pub in the same block, window towards the pitch.
-- White wall along Na Riadku with the "GAJARANE" mural. The gate lettering "ŠK GAJARY 1932" is [missing](../open-gaps.md).
+- White wall along Na Riadku with the "GAJARANE" mural. The gate carries the lettering "ŠK GAJARY 1932" (`SeenPlaces.ts`).
 
 A ball lies on the pitch: see [Football](../architecture/people-and-play.md#football).

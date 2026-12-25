@@ -5,7 +5,9 @@ Source: ÚGKK SR, INSPIRE cadastral parcels (register C), CC BY 4.0
   https://opendata.skgeodesy.sk/static/INSPIRE/Cadastral_parcels/BratislavskyC.zip  (814482.gml = Gajary)
 
   uv run --with shapely --with numpy --with pillow scripts/derive_plot_fences.py extract <BratislavskyC.zip>
-  uv run --with shapely --with numpy --with pillow scripts/derive_plot_fences.py fences <orthophoto.png> <orthophoto.json>
+  uv run --with shapely --with numpy --with pillow scripts/derive_plot_fences.py fences <orthophoto.png> <orthophoto.json> [west of x]
+
+With a third argument, e.g. -850, only fences west of that line are replaced; the photo then only has to cover that strip.
 
 `extract` writes scripts/gajary_parcels.json. `fences` writes scripts/gajary_plot_fences.json, which
 build_gajary_map.py copies into the game map. The orthophoto (state orthophoto tiles stitched, json = [x0, y0, zoom])
@@ -49,7 +51,7 @@ def extract(path):
             v = [float(c) for c in p.split()]
             rings.append([[round((v[k + 1] - LON0) * MPD * COS, 2), round(-(v[k] - LAT0) * MPD, 2)] for k in range(0, len(v), 2)])
         xs, zs = [q[0] for q in rings[0]], [q[1] for q in rings[0]]
-        if max(xs) < -900 or min(xs) > 1200 or max(zs) < -1100 or min(zs) > 800:
+        if max(xs) < -1400 or min(xs) > 1200 or max(zs) < -1100 or min(zs) > 800:
             continue
         out.append({"ref": re.search(r"cp:label>([^<]*)<", m.group(0)).group(1), "rings": rings})
     with open(PARCELS, "w", encoding="utf-8") as f:
@@ -139,7 +141,7 @@ def visible(photo, a, b):
     return float(np.max(np.abs(prof[mid] - base)) / spread), float(abs(np.median(prof[o < -0.9]) - np.median(prof[o > 0.9])) / spread)
 
 
-def fences(png, meta):
+def fences(png, meta, west=None):
     photo = Photo(png, meta)
     with open(MAP, encoding="utf-8") as f:
         game = json.load(f)
@@ -162,7 +164,7 @@ def fences(png, meta):
     keep_out = Near([LineString(r["pts"]).buffer(r["width"] / 2 + 0.5) for r in drive]
                            + [LineString(r["pts"]).buffer(1.1) for r in game["roads"] if not r["drivable"]]
                            + [Polygon(s["pts"]).buffer(0.3) for s in game["surfaces"]] + [Polygon(p["pts"]).buffer(0.3) for p in game["parkings"]]
-                           + [Polygon(a["pts"]).buffer(0).buffer(1.5) for a in game["areas"] if a["kind"] in ("park", "playground", "cemetery", "forest") or a["kind"].startswith("pitch")]
+                           + [Polygon(a["pts"]).buffer(0).buffer(1.5) for a in game["areas"] if a["kind"] in ("park", "playground", "cemetery", "forest", "water") or a["kind"].startswith("pitch")]
                            + [LineString(b["pts"]).buffer(3.5) for b in game["barriers"] if len(b["pts"]) > 1])
 
     # Built-up share and use of every parcel
@@ -233,6 +235,8 @@ def fences(png, meta):
             if d > 170 or not blds.around(s, 45) or front and any(b.distance(s) < 6 for b in PT.around(s, 6)):
                 continue
             todo.append((0 if front else 1, -s.length, s, one, tight, front, name))
+    if west is not None:
+        todo = [t for t in todo if t[2].interpolate(0.5, normalized=True).x < west]
     todo.sort(key=lambda t: t[:2])
     covered_lines, lawns = Grid(), Grid()
     for _, _, s, one, tight, front, name in todo:
@@ -309,6 +313,12 @@ def fences(png, meta):
             stats["front"] += q.length
     if os.environ.get("SCORES"):
         json.dump(scores, open(os.environ["SCORES"], "w"))
+    if west is not None:
+        middle = lambda f: (f["pts"][0][0] + f["pts"][-1][0]) / 2
+        with open(FENCES, encoding="utf-8") as f:
+            stored = [f for f in json.load(f) if middle(f) >= west]
+        print(len(stored), "stored fence lines kept")
+        out = stored + [f for f in out if middle(f) < west]
     with open(FENCES, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     print(len(out), "fence lines", {k: round(v) for k, v in stats.items()}, "public parcels", sum(pub), "gates", sum("gate" in o for o in out))
@@ -389,6 +399,6 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["extract"]:
         extract(sys.argv[2])
     elif sys.argv[1:2] == ["fences"]:
-        fences(sys.argv[2], sys.argv[3])
+        fences(sys.argv[2], sys.argv[3], float(sys.argv[4]) if len(sys.argv) > 4 else None)
     else:
         print(__doc__)

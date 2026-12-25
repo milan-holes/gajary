@@ -42,11 +42,15 @@ Draw calls / thousand triangles, averaged over eight directions:
 | Levárska | 878 / 1526 | 330 / 295 | 191 / 182 |
 | Stadium | 799 / 1396 | 276 / 249 | 154 / 161 |
 
+After the west quarter and the house details were added later that day, calls and triangles at church, Hlavná, Levárska and stadium stayed within 5 % of the
+state before; the west quarter itself takes 190 to 310 calls on high. Building the village takes about 40 % longer (12.7 s against 9.1 s, development
+server, no graphics card), mostly in baking.
+
 High at the church: 844 / 785 (four directions). Memory of the page fell from 225 to 123 MB. Loading a production build took
 12 s on a machine without a graphics card, 19 s before. **Not measured:** frames per second on a real phone.
 
 ## Ground and light
 
-- `SatelliteGround` loads Esri World Imagery tiles in the browser at zoom 17, or 18 with "fine ground" (four times the memory).
+- `SatelliteGround` loads Esri World Imagery tiles in the browser at zoom 17, or 18 with "fine ground" (four times the memory). Blocks that got no tile at all are hidden and tried again when the internet returns, see [offline play](offline-app.md).
 - `DayNight`: one day lasts 24 minutes. The light follows key colours by hour; `night` (0 to 1) drives lamps and lit windows.
   `indoors` switches to warm, brighter light, because rooms were too dark at night.

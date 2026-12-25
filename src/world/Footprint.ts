@@ -396,17 +396,18 @@ export function addBuilding(
     if (noWalls) continue;
     const party = occupied(mx + nx * 0.45, mz + nz * 0.45);
     const open = hasWindows && !party && len > 2.2 && (facing || b.area > 240 || (b.id + i * 7) % 5 < 2);
-    const quad = (y0: number, y1: number, bucket: MeshBucket, u: number, v0: number, u0 = 0) =>
-      bucket.quad([x1, y0, z1], [x2, y0, z2], [x2, y1, z2], [x1, y1, z1], u, v0, 1, wall, u0);
+    const quad = (y0: number, y1: number, bucket: MeshBucket, u: number, v0: number, u0 = 0, colour = wall) =>
+      bucket.quad([x1, y0, z1], [x2, y0, z2], [x2, y1, z2], [x1, y1, z1], u, v0, 1, colour, u0);
     const cellar = (y1: number) => out.plain.quad([x1, 0, z1], [x2, 0, z2], [x2, y1, z2], [x1, y1, z1], len / WINDOW_BAY, 0.3, 0.45, wall.clone().multiplyScalar(0.66));
     const report = facing && !party && !ownFront && b.kind === 'house' && toRoad < 24 && len > 4 && b.h > 2.3;
     if (open) {
-      const bays = Math.max(1, Math.round(len / WINDOW_BAY));
+      const bays = (facing && b.bays) || Math.max(1, Math.round(len / WINDOW_BAY));
+      const foot = b.base && storeys > 1 ? new THREE.Color(b.base) : wall;
       // Only the ground floor shows the plinth strip painted in the bottom of the tile.
       const tile = (head - sill) / storeys;
       const raised = sill > 0.05;
       if (raised) cellar(sill);
-      for (let s = 0; s < storeys; s++) quad(sill + tile * s, sill + tile * (s + 1), windowed, bays, s || raised ? 0.14 : 0, (b.id * 7 + i * 31 + s * 57) % 400);
+      for (let s = 0; s < storeys; s++) quad(sill + tile * s, sill + tile * (s + 1), windowed, bays, s || raised ? 0.14 : 0, (b.id * 7 + i * 31 + s * 57) % 400, s ? wall : foot);
       if (head < b.h - 0.01) quad(head, b.h, out.plain, len / WINDOW_BAY, 0.5);
       let doorAt: number | null = null;
       if (!door && facing && bays >= 2 && len > 4.5) {

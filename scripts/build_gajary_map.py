@@ -8,15 +8,20 @@ coordinates centered on Kostol Zvestovania Pána (48.46667, 16.92399).
 import json
 import math
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW_PATH = os.path.join(HERE, "gajary_osm_raw.json")
+WEST_PATH = os.path.join(HERE, "gajary_osm_west.json")   # Pivovar beyond the bus terminus, made by extend_west.py
 AERIAL_PATH = os.path.join(HERE, "gajary_aerial_attributes.json")
 SUPPLEMENT_PATH = os.path.join(HERE, "gajary_building_supplement.json")
 ROAD_ADJUSTMENTS_PATH = os.path.join(HERE, "gajary_road_adjustments.json")
 LIDAR_RESULT_PATH = os.path.join(HERE, "gajary_lidar_buildings.json")
 PLOT_FENCES_PATH = os.path.join(HERE, "gajary_plot_fences.json")  # made by derive_plot_fences.py
 GRAVES_PATH = os.path.join(os.path.dirname(PLOT_FENCES_PATH), "gajary_graves.json")
+OPENINGS_PATH = os.path.join(HERE, "gajary_fence_openings.json")
+WEST_TREES_PATH = os.path.join(HERE, "gajary_trees_west.json")   # derive_aerial_attributes.py on the wider map, x < WEST_EDGE
+WEST_EDGE = -818.0
 OUT_PATH = os.path.join(HERE, "../public/data/gajary-map.json")
 
 LAT0 = 48.46667
@@ -25,8 +30,8 @@ COS_LAT = math.cos(math.radians(LAT0))
 METERS_PER_DEG = 111320.0
 
 # Playable bounds in meters around Gajary center
-MIN_X, MAX_X = -820.0, 1120.0
-MIN_Z, MAX_Z = -1050.0, 760.0
+MIN_X, MAX_X = -1280.0, 1120.0
+MIN_Z, MAX_Z = -1050.0, 800.0
 
 
 def to_xz(lat: float, lon: float):
@@ -48,8 +53,8 @@ OBSERVED = {
     69871534: {"wall": "#dcd8cf", "eave": 4.3},                         # Gagarinova 38, weathered white gable
     69872141: {"wall": "#f0e3b6"},                              # Mládežnícka 21, cream
     309097108: {"wall": "#d8d4cb", "eave": 3.5},                        # Mládežnícka 23, weathered white
-    69871999: {"wall": "#e8e4da", "eave": 3.45},                         # Továrenská 2, off-white, stone plinth
-    309186402: {"wall": "#e1e6d3", "roof": "gable", "eave": 3.5},  # Gagarinova 17, pale green gable
+    69871999: {"wall": "#e8e4da", "eave": 3.45, "facade": "wideWhite", "bays": 2, "base": "#a39c90"},   # Továrenská 2, two wide white windows, stone plinth
+    309186402: {"wall": "#dbe6d0", "roof": "gable", "eave": 3.5, "facade": "wideWhite"},  # Gagarinova 17, pale mint gable, white window
     309186403: {"wall": "#dbb39b", "roof": "gable"},             # Gagarinova 19, salmon render
     69872195: {"wall": "#8fb2cf"},                              # Hlavná 96, light blue gable
     69871966: {"wall": "#e6cdbb"},                              # Gráfova 1, peach
@@ -62,19 +67,19 @@ OBSERVED = {
     69871496: {"wall": "#b9b2a6"},                              # Hlavná 109, grey render
     69870939: {"wall": "#b9b2a6"},                              # Hlavná 111, grey render
     307671401: {"wall": "#b8b2a4", "h": 3.4, "roof": "hip", "roofSlope": 0.6}, # Hlavná 107
-    69871242: {"wall": "#b4cda8", "door": 0, "eave": 5.8, "storeys": 1},   # Hlavná 217 / Pivovar corner, mint
+    69871242: {"wall": "#b4cda8", "door": 0, "eave": 5.8, "storeys": 1, "facade": "wideWhite", "base": "#7d9a76", "balcony": 1, "bays": 3},   # Hlavná 217 / Pivovar corner, mint, dark green base, balcony door in the middle
     69872307: {"wall": "#e3a996", "roof": "hip", "eave": 3.1},          # Pivovar 2, salmon bungalow
     69871860: {"wall": "#c3bab5"},                              # Továrenská 4, bare grey render
     771889763: {"wall": "#ece9e1", "eave": 3.3},                # Levárska 60, white
     309522760: {"wall": "#ece6dc", "eave": 4.3, "roofColor": "#9a7560"},                # Záhradná 64, white
     771889821: {"wall": "#e4e4e1"},                             # Štúrova 66, light grey
-    69871820: {"wall": "#ded5bf", "door": 0, "facade": "raisedBrown", "eave": 5.05, "roofColor": "#8d6a5c"}, # Štefánikova 12, brown windows and basement
+    69871820: {"wall": "#ded5bf", "door": 0, "facade": "raisedBrown", "eave": 5.05, "roofColor": "#8d6a5c", "bays": 2, "base": "#a8917c", "skylight": 1}, # Štefánikova 12, brown windows and basement
     69871670: {"wall": "#e7e0d4", "roof": "gable"},             # Štefánikova 15, white render
     69871422: {"wall": "#ece9e1", "eave": 3.65, "roofColor": "#b5553c"},                             # Na Riadku 97B, white
     69871169: {"wall": "#e8e4d9", "h": 3.2, "roofSlope": 0.6},  # Na Riadku 97
     771889831: {"wall": "#eeebe4", "h": 3.0, "roofSlope": 0.6},  # Na Riadku 97A
     308706278: {"wall": "#f0eee9", "h": 3.4, "roof": "gable"},  # Zdravotné stredisko, low, red roof
-    1463401347: {"wall": "#eceae6", "h": 11.6, "roof": "gable", "kind": "apartments"},  # white 4-storey block
+    1463401347: {"wall": "#eceae6", "h": 11.6, "roof": "gable", "kind": "apartments", "storeys": 4, "base": "#b9b6b0"},  # white block, four rows of windows, grey ground floor
     69871494: {"wall": "#e6dec1", "h": 7.2, "roof": "gable"},   # Spoločenský dom, red gabled roof
     69872187: {"wall": "#ece7da", "h": 3.8, "roof": "flat", "kind": "kindergarten"},  # Materská škola
     # Seen from above: white rendered walls, tiled roofs hipped at both ends
@@ -82,15 +87,19 @@ OBSERVED = {
     69871633: {"wall": "#f1eee6", "h": 7.8, "roof": "hip"},     # ZŠ, north wing
     1459934438: {"wall": "#efece4", "h": 4.6, "roof": "gable"}, # Školská jedáleň
     69871189: {"wall": "#f3f1ec", "h": 7.0, "roof": "flat"},    # Telocvičňa, dark low roof with parapet
+    # From the air: flat-roofed offices behind the canal, 13.6 m high in the survey
+    308338743: {"kind": "commercial"},                          # Pivovar 71
+    # The street photo at Záhradná 47 looks past it: small tower of brick and render. Height estimated.
+    69871518: {"wall": "#b0765a", "eave": 6.2, "roofColor": "#6d5a50"},   # transformer Ts-1, number 1063
     69872249: {"wall": "#ece9e1", "h": 6.4, "roof": "flat"},    # Skuteckého 46, flat-roofed two-storey cube
 }
 
 # The same for buildings OpenStreetMap does not have, by a point inside them.
 OBSERVED_AT = [
-    (827.0, 11.5, {"wall": "#e1e6d3", "eave": 3.5, "kind": "house"}),   # street end of Gagarinova 17, pale green gable
+    (827.0, 11.5, {"wall": "#dbe6d0", "eave": 3.5, "kind": "house", "facade": "wideWhite", "bays": 1}),   # street end of Gagarinova 17, pale green gable
     (91.9, -500.8, {"wall": "#a87f69"}),                                # brick gable behind the pink wall, Športová
     (-229.1, -345.5, {"wall": "#e6e6e3", "roofColor": "#4a4d50"}),      # white and grey building with a dark roof at the Štúrova fork
-    (435.1, -11.2, {"wall": "#aba196", "eave": 3.3}),                   # bare concrete garage, Záhorácka 25
+    (435.1, -11.2, {"wall": "#aba196", "eave": 3.3, "roof": "mono"}),                   # bare concrete garage, Záhorácka 25
 ]
 
 # The satellite looks slightly from the south, so south walls show as a bright strip whose width
@@ -150,6 +159,23 @@ STOP_LOOKS = {
     ("Gajary, Kostol", True): {"x": -134.6, "z": 4.4, "extras": 1},
 }
 
+# Ways as the orthophoto shows them where OpenStreetMap runs them through a building
+WAY_LINES = {
+    # Lane between the halls in the south: ends where the row of lean-tos closes it
+    1393087950: lambda pts: [[p[0] + 1.6, p[1]] if p[0] < 428.5 and p[1] > 620 else p for p in pts if not (p[0] > 445 and p[1] > 642)],
+    # Pavement north of the churchyard: drawn along the house walls, moved out by their width
+    1463401346: lambda pts: [[round(p[0] + 0.9, 2), round(p[1] + 1.3, 2)] if -55 < p[0] < 10 and p[1] > -81 else p for p in pts],
+    # Farm lane in the north-east: passes south-west of the roofless shed
+    1306254167: lambda pts: [q for p in pts for q in ([p, [444.5, -721.6], [431.0, -731.6], [423.0, -740.6]] if p[1] == -717.27 else [p])],
+}
+WAY_WIDTH = {1306254167: 3.6}
+
+# Aerial detections that are no buildings
+NOT_BUILDINGS = {1617992964716}   # Továrenská 15: a pale heap in the yard, where the street photo shows baskets of stone
+
+# The library moved into the culture house; OpenStreetMap still has it at Hlavná 86
+NAMES_GONE = {69870721}
+
 # Bus standing at the Garáže terminus in the orthophoto: x, z, yaw
 PARKED_BUS = [-837.6, 26.0, 2.75]
 
@@ -203,6 +229,7 @@ SURFACES = [
     {"kind": "open", "pts": [[-622.2, -153.6], [-625.6, -154.8], [-623.2, -165.8], [-604.0, -164.2], [-604.4, -161.4], [-621.2, -162.8]]},   # Pivovar 4, flower garden
     {"kind": "open", "pts": [[-634.4, -151.2], [-629.8, -149.8], [-632.6, -139.6], [-635.6, -139.8]]},      # Pivovar, driveway
     {"kind": "open", "pts": [[321.6, 290.6], [323.8, 290.6], [322.6, 267.6], [320.2, 267.6]]},              # Továrenská 2, trees beside the house
+    {"kind": "open", "pts": [[363.5, 443.5], [374.6, 443.5], [374.6, 463.0], [363.5, 463.0]]},              # Továrenská 15, baskets of stone instead (SeenPlaces.ts)
 ]
 
 # Garage doors seen in the photos
@@ -470,9 +497,12 @@ def apply_seen(buildings):
             if b["kind"] == "house":
                 b["wall"] = measured.get(str(b["id"])) or mix[(b["id"] * 2654435761 >> 7) % len(mix)]
             continue
-        for key in ("wall", "facade", "dormer", "kind", "storeys", "roofColor", "door"):
+        for key in ("wall", "facade", "dormer", "kind", "storeys", "roofColor", "door", "bays", "base", "balcony", "skylight"):
             if key in seen:
                 b[key] = seen[key]
+        if seen.get("roof") == "mono" and b["roof"] != "mono" and (b.get("wings") or len(b["pts"]) == 4):
+            b["roof"] = "mono"
+            b["wings"] = [[v for p in b["pts"] for v in p] + [0.7, 0]] if len(b["pts"]) == 4 else b["wings"][:1]
         if "eave" in seen and b["h"] != seen["eave"]:
             # The ridge stays where the survey has it
             wings = b.get("wings", [])
@@ -526,6 +556,10 @@ def garage_doors(buildings):
 
 def with_lidar(buildings, named):
     """Measured roofs, heights and outlines instead of the hand-drawn ones (see lidar_buildings.py)."""
+    if "--stored" in sys.argv:
+        # Roofs as fitted last time: for changes that touch neither OSM buildings, OBSERVED "h"/"roof" nor lidar data
+        with open(LIDAR_RESULT_PATH, "r", encoding="utf-8") as f:
+            return garage_doors(json.load(f))
     try:
         import lidar_buildings
     except ImportError as e:
@@ -539,23 +573,92 @@ def with_lidar(buildings, named):
     return garage_doors(merged)
 
 
-def inside_building(x, z, buildings):
+def by_square(buildings, size=25):
+    """Buildings by the squares of the map their outline touches."""
+    cells = {}
     for b in buildings:
-        pts = b["pts"]
-        if abs(b["cx"] - x) > 60 or abs(b["cz"] - z) > 60:
+        xs, zs = [p[0] for p in b["pts"]], [p[1] for p in b["pts"]]
+        for i in range(int(min(xs) // size), int(max(xs) // size) + 1):
+            for j in range(int(min(zs) // size), int(max(zs) // size) + 1):
+                cells.setdefault((i, j), []).append(b)
+    return lambda x, z: any(inside(x, z, b["pts"]) for b in cells.get((int(x // size), int(z // size)), []))
+
+
+def drop_doubles(buildings):
+    """An unnamed shed lying mostly inside another building is the same thing seen twice, by two surveys."""
+    from shapely.geometry import Polygon
+    from shapely.strtree import STRtree
+    shapes = [Polygon(b["pts"]).buffer(0) for b in buildings]
+    tree = STRtree(shapes)
+    gone = set()
+    for i in sorted(range(len(buildings)), key=lambda i: shapes[i].area):
+        b = buildings[i]
+        if b["num"] or b["name"] or b["kind"] != "shed":
             continue
-        hit = False
-        for (x1, z1), (x2, z2) in zip(pts, pts[1:] + pts[:1]):
-            if (z1 > z) != (z2 > z) and x < (x2 - x1) * (z - z1) / (z2 - z1) + x1:
-                hit = not hit
-        if hit:
-            return True
-    return False
+        if any(j != i and j not in gone and shapes[i].intersection(shapes[j]).area > 0.5 * shapes[i].area for j in tree.query(shapes[i])):
+            gone.add(i)
+    left = [(b, shapes[i]) for i, b in enumerate(buildings) if i not in gone]
+    # Neighbours traced a little too large: the bigger one gives way, its roof is cut to the new outline
+    tree = STRtree([p for _, p in left])
+    for i, (b, p) in enumerate(left):
+        for j in tree.query(p):
+            c, q = left[j]
+            if j == i or q.area > p.area or (q.area == p.area and j > i) or p.intersection(q).area <= 1:
+                continue
+            rest = p.difference(q.buffer(0.02, join_style="mitre"))
+            rest = max(getattr(rest, "geoms", [rest]), key=lambda g: g.area).simplify(0.05)
+            if rest.area < 0.6 * p.area or rest.interiors:
+                continue
+            p = rest
+            left[i] = (b, p)
+            b["pts"] = [[round(x, 2), round(z, 2)] for x, z in p.exterior.coords[:-1]]
+            b["area"] = round(p.area, 1)
+            b["wings"] = [w[:9] + [w[9] | 64] for w in b.get("wings", [])]
+            if not b["wings"]:
+                del b["wings"]
+    return [b for b, _ in left]
+
+
+def open_ways(fences, roads, openings=()):
+    """No fence stands across a mapped way: cut an opening as wide as the way. `openings` are single points left open."""
+    from shapely.geometry import LineString, Point
+    from shapely.strtree import STRtree
+    ways = [LineString(r["pts"]) for r in roads]
+    spots = [Point(p) for p in openings]
+    doors = STRtree(spots)
+    tree = STRtree(ways)
+    out, cuts = [], 0
+    for f in fences:
+        line = LineString(f["pts"])
+        rest = line
+        for k in tree.query(line):
+            if ways[k].crosses(line):
+                rest = rest.difference(ways[k].buffer(roads[k]["width"] / 2 + 0.4, cap_style="flat"))
+        for k in doors.query(line, predicate="dwithin", distance=0.3):
+            rest = rest.difference(spots[k].buffer(0.72))
+        if rest.equals(line):
+            out.append(f)
+            continue
+        cuts += 1
+        for g in getattr(rest, "geoms", [rest]):
+            if g.length < 0.6:
+                continue
+            part = {**f, "pts": [[round(x, 2), round(z, 2)] for x, z in g.coords]}
+            if "gate" in f:
+                at = f["gate"] - line.project(g.interpolate(0))
+                part.pop("gate")
+                if 1.7 < at < g.length - 1.7:
+                    part["gate"] = round(at, 1)
+            out.append(part)
+    print(f"  {cuts} fences opened for a way or a house")
+    return out
 
 
 def main():
     with open(RAW_PATH, "r", encoding="utf-8") as f:
         data = json.load(f)
+    with open(WEST_PATH, "r", encoding="utf-8") as f:
+        data["elements"] += json.load(f)["elements"]
     with open(AERIAL_PATH, "r", encoding="utf-8") as f:
         aerial = json.load(f)
     with open(SUPPLEMENT_PATH, "r", encoding="utf-8") as f:
@@ -611,10 +714,10 @@ def main():
                 "name": tags.get("name", ""),
                 "type": hw,
                 "drivable": hw in drivable_types,
-                "width": width,
+                "width": WAY_WIDTH.get(w["id"], width),
                 "lanes": int(tags["lanes"]) if str(tags.get("lanes", "")).isdigit() else 0,
                 "surface": tags.get("surface", "asphalt" if hw in drivable_types and hw != "track" else "gravel"),
-                "pts": adjustment.get("pts", pts),
+                "pts": WAY_LINES.get(w["id"], list)([list(p) for p in adjustment.get("pts", pts)]),
                 "widthSource": "osm" if tagged_width(tags) else "aerial-estimate" if adjustment else "default",
             })
         elif "barrier" in tags:
@@ -666,7 +769,7 @@ def main():
                 height = 4.4  # raised-basement houses visible on this street
             buildings.append({
                 "id": w["id"],
-                "name": tags.get("name") or tags.get("addr:housename", ""),
+                "name": "" if w["id"] in NAMES_GONE else tags.get("name") or tags.get("addr:housename", ""),
                 "street": tags.get("addr:street", ""),
                 "num": tags.get("addr:streetnumber") or tags.get("addr:conscriptionnumber", ""),
                 "wall": seen.get("wall", PLASTER[(w["id"] * 2654435761 >> 7) % len(PLASTER)]),
@@ -685,14 +788,14 @@ def main():
                 if key in seen:
                     buildings[-1][key] = seen[key]
         elif "waterway" in tags:
-            if any(in_bounds(x, z, 150.0) for x, z in pts):
+            if tags.get("tunnel") != "culvert" and any(in_bounds(x, z, 150.0) for x, z in pts):
                 waterways.append({
                     "name": tags.get("name", ""),
                     "type": tags["waterway"],
                     "pts": pts,
                 })
-        elif any(k in tags for k in ("leisure", "landuse")):
-            lu = tags.get("landuse", "")
+        elif any(k in tags for k in ("leisure", "landuse")) or tags.get("natural") == "water":
+            lu = tags.get("landuse", "") or tags.get("natural", "")
             le = tags.get("leisure", "")
             if lu in ("residential",):
                 continue
@@ -704,6 +807,8 @@ def main():
             cz = sum(p[1] for p in pts) / len(pts)
             if not in_bounds(cx, cz, 120.0):
                 continue
+            if lu == "industrial" and cx < -840:
+                continue  # oil wells and yards behind the village: the aerial photo shows them better than a grey sheet
             kind = le if le else lu
             if tags.get("sport"):
                 kind = f"pitch_{tags['sport']}"
@@ -725,6 +830,8 @@ def main():
     # Independent aerial footprint detections that have no matching OSM building.
     # These are screened against the orthophoto and carry no inferred address or name.
     for candidate in supplement["buildings"]:
+        if candidate["id"] in NOT_BUILDINGS:
+            continue
         ident = candidate["id"]
         pts = candidate["pts"]
         area = polygon_area(pts)
@@ -748,6 +855,8 @@ def main():
     split_houses(buildings)
     apply_seen(buildings)
 
+    buildings = drop_doubles([b for b in buildings if b["id"] not in NOT_BUILDINGS])
+    covered = by_square(buildings)
     city_limits = []
 
     # Process POI nodes
@@ -846,10 +955,15 @@ def main():
                 "lon": round(LON0 + a["cx"] / (METERS_PER_DEG * COS_LAT), 6),
             })
 
+    with open(WEST_TREES_PATH, "r", encoding="utf-8") as f:
+        aerial["trees"] = [t for t in aerial["trees"] if t[0] >= WEST_EDGE] + json.load(f)["trees"]
     with open(PLOT_FENCES_PATH, "r", encoding="utf-8") as f:
         plot_fences = json.load(f)
     middle = lambda pts: [(pts[0][k] + pts[-1][k]) / 2 for k in (0, 1)]
     plot_fences = [f for f in plot_fences if not any(s["kind"] == "open" and inside(*middle(f["pts"]), s["pts"]) for s in SURFACES)]
+    with open(OPENINGS_PATH, "r", encoding="utf-8") as f:
+        plot_fences = open_ways(plot_fences, roads, json.load(f)["openings"])
+    barriers = open_ways(barriers, roads)
     with open(GRAVES_PATH, "r", encoding="utf-8") as f:
         graves = json.load(f)
     for stop in bus_stops:
@@ -864,7 +978,7 @@ def main():
             "lon0": LON0,
             "cosLat": round(COS_LAT, 8),
             "metersPerDeg": METERS_PER_DEG,
-            # The terminus of the bus line lies just west of the surveyed square
+            # Up to the west end of Pivovar, where the road leaves the village
             "bounds": {"minX": MIN_X - 60.0, "maxX": MAX_X, "minZ": MIN_Z, "maxZ": MAX_Z},
         },
         "roads": roads,
@@ -880,7 +994,7 @@ def main():
         "benches": benches,
         "busStops": bus_stops,
         "cityLimits": city_limits,
-        "trees": SEEN_TREES + [t for t in aerial["trees"] if not inside_building(t[0], t[1], buildings)
+        "trees": SEEN_TREES + [t for t in aerial["trees"] if not covered(t[0], t[1])
                                and all(math.hypot(t[0] - s[0], t[1] - s[1]) > 3.5 for s in SEEN_TREES)
                                and not any(s["kind"] == "open" and inside(t[0], t[1], s["pts"]) for s in SURFACES)],
         "streetPoles": STREET_POLES,

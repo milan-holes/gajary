@@ -18,7 +18,7 @@ bend of Športová have lane markings. Pavements and usual fences are coded in `
 | Levárska (III/1102) | 1,183 m | Concrete and sheet-metal fences, pavement behind the poles | `levarska-07` |
 | Záhradná | 1,046 m | No kerbs, wood and concrete fences | `zahradna-05` |
 | Záhorácka | 826 m | One lane (4.5 m), sheet-metal fences, garages | `zahoracka-04` |
-| Pivovar | 778 m | One lane, mint-green corner house at Hlavná | `pivovar-02` |
+| Pivovar | 2,169 m | One lane, mint-green corner house at Hlavná; the west with the ponds Habán was added on 2026-12-25, look there unknown | `pivovar-02` |
 | Gagarinova | 698 m | Kerbs, narrow pavements, houses right on them | `gagarinova-04` |
 | Štúrova | 690 m | Winding, wooden fences, mixed houses | `sturova-04` |
 | Na Riadku | 684 m | Wide, stadium wall, bus stop on a green island | `na-riadku-06` |

@@ -1,5 +1,6 @@
 import type { GajaryMapData, MissionDef, MissionStep } from '../types';
 import { vehicleName, type Vehicle } from '../entities/VehicleSystem';
+import { heroName } from '../entities/Characters';
 import { tr } from '../i18n';
 import { settings, touchOn } from '../settings';
 import { getEnvGoogleMapsApiKey, getGoogleMapsApiKey, setStoredGoogleMapsApiKey } from '../config/mapsKey';
@@ -11,7 +12,9 @@ const RADAR = 0.56;
 const key = (k: string): string => (touchOn() ? '' : ` [${k}]`);
 
 export interface HudCallbacks {
-  onStartNextMission: () => void;
+  onStartMission: () => void;
+  onSkipMission: () => void;
+  onStopMission: () => void;
   onToggleSatellite: () => boolean;
   onCycleTime: () => void;
   onFastTravel: (x: number, z: number, label: string) => void;
@@ -112,9 +115,14 @@ export class HudAndStreetView {
   }
 
   private bindUI(): void {
-    document.getElementById('btn-next-mission')!.addEventListener('click', () => {
-      this.cb.onStartNextMission();
+    // Let go of the button afterwards, or the next press of Space would press it again
+    const press = (id: string, act: () => void) => this.el(id).addEventListener('click', () => {
+      this.el(id).blur();
+      act();
     });
+    press('btn-start-mission', () => this.cb.onStartMission());
+    press('btn-skip-mission', () => this.cb.onSkipMission());
+    press('btn-stop-mission', () => this.cb.onStopMission());
 
     const btnSat = document.getElementById('btn-satellite')!;
     btnSat.addEventListener('click', () => {
@@ -232,6 +240,7 @@ export class HudAndStreetView {
     const hdg = Math.round(((headingDeg % 360) + 360) % 360);
 
     this.svMeta.textContent = `${street} • ${latStr}°N, ${lonStr}°E • ${tr('Smer', 'Heading')} ${hdg}°`;
+    if (!navigator.onLine) this.svMeta.textContent = tr('Street View a mapy Google potrebujú internet.', 'Street View and Google Maps need the internet.');
     // Direct Google Street View deep-link to exact coordinates & camera heading!
     this.svExternalLink.href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${latStr},${lonStr}&heading=${hdg}&pitch=0&fov=85`;
 
@@ -285,6 +294,8 @@ export class HudAndStreetView {
     vehicle: Vehicle | null;
     allVehicles: Vehicle[];
     mission: MissionDef | null;
+    /** The mission that can be started now. */
+    offer: { mission: MissionDef; no: number; of: number };
     missionStep: MissionStep | null;
     missionTimeLeft: number;
     interactionPrompt: string | null;
@@ -300,6 +311,7 @@ export class HudAndStreetView {
       street: opts.street,
     };
 
+    this.text('player-name', heroName());
     this.text('cash-display', `€ ${String(Math.floor(opts.cash)).padStart(8, '0')}`);
     this.width('hp-fill', opts.hp);
     this.toggle('car-hp-row', !opts.vehicle);
@@ -320,6 +332,8 @@ export class HudAndStreetView {
     this.text('gps-coords', `${opts.lat.toFixed(4)}° N, ${opts.lon.toFixed(4)}° E`);
 
     // Mission panel
+    this.toggle('btn-start-mission', Boolean(opts.mission));
+    this.toggle('btn-stop-mission', !opts.mission);
     if (opts.mission && opts.missionStep) {
       const dist = Math.round(Math.hypot(opts.missionStep.x - opts.x, opts.missionStep.z - opts.z));
       this.text('mission-tag', `${tr('AKTÍVNA MISIA', 'ACTIVE MISSION')} • ${dist} m`);
@@ -331,11 +345,10 @@ export class HudAndStreetView {
         this.text('mission-timer', `⏱ ${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`);
       }
     } else {
+      const { mission, no, of } = opts.offer;
       this.text('mission-tag', tr('VOĽNÁ JAZDA • GAJARY', 'FREE ROAM • GAJARY'));
-      this.text('mission-title', tr('Preskúmaj obec Gajary', 'Explore the village of Gajary'));
-      this.text('mission-desc', touchOn()
-        ? tr('Nasadni do auta, zahraj si futbal alebo sa odvez autobusom.', 'Get in a car, play football or take the bus.')
-        : tr('Nastúp do auta alebo autobusu [F], stlač [N] pre misiu alebo [V] pre Street View.', 'Get in a car or a bus [F], press [N] for a mission or [V] for Street View.'));
+      this.text('mission-title', `${tr('Misia', 'Mission')} ${no}/${of}: ${mission.title}`);
+      this.text('mission-desc', `${mission.subtitle} ${tr('Alebo sa len tak prejdi po obci.', 'Or just wander about the village.')}`);
       this.toggle('mission-timer', true);
     }
 
@@ -372,7 +385,7 @@ export class HudAndStreetView {
       ctx.beginPath();
       pts.forEach(([x, z], i) => (i ? ctx.lineTo((x - b.minX) * s, (z - b.minZ) * s) : ctx.moveTo((x - b.minX) * s, (z - b.minZ) * s)));
     };
-    const areas: Record<string, string> = { pitch_soccer: '#1e6b34', park: '#22543d', playground: '#22543d', cemetery: '#334155' };
+    const areas: Record<string, string> = { pitch_soccer: '#1e6b34', park: '#22543d', playground: '#22543d', cemetery: '#334155', water: '#1f5f8b' };
     for (const a of this.mapData.areas) {
       ctx.fillStyle = areas[a.kind] ?? 'rgba(71, 85, 105, 0.35)';
       line(a.pts);
@@ -524,7 +537,7 @@ export class HudAndStreetView {
 
     // Areas
     for (const a of this.mapData.areas) {
-      ctx.fillStyle = a.kind === 'pitch_soccer' ? '#166534' : a.kind === 'cemetery' ? '#334155' : '#1e3a2f';
+      ctx.fillStyle = a.kind === 'pitch_soccer' ? '#166534' : a.kind === 'cemetery' ? '#334155' : a.kind === 'water' ? '#1f5f8b' : '#1e3a2f';
       ctx.beginPath();
       a.pts.forEach(([x, z], idx) => (idx === 0 ? ctx.moveTo(mx(x), mz(z)) : ctx.lineTo(mx(x), mz(z))));
       ctx.closePath();
@@ -648,6 +661,7 @@ export class HudAndStreetView {
       { icon: '🕯️', name: tr('Cintorín a Dom smútku', 'Cemetery and funeral hall'), x: 254, z: -333 },
       { icon: '🚌', name: tr('Autobus Garáže (konečná)', 'Garáže bus terminus'), x: -826, z: 16 },
       { icon: '🚌', name: tr('Autobus Na Riadku', 'Na Riadku bus stop'), x: -613, z: -207 },
+      { icon: '🎣', name: tr('Rybníky Habán', 'Habán ponds'), x: -985, z: 135 },
       { icon: '🔧', name: 'RAJA PNEU (Pay & Spray)', x: 185, z: -222 },
       { icon: '🔧', name: tr('Autoservis Čermák', 'Čermák Garage'), x: 365, z: 16 },
       { icon: '🍺', name: tr('Pohostinstvo Čermák', 'Čermák Pub'), x: 378, z: 182 },

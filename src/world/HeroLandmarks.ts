@@ -315,6 +315,7 @@ export function buildPhase2HeroLandmarks(
     };
     const glass = new THREE.MeshLambertMaterial({ color: 0x3d4c5a });
     const white = new THREE.MeshLambertMaterial({ color: 0xf0e6d4 });
+    const railMat = new THREE.MeshLambertMaterial({ color: 0x5c6368 });
     const step = 3.2;
     const half = Math.floor((obb.lenX * 0.46) / step);
     for (let i = -half; i <= half; i++) {
@@ -335,6 +336,17 @@ export function buildPhase2HeroLandmarks(
         const stairs = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.15, 0.5), plinth.material);
         stairs.position.set(x, 0.075, z + 2.85);
         g.add(stairs);
+        // Handrails beside the steps
+        for (const o of [-1.25, 1.25]) {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 1.5), railMat);
+          rail.position.set(x + o, 1.2, z + 2.35);
+          g.add(rail);
+          for (const d of [1.7, 2.95]) {
+            const post = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.2, 0.05), railMat);
+            post.position.set(x + o, 0.6, z + d);
+            g.add(post);
+          }
+        }
       }
     }
 
@@ -345,7 +357,7 @@ export function buildPhase2HeroLandmarks(
     };
     board(step * 3, 6, 0.8, 'COOP JEDNOTA', 'POTRAVINY • GAJARY');
     // Square red board of the butcher, on the wall by the west porch
-    const butcher = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.25, 0.08), new THREE.MeshLambertMaterial({ map: textures.createSignTexture('U BÝKA', 'MÄSIARSTVO', '#c4232b', '#ffffff', '#c4232b') }));
+    const butcher = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.25, 0.08), new THREE.MeshLambertMaterial({ map: textures.createSignTexture('MÄSIARSTVO', 'U BÝKA', '#c4232b', '#ffffff', '#c4232b') }));
     const bx = (76 - obb.cx) * c - (69 - obb.cz) * s;
     butcher.position.set(bx, 3.5, wallAt(bx) + 0.85);
     g.add(butcher);
@@ -392,6 +404,18 @@ export function buildPhase2HeroLandmarks(
         const pane = new THREE.Mesh(new THREE.BoxGeometry(w / 2 - 0.12, ph - 0.2, 0.12), glass);
         pane.position.set(k * obb.lenX + o * w, y, frontZ + 0.06);
         g.add(pane);
+      }
+      // Red strip above every opening, as in the Záhradná photo
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.2, 0.12), new THREE.MeshLambertMaterial({ color: 0xc82829 }));
+      strip.position.set(k * obb.lenX, 2.55, frontZ + 0.07);
+      g.add(strip);
+      if (door) for (const o of [-1.1, 1.1]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.95, 1.3), new THREE.MeshLambertMaterial({ color: 0x9aa0a4 }));
+        rail.scale.y = 0.06;
+        rail.position.set(k * obb.lenX + o, 0.95, frontZ + 0.75);
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.95, 0.05), rail.material);
+        post.position.set(k * obb.lenX + o, 0.475, frontZ + 1.38);
+        g.add(rail, post);
       }
     }
     const fascia = new THREE.Mesh(

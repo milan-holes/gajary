@@ -1,4 +1,6 @@
 import { tr } from '../i18n';
+import { app, check, install, isApple, isInstalled, onApp, restart, version } from '../offline';
+import { heroPicker } from './HeroPicker';
 import { autoPreset, onSettings, setSettings, settings, type Quality, type Settings } from '../settings';
 
 type Choice = [value: string, sk: string, en: string];
@@ -8,11 +10,14 @@ export class SettingsPanel {
   private readonly root = document.getElementById('settings-modal')!;
   private readonly body = document.getElementById('settings-body')!;
 
+  private appBox: HTMLElement | null = null;
+
   constructor(private readonly onClose: () => void) {
     document.getElementById('btn-close-settings')!.addEventListener('click', () => this.close());
     this.root.addEventListener('click', (e) => e.target === this.root && this.close());
     for (const b of document.querySelectorAll('.open-settings')) b.addEventListener('click', () => this.open());
     onSettings(() => this.isOpen() && this.draw());
+    onApp(() => this.isOpen() && this.drawApp());
   }
 
   public isOpen(): boolean {
@@ -35,6 +40,9 @@ export class SettingsPanel {
     const focus = document.activeElement?.id;
     this.body.replaceChildren();
     this.pills('lang', tr('Jazyk', 'Language'), [['sk', 'Slovenčina', 'Slovenčina'], ['en', 'English', 'English']]);
+
+    this.head(tr('Tvoja postava', 'Your character'));
+    this.body.appendChild(heroPicker('set-hero'));
 
     this.head(tr('Grafika', 'Graphics'));
     const auto = { low: tr('nízka', 'low'), medium: tr('stredná', 'medium'), high: tr('vysoká', 'high') }[autoPreset()];
@@ -66,8 +74,50 @@ export class SettingsPanel {
       });
       this.body.appendChild(b);
     }
+    this.head(tr('Aplikácia', 'App'));
+    this.appBox = document.createElement('div');
+    this.body.appendChild(this.appBox);
+    this.drawApp();
     this.body.scrollTop = scroll;
     if (focus) document.getElementById(focus)?.focus();
+  }
+
+  /** Offline play, updates and installation. */
+  private drawApp(): void {
+    const percent = Math.round(app.progress * 100);
+    const state = {
+      none: version === 'dev'
+        ? tr('Vývojová verzia — hra bez internetu a aktualizácie fungujú až po zostavení (npm run build).', 'Development version — offline play and updates work only in a build (npm run build).')
+        : tr('Tento prehliadač nevie hru uložiť (treba https a novší prehliadač).', 'This browser cannot store the game (it takes https and a newer browser).'),
+      starting: tr('Pripravujem ukladanie…', 'Getting ready to store the game…'),
+      checking: tr('Hľadám novú verziu…', 'Looking for a new version…'),
+      downloading: `${tr('Sťahujem na hranie bez internetu…', 'Downloading for offline play…')} ${percent} %`,
+      stored: tr('✔ Hra je uložená a funguje aj bez internetu. Letecká snímka zeme sa vždy načítava z internetu.', '✔ The game is stored and works without the internet. The aerial photo of the ground always comes from the internet.'),
+      update: tr('Nová verzia je stiahnutá. Spustí sa po reštarte hry.', 'A new version has been downloaded. It starts when the game restarts.'),
+      failed: tr('Hru sa nepodarilo uložiť. Skontroluj internet a skús to znova.', 'The game could not be stored. Check the connection and try again.'),
+    }[app.status];
+    const line = document.createElement('p');
+    line.className = 'app-line';
+    line.setAttribute('role', 'status');
+    line.textContent = `${state} ${tr('Verzia', 'Version')} ${version}.`;
+    const out: HTMLElement[] = [line];
+    const button = (text: string, act: () => void, go = false) => {
+      const b = document.createElement('button');
+      b.className = go ? 'mini-btn wide go' : 'mini-btn wide';
+      b.textContent = text;
+      b.addEventListener('click', act);
+      out.push(b);
+    };
+    if (app.status === 'update') button(tr('🔄 Reštartovať do novej verzie', '🔄 Restart into the new version'), restart, true);
+    if (app.status === 'stored' || app.status === 'failed') button(tr('Skontrolovať aktualizácie', 'Check for updates'), () => void check());
+    if (app.installable) button(tr('📲 Nainštalovať hru', '📲 Install the game'), () => void install(), true);
+    else if (app.status !== 'none' && isApple() && !isInstalled()) {
+      const tip = document.createElement('p');
+      tip.className = 'app-line';
+      tip.textContent = tr('Inštalácia na iPhone a iPad: v Safari ťukni na Zdieľať a potom na Pridať na plochu.', 'To install on an iPhone or iPad: in Safari tap Share, then Add to Home Screen.');
+      out.push(tip);
+    }
+    this.appBox!.replaceChildren(...out);
   }
 
   private head(text: string): void {

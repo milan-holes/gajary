@@ -10,10 +10,8 @@
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/icon-180.png" />
+  <meta name="app-version" content="dev" />
   <title>GTA: GAJARY — 3D Open-World Slovakia</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@500;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
 </head>
 <body>
   <div id="game-container"></div>
@@ -23,6 +21,7 @@
     <div class="splash-bg"></div>
     <div class="splash-card">
       <div class="splash-tools">
+        <button class="lang-pill hidden" id="btn-install" data-en="📲 Install">📲 Nainštalovať</button>
         <button class="lang-pill" data-lang="sk" title="Slovenčina">SK</button>
         <button class="lang-pill" data-lang="en" title="English">EN</button>
         <button class="lang-pill open-settings" title="Nastavenia" data-en-title="Settings">⚙️</button>
@@ -30,15 +29,16 @@
       <div class="splash-badge">OKRES MALACKY • ZÁHORIE • SLOVAKIA • 48.4667°N 16.9240°E</div>
       <h1 class="gta-title">GRAND THEFT AUTO</h1>
       <h2 class="gta-subtitle">GAJARY</h2>
-      <p class="splash-desc" data-en="The real streets of Gajary and more than 3,400 mapped buildings. Cruise along <strong>Hlavná</strong> past the <strong>church</strong>, take the red <strong>ARRIVA</strong> bus, dance in the <strong>community hall</strong>, score at the <strong>ŠK Gajary</strong> ground, deliver from <strong>Pizzeria Kino</strong>, repair at <strong>RAJA PNEU</strong> and outrun the <strong>SLOVAK POLICE</strong>!">
-        Skutočné ulice Gajar a viac ako 3 400 zmapovaných budov. Prejdi sa po <strong>Hlavnej</strong> okolo <strong>kostola</strong>,
+      <p class="splash-desc" data-en="The real streets of Gajary and more than 3,700 mapped buildings. Cruise along <strong>Hlavná</strong> past the <strong>church</strong>, take the red <strong>ARRIVA</strong> bus, dance in the <strong>community hall</strong>, score at the <strong>ŠK Gajary</strong> ground, deliver from <strong>Pizzeria Kino</strong>, repair at <strong>RAJA PNEU</strong> and outrun the <strong>SLOVAK POLICE</strong>!">
+        Skutočné ulice Gajar a viac ako 3 700 zmapovaných budov. Prejdi sa po <strong>Hlavnej</strong> okolo <strong>kostola</strong>,
         odvez sa červeným autobusom <strong>ARRIVA</strong>, zatancuj si v <strong>Spoločenskom dome</strong>, daj gól na ihrisku <strong>ŠK Gajary</strong>,
         rozváž z <strong>Pizzerie Kino</strong>, opravuj v <strong>RAJA PNEU</strong> a ujdi <strong>POLÍCII SR</strong>!
       </p>
-      <p class="splash-desc splash-credits">
-        Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> ·
-        <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft building footprints</a> · Buildings: LLS: ÚGKK SR (<a href="https://www.freemap.sk/" target="_blank" rel="noopener">Freemap Slovakia</a>, CC BY) · Ortofotomozaika SR, GKÚ, NLC · Plot boundaries: ÚGKK SR (CC BY 4.0) · Esri World Imagery
-      </p>
+
+      <div class="spawn-selector">
+        <label data-en="Who you are:">Za koho hráš:</label>
+        <div id="hero-picker"></div>
+      </div>
 
       <div class="spawn-selector">
         <label data-en="Starting place:">Kde začneš:</label>
@@ -49,16 +49,22 @@
           <button class="spawn-pill" data-spawn="coop" data-en="🛒 COOP &amp;amp; municipal office">🛒 COOP &amp; Obecný úrad</button>
           <button class="spawn-pill" data-spawn="hall" data-en="🎭 Community hall">🎭 Spoločenský dom</button>
           <button class="spawn-pill" data-spawn="bus" data-en="🚌 Bus terminus Garáže">🚌 Konečná Garáže</button>
+          <button class="spawn-pill" data-spawn="haban" data-en="🎣 Habán ponds">🎣 Rybníky Habán</button>
           <button class="spawn-pill" data-spawn="bunker">🪖 WWII Bunker</button>
         </div>
       </div>
 
+      <div id="update-note" class="update-note hidden" role="status">
+        <span data-en="A new version of the game is ready.">Nová verzia hry je pripravená.</span>
+        <button id="btn-update" class="mini-btn go" data-en="🔄 Restart">🔄 Reštartovať</button>
+      </div>
       <button id="btn-play" class="btn-play" disabled data-en="LOADING MAP...">NAČÍTAVAM MAPU...</button>
 
       <div class="controls-preview for-keys">
         <div data-en="<span>WASD / Arrows</span> Walk &amp;amp; drive"><span>WASD / Šípky</span> Pohyb &amp; jazda</div>
         <div data-en="<span>F / E</span> Get in / out: car, motorbike, bicycle, bus"><span>F / E</span> Nastúpiť / vystúpiť: auto, motorka, bicykel, autobus</div>
         <div data-en="<span>Space</span> Handbrake / jump / shoot the ball"><span>Space</span> Ručná brzda / skok / strela na bránu</div>
+        <div data-en="<span>N</span> Start a mission • <span>K</span> Skip it • <span>X</span> Stop it"><span>N</span> Spustiť misiu • <span>K</span> Preskočiť • <span>X</span> Zastaviť</div>
         <div data-en="<span>V</span> Real Google Street View"><span>V</span> Skutočný Google Street View</div>
         <div data-en="<span>Tab</span> Map of the whole village"><span>Tab</span> Celá mapa Gajar</div>
         <div data-en="<span>T</span> Skip time (day and night change by themselves)"><span>T</span> Posunúť čas (deň a noc sa striedajú samy)</div>
@@ -71,6 +77,10 @@
         <div data-en="<span>🚪</span> Get in / out: car, bicycle, bus"><span>🚪</span> Nastúpiť / vystúpiť: auto, bicykel, autobus</div>
         <div data-en="<span>🎮</span> Show or hide the gamepad"><span>🎮</span> Ukázať alebo skryť gamepad</div>
       </div>
+      <p class="splash-desc splash-credits">
+        Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> ·
+        <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft building footprints</a> · Buildings: LLS: ÚGKK SR (<a href="https://www.freemap.sk/" target="_blank" rel="noopener">Freemap Slovakia</a>, CC BY) · Ortofotomozaika SR, GKÚ, NLC · Plot boundaries: ÚGKK SR (CC BY 4.0) · Esri World Imagery
+      </p>
     </div>
   </div>
 
@@ -82,11 +92,15 @@
       <div id="mission-box" class="glass-panel">
         <div class="mission-header">
           <span class="mission-tag" id="mission-tag">VOĽNÁ JAZDA</span>
-          <button id="btn-next-mission" class="mini-btn" title="Spustiť / Ďalšia misia (N)" data-en-title="Start / next mission (N)" data-en="Mission<i> [N]</i>">Misia<i> [N]</i></button>
         </div>
         <div id="mission-title">Preskúmaj Gajary</div>
         <div id="mission-desc">Nastúp do auta [F] alebo spusti misiu [N].</div>
         <div id="mission-timer" class="hidden">00:00</div>
+        <div class="mission-actions">
+          <button id="btn-start-mission" class="mini-btn go" data-en="▶ Start<i> [N]</i>">▶ Štart<i> [N]</i></button>
+          <button id="btn-skip-mission" class="mini-btn" title="Odložiť túto misiu a prejsť na ďalšiu" data-en-title="Put this mission aside and go to the next one" data-en="⏭ Skip<i> [K]</i>">⏭ Preskočiť<i> [K]</i></button>
+          <button id="btn-stop-mission" class="mini-btn hidden" title="Zrušiť misiu a jazdiť voľne" data-en-title="Give the mission up and roam freely" data-en="⏹ Stop<i> [X]</i>">⏹ Zastaviť<i> [X]</i></button>
+        </div>
       </div>
       <div id="interaction-prompt" class="hidden"></div>
     </div>
@@ -107,6 +121,7 @@
         <div id="wanted-stars" class="wanted-stars">
           <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
         </div>
+        <div id="player-name" class="player-name"></div>
         <div id="cash-display" class="cash-display">€ 00000500</div>
         <div class="stat-bars">
           <div class="bar-row">

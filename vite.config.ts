@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
+import { offlineGame } from './pwa/plugin';
 
 export default defineConfig({
   base: '/',
@@ -9,6 +10,7 @@ export default defineConfig({
     host: true,
   },
   plugins: [
+    offlineGame(),
     {
       name: 'serve-dev-streetview-references',
       configureServer(server) {

@@ -220,7 +220,8 @@ export class MissionSystem {
   public timeLeft = 0;
   public completedCount = 0;
 
-  private nextMissionIdx = 0;
+  /** The mission on offer: it moves on when a mission is finished or skipped, never when one is started, stopped or lost. */
+  private offered = 0;
   private beaconMesh: THREE.Mesh;
   private ringMesh: THREE.Mesh;
 
@@ -256,14 +257,32 @@ export class MissionSystem {
     return this.shown.text;
   }
 
-  public startNextMission(): MissionDef {
-    const m = GAJARY_MISSIONS[this.nextMissionIdx % GAJARY_MISSIONS.length];
-    this.nextMissionIdx++;
-    this.current = m;
+  /** The mission that `start` would begin, with its place in the row. */
+  public get offer(): { mission: MissionDef; no: number; of: number } {
+    const i = this.offered % GAJARY_MISSIONS.length;
+    return { mission: missionInLanguage(GAJARY_MISSIONS[i]), no: i + 1, of: GAJARY_MISSIONS.length };
+  }
+
+  public start(): MissionDef {
+    this.current = GAJARY_MISSIONS[this.offered % GAJARY_MISSIONS.length];
     this.stepIndex = 0;
-    this.timeLeft = m.timeLimit ?? 0;
+    this.timeLeft = this.current.timeLimit ?? 0;
     this.syncBeacon();
     return this.activeMission!;
+  }
+
+  /** Back to free roaming; the same mission stays on offer. Returns what was stopped. */
+  public stop(): MissionDef | null {
+    const was = this.activeMission;
+    this.current = null;
+    this.group.visible = false;
+    return was;
+  }
+
+  /** Put the offered (or running) mission aside and offer the one after it. */
+  public skip(): void {
+    this.stop();
+    this.offered++;
   }
 
   public getCurrentStep(): MissionStep | null {
@@ -319,6 +338,7 @@ export class MissionSystem {
       this.stepIndex++;
       if (this.stepIndex >= this.activeMission.steps.length) {
         const done = this.activeMission;
+        this.offered++;
         this.current = null;
         this.group.visible = false;
         this.completedCount++;

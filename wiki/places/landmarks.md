@@ -28,6 +28,10 @@ updated: 2026-12-25
 | Dom smútku, funeral hall | Levárska 19A | 7000002366 | rooms |
 | Stand; Matelko pub | [Stadium](stadium.md) | 69872391; 7000001441 | rooms |
 | KOVIAN, s.r.o. | North end of Športová | 69872363, 69871286 | front, red and white totem at Športová 18 |
+| Transformer tower Ts-1, red-brown | Záhradná, near 75 | 69871518, estimated | data and `SeenPlaces.ts` |
+| Company yard: gabions, digger, solar panels | Továrenská 15 | | `SeenPlaces.ts`, layout estimated |
+| Building supplies, store and shop | Levárska 94 | 904706072, 69870857 | data and signs |
+| Ponds Habán | Pivovar, west | OSM areas | `Ponds.ts`; gazebo and signpost from OSM |
 | Kaplnka Blahoslavenej Panny Márie | Eastern end of Hlavná | 1154716096 | entirely by hand |
 
 Addresses follow the audit and OSM. The culture house has number 59 in OSM and 440 in the
@@ -35,6 +39,6 @@ Addresses follow the audit and OSM. The culture house has number 59 in OSM and 4
 municipal office.
 
 **Library:** OSM still has "Obecná knižnica" at Hlavná 86 (69870721); the [municipality](../sources/municipality-website.md) says it moved to the
-culture house. The municipality holds. The game has the library room in the culture house, but the map data still carries the old entry.
+culture house. The municipality holds. The game has the library room in the culture house; the builder drops the old name (`NAMES_GONE`).
 
 See also [Streets](streets.md) and [World building](../architecture/world-building.md).

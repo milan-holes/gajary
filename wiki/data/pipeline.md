@@ -3,7 +3,7 @@ title: "Data pipeline"
 type: data
 summary: "Which script makes which file, in which order to run them, what they need, and which inputs are hand-made."
 updated: 2026-12-25
-tracks: [scripts/build_gajary_map.py, scripts/derive_aerial_attributes.py, scripts/derive_graves.py]
+tracks: [scripts/extend_west.py, scripts/check_buildings.py, scripts/build_gajary_map.py, scripts/derive_aerial_attributes.py, scripts/derive_graves.py]
 ---
 
 # Data pipeline
@@ -17,6 +17,8 @@ gajary_wall_colours.json ──────────┤
 derive_aerial_attributes.py ─ gajary_aerial_attributes.json ┤
 derive_plot_fences.py ─ gajary_plot_fences.json ┤
 derive_graves.py ─ gajary_graves.json ─────┘
+
+extend_west.py ─ gajary_osm_west.json, gajary_lidar_west.json ─ the same way as the two raw files
 ```
 
 Normal rebuild, needed after every change to the builder or its inputs:
@@ -25,6 +27,8 @@ Normal rebuild, needed after every change to the builder or its inputs:
 uv run --with shapely --with numpy scripts/build_gajary_map.py
 ```
 
+`--stored` reuses the stored lidar result and takes 4 s instead of 50 s; enough when only roads, fences, areas or colours changed.
+
 Without shapely the builder uses the stored result in `gajary_lidar_buildings.json`.
 
 | Script | Run it when | Needs |
@@ -32,10 +36,22 @@ Without shapely the builder uses the stored result in `gajary_lidar_buildings.js
 | `derive_aerial_attributes.py` | OSM data or aerial imagery changes. Roof colours, trees | pillow, numpy, shapely, network |
 | `derive_plot_fences.py extract`, then `fences` | Houses, `open` areas or the cadastre change. See [Plot fences](plot-fences.md) | cadastre zip, orthophoto |
 | `derive_graves.py` | A newer orthophoto appears | orthophoto, scipy |
+| `extend_west.py` | Only if the west extract has to be made anew | Overpass extract, Freemap lidar square, network |
+| `check_buildings.py` | After a rebuild. Compares with OSM and lists missing, overlapping and doubled buildings; changes nothing | shapely, numpy |
 | `lidar_buildings.py` | Imported by the builder. See [Buildings](buildings.md) | shapely, numpy |
 
 **Order matters for fences:** they depend on the finished map and the map contains them. After adding an `open` area run the builder,
 `derive_plot_fences.py fences`, and the builder again.
+
+## The west quarter
+
+The first extracts ended at x = -860, so the western part of Pivovar and the ponds Habán were missing. On 2026-12-25 they were added from an own
+OSM extract (13:28 UTC), 276 lidar roofs, 599 cadastral plots and 1,504 trees. Existing data was not touched, so building ids stayed.
+The lidar square is in the Slovak grid (EPSG:8353); it was fitted to game coordinates on 1,479 common points, median error 2 mm. West of
+x = -818 fence gates were decided on the Esri picture, because the state orthophoto extract ends there.
+
+`gajary_fence_openings.json` holds 73 places where a fence was opened because a house or path behind it could not be reached. They are
+**estimated**: the shortest way through, not a gate seen anywhere. `drop_doubles` removes a shed drawn twice and clips overlapping neighbours.
 
 ## Hand-made knowledge inside the builder
 
