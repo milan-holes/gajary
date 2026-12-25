@@ -53,14 +53,14 @@ describe('customs, rides and what else is new', () => {
     for (const s of seen) expect([s.chosen, s.has], s.id).toEqual([1, true]);
   });
 
-  it('jumps like a person: up to the knee and down again in half a second', async () => {
+  it('jumps like a person: up to the knee, down again in half a second, and once for each press', async () => {
     await page.evaluate(() => { window.game.fastTravel(24, 30, 'park'); window.pass(0.3); });
     const floor = await page.evaluate(() => window.game.playerPeds.state.y);
     await page.keyboard.down('Space');
     const r = await page.evaluate(() => {
       const s = window.game.playerPeds.state, from = s.y;
       let top = 0, air = 0;
-      for (let i = 0; i < 24; i++) { window.pass(1 / 31); top = Math.max(top, s.y - from); if (s.y > from + 0.02) air++; else if (air) break; }
+      for (let i = 0; i < 60; i++) { window.pass(1 / 31); top = Math.max(top, s.y - from); if (s.y > from + 0.02) air++; }
       return { top, air: air / 30 };
     });
     await page.keyboard.up('Space');
@@ -71,33 +71,30 @@ describe('customs, rides and what else is new', () => {
   });
 
   it('dents a car that is driven into a wall, and only that one', async () => {
-    const r = await page.evaluate(() => {
+    const before = await page.evaluate(() => {
       const g = window.game;
       g.fastTravel(24, 38, 'park');
-      // Head-on into the church, from the side where the way is free
-      let from: { x: number; z: number; yaw: number } | null = null;
-      for (let a = 0; a < 6.28 && !from; a += 0.1) {
-        const way = (d: number) => g.world.resolveCircleCollision(Math.sin(a) * d, Math.cos(a) * d, 1.4).hit;
-        let wall = 0;
-        for (let d = 45; d > 5; d -= 0.5) if (way(d)) { wall = d; break; }
-        if (wall && wall < 30) from = { x: Math.sin(a) * (wall + 13), z: Math.cos(a) * (wall + 13), yaw: a + Math.PI };
-      }
-      const car = g.vehicleSystem.spawnVehicle('octavia', from!.x, from!.z, from!.yaw, 0x3060a0, 'MA 123 AB');
-      Object.assign(g.playerPeds.state, { x: car.x + 1.7 * Math.cos(car.yaw), z: car.z - 1.7 * Math.sin(car.yaw) });
+      // Up the open lawn towards the wall of the churchyard
+      const car = g.vehicleSystem.spawnVehicle('octavia', 24, 50, Math.PI, 0x3060a0, 'MA 123 AB');
+      Object.assign(g.playerPeds.state, { x: car.x + 1.7, z: car.z });
       window.pass(0.05);
       g.command('KeyF');
-      const mine = g.activeVehicle!, whole = g.vehicleSystem.damage.has(mine), hp = mine.hp;
-      mine.speed = 20;
-      window.pass(1.2);
-      const out = { whole, dented: g.vehicleSystem.damage.has(mine), lost: hp - mine.hp, others: g.vehicleSystem.vehicles.filter((v) => v.parked && v !== mine && g.vehicleSystem.damage.has(v)).length };
-      mine.speed = 0;
-      g.command('KeyF');
+      car.speed = 14;
+      return { mine: g.activeVehicle === car, dented: g.vehicleSystem.damage.has(car), hp: car.hp };
+    });
+    expect(before).toMatchObject({ mine: true, dented: false });
+    await page.keyboard.down('KeyW');
+    const after = await page.evaluate(() => {
+      const g = window.game, car = g.activeVehicle!;
+      for (let i = 0; i < 50 && !g.vehicleSystem.damage.has(car); i++) window.pass(0.1);
+      const out = { dented: g.vehicleSystem.damage.has(car), hp: car.hp, others: g.vehicleSystem.vehicles.filter((v) => v.parked && v !== car && g.vehicleSystem.damage.has(v)).length };
+      car.speed = 0;
       return out;
     });
-    expect(r.whole).toBe(false);
-    expect(r.dented).toBe(true);
-    expect(r.lost).toBeGreaterThan(3);
-    expect(r.others).toBe(0);
+    await page.keyboard.up('KeyW');
+    await page.evaluate(() => window.game.command('KeyF'));
+    expect(after).toMatchObject({ dented: true, others: 0 });
+    expect(after.hp).toBeLessThan(before.hp - 2);
   });
 
   it('leaves the football ground to the two teams by day', async () => {

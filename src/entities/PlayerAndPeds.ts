@@ -136,6 +136,8 @@ export class PlayerAndPeds {
   /** Jumped and not yet back; then how much the knees still give, 1 to 0. */
   private inAir = false;
   private landed = 0;
+  /** The key has been held since the last jump: nobody hops on like a ball. */
+  private jumped = false;
   /** The one the current blow is meant for: the player steps towards them. */
   private aim: { x: number; z: number } | null = null;
   /** Keeps people out of cars, see VehicleSystem.keepOff. */
@@ -737,9 +739,10 @@ export class PlayerAndPeds {
 
     // Jump & gravity
     const groundY = this.depth > 0 ? -Math.min(this.depth, SWIM_DEPTH) : this.world.floorHeight(state.x, state.z);
-    if (jump && state.y <= groundY + 0.06 && this.depth < 0.6) {
+    if (!jump) this.jumped = false;
+    else if (!this.jumped && state.y <= groundY + 0.06 && this.depth < 0.6) {
       state.vy = TAKE_OFF;
-      this.inAir = true;
+      this.inAir = this.jumped = true;
     }
     const was = state.y;
     state.vy -= 21 * dt;
