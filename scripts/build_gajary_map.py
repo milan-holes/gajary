@@ -1,0 +1,904 @@
+#!/usr/bin/env python3
+"""
+Compile raw OpenStreetMap Overpass data for Gajary, Slovakia into a compact,
+game-ready JSON dataset (public/data/gajary-map.json) with metric local
+coordinates centered on Kostol Zvestovania Pána (48.46667, 16.92399).
+"""
+
+import json
+import math
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RAW_PATH = os.path.join(HERE, "gajary_osm_raw.json")
+AERIAL_PATH = os.path.join(HERE, "gajary_aerial_attributes.json")
+SUPPLEMENT_PATH = os.path.join(HERE, "gajary_building_supplement.json")
+ROAD_ADJUSTMENTS_PATH = os.path.join(HERE, "gajary_road_adjustments.json")
+LIDAR_RESULT_PATH = os.path.join(HERE, "gajary_lidar_buildings.json")
+PLOT_FENCES_PATH = os.path.join(HERE, "gajary_plot_fences.json")  # made by derive_plot_fences.py
+GRAVES_PATH = os.path.join(os.path.dirname(PLOT_FENCES_PATH), "gajary_graves.json")
+OUT_PATH = os.path.join(HERE, "../public/data/gajary-map.json")
+
+LAT0 = 48.46667
+LON0 = 16.92399
+COS_LAT = math.cos(math.radians(LAT0))
+METERS_PER_DEG = 111320.0
+
+# Playable bounds in meters around Gajary center
+MIN_X, MAX_X = -820.0, 1120.0
+MIN_Z, MAX_Z = -1050.0, 760.0
+
+
+def to_xz(lat: float, lon: float):
+    x = (lon - LON0) * METERS_PER_DEG * COS_LAT
+    z = -(lat - LAT0) * METERS_PER_DEG
+    return round(x, 2), round(z, 2)
+
+
+# Individual buildings read off the stored Street View frames (references/streetview/frames).
+# Only what is visible in a frame belongs here: wall colour, eave height, roof form.
+# "eave" is measured in the frame with the map outlines laid over it and overrides the lidar height.
+OBSERVED = {
+    309092432: {"wall": "#ebe7dd", "door": 0, "facade": "raisedBrown", "eave": 4.7, "roofColor": "#8a7268"},  # 1. mája 10, white, raised on a dark brick plinth
+    69870262: {"wall": "#dfa892", "eave": 5.4, "storeys": 1},   # 1. mája 8, peach
+    309092430: {"wall": "#f1efea", "eave": 5.0},                        # 1. mája 13, white
+    69872172: {"wall": "#ece9e1", "eave": 5.0},                         # 1. mája 15, white
+    69872188: {"wall": "#ece9e1", "facade": "raisedWhite", "eave": 4.65, "roofColor": "#b8694a"},    # 1. mája 17, white, orange tiles
+    69872364: {"wall": "#efe0d8", "dormer": 1, "eave": 5.0, "facade": "wideWhite"},                # Gagarinova 36, pale pink, wide dormer
+    69871534: {"wall": "#dcd8cf", "eave": 4.3},                         # Gagarinova 38, weathered white gable
+    69872141: {"wall": "#f0e3b6"},                              # Mládežnícka 21, cream
+    309097108: {"wall": "#d8d4cb", "eave": 3.5},                        # Mládežnícka 23, weathered white
+    69871999: {"wall": "#e8e4da", "eave": 3.45},                         # Továrenská 2, off-white, stone plinth
+    309186402: {"wall": "#e1e6d3", "roof": "gable", "eave": 3.5},  # Gagarinova 17, pale green gable
+    309186403: {"wall": "#dbb39b", "roof": "gable"},             # Gagarinova 19, salmon render
+    69872195: {"wall": "#8fb2cf"},                              # Hlavná 96, light blue gable
+    69871966: {"wall": "#e6cdbb"},                              # Gráfova 1, peach
+    # The long two-storey block behind it: one roof, beige-pink render
+    69871716: {"wall": "#dcc6b8", "storeys": 2, "facade": "wideWhite", "roofColor": "#8a5a4c"},
+    69870981: {"wall": "#dcc6b8", "storeys": 2, "facade": "wideWhite", "roofColor": "#8a5a4c"},
+    69872057: {"wall": "#dcc6b8", "storeys": 2, "facade": "wideWhite", "roofColor": "#8a5a4c"},
+    69870717: {"wall": "#dcc6b8", "storeys": 2, "facade": "wideWhite", "roofColor": "#8a5a4c"},
+    69871708: {"wall": "#efe3ce", "roofColor": "#a5857a"},      # COOP on Hlavná, cream, brownish-pink roof
+    69871496: {"wall": "#b9b2a6"},                              # Hlavná 109, grey render
+    69870939: {"wall": "#b9b2a6"},                              # Hlavná 111, grey render
+    307671401: {"wall": "#b8b2a4", "h": 3.4, "roof": "hip", "roofSlope": 0.6}, # Hlavná 107
+    69871242: {"wall": "#b4cda8", "door": 0, "eave": 5.8, "storeys": 1},   # Hlavná 217 / Pivovar corner, mint
+    69872307: {"wall": "#e3a996", "roof": "hip", "eave": 3.1},          # Pivovar 2, salmon bungalow
+    69871860: {"wall": "#c3bab5"},                              # Továrenská 4, bare grey render
+    771889763: {"wall": "#ece9e1", "eave": 3.3},                # Levárska 60, white
+    309522760: {"wall": "#ece6dc", "eave": 4.3, "roofColor": "#9a7560"},                # Záhradná 64, white
+    771889821: {"wall": "#e4e4e1"},                             # Štúrova 66, light grey
+    69871820: {"wall": "#ded5bf", "door": 0, "facade": "raisedBrown", "eave": 5.05, "roofColor": "#8d6a5c"}, # Štefánikova 12, brown windows and basement
+    69871670: {"wall": "#e7e0d4", "roof": "gable"},             # Štefánikova 15, white render
+    69871422: {"wall": "#ece9e1", "eave": 3.65, "roofColor": "#b5553c"},                             # Na Riadku 97B, white
+    69871169: {"wall": "#e8e4d9", "h": 3.2, "roofSlope": 0.6},  # Na Riadku 97
+    771889831: {"wall": "#eeebe4", "h": 3.0, "roofSlope": 0.6},  # Na Riadku 97A
+    308706278: {"wall": "#f0eee9", "h": 3.4, "roof": "gable"},  # Zdravotné stredisko, low, red roof
+    1463401347: {"wall": "#eceae6", "h": 11.6, "roof": "gable", "kind": "apartments"},  # white 4-storey block
+    69871494: {"wall": "#e6dec1", "h": 7.2, "roof": "gable"},   # Spoločenský dom, red gabled roof
+    69872187: {"wall": "#ece7da", "h": 3.8, "roof": "flat", "kind": "kindergarten"},  # Materská škola
+    # Seen from above: white rendered walls, tiled roofs hipped at both ends
+    69870351: {"wall": "#f1eee6", "h": 7.8, "roof": "hip"},     # ZŠ, south wing
+    69871633: {"wall": "#f1eee6", "h": 7.8, "roof": "hip"},     # ZŠ, north wing
+    1459934438: {"wall": "#efece4", "h": 4.6, "roof": "gable"}, # Školská jedáleň
+    69871189: {"wall": "#f3f1ec", "h": 7.0, "roof": "flat"},    # Telocvičňa, dark low roof with parapet
+    69872249: {"wall": "#ece9e1", "h": 6.4, "roof": "flat"},    # Skuteckého 46, flat-roofed two-storey cube
+}
+
+# The same for buildings OpenStreetMap does not have, by a point inside them.
+OBSERVED_AT = [
+    (827.0, 11.5, {"wall": "#e1e6d3", "eave": 3.5, "kind": "house"}),   # street end of Gagarinova 17, pale green gable
+    (91.9, -500.8, {"wall": "#a87f69"}),                                # brick gable behind the pink wall, Športová
+    (-229.1, -345.5, {"wall": "#e6e6e3", "roofColor": "#4a4d50"}),      # white and grey building with a dark roof at the Štúrova fork
+    (435.1, -11.2, {"wall": "#aba196", "eave": 3.3}),                   # bare concrete garage, Záhorácka 25
+]
+
+# The satellite looks slightly from the south, so south walls show as a bright strip whose width
+# grows with height (~0.33 m per metre; the 7.8 m school measures 2.5-3.0 m, bungalows ~1.0 m).
+# These houses measure 1.9-3.4 m and were confirmed by eye as two full storeys.
+TWO_STOREY = {
+    308706269, 69870217, 69872200, 69870414, 69871054, 308706282, 69872027, 69872355,
+    69870727, 69871836, 69870646, 69871647, 308856273, 69870873,
+}
+
+# Plaster shades that recur in the frames. Buildings no frame shows get one of these.
+PLASTER = ["#ebe7dd", "#e6dfcf", "#efe6c4", "#ddd0b4", "#d8d4cb", "#ece9e1", "#e9cdb4", "#f0e3b6", "#c9c4ba", "#e4e4e1", "#dfe0c8", "#e2bba4"]
+
+# Wall colours read from the aerial images, and how to spread them over the houses that show no wall
+WALLS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gajary_wall_colours.json")
+
+# One lidar outline, two different houses in the photo: (id, z of the party wall, look of the northern part)
+SPLITS = [
+    (69871422, -610.5, {"wall": "#b5b0a8", "roofColor": "#8d7f74", "h": 3.65}),   # Na Riadku 97B is only the white south end
+]
+
+# Street View frames: poles and trees placed where the photo rays meet the ground (within about a metre).
+# Poles: x, z, 1 = low brown steel post with a loudspeaker instead of a wooden or concrete line pole.
+STREET_POLES = [
+    [-66.1, -19.9, 0], [-88.7, 2.1, 0], [73.8, 79.0, 0], [65.6, 96.6, 0], [766.5, -206.7, 0], [-632.6, -160.0, 0],
+    [-224.9, -346.8, 0], [525.3, -460.7, 1], [510.8, -451.3, 0], [-39.8, -338.3, 0], [483.6, -196.2, 0],
+]
+
+# Trees: x, z, crown radius, kind (0 broadleaf, 1 conifer, 2 thuja), height
+SEEN_TREES = [
+    [58.6, -5.5, 2.6, 1, 11], [77.5, -1.5, 3.2, 1, 14], [466.9, -196.0, 3.2, 1, 12], [90.3, -520.0, 2.4, 1, 10.7], [94.5, -519.3, 1.8, 1, 7],
+    [-201.4, -603.3, 0.9, 2, 5.1], [-201.3, -602.1, 1.0, 2, 5.4], [-200.4, -607.7, 1.0, 2, 5.9],
+    [-624.1, -152.8, 1.1, 2, 7.4], [-624.9, -149.8, 1.1, 2, 7.2], [-625.3, -146.8, 1.1, 2, 7.5], [-625.7, -143.7, 1.1, 2, 7.4],
+    [-626.6, -140.6, 1.1, 2, 7.3], [-627.5, -137.6, 1.1, 2, 7.5], [-628.4, -134.6, 1.1, 2, 7.2], [-629.3, -131.6, 1.1, 2, 7.4],
+    [-46.5, -50.1, 4.6, 0, 11.7], [64.3, 94.4, 1.5, 0, 4], [5.1, -502.9, 4.0, 0, 10], [-3.5, -494.1, 3.4, 0, 8.5],
+    [-4.2, -493.0, 2.8, 0, 7], [-216.2, -334.2, 5.5, 0, 15],
+]
+
+# Lockers by COOP on Záhradná stand back to back, as the orthophoto and the frame show.
+# (kind, x, z) of the map point: exact place and the way the front looks, in radians.
+SEEN_LOCKERS = {("alzabox", 455.26, -174.43): (455.65, -174.45, 1.45), ("zbox", 454.37, -174.79): (454.8, -174.55, -1.69)}
+
+# Small things in the frames: x, z, yaw, kind
+PROPS = [
+    [454.2, -172.6, -0.77, "pricePillar"],    # red and white pillar by the lockers, Záhradná
+    [63.5, 55.0, 0.36, "greenCabinet"],       # white cabinet with green doors beside COOP, Hlavná
+    [34.3, 59.3, 0.38, "statue"],             # statue on its little square in the park, orthophoto
+    [-32.6, 21.9, 0.38, "column"],            # yellow wayside column by the churchyard wall, photo on gajary.sk
+    [261.6, -346.0, 0.6, "cross"],            # white cross on the cemetery forecourt, orthophoto
+]
+
+# Bus stops as rebuilt in 2024: photos on gajary.sk ("Zlepsenie verejnej infrastruktury zastavok"), places from the orthophoto.
+# (name, has shelter): x, z of the shelter, point it faces, whether a bike shelter, planter and notice board stand beside it
+STOP_LOOKS = {
+    ("Gajary, Garáže", True): {"x": -836.3, "z": 10.5, "face": [-824, 0]},
+    ("Gajary, Na Riadku", True): {"x": -622.4, "z": -205.6, "face": [-610, -200], "extras": 1},
+    ("Gajary, Kostol", True): {"x": -134.6, "z": 4.4, "extras": 1},
+}
+
+# Bus standing at the Garáže terminus in the orthophoto: x, z, yaw
+PARKED_BUS = [-837.6, 26.0, 2.75]
+
+# Planted beds: outlines from the orthophoto, planting from the photos of finished projects on gajary.sk
+BEDS = [
+    {"kind": "flowers", "pts": [[-611.2, -196], [-610, -200.4], [-606.4, -202.6], [-602.2, -200.4], [-599.9, -195.5], [-600.2, -190.6], [-603.4, -188.2], [-607.6, -189], [-610.4, -192]]},   # Na Riadku island
+    {"kind": "shrubs", "pts": [[-828.6, 0.6], [-826.4, -3.4], [-820.4, -10.6], [-818.6, -10.2], [-820.0, -6.4], [-824.6, 0.0], [-827.0, 1.6]]},   # island at Garáže
+    {"kind": "perennials", "pts": [[80.6, -39.6], [87.6, -38.4], [92.6, -35.4], [88.4, -34], [82, -36.4]]},                     # Spoločenský dom, north side
+    {"kind": "perennials", "pts": [[118.6, -36.6], [131.4, -37.4], [136.6, -34], [136, -28], [129, -27], [121.6, -28.6], [118.4, -31]]},
+    {"kind": "perennials", "pts": [[95.6, -7.6], [103, -5.9], [111.6, -3.9], [111.4, -2.6], [102.6, -4.4], [95.4, -6.2]]},
+    {"kind": "perennials", "pts": [[114.6, -5.6], [117.2, -16.4], [119.6, -15.8], [117, -5]]},
+    {"kind": "mulch", "pts": [[73.6, 93.4], [77, 92.7], [84.2, 95.9], [82.6, 100.9], [75.2, 97.8]]},                            # verge by the municipal office
+    {"kind": "mulch", "pts": [[86.6, 97.2], [92.4, 99.8], [92, 103], [85.2, 101.4]]},
+    {"kind": "shrubs", "pts": [[-31.6, 19.6], [-12.4, 27.3], [-13, 28.7], [-32.2, 21]]},                                        # along the churchyard wall
+    {"kind": "shrubs", "pts": [[-8.8, 28.9], [9.4, 36.3], [8.8, 37.7], [-9.4, 30.3]]},
+    {"kind": "perennials", "pts": [[-26, 28.4], [-17.6, 31.8], [-18, 33.2], [-26.4, 29.8]]},
+    {"kind": "perennials", "pts": [[-14.6, 33.4], [-3, 38], [-3.4, 39.4], [-15, 34.8]]},
+    {"kind": "perennials", "pts": [[257.6, -309], [266, -335.6], [267.8, -334.8], [259.6, -308]]},                              # car park of the cemetery
+    {"kind": "flowers", "pts": [[259.2, -280.6], [286.2, -302], [287.8, -300.2], [261, -278.6]]},
+    {"kind": "perennials", "pts": [[269.8, -329.6], [297.4, -308.6], [296.2, -307.2], [268.8, -328]]},
+]
+
+# Paved ground outside the carriageways, seen in the frames; outlines from the orthophoto.
+SURFACES = [
+    {"kind": "asphalt", "pts": [[-55, -56], [-47, -56], [-49, -46], [-43.5, -36], [-38, -30], [-57, -20], [-65, -20], [-61.5, -35], [-56.5, -52]]},   # Gráfova 1
+    {"kind": "gravel", "pts": [[452, -179], [459, -202], [464, -197], [463, -171], [445, -171]]},                       # beside COOP, Záhradná
+    {"kind": "asphalt", "pts": [[415, -176], [440, -171], [465, -170], [495, -174], [495, -166], [455, -160], [452, -155], [419, -155], [421, -161], [415, -165]]},
+    {"kind": "concrete", "pts": [[442.5, -181.5], [448.5, -179.5], [444.5, -171], [440.5, -171]]},                       # COOP entrance
+    {"kind": "grassPaver", "pts": [[40.0, -53.8], [59.1, -45.0], [57.6, -41.9], [38.6, -50.8]]},                         # parking strip, Skuteckého
+    # Bus turning places: Garáže and the triangle round the flower bed at Na Riadku, orthophoto
+    {"kind": "asphalt", "pts": [[-817.0, -18.0], [-811.2, -12.0], [-811.6, 0.0], [-814.6, 12.0], [-816.0, 20.0], [-822.0, 18.6], [-831.0, 13.6], [-839.6, 6.0], [-838.0, 0.0]]},
+    {"kind": "concrete", "pts": [[-838.0, 11.6], [-830.6, 15.4], [-836.4, 32.6], [-846.4, 28.6]]},
+    {"kind": "asphalt", "pts": [[-629.0, -172.0], [-616.4, -200.0], [-610.6, -212.0], [-603.0, -212.0], [-585.0, -188.0], [-590.0, -182.0], [-606.0, -179.0]]},
+    # Cemetery: paths and forecourt
+    {"kind": "asphalt", "pts": [[199.0, -392.6], [200.6, -395.0], [233.4, -375.0], [251.8, -360.2], [256.4, -353.4], [252.6, -344.6], [246.4, -345.4], [247.2, -348.6], [251.0, -348.0], [250.0, -356.0], [231.6, -372.4]]},
+    {"kind": "asphalt", "pts": [[250.0, -356.6], [254.0, -342.6], [263.8, -342.2], [267.6, -341.4], [303.0, -313.4], [301.2, -316.8], [271.4, -340.6], [272.6, -345.4], [285.6, -363.0], [283.0, -364.4], [269.0, -346.6], [256.6, -356.0], [252.6, -360.6]]},
+    {"kind": "asphalt", "pts": [[285.8, -363.4], [342.0, -439.6], [339.6, -441.2], [283.0, -364.6]]},
+    {"kind": "asphalt", "pts": [[263.8, -342.2], [257.6, -327.0], [253.4, -306.0], [250.0, -299.0], [253.6, -298.4], [257.4, -305.0], [261.8, -326.4], [267.4, -341.4]]},
+    {"kind": "asphalt", "pts": [[248.4, -342.4], [254.0, -342.6], [249.4, -326.0], [244.0, -323.4]]},
+    {"kind": "asphalt", "pts": [[249.6, -326.6], [258.0, -326.4], [257.6, -324.0], [248.4, -324.2]]},
+    {"kind": "concrete", "pts": [[232.4, -375.8], [285.2, -438.0], [283.8, -438.8], [231.4, -376.6]]},
+    # "open" draws nothing: the frame shows bare grass there, so no fence, pole or tree is generated
+    {"kind": "open", "pts": [[-236.5, -332.1], [-224.9, -331.2], [-223.9, -319.6], [-234.8, -312.7]]},      # Štúrova 64, verge at the fork
+    {"kind": "open", "pts": [[-237.1, -338.6], [-225.2, -340.6], [-226.0, -349.6], [-237.9, -348.5]]},      # Štúrova 64, lawn by the white house
+    # Turning place at Garáže: the cadastral line runs through the island, the orthophoto shows no fence on it
+    {"kind": "open", "pts": [[-831.6, 5.8], [-825.8, -0.4], [-817.6, 4.2], [-819.0, 7.4], [-825.4, 4.4], [-829.6, 7.8]]},
+    # Plot boundaries without a fence in the photos
+    {"kind": "open", "pts": [[46.5, -59], [50, -55.5], [59.5, -54.2], [61, -60], [54, -63.5]]},             # Skuteckého 64, terrace of the pub
+    {"kind": "open", "pts": [[-3.0, -506.6], [-10.6, -510.8], [-11.4, -508.6], [-4.0, -505.0]]},            # Mládežnícka 21, the wall stands further back
+    {"kind": "open", "pts": [[-203.4, -602.4], [-199.8, -602.4], [-199.6, -599], [-201.8, -590], [-206.0, -588.3], [-206.0, -590.4], [-203.4, -592.4], [-201.8, -600]]},   # Na Riadku 95
+    {"kind": "open", "pts": [[-622.2, -153.6], [-625.6, -154.8], [-623.2, -165.8], [-604.0, -164.2], [-604.4, -161.4], [-621.2, -162.8]]},   # Pivovar 4, flower garden
+    {"kind": "open", "pts": [[-634.4, -151.2], [-629.8, -149.8], [-632.6, -139.6], [-635.6, -139.8]]},      # Pivovar, driveway
+    {"kind": "open", "pts": [[321.6, 290.6], [323.8, 290.6], [322.6, 267.6], [320.2, 267.6]]},              # Továrenská 2, trees beside the house
+]
+
+# Garage doors seen in the photos
+GARAGE_DOORS = {7000001917: "#9c3b30"}   # Záhorácka 25
+
+# Structures missing from OSM, traced from the aerial image.
+EXTRA_BARRIERS = [
+    {"kind": "wall", "color": "#ffffff", "pts": [[-179.6, -606.5], [-179.6, -551.0]]},   # ŠK Gajary stadium wall, Na Riadku side
+    {"kind": "wall", "color": "#ece9e4", "pts": [[-181.0, -613.2], [-128.5, -664.8]]},   # ŠK Gajary stadium wall, north-west side
+    # Long pink rendered wall on Športová, placed from the Street View frame
+    {"kind": "wall", "color": "#dfc9c0", "pts": [[97.6, -503.9], [104.4, -498.9], [110.4, -494.7]]},
+    # Fences and gates in the Street View frames, placed by projecting the photo onto the ground
+    {"kind": "panel", "color": "#93a0b0", "h": 2.2, "ribs": 1, "pts": [[526.9, -457.7], [521.0, -453.9]]},   # Levárska 60
+    {"kind": "panel", "color": "#5d6772", "h": 2.2, "pts": [[521.0, -453.9], [515.6, -449.9]]},
+    {"kind": "panel", "color": "#8f4f38", "h": 2.4, "pts": [[781.9, -202.2], [788.8, -199.2]]},              # Štefánikova 12
+    {"kind": "panel", "color": "#e6e0da", "h": 2.1, "pts": [[323.8, 304.1], [321.6, 302.3]]},                # Továrenská 4
+    {"kind": "panel", "color": "#5b3a30", "h": 2.1, "pts": [[321.6, 302.3], [321.5, 300.4]]},
+    {"kind": "panel", "color": "#e6e0da", "h": 2.1, "pts": [[321.5, 300.4], [319.4, 298.2]]},
+    {"kind": "panel", "color": "#7b4a30", "h": 2.3, "pts": [[-6.4, -513.8], [-6.3, -512.4]]},                # Mládežnícka 21
+    {"kind": "panel", "color": "#efece6", "h": 2.3, "pts": [[-6.3, -512.4], [-5.8, -511.6]]},
+    {"kind": "panel", "color": "#8f979c", "h": 0.95, "pts": [[-5.8, -511.6], [-0.8, -509.3]]},
+    {"kind": "panel", "color": "#c0622f", "h": 1.9, "from": 0.95, "pts": [[-5.8, -511.6], [-0.8, -509.3]]},
+    {"kind": "panel", "color": "#b9c0c4", "h": 2.6, "ribs": 1, "pts": [[442.0, -12.9], [438.6, -13.2]]},     # Záhorácka 25
+    {"kind": "panel", "color": "#a39a92", "h": 2.5, "pts": [[433.0, -14.0], [430.6, -14.4], [420.6, -16.3]]},
+    {"kind": "panel", "color": "#a9a59c", "h": 0.5, "pts": [[-630.3, -157.0], [-631.3, -160.2], [-637.0, -155.3]]},   # Pivovar, low stone wall
+    # Clipped hedges south of the church
+    {"kind": "hedge", "h": 1.2, "pts": [[-42.1, 23.1], [-27.9, 26.9], [-30.7, 39.2], [-45.5, 34.0], [-42.1, 23.1]]},
+    {"kind": "hedge", "h": 1.2, "pts": [[-65.9, 6.5], [-47.8, 15.0]]},
+    {"kind": "hedge", "h": 1.0, "pts": [[14.3, 45.7], [0.7, 40.0], [-4.3, 50.3], [19.3, 60.7]]},             # park between the church and Hlavná
+    {"kind": "hedge", "h": 0.9, "pts": [[40.7, 58.3], [37.0, 67.0], [45.0, 70.7], [46.4, 61.4]]},
+    {"kind": "gate", "pts": [[251.0, -346.2], [253.8, -342.4]]},                                               # cemetery gates
+    {"kind": "gate", "pts": [[263.6, -341.4], [267.6, -340.8]]},
+    # Štúrova fork: tall hedge and grey plank fence
+    {"kind": "hedge", "h": 2.9, "pts": [[-224.5, -331.4], [-223.9, -325.3]]},
+    {"kind": "panel", "color": "#8a7d6e", "h": 1.6, "ribs": 1, "pts": [[-224.5, -331.4], [-211.1, -339.0]]},
+    # School grounds with the running track, along the fence lines the lidar survey and orthophoto show.
+    # The fence type is assumed.
+    {"kind": "mesh", "pts": [[140.6, -3.5], [146.0, -25.6], [158.0, -25.2], [173.9, -21.6], [205.5, -13.4]]},
+    {"kind": "gate", "pts": [[205.5, -13.4], [209.5, -12.4]]},
+    {"kind": "mesh", "pts": [[209.5, -12.4], [262.0, 1.2], [278.8, 5.6], [306.5, 13.4], [305.6, 18.0], [288.0, 63.3], [285.0, 71.0], [269.0, 65.5], [266.5, 73.0], [242.0, 65.5], [246.5, 56.5]]},
+    {"kind": "mesh", "pts": [[221.5, 49.0], [215.7, 83.0], [201.0, 79.6]]},
+    {"kind": "mesh", "pts": [[177.0, 71.0], [163.0, 104.0]]},
+    {"kind": "mesh", "pts": [[134.0, 23.8], [131.2, 36.0]]},
+    {"kind": "gate", "pts": [[131.2, 36.0], [129.8, 42.0]]},
+    {"kind": "mesh", "pts": [[129.8, 42.0], [121.5, 73.0]]},
+    # Tennis court cage
+    {"kind": "mesh_tall", "pts": [[211.5, 27.4], [251.5, 38.4], [246.5, 56.5]]},
+    {"kind": "mesh_tall", "pts": [[243.0, 55.4], [205.0, 43.0], [211.5, 27.4]]},
+    # Kindergarten garden, from the street past the children's traffic ground to the field
+    {"kind": "mesh", "pts": [[-231.5, -17.5], [-235.8, -18.6]]},
+    {"kind": "mesh", "pts": [[-196.0, -4.5], [-193.5, -2.2]]},
+    {"kind": "gate", "pts": [[-193.5, -2.2], [-190.0, 1.2]]},
+    {"kind": "mesh", "pts": [[-226.0, -31.0], [-251.0, 0.3], [-280.2, 42.8], [-301.5, 65.0], [-258.6, 104.6]]},
+    # Village cemetery: solid pale wall, open at the approach from Dom smútku
+    {"kind": "wall", "pts": [[261.5, -305.0], [269.5, -332.5], [298.0, -311.0], [345.0, -355.5], [398.5, -409.5], [410.5, -431.5], [270.0, -508.5], [260.0, -499.0], [194.5, -393.0], [230.5, -366.0], [231.5, -353.0]]},
+]
+
+# The four fortified corner chapels of the churchyard wall, clockwise from the west corner.
+BASTION_IDS = (386539235, 386539236, 386539237, 386539238)
+
+
+def in_bounds(x: float, z: float, pad: float = 120.0):
+    return (MIN_X - pad) <= x <= (MAX_X + pad) and (MIN_Z - pad) <= z <= (MAX_Z + pad)
+
+
+def polygon_area(pts):
+    if len(pts) < 3:
+        return 0.0
+    area = 0.0
+    for i in range(len(pts)):
+        x1, z1 = pts[i]
+        x2, z2 = pts[(i + 1) % len(pts)]
+        area += x1 * z2 - x2 * z1
+    return abs(area) * 0.5
+
+
+def road_width(hw: str) -> float:
+    widths = {
+        "primary": 8.6,
+        "secondary": 8.2,
+        "tertiary": 7.6,
+        "unclassified": 6.4,
+        "residential": 6.0,
+        "living_street": 5.2,
+        "service": 4.4,
+        "track": 3.6,
+        "cycleway": 2.4,
+        "footway": 2.0,
+        "path": 1.8,
+        "pedestrian": 3.0,
+    }
+    return widths.get(hw, 5.2)
+
+
+# Carriageways that differ from the default for their OSM class, judged from Street View and aerial imagery.
+STREET_WIDTH = {"Hlavná": 7.0, "Záhorácka": 4.5, "Pivovar": 4.5, "Mládežnícka": 4.5, "Továrenská": 4.5, "Levárska": 6.0}
+
+
+def tagged_width(tags):
+    try:
+        value = float(tags.get("width", "").removesuffix("m").strip().replace(",", "."))
+        return value if 0.5 <= value <= 30 else None
+    except ValueError:
+        return None
+
+
+def classify_building(tags: dict, area: float) -> str:
+    b = tags.get("building", "yes")
+    am = tags.get("amenity", "")
+    name = (tags.get("name") or "").lower()
+    if b == "kindergarten":
+        return "kindergarten"
+    if b == "church" or am == "place_of_worship" or "kostol" in name:
+        return "church"
+    if b == "chapel" or "kaplnka" in name:
+        return "chapel"
+    if am == "fire_station" or "dhzo" in name:
+        return "fire_station"
+    if am == "school" or "zš" in name or "škol" in name or "jedáleň" in name:
+        return "school"
+    if am == "community_centre" or "spoločenský" in name or "kultúrny" in name:
+        return "community"
+    if am == "library" or "knižnica" in name or "pošta" in name or "obecný" in name:
+        return "municipal"
+    if am in ("doctors", "pharmacy") or "zdravotn" in name or "harmónia" in name:
+        return "clinic"
+    if tags.get("leisure") == "sports_centre" or "telocvičňa" in name:
+        return "gym"
+    if am == "funeral_hall" or "dom smútku" in name:
+        return "chapel"
+    if b in ("industrial", "warehouse", "farm_auxiliary", "barn") or "kovian" in name or area > 950:
+        return "industrial"
+    if b in ("commercial", "retail", "supermarket") or tags.get("shop"):
+        return "commercial"
+    if b in ("apartments",):
+        return "apartments"
+    if b in ("garage", "garages", "shed", "roof", "outbuilding") or area < 42:
+        return "shed"
+    return "house"
+
+
+def estimate_height(kind: str, tags: dict, area: float, pts) -> float:
+    if "height" in tags:
+        try:
+            return float(str(tags["height"]).replace("m", "").strip())
+        except ValueError:
+            pass
+    if "building:levels" in tags:
+        try:
+            return max(3.2, float(tags["building:levels"]) * 3.1 + 1.2)
+        except ValueError:
+            pass
+    if kind == "church":
+        return 14.5
+    if kind == "chapel":
+        return 5.5
+    if kind == "school":
+        return 8.5
+    if kind == "community":
+        return 7.8
+    if kind == "municipal":
+        return 7.2
+    if kind == "gym":
+        return 8.0
+    if kind == "fire_station":
+        return 6.8
+    if kind == "clinic":
+        return 6.4
+    if kind == "apartments":
+        return 10.5
+    if kind == "industrial":
+        return 6.5
+    if kind == "commercial":
+        return 5.0
+    if kind == "shed":
+        return 2.6
+    # No open dataset has eave heights for Gajary. Street View shows one-storey houses nearly
+    # everywhere: long old farmhouses with low eaves, squarish 1960s-80s ones on a raised basement.
+    return 4.0 if squareness(pts) < 1.6 and area > 70 else 3.2
+
+
+def squareness(pts) -> float:
+    """Length / width of the tightest edge-aligned box."""
+    best = None
+    for i, (x1, z1) in enumerate(pts):
+        x2, z2 = pts[(i + 1) % len(pts)]
+        ln = math.hypot(x2 - x1, z2 - z1)
+        if ln < 0.2:
+            continue
+        ux, uz = (x2 - x1) / ln, (z2 - z1) / ln
+        u = [px * ux + pz * uz for px, pz in pts]
+        v = [pz * ux - px * uz for px, pz in pts]
+        w, d = max(u) - min(u), max(v) - min(v)
+        if best is None or w * d < best[0]:
+            best = (w * d, max(w, d) / max(min(w, d), 0.1))
+    return best[1] if best else 1.0
+
+
+def roof_colour(hexstr: str) -> str:
+    """Undo aerial haze, and the blue-green cast it leaves on dark roofs."""
+    c = [int(hexstr[i:i + 2], 16) for i in (1, 3, 5)]
+    lum = sum(c) / 3
+    if c[1] >= c[0]:
+        c = [lum + (v - lum) * 0.25 for v in c]
+    else:
+        c = [lum + (v - lum) * 1.3 for v in c]
+    lift = max(0.0, 58 - lum)
+    return "#%02x%02x%02x" % tuple(max(0, min(255, round(v + lift))) for v in c)
+
+
+def roof_form(kind, area, pts, air, tags=None):
+    tagged = (tags or {}).get("roof:shape")
+    if tagged in ("flat", "gabled", "hipped", "pyramidal"):
+        return {"flat": "flat", "gabled": "gable", "hipped": "hip", "pyramidal": "hip"}[tagged]
+    if air["flat"]:
+        return "flat"
+    if air["ridge"]:
+        return "cross"
+    if kind == "house" and squareness(pts) < 1.2 and area > 70:
+        return "hip"
+    return "gable"
+
+
+def estimated_eaves(kind, roof, area, pts, mean_height):
+    """Microsoft's height is the estimated *mean* above ground, including the roof."""
+    ratio = squareness(pts)
+    span = math.sqrt(area / ratio) / 2
+    if roof == "cross":
+        span *= ratio
+    slope = {"house": 0.84, "shed": 0.55, "industrial": 0.2}.get(kind, 0.55)
+    rise = min(4.4 if kind == "house" else 3.6, span * slope)
+    if roof == "hip":
+        rise *= 0.7
+    average_roof = 0 if roof == "flat" else rise * (0.33 if roof == "hip" else 0.5)
+    minimum, maximum = {"house": (2.5, 8.5), "shed": (1.5, 4.5), "industrial": (2.5, 12)}.get(kind, (2.5, 14))
+    return round(max(minimum, min(maximum, mean_height - average_roof)), 1)
+
+
+def dist_to_roads(x: float, z: float, roads) -> float:
+    best = 1e9
+    for r in roads:
+        for (x1, z1), (x2, z2) in zip(r["pts"], r["pts"][1:]):
+            dx, dz = x2 - x1, z2 - z1
+            l2 = dx * dx + dz * dz or 1e-9
+            t = max(0.0, min(1.0, ((x - x1) * dx + (z - z1) * dz) / l2))
+            best = min(best, math.hypot(x - x1 - dx * t, z - z1 - dz * t))
+    return best
+
+
+def apply_seen(buildings):
+    """Wall colours and photo details on the finished buildings."""
+    with open(WALLS_PATH, "r", encoding="utf-8") as f:
+        measured = json.load(f)["walls"]
+    mix = list(measured.values())
+    at = {}
+    for x, z, seen in OBSERVED_AT:
+        hit = [b for b in buildings if inside(x, z, b["pts"])]
+        if hit:
+            at[id(hit[0])] = seen
+        else:
+            print(f"  OBSERVED_AT: no building at {x}, {z}")
+    for b in buildings:
+        seen = at.get(id(b)) or OBSERVED.get(b["id"])
+        if not seen:
+            if b["kind"] == "house":
+                b["wall"] = measured.get(str(b["id"])) or mix[(b["id"] * 2654435761 >> 7) % len(mix)]
+            continue
+        for key in ("wall", "facade", "dormer", "kind", "storeys", "roofColor", "door"):
+            if key in seen:
+                b[key] = seen[key]
+        if "eave" in seen and b["h"] != seen["eave"]:
+            # The ridge stays where the survey has it
+            wings = b.get("wings", [])
+            top = max((w[8] for w in wings), default=0)
+            if top:
+                k = max(0.4, top + b["h"] - seen["eave"]) / top
+                for w in wings:
+                    w[8] = round(w[8] * k, 2)
+            b["h"] = seen["eave"]
+            b["heightSource"] = "observed-estimate"
+
+
+def split_houses(buildings):
+    """Cut one outline in two where the photo shows two houses under the same ridge."""
+    for ident, z0, look in SPLITS:
+        b = next(b for b in buildings if b["id"] == ident)
+        halves = []
+        for sign in (1, -1):
+            out = []
+            for (x1, z1), (x2, z2) in zip(b["pts"], b["pts"][1:] + b["pts"][:1]):
+                if sign * (z1 - z0) >= 0:
+                    out.append([x1, z1])
+                if (z1 - z0) * (z2 - z0) < 0:
+                    out.append([round(x1 + (x2 - x1) * (z0 - z1) / (z2 - z1), 2), z0])
+            halves.append(out)
+        north = {**b, "id": 7_100_000_000 + ident % 1_000_000, "num": "", "street": "", "name": ""}
+        for part, pts in ((b, halves[0]), (north, halves[1])):
+            part["pts"], part["area"] = pts, round(polygon_area(pts), 1)
+            part["cx"], part["cz"] = (round(sum(p[i] for p in pts) / len(pts), 2) for i in (0, 1))
+            # 64: each part keeps only the roof above its own walls
+            part["wings"] = [w[:9] + [w[9] | 64] for w in b["wings"]]
+        north.update({k: v for k, v in look.items() if k != "h"})
+        buildings.append(north)
+        OBSERVED[north["id"]] = {**{k: v for k, v in look.items() if k != "h"}, "eave": look["h"]}
+
+
+def inside(x, z, pts):
+    hit = False
+    for (x1, z1), (x2, z2) in zip(pts, pts[1:] + pts[:1]):
+        if (z1 > z) != (z2 > z) and x < (x2 - x1) * (z - z1) / (z2 - z1) + x1:
+            hit = not hit
+    return hit
+
+
+def garage_doors(buildings):
+    for b in buildings:
+        if b["id"] in GARAGE_DOORS:
+            b["garage"] = GARAGE_DOORS[b["id"]]
+    return buildings
+
+
+def with_lidar(buildings, named):
+    """Measured roofs, heights and outlines instead of the hand-drawn ones (see lidar_buildings.py)."""
+    try:
+        import lidar_buildings
+    except ImportError as e:
+        print(f"  {e.name} is not installed: using the stored lidar result. After changing buildings, run\n"
+              "  uv run --with shapely --with numpy scripts/build_gajary_map.py")
+        with open(LIDAR_RESULT_PATH, "r", encoding="utf-8") as f:
+            return garage_doors(json.load(f))
+    merged = lidar_buildings.merge(buildings, lambda x, z: dist_to_roads(x, z, named))
+    with open(LIDAR_RESULT_PATH, "w", encoding="utf-8") as f:
+        json.dump(merged, f, ensure_ascii=False, separators=(",", ":"))
+    return garage_doors(merged)
+
+
+def inside_building(x, z, buildings):
+    for b in buildings:
+        pts = b["pts"]
+        if abs(b["cx"] - x) > 60 or abs(b["cz"] - z) > 60:
+            continue
+        hit = False
+        for (x1, z1), (x2, z2) in zip(pts, pts[1:] + pts[:1]):
+            if (z1 > z) != (z2 > z) and x < (x2 - x1) * (z - z1) / (z2 - z1) + x1:
+                hit = not hit
+        if hit:
+            return True
+    return False
+
+
+def main():
+    with open(RAW_PATH, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    with open(AERIAL_PATH, "r", encoding="utf-8") as f:
+        aerial = json.load(f)
+    with open(SUPPLEMENT_PATH, "r", encoding="utf-8") as f:
+        supplement = json.load(f)
+    with open(ROAD_ADJUSTMENTS_PATH, "r", encoding="utf-8") as f:
+        road_adjustments = json.load(f)["roads"]
+
+    nodes = {}
+    ways = []
+    for el in data["elements"]:
+        if el["type"] == "node":
+            # Overpass repeats a node without tags when a way uses it: never let that copy win.
+            if el.get("tags") or el["id"] not in nodes:
+                nodes[el["id"]] = el
+        elif el["type"] == "way":
+            ways.append(el)
+
+    roads = []
+    buildings = []
+    areas = []
+    waterways = []
+    barriers = []
+    parkings = []
+    crossings = []
+    power_poles = []
+    pois = []
+    benches = []
+    bus_stops = []
+
+    drivable_types = {
+        "primary", "secondary", "tertiary", "unclassified",
+        "residential", "living_street", "service", "track"
+    }
+    walk_types = {"footway", "path", "cycleway", "pedestrian", "steps"}
+
+    for w in ways:
+        tags = w.get("tags", {})
+        raw_pts = [nodes[nid] for nid in w.get("nodes", []) if nid in nodes]
+        if len(raw_pts) < 2:
+            continue
+        pts = [to_xz(p["lat"], p["lon"]) for p in raw_pts]
+
+        if "highway" in tags:
+            hw = tags["highway"]
+            if hw not in drivable_types and hw not in walk_types:
+                continue
+            if not any(in_bounds(x, z, 200.0) for x, z in pts):
+                continue
+            adjustment = road_adjustments.get(str(w["id"]), {})
+            width = tagged_width(tags) or adjustment.get("width", STREET_WIDTH.get(tags.get("name", ""), road_width(hw)))
+            roads.append({
+                "id": w["id"],
+                "name": tags.get("name", ""),
+                "type": hw,
+                "drivable": hw in drivable_types,
+                "width": width,
+                "lanes": int(tags["lanes"]) if str(tags.get("lanes", "")).isdigit() else 0,
+                "surface": tags.get("surface", "asphalt" if hw in drivable_types and hw != "track" else "gravel"),
+                "pts": adjustment.get("pts", pts),
+                "widthSource": "osm" if tagged_width(tags) else "aerial-estimate" if adjustment else "default",
+            })
+        elif "barrier" in tags:
+            if any(in_bounds(x, z, 80.0) for x, z in pts):
+                barriers.append({
+                    "kind": tags["barrier"],
+                    "pts": pts,
+                })
+        elif tags.get("amenity") == "parking" and "building" not in tags:
+            if len(pts) >= 3:
+                if pts[0] == pts[-1]:
+                    pts = pts[:-1]
+                cx = sum(p[0] for p in pts) / len(pts)
+                cz = sum(p[1] for p in pts) / len(pts)
+                if in_bounds(cx, cz, 80.0):
+                    parkings.append({"cx": round(cx, 2), "cz": round(cz, 2), "pts": pts})
+        elif "building" in tags:
+            if len(pts) < 3:
+                continue
+            if pts[0] == pts[-1]:
+                pts = pts[:-1]
+            if len(pts) < 3:
+                continue
+            cx = sum(p[0] for p in pts) / len(pts)
+            cz = sum(p[1] for p in pts) / len(pts)
+            if not in_bounds(cx, cz, 40.0):
+                continue
+            area = polygon_area(pts)
+            if area < 6.0:
+                continue
+            kind = classify_building(tags, area)
+            seen = OBSERVED.get(w["id"], {})
+            kind = seen.get("kind", kind)
+            if w["id"] in BASTION_IDS:
+                kind = "bastion"
+            height = seen.get("h") or (6.2 if w["id"] in TWO_STOREY else estimate_height(kind, tags, area, pts))
+            air = aerial["roofs"].get(str(w["id"]), {"c": "#8a7a6c", "flat": 0, "ridge": 0})
+            roof = seen.get("roof") or roof_form(kind, area, pts, air, tags)
+            mean_height = supplement["meanHeights"].get(str(w["id"]))
+            height_source = "estimate"
+            if seen.get("h") or w["id"] in TWO_STOREY:
+                height_source = "observed-estimate"
+            elif "height" in tags or "building:levels" in tags:
+                height_source = "osm"
+            elif mean_height and kind in ("house", "shed", "industrial"):
+                height = estimated_eaves(kind, roof, area, pts, mean_height)
+                height_source = "aerial-height-estimate"
+            elif tags.get("addr:street") == "1. mája" and kind == "house" and roof == "gable":
+                height = 4.4  # raised-basement houses visible on this street
+            buildings.append({
+                "id": w["id"],
+                "name": tags.get("name") or tags.get("addr:housename", ""),
+                "street": tags.get("addr:street", ""),
+                "num": tags.get("addr:streetnumber") or tags.get("addr:conscriptionnumber", ""),
+                "wall": seen.get("wall", PLASTER[(w["id"] * 2654435761 >> 7) % len(PLASTER)]),
+                "roof": roof,
+                "roofColor": roof_colour(air["c"]),
+                "kind": kind,
+                "h": height,
+                "source": "osm",
+                "heightSource": height_source,
+                "cx": round(cx, 2),
+                "cz": round(cz, 2),
+                "area": round(area, 1),
+                "pts": pts,
+            })
+            for key in ("roofSlope", "facade"):
+                if key in seen:
+                    buildings[-1][key] = seen[key]
+        elif "waterway" in tags:
+            if any(in_bounds(x, z, 150.0) for x, z in pts):
+                waterways.append({
+                    "name": tags.get("name", ""),
+                    "type": tags["waterway"],
+                    "pts": pts,
+                })
+        elif any(k in tags for k in ("leisure", "landuse")):
+            lu = tags.get("landuse", "")
+            le = tags.get("leisure", "")
+            if lu in ("residential",):
+                continue
+            if len(pts) < 3:
+                continue
+            if pts[0] == pts[-1]:
+                pts = pts[:-1]
+            cx = sum(p[0] for p in pts) / len(pts)
+            cz = sum(p[1] for p in pts) / len(pts)
+            if not in_bounds(cx, cz, 120.0):
+                continue
+            kind = le if le else lu
+            if tags.get("sport"):
+                kind = f"pitch_{tags['sport']}"
+            areas.append({
+                "name": tags.get("name", ""),
+                "kind": kind,
+                "cx": round(cx, 2),
+                "cz": round(cz, 2),
+                "pts": pts,
+            })
+
+    # Unaddressed buildings standing well back from every street are barns and outbuildings.
+    named = [r for r in roads if r["drivable"] and r["name"]]
+    for bd in buildings:
+        if bd["kind"] == "house" and not bd["num"] and not bd["name"] and bd["heightSource"] == "estimate" and dist_to_roads(bd["cx"], bd["cz"], named) > 26:
+            bd["kind"] = "shed"
+            bd["h"] = 2.6
+
+    # Independent aerial footprint detections that have no matching OSM building.
+    # These are screened against the orthophoto and carry no inferred address or name.
+    for candidate in supplement["buildings"]:
+        ident = candidate["id"]
+        pts = candidate["pts"]
+        area = polygon_area(pts)
+        cx = sum(p[0] for p in pts) / len(pts)
+        cz = sum(p[1] for p in pts) / len(pts)
+        mean = candidate["meanHeight"]
+        is_home = area >= 65 and mean >= 3.5 and dist_to_roads(cx, cz, named) < 25
+        kind = "industrial" if area > 500 else "house" if is_home else "shed"
+        air = aerial["roofs"].get(str(ident), {"c": "#8a7a6c", "flat": int(mean < 2), "ridge": 0})
+        roof = roof_form(kind, area, pts, air)
+        buildings.append({
+            "id": ident, "name": "", "street": "", "num": "", "kind": kind,
+            "wall": PLASTER[(ident * 2654435761 >> 7) % len(PLASTER)],
+            "roof": roof, "roofColor": roof_colour(air["c"]),
+            "h": estimated_eaves(kind, roof, area, pts, mean),
+            "source": "aerial-detection", "heightSource": "aerial-height-estimate",
+            "cx": round(cx, 2), "cz": round(cz, 2), "area": round(area, 1), "pts": pts,
+        })
+
+    buildings = with_lidar(buildings, named)
+    split_houses(buildings)
+    apply_seen(buildings)
+
+    city_limits = []
+
+    # Process POI nodes
+    for nid, n in nodes.items():
+        tags = n.get("tags", {})
+        if not tags:
+            continue
+        x, z = to_xz(n["lat"], n["lon"])
+        if not in_bounds(x, z, 60.0):
+            continue
+        if tags.get("amenity") == "bench":
+            benches.append([x, z])
+            continue
+        if tags.get("highway") == "crossing":
+            crossings.append([x, z])
+            continue
+        if tags.get("traffic_sign") == "city_limit":
+            city_limits.append([x, z])
+            continue
+        if tags.get("power") == "pole":
+            power_poles.append([x, z])
+            continue
+        if tags.get("highway") == "bus_stop":
+            bus_stops.append({
+                "name": tags.get("name", "Zastávka Gajary"),
+                "x": x,
+                "z": z,
+                "shelter": tags.get("shelter") == "yes",
+                "route": tags.get("route_ref", "260"),
+            })
+            continue
+
+        poi_kind = None
+        label = tags.get("name", "")
+        if tags.get("amenity") == "ice_cream":
+            label = label or "Zmrzlina"
+        if tags.get("shop") == "car_repair":
+            poi_kind = "car_repair"
+        elif tags.get("brand") == "COOP Jednota" or tags.get("shop") in ("convenience", "supermarket"):
+            poi_kind = "shop"
+        elif tags.get("amenity") in ("pub", "bar", "restaurant", "cafe", "ice_cream"):
+            poi_kind = tags["amenity"]
+        elif tags.get("amenity") == "post_office":
+            poi_kind = "post_office"
+            label = "Slovenská pošta / Obecný úrad"
+        elif tags.get("amenity") == "parcel_locker":
+            poi_kind = "alzabox" if "alza" in (tags.get("brand", "") + tags.get("operator", "")).lower() else "zbox"
+            label = tags.get("brand") or tags.get("name") or "Z-Box"
+        elif tags.get("military") == "bunker":
+            poi_kind = "bunker"
+            label = f"Bunker {tags.get('name', 'LO vz.37')}"
+        elif tags.get("historic") in ("wayside_cross", "memorial"):
+            poi_kind = tags["historic"]
+            label = label or ("Kríž" if poi_kind == "wayside_cross" else "Pamätník")
+        elif tags.get("shop") in ("florist", "trade"):
+            poi_kind = "shop"
+        elif tags.get("amenity") == "veterinary":
+            poi_kind = "clinic"
+            label = label or "Veterina Gajary"
+
+        locker = SEEN_LOCKERS.get((poi_kind, x, z))
+        if locker:
+            x, z = locker[:2]
+        if poi_kind:
+            pois.append({
+                "name": label or poi_kind.title(),
+                "kind": poi_kind,
+                "x": x,
+                "z": z,
+                "lat": round(n["lat"], 6),
+                "lon": round(n["lon"], 6),
+                **({"yaw": locker[2]} if locker else {}),
+            })
+
+    # Also add named landmark buildings as POIs for GPS / minimap / missions
+    for b in buildings:
+        if b["name"] and b["kind"] in ("church", "fire_station", "school", "kindergarten", "community", "municipal", "clinic", "gym", "chapel", "industrial"):
+            pois.append({
+                "name": b["name"],
+                "kind": b["kind"],
+                "x": b["cx"],
+                "z": b["cz"],
+                "lat": round(LAT0 - b["cz"] / METERS_PER_DEG, 6),
+                "lon": round(LON0 + b["cx"] / (METERS_PER_DEG * COS_LAT), 6),
+            })
+
+    # Add ŠK Gajary football pitch POI
+    for a in areas:
+        if a["kind"] == "pitch_soccer":
+            pois.append({
+                "name": "ŠK Gajary – Futbalové ihrisko",
+                "kind": "stadium",
+                "x": a["cx"],
+                "z": a["cz"],
+                "lat": round(LAT0 - a["cz"] / METERS_PER_DEG, 6),
+                "lon": round(LON0 + a["cx"] / (METERS_PER_DEG * COS_LAT), 6),
+            })
+
+    with open(PLOT_FENCES_PATH, "r", encoding="utf-8") as f:
+        plot_fences = json.load(f)
+    middle = lambda pts: [(pts[0][k] + pts[-1][k]) / 2 for k in (0, 1)]
+    plot_fences = [f for f in plot_fences if not any(s["kind"] == "open" and inside(*middle(f["pts"]), s["pts"]) for s in SURFACES)]
+    with open(GRAVES_PATH, "r", encoding="utf-8") as f:
+        graves = json.load(f)
+    for stop in bus_stops:
+        stop.update(STOP_LOOKS.get((stop["name"], stop["shelter"]), {}))
+
+    out = {
+        "meta": {
+            "village": "Gajary",
+            "district": "Malacky",
+            "region": "Záhorie / Bratislavský kraj, Slovakia",
+            "lat0": LAT0,
+            "lon0": LON0,
+            "cosLat": round(COS_LAT, 8),
+            "metersPerDeg": METERS_PER_DEG,
+            # The terminus of the bus line lies just west of the surveyed square
+            "bounds": {"minX": MIN_X - 60.0, "maxX": MAX_X, "minZ": MIN_Z, "maxZ": MAX_Z},
+        },
+        "roads": roads,
+        "buildings": buildings,
+        "areas": areas,
+        "waterways": waterways,
+        "barriers": barriers + EXTRA_BARRIERS,
+        "plotFences": plot_fences,
+        "parkings": parkings,
+        "crossings": crossings,
+        "powerPoles": power_poles,
+        "pois": pois,
+        "benches": benches,
+        "busStops": bus_stops,
+        "cityLimits": city_limits,
+        "trees": SEEN_TREES + [t for t in aerial["trees"] if not inside_building(t[0], t[1], buildings)
+                               and all(math.hypot(t[0] - s[0], t[1] - s[1]) > 3.5 for s in SEEN_TREES)
+                               and not any(s["kind"] == "open" and inside(t[0], t[1], s["pts"]) for s in SURFACES)],
+        "streetPoles": STREET_POLES,
+        "surfaces": SURFACES,
+        "props": PROPS,
+        "graves": graves,
+        "beds": BEDS,
+        "parkedBus": PARKED_BUS,
+    }
+
+    os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
+    with open(OUT_PATH, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+
+    size_kb = os.path.getsize(OUT_PATH) / 1024
+    print(f"Wrote {OUT_PATH} ({size_kb:.1f} KB)")
+    print(f"  Roads: {len(roads)}, Buildings: {len(buildings)}, Areas: {len(areas)}, Barriers: {len(barriers)}, Parkings: {len(parkings)}, Crossings: {len(crossings)}, PowerPoles: {len(power_poles)}, POIs: {len(pois)}")
+
+
+if __name__ == "__main__":
+    main()

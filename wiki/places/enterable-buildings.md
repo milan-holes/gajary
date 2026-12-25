@@ -1,0 +1,33 @@
+---
+title: "Buildings you can enter"
+type: place
+summary: "Culture house, Dom smútku, Matelko pub and stadium stand: what is known about the inside, what is invented, how rooms are built."
+updated: 2026-12-25
+tracks: [src/world/Interiors.ts]
+---
+
+# Buildings you can enter
+
+| Building | Inside in the game | Really known |
+|---|---|---|
+| Spoločenský dom (`hall`) | Foyer, library, kitchen, ballroom, stage 1.05 m high with steps | It has a hall with a stage used for balls, the village library (moved there) and a kitchen renovated in 2025 |
+| Dom smútku (`farewell`) | Hall with pews, lectern, bier, cross, wreaths | Its use |
+| Matelko (`pub`) | Bar, tables, scarves, window to the pitch | It is the pub in the football club's building |
+| Stand (`stand`) | Rows that can be climbed | Outline and roof |
+
+Outlines and heights are measured. **Layouts and furniture are guesses.** Uses come from the
+[municipal website](../sources/municipality-website.md), which has no floor plans.
+
+## How a room is built
+
+1. Add the building id to `ENTERABLE` in `src/world/Interiors.ts`. The generic builder then leaves its walls out.
+2. Draw the walls with openings, using the outline from the map, so the outside stays measured.
+3. Push a `Room` (id, both names, outline, height) and, for raised floors, `Platform`s.
+4. Use `new Kit(true)` for the inside: light is painted into the colours, so rooms look the same by day and night.
+
+`world.roomAt` then brightens the light, keeps the camera inside and keeps parked vehicles out.
+
+## Traps
+
+- Pews once blocked the side entrance of Dom smútku. Walk through every door after changing furniture ([Testing](../guides/testing.md)).
+- A step higher than 0.5 m stops the player.

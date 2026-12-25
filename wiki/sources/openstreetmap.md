@@ -1,0 +1,19 @@
+---
+title: "Source: OpenStreetMap"
+type: source
+summary: "Extract of 2026-12-22 for Gajary: what is taken from it, licence, and how it is corrected."
+updated: 2026-12-25
+tracks: [scripts/gajary_osm_raw.json, scripts/gajary_road_adjustments.json]
+---
+
+# Source: OpenStreetMap
+
+`scripts/gajary_osm_raw.json` is an Overpass extract, state of the data 2026-12-22 21:51 UTC, 12,435 elements, licence ODbL. Credit "OpenStreetMap
+contributors" with a link stands on the start screen and must stay.
+
+Used for: roads and their names, house numbers, building use and names, points of interest, bus stops, crossings, village signs, power
+poles, benches, water, bunkers. Building shapes only for 131 houses newer than the [lidar survey](state-survey-data.md).
+
+Corrections are kept apart in `scripts/gajary_road_adjustments.json` (widths and shifted lines of 66 ways), so a newer extract can replace the
+raw file. After replacing it, compare building ids used in `scripts/build_gajary_map.py` and `src/world/`, then follow
+[the pipeline](../data/pipeline.md).

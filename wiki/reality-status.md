@@ -1,0 +1,41 @@
+---
+title: "Real or guessed"
+type: overview
+summary: "For every kind of thing in the village: measured, observed, estimated or guessed, with source and typical error."
+updated: 2026-12-25
+---
+
+# Real or guessed
+
+The user judges the game by how close it is to the real village, so this table has to stay honest. For the whole picture start at the
+[Overview](overview.md). When something moves up a
+row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.md).
+
+| What | State | Source | Error or limit |
+|---|---|---|---|
+| Building outlines | Measured | [Lidar roofs](data/buildings.md); walls assumed 0.3 m inside the roof edge | 131 newer houses use OSM, 80 come from aerial detection |
+| Ridge height, roof form, ridge direction | Measured | Lidar, orthophoto | Some errors on small or shaded roofs |
+| Wall (eave) height | Estimated | Ridge minus slope, roof shadows, photos | Median 0.34 m off on 19 measured walls, up to 0.8 m |
+| Roof colour | Measured | Orthophoto | Shade varies with light |
+| Wall colour, about 40 buildings | Observed | [Street View pictures](sources/street-view.md) | |
+| Wall colour, 463 houses | Estimated | Strip of wall visible from the air | White, light or tinted is reliable, the shade is not |
+| Wall colour, the rest | **Guess** | Drawn from the measured mix | |
+| Windows, doors, chimneys | **Guess** | Style by age and house id; real only where a photo shows them | |
+| Street lines | Measured | OSM, nine ways re-centred on the orthophoto | 28 of 932 camera positions lie off the carriageway |
+| Street widths | Estimated | Aerial cross-sections of 59 ways | |
+| Street names, house numbers | Real | OSM | 1,179 of 1,182 numbers stand on a building |
+| [Plot fence](data/plot-fences.md) lines | Measured | Cadastre | A line may have no fence in reality |
+| Gates in fences | Estimated | Least green spot in the orthophoto | |
+| Kind, height, colour of fences | **Guess** | Usual look of the street | Real only near the 16 pictures |
+| Trees | Estimated | Detected from the air | Too few in the leafless eastern half |
+| Bus stops and the streets of [line 260](architecture/bus-line-260.md) | Real | OSM, orthophoto, municipal photos | |
+| Bus times | **Guess** | | |
+| [Graves](places/cemetery.md): place, width, shade | Measured | Orthophoto | Headstone shapes are a guess |
+| [Pitch, court](places/stadium.md), flower beds, playground: position | Measured | Orthophoto | |
+| [Rooms](places/enterable-buildings.md): outline | Measured | Lidar | |
+| Rooms: layout, furniture | **Guess** | Only their use is known | |
+| Decorations at house fronts | **Guess** | Fixed per house id | |
+| Parked vehicles | **Guess** | Two cars were seen in photos | |
+| Traffic signs | Mostly **guess** | Placed by Slovak practice; crossings and `GAJARY` signs are from OSM | |
+
+Older percentages such as "85 % match" in the [audit](sources/streetview-audit.md) were rough visual impressions. Do not quote them.

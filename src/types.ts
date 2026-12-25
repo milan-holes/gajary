@@ -1,0 +1,211 @@
+export interface MapMeta {
+  village: string;
+  district: string;
+  region: string;
+  lat0: number;
+  lon0: number;
+  cosLat: number;
+  metersPerDeg: number;
+  bounds: {
+    minX: number;
+    maxX: number;
+    minZ: number;
+    maxZ: number;
+  };
+}
+
+export interface RoadData {
+  id: number;
+  name: string;
+  type: string;
+  drivable: boolean;
+  width: number;
+  widthSource?: 'osm' | 'aerial-estimate' | 'default';
+  lanes?: number;
+  surface: string;
+  pts: [number, number][];
+}
+
+export interface BuildingData {
+  id: number;
+  name: string;
+  street: string;
+  /** House number (orientačné číslo, else súpisné). */
+  num: string;
+  /** Plaster colour: observed in Street View where a frame exists, else a local shade. */
+  wall: string;
+  /** Gable ridge runs along the long axis; "cross" runs across it; "mono" slopes one way. */
+  roof: 'gable' | 'cross' | 'hip' | 'flat' | 'mono';
+  /**
+   * Roof pieces fitted to the walls: four corners (x, z), ridge height above the eave, flags.
+   * The ridge runs parallel to corner sides 0-1 and 2-3; of a "mono" roof 2-3 is the high side.
+   * Flags: 1 / 2 = the end at side 3-0 / 1-2 dies into the main roof; 4 << side = that side touches a neighbour.
+   */
+  wings?: number[][];
+  /** Observed roof rise/run ratio, before the roof-type adjustment. */
+  roofSlope?: number;
+  facade?: 'raisedWhite' | 'raisedBrown' | 'wideWhite' | 'wideBrown';
+  /** A roof window in its own little gable on the street side, seen in Street View. */
+  dormer?: 1;
+  /** 0 = a street photo shows no door on the street side. */
+  door?: 0;
+  /** Colour of the garage door, seen in a street photo. */
+  garage?: string;
+  /** Floors counted in a street photo; else taken from the wall height. */
+  storeys?: number;
+  /** Roof colour sampled from aerial imagery. */
+  roofColor: string;
+  kind: string;
+  h: number;
+  source?: 'osm' | 'aerial-detection' | 'lidar';
+  heightSource?: 'estimate' | 'observed-estimate' | 'osm' | 'aerial-height-estimate' | 'lidar';
+  cx: number;
+  cz: number;
+  area: number;
+  pts: [number, number][];
+}
+
+export interface AreaData {
+  name: string;
+  kind: string;
+  cx: number;
+  cz: number;
+  pts: [number, number][];
+}
+
+export interface WaterwayData {
+  name: string;
+  type: string;
+  pts: [number, number][];
+}
+
+export interface PoiData {
+  name: string;
+  kind: string;
+  x: number;
+  z: number;
+  lat: number;
+  lon: number;
+  /** Way the front looks, where a street photo shows it. */
+  yaw?: number;
+}
+
+export interface BusStopData {
+  name: string;
+  x: number;
+  z: number;
+  shelter: boolean;
+  route: string;
+  /** Point the shelter faces, when that is not simply the nearest street. */
+  face?: [number, number];
+  /** Rebuilt in 2024 with a bike shelter, planters and a notice board. */
+  extras?: 1;
+}
+
+/** Planted bed: outline from the orthophoto, planting from municipal photos. */
+export interface BedData {
+  kind: 'flowers' | 'perennials' | 'mulch' | 'shrubs';
+  pts: [number, number][];
+}
+
+/** Graves measured on the orthophoto. */
+export interface GraveData {
+  /** Direction from the foot of a grave to its headstone. */
+  yaw: number;
+  /** [x, z, width, colour] of every slab. */
+  slabs: [number, number, number, string][];
+}
+
+export interface BarrierData {
+  kind: string;
+  /** Render colour of a wall, where a street photo shows it. */
+  color?: string;
+  /** Top of a "panel" or "hedge"; for a panel also its bottom and whether it is ribbed sheet. */
+  h?: number;
+  from?: number;
+  ribs?: 1;
+  pts: [number, number][];
+}
+
+/** Fence or wall on a plot boundary of the cadastre. */
+export interface PlotFenceData {
+  pts: [number, number][];
+  /** On the street side: "low" in front of a house set back from the street, "high" between houses on the building line. */
+  front?: 'low' | 'high';
+  /** Middle of the driveway gate, in metres along the line. */
+  gate?: number;
+  /** Street it looks on, for its usual kind of fence. */
+  s?: string;
+}
+
+export interface ParkingData {
+  cx: number;
+  cz: number;
+  pts: [number, number][];
+}
+
+/** Paved ground outside the carriageways; "open" only keeps generated fences and poles away. */
+export interface SurfaceData {
+  kind: 'asphalt' | 'concrete' | 'gravel' | 'grassPaver' | 'open';
+  pts: [number, number][];
+}
+
+export interface GajaryMapData {
+  meta: MapMeta;
+  roads: RoadData[];
+  buildings: BuildingData[];
+  areas: AreaData[];
+  waterways: WaterwayData[];
+  barriers?: BarrierData[];
+  plotFences?: PlotFenceData[];
+  parkings?: ParkingData[];
+  crossings?: [number, number][];
+  powerPoles?: [number, number][];
+  pois: PoiData[];
+  benches: [number, number][];
+  busStops: BusStopData[];
+  cityLimits?: [number, number][];
+  /** [x, z, crown radius] from aerial imagery; those seen in a street photo add kind (0 broadleaf, 1 conifer, 2 thuja) and height. */
+  trees?: [number, number, number, number?, number?][];
+  /** [x, z, type] of poles seen in street photos; type 1 is a low steel post with a loudspeaker. */
+  streetPoles?: [number, number, number][];
+  surfaces?: SurfaceData[];
+  /** [x, z, yaw, kind] of small things seen in street photos. */
+  props?: [number, number, number, string][];
+  beds?: BedData[];
+  graves?: GraveData;
+  /** Bus waiting at the terminus in the orthophoto: x, z, yaw. */
+  parkedBus?: [number, number, number];
+}
+
+export interface ColliderBox {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  cx: number;
+  cz: number;
+  kind: string;
+  /** Exact outline. Without it the axis-aligned box itself is solid. */
+  pts?: [number, number][];
+  /** Height of a fence or wall; a jumping person clears it. */
+  top?: number;
+}
+
+export interface MissionStep {
+  label: string;
+  x: number;
+  z: number;
+  radius: number;
+  hint: string;
+}
+
+export interface MissionDef {
+  id: string;
+  title: string;
+  subtitle: string;
+  reward: number;
+  timeLimit?: number;
+  wantedOnStart?: number;
+  steps: MissionStep[];
+}

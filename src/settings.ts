@@ -1,0 +1,91 @@
+/** Everything the player can configure, kept in the browser. */
+export type Quality = 'auto' | 'low' | 'medium' | 'high' | 'custom';
+
+export interface Detail {
+  /** How far houses, roofs and trees are drawn, in metres. */
+  view: number;
+  /** How far small things (pots, fence wires, graves, signs) are drawn. */
+  detail: number;
+  /** 0 off, 1 near and soft, 2 wide and fine. */
+  shadows: 0 | 1 | 2;
+  /** Highest number of pixels per CSS pixel. */
+  pixels: number;
+  /** Fine aerial photograph on the ground (four times the memory). */
+  fineGround: boolean;
+  /** Cars nearer than this get their full model. */
+  carDetail: number;
+  /** Real light sources of street lamps at night. */
+  lights: number;
+  /** Villagers walking about. */
+  people: number;
+}
+
+export interface Settings extends Detail {
+  lang: 'sk' | 'en';
+  quality: Quality;
+  /** Lower the resolution by itself when the picture stutters. */
+  adaptive: boolean;
+  touch: 'auto' | 'on' | 'off';
+  sensitivity: number;
+  fps: boolean;
+}
+
+export const PRESETS: Record<'low' | 'medium' | 'high', Detail> = {
+  low: { view: 320, detail: 70, shadows: 0, pixels: 1.25, fineGround: false, carDetail: 20, lights: 0, people: 16 },
+  medium: { view: 600, detail: 130, shadows: 1, pixels: 1.5, fineGround: true, carDetail: 34, lights: 2, people: 28 },
+  high: { view: 1300, detail: 260, shadows: 2, pixels: 2, fineGround: true, carDetail: 60, lights: 4, people: 36 },
+};
+
+export const isTouchDevice = (): boolean => matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && !matchMedia('(any-pointer: fine)').matches);
+
+/** What suits this device: phones and weak machines get less. */
+export function autoPreset(): 'low' | 'medium' | 'high' {
+  const memory = (navigator as { deviceMemory?: number }).deviceMemory ?? 8;
+  const cores = navigator.hardwareConcurrency ?? 4;
+  if (isTouchDevice()) return memory >= 6 && cores >= 8 ? 'medium' : 'low';
+  return memory < 4 || cores < 4 ? 'low' : memory < 8 || cores < 8 ? 'medium' : 'high';
+}
+
+const KEY = 'gta-gajary-settings';
+
+function load(): Settings {
+  const slavic = /^(sk|cs)/i.test(navigator.language || 'sk');
+  const base: Settings = {
+    ...PRESETS[autoPreset()], quality: 'auto', lang: slavic ? 'sk' : 'en', adaptive: true, touch: 'auto', sensitivity: 1, fps: false,
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Settings>;
+    for (const k of Object.keys(base) as (keyof Settings)[]) {
+      if (typeof saved[k] === typeof base[k]) (base as unknown as Record<string, unknown>)[k] = saved[k];
+    }
+  } catch {
+    // Unreadable or blocked storage: play with the defaults
+  }
+  if (!(base.quality === 'auto' || base.quality === 'custom' || base.quality in PRESETS)) base.quality = 'auto';
+  if (base.lang !== 'en') base.lang = 'sk';
+  if (base.quality !== 'custom') Object.assign(base, PRESETS[base.quality === 'auto' ? autoPreset() : base.quality]);
+  return base;
+}
+
+export const settings: Settings = load();
+
+type Listener = (changed: (keyof Settings)[]) => void;
+const listeners: Listener[] = [];
+export const onSettings = (l: Listener): void => void listeners.push(l);
+
+/** Change settings, remember them and tell everyone. Touching a single detail makes the quality "custom". */
+export function setSettings(patch: Partial<Settings>): void {
+  const next = { ...patch };
+  if (next.quality && next.quality !== 'custom') Object.assign(next, PRESETS[next.quality === 'auto' ? autoPreset() : next.quality]);
+  else if (!next.quality && Object.keys(PRESETS.low).some((k) => k in next)) next.quality = 'custom';
+  const changed = (Object.keys(next) as (keyof Settings)[]).filter((k) => next[k] !== settings[k]);
+  Object.assign(settings, next);
+  try {
+    localStorage.setItem(KEY, JSON.stringify(settings));
+  } catch {
+    // Private mode: the choice lasts until the page is closed
+  }
+  if (changed.length) for (const l of listeners) l(changed);
+}
+
+export const touchOn = (): boolean => settings.touch === 'on' || (settings.touch === 'auto' && isTouchDevice());

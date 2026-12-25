@@ -1,0 +1,34 @@
+---
+title: "Interface, touch and languages"
+type: architecture
+summary: "HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys."
+updated: 2026-12-25
+tracks: [src/ui/HudAndStreetView.ts, src/ui/SettingsPanel.ts, src/ui/TouchControls.ts, src/ui/RealityCheckOverlay.ts, src/i18n.ts, src/style.css, index.html, public/manifest.webmanifest]
+---
+
+# Interface, touch and languages
+
+## Languages
+
+Slovak is the original, English the translation. In code: `tr('Mapa', 'Map')`. In `index.html`: Slovak text plus `data-en`
+(`data-en-title` for tooltips), applied by `translatePage()`. Texts are read again on a change through `refreshTexts`. The first
+language follows the browser: Slovak for `sk` and `cs`, else English. Signs in the village are not translated.
+
+## Touch and phones
+
+`TouchControls` draws a stick on the left and buttons on the right; dragging anywhere else turns the camera. It appears by itself
+on touch devices and can be switched with 🎮 (setting `touch`: auto, on, off). `body.touch` and `body.touch-device` select the layout in
+`style.css`. Upright, sideways and narrow windows have rules of their own. The page can be installed (`manifest.webmanifest`).
+
+## Parts
+
+- `HudAndStreetView`: radar and full map (drawn once, then reused), money, health, banners, fast travel, live Street View panel.
+- `SettingsPanel`: everything in [`settings.ts`](rendering-performance.md).
+- `RealityCheckOverlay` (key B): puts the camera where a stored [street picture](../sources/street-view.md) was taken and lays the
+  picture over the game. Works only with the dev server.
+- The start screen carries the credits of the map data. They are a licence condition and must stay.
+
+## Keys
+
+W A S D or arrows move, Space jumps, F or E gets in and out, N next mission, C camera, T time of day, V Street View, B comparison,
+G aerial photo, O settings, R radio, H horn, Tab map.

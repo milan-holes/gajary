@@ -1,0 +1,18 @@
+{
+  "project-wiki": {
+    "SessionStart": [
+      { "type": "command", "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/wiki.py\" hook", "timeout": 15 }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          { "type": "command", "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/wiki.py\" hook", "timeout": 10 }
+        ]
+      }
+    ],
+    "Stop": [
+      { "type": "command", "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/wiki.py\" hook", "timeout": 15 }
+    ]
+  }
+}

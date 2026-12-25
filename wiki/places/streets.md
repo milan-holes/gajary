@@ -1,0 +1,43 @@
+---
+title: "Streets"
+type: place
+summary: "All 15 named streets: length, look, landmarks, stored street picture, and what is still missing on each."
+updated: 2026-12-25
+---
+
+# Streets
+
+Looks were read from Street View images of July 2026 ([source](../sources/street-view.md)); lengths from OpenStreetMap. Only Hlavná and the northern
+bend of Športová have lane markings. Pavements and usual fences are coded in `PROFILES` in `src/world/StreetDetails.ts`.
+
+| Street | Length | Look | Picture |
+|---|---:|---|---|
+| Hlavná (III/1114) | 1,640 m | Main street, marked, sand-coloured pavers on both sides | `hlavna-11`, `hlavna-13` |
+| Skuteckého | 1,387 m | Civic side in the north with pavement, houses in the south | `skuteckeho-08` |
+| Športová | 1,312 m | Narrow, plastered walls and concrete fences | `sportova-15` |
+| Levárska (III/1102) | 1,183 m | Concrete and sheet-metal fences, pavement behind the poles | `levarska-07` |
+| Záhradná | 1,046 m | No kerbs, wood and concrete fences | `zahradna-05` |
+| Záhorácka | 826 m | One lane (4.5 m), sheet-metal fences, garages | `zahoracka-04` |
+| Pivovar | 778 m | One lane, mint-green corner house at Hlavná | `pivovar-02` |
+| Gagarinova | 698 m | Kerbs, narrow pavements, houses right on them | `gagarinova-04` |
+| Štúrova | 690 m | Winding, wooden fences, mixed houses | `sturova-04` |
+| Na Riadku | 684 m | Wide, stadium wall, bus stop on a green island | `na-riadku-06` |
+| Štefánikova | 653 m | Kerbs, pavements, grass strips | `stefanikova-04` |
+| Gráfova | 546 m | Pizzeria Kino, church side | `grafova-01` |
+| Továrenská | 489 m | Narrow, masonry walls, canal in the south | `tovarenska-01` |
+| Mládežnícka | 394 m | One lane, long village houses with the gable to the street | `mladeznicka-03` |
+| 1. mája | 320 m | Semi-detached houses of the 1970s and 80s, open lawns, hedges | `1-maja-02` |
+
+Unnamed roads and field tracks add about 27 km, mostly without Street View.
+
+## Known peculiarities
+
+- **1. mája, Továrenská, Športová:** the stored pictures `1-maja-02`, `tovarenska-01` and `sportova-15` all look **west** (270°). Older notes
+  assumed other directions and describe the wrong side of the street.
+- **1. mája, fences:** older notes put hedges on the north side only and open lawns in the south. The picture shows open lawns on both sides, and
+  the fence threshold was set accordingly. The later reading holds.
+- **Štúrova, eastern Záhradná, Štefánikova:** the street line fits worst here.
+- **Na Riadku 97B** is one outline but two houses: white in the south, grey in the north.
+- **Štefánikova** is spelt "Štefániková" in one address from Google. The official name has a short *a*.
+
+Missing objects by street are listed in [Open gaps](../open-gaps.md); buildings in [Landmarks](landmarks.md).

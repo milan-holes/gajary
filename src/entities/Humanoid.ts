@@ -1,0 +1,482 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+/**
+ * People as single skinned meshes: smooth lofted limbs and torso, a modelled face, and a small
+ * skeleton with knees and elbows. Colours live in the vertices, so everyone shares one material.
+ */
+export interface Look {
+  build: 'm' | 'f';
+  /** Overall height in metres. */
+  height: number;
+  /** 1 = average build. */
+  girth: number;
+  skin: number;
+  hair: number;
+  hairStyle: 'short' | 'long' | 'bun' | 'bald' | 'cap' | 'scarf';
+  top: number;
+  /** Second colour: jacket lining, cap or headscarf. */
+  accent: number;
+  sleeves: 'short' | 'long';
+  bottoms: number;
+  lower: 'trousers' | 'shorts' | 'skirt';
+  shoes: number;
+  beard?: boolean;
+  glasses?: boolean;
+}
+
+export type Pose = 'stand' | 'moto' | 'bicycle';
+
+const BONES = ['hips', 'spine', 'head', 'armL', 'foreL', 'armR', 'foreR', 'thighL', 'shinL', 'thighR', 'shinR'] as const;
+type BoneName = (typeof BONES)[number];
+const B = Object.fromEntries(BONES.map((n, i) => [n, i])) as Record<BoneName, number>;
+
+/** Joint positions in the bind pose, metres, for a 1.78 m figure facing +Z. */
+const JOINT: Record<BoneName, [number, number, number]> = {
+  hips: [0, 0.95, 0],
+  spine: [0, 1.06, 0],
+  head: [0, 1.5, 0],
+  armL: [0.195, 1.42, 0],
+  foreL: [0.232, 1.135, 0],
+  armR: [-0.195, 1.42, 0],
+  foreR: [-0.232, 1.135, 0],
+  thighL: [0.09, 0.92, 0],
+  shinL: [0.095, 0.5, 0],
+  thighR: [-0.09, 0.92, 0],
+  shinR: [-0.095, 0.5, 0],
+};
+const PARENT: Partial<Record<BoneName, BoneName>> = {
+  spine: 'hips', head: 'spine', armL: 'spine', foreL: 'armL', armR: 'spine', foreR: 'armR',
+  thighL: 'hips', shinL: 'thighL', thighR: 'hips', shinR: 'thighR',
+};
+
+interface Ring {
+  x?: number;
+  y: number;
+  z?: number;
+  rx: number;
+  rz: number;
+  color: THREE.Color;
+  /** Primary bone, secondary bone, weight of the secondary. */
+  skin: [number, number, number];
+}
+
+function finish(pos: number[], col: number[], si: number[], sw: number[], idx: number[]): THREE.BufferGeometry {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+  g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** While a simple figure is being built, everything gets fewer corners. */
+let coarse = false;
+
+/** Closed tube through elliptical rings listed from top to bottom. */
+function loft(rings: Ring[], corners = 14): THREE.BufferGeometry {
+  const seg = coarse ? Math.max(5, Math.round(corners * 0.45)) : corners;
+  const pos: number[] = [], col: number[] = [], si: number[] = [], sw: number[] = [], idx: number[] = [];
+  const vert = (x: number, y: number, z: number, r: Ring) => {
+    pos.push(x, y, z);
+    col.push(r.color.r, r.color.g, r.color.b);
+    si.push(r.skin[0], r.skin[1], 0, 0);
+    sw.push(1 - r.skin[2], r.skin[2], 0, 0);
+  };
+  for (const r of rings) {
+    for (let i = 0; i < seg; i++) {
+      const a = (i / seg) * Math.PI * 2;
+      vert((r.x ?? 0) + Math.cos(a) * r.rx, r.y, (r.z ?? 0) + Math.sin(a) * r.rz, r);
+    }
+  }
+  for (let k = 0; k < rings.length - 1; k++) {
+    for (let i = 0; i < seg; i++) {
+      const a = k * seg + i;
+      const b = k * seg + ((i + 1) % seg);
+      idx.push(a, b, a + seg, b, b + seg, a + seg);
+    }
+  }
+  const cap = (k: number, up: boolean) => {
+    const r = rings[k];
+    const c = pos.length / 3;
+    vert(r.x ?? 0, r.y, r.z ?? 0, r);
+    for (let i = 0; i < seg; i++) {
+      const a = k * seg + i;
+      const b = k * seg + ((i + 1) % seg);
+      if (up) idx.push(c, b, a);
+      else idx.push(c, a, b);
+    }
+  };
+  cap(0, true);
+  cap(rings.length - 1, false);
+  return finish(pos, col, si, sw, idx);
+}
+
+/** Ellipsoid (or part of one) bound to a single bone. */
+function blob(
+  bone: number, color: THREE.Color, x: number, y: number, z: number, rx: number, ry: number, rz: number,
+  opt: { seg?: number; theta?: [number, number]; phi?: [number, number]; rot?: [number, number, number] } = {}
+): THREE.BufferGeometry {
+  const n = coarse ? Math.max(5, Math.round((opt.seg ?? 10) * 0.5)) : opt.seg ?? 10;
+  const [p0, pl] = opt.phi ?? [0, Math.PI * 2];
+  const [t0, tl] = opt.theta ?? [0, Math.PI];
+  const s = new THREE.SphereGeometry(1, n, Math.max(coarse ? 3 : 4, Math.round(n * 0.7)), p0, pl, t0, tl);
+  s.scale(rx, ry, rz);
+  if (opt.rot) s.rotateX(opt.rot[0]).rotateY(opt.rot[1]).rotateZ(opt.rot[2]);
+  s.translate(x, y, z);
+  s.deleteAttribute('uv');
+  const c = s.attributes.position.count;
+  const col = new Float32Array(c * 3), si = new Uint16Array(c * 4), sw = new Float32Array(c * 4);
+  for (let i = 0; i < c; i++) {
+    color.toArray(col, i * 3);
+    si[i * 4] = bone;
+    sw[i * 4] = 1;
+  }
+  s.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  s.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4));
+  s.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+  return s;
+}
+
+const shade = (c: THREE.Color, k: number) => c.clone().multiplyScalar(k);
+
+function buildGeometry(l: Look): THREE.BufferGeometry {
+  const skin = new THREE.Color(l.skin);
+  const hair = new THREE.Color(l.hair);
+  const top = new THREE.Color(l.top);
+  const accent = new THREE.Color(l.accent);
+  const bottoms = new THREE.Color(l.bottoms);
+  const shoes = new THREE.Color(l.shoes);
+  const belt = new THREE.Color(0x2a211b);
+  const f = l.build === 'f';
+  const g = l.girth;
+  const parts: THREE.BufferGeometry[] = [];
+
+  // Torso: shoulders, chest, waist, hips. A short hem overlaps the trousers.
+  const T = (y: number, rx: number, rz: number, z: number, color: THREE.Color, w: number): Ring => ({
+    y, rx, rz, z, color, skin: [B.spine, B.hips, w],
+  });
+  parts.push(loft([
+    T(1.505, 0.056, 0.058, -0.012, skin, 0),
+    T(1.482, 0.066, 0.066, -0.012, shade(top, 0.8), 0),
+    T(1.462, 0.105, 0.076, -0.01, top, 0),
+    T(1.436, f ? 0.164 : 0.186, 0.088, -0.006, top, 0),
+    T(1.39, f ? 0.176 : 0.2, 0.106 * g, 0, top, 0),
+    T(1.31, f ? 0.165 : 0.19, (f ? 0.13 : 0.12) * g, f ? 0.016 : 0.006, top, 0),
+    T(1.22, (f ? 0.146 : 0.173) * g, (f ? 0.118 : 0.114) * g, f ? 0.008 : 0.006, top, 0.1),
+    T(1.12, (f ? 0.132 : 0.16) * g, 0.105 * g * g, 0.006 + (g - 1) * 0.12, top, 0.45),
+    T(1.03, (f ? 0.158 : 0.162) * g, 0.112 * g * g, 0.004 + (g - 1) * 0.1, top, 0.8),
+    T(0.955, (f ? 0.18 : 0.17) * g, 0.121 * g, 0, top, 1),
+    T(0.93, (f ? 0.184 : 0.172) * g, 0.123 * g, 0, shade(top, 0.72), 1),
+    T(0.928, (f ? 0.176 : 0.166) * g, 0.117 * g, 0, belt, 1),
+    T(0.9, (f ? 0.178 : 0.168) * g, 0.117 * g, 0, bottoms, 1),
+    T(0.835, 0.15 * g, 0.098 * g, 0, bottoms, 1),
+    T(0.8, 0.07, 0.05, 0, shade(bottoms, 0.8), 1),
+  ], 20));
+
+  // Neck
+  const N = (y: number, r: number, z: number, w: number): Ring => ({ y, rx: r, rz: r, z, color: skin, skin: [B.spine, B.head, w] });
+  parts.push(loft([N(1.6, f ? 0.045 : 0.053, 0.002, 1), N(1.54, f ? 0.044 : 0.053, -0.004, 0.7), N(1.475, f ? 0.046 : 0.054, -0.012, 0)], 12));
+
+  // Head: chin to crown, narrower jaw, brow and occiput
+  const H = (y: number, rx: number, rz: number, z: number): Ring => ({ y, rx, rz, z, color: skin, skin: [B.head, 0, 0] });
+  const jaw = f ? 0.88 : 1;
+  parts.push(loft([
+    H(1.785, 0.022, 0.028, -0.012), H(1.777, 0.046, 0.056, -0.011), H(1.757, 0.064, 0.08, -0.009), H(1.728, 0.074, 0.094, -0.005),
+    H(1.695, 0.0775, 0.099, -0.001), H(1.665, 0.0765, 0.098, 0.001), H(1.635, 0.0735, 0.092, 0.005), H(1.605, 0.068 * jaw, 0.082, 0.012),
+    H(1.58, 0.058 * jaw, 0.068, 0.023), H(1.562, 0.043 * jaw, 0.05, 0.036), H(1.553, 0.024 * jaw, 0.028, 0.046),
+  ], 18));
+
+  const lip = skin.clone().lerp(new THREE.Color(f ? 0xb0433f : 0x9c5047), f ? 0.65 : 0.45);
+  const white = new THREE.Color(0xe9e6e0);
+  const iris = new THREE.Color(l.hair < 0x505050 ? 0x3c2a1c : 0x4a6a80);
+  parts.push(
+    blob(B.head, skin, 0, 1.645, 0.103, 0.0125, 0.024, 0.014, { seg: 8, rot: [-0.25, 0, 0] }), // nose bridge
+    blob(B.head, skin, 0, 1.63, 0.111, 0.0165, 0.0115, 0.014, { seg: 8 }), // nose tip
+    blob(B.head, lip, 0, 1.603, 0.0905, 0.0235, 0.0045, 0.009, { seg: 8 }),
+    blob(B.head, lip, 0, 1.596, 0.0895, 0.019, 0.0055, 0.0095, { seg: 8 }),
+    blob(B.head, skin, 0, 1.567, 0.075, 0.022, 0.014, 0.014, { seg: 8 }) // chin
+  );
+  for (const s of [-1, 1]) {
+    parts.push(
+      blob(B.head, shade(skin, 0.82), s * 0.031, 1.668, 0.083, 0.0185, 0.0125, 0.012, { seg: 8 }), // socket and lids
+      blob(B.head, white, s * 0.031, 1.667, 0.0885, 0.0125, 0.0068, 0.0085, { seg: 8 }),
+      blob(B.head, iris, s * 0.0305, 1.667, 0.0945, 0.0055, 0.006, 0.0035, { seg: 6 }),
+      blob(B.head, hair.clone().lerp(skin, l.hairStyle === 'bald' ? 0.45 : 0.15), s * 0.032, 1.6895, 0.0915, 0.02, f ? 0.003 : 0.0046, 0.0075, { seg: 6, rot: [0, 0, -s * 0.12] }), // brow
+      blob(B.head, shade(skin, 0.93), s * 0.078, 1.655, -0.004, 0.0085, 0.028, 0.018, { seg: 8 }) // ear
+    );
+  }
+
+  // Hair, headgear, beard
+  const crown = (c: THREE.Color, k: number, from: number, lift = 0) =>
+    blob(B.head, c, 0, 1.688 + lift, -0.006, 0.0775 * k, 0.1 * k, 0.1 * k, { seg: 18, theta: [0, from], rot: [-0.36, 0, 0] });
+  if (l.hairStyle === 'bald') {
+    parts.push(blob(B.head, hair, 0, 1.66, -0.03, 0.0785, 0.045, 0.076, { seg: 14, phi: [Math.PI, Math.PI], theta: [0.9, 1.3] }));
+  } else if (l.hairStyle === 'scarf') {
+    parts.push(crown(accent, 1.18, 1.75), blob(B.head, accent, 0, 1.575, -0.022, 0.082, 0.1, 0.088, { seg: 14 }), blob(B.spine, accent, 0, 1.5, 0.045, 0.03, 0.035, 0.022));
+  } else {
+    parts.push(crown(hair, 1.12, 1.6));
+    parts.push(blob(B.head, hair, 0, 1.66, -0.034, 0.0815, f ? 0.088 : 0.07, 0.078, { seg: 14 }));
+    if (l.hairStyle === 'long') {
+      parts.push(
+        blob(B.head, hair, 0, 1.58, -0.058, 0.088, 0.135, 0.048, { seg: 14 }),
+        blob(B.head, hair, 0.074, 1.62, -0.01, 0.017, 0.095, 0.045), blob(B.head, hair, -0.074, 1.62, -0.01, 0.017, 0.095, 0.045)
+      );
+    }
+    if (l.hairStyle === 'bun') parts.push(blob(B.head, shade(hair, 0.92), 0, 1.735, -0.118, 0.038, 0.036, 0.034));
+    if (l.hairStyle === 'cap') {
+      parts.push(crown(accent, 1.17, 1.45, 0.006));
+      parts.push(blob(B.head, shade(accent, 0.8), 0, 1.716, 0.098, 0.066, 0.008, 0.062, { seg: 12, rot: [0.16, 0, 0] }));
+    }
+  }
+  if (l.beard) {
+    parts.push(
+      blob(B.head, shade(hair, 1.05), 0, 1.579, 0.036, 0.058, 0.036, 0.056, { seg: 14 }),
+      blob(B.head, hair, 0, 1.6125, 0.094, 0.027, 0.0055, 0.0085, { seg: 8 })
+    );
+  }
+  if (l.glasses) {
+    const dark = new THREE.Color(0x121316);
+    for (const s of [-1, 1]) {
+      parts.push(blob(B.head, dark, s * 0.034, 1.667, 0.101, 0.027, 0.0185, 0.0055, { seg: 12, rot: [0, s * 0.2, 0] }));
+      parts.push(blob(B.head, dark, s * 0.077, 1.674, 0.045, 0.003, 0.004, 0.056, { seg: 6 }));
+    }
+    parts.push(blob(B.head, dark, 0, 1.674, 0.108, 0.012, 0.003, 0.004, { seg: 6 }));
+  }
+
+  for (const s of [1, -1]) {
+    // Arms
+    const up = s > 0 ? B.armL : B.armR;
+    const lo = s > 0 ? B.foreL : B.foreR;
+    const slim = f ? 0.84 : 1;
+    const sleeve = l.sleeves === 'long' ? top : skin;
+    const A = (y: number, x: number, r: number, color: THREE.Color, a: number, b: number, w: number, z = 0): Ring => ({
+      x: s * x, y, z, rx: r * slim, rz: r * slim * 1.08, color, skin: [a, b, w],
+    });
+    parts.push(loft([
+      A(1.456, 0.16, 0.022, top, up, B.spine, 0.75),
+      A(1.442, 0.178, 0.04, top, up, B.spine, 0.5),
+      A(1.41, 0.194, 0.052, top, up, B.spine, 0.2),
+      A(1.35, 0.206, 0.053, top, up, lo, 0),
+      A(1.27, 0.217, 0.05, top, up, lo, 0),
+      A(1.262, 0.22, l.sleeves === 'long' ? 0.051 : 0.045, sleeve, up, lo, 0),
+      A(1.19, 0.227, 0.045, sleeve, up, lo, 0.12),
+      A(1.135, 0.232, 0.043, sleeve, up, lo, 0.5),
+      A(1.08, 0.236, 0.043, sleeve, up, lo, 0.88),
+      A(1.0, 0.241, 0.037, sleeve, up, lo, 1),
+      A(0.905, 0.246, l.sleeves === 'long' ? 0.034 : 0.027, sleeve, up, lo, 1),
+      A(0.895, 0.246, 0.026, skin, up, lo, 1),
+      A(0.86, 0.247, 0.025, skin, up, lo, 1),
+    ], 12));
+    // Hands with thumb and curled fingers
+    parts.push(
+      blob(lo, skin, s * 0.248, 0.832, 0.004, 0.019, 0.046, 0.037, { seg: 10 }),
+      blob(lo, shade(skin, 0.96), s * 0.243, 0.785, 0.009, 0.0165, 0.036, 0.032, { seg: 8, rot: [-0.25, 0, 0] }),
+      blob(lo, skin, s * 0.238, 0.828, 0.04, 0.0105, 0.032, 0.0125, { seg: 8, rot: [-0.45, 0, 0] })
+    );
+
+    // Legs
+    const th = s > 0 ? B.thighL : B.thighR;
+    const sh = s > 0 ? B.shinL : B.shinR;
+    const lowerCol = l.lower === 'trousers' ? bottoms : skin;
+    const loose = l.lower === 'trousers' ? 1 : 0.82;
+    const L = (y: number, x: number, r: number, color: THREE.Color, a: number, b: number, w: number, z = 0): Ring => ({
+      x: s * x, y, z, rx: r * (y > 0.6 ? g : 1), rz: r * 1.1 * (y > 0.6 ? g : 1), color, skin: [a, b, w],
+    });
+    parts.push(loft([
+      L(0.93, 0.086, 0.07, bottoms, th, B.hips, 0.7),
+      L(0.88, 0.09, 0.087, bottoms, th, B.hips, 0.4),
+      L(0.8, 0.093, 0.085, bottoms, th, sh, 0),
+      L(0.68, 0.094, 0.075, bottoms, th, sh, 0),
+      L(0.58, 0.095, l.lower === 'shorts' ? 0.074 : 0.064, bottoms, th, sh, 0.1),
+      L(0.572, 0.095, 0.062 * loose, l.lower === 'shorts' ? skin : bottoms, th, sh, 0.12),
+      L(0.5, 0.095, 0.058 * loose, lowerCol, th, sh, 0.5, 0.004),
+      L(0.43, 0.095, 0.056 * loose, lowerCol, th, sh, 0.9, -0.004),
+      L(0.35, 0.095, 0.057 * loose, lowerCol, th, sh, 1, -0.012),
+      L(0.22, 0.095, 0.05 * loose, lowerCol, th, sh, 1, -0.008),
+      L(0.1, 0.095, 0.05 * (l.lower === 'trousers' ? 1.04 : 0.7), lowerCol, th, sh, 1, -0.004),
+      L(0.07, 0.095, 0.05 * (l.lower === 'trousers' ? 1.06 : 0.7), shade(lowerCol, 0.8), th, sh, 1, 0),
+    ], 14));
+    // Shoes: sole, vamp, heel
+    const sole = shade(shoes, 0.35).lerp(new THREE.Color(0xd8d5cd), l.shoes > 0x808080 ? 0.8 : 0.1);
+    parts.push(
+      blob(sh, sole, s * 0.098, 0.016, 0.046, 0.046, 0.017, 0.132, { seg: 12 }),
+      blob(sh, shoes, s * 0.098, 0.045, 0.062, 0.042, 0.035, 0.104, { seg: 12 }),
+      blob(sh, shoes, s * 0.096, 0.06, -0.018, 0.04, 0.05, 0.055, { seg: 12 })
+    );
+  }
+
+  if (l.lower === 'skirt') {
+    const K = (y: number, rx: number, rz: number, w: number): Ring => ({ y, rx, rz, color: bottoms, skin: [B.hips, B.thighL, w] });
+    // Weighted to the hips only: it hangs, the legs move beneath it.
+    parts.push(loft([K(0.95, 0.178 * g, 0.12 * g, 0), K(0.85, 0.2 * g, 0.145 * g, 0), K(0.7, 0.215 * g, 0.175 * g, 0), K(0.52, 0.23 * g, 0.21 * g, 0)], 20));
+  }
+
+  // Jacket front: zip and collar
+  if (l.sleeves === 'long') {
+    // The zip follows the curve of the chest and belly
+    const front: [number, number][] = [[1.45, 0.08], [1.39, 0.106 * g], [1.31, (f ? 0.146 : 0.126) * g], [1.22, (f ? 0.126 : 0.12) * g], [1.12, 0.111 * g * g + (g - 1) * 0.12], [1.03, 0.116 * g * g + (g - 1) * 0.1], [0.955, 0.121 * g]];
+    for (let i = 0; i < front.length - 1; i++) {
+      const [ya, za] = front[i], [yb, zb] = front[i + 1];
+      parts.push(blob(B.spine, shade(accent, 0.8), 0, (ya + yb) / 2, (za + zb) / 2, 0.005, (ya - yb) * 0.62, 0.005, { seg: 6, rot: [Math.atan2(za - zb, ya - yb), 0, 0] }));
+    }
+    parts.push(loft([T(1.522, 0.07, 0.07, -0.012, shade(top, 0.88), 0), T(1.49, 0.078, 0.076, -0.012, shade(top, 0.88), 0), T(1.465, 0.085, 0.072, -0.01, top, 0)], 14));
+  }
+
+  // Lips, eyelids, zips: nobody sees them from across the street
+  const flat = (coarse ? parts.filter((p) => { p.computeBoundingSphere(); return p.boundingSphere!.radius > 0.03; }) : parts).map((p) => (p.index ? p.toNonIndexed() : p));
+  const merged = mergeGeometries(flat, false)!;
+  parts.forEach((p) => p.dispose());
+  return merged;
+}
+
+const sharedMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0, side: THREE.DoubleSide });
+
+export class Humanoid {
+  public readonly root = new THREE.Group();
+  private readonly bones: THREE.Bone[];
+  private readonly mesh: THREE.SkinnedMesh;
+  private readonly simple: THREE.BufferGeometry;
+  private full: THREE.BufferGeometry | null = null;
+  private blend = 0;
+
+  constructor(private readonly look: Look) {
+    this.bones = BONES.map((n) => {
+      const b = new THREE.Bone();
+      b.name = n;
+      return b;
+    });
+    BONES.forEach((n, i) => {
+      const [x, y, z] = JOINT[n];
+      const p = PARENT[n];
+      const [px, py, pz] = p ? JOINT[p] : [0, 0, 0];
+      this.bones[i].position.set(x - px, y - py, z - pz);
+      if (p) this.bones[B[p]].add(this.bones[i]);
+    });
+    coarse = true;
+    this.simple = buildGeometry(look);
+    coarse = false;
+    this.mesh = new THREE.SkinnedMesh(this.simple, sharedMaterial);
+    this.mesh.add(this.bones[B.hips]);
+    this.mesh.bind(new THREE.Skeleton(this.bones));
+    this.mesh.castShadow = true;
+    // Poses reach outside the bind-pose bounds; callers hide distant people themselves.
+    this.mesh.frustumCulled = false;
+    this.root.add(this.mesh);
+    this.root.scale.setScalar(look.height / 1.78);
+  }
+
+  /** Face, fingers and round limbs only for those who stand close. */
+  setDetail(near: boolean): void {
+    if (near) this.full ??= buildGeometry(this.look);
+    this.mesh.geometry = near ? this.full! : this.simple;
+  }
+
+  private rot(b: BoneName, x: number, y = 0, z = 0): void {
+    this.bones[B[b]].rotation.set(x, y, z);
+  }
+
+  /** Walk or run cycle; `speed` in m/s drives stride, arm swing, lean and knee lift. */
+  walk(phase: number, speed: number, dt: number): void {
+    const target = Math.min(1, speed / 1.3);
+    this.blend += (target - this.blend) * Math.min(1, dt * 9);
+    const k = this.blend;
+    const run = THREE.MathUtils.clamp((speed - 2.4) / 3.5, 0, 1) * k;
+    const swing = (0.42 + run * 0.42) * k;
+    const s = Math.sin(phase);
+    const knee = (p: number) => (0.08 + Math.max(0, Math.sin(p + 1.1)) * (0.75 + run * 0.95)) * k + 0.03;
+
+    // Negative X rotation swings a limb forward.
+    this.rot('thighL', -s * swing - run * 0.18, 0, 0.02);
+    this.rot('thighR', s * swing - run * 0.18, 0, -0.02);
+    this.rot('shinL', knee(phase + Math.PI / 2 - 0.4));
+    this.rot('shinR', knee(phase - Math.PI / 2 - 0.4));
+    this.rot('armL', s * swing * 0.9, 0, 0.07 + run * 0.06);
+    this.rot('armR', -s * swing * 0.9, 0, -0.07 - run * 0.06);
+    const elbow = -(0.16 + 0.14 * k + run * 1.25);
+    this.rot('foreL', elbow + s * 0.12 * k);
+    this.rot('foreR', elbow - s * 0.12 * k);
+    const breathe = Math.sin(performance.now() * 0.0016) * 0.012 * (1 - k);
+    this.rot('spine', 0.03 * k + run * 0.17 + breathe, -s * 0.09 * k);
+    this.rot('head', -run * 0.12 - breathe, s * 0.07 * k);
+    this.rot('hips', 0, s * 0.07 * k, Math.cos(phase) * 0.025 * k);
+    this.bones[B.hips].position.y = JOINT.hips[1] - 0.012 * k + Math.abs(Math.cos(phase)) * (0.022 + run * 0.03) * k;
+  }
+
+  airborne(): void {
+    this.rot('thighL', -0.7);
+    this.rot('thighR', -0.15);
+    this.rot('shinL', 0.95);
+    this.rot('shinR', 0.6);
+    this.rot('armL', -0.5, 0, 0.5);
+    this.rot('armR', -0.3, 0, -0.5);
+  }
+
+  /** Seated on a two-wheeler; root origin stays on the ground below the saddle. */
+  ride(pose: 'moto' | 'bicycle', saddle: number, crank: number, steer: number): void {
+    const s = this.root.scale.y;
+    this.bones[B.hips].position.y = saddle / s + 0.1;
+    const moto = pose === 'moto';
+    const lean = moto ? 0.22 : 0.42;
+    this.rot('hips', 0);
+    this.rot('spine', lean);
+    this.rot('head', -lean * 0.85, steer * 0.3);
+    for (const [side, sign, ph] of [['L', 1, 0], ['R', -1, Math.PI]] as const) {
+      if (moto) {
+        this.rot(`thigh${side}`, -1.28, 0, sign * 0.24);
+        this.rot(`shin${side}`, 1.42);
+        this.rot(`arm${side}`, -1.05 - lean, 0, sign * 0.2);
+        this.rot(`fore${side}`, -0.38);
+      } else {
+        // Two-bone leg solved against the pedal circle
+        const px = 0.12 + Math.sin(crank + ph) * 0.17;
+        const py = -(saddle + 0.07 - 0.36) + Math.cos(crank + ph) * 0.17;
+        const a = 0.42 * s, b = 0.45 * s;
+        const d = Math.min(a + b - 0.01, Math.hypot(px, py));
+        const hip = Math.acos(THREE.MathUtils.clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1));
+        const knee = Math.acos(THREE.MathUtils.clamp((a * a + b * b - d * d) / (2 * a * b), -1, 1));
+        this.rot(`thigh${side}`, -(Math.atan2(px, -py) + hip), 0, sign * 0.02);
+        this.rot(`shin${side}`, Math.PI - knee);
+        this.rot(`arm${side}`, -0.98 - lean * 0.6, 0, sign * 0.12);
+        this.rot(`fore${side}`, -0.25);
+      }
+    }
+  }
+}
+
+const pick = <T,>(list: readonly T[], r: number): T => list[Math.floor(r * list.length) % list.length];
+
+/** A plausible villager; `i` seeds the variation. */
+export function villagerLook(i: number): Look {
+  const r = (k: number) => {
+    const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  const female = i % 2 === 1;
+  const old = r(1) < 0.35;
+  const hair = old ? pick([0xb8b4ac, 0x8d8a84, 0xd9d6cf], r(2)) : pick([0x2b1d14, 0x4b3322, 0x6b4a2c, 0x1c1614, 0xa57c48, 0x7c3f22], r(2));
+  const top = pick([0x7b2f32, 0x2f4a6b, 0x55613c, 0x8a8378, 0x32363d, 0xb9b2a2, 0x4c6d7c, 0xa8683c, 0xd8d5cc, 0x6a4a6e], r(3));
+  return {
+    build: female ? 'f' : 'm',
+    height: (female ? 1.65 : 1.78) + (r(4) - 0.5) * 0.14,
+    girth: (old ? 1.08 : 0.97) + r(5) * 0.16,
+    skin: pick([0xe3b594, 0xd9a582, 0xecc3a5, 0xcf9a76], r(6)),
+    hair,
+    hairStyle: female ? (old ? pick(['scarf', 'bun', 'short'] as const, r(7)) : pick(['long', 'bun', 'long'] as const, r(7))) : pick(old ? (['cap', 'bald', 'short'] as const) : (['short', 'short', 'cap'] as const), r(7)),
+    top,
+    accent: pick([0x3a4a39, 0x7a2e2b, 0x27364d, 0xc9bfa8, 0x4a4038], r(8)),
+    sleeves: r(9) < 0.45 ? 'short' : 'long',
+    bottoms: pick([0x2c3a52, 0x3d4a61, 0x26282c, 0x5a5243, 0x6d675b], r(10)),
+    lower: female && old ? 'skirt' : r(11) < 0.15 ? 'shorts' : 'trousers',
+    shoes: pick([0x2a211b, 0x1b1b1d, 0xdeddd8, 0x5a3f2b], r(12)),
+    beard: !female && r(13) < 0.3,
+    glasses: false,
+  };
+}
+
+export const PLAYER_LOOK: Look = {
+  build: 'm', height: 1.82, girth: 1.0, skin: 0xdba987, hair: 0x2a1c14, hairStyle: 'short', top: 0x2b3f5c, accent: 0xb8bcc2,
+  sleeves: 'long', bottoms: 0x31415c, lower: 'trousers', shoes: 0xe4e2dc, beard: true, glasses: true,
+};

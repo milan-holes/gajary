@@ -1,0 +1,1116 @@
+import * as THREE from 'three';
+import type { GajaryWorld } from '../world/GajaryWorld';
+import type { TextureBundle } from '../textures';
+import type { RoadData } from '../types';
+import { BUS, bikeModel, busModel, carModel, carWheel, simpleBike, simpleCar, type BikeKind, type CarBody } from './VehicleModels';
+import { settings } from '../settings';
+import { tr } from '../i18n';
+import { planParkedFleet } from './ParkedFleet';
+
+export type VehicleKind =
+  | 'octavia' | 'felicia' | 'sport' | 'tractor' | 'police' | 'firetruck'
+  | 'fabia' | 'golf' | 'suv' | 'van' | 'bus'
+  | BikeKind;
+
+const CAR_BODY: Partial<Record<VehicleKind, CarBody>> = {
+  octavia: 'wagon', police: 'wagon', felicia: 'hatch', fabia: 'hatch', golf: 'hatch', sport: 'coupe', suv: 'suv', van: 'van',
+};
+
+export interface VehicleSpec {
+  kind: VehicleKind;
+  name: string;
+  maxSpeed: number; // m/s
+  accel: number;
+  turnSpeed: number;
+  width: number;
+  length: number;
+  height: number;
+  maxHp: number;
+  /** Two-wheelers: the rider stays visible, the machine leans, no roof over your head. */
+  bike?: 'moto' | 'bicycle';
+}
+
+const SPECS: Record<VehicleKind, VehicleSpec> = {
+  octavia: {
+    kind: 'octavia',
+    name: 'Škoda Octavia Combi',
+    maxSpeed: 31,
+    accel: 16,
+    turnSpeed: 2.35,
+    width: 1.9,
+    length: 4.5,
+    height: 1.45,
+    maxHp: 110,
+  },
+  felicia: {
+    kind: 'felicia',
+    name: 'Škoda Felicia 1.3 MPI',
+    maxSpeed: 28,
+    accel: 15,
+    turnSpeed: 2.65,
+    width: 1.75,
+    length: 4.0,
+    height: 1.4,
+    maxHp: 90,
+  },
+  sport: {
+    kind: 'sport',
+    name: 'Záhorie GT Coupé',
+    maxSpeed: 42,
+    accel: 24,
+    turnSpeed: 2.75,
+    width: 1.95,
+    length: 4.45,
+    height: 1.25,
+    maxHp: 100,
+  },
+  tractor: {
+    kind: 'tractor',
+    name: 'Zetor 7211 Traktor',
+    maxSpeed: 18,
+    accel: 11,
+    turnSpeed: 2.0,
+    width: 2.1,
+    length: 4.1,
+    height: 2.55,
+    maxHp: 220,
+  },
+  police: {
+    kind: 'police',
+    name: 'POLÍCIA SR — Škoda Patrol',
+    maxSpeed: 36,
+    accel: 21,
+    turnSpeed: 2.6,
+    width: 1.92,
+    length: 4.55,
+    height: 1.5,
+    maxHp: 130,
+  },
+  firetruck: {
+    kind: 'firetruck',
+    name: 'DHZO Gajary — Tatra Hasiči',
+    maxSpeed: 26,
+    accel: 13,
+    turnSpeed: 1.85,
+    width: 2.45,
+    length: 6.8,
+    height: 2.85,
+    maxHp: 260,
+  },
+  fabia: { kind: 'fabia', name: 'Škoda Fabia', maxSpeed: 29, accel: 15, turnSpeed: 2.6, width: 1.7, length: 3.95, height: 1.45, maxHp: 95 },
+  golf: { kind: 'golf', name: 'Volkswagen Golf', maxSpeed: 33, accel: 17, turnSpeed: 2.55, width: 1.72, length: 3.95, height: 1.43, maxHp: 100 },
+  suv: { kind: 'suv', name: 'Nissan X-Trail', maxSpeed: 32, accel: 15, turnSpeed: 2.2, width: 1.88, length: 4.55, height: 1.7, maxHp: 140 },
+  van: { kind: 'van', name: 'Peugeot Rifter', maxSpeed: 28, accel: 13, turnSpeed: 2.2, width: 1.88, length: 4.45, height: 1.85, maxHp: 130 },
+  bus: { kind: 'bus', name: 'ARRIVA — linka 260', maxSpeed: 24, accel: 7, turnSpeed: 0.95, width: BUS.wid, length: BUS.len, height: BUS.high, maxHp: 320 },
+  jawa: { kind: 'jawa', name: 'Jawa 350', maxSpeed: 35, accel: 19, turnSpeed: 2.7, width: 0.75, length: 2.1, height: 1.1, maxHp: 60, bike: 'moto' },
+  babetta: { kind: 'babetta', name: 'Moped Babetta 210', maxSpeed: 13, accel: 7, turnSpeed: 2.9, width: 0.65, length: 1.75, height: 1.05, maxHp: 45, bike: 'moto' },
+  bicycle: { kind: 'bicycle', name: 'Bicykel', maxSpeed: 9.5, accel: 4.5, turnSpeed: 2.9, width: 0.6, length: 1.8, height: 1.05, maxHp: 30, bike: 'bicycle' },
+};
+
+export interface Vehicle {
+  id: number;
+  spec: VehicleSpec;
+  mesh: THREE.Group;
+  bodyMat: THREE.MeshStandardMaterial;
+  wheels: THREE.Object3D[];
+  frontWheels: THREE.Object3D[];
+  headlights: THREE.MeshBasicMaterial;
+  taillights: THREE.MeshBasicMaterial;
+  wheelR: number;
+  /** Bicycle crank assembly and its current angle. */
+  crank?: THREE.Object3D;
+  crankAngle: number;
+  roll: number;
+  /** Standing at the kerb, empty: skipped by simulation until someone takes it. */
+  parked: boolean;
+  beaconRed?: THREE.MeshBasicMaterial;
+  beaconBlue?: THREE.MeshBasicMaterial;
+  x: number;
+  y: number;
+  z: number;
+  vy: number;
+  yaw: number;
+  speed: number;
+  lateralSpeed: number;
+  steerAngle: number;
+  hp: number;
+  isPlayer: boolean;
+  isPolice: boolean;
+  aiRoad?: RoadData;
+  aiSegIdx: number;
+  aiDir: number;
+  aiPauseTimer: number;
+  /** Driven by the bus line, not by the traffic code. */
+  onLine?: boolean;
+}
+
+/** Vehicle name in the player's language. */
+export function vehicleName(v: Vehicle): string {
+  const en: Partial<Record<VehicleKind, string>> = {
+    tractor: 'Zetor 7211 Tractor', police: 'SLOVAK POLICE — Škoda Patrol', firetruck: 'DHZO Gajary — Tatra Fire Engine',
+    babetta: 'Babetta 210 Moped', bicycle: 'Bicycle', bus: 'ARRIVA — line 260',
+  };
+  return tr(v.spec.name, en[v.spec.kind] ?? v.spec.name);
+}
+
+export interface DriveControls {
+  throttle: number; // -1..1
+  steer: number;    // -1..1
+  handbrake: boolean;
+}
+
+const STAND_LEAN = 0.13;
+const SHARED = {
+  glass: new THREE.MeshStandardMaterial({ color: 0x1b2229, roughness: 0.08, metalness: 0.55, transparent: true, opacity: 0.86, side: THREE.DoubleSide }),
+  trim: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.25, side: THREE.DoubleSide }),
+};
+const DISTANT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+
+/** All number plates on one picture, so that hundreds of cars share a single small texture. */
+class PlateSheet {
+  private readonly canvas = document.createElement('canvas');
+  private readonly ctx: CanvasRenderingContext2D;
+  private readonly geos: THREE.BufferGeometry[] = [];
+  private used = 0;
+  public readonly material: THREE.MeshLambertMaterial;
+
+  constructor() {
+    this.canvas.width = this.canvas.height = 1024;
+    this.ctx = this.canvas.getContext('2d')!;
+    const map = new THREE.CanvasTexture(this.canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 4;
+    this.material = new THREE.MeshLambertMaterial({ map });
+  }
+
+  /** A plate-sized quad showing this number. */
+  add(picture: CanvasImageSource): THREE.BufferGeometry {
+    const n = this.used++ % 256;
+    if (this.geos[n]) return this.geos[n];
+    const [cx, cy] = [n % 8, Math.floor(n / 8)];
+    this.ctx.drawImage(picture, cx * 128, cy * 32, 128, 32);
+    this.material.map!.needsUpdate = true;
+    const g = new THREE.PlaneGeometry(0.52, 0.13);
+    const uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (cx + uv.getX(i)) / 8, 1 - (cy + 1 - uv.getY(i)) / 32);
+    return (this.geos[n] = g);
+  }
+}
+
+let policeTex: THREE.CanvasTexture | null = null;
+function policeText(): THREE.CanvasTexture {
+  if (policeTex) return policeTex;
+  const c = document.createElement('canvas');
+  c.width = 384;
+  c.height = 52;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 44px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('P O L Í C I A', 192, 28);
+  policeTex = new THREE.CanvasTexture(c);
+  policeTex.colorSpace = THREE.SRGBColorSpace;
+  return policeTex;
+}
+
+export class VehicleSystem {
+  public readonly group = new THREE.Group();
+  public readonly vehicles: Vehicle[] = [];
+
+  private nextId = 1;
+  private world: GajaryWorld;
+  private textures: TextureBundle;
+  private smokeParticles: { mesh: THREE.Mesh; life: number; vx: number; vy: number; vz: number }[] = [];
+  private smokeGeo = new THREE.SphereGeometry(0.35, 6, 6);
+  private smokeMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.55 });
+  private nightLightsOn = false;
+  private readonly plates = new PlateSheet();
+  /** Distant vehicles: one instanced mesh per model. */
+  private readonly distant = new Map<VehicleKind, THREE.InstancedMesh>();
+
+  constructor(world: GajaryWorld, textures: TextureBundle) {
+    this.world = world;
+    this.textures = textures;
+    this.spawnInitialVillageFleet();
+  }
+
+  private plate(code: string): THREE.Mesh {
+    const tex = this.textures.createPlateTexture(code);
+    const mesh = new THREE.Mesh(this.plates.add(tex.image as HTMLCanvasElement), this.plates.material);
+    tex.dispose();
+    return mesh;
+  }
+
+  /** Full models close by, simple instanced ones further off, nothing beyond that. */
+  private showByDistance(eye: { x: number; z: number }): void {
+    const near = settings.carDetail;
+    const reach = Math.min(settings.view * 0.6, 260);
+    const counts = new Map<VehicleKind, number>();
+    for (const v of this.vehicles) {
+      const kind = v.spec.kind;
+      const d = Math.hypot(v.x - eye.x, v.z - eye.z);
+      const big = kind === 'tractor' || kind === 'firetruck' || kind === 'bus' || kind === 'police';
+      const full = v.isPlayer || d < (big ? Math.max(near * 2, 70) : v.spec.bike ? near * 0.8 : near) || (kind === 'bus' && d < 260);
+      if (full) {
+        if (!v.mesh.parent) this.group.add(v.mesh);
+        v.mesh.visible = true;
+        continue;
+      }
+      if (v.mesh.parent) this.group.remove(v.mesh);
+      if (d > (v.spec.bike ? Math.min(reach, 90) : reach)) continue;
+      const body = CAR_BODY[kind];
+      if (!body && !v.spec.bike) {
+        // Rare machines: keep their own model a little further
+        if (d < 160) this.group.add(v.mesh);
+        continue;
+      }
+      let far = this.distant.get(kind);
+      if (!far) {
+        far = new THREE.InstancedMesh(body ? simpleCar(body) : simpleBike(kind as BikeKind), DISTANT, 128);
+        far.setColorAt(0, v.bodyMat.color);
+        far.frustumCulled = false;
+        far.castShadow = true;
+        this.distant.set(kind, far);
+        this.group.add(far);
+      }
+      const n = counts.get(kind) ?? 0;
+      if (n >= 128) continue;
+      v.mesh.updateMatrix();
+      far.setMatrixAt(n, v.mesh.matrix);
+      far.setColorAt(n, v.bodyMat.color);
+      counts.set(kind, n + 1);
+    }
+    for (const [kind, m] of this.distant) {
+      m.count = counts.get(kind) ?? 0;
+      m.visible = m.count > 0;
+      m.instanceMatrix.needsUpdate = true;
+      m.instanceColor!.needsUpdate = true;
+    }
+  }
+
+  private spawnInitialVillageFleet(): void {
+    // 1. Hero parked cars right in central Gajary so players have immediate choices!
+    // Right on Hlavná in front of Kostol Zvestovania Pána & Pizzeria Kino
+    this.spawnVehicle('sport', -20, 37.5, 1.15, 0xdc2626, 'MA-777GJ');
+    this.spawnVehicle('octavia', -54, 24, 1.15, 0xcbd5e1, 'MA-420GJ');
+    this.spawnVehicle('felicia', -66, -12, -0.45, 0xeab308, 'MA-102GA'); // By Pizzeria Kino
+    // DHZO Gajary Fire Truck right outside the real Fire Station!
+    this.spawnVehicle('firetruck', 18, -36, -0.35, 0xdc2626, 'MA-150HZ');
+    // Zetor Tractor near ŠK Gajary / agricultural edge & Obecný úrad
+    this.spawnVehicle('tractor', -94, -530, 0.2, 0xb91c1c, 'MA-072ZT');
+    this.spawnVehicle('octavia', 92, 66, 1.2, 0x2563eb, 'MA-315GJ'); // By COOP Jednota
+    this.spawnVehicle('sport', 176, -214, 0.3, 0xf97316, 'MA-999GJ'); // By RAJA PNEU
+    this.spawnVehicle('felicia', 368, 178, 1.4, 0x16a34a, 'MA-214GA'); // By Pohostinstvo Čermák
+    this.spawnVehicle('tractor', -385, -628, 0.9, 0xdc2626, 'MA-037ZT'); // Near WWII Bunker
+
+    // Parked cars, motorbikes and bicycles all over the village, unlocked
+    for (const p of planParkedFleet(this.world)) {
+      if (this.vehicles.some((v) => Math.hypot(v.x - p.x, v.z - p.z) < (v.spec.bike ? 1.1 : 3.4))) continue;
+      this.spawnVehicle(p.kind, p.x, p.z, p.yaw, p.color, p.plate);
+    }
+    for (const v of this.vehicles) {
+      v.parked = true;
+      // Hand-placed cars: nudge clear of walls and fences
+      for (let i = 0; i < 4; i++) {
+        const c = this.world.resolveCircleCollision(v.x, v.z, v.spec.width * 0.72);
+        if (!c.hit) break;
+        v.x = c.x;
+        v.z = c.z;
+      }
+      this.pose(v);
+    }
+
+    // 2. AI Traffic cars cruising real Gajary streets!
+    const trafficRoads = this.world.drivableRoads.filter(
+      (r) => ['Hlavná', 'Levárska', 'Športová', 'Záhorácka', 'Skuteckého', 'Záhradná', 'Gagarinova'].includes(r.name) && r.pts.length >= 3
+    );
+    const colors = [0x94a3b8, 0x1e3a8a, 0x991b1b, 0x065f46, 0xf8fafc, 0x334155, 0xd97706];
+    const kinds: VehicleKind[] = ['octavia', 'felicia', 'suv', 'golf', 'van', 'tractor', 'fabia'];
+
+    for (let i = 0; i < 14 && trafficRoads.length > 0; i++) {
+      const road = trafficRoads[i % trafficRoads.length];
+      const seg = Math.min(road.pts.length - 2, Math.floor((i * 3) % (road.pts.length - 1)));
+      const [x1, z1] = road.pts[seg];
+      const [x2, z2] = road.pts[seg + 1];
+      const yaw = Math.atan2(x2 - x1, z2 - z1);
+      const kind = kinds[i % kinds.length];
+      const v = this.spawnVehicle(
+        kind,
+        (x1 + x2) * 0.5,
+        (z1 + z2) * 0.5,
+        yaw,
+        colors[i % colors.length],
+        `MA-${120 + i * 17}GJ`
+      );
+      v.aiRoad = road;
+      v.aiSegIdx = seg;
+      v.aiDir = i % 2 === 0 ? 1 : -1;
+    }
+
+    // 3. Two Slovak POLÍCIA SR Patrol Cars patrolling Gajary!
+    const policeStarts = [
+      { x: 165, z: 108, yaw: -1.1 },
+      { x: 195, z: -120, yaw: 0.3 },
+    ];
+    policeStarts.forEach((ps, i) => {
+      const pv = this.spawnVehicle('police', ps.x, ps.z, ps.yaw, 0xffffff, `MA-158P${i + 1}`);
+      // Patrol the street they stand on, starting from its nearest bend
+      const on = this.world.index.nearestRoad(ps.x, ps.z, 120, (r) => r.drivable && r.name !== '' && r.pts.length >= 3);
+      if (on) {
+        const pts = on.road.pts;
+        let k = 0;
+        pts.forEach(([x, z], n) => {
+          if (Math.hypot(x - on.x, z - on.z) < Math.hypot(pts[k][0] - on.x, pts[k][1] - on.z)) k = n;
+        });
+        pv.aiRoad = on.road;
+        pv.aiSegIdx = k;
+        pv.aiDir = k < pts.length - 1 ? 1 : -1;
+        [pv.x, pv.z] = pts[k];
+      }
+    });
+  }
+
+  public spawnVehicle(
+    kind: VehicleKind,
+    x: number,
+    z: number,
+    yaw: number,
+    colorHex: number,
+    plateCode = 'MA-420GJ'
+  ): Vehicle {
+    const spec = SPECS[kind];
+    const root = new THREE.Group();
+    root.position.set(x, 0, z);
+    root.rotation.order = 'YXZ';
+    root.rotation.y = yaw;
+    const carBody = CAR_BODY[kind];
+
+    const bodyMat = new THREE.MeshStandardMaterial({
+      color: colorHex,
+      roughness: 0.28,
+      metalness: 0.3,
+      side: THREE.DoubleSide,
+    });
+    const glassMat = new THREE.MeshStandardMaterial({
+      color: 0x1e293b,
+      roughness: 0.15,
+      metalness: 0.6,
+    });
+    const darkMat = new THREE.MeshLambertMaterial({ color: 0x18181b });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xd4d4d8, metalness: 0.8, roughness: 0.2 });
+    const headlights = new THREE.MeshBasicMaterial({ color: 0xaeb6bd });
+    const taillights = new THREE.MeshBasicMaterial({ color: 0x6d1212 });
+
+    let beaconRed: THREE.MeshBasicMaterial | undefined;
+    let beaconBlue: THREE.MeshBasicMaterial | undefined;
+
+    if (kind === 'tractor') {
+      // Classic Red Zetor 7211 Tractor!
+      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.05, 2.2), bodyMat);
+      hood.position.set(0, 1.15, 0.75);
+      hood.castShadow = true;
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.35, 1.45), glassMat);
+      cab.position.set(0, 1.9, -0.75);
+      const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.18, 1.65), new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
+      cabRoof.position.set(0, 2.62, -0.75);
+      const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.4, 6), darkMat);
+      exhaust.position.set(0.58, 1.85, 1.25);
+      root.add(hood, cab, cabRoof, exhaust);
+    } else if (kind === 'firetruck') {
+      // DHZO Gajary Fire Truck
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(spec.width, 1.75, spec.length), bodyMat);
+      chassis.position.set(0, 1.35, 0);
+      chassis.castShadow = true;
+      const stripe = new THREE.Mesh(
+        new THREE.BoxGeometry(spec.width + 0.04, 0.32, spec.length - 0.1),
+        new THREE.MeshBasicMaterial({ color: 0xf8fafc })
+      );
+      stripe.position.set(0, 1.15, 0);
+      const windshield = new THREE.Mesh(new THREE.BoxGeometry(spec.width - 0.2, 0.72, 0.15), glassMat);
+      windshield.position.set(0, 1.8, spec.length * 0.5 - 0.02);
+      const ladder = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.25, 4.6), chromeMat);
+      ladder.position.set(0, 2.38, -0.7);
+      beaconBlue = new THREE.MeshBasicMaterial({ color: 0x3b82f6 });
+      const lightbar = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.24, 0.32), beaconBlue);
+      lightbar.position.set(0, 2.38, spec.length * 0.36);
+      root.add(chassis, stripe, windshield, ladder, lightbar);
+    } else if (kind === 'bus') {
+      return this.spawnBus(root, bodyMat, headlights, taillights, plateCode, x, z, yaw);
+    } else if (spec.bike) {
+      return this.spawnBike(kind as BikeKind, root, bodyMat, headlights, taillights, plateCode, x, z, yaw);
+    } else {
+      const m = carModel(carBody!);
+      const add = (geo: THREE.BufferGeometry, mat: THREE.Material, cast = false) => {
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.castShadow = cast;
+        root.add(mesh);
+      };
+      add(m.paint, bodyMat, true);
+      if (m.glass) add(m.glass, SHARED.glass, true);
+      add(m.trim, SHARED.trim);
+      add(m.head, headlights);
+      add(m.tail, taillights);
+
+      // Slovak POLÍCIA SR livery & flashing red/blue lightbar!
+      if (kind === 'police') {
+        // Reflective green stripes with yellow edging along both sides, as on Slovak patrol cars
+        const half = m.shape.wid / 2 + 0.006;
+        for (const side of [1, -1]) {
+          for (const [y, h, c] of [[0.72, 0.15, 0x1c7a3e], [0.625, 0.03, 0xf2d21b], [0.815, 0.03, 0xf2d21b]]) {
+            const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.012, h, 1.9), new THREE.MeshStandardMaterial({ color: c, roughness: 0.4 }));
+            stripe.position.set(side * half, y, 0.04);
+            root.add(stripe);
+          }
+          const text = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.2), new THREE.MeshStandardMaterial({ map: policeText(), transparent: true, roughness: 0.4 }));
+          text.position.set(side * (half + 0.012), 0.72, 0.04);
+          text.rotation.y = (side * Math.PI) / 2;
+          root.add(text);
+        }
+
+        beaconRed = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+        beaconBlue = new THREE.MeshBasicMaterial({ color: 0x3b82f6 });
+        const barL = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.11, 0.24), beaconRed);
+        barL.position.set(-0.3, 1.56, -0.25);
+        const barR = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.11, 0.24), beaconBlue);
+        barR.position.set(0.3, 1.56, -0.25);
+        root.add(barL, barR);
+      }
+    }
+
+    // Headlights & Taillights
+    const hlGeo = new THREE.BoxGeometry(0.36, 0.18, 0.08);
+    for (const sx of carBody ? [] : [-1, 1]) {
+      const hl = new THREE.Mesh(hlGeo, headlights);
+      hl.position.set(sx * (spec.width * 0.34), 0.72, spec.length * 0.5 + 0.02);
+      const tl = new THREE.Mesh(hlGeo, taillights);
+      tl.position.set(sx * (spec.width * 0.34), 0.72, -spec.length * 0.5 - 0.02);
+      root.add(hl, tl);
+    }
+
+    // Slovak Malacky (MA) License Plate
+    const plateRear = this.plate(plateCode);
+    const half = carBody ? carModel(carBody).shape.len / 2 : spec.length / 2 + 0.11;
+    plateRear.position.set(0, carBody ? 0.58 : 0.52, -half - 0.012);
+    plateRear.rotation.y = Math.PI;
+    root.add(plateRear);
+    if (carBody) {
+      const plateFront = new THREE.Mesh(plateRear.geometry, plateRear.material);
+      plateFront.position.set(0, 0.45, half + 0.012);
+      root.add(plateFront);
+    }
+
+    // Wheels (rotating + front steering pivots)
+    const wheels: THREE.Object3D[] = [];
+    const frontWheels: THREE.Object3D[] = [];
+    const wheelPositions =
+      kind === 'tractor'
+        ? [
+            { x: -0.92, y: 0.45, z: 1.35, r: 0.45, w: 0.28, front: true },
+            { x: 0.92, y: 0.45, z: 1.35, r: 0.45, w: 0.28, front: true },
+            { x: -1.02, y: 0.8, z: -1.05, r: 0.8, w: 0.46, front: false },
+            { x: 1.02, y: 0.8, z: -1.05, r: 0.8, w: 0.46, front: false },
+          ]
+        : [
+            { x: -spec.width * 0.5, y: 0.36, z: spec.length * 0.32, r: 0.36, w: 0.26, front: true },
+            { x: spec.width * 0.5, y: 0.36, z: spec.length * 0.32, r: 0.36, w: 0.26, front: true },
+            { x: -spec.width * 0.5, y: 0.36, z: -spec.length * 0.32, r: 0.36, w: 0.26, front: false },
+            { x: spec.width * 0.5, y: 0.36, z: -spec.length * 0.32, r: 0.36, w: 0.26, front: false },
+          ];
+
+    const carWheels = carBody ? carModel(carBody).wheels.map((w) => ({ ...w, y: w.r, w: 0.2 })) : wheelPositions;
+    for (const wp of carWheels) {
+      const pivot = new THREE.Group();
+      pivot.position.set(wp.x, wp.y, wp.z);
+      const tire = new THREE.Mesh(carWheel(wp.r), SHARED.trim);
+      if (!carBody) tire.scale.x = wp.w / 0.2;
+      pivot.add(tire);
+      root.add(pivot);
+      wheels.push(tire);
+      if (wp.front) frontWheels.push(pivot);
+    }
+
+    return this.register({ spec, mesh: root, bodyMat, wheels, frontWheels, headlights, taillights, beaconRed, beaconBlue, x, z, yaw, wheelR: carWheels[carWheels.length - 1].r });
+  }
+
+  private spawnBike(
+    kind: BikeKind,
+    root: THREE.Group,
+    bodyMat: THREE.MeshStandardMaterial,
+    headlights: THREE.MeshBasicMaterial,
+    taillights: THREE.MeshBasicMaterial,
+    plateCode: string,
+    x: number,
+    z: number,
+    yaw: number
+  ): Vehicle {
+    const m = bikeModel(kind);
+    const mesh = (geo: THREE.BufferGeometry | null, mat: THREE.Material, parent: THREE.Object3D) => {
+      if (!geo) return;
+      const o = new THREE.Mesh(geo, mat);
+      o.castShadow = true;
+      parent.add(o);
+    };
+    mesh(m.paint, bodyMat, root);
+    mesh(m.trim, SHARED.trim, root);
+    mesh(m.tail, taillights, root);
+    const fork = new THREE.Group();
+    fork.position.set(...m.steerAt);
+    mesh(m.forkPaint, bodyMat, fork);
+    mesh(m.forkTrim, SHARED.trim, fork);
+    mesh(m.head, headlights, fork);
+    root.add(fork);
+    const wheel = (parent: THREE.Object3D, y: number, z0: number) => {
+      const w = new THREE.Mesh(m.wheel, SHARED.trim);
+      w.castShadow = true;
+      w.position.set(0, y, z0);
+      parent.add(w);
+      return w;
+    };
+    const wheels = [wheel(fork, m.wheelR - m.steerAt[1], m.axleF - m.steerAt[2]), wheel(root, m.wheelR, m.axleR)];
+    let crank: THREE.Object3D | undefined;
+    if (m.crank) {
+      crank = new THREE.Group();
+      crank.position.set(...m.crankAt);
+      mesh(m.crank, SHARED.trim, crank);
+      root.add(crank);
+    }
+    if (kind === 'jawa') {
+      const plate = this.plate(plateCode);
+      plate.scale.setScalar(0.42);
+      plate.position.set(0, 0.55, m.axleR - m.wheelR - 0.07);
+      plate.rotation.y = Math.PI;
+      root.add(plate);
+    }
+    return this.register({ spec: SPECS[kind], mesh: root, bodyMat, wheels, frontWheels: [fork], headlights, taillights, crank, x, z, yaw, wheelR: m.wheelR });
+  }
+
+  /** Red ARRIVA bus with its lettering and the amber destination board. */
+  private spawnBus(root: THREE.Group, bodyMat: THREE.MeshStandardMaterial, headlights: THREE.MeshBasicMaterial, taillights: THREE.MeshBasicMaterial, plateCode: string, x: number, z: number, yaw: number): Vehicle {
+    const m = busModel();
+    for (const [geo, mat] of [[m.paint, bodyMat], [m.glass, SHARED.glass], [m.trim, SHARED.trim], [m.head, headlights], [m.tail, taillights]] as const) {
+      const o = new THREE.Mesh(geo, mat);
+      o.castShadow = geo === m.paint;
+      root.add(o);
+    }
+    const f = BUS.len / 2, w = BUS.wid / 2;
+    const text = (t: string, colour: string, bg: string | null, wide: number, high: number, font = 'bold italic 88px Arial, sans-serif') => {
+      const c = document.createElement('canvas');
+      c.width = Math.round((128 * wide) / high);
+      c.height = 128;
+      const g = c.getContext('2d')!;
+      if (bg) {
+        g.fillStyle = bg;
+        g.fillRect(0, 0, c.width, c.height);
+      }
+      g.fillStyle = colour;
+      g.font = font;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(t, c.width / 2, 68, c.width * 0.94);
+      const map = new THREE.CanvasTexture(c);
+      map.colorSpace = THREE.SRGBColorSpace;
+      return new THREE.Mesh(new THREE.PlaneGeometry(wide, high), new THREE.MeshBasicMaterial({ map, transparent: !bg }));
+    };
+    const board = text('260  MALACKY', '#ffb62e', '#0b0c0e', 1.9, 0.3, 'bold 92px "Courier New", monospace');
+    board.position.set(0, 2.72, f + 0.012);
+    board.name = 'destination';
+    root.add(board);
+    for (const s of [1, -1]) {
+      const logo = text('ARRIVA', '#ffffff', null, 2.6, 0.62);
+      logo.position.set(s * (w + 0.016), 0.92, s > 0 ? 0.6 : -4.3);
+      logo.rotation.y = (s * Math.PI) / 2;
+      root.add(logo);
+    }
+    const back = text('260', '#ffb62e', '#0b0c0e', 0.62, 0.26, 'bold 96px "Courier New", monospace');
+    back.position.set(0, 2.72, -f - 0.02);
+    back.rotation.y = Math.PI;
+    const plate = this.plate(plateCode);
+    plate.position.set(0, 0.62, -f - 0.06);
+    plate.rotation.y = Math.PI;
+    const front = new THREE.Mesh(plate.geometry, plate.material);
+    front.position.set(0, 0.5, f + 0.06);
+    root.add(back, plate, front);
+    const wheels: THREE.Object3D[] = [], frontWheels: THREE.Object3D[] = [];
+    BUS.axle.forEach((az, i) => {
+      for (const s of [1, -1]) {
+        const pivot = new THREE.Group();
+        pivot.position.set(s * (w - 0.16), BUS.wheelR, az);
+        const tyre = new THREE.Mesh(carWheel(BUS.wheelR), SHARED.trim);
+        tyre.scale.x = 1.4;
+        pivot.add(tyre);
+        root.add(pivot);
+        wheels.push(tyre);
+        if (!i) frontWheels.push(pivot);
+      }
+    });
+    return this.register({ spec: SPECS.bus, mesh: root, bodyMat, wheels, frontWheels, headlights, taillights, x, z, yaw, wheelR: BUS.wheelR });
+  }
+
+  private register(
+    v: Pick<Vehicle, 'spec' | 'mesh' | 'bodyMat' | 'wheels' | 'frontWheels' | 'headlights' | 'taillights' | 'x' | 'z' | 'yaw' | 'wheelR'> & Partial<Vehicle>
+  ): Vehicle {
+    this.group.add(v.mesh);
+    const vehicle: Vehicle = {
+      id: this.nextId++,
+      y: 0,
+      vy: 0,
+      speed: 0,
+      lateralSpeed: 0,
+      steerAngle: 0,
+      crankAngle: 0,
+      roll: 0,
+      parked: false,
+      hp: v.spec.maxHp,
+      isPlayer: false,
+      isPolice: v.spec.kind === 'police',
+      aiSegIdx: 0,
+      aiDir: 1,
+      aiPauseTimer: 0,
+      ...v,
+    };
+    // A parked two-wheeler rests on its stand.
+    if (v.spec.bike) vehicle.roll = STAND_LEAN;
+    this.pose(vehicle);
+    this.vehicles.push(vehicle);
+    return vehicle;
+  }
+
+  private pose(v: Vehicle): void {
+    v.mesh.position.set(v.x, v.y, v.z);
+    // Pitch slightly when airborne; two-wheelers roll into corners
+    v.mesh.rotation.set(THREE.MathUtils.clamp(-v.vy * 0.045, -0.32, 0.32), v.yaw, v.roll);
+  }
+
+  /** Where and how the player sits on a two-wheeler. */
+  public riderSeat(v: Vehicle): { pose: 'moto' | 'bicycle'; saddle: number; seatZ: number; crank: number; steer: number; frame: THREE.Object3D } | null {
+    if (!v.spec.bike) return null;
+    const m = bikeModel(v.spec.kind as BikeKind);
+    return { pose: v.spec.bike, saddle: m.saddle, seatZ: m.seatZ, crank: v.crankAngle, steer: v.steerAngle, frame: v.mesh };
+  }
+
+  public setNightLights(isNight: boolean): void {
+    this.nightLightsOn = isNight;
+  }
+
+  public repairAndRepaint(v: Vehicle): void {
+    v.hp = v.spec.maxHp;
+    if (!v.isPolice && v.spec.kind !== 'firetruck') {
+      const palette = [0xef4444, 0x3b82f6, 0x22c55e, 0xf59e0b, 0xec4899, 0xf8fafc, 0x8b5cf6];
+      const next = palette[Math.floor(Math.random() * palette.length)];
+      v.bodyMat.color.setHex(next);
+    }
+  }
+
+  public findNearestVehicle(x: number, z: number, maxDist = 5.5): Vehicle | null {
+    let best: Vehicle | null = null;
+    let bestD = maxDist * maxDist;
+    for (const v of this.vehicles) {
+      // Measured from the bodywork, so a bicycle beside a car can still be picked
+      const d = Math.max(0, Math.hypot(v.x - x, v.z - z) - v.spec.length * 0.35) ** 2;
+      if (d < bestD) {
+        bestD = d;
+        best = v;
+      }
+    }
+    return best;
+  }
+
+  /** Bus whose side is within `reach` metres. */
+  public busBeside(x: number, z: number, reach: number): Vehicle | null {
+    return this.vehicles.find((v) => {
+      if (v.spec.kind !== 'bus') return false;
+      const dx = x - v.x, dz = z - v.z, s = Math.sin(v.yaw), c = Math.cos(v.yaw);
+      return Math.abs(dx * s + dz * c) < v.spec.length / 2 + 0.5 && Math.abs(dx * c - dz * s) < v.spec.width / 2 + reach;
+    }) ?? null;
+  }
+
+  private emitSmoke(x: number, y: number, z: number): void {
+    if (this.smokeParticles.length > 48) return;
+    const m = new THREE.Mesh(this.smokeGeo, this.smokeMat.clone());
+    m.position.set(x, y, z);
+    this.group.add(m);
+    this.smokeParticles.push({
+      mesh: m,
+      life: 0.65,
+      vx: (Math.random() - 0.5) * 1.4,
+      vy: 1.0 + Math.random() * 1.2,
+      vz: (Math.random() - 0.5) * 1.4,
+    });
+  }
+
+  public update(
+    dt: number,
+    time: number,
+    playerControls: DriveControls | null,
+    playerPos: { x: number; z: number },
+    wantedLevel: number,
+    onCrash: (intensity: number) => void,
+    onPoliceBustAttempt: () => void
+  ): { drifting: boolean } {
+    let playerDrifting = false;
+    const flash = Math.floor(time * 9) % 2 === 0;
+
+    for (const v of this.vehicles) {
+      if (v.parked && !v.isPlayer) {
+        // Nudged cars settle; everything else about a parked car is static.
+        if (Math.abs(v.x - playerPos.x) < 60 && Math.abs(v.z - playerPos.z) < 60) this.pose(v);
+        continue;
+      }
+
+      // Flashing emergency beacons
+      if (v.beaconRed && v.beaconBlue) {
+        const active = (v.isPolice && wantedLevel > 0) || v.isPlayer;
+        v.beaconRed.color.setHex(active && flash ? 0xff2222 : 0x551111);
+        v.beaconBlue.color.setHex(active && !flash ? 0x2288ff : 0x112255);
+      } else if (v.beaconBlue) {
+        v.beaconBlue.color.setHex(flash ? 0x3b82f6 : 0x1e3a8a);
+      }
+
+      if (v.isPlayer && playerControls) {
+        const drifting = this.updatePlayerVehicle(v, dt, playerControls, onCrash);
+        if (drifting) playerDrifting = true;
+      } else if (v.isPolice && wantedLevel > 0) {
+        this.updatePoliceChaseAI(v, dt, playerPos, wantedLevel, onPoliceBustAttempt);
+      } else if (v.aiRoad) {
+        this.updateTrafficAI(v, dt, playerPos);
+      } else if (!v.onLine) {
+        // Parked vehicle friction settle
+        v.speed *= Math.max(0, 1 - dt * 4);
+      }
+
+      // Apply transform & wheel visuals
+      if (v.spec.bike) {
+        const moving = Math.min(1, Math.abs(v.speed) / 5);
+        const target = v.isPlayer ? -v.steerAngle * moving * (v.spec.bike === 'moto' ? 0.5 : 0.3) : STAND_LEAN;
+        v.roll = THREE.MathUtils.lerp(v.roll, target, Math.min(1, dt * 7));
+        if (v.crank) {
+          if (playerControls && v.isPlayer && playerControls.throttle > 0) v.crankAngle += (v.speed * dt) / v.wheelR / 2.4;
+          v.crank.rotation.x = v.crankAngle;
+        }
+      }
+      this.pose(v);
+      const spin = (v.speed * dt) / v.wheelR;
+      for (const w of v.wheels) w.rotation.x += spin;
+      for (const fw of v.frontWheels) fw.rotation.y = v.steerAngle * (v.spec.bike ? 0.5 / (1 + Math.abs(v.speed) * 0.12) : 0.45);
+
+      v.headlights.color.setHex(this.nightLightsOn || v.isPlayer ? 0xfffbeb : 0xc9d0d6);
+      if (!v.isPlayer) v.taillights.color.setHex(this.nightLightsOn ? 0xe02020 : 0x7a1414);
+    }
+
+    // Vehicle-to-vehicle soft collisions
+    const moving = this.vehicles.filter((v) => !v.parked);
+    for (const a of moving) {
+      for (const b of this.vehicles) {
+        // Each pair once, and parked cars only against moving ones
+        if (a === b || (!b.parked && b.id < a.id)) continue;
+        if (Math.abs(b.x - a.x) > 9 || Math.abs(b.z - a.z) > 9) continue;
+        if (a.onLine || b.onLine || a.spec.length > 6 || b.spec.length > 6) {
+          this.bumpLong(a, b, onCrash);
+          continue;
+        }
+        const dx = b.x - a.x;
+        const dz = b.z - a.z;
+        const minDist = (a.spec.width + b.spec.width) * 0.65;
+        const dSq = dx * dx + dz * dz;
+        if (dSq > 0.001 && dSq < minDist * minDist) {
+          const d = Math.sqrt(dSq);
+          const nx = dx / d;
+          const nz = dz / d;
+          const push = (minDist - d) * 0.52;
+          a.x -= nx * push;
+          a.z -= nz * push;
+          b.x += nx * push;
+          b.z += nz * push;
+
+          const relSpeed = Math.abs(a.speed - b.speed);
+          if ((a.isPlayer || b.isPlayer) && relSpeed > 6) {
+            onCrash(Math.min(1, relSpeed / 24));
+            if (a.isPlayer) a.hp = Math.max(0, a.hp - relSpeed * 0.45);
+            if (b.isPlayer) b.hp = Math.max(0, b.hp - relSpeed * 0.45);
+            a.speed *= 0.65;
+            b.speed *= 0.65;
+          }
+        }
+      }
+    }
+
+    this.showByDistance(playerPos);
+
+    // Update tire smoke particles
+    for (let i = this.smokeParticles.length - 1; i >= 0; i--) {
+      const p = this.smokeParticles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        this.group.remove(p.mesh);
+        (p.mesh.material as THREE.Material).dispose();
+        this.smokeParticles.splice(i, 1);
+        continue;
+      }
+      p.mesh.position.x += p.vx * dt;
+      p.mesh.position.y += p.vy * dt;
+      p.mesh.position.z += p.vz * dt;
+      p.mesh.scale.addScalar(dt * 1.8);
+      (p.mesh.material as THREE.MeshBasicMaterial).opacity = p.life * 0.7;
+    }
+
+    return { drifting: playerDrifting };
+  }
+
+  /** Long vehicles collide with their whole length: a row of circles along the body. The bus never gives way. */
+  private bumpLong(a: Vehicle, b: Vehicle, onCrash: (intensity: number) => void): void {
+    const row = (v: Vehicle) => {
+      const r = v.spec.width * 0.55;
+      const reach = Math.max(0, v.spec.length / 2 - r);
+      const n = Math.max(1, Math.round(reach / r));
+      return Array.from({ length: n * 2 + 1 }, (_, i) => [v.x + Math.sin(v.yaw) * reach * ((i - n) / n), v.z + Math.cos(v.yaw) * reach * ((i - n) / n), r]);
+    };
+    let deep = 0, nx = 0, nz = 0;
+    for (const [ax, az, ar] of row(a)) for (const [bx, bz, br] of row(b)) {
+      const d = Math.hypot(bx - ax, bz - az) || 0.01;
+      if (ar + br - d > deep) {
+        deep = ar + br - d;
+        nx = (bx - ax) / d;
+        nz = (bz - az) / d;
+      }
+    }
+    if (!deep) return;
+    const ka = a.onLine ? 0 : b.onLine ? 1 : a.spec.length > b.spec.length ? 0.25 : 0.75;
+    a.x -= nx * deep * ka;
+    a.z -= nz * deep * ka;
+    b.x += nx * deep * (1 - ka);
+    b.z += nz * deep * (1 - ka);
+    const hit = Math.abs(a.speed - b.speed);
+    const p = a.isPlayer ? a : b.isPlayer ? b : null;
+    if (p && hit > 6) {
+      onCrash(Math.min(1, hit / 24));
+      p.hp = Math.max(0, p.hp - hit * 0.4);
+      p.speed *= 0.5;
+    }
+  }
+
+  /** Keep a body of any length out of walls: long ones are held at both ends and turned by what they touch. */
+  private keepClear(v: Vehicle, x: number, z: number): { x: number; z: number; hit: boolean } {
+    const r = v.spec.width * (v.spec.length > 6 ? 0.55 : 0.72);
+    if (v.spec.length <= 6) return this.world.resolveCircleCollision(x, z, r);
+    const o = v.spec.length / 2 - r, fx = Math.sin(v.yaw), fz = Math.cos(v.yaw);
+    const a = this.world.resolveCircleCollision(x + fx * o, z + fz * o, r);
+    const b = this.world.resolveCircleCollision(x - fx * o, z - fz * o, r);
+    const m = this.world.resolveCircleCollision(x, z, r);
+    if (!a.hit && !b.hit && !m.hit) return { x, z, hit: false };
+    if (a.hit || b.hit) v.yaw = Math.atan2(a.x - b.x, a.z - b.z);
+    return { x: (a.x + b.x) / 2 + (m.x - x), z: (a.z + b.z) / 2 + (m.z - z), hit: true };
+  }
+
+  private updatePlayerVehicle(
+    v: Vehicle,
+    dt: number,
+    ctrl: DriveControls,
+    onCrash: (intensity: number) => void
+  ): boolean {
+    const spec = v.spec;
+    const grounded = v.y <= this.world.getRampHeight(v.x, v.z) + 0.15;
+
+    // Acceleration / Braking / Reverse
+    if (grounded) {
+      if (ctrl.throttle > 0.01) {
+        v.speed += spec.accel * ctrl.throttle * dt;
+      } else if (ctrl.throttle < -0.01) {
+        if (v.speed > 1.5) {
+          v.speed -= spec.accel * 1.9 * dt; // Brake strongly
+        } else {
+          v.speed += spec.accel * 0.65 * ctrl.throttle * dt; // Reverse
+        }
+      } else {
+        // Natural rolling drag
+        v.speed *= Math.max(0, 1 - dt * 1.35);
+        if (Math.abs(v.speed) < 0.15) v.speed = 0;
+      }
+
+      if (ctrl.handbrake) {
+        v.speed *= Math.max(0, 1 - dt * 2.2);
+      }
+    }
+
+    v.speed = THREE.MathUtils.clamp(v.speed, spec.bike ? -1.6 : -spec.maxSpeed * 0.4, spec.maxSpeed);
+
+    // Steering & GTA Handbrake Drift physics
+    const speedFactor = THREE.MathUtils.clamp(Math.abs(v.speed) / 7.5, 0, 1);
+    const reverseSign = v.speed >= -0.1 ? 1 : -1;
+    const targetSteer = ctrl.steer;
+    v.steerAngle = THREE.MathUtils.lerp(v.steerAngle, targetSteer, Math.min(1, dt * 11));
+
+    const driftBoost = !spec.bike && ctrl.handbrake && Math.abs(v.speed) > 8 ? 1.48 : 1.0;
+    if (grounded) {
+      v.yaw += v.steerAngle * spec.turnSpeed * driftBoost * speedFactor * reverseSign * dt;
+    }
+
+    // Lateral drift slip
+    const drifting = grounded && !spec.bike && ctrl.handbrake && Math.abs(v.speed) > 9 && Math.abs(ctrl.steer) > 0.15;
+    if (drifting) {
+      v.lateralSpeed = THREE.MathUtils.lerp(v.lateralSpeed, -ctrl.steer * v.speed * 0.34, dt * 6);
+      if (Math.random() < 0.55) {
+        this.emitSmoke(
+          v.x - Math.sin(v.yaw) * (spec.length * 0.42),
+          v.y + 0.25,
+          v.z - Math.cos(v.yaw) * (spec.length * 0.42)
+        );
+      }
+    } else {
+      v.lateralSpeed = THREE.MathUtils.lerp(v.lateralSpeed, 0, Math.min(1, dt * 9));
+    }
+
+    // Move along forward + lateral vectors
+    const fx = Math.sin(v.yaw);
+    const fz = Math.cos(v.yaw);
+    const rx = Math.cos(v.yaw);
+    const rz = -Math.sin(v.yaw);
+
+    const nx = v.x + (fx * v.speed + rx * v.lateralSpeed) * dt;
+    const nz = v.z + (fz * v.speed + rz * v.lateralSpeed) * dt;
+
+    // Stunt ramp height & jump arc
+    const rampH = this.world.getRampHeight(nx, nz);
+    const prevRampH = this.world.getRampHeight(v.x, v.z);
+    if (rampH > prevRampH + 0.02 && v.speed > 10 && grounded) {
+      v.vy = Math.min(11.5, v.speed * 0.32);
+    }
+
+    v.vy -= 22.0 * dt;
+    v.y += v.vy * dt;
+    if (v.y <= rampH) {
+      v.y = rampH;
+      if (v.vy < -6) {
+        onCrash(0.25);
+      }
+      v.vy = 0;
+    }
+
+    // Building collisions
+    const col = this.keepClear(v, nx, nz);
+    v.x = col.x;
+    v.z = col.z;
+    if (col.hit && Math.abs(v.speed) > 4.5) {
+      const impact = Math.min(1, Math.abs(v.speed) / 28);
+      onCrash(impact);
+      v.hp = Math.max(0, v.hp - impact * 14);
+      v.speed *= -0.28;
+    }
+
+    v.taillights.color.setHex(ctrl.throttle < -0.05 || ctrl.handbrake ? 0xff1111 : 0x7f1d1d);
+    return drifting;
+  }
+
+  private updateTrafficAI(v: Vehicle, dt: number, playerPos: { x: number; z: number }): void {
+    const road = v.aiRoad;
+    if (!road || road.pts.length < 2) return;
+
+    // Pause if player is directly in front
+    const distToPlayer = Math.hypot(playerPos.x - v.x, playerPos.z - v.z);
+    if (distToPlayer < 7.5) {
+      v.speed = THREE.MathUtils.lerp(v.speed, 0, dt * 6);
+      return;
+    }
+
+    // Wait behind the bus at its stop
+    const bus = this.vehicles.find((o) => o.onLine && Math.abs(o.speed) < v.speed + 1 && Math.hypot(o.x - v.x, o.z - v.z) < 15);
+    if (bus && (bus.x - v.x) * Math.sin(v.yaw) + (bus.z - v.z) * Math.cos(v.yaw) > 4 && Math.abs((bus.x - v.x) * Math.cos(v.yaw) - (bus.z - v.z) * Math.sin(v.yaw)) < 2.4) {
+      v.speed = THREE.MathUtils.lerp(v.speed, 0, Math.min(1, dt * 5));
+      return;
+    }
+
+    const targetIdx = THREE.MathUtils.clamp(v.aiSegIdx + v.aiDir, 0, road.pts.length - 1);
+    const [cx, cz] = road.pts[targetIdx];
+    const [bx, bz] = road.pts[THREE.MathUtils.clamp(targetIdx - v.aiDir, 0, road.pts.length - 1)];
+    // Keep to the right-hand lane
+    const segLen = Math.hypot(cx - bx, cz - bz) || 1;
+    const lane = Math.min(1.6, road.width / 4);
+    const tx = cx - ((cz - bz) / segLen) * lane;
+    const tz = cz + ((cx - bx) / segLen) * lane;
+    const dx = tx - v.x;
+    const dz = tz - v.z;
+    const dist = Math.hypot(dx, dz);
+
+    // Reached, or already driven past it
+    const passed = (v.x - cx) * (cx - bx) + (v.z - cz) * (cz - bz) > 0 && targetIdx !== v.aiSegIdx;
+    if (dist < 4.5 || (passed && dist < 14)) {
+      v.aiSegIdx = targetIdx;
+      if (v.aiSegIdx <= 0) v.aiDir = 1;
+      else if (v.aiSegIdx >= road.pts.length - 1) v.aiDir = -1;
+      return;
+    }
+
+    const desiredYaw = Math.atan2(dx, dz);
+    let diff = desiredYaw - v.yaw;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+
+    v.yaw += THREE.MathUtils.clamp(diff, -2.2 * dt, 2.2 * dt);
+    // Ease off for bends and turns, or the car circles its next waypoint forever
+    const cruise = (v.spec.kind === 'tractor' ? 7.5 : 11.5) * Math.max(0.22, 1 - Math.abs(diff) * 0.75);
+    v.speed = THREE.MathUtils.lerp(v.speed, cruise, dt * 2.5);
+
+    const nx = v.x + Math.sin(v.yaw) * v.speed * dt;
+    const nz = v.z + Math.cos(v.yaw) * v.speed * dt;
+    const col = this.world.resolveCircleCollision(nx, nz, v.spec.width * 0.72);
+    v.x = col.x;
+    v.z = col.z;
+    if (col.hit) {
+      v.aiDir *= -1;
+      v.yaw += Math.PI * 0.5;
+    }
+  }
+
+  private updatePoliceChaseAI(
+    v: Vehicle,
+    dt: number,
+    playerPos: { x: number; z: number },
+    wantedLevel: number,
+    onPoliceBustAttempt: () => void
+  ): void {
+    const dx = playerPos.x - v.x;
+    const dz = playerPos.z - v.z;
+    const dist = Math.hypot(dx, dz);
+
+    // If too far away, relocate police car closer to Gajary's roads near player
+    if (dist > 360) {
+      const ang = Math.random() * Math.PI * 2;
+      const rx = playerPos.x + Math.cos(ang) * 145;
+      const rz = playerPos.z + Math.sin(ang) * 145;
+      const col = this.world.resolveCircleCollision(rx, rz, 4);
+      // On a street: a random spot may lie in a fenced yard
+      const road = this.world.index.nearestRoad(rx, rz, 80, (r) => r.drivable && r.name !== '');
+      if (road && Math.hypot(road.x - playerPos.x, road.z - playerPos.z) > 60) {
+        v.x = road.x;
+        v.z = road.z;
+      } else if (!road && !col.hit) {
+        v.x = rx;
+        v.z = rz;
+      }
+      return;
+    }
+
+    const desiredYaw = Math.atan2(dx, dz);
+    let diff = desiredYaw - v.yaw;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+
+    v.yaw += THREE.MathUtils.clamp(diff, -2.9 * dt, 2.9 * dt);
+    const chaseSpeed = Math.min(v.spec.maxSpeed * 0.88, 17 + wantedLevel * 3.8);
+    v.speed = THREE.MathUtils.lerp(v.speed, dist > 6 ? chaseSpeed : 8, dt * 3.5);
+
+    const nx = v.x + Math.sin(v.yaw) * v.speed * dt;
+    const nz = v.z + Math.cos(v.yaw) * v.speed * dt;
+    const col = this.world.resolveCircleCollision(nx, nz, v.spec.width * 0.72);
+    v.x = col.x;
+    v.z = col.z;
+    if (col.hit) {
+      v.yaw += (Math.random() > 0.5 ? 1 : -1) * 1.1;
+      v.speed = -4;
+    }
+
+    if (dist < 4.5) {
+      onPoliceBustAttempt();
+    }
+  }
+}

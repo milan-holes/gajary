@@ -1,0 +1,48 @@
+---
+title: "Correcting the map"
+type: guide
+summary: "Which list to change when a house, fence, tree, sign or paved area is wrong, and how to rebuild and check."
+updated: 2026-12-25
+---
+
+# Correcting the map
+
+Change the inputs in `scripts/build_gajary_map.py`, then rebuild. Never edit `gajary-map.json`.
+
+| Wrong thing | Change |
+|---|---|
+| Colour, wall height, roof form, windows, door of a house | `OBSERVED[id]`, or `OBSERVED_AT` with a point for buildings without an OSM id. `eave` is a height measured in a picture and beats lidar |
+| House has two storeys | `TWO_STOREY` |
+| One outline, two different houses | `SPLITS` |
+| Fence where there is none | `SURFACES` with kind `open`, then the three-step rebuild below |
+| Fence, wall, hedge or gate missing | `EXTRA_BARRIERS` (`panel` with colour and height, `wall`, `hedge`, `mesh`, `gate`) |
+| Tree, pole, statue, parcel locker | `SEEN_TREES`, `STREET_POLES`, `PROPS`, `SEEN_LOCKERS` |
+| Paved or gravel ground | `SURFACES` |
+| Flower bed, bus stop | `BEDS`, `STOP_LOOKS` |
+| Street too wide or beside its place | `scripts/gajary_road_adjustments.json`; joined ways share their end points, move them together |
+| Pavement side, usual fences of a street | `PROFILES` in `src/world/StreetDetails.ts` |
+| Shop front, landmark | `src/world/HeroLandmarks.ts` |
+
+Write next to each entry what it was read from (picture, orthophoto, the user). The id of a building is in the map file; search by
+`street` and `num`.
+
+## Rebuild
+
+```
+uv run --with shapely --with numpy scripts/build_gajary_map.py
+```
+
+After changing an `open` area:
+
+```
+uv run --with shapely --with numpy scripts/build_gajary_map.py
+uv run --with shapely --with numpy --with pillow scripts/derive_plot_fences.py fences <orthophoto.png> <orthophoto.json>
+uv run --with shapely --with numpy scripts/build_gajary_map.py
+```
+
+The orthophoto is not in the repository. Without it, skip the middle step: the builder drops fences inside `open` areas by itself.
+
+## Check
+
+Compare in the game with key B where a [street picture](../sources/street-view.md) exists, run the checks in [Testing](testing.md), and update
+[Real or guessed](../reality-status.md) if the kind of evidence changed. Background: [Pipeline](../data/pipeline.md).

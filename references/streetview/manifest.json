@@ -1,0 +1,4684 @@
+{
+ "about": "Google Street View reference frames for GTA: Gajary. Dev-only reference material (not shipped in the game build). Keep until each street reaches ~1:1 parity.",
+ "camera": {
+  "eyeHeight": 2.5,
+  "fovIsHorizontal": false
+ },
+ "frames": [
+  {
+   "id": "1-maja-01",
+   "street": "1. mája",
+   "req": {
+    "lat": 48.469465,
+    "lon": 16.921902,
+    "heading": 72.7,
+    "fov": 90
+   },
+   "game": {
+    "x": -154.14,
+    "z": -311.16
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469465,16.921902&heading=73&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "yqO-v2OB-EmyNd6IUbyegg",
+    "lat": 48.4694605,
+    "lon": 16.9218669,
+    "date": "2026-07",
+    "snapDistM": 2.6,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "1-maja-02",
+   "street": "1. mája",
+   "req": {
+    "lat": 48.469692,
+    "lon": 16.923142,
+    "heading": 74.9,
+    "fov": 90
+   },
+   "game": {
+    "x": -62.57,
+    "z": -336.42
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469692,16.923142&heading=75&pitch=0&fov=90",
+   "capture": {
+    "status": "ok",
+    "file": "references/streetview/frames/1-maja-02.png",
+    "lat": 48.4697865,
+    "lon": 16.9237623,
+    "heading": 270,
+    "fov": 90,
+    "panoId": null,
+    "address": "19 1. mája",
+    "date": "7/2026"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "J7ionE5Alf1rMQ-SClX6_A",
+    "lat": 48.4696805,
+    "lon": 16.9230778,
+    "date": "2026-07",
+    "snapDistM": 4.9,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "1-maja-03",
+   "street": "1. mája",
+   "req": {
+    "lat": 48.469731,
+    "lon": 16.924414,
+    "heading": 98.8,
+    "fov": 90
+   },
+   "game": {
+    "x": 31.27,
+    "z": -340.76
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469731,16.924414&heading=99&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "chsSOHRMYwLZMgyTTslJng",
+    "lat": 48.4697225,
+    "lon": 16.9244558,
+    "date": "2026-07",
+    "snapDistM": 3.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "1-maja-04",
+   "street": "1. mája",
+   "req": {
+    "lat": 48.469601,
+    "lon": 16.925686,
+    "heading": 98.8,
+    "fov": 90
+   },
+   "game": {
+    "x": 125.15,
+    "z": -326.23
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469601,16.925686&heading=99&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "4KVer5R-LQHXSY2b4dkXSw",
+    "lat": 48.4695972,
+    "lon": 16.9256759,
+    "date": "2026-07",
+    "snapDistM": 0.9,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "gagarinova-01",
+   "street": "Gagarinova",
+   "req": {
+    "lat": 48.464278,
+    "lon": 16.933613,
+    "heading": 10.9,
+    "fov": 90
+   },
+   "game": {
+    "x": 710.29,
+    "z": 266.3
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.464278,16.933613&heading=11&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "yVQKev9VnGewoyna-RAphw",
+    "lat": 48.4642966,
+    "lon": 16.9336421,
+    "date": "2026-07",
+    "snapDistM": 3.0,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "gagarinova-02",
+   "street": "Gagarinova",
+   "req": {
+    "lat": 48.465072,
+    "lon": 16.934051,
+    "heading": 29.9,
+    "fov": 90
+   },
+   "game": {
+    "x": 742.64,
+    "z": 177.83
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.465072,16.934051&heading=30&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "k4t5LquzVoarOV9J_6uweg",
+    "lat": 48.4650431,
+    "lon": 16.9340425,
+    "date": "2026-07",
+    "snapDistM": 3.3,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "gagarinova-03",
+   "street": "Gagarinova",
+   "req": {
+    "lat": 48.465804,
+    "lon": 16.934713,
+    "heading": 33.1,
+    "fov": 90
+   },
+   "game": {
+    "x": 791.46,
+    "z": 96.38
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.465804,16.934713&heading=33&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "B7WH1bW1casVPK0YDZYUyA",
+    "lat": 48.4658469,
+    "lon": 16.9347315,
+    "date": "2026-07",
+    "snapDistM": 5.0,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "gagarinova-04",
+   "street": "Gagarinova",
+   "req": {
+    "lat": 48.466547,
+    "lon": 16.935346,
+    "heading": 24.9,
+    "fov": 90
+   },
+   "game": {
+    "x": 838.21,
+    "z": 13.72
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466547,16.935346&heading=25&pitch=0&fov=90",
+   "capture": {
+    "status": "ok",
+    "file": "references/streetview/frames/gagarinova-04.png",
+    "lat": 48.4664812,
+    "lon": 16.9352971,
+    "heading": 20,
+    "fov": 90,
+    "panoId": "ytNrv8wPkQopk9Vq-37R5w",
+    "address": "34 Gagarinova",
+    "date": "7/2026"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "nN1uZprAQUPkoIT-0svGbw",
+    "lat": 48.4665616,
+    "lon": 16.9353644,
+    "date": "2026-07",
+    "snapDistM": 2.1,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "gagarinova-05",
+   "street": "Gagarinova",
+   "req": {
+    "lat": 48.467321,
+    "lon": 16.935888,
+    "heading": 24.9,
+    "fov": 90
+   },
+   "game": {
+    "x": 878.21,
+    "z": -72.45
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467321,16.935888&heading=25&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "hquMg91N0U3snuQzKXnYkw",
+    "lat": 48.4673029,
+    "lon": 16.9359007,
+    "date": "2026-07",
+    "snapDistM": 2.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "gagarinova-06",
+   "street": "Gagarinova",
+   "req": {
+    "lat": 48.468101,
+    "lon": 16.936409,
+    "heading": 19.7,
+    "fov": 90
+   },
+   "game": {
+    "x": 916.65,
+    "z": -159.25
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468101,16.936409&heading=20&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "wgewjp8x5jAzgjel0P2T5Q",
+    "lat": 48.4680836,
+    "lon": 16.9364186,
+    "date": "2026-07",
+    "snapDistM": 2.1,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "gagarinova-07",
+   "street": "Gagarinova",
+   "req": {
+    "lat": 48.468944,
+    "lon": 16.936549,
+    "heading": 1.8,
+    "fov": 90
+   },
+   "game": {
+    "x": 926.99,
+    "z": -253.13
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468944,16.936549&heading=2&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "lrFqGZoBPWt1Kb-bjxaFaA",
+    "lat": 48.4689757,
+    "lon": 16.9365683,
+    "date": "2026-07",
+    "snapDistM": 3.8,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "gagarinova-08",
+   "street": "Gagarinova",
+   "req": {
+    "lat": 48.469784,
+    "lon": 16.93674,
+    "heading": 16.5,
+    "fov": 90
+   },
+   "game": {
+    "x": 941.11,
+    "z": -346.67
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469784,16.936740&heading=16&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "Sgn_lCX-bw2Wn89o7Wr2VQ",
+    "lat": 48.4697861,
+    "lon": 16.9367373,
+    "date": "2026-07",
+    "snapDistM": 0.3,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "grafova-01",
+   "street": "Gráfova",
+   "req": {
+    "lat": 48.467148,
+    "lon": 16.925116,
+    "heading": 10.2,
+    "fov": 90
+   },
+   "game": {
+    "x": 83.12,
+    "z": -53.26
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467148,16.925116&heading=10&pitch=0&fov=90",
+   "capture": {
+    "status": "ok",
+    "file": "references/streetview/frames/grafova-01.png",
+    "lat": 48.4668772,
+    "lon": 16.9233519,
+    "heading": 300,
+    "fov": 90,
+    "panoId": "zYrkGBL0x6XYug8htM4-Kg",
+    "address": "1 Gráfova (Pizzeria Kino)",
+    "date": "7/2026"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "5CKNxcn32kfvs6_eTwm6Zg",
+    "lat": 48.4671484,
+    "lon": 16.9251093,
+    "date": "2026-07",
+    "snapDistM": 0.5,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "grafova-02",
+   "street": "Gráfova",
+   "req": {
+    "lat": 48.467635,
+    "lon": 16.925249,
+    "heading": 10.2,
+    "fov": 90
+   },
+   "game": {
+    "x": 92.89,
+    "z": -107.39
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467635,16.925249&heading=10&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "FAtLf_n2-asizCC77Cbdqg",
+    "lat": 48.4676535,
+    "lon": 16.925271,
+    "date": "2026-07",
+    "snapDistM": 2.6,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "grafova-03",
+   "street": "Gráfova",
+   "req": {
+    "lat": 48.466964,
+    "lon": 16.923319,
+    "heading": 331.2,
+    "fov": 90
+   },
+   "game": {
+    "x": -49.55,
+    "z": -32.77
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466964,16.923319&heading=331&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "16AYo9uEyPszTDCm6cikww",
+    "lat": 48.4669762,
+    "lon": 16.9233462,
+    "date": "2026-07",
+    "snapDistM": 2.4,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "grafova-04",
+   "street": "Gráfova",
+   "req": {
+    "lat": 48.46745,
+    "lon": 16.923357,
+    "heading": 10.5,
+    "fov": 90
+   },
+   "game": {
+    "x": -46.7,
+    "z": -86.79
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467450,16.923357&heading=11&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "YWxcDGuO_CpnTkKHGJTP6g",
+    "lat": 48.4674266,
+    "lon": 16.923374,
+    "date": "2026-07",
+    "snapDistM": 2.9,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "grafova-05",
+   "street": "Gráfova",
+   "req": {
+    "lat": 48.46655,
+    "lon": 16.922915,
+    "heading": 26.8,
+    "fov": 90
+   },
+   "game": {
+    "x": -79.33,
+    "z": 13.34
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466550,16.922915&heading=27&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "YuZjUmYgGHvGhX2r4TmVOg",
+    "lat": 48.4665586,
+    "lon": 16.9229461,
+    "date": "2026-07",
+    "snapDistM": 2.5,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "grafova-06",
+   "street": "Gráfova",
+   "req": {
+    "lat": 48.467226,
+    "lon": 16.923986,
+    "heading": 51.2,
+    "fov": 90
+   },
+   "game": {
+    "x": -0.29,
+    "z": -61.88
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467226,16.923986&heading=51&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "_bF5mc4VRxwozIco9G0sMg",
+    "lat": 48.4672362,
+    "lon": 16.9240287,
+    "date": "2026-07",
+    "snapDistM": 3.3,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "grafova-07",
+   "street": "Gráfova",
+   "req": {
+    "lat": 48.467559,
+    "lon": 16.924534,
+    "heading": 44.2,
+    "fov": 90
+   },
+   "game": {
+    "x": 40.13,
+    "z": -99.02
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467559,16.924534&heading=44&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "W00tRh579aX6lRHadRjASA",
+    "lat": 48.4675204,
+    "lon": 16.9245144,
+    "date": "2026-07",
+    "snapDistM": 4.5,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "grafova-08",
+   "street": "Gráfova",
+   "req": {
+    "lat": 48.468229,
+    "lon": 16.925626,
+    "heading": 56.4,
+    "fov": 90
+   },
+   "game": {
+    "x": 120.74,
+    "z": -173.6
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468229,16.925626&heading=56&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "K4qEPQ3u1eHElebmKzhXJg",
+    "lat": 48.4682228,
+    "lon": 16.9256329,
+    "date": "2026-07",
+    "snapDistM": 0.9,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-01",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.463582,
+    "lon": 16.936264,
+    "heading": 301.1,
+    "fov": 90
+   },
+   "game": {
+    "x": 905.94,
+    "z": 343.76
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.463582,16.936264&heading=301&pitch=0&fov=90",
+   "capture": {
+    "status": "error",
+    "error": "page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.463582,16.936264&heading=301&pitch=0&fov=90\", waiting until \"domcontentloaded\"\n",
+    "capturedAt": "2026-12-22T22:06:45.874Z"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "dUfJ0GLBthVl3omGMcRtqg",
+    "lat": 48.463602,
+    "lon": 16.936246,
+    "date": "2026-07",
+    "snapDistM": 2.6,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-02",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.463901,
+    "lon": 16.935072,
+    "heading": 289.8,
+    "fov": 90
+   },
+   "game": {
+    "x": 818,
+    "z": 308.25
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.463901,16.935072&heading=290&pitch=0&fov=90",
+   "capture": {
+    "status": "error",
+    "error": "page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.463901,16.935072&heading=290&pitch=0&fov=90\", waiting until \"domcontentloaded\"\n",
+    "capturedAt": "2026-12-22T22:08:59.418Z"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "mh5iFC3F1nx10N1hI1Jqwg",
+    "lat": 48.4639089,
+    "lon": 16.9350725,
+    "date": "2026-07",
+    "snapDistM": 0.9,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-03",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.464159,
+    "lon": 16.933846,
+    "heading": 285.9,
+    "fov": 90
+   },
+   "game": {
+    "x": 727.49,
+    "z": 279.48
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.464159,16.933846&heading=286&pitch=0&fov=90",
+   "capture": {
+    "status": "error",
+    "error": "page.goto: Timeout 25000ms exceeded.\nCall log:\n  - navigating to \"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.464159,16.933846&heading=286&pitch=0&fov=90\", waiting until \"domcontentloaded\"\n",
+    "capturedAt": "2026-12-22T21:58:09.564Z"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "NRaXIlvJqWqd1TidhFTrAw",
+    "lat": 48.4641582,
+    "lon": 16.9338777,
+    "date": "2026-07",
+    "snapDistM": 2.3,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-04",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.464324,
+    "lon": 16.932584,
+    "heading": 280.6,
+    "fov": 90
+   },
+   "game": {
+    "x": 634.37,
+    "z": 261.12
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.464324,16.932584&heading=281&pitch=0&fov=90",
+   "capture": {
+    "status": "error",
+    "error": "page.goto: Timeout 25000ms exceeded.\nCall log:\n  - navigating to \"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.464324,16.932584&heading=281&pitch=0&fov=90\", waiting until \"domcontentloaded\"\n",
+    "capturedAt": "2026-12-22T21:58:34.580Z"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "QGRkHdBkyPtW-jtoYaF3pg",
+    "lat": 48.4643419,
+    "lon": 16.9325239,
+    "date": "2026-07",
+    "snapDistM": 4.9,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-05",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.464507,
+    "lon": 16.931328,
+    "heading": 283,
+    "fov": 90
+   },
+   "game": {
+    "x": 541.59,
+    "z": 240.75
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.464507,16.931328&heading=283&pitch=0&fov=90",
+   "capture": {
+    "status": "error",
+    "error": "page.goto: Timeout 25000ms exceeded.\nCall log:\n  - navigating to \"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.464507,16.931328&heading=283&pitch=0&fov=90\", waiting until \"domcontentloaded\"\n",
+    "capturedAt": "2026-12-22T21:58:59.592Z"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "RaiYglm1xhiKivAEuf3vIQ",
+    "lat": 48.4645118,
+    "lon": 16.9313446,
+    "date": "2026-07",
+    "snapDistM": 1.3,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-06",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.464699,
+    "lon": 16.930073,
+    "heading": 283,
+    "fov": 90
+   },
+   "game": {
+    "x": 449.02,
+    "z": 219.42
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.464699,16.930073&heading=283&pitch=0&fov=90",
+   "capture": {
+    "status": "error",
+    "error": "page.goto: Timeout 25000ms exceeded.\nCall log:\n  - navigating to \"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.464699,16.930073&heading=283&pitch=0&fov=90\", waiting until \"commit\"\n",
+    "capturedAt": "2026-12-22T22:03:26.226Z"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "62U-QlSh4ITNXq7wVDBH0g",
+    "lat": 48.464686,
+    "lon": 16.9301405,
+    "date": "2026-07",
+    "snapDistM": 5.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-07",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.464912,
+    "lon": 16.928827,
+    "heading": 285.3,
+    "fov": 90
+   },
+   "game": {
+    "x": 357.04,
+    "z": 195.68
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.464912,16.928827&heading=285&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "K4nwW0oO9ugD2tSSJVUBxQ",
+    "lat": 48.4649227,
+    "lon": 16.9287795,
+    "date": "2026-07",
+    "snapDistM": 3.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-08",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.465143,
+    "lon": 16.927588,
+    "heading": 286.6,
+    "fov": 90
+   },
+   "game": {
+    "x": 265.59,
+    "z": 169.94
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.465143,16.927588&heading=287&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "otLTDLd-z-3MII1klHE3OQ",
+    "lat": 48.4651418,
+    "lon": 16.9276384,
+    "date": "2026-07",
+    "snapDistM": 3.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-09",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.465487,
+    "lon": 16.926411,
+    "heading": 294.8,
+    "fov": 90
+   },
+   "game": {
+    "x": 178.7,
+    "z": 131.71
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.465487,16.926411&heading=295&pitch=0&fov=90",
+   "capture": {
+    "status": "error",
+    "error": "page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.465487,16.926411&heading=295&pitch=0&fov=90\", waiting until \"domcontentloaded\"\n",
+    "capturedAt": "2026-12-22T22:09:29.432Z"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "wabAGAwSqD1PEaksAvqxlQ",
+    "lat": 48.4654909,
+    "lon": 16.9263673,
+    "date": "2026-07",
+    "snapDistM": 3.3,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-10",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.465691,
+    "lon": 16.925732,
+    "heading": 291.1,
+    "fov": 90
+   },
+   "game": {
+    "x": 128.6,
+    "z": 109.04
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.465691,16.925732&heading=291&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "u_axYSSe21SOZcXsk4vtLA",
+    "lat": 48.4656792,
+    "lon": 16.9257329,
+    "date": "2026-07",
+    "snapDistM": 1.3,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-11",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.465867,
+    "lon": 16.925036,
+    "heading": 289.9,
+    "fov": 90
+   },
+   "game": {
+    "x": 77.24,
+    "z": 89.37
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.465867,16.925036&heading=290&pitch=0&fov=90",
+   "capture": {
+    "status": "ok",
+    "file": "references/streetview/frames/hlavna-11.png",
+    "lat": 48.4658844,
+    "lon": 16.9250688,
+    "heading": 290,
+    "fov": 90,
+    "panoId": "RvppT60k-MUg7WMkLkFw4g",
+    "address": "88 1114 (Obecný úrad / COOP)",
+    "date": "7/2026"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "RvppT60k-MUg7WMkLkFw4g",
+    "lat": 48.4658607,
+    "lon": 16.9250636,
+    "date": "2026-07",
+    "snapDistM": 2.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-12",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.466036,
+    "lon": 16.924337,
+    "heading": 294.3,
+    "fov": 90
+   },
+   "game": {
+    "x": 25.58,
+    "z": 70.54
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466036,16.924337&heading=294&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "ovkt_d6SIPYGk0b0KrV_3g",
+    "lat": 48.4660699,
+    "lon": 16.9242827,
+    "date": "2026-07",
+    "snapDistM": 5.5,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-13",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.46624,
+    "lon": 16.923658,
+    "heading": 295.1,
+    "fov": 90
+   },
+   "game": {
+    "x": -24.51,
+    "z": 47.83
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466240,16.923658&heading=295&pitch=0&fov=90",
+   "capture": {
+    "status": "ok",
+    "file": "references/streetview/frames/hlavna-13.png",
+    "lat": 48.4663424,
+    "lon": 16.9233983,
+    "heading": 50,
+    "fov": 90,
+    "panoId": "KmF2Bpe0AOa6HiMFjR-7YA",
+    "address": "125 1114 (Kostol Zvestovania Pána)",
+    "date": "7/2026"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "UCteh-4sH0v7WeScJwA44w",
+    "lat": 48.4662568,
+    "lon": 16.9236438,
+    "date": "2026-07",
+    "snapDistM": 2.1,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-14",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.46645,
+    "lon": 16.922983,
+    "heading": 295.1,
+    "fov": 90
+   },
+   "game": {
+    "x": -74.32,
+    "z": 24.51
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466450,16.922983&heading=295&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "YkB4sRZZ9IYieMcbhwY5pA",
+    "lat": 48.4664451,
+    "lon": 16.9229996,
+    "date": "2026-07",
+    "snapDistM": 1.3,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-15",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.468326,
+    "lon": 16.916167,
+    "heading": 92.3,
+    "fov": 90
+   },
+   "game": {
+    "x": -577.4,
+    "z": -184.39
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468326,16.916167&heading=92&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "a4i289_0Z_mRPioXPoJJBw",
+    "lat": 48.46833,
+    "lon": 16.9161243,
+    "date": "2026-07",
+    "snapDistM": 3.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-16",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.468141,
+    "lon": 16.91742,
+    "heading": 108.1,
+    "fov": 90
+   },
+   "game": {
+    "x": -484.92,
+    "z": -163.79
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468141,16.917420&heading=108&pitch=0&fov=90",
+   "capture": {
+    "status": "error",
+    "error": "page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468141,16.917420&heading=108&pitch=0&fov=90\", waiting until \"domcontentloaded\"\n",
+    "capturedAt": "2026-12-22T22:09:59.450Z"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "2i2Tr4WJ4cKgQxTbigZeiw",
+    "lat": 48.4681326,
+    "lon": 16.9174758,
+    "date": "2026-07",
+    "snapDistM": 4.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-17",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.467863,
+    "lon": 16.918637,
+    "heading": 110.6,
+    "fov": 90
+   },
+   "game": {
+    "x": -395.14,
+    "z": -132.79
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467863,16.918637&heading=111&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "f7Pqke27f1RaWwjuxSLI6w",
+    "lat": 48.467855,
+    "lon": 16.9186853,
+    "date": "2026-07",
+    "snapDistM": 3.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-18",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.46752,
+    "lon": 16.919813,
+    "heading": 116.8,
+    "fov": 90
+   },
+   "game": {
+    "x": -308.32,
+    "z": -94.58
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467520,16.919813&heading=117&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "CCgYLBTkZIEi-8UtHFat8A",
+    "lat": 48.4675138,
+    "lon": 16.9198347,
+    "date": "2026-07",
+    "snapDistM": 1.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-19",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.467134,
+    "lon": 16.920961,
+    "heading": 116.8,
+    "fov": 90
+   },
+   "game": {
+    "x": -223.56,
+    "z": -51.68
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467134,16.920961&heading=117&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "UdCBiF_0cM7E5OMJBytD-A",
+    "lat": 48.4671343,
+    "lon": 16.9209811,
+    "date": "2026-07",
+    "snapDistM": 1.5,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-20",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.466911,
+    "lon": 16.921626,
+    "heading": 117.9,
+    "fov": 90
+   },
+   "game": {
+    "x": -174.49,
+    "z": -26.83
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466911,16.921626&heading=118&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "spTqz6vIOp5xFVU-eHl-dw",
+    "lat": 48.4669261,
+    "lon": 16.9216002,
+    "date": "2026-07",
+    "snapDistM": 2.5,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-21",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.466681,
+    "lon": 16.922285,
+    "heading": 116.8,
+    "fov": 90
+   },
+   "game": {
+    "x": -125.82,
+    "z": -1.22
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466681,16.922285&heading=117&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "l89ZiV55uwFb1wHB3GVoBA",
+    "lat": 48.46669,
+    "lon": 16.922278,
+    "date": "2026-07",
+    "snapDistM": 1.1,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "hlavna-22",
+   "street": "Hlavná",
+   "req": {
+    "lat": 48.468265,
+    "lon": 16.91562,
+    "heading": 70.3,
+    "fov": 90
+   },
+   "game": {
+    "x": -617.77,
+    "z": -177.6
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468265,16.915620&heading=70&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "sErfA-WnIyEmNQ-ram5Y9g",
+    "lat": 48.4682705,
+    "lon": 16.9155637,
+    "date": "2026-07",
+    "snapDistM": 4.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "levarska-01",
+   "street": "Levárska",
+   "req": {
+    "lat": 48.468452,
+    "lon": 16.92621,
+    "heading": 64.3,
+    "fov": 90
+   },
+   "game": {
+    "x": 163.87,
+    "z": -198.36
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468452,16.926210&heading=64&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "PV3skkwdZKHIK0H1P4q0HA",
+    "lat": 48.4684505,
+    "lon": 16.9262408,
+    "date": "2026-07",
+    "snapDistM": 2.3,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "levarska-02",
+   "street": "Levárska",
+   "req": {
+    "lat": 48.468678,
+    "lon": 16.926872,
+    "heading": 48.8,
+    "fov": 90
+   },
+   "game": {
+    "x": 212.71,
+    "z": -223.55
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468678,16.926872&heading=49&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "00aEAln1JJ3zcqjCz2KmYQ",
+    "lat": 48.4686479,
+    "lon": 16.9268704,
+    "date": "2026-07",
+    "snapDistM": 3.4,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "levarska-03",
+   "street": "Levárska",
+   "req": {
+    "lat": 48.469261,
+    "lon": 16.927808,
+    "heading": 51.5,
+    "fov": 90
+   },
+   "game": {
+    "x": 281.84,
+    "z": -288.4
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469261,16.927808&heading=51&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "9oqBweHWzbyibO5vujcS-w",
+    "lat": 48.4692875,
+    "lon": 16.9278635,
+    "date": "2026-07",
+    "snapDistM": 5.1,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "levarska-04",
+   "street": "Levárska",
+   "req": {
+    "lat": 48.469799,
+    "lon": 16.928808,
+    "heading": 51.3,
+    "fov": 90
+   },
+   "game": {
+    "x": 355.59,
+    "z": -348.27
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469799,16.928808&heading=51&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "onIv5enzisyt7ypwfVaadA",
+    "lat": 48.4698048,
+    "lon": 16.9288196,
+    "date": "2026-07",
+    "snapDistM": 1.1,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "levarska-05",
+   "street": "Levárska",
+   "req": {
+    "lat": 48.470321,
+    "lon": 16.929825,
+    "heading": 53.4,
+    "fov": 90
+   },
+   "game": {
+    "x": 430.66,
+    "z": -406.45
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.470321,16.929825&heading=53&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "Yewqy8EViSwkTy0olMejdQ",
+    "lat": 48.4703113,
+    "lon": 16.9297836,
+    "date": "2026-07",
+    "snapDistM": 3.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "levarska-06",
+   "street": "Levárska",
+   "req": {
+    "lat": 48.470779,
+    "lon": 16.93091,
+    "heading": 59,
+    "fov": 90
+   },
+   "game": {
+    "x": 510.78,
+    "z": -457.4
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.470779,16.930910&heading=59&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "J8MZFvTfxsbz_QTRWl6IdA",
+    "lat": 48.4707797,
+    "lon": 16.9308908,
+    "date": "2026-07",
+    "snapDistM": 1.4,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "levarska-07",
+   "street": "Levárska",
+   "req": {
+    "lat": 48.47121,
+    "lon": 16.932021,
+    "heading": 59.9,
+    "fov": 90
+   },
+   "game": {
+    "x": 592.79,
+    "z": -505.34
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.471210,16.932021&heading=60&pitch=0&fov=90",
+   "capture": {
+    "status": "ok",
+    "file": "references/streetview/frames/levarska-07.png",
+    "lat": 48.4708661,
+    "lon": 16.9311365,
+    "heading": 225,
+    "fov": 90,
+    "panoId": "GimEcQMOgx1MzE3yKuqPLg",
+    "address": "1310 Levárska",
+    "date": "7/2026"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "GLj2aEV5Rkxr86-9oGkF0Q",
+    "lat": 48.4712143,
+    "lon": 16.9319979,
+    "date": "2026-07",
+    "snapDistM": 1.8,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "levarska-08",
+   "street": "Levárska",
+   "req": {
+    "lat": 48.471637,
+    "lon": 16.933135,
+    "heading": 59.9,
+    "fov": 90
+   },
+   "game": {
+    "x": 675.01,
+    "z": -552.94
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.471637,16.933135&heading=60&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "tAnEnCr8OqbrtPpv8f5fAA",
+    "lat": 48.4716319,
+    "lon": 16.9331013,
+    "date": "2026-07",
+    "snapDistM": 2.6,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "levarska-09",
+   "street": "Levárska",
+   "req": {
+    "lat": 48.472038,
+    "lon": 16.934271,
+    "heading": 62.2,
+    "fov": 90
+   },
+   "game": {
+    "x": 758.86,
+    "z": -597.58
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.472038,16.934271&heading=62&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "zo3BDzOO68IJnPknBpaPrg",
+    "lat": 48.4720275,
+    "lon": 16.9341956,
+    "date": "2026-07",
+    "snapDistM": 5.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "levarska-10",
+   "street": "Levárska",
+   "req": {
+    "lat": 48.469292,
+    "lon": 16.92953,
+    "heading": 324.6,
+    "fov": 90
+   },
+   "game": {
+    "x": 408.89,
+    "z": -291.86
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469292,16.929530&heading=325&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "nGjYc98s3MWMb0EpAL9BOA",
+    "lat": 48.469324,
+    "lon": 16.9295191,
+    "date": "2026-07",
+    "snapDistM": 3.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "levarska-11",
+   "street": "Levárska",
+   "req": {
+    "lat": 48.470375,
+    "lon": 16.932355,
+    "heading": 124.2,
+    "fov": 90
+   },
+   "game": {
+    "x": 617.41,
+    "z": -412.43
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.470375,16.932355&heading=124&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "ZERO_RESULTS"
+   }
+  },
+  {
+   "id": "levarska-12",
+   "street": "Levárska",
+   "req": {
+    "lat": 48.469891,
+    "lon": 16.933415,
+    "heading": 126.7,
+    "fov": 90
+   },
+   "game": {
+    "x": 695.66,
+    "z": -358.59
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469891,16.933415&heading=127&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "Dv5sISKWzI9Ogk5ZfPnTqA",
+    "lat": 48.4698744,
+    "lon": 16.933469,
+    "date": "2026-07",
+    "snapDistM": 4.4,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "levarska-13",
+   "street": "Levárska",
+   "req": {
+    "lat": 48.46941,
+    "lon": 16.934478,
+    "heading": 123,
+    "fov": 90
+   },
+   "game": {
+    "x": 774.1,
+    "z": -305.07
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469410,16.934478&heading=123&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "ZERO_RESULTS"
+   }
+  },
+  {
+   "id": "mladeznicka-01",
+   "street": "Mládežnícka",
+   "req": {
+    "lat": 48.470226,
+    "lon": 16.921676,
+    "heading": 59.9,
+    "fov": 90
+   },
+   "game": {
+    "x": -170.79,
+    "z": -395.89
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.470226,16.921676&heading=60&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "nwgb8qOYze8gG8lcKzchmA",
+    "lat": 48.4702127,
+    "lon": 16.9217142,
+    "date": "2026-07",
+    "snapDistM": 3.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "mladeznicka-02",
+   "street": "Mládežnícka",
+   "req": {
+    "lat": 48.470798,
+    "lon": 16.922628,
+    "heading": 45.5,
+    "fov": 90
+   },
+   "game": {
+    "x": -100.56,
+    "z": -459.56
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.470798,16.922628&heading=46&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "Zrk4NqmLpr8Z7_K1URoD4w",
+    "lat": 48.4707994,
+    "lon": 16.922604,
+    "date": "2026-07",
+    "snapDistM": 1.8,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "mladeznicka-03",
+   "street": "Mládežnícka",
+   "req": {
+    "lat": 48.471174,
+    "lon": 16.923737,
+    "heading": 80.4,
+    "fov": 90
+   },
+   "game": {
+    "x": -18.65,
+    "z": -501.37
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.471174,16.923737&heading=80&pitch=0&fov=90",
+   "capture": {
+    "status": "ok",
+    "file": "references/streetview/frames/mladeznicka-03.png",
+    "lat": 48.4712136,
+    "lon": 16.9238032,
+    "heading": 90,
+    "fov": 90,
+    "panoId": "GnYkqG7W6ZBTyhs_UPQAlg",
+    "address": "21 Mládežnícka",
+    "date": "7/2026"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "GnYkqG7W6ZBTyhs_UPQAlg",
+    "lat": 48.4712,
+    "lon": 16.9238007,
+    "date": "2026-07",
+    "snapDistM": 5.5,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "mladeznicka-04",
+   "street": "Mládežnícka",
+   "req": {
+    "lat": 48.470859,
+    "lon": 16.924922,
+    "heading": 114.7,
+    "fov": 90
+   },
+   "game": {
+    "x": 68.81,
+    "z": -466.32
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.470859,16.924922&heading=115&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "9IHG90y5UQFeoWRh66vNrw",
+    "lat": 48.4708762,
+    "lon": 16.9249057,
+    "date": "2026-07",
+    "snapDistM": 2.3,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "mladeznicka-05",
+   "street": "Mládežnícka",
+   "req": {
+    "lat": 48.470408,
+    "lon": 16.926012,
+    "heading": 120.5,
+    "fov": 90
+   },
+   "game": {
+    "x": 149.26,
+    "z": -416.11
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.470408,16.926012&heading=120&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "CtvvcmjOejnGUjLIUEEeIg",
+    "lat": 48.470443,
+    "lon": 16.9259669,
+    "date": "2026-07",
+    "snapDistM": 5.1,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "na-riadku-01",
+   "street": "Na Riadku",
+   "req": {
+    "lat": 48.468621,
+    "lon": 16.915801,
+    "heading": 25.8,
+    "fov": 90
+   },
+   "game": {
+    "x": -604.42,
+    "z": -217.23
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468621,16.915801&heading=26&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "TuQGKp_rDZSoHRCAznv-YA",
+    "lat": 48.4685944,
+    "lon": 16.9157891,
+    "date": "2026-07",
+    "snapDistM": 3.1,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "na-riadku-02",
+   "street": "Na Riadku",
+   "req": {
+    "lat": 48.469236,
+    "lon": 16.916684,
+    "heading": 45,
+    "fov": 90
+   },
+   "game": {
+    "x": -539.24,
+    "z": -285.69
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469236,16.916684&heading=45&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "qeATRNjTMiMS8R2q56Oypg",
+    "lat": 48.4692575,
+    "lon": 16.9167407,
+    "date": "2026-07",
+    "snapDistM": 4.8,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "na-riadku-03",
+   "street": "Na Riadku",
+   "req": {
+    "lat": 48.469811,
+    "lon": 16.917634,
+    "heading": 49.3,
+    "fov": 90
+   },
+   "game": {
+    "x": -469.12,
+    "z": -349.68
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469811,16.917634&heading=49&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "oXI6n1ra1xlwTjIFYaE9kQ",
+    "lat": 48.4698162,
+    "lon": 16.9176675,
+    "date": "2026-07",
+    "snapDistM": 2.5,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "na-riadku-04",
+   "street": "Na Riadku",
+   "req": {
+    "lat": 48.47037,
+    "lon": 16.918607,
+    "heading": 48.8,
+    "fov": 90
+   },
+   "game": {
+    "x": -397.34,
+    "z": -411.92
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.470370,16.918607&heading=49&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "k-Y-KaVxtPOfyS5J6NR-4Q",
+    "lat": 48.4703725,
+    "lon": 16.9186077,
+    "date": "2026-07",
+    "snapDistM": 0.3,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "na-riadku-05",
+   "street": "Na Riadku",
+   "req": {
+    "lat": 48.470932,
+    "lon": 16.919575,
+    "heading": 48.8,
+    "fov": 90
+   },
+   "game": {
+    "x": -325.86,
+    "z": -474.49
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.470932,16.919575&heading=49&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "lZ1e2ytnfTQJNM_dFc-X9g",
+    "lat": 48.4709396,
+    "lon": 16.9195865,
+    "date": "2026-07",
+    "snapDistM": 1.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "na-riadku-06",
+   "street": "Na Riadku",
+   "req": {
+    "lat": 48.471494,
+    "lon": 16.920544,
+    "heading": 48.8,
+    "fov": 90
+   },
+   "game": {
+    "x": -254.37,
+    "z": -537.06
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.471494,16.920544&heading=49&pitch=0&fov=90",
+   "capture": {
+    "status": "ok",
+    "file": "references/streetview/frames/na-riadku-06.png",
+    "lat": 48.4719698,
+    "lon": 16.9213293,
+    "heading": 30,
+    "fov": 90,
+    "panoId": "7PeD_9beZDMIB5YxUtzAeA",
+    "address": "95 Na riadku (ŠK Gajary)",
+    "date": "7/2026"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "o3RnBpEiP2pafbFI0cDK6w",
+    "lat": 48.4714734,
+    "lon": 16.9205107,
+    "date": "2026-07",
+    "snapDistM": 3.4,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "na-riadku-07",
+   "street": "Na Riadku",
+   "req": {
+    "lat": 48.472086,
+    "lon": 16.921462,
+    "heading": 29.7,
+    "fov": 90
+   },
+   "game": {
+    "x": -186.57,
+    "z": -602.86
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.472086,16.921462&heading=30&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "pTj0s-o-UXiRDZKX4MeRhQ",
+    "lat": 48.4721114,
+    "lon": 16.9214888,
+    "date": "2026-07",
+    "snapDistM": 3.4,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "na-riadku-08",
+   "street": "Na Riadku",
+   "req": {
+    "lat": 48.472933,
+    "lon": 16.921373,
+    "heading": 354,
+    "fov": 90
+   },
+   "game": {
+    "x": -193.15,
+    "z": -697.23
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.472933,16.921373&heading=354&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "lmW0_KcL-R6O8O8764W4Rw",
+    "lat": 48.4729439,
+    "lon": 16.9213894,
+    "date": "2026-07",
+    "snapDistM": 1.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "pivovar-01",
+   "street": "Pivovar",
+   "req": {
+    "lat": 48.46619,
+    "lon": 16.915099,
+    "heading": 78.8,
+    "fov": 90
+   },
+   "game": {
+    "x": -656.27,
+    "z": 53.47
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466190,16.915099&heading=79&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "eiBzDU4Wp1e0k3anXSij-w",
+    "lat": 48.466181,
+    "lon": 16.9151143,
+    "date": "2026-07",
+    "snapDistM": 1.5,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "pivovar-02",
+   "street": "Pivovar",
+   "req": {
+    "lat": 48.467096,
+    "lon": 16.915105,
+    "heading": 3.7,
+    "fov": 90
+   },
+   "game": {
+    "x": -655.85,
+    "z": -47.37
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467096,16.915105&heading=4&pitch=0&fov=90",
+   "capture": {
+    "status": "ok",
+    "file": "references/streetview/frames/pivovar-02.png",
+    "lat": 48.4681414,
+    "lon": 16.9155094,
+    "heading": 180,
+    "fov": 90,
+    "panoId": "WL-NrGVvyE1-SlJqrzTZXQ",
+    "address": "4 Pivovar",
+    "date": "7/2026"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "3ifMqWxs4rnJ_goq0bD6gw",
+    "lat": 48.4670815,
+    "lon": 16.9151267,
+    "date": "2026-07",
+    "snapDistM": 2.3,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "pivovar-03",
+   "street": "Pivovar",
+   "req": {
+    "lat": 48.467916,
+    "lon": 16.915449,
+    "heading": 16.6,
+    "fov": 90
+   },
+   "game": {
+    "x": -630.39,
+    "z": -138.65
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467916,16.915449&heading=17&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "JaOSb9wUoKPnGvneFEqIpA",
+    "lat": 48.46794,
+    "lon": 16.9154612,
+    "date": "2026-07",
+    "snapDistM": 2.8,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "pivovar-04",
+   "street": "Pivovar",
+   "req": {
+    "lat": 48.465896,
+    "lon": 16.912699,
+    "heading": 117.8,
+    "fov": 90
+   },
+   "game": {
+    "x": -833.4,
+    "z": 86.13
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.465896,16.912699&heading=118&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "PXuLxDiSYVDYTSogICAkNg",
+    "lat": 48.4659,
+    "lon": 16.9126952,
+    "date": "2021-09",
+    "snapDistM": 0.5,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "pivovar-05",
+   "street": "Pivovar",
+   "req": {
+    "lat": 48.466015,
+    "lon": 16.913951,
+    "heading": 77.6,
+    "fov": 90
+   },
+   "game": {
+    "x": -740.99,
+    "z": 72.94
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466015,16.913951&heading=78&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "mGifH6d83k3E1G3xr9QIyA",
+    "lat": 48.4660036,
+    "lon": 16.9139195,
+    "date": "2026-07",
+    "snapDistM": 2.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "pivovar-06",
+   "street": "Pivovar",
+   "req": {
+    "lat": 48.466706,
+    "lon": 16.912722,
+    "heading": 52.4,
+    "fov": 90
+   },
+   "game": {
+    "x": -831.72,
+    "z": -4.02
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466706,16.912722&heading=52&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "jg_SlFEzphKy27CtZZfHSg",
+    "lat": 48.4667054,
+    "lon": 16.9127174,
+    "date": "2026-07",
+    "snapDistM": 0.3,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "pivovar-07",
+   "street": "Pivovar",
+   "req": {
+    "lat": 48.467249,
+    "lon": 16.913714,
+    "heading": 49.9,
+    "fov": 90
+   },
+   "game": {
+    "x": -758.47,
+    "z": -64.49
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467249,16.913714&heading=50&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "2FhBt3ljjMncGsfhLk15TA",
+    "lat": 48.4672383,
+    "lon": 16.9136975,
+    "date": "2026-07",
+    "snapDistM": 1.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "pivovar-08",
+   "street": "Pivovar",
+   "req": {
+    "lat": 48.467799,
+    "lon": 16.914699,
+    "heading": 49.9,
+    "fov": 90
+   },
+   "game": {
+    "x": -685.79,
+    "z": -125.67
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467799,16.914699&heading=50&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "HjZEu1BovcEj3eVo9Nv0TQ",
+    "lat": 48.4677732,
+    "lon": 16.9146698,
+    "date": "2026-07",
+    "snapDistM": 3.6,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "skuteckeho-01",
+   "street": "Skuteckého",
+   "req": {
+    "lat": 48.472027,
+    "lon": 16.921477,
+    "heading": 178.3,
+    "fov": 90
+   },
+   "game": {
+    "x": -185.48,
+    "z": -596.37
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.472027,16.921477&heading=178&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "sn_o6JDpbDiPDQ4Xk-0PzA",
+    "lat": 48.4720263,
+    "lon": 16.9214297,
+    "date": "2026-07",
+    "snapDistM": 3.5,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "skuteckeho-02",
+   "street": "Skuteckého",
+   "req": {
+    "lat": 48.471174,
+    "lon": 16.921519,
+    "heading": 177.9,
+    "fov": 90
+   },
+   "game": {
+    "x": -182.39,
+    "z": -501.42
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.471174,16.921519&heading=178&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "2dOG7bsUIaOixIdyY8Vykg",
+    "lat": 48.4711802,
+    "lon": 16.9215393,
+    "date": "2026-07",
+    "snapDistM": 1.6,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "skuteckeho-03",
+   "street": "Skuteckého",
+   "req": {
+    "lat": 48.470322,
+    "lon": 16.921581,
+    "heading": 179.7,
+    "fov": 90
+   },
+   "game": {
+    "x": -177.83,
+    "z": -406.55
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.470322,16.921581&heading=180&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "qJS6n54XRF1_VPRn4zKgKQ",
+    "lat": 48.470359,
+    "lon": 16.9215904,
+    "date": "2026-07",
+    "snapDistM": 4.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "skuteckeho-04",
+   "street": "Skuteckého",
+   "req": {
+    "lat": 48.469486,
+    "lon": 16.921779,
+    "heading": 163.6,
+    "fov": 90
+   },
+   "game": {
+    "x": -163.16,
+    "z": -313.46
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469486,16.921779&heading=164&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "JMYr2ae-dt6SCy0KXQnePA",
+    "lat": 48.4695458,
+    "lon": 16.9217889,
+    "date": "2026-07",
+    "snapDistM": 6.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "skuteckeho-05",
+   "street": "Skuteckého",
+   "req": {
+    "lat": 48.468708,
+    "lon": 16.922278,
+    "heading": 142.2,
+    "fov": 90
+   },
+   "game": {
+    "x": -126.37,
+    "z": -226.92
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468708,16.922278&heading=142&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "gOmTNRP1k30Xk3cg3fVf8g",
+    "lat": 48.4687078,
+    "lon": 16.9222812,
+    "date": "2026-07",
+    "snapDistM": 0.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "skuteckeho-06",
+   "street": "Skuteckého",
+   "req": {
+    "lat": 48.468344,
+    "lon": 16.922779,
+    "heading": 136.2,
+    "fov": 90
+   },
+   "game": {
+    "x": -89.37,
+    "z": -186.31
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468344,16.922779&heading=136&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "mhDo4X2WmHBPksIw_3e1tg",
+    "lat": 48.4683636,
+    "lon": 16.9227488,
+    "date": "2026-07",
+    "snapDistM": 3.1,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "skuteckeho-07",
+   "street": "Skuteckého",
+   "req": {
+    "lat": 48.467987,
+    "lon": 16.923295,
+    "heading": 136.2,
+    "fov": 90
+   },
+   "game": {
+    "x": -51.29,
+    "z": -146.62
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467987,16.923295&heading=136&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "GWkI3HvEyTH1TNy6jqeo-g",
+    "lat": 48.4679595,
+    "lon": 16.9233455,
+    "date": "2026-07",
+    "snapDistM": 4.8,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "skuteckeho-08",
+   "street": "Skuteckého",
+   "req": {
+    "lat": 48.467635,
+    "lon": 16.923818,
+    "heading": 135,
+    "fov": 90
+   },
+   "game": {
+    "x": -12.68,
+    "z": -107.45
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467635,16.923818&heading=135&pitch=0&fov=90",
+   "capture": {
+    "status": "ok",
+    "file": "references/streetview/frames/skuteckeho-08.png",
+    "lat": 48.4671509,
+    "lon": 16.9246501,
+    "heading": 115,
+    "fov": 90,
+    "panoId": "P0aUjn9M9bXd-gi50zMv9w",
+    "address": "64 Skuteckého (DHZO / Zdravotné)",
+    "date": "7/2026"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "KYW_SpSHmeHXrzZ1PhgHLw",
+    "lat": 48.4676441,
+    "lon": 16.9237996,
+    "date": "2026-07",
+    "snapDistM": 1.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "skuteckeho-09",
+   "street": "Skuteckého",
+   "req": {
+    "lat": 48.467282,
+    "lon": 16.924339,
+    "heading": 138.3,
+    "fov": 90
+   },
+   "game": {
+    "x": 25.74,
+    "z": -68.12
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467282,16.924339&heading=138&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "Dx9uEKjJV5xOkYB1uIOcKA",
+    "lat": 48.4673004,
+    "lon": 16.9243102,
+    "date": "2026-07",
+    "snapDistM": 2.9,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "skuteckeho-10",
+   "street": "Skuteckého",
+   "req": {
+    "lat": 48.467091,
+    "lon": 16.925008,
+    "heading": 103.1,
+    "fov": 90
+   },
+   "game": {
+    "x": 75.16,
+    "z": -46.91
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467091,16.925008&heading=103&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "lFl3NJJJWif4JOiF-BTtaA",
+    "lat": 48.4670704,
+    "lon": 16.9250436,
+    "date": "2026-07",
+    "snapDistM": 3.5,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "skuteckeho-11",
+   "street": "Skuteckého",
+   "req": {
+    "lat": 48.467002,
+    "lon": 16.925741,
+    "heading": 99.7,
+    "fov": 90
+   },
+   "game": {
+    "x": 129.23,
+    "z": -36.93
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467002,16.925741&heading=100&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "crgFQWAkWKybuU_-RHD0yg",
+    "lat": 48.4670062,
+    "lon": 16.9257361,
+    "date": "2026-07",
+    "snapDistM": 0.6,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "skuteckeho-12",
+   "street": "Skuteckého",
+   "req": {
+    "lat": 48.466906,
+    "lon": 16.926472,
+    "heading": 104.6,
+    "fov": 90
+   },
+   "game": {
+    "x": 183.17,
+    "z": -26.27
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466906,16.926472&heading=105&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "N7t5t9ZrqXPM4ipv9GGd_Q",
+    "lat": 48.466906,
+    "lon": 16.9264187,
+    "date": "2026-07",
+    "snapDistM": 3.9,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "skuteckeho-13",
+   "street": "Skuteckého",
+   "req": {
+    "lat": 48.466782,
+    "lon": 16.927193,
+    "heading": 104.6,
+    "fov": 90
+   },
+   "game": {
+    "x": 236.41,
+    "z": -12.44
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466782,16.927193&heading=105&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "dT6iZUoT8mLUAm8BQlvPCA",
+    "lat": 48.4667627,
+    "lon": 16.927232,
+    "date": "2026-07",
+    "snapDistM": 3.6,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "skuteckeho-14",
+   "street": "Skuteckého",
+   "req": {
+    "lat": 48.466658,
+    "lon": 16.927914,
+    "heading": 104.6,
+    "fov": 90
+   },
+   "game": {
+    "x": 289.64,
+    "z": 1.38
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466658,16.927914&heading=105&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "oNFy23gH-jBOjE7x_6fiWw",
+    "lat": 48.4666436,
+    "lon": 16.9279059,
+    "date": "2026-07",
+    "snapDistM": 1.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "skuteckeho-15",
+   "street": "Skuteckého",
+   "req": {
+    "lat": 48.466442,
+    "lon": 16.929159,
+    "heading": 108.1,
+    "fov": 90
+   },
+   "game": {
+    "x": 381.55,
+    "z": 25.39
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466442,16.929159&heading=108&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "Jqu5uf3mEOAsK72jAuUs1g",
+    "lat": 48.4665019,
+    "lon": 16.92915,
+    "date": "2026-07",
+    "snapDistM": 6.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "skuteckeho-16",
+   "street": "Skuteckého",
+   "req": {
+    "lat": 48.466382,
+    "lon": 16.930418,
+    "heading": 102.5,
+    "fov": 90
+   },
+   "game": {
+    "x": 474.48,
+    "z": 32.02
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466382,16.930418&heading=102&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "gjiKLJqO80-Y6oVEakNQNA",
+    "lat": 48.466396,
+    "lon": 16.9303818,
+    "date": "2026-07",
+    "snapDistM": 3.1,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "skuteckeho-17",
+   "street": "Skuteckého",
+   "req": {
+    "lat": 48.466164,
+    "lon": 16.931662,
+    "heading": 105.1,
+    "fov": 90
+   },
+   "game": {
+    "x": 566.32,
+    "z": 56.3
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466164,16.931662&heading=105&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "fDA3FKfUuUh2fNVljx8_3g",
+    "lat": 48.466163,
+    "lon": 16.9317188,
+    "date": "2026-07",
+    "snapDistM": 4.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "skuteckeho-18",
+   "street": "Skuteckého",
+   "req": {
+    "lat": 48.465918,
+    "lon": 16.932895,
+    "heading": 107.1,
+    "fov": 90
+   },
+   "game": {
+    "x": 657.26,
+    "z": 83.74
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.465918,16.932895&heading=107&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "F5IL39OzyIORn6mDT2SWOA",
+    "lat": 48.4659232,
+    "lon": 16.9328979,
+    "date": "2026-07",
+    "snapDistM": 0.6,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "skuteckeho-19",
+   "street": "Skuteckého",
+   "req": {
+    "lat": 48.465666,
+    "lon": 16.934124,
+    "heading": 107.1,
+    "fov": 90
+   },
+   "game": {
+    "x": 748.04,
+    "z": 111.73
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.465666,16.934124&heading=107&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "wPLMs6dX2ytpMfJ6-Ih1Ew",
+    "lat": 48.4656817,
+    "lon": 16.9340952,
+    "date": "2026-07",
+    "snapDistM": 2.8,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "tovarenska-01",
+   "street": "Továrenská",
+   "req": {
+    "lat": 48.462621,
+    "lon": 16.928882,
+    "heading": 350.2,
+    "fov": 90
+   },
+   "game": {
+    "x": 361.06,
+    "z": 450.69
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.462621,16.928882&heading=350&pitch=0&fov=90",
+   "capture": {
+    "status": "ok",
+    "file": "references/streetview/frames/tovarenska-01.png",
+    "lat": 48.4640386,
+    "lon": 16.9284723,
+    "heading": 270,
+    "fov": 90,
+    "panoId": null,
+    "address": "1 Továrenská",
+    "date": "7/2026"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "9p80IjLq1Wz3Q89zMAov5Q",
+    "lat": 48.4626669,
+    "lon": 16.9288964,
+    "date": "2026-07",
+    "snapDistM": 5.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "tovarenska-02",
+   "street": "Továrenská",
+   "req": {
+    "lat": 48.463455,
+    "lon": 16.928608,
+    "heading": 346.3,
+    "fov": 90
+   },
+   "game": {
+    "x": 340.87,
+    "z": 357.91
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.463455,16.928608&heading=346&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "tZmQqBsM1DYQuWxv30bnPQ",
+    "lat": 48.4634736,
+    "lon": 16.9286045,
+    "date": "2026-07",
+    "snapDistM": 2.1,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "tovarenska-03",
+   "street": "Továrenská",
+   "req": {
+    "lat": 48.464301,
+    "lon": 16.928483,
+    "heading": 2.3,
+    "fov": 90
+   },
+   "game": {
+    "x": 331.66,
+    "z": 263.72
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.464301,16.928483&heading=2&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "PVGQlnUEmpqdXLXs5s6JwA",
+    "lat": 48.4643165,
+    "lon": 16.9285126,
+    "date": "2026-07",
+    "snapDistM": 2.8,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "tovarenska-04",
+   "street": "Továrenská",
+   "req": {
+    "lat": 48.46068,
+    "lon": 16.929117,
+    "heading": 8.3,
+    "fov": 90
+   },
+   "game": {
+    "x": 378.46,
+    "z": 666.77
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.460680,16.929117&heading=8&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "gBlBt21i14tcLGxUZjk2MQ",
+    "lat": 48.4606762,
+    "lon": 16.9291351,
+    "date": "2026-07",
+    "snapDistM": 1.4,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "tovarenska-05",
+   "street": "Továrenská",
+   "req": {
+    "lat": 48.461532,
+    "lon": 16.929132,
+    "heading": 355.8,
+    "fov": 90
+   },
+   "game": {
+    "x": 379.57,
+    "z": 571.96
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.461532,16.929132&heading=356&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "MErmmpHPrZ3OeIKXCAguLw",
+    "lat": 48.4614927,
+    "lon": 16.9291482,
+    "date": "2026-07",
+    "snapDistM": 4.5,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahoracka-01",
+   "street": "Záhorácka",
+   "req": {
+    "lat": 48.466497,
+    "lon": 16.93002,
+    "heading": 53,
+    "fov": 90
+   },
+   "game": {
+    "x": 445.12,
+    "z": 19.29
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466497,16.930020&heading=53&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "8uNX4UUiJJDwE2Ptrw9xIg",
+    "lat": 48.4664707,
+    "lon": 16.9300794,
+    "date": "2026-07",
+    "snapDistM": 5.3,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahoracka-02",
+   "street": "Záhorácka",
+   "req": {
+    "lat": 48.466959,
+    "lon": 16.929361,
+    "heading": 13.9,
+    "fov": 90
+   },
+   "game": {
+    "x": 396.44,
+    "z": -32.14
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466959,16.929361&heading=14&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "YS8EqhLIeZSLKRd4W7NhQQ",
+    "lat": 48.4669378,
+    "lon": 16.9293308,
+    "date": "2026-07",
+    "snapDistM": 3.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahoracka-03",
+   "street": "Záhorácka",
+   "req": {
+    "lat": 48.46779,
+    "lon": 16.929649,
+    "heading": 12,
+    "fov": 90
+   },
+   "game": {
+    "x": 417.71,
+    "z": -124.71
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467790,16.929649&heading=12&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "tKE3ddTRywHLtvKfQX8G5g",
+    "lat": 48.4677538,
+    "lon": 16.9296353,
+    "date": "2026-07",
+    "snapDistM": 4.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahoracka-04",
+   "street": "Záhorácka",
+   "req": {
+    "lat": 48.466838,
+    "lon": 16.930603,
+    "heading": 40.3,
+    "fov": 90
+   },
+   "game": {
+    "x": 488.09,
+    "z": -18.75
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466838,16.930603&heading=40&pitch=0&fov=90",
+   "capture": {
+    "status": "ok",
+    "file": "references/streetview/frames/zahoracka-04.png",
+    "lat": 48.4668508,
+    "lon": 16.9298505,
+    "heading": 190,
+    "fov": 90,
+    "panoId": "Kg8N-RUZAR_28QByvYzn0g",
+    "address": "25 Záhorácka",
+    "date": "7/2026"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "eKQOlukpctMUcOYJZHABKQ",
+    "lat": 48.4668582,
+    "lon": 16.9306488,
+    "date": "2026-07",
+    "snapDistM": 4.1,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahoracka-05",
+   "street": "Záhorácka",
+   "req": {
+    "lat": 48.466517,
+    "lon": 16.929162,
+    "heading": 17.1,
+    "fov": 90
+   },
+   "game": {
+    "x": 381.78,
+    "z": 17.05
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466517,16.929162&heading=17&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "Jqu5uf3mEOAsK72jAuUs1g",
+    "lat": 48.4665019,
+    "lon": 16.92915,
+    "date": "2026-07",
+    "snapDistM": 1.9,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahoracka-06",
+   "street": "Záhorácka",
+   "req": {
+    "lat": 48.46495,
+    "lon": 16.929032,
+    "heading": 16.4,
+    "fov": 90
+   },
+   "game": {
+    "x": 372.16,
+    "z": 191.52
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.464950,16.929032&heading=16&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "xwnJFapYfefrgXDsnPVG9A",
+    "lat": 48.4649655,
+    "lon": 16.9290333,
+    "date": "2026-07",
+    "snapDistM": 1.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahoracka-07",
+   "street": "Záhorácka",
+   "req": {
+    "lat": 48.465781,
+    "lon": 16.929323,
+    "heading": 11.9,
+    "fov": 90
+   },
+   "game": {
+    "x": 393.61,
+    "z": 99.02
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.465781,16.929323&heading=12&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "Oy3-E6OAfBlWXFFj-bAD0w",
+    "lat": 48.4657861,
+    "lon": 16.9293193,
+    "date": "2026-07",
+    "snapDistM": 0.6,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahoracka-08",
+   "street": "Záhorácka",
+   "req": {
+    "lat": 48.467531,
+    "lon": 16.931418,
+    "heading": 44.7,
+    "fov": 90
+   },
+   "game": {
+    "x": 548.24,
+    "z": -95.83
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467531,16.931418&heading=45&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "RonvYAb_fo3_Krt1zCaY0w",
+    "lat": 48.467502,
+    "lon": 16.931383,
+    "date": "2026-07",
+    "snapDistM": 4.1,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahoracka-09",
+   "street": "Záhorácka",
+   "req": {
+    "lat": 48.468125,
+    "lon": 16.932341,
+    "heading": 50.6,
+    "fov": 90
+   },
+   "game": {
+    "x": 616.37,
+    "z": -161.92
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468125,16.932341&heading=51&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "QJ8L_6Q-iOMmXvFCgR-ZHg",
+    "lat": 48.4681653,
+    "lon": 16.9323715,
+    "date": "2026-07",
+    "snapDistM": 5.0,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahoracka-10",
+   "street": "Záhorácka",
+   "req": {
+    "lat": 48.468842,
+    "lon": 16.933028,
+    "heading": 30,
+    "fov": 90
+   },
+   "game": {
+    "x": 667.14,
+    "z": -241.79
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468842,16.933028&heading=30&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "tbZ7WQMZeMJmq_3fzTOWvA",
+    "lat": 48.4688638,
+    "lon": 16.9330568,
+    "date": "2026-07",
+    "snapDistM": 3.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahradna-01",
+   "street": "Záhradná",
+   "req": {
+    "lat": 48.468075,
+    "lon": 16.930043,
+    "heading": 142.8,
+    "fov": 90
+   },
+   "game": {
+    "x": 446.8,
+    "z": -156.37
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468075,16.930043&heading=143&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "0Zh7jHAa1qHfGtIg9aaf5A",
+    "lat": 48.4680927,
+    "lon": 16.9299904,
+    "date": "2026-07",
+    "snapDistM": 4.4,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahradna-02",
+   "street": "Záhradná",
+   "req": {
+    "lat": 48.467588,
+    "lon": 16.931095,
+    "heading": 123.5,
+    "fov": 90
+   },
+   "game": {
+    "x": 524.44,
+    "z": -102.23
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467588,16.931095&heading=124&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "-Dkn1-3fwdVZ-QwZaQcwzw",
+    "lat": 48.4675674,
+    "lon": 16.9311274,
+    "date": "2026-07",
+    "snapDistM": 3.3,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahradna-03",
+   "street": "Záhradná",
+   "req": {
+    "lat": 48.467128,
+    "lon": 16.932177,
+    "heading": 117.1,
+    "fov": 90
+   },
+   "game": {
+    "x": 604.33,
+    "z": -50.94
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467128,16.932177&heading=117&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "dYNHuem-B-RBQ3V1GwxJXQ",
+    "lat": 48.4671618,
+    "lon": 16.9321511,
+    "date": "2026-07",
+    "snapDistM": 4.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahradna-04",
+   "street": "Záhradná",
+   "req": {
+    "lat": 48.466816,
+    "lon": 16.933369,
+    "heading": 103.8,
+    "fov": 90
+   },
+   "game": {
+    "x": 692.3,
+    "z": -16.25
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466816,16.933369&heading=104&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "UQ44zy9Wm8kDLVdDQUiskw",
+    "lat": 48.466831,
+    "lon": 16.9334273,
+    "date": "2026-07",
+    "snapDistM": 4.6,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahradna-05",
+   "street": "Záhradná",
+   "req": {
+    "lat": 48.466613,
+    "lon": 16.934619,
+    "heading": 103.8,
+    "fov": 90
+   },
+   "game": {
+    "x": 784.57,
+    "z": 6.35
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466613,16.934619&heading=104&pitch=0&fov=90",
+   "capture": {
+    "status": "ok",
+    "file": "references/streetview/frames/zahradna-05.png",
+    "lat": 48.4680987,
+    "lon": 16.9299988,
+    "heading": 350,
+    "fov": 90,
+    "panoId": "0Zh7jHAa1qHfGtIg9aaf5A",
+    "address": "47 Záhradná (East COOP)",
+    "date": "7/2026"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "IwG9vh1QkX2JLPs7nycGbQ",
+    "lat": 48.4666261,
+    "lon": 16.9346545,
+    "date": "2026-07",
+    "snapDistM": 3.0,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahradna-06",
+   "street": "Záhradná",
+   "req": {
+    "lat": 48.468337,
+    "lon": 16.929479,
+    "heading": 11.2,
+    "fov": 90
+   },
+   "game": {
+    "x": 405.14,
+    "z": -185.58
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468337,16.929479&heading=11&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "HNKOS0ynjVC3Embxd_ibGQ",
+    "lat": 48.4683334,
+    "lon": 16.9294927,
+    "date": "2026-07",
+    "snapDistM": 1.1,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahradna-07",
+   "street": "Záhradná",
+   "req": {
+    "lat": 48.468837,
+    "lon": 16.929549,
+    "heading": 5.8,
+    "fov": 90
+   },
+   "game": {
+    "x": 410.31,
+    "z": -241.23
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468837,16.929549&heading=6&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "LHaPxbpEt8RrXYzkg78vjA",
+    "lat": 48.4687957,
+    "lon": 16.9295395,
+    "date": "2026-07",
+    "snapDistM": 4.6,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahradna-08",
+   "street": "Záhradná",
+   "req": {
+    "lat": 48.468655,
+    "lon": 16.926971,
+    "heading": 106.7,
+    "fov": 90
+   },
+   "game": {
+    "x": 220.02,
+    "z": -220.94
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468655,16.926971&heading=107&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "yQTqBOcQXGBs1KBwOOUz-A",
+    "lat": 48.4686216,
+    "lon": 16.9269976,
+    "date": "2026-07",
+    "snapDistM": 4.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahradna-09",
+   "street": "Záhradná",
+   "req": {
+    "lat": 48.468478,
+    "lon": 16.928229,
+    "heading": 100.5,
+    "fov": 90
+   },
+   "game": {
+    "x": 312.86,
+    "z": -201.27
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468478,16.928229&heading=101&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "DYuNX18adjFquGywKgXZLg",
+    "lat": 48.4684846,
+    "lon": 16.9282779,
+    "date": "2026-07",
+    "snapDistM": 3.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "zahradna-10",
+   "street": "Záhradná",
+   "req": {
+    "lat": 48.468143,
+    "lon": 16.931652,
+    "heading": 99.8,
+    "fov": 90
+   },
+   "game": {
+    "x": 565.52,
+    "z": -163.97
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468143,16.931652&heading=100&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "fRDC6uYaBvSCEig0eiLtEg",
+    "lat": 48.4681473,
+    "lon": 16.9316408,
+    "date": "2026-07",
+    "snapDistM": 1.0,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sportova-01",
+   "street": "Športová",
+   "req": {
+    "lat": 48.46382,
+    "lon": 16.923925,
+    "heading": 16.9,
+    "fov": 90
+   },
+   "game": {
+    "x": -4.76,
+    "z": 317.24
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.463820,16.923925&heading=17&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "F9Gc2UvXF4IgBbyDOJZECQ",
+    "lat": 48.4638228,
+    "lon": 16.9239346,
+    "date": "2026-07",
+    "snapDistM": 0.8,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sportova-02",
+   "street": "Športová",
+   "req": {
+    "lat": 48.464589,
+    "lon": 16.92447,
+    "heading": 30.6,
+    "fov": 90
+   },
+   "game": {
+    "x": 35.41,
+    "z": 231.7
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.464589,16.924470&heading=31&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "JwUSip6RhNiweqbEseyh7w",
+    "lat": 48.4645714,
+    "lon": 16.924451,
+    "date": "2026-07",
+    "snapDistM": 2.4,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sportova-03",
+   "street": "Športová",
+   "req": {
+    "lat": 48.46502,
+    "lon": 16.924833,
+    "heading": 26.5,
+    "fov": 90
+   },
+   "game": {
+    "x": 62.19,
+    "z": 183.7
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.465020,16.924833&heading=27&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "RIqCftEFt_HBCtkiONL31A",
+    "lat": 48.4650429,
+    "lon": 16.9248504,
+    "date": "2026-07",
+    "snapDistM": 2.8,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sportova-04",
+   "street": "Športová",
+   "req": {
+    "lat": 48.465464,
+    "lon": 16.925159,
+    "heading": 25.2,
+    "fov": 90
+   },
+   "game": {
+    "x": 86.3,
+    "z": 134.27
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.465464,16.925159&heading=25&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "BLeP9ysVNWxzmD2QzhMH8Q",
+    "lat": 48.4654568,
+    "lon": 16.925147,
+    "date": "2026-07",
+    "snapDistM": 1.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sportova-05",
+   "street": "Športová",
+   "req": {
+    "lat": 48.465911,
+    "lon": 16.925475,
+    "heading": 24.8,
+    "fov": 90
+   },
+   "game": {
+    "x": 109.63,
+    "z": 84.47
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.465911,16.925475&heading=25&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "8v9hZGCyV8TJBugZp8cY9g",
+    "lat": 48.465936,
+    "lon": 16.9255022,
+    "date": "2026-07",
+    "snapDistM": 3.4,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sportova-06",
+   "street": "Športová",
+   "req": {
+    "lat": 48.466384,
+    "lon": 16.925693,
+    "heading": 16.2,
+    "fov": 90
+   },
+   "game": {
+    "x": 125.69,
+    "z": 31.87
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466384,16.925693&heading=16&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "YIR_umxddgRAyH88y-EWmA",
+    "lat": 48.4663689,
+    "lon": 16.9256928,
+    "date": "2026-07",
+    "snapDistM": 1.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sportova-07",
+   "street": "Športová",
+   "req": {
+    "lat": 48.466861,
+    "lon": 16.925887,
+    "heading": 13.9,
+    "fov": 90
+   },
+   "game": {
+    "x": 140.05,
+    "z": -21.22
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.466861,16.925887&heading=14&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "xCpmAvvpciSB4lnvNXGtug",
+    "lat": 48.4668974,
+    "lon": 16.9259201,
+    "date": "2026-07",
+    "snapDistM": 4.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sportova-08",
+   "street": "Športová",
+   "req": {
+    "lat": 48.473027,
+    "lon": 16.921479,
+    "heading": 100.8,
+    "fov": 90
+   },
+   "game": {
+    "x": -185.37,
+    "z": -707.69
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.473027,16.921479&heading=101&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "vJ-UUJVzrSZEPZvO80xffw",
+    "lat": 48.4730016,
+    "lon": 16.9215006,
+    "date": "2026-07",
+    "snapDistM": 3.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sportova-09",
+   "street": "Športová",
+   "req": {
+    "lat": 48.472555,
+    "lon": 16.922541,
+    "heading": 126.3,
+    "fov": 90
+   },
+   "game": {
+    "x": -106.94,
+    "z": -655.16
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.472555,16.922541&heading=126&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "G9UcawWUapS5EZlAXzb_8Q",
+    "lat": 48.4725252,
+    "lon": 16.9225881,
+    "date": "2026-07",
+    "snapDistM": 4.8,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sportova-10",
+   "street": "Športová",
+   "req": {
+    "lat": 48.472046,
+    "lon": 16.923574,
+    "heading": 126.8,
+    "fov": 90
+   },
+   "game": {
+    "x": -30.73,
+    "z": -598.44
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.472046,16.923574&heading=127&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "DlAExHVz9Hzd7r5CRNyiug",
+    "lat": 48.4720219,
+    "lon": 16.9235999,
+    "date": "2026-07",
+    "snapDistM": 3.3,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sportova-11",
+   "street": "Športová",
+   "req": {
+    "lat": 48.471535,
+    "lon": 16.924605,
+    "heading": 121.2,
+    "fov": 90
+   },
+   "game": {
+    "x": 45.36,
+    "z": -541.57
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.471535,16.924605&heading=121&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "_eciMwp4yXehvdepwGN4gw",
+    "lat": 48.4715425,
+    "lon": 16.9246095,
+    "date": "2026-07",
+    "snapDistM": 0.9,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sportova-12",
+   "street": "Športová",
+   "req": {
+    "lat": 48.471122,
+    "lon": 16.925728,
+    "heading": 124.6,
+    "fov": 90
+   },
+   "game": {
+    "x": 128.26,
+    "z": -495.61
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.471122,16.925728&heading=125&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "WJihqKJ_R-TA1ITjgM3h_Q",
+    "lat": 48.4711278,
+    "lon": 16.9257063,
+    "date": "2026-07",
+    "snapDistM": 1.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sportova-13",
+   "street": "Športová",
+   "req": {
+    "lat": 48.467514,
+    "lon": 16.926239,
+    "heading": 0.1,
+    "fov": 90
+   },
+   "game": {
+    "x": 165.99,
+    "z": -93.97
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.467514,16.926239&heading=0&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "ycesExndd8wcHQWpynMS3w",
+    "lat": 48.467489,
+    "lon": 16.9262562,
+    "date": "2026-07",
+    "snapDistM": 3.1,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sportova-14",
+   "street": "Športová",
+   "req": {
+    "lat": 48.468006,
+    "lon": 16.926176,
+    "heading": 354.2,
+    "fov": 90
+   },
+   "game": {
+    "x": 161.33,
+    "z": -148.76
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468006,16.926176&heading=354&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "i5VE4fXWZnAD2Bx9mTDjag",
+    "lat": 48.4680385,
+    "lon": 16.926204,
+    "date": "2026-07",
+    "snapDistM": 4.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sportova-15",
+   "street": "Športová",
+   "req": {
+    "lat": 48.468498,
+    "lon": 16.926096,
+    "heading": 352.1,
+    "fov": 90
+   },
+   "game": {
+    "x": 155.47,
+    "z": -203.44
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468498,16.926096&heading=352&pitch=0&fov=90",
+   "capture": {
+    "status": "ok",
+    "file": "references/streetview/frames/sportova-15.png",
+    "lat": 48.471196,
+    "lon": 16.925459,
+    "heading": 270,
+    "fov": 90,
+    "panoId": null,
+    "address": "42 Športová (Kovian / North)",
+    "date": "7/2026"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "YA5GSNA2jMYQrD-S5U-Bxw",
+    "lat": 48.4684949,
+    "lon": 16.9261022,
+    "date": "2026-07",
+    "snapDistM": 0.6,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sportova-16",
+   "street": "Športová",
+   "req": {
+    "lat": 48.468988,
+    "lon": 16.926005,
+    "heading": 356.7,
+    "fov": 90
+   },
+   "game": {
+    "x": 148.71,
+    "z": -257.99
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468988,16.926005&heading=357&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "SXZFAhOGY392M_syJTP2hA",
+    "lat": 48.468949,
+    "lon": 16.9260282,
+    "date": "2026-07",
+    "snapDistM": 4.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sportova-17",
+   "street": "Športová",
+   "req": {
+    "lat": 48.469839,
+    "lon": 16.92608,
+    "heading": 4,
+    "fov": 90
+   },
+   "game": {
+    "x": 154.24,
+    "z": -352.79
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469839,16.926080&heading=4&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "XoflzK6qpHUXULrDjAjPMw",
+    "lat": 48.4697969,
+    "lon": 16.9261007,
+    "date": "2026-07",
+    "snapDistM": 4.9,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sportova-18",
+   "street": "Športová",
+   "req": {
+    "lat": 48.470685,
+    "lon": 16.925995,
+    "heading": 344.3,
+    "fov": 90
+   },
+   "game": {
+    "x": 147.99,
+    "z": -446.98
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.470685,16.925995&heading=344&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "NEEZEZvftZGc1lvjPpUx9w",
+    "lat": 48.4707283,
+    "lon": 16.9259817,
+    "date": "2026-07",
+    "snapDistM": 4.9,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "stefanikova-01",
+   "street": "Štefánikova",
+   "req": {
+    "lat": 48.470368,
+    "lon": 16.930096,
+    "heading": 129.7,
+    "fov": 90
+   },
+   "game": {
+    "x": 450.7,
+    "z": -411.66
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.470368,16.930096&heading=130&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "G7uFBGJ0Q_1avZjVIvLqRw",
+    "lat": 48.4703658,
+    "lon": 16.930143,
+    "date": "2026-07",
+    "snapDistM": 3.5,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "stefanikova-02",
+   "street": "Štefánikova",
+   "req": {
+    "lat": 48.46986,
+    "lon": 16.931131,
+    "heading": 126.3,
+    "fov": 90
+   },
+   "game": {
+    "x": 527.07,
+    "z": -355.17
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469860,16.931131&heading=126&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "R3GuHug-Xo6PkKAv_UWuWQ",
+    "lat": 48.46988,
+    "lon": 16.9311319,
+    "date": "2026-07",
+    "snapDistM": 2.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "stefanikova-03",
+   "street": "Štefánikova",
+   "req": {
+    "lat": 48.469357,
+    "lon": 16.93217,
+    "heading": 125.6,
+    "fov": 90
+   },
+   "game": {
+    "x": 603.81,
+    "z": -299.16
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469357,16.932170&heading=126&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "PEbb9yYQRU11nTIFhM9q4w",
+    "lat": 48.4693584,
+    "lon": 16.9322374,
+    "date": "2026-07",
+    "snapDistM": 5.0,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "stefanikova-04",
+   "street": "Štefánikova",
+   "req": {
+    "lat": 48.468865,
+    "lon": 16.933221,
+    "heading": 123.8,
+    "fov": 90
+   },
+   "game": {
+    "x": 681.38,
+    "z": -244.33
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468865,16.933221&heading=124&pitch=0&fov=90",
+   "capture": {
+    "status": "ok",
+    "file": "references/streetview/frames/stefanikova-04.png",
+    "lat": 48.4683997,
+    "lon": 16.9345455,
+    "heading": 330,
+    "fov": 90,
+    "panoId": "OS6FTCgyjRDDIX9TrnXGig",
+    "address": "12 Štefániková",
+    "date": "7/2026"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "7219dSrX75yu9t51Ortpeg",
+    "lat": 48.468897,
+    "lon": 16.9332204,
+    "date": "2026-07",
+    "snapDistM": 3.6,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "stefanikova-05",
+   "street": "Štefánikova",
+   "req": {
+    "lat": 48.468444,
+    "lon": 16.934337,
+    "heading": 112.6,
+    "fov": 90
+   },
+   "game": {
+    "x": 763.69,
+    "z": -197.44
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468444,16.934337&heading=113&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "C9SpzMdIbrUaOr9pl7bKTw",
+    "lat": 48.4684825,
+    "lon": 16.9342895,
+    "date": "2026-07",
+    "snapDistM": 5.5,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "stefanikova-06",
+   "street": "Štefánikova",
+   "req": {
+    "lat": 48.468129,
+    "lon": 16.935533,
+    "heading": 109.5,
+    "fov": 90
+   },
+   "game": {
+    "x": 851.99,
+    "z": -162.45
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468129,16.935533&heading=110&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "5-u_frkksleQLkIpNNOygw",
+    "lat": 48.4681337,
+    "lon": 16.9355946,
+    "date": "2026-07",
+    "snapDistM": 4.6,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "stefanikova-07",
+   "street": "Štefánikova",
+   "req": {
+    "lat": 48.469177,
+    "lon": 16.936126,
+    "heading": 194.4,
+    "fov": 90
+   },
+   "game": {
+    "x": 895.76,
+    "z": -279.1
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469177,16.936126&heading=194&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "A_olsstlBlWknhbxFP7kCg",
+    "lat": 48.4691273,
+    "lon": 16.9361491,
+    "date": "2026-07",
+    "snapDistM": 5.8,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "stefanikova-08",
+   "street": "Štefánikova",
+   "req": {
+    "lat": 48.468646,
+    "lon": 16.935432,
+    "heading": 274.8,
+    "fov": 90
+   },
+   "game": {
+    "x": 844.57,
+    "z": -220
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468646,16.935432&heading=275&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "mdogwCHOBnDhC1SvMgkQPg",
+    "lat": 48.4686617,
+    "lon": 16.9354197,
+    "date": "2026-07",
+    "snapDistM": 2.0,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sturova-01",
+   "street": "Štúrova",
+   "req": {
+    "lat": 48.470067,
+    "lon": 16.918248,
+    "heading": 131.2,
+    "fov": 90
+   },
+   "game": {
+    "x": -423.86,
+    "z": -378.17
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.470067,16.918248&heading=131&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "pjPJLU0uAaOEFRqSH3bMuQ",
+    "lat": 48.4700957,
+    "lon": 16.9183355,
+    "date": "2026-07",
+    "snapDistM": 7.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sturova-02",
+   "street": "Štúrova",
+   "req": {
+    "lat": 48.469634,
+    "lon": 16.91935,
+    "heading": 111.4,
+    "fov": 90
+   },
+   "game": {
+    "x": -342.47,
+    "z": -329.93
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469634,16.919350&heading=111&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "bxvGADWeh2ZBqopfBl97_g",
+    "lat": 48.4696629,
+    "lon": 16.9193787,
+    "date": "2026-07",
+    "snapDistM": 3.9,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sturova-03",
+   "street": "Štúrova",
+   "req": {
+    "lat": 48.469578,
+    "lon": 16.920625,
+    "heading": 108.5,
+    "fov": 90
+   },
+   "game": {
+    "x": -248.37,
+    "z": -323.74
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469578,16.920625&heading=109&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "bZ03jvsW4GzYT8Xa9YGxiw",
+    "lat": 48.4695714,
+    "lon": 16.9205828,
+    "date": "2026-07",
+    "snapDistM": 3.2,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sturova-04",
+   "street": "Štúrova",
+   "req": {
+    "lat": 48.469142,
+    "lon": 16.921724,
+    "heading": 129.4,
+    "fov": 90
+   },
+   "game": {
+    "x": -167.24,
+    "z": -275.2
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.469142,16.921724&heading=129&pitch=0&fov=90",
+   "capture": {
+    "status": "ok",
+    "file": "references/streetview/frames/sturova-04.png",
+    "lat": 48.4696747,
+    "lon": 16.9207693,
+    "heading": 85,
+    "fov": 90,
+    "panoId": "ss26bNuBxlW5io2akfOLMg",
+    "address": "64 Štúrova",
+    "date": "7/2026"
+   },
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "aiUcjrTOYhdluyAfOUD2QQ",
+    "lat": 48.4691518,
+    "lon": 16.9217115,
+    "date": "2026-07",
+    "snapDistM": 1.4,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sturova-05",
+   "street": "Štúrova",
+   "req": {
+    "lat": 48.468815,
+    "lon": 16.922241,
+    "heading": 104,
+    "fov": 90
+   },
+   "game": {
+    "x": -129.1,
+    "z": -238.78
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468815,16.922241&heading=104&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "sjsub0MXl4iYup7hQtRZ-w",
+    "lat": 48.4687873,
+    "lon": 16.9222142,
+    "date": "2026-07",
+    "snapDistM": 3.7,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sturova-06",
+   "street": "Štúrova",
+   "req": {
+    "lat": 48.468609,
+    "lon": 16.92349,
+    "heading": 104,
+    "fov": 90
+   },
+   "game": {
+    "x": -36.91,
+    "z": -215.83
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468609,16.923490&heading=104&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "epR83vBWfajYkpV35pwgmA",
+    "lat": 48.4686153,
+    "lon": 16.9234642,
+    "date": "2026-07",
+    "snapDistM": 2.0,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sturova-07",
+   "street": "Štúrova",
+   "req": {
+    "lat": 48.46849,
+    "lon": 16.924213,
+    "heading": 104,
+    "fov": 90
+   },
+   "game": {
+    "x": 16.46,
+    "z": -202.55
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468490,16.924213&heading=104&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "tbCtFDhKipaDulEUfsuljg",
+    "lat": 48.4684733,
+    "lon": 16.92426,
+    "date": "2026-07",
+    "snapDistM": 3.9,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sturova-08",
+   "street": "Štúrova",
+   "req": {
+    "lat": 48.468377,
+    "lon": 16.924939,
+    "heading": 101.9,
+    "fov": 90
+   },
+   "game": {
+    "x": 70.01,
+    "z": -190.05
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468377,16.924939&heading=102&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "R5F_C7g1DuDb5gZcXWEObA",
+    "lat": 48.468362,
+    "lon": 16.9249269,
+    "date": "2026-07",
+    "snapDistM": 1.9,
+    "copyright": "© 2026 Google"
+   }
+  },
+  {
+   "id": "sturova-09",
+   "street": "Štúrova",
+   "req": {
+    "lat": 48.468306,
+    "lon": 16.925675,
+    "heading": 93.7,
+    "fov": 90
+   },
+   "game": {
+    "x": 124.34,
+    "z": -182.15
+   },
+   "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.468306,16.925675&heading=94&pitch=0&fov=90",
+   "capture": null,
+   "review": {
+    "status": "todo",
+    "notes": []
+   },
+   "gsvMeta": {
+    "status": "OK",
+    "panoId": "eAENxaebI9B3acco37cCEg",
+    "lat": 48.4683096,
+    "lon": 16.925643,
+    "date": "2026-07",
+    "snapDistM": 2.4,
+    "copyright": "© 2026 Google"
+   }
+  }
+ ]
+}

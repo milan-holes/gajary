@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1218" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon-180.png" />
+  <title>GTA: GAJARY — 3D Open-World Slovakia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@500;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- Splash / Loading Screen -->
+  <div id="splash-screen">
+    <div class="splash-bg"></div>
+    <div class="splash-card">
+      <div class="splash-tools">
+        <button class="lang-pill" data-lang="sk" title="Slovenčina">SK</button>
+        <button class="lang-pill" data-lang="en" title="English">EN</button>
+        <button class="lang-pill open-settings" title="Nastavenia" data-en-title="Settings">⚙️</button>
+      </div>
+      <div class="splash-badge">OKRES MALACKY • ZÁHORIE • SLOVAKIA • 48.4667°N 16.9240°E</div>
+      <h1 class="gta-title">GRAND THEFT AUTO</h1>
+      <h2 class="gta-subtitle">GAJARY</h2>
+      <p class="splash-desc" data-en="The real streets of Gajary and more than 3,400 mapped buildings. Cruise along <strong>Hlavná</strong> past the <strong>church</strong>, take the red <strong>ARRIVA</strong> bus, dance in the <strong>community hall</strong>, score at the <strong>ŠK Gajary</strong> ground, deliver from <strong>Pizzeria Kino</strong>, repair at <strong>RAJA PNEU</strong> and outrun the <strong>SLOVAK POLICE</strong>!">
+        Skutočné ulice Gajar a viac ako 3 400 zmapovaných budov. Prejdi sa po <strong>Hlavnej</strong> okolo <strong>kostola</strong>,
+        odvez sa červeným autobusom <strong>ARRIVA</strong>, zatancuj si v <strong>Spoločenskom dome</strong>, daj gól na ihrisku <strong>ŠK Gajary</strong>,
+        rozváž z <strong>Pizzerie Kino</strong>, opravuj v <strong>RAJA PNEU</strong> a ujdi <strong>POLÍCII SR</strong>!
+      </p>
+      <p class="splash-desc splash-credits">
+        Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> ·
+        <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft building footprints</a> · Buildings: LLS: ÚGKK SR (<a href="https://www.freemap.sk/" target="_blank" rel="noopener">Freemap Slovakia</a>, CC BY) · Ortofotomozaika SR, GKÚ, NLC · Plot boundaries: ÚGKK SR (CC BY 4.0) · Esri World Imagery
+      </p>
+
+      <div class="spawn-selector">
+        <label data-en="Starting place:">Kde začneš:</label>
+        <div class="spawn-pills" id="spawn-pills">
+          <button class="spawn-pill active" data-spawn="church" data-en="⛪ Church &amp;amp; Hlavná">⛪ Kostol &amp; Hlavná</button>
+          <button class="spawn-pill" data-spawn="pizzeria">🍕 Pizzeria Kino</button>
+          <button class="spawn-pill" data-spawn="stadium" data-en="⚽ ŠK Gajary football ground">⚽ ŠK Gajary Ihrisko</button>
+          <button class="spawn-pill" data-spawn="coop" data-en="🛒 COOP &amp;amp; municipal office">🛒 COOP &amp; Obecný úrad</button>
+          <button class="spawn-pill" data-spawn="hall" data-en="🎭 Community hall">🎭 Spoločenský dom</button>
+          <button class="spawn-pill" data-spawn="bus" data-en="🚌 Bus terminus Garáže">🚌 Konečná Garáže</button>
+          <button class="spawn-pill" data-spawn="bunker">🪖 WWII Bunker</button>
+        </div>
+      </div>
+
+      <button id="btn-play" class="btn-play" disabled data-en="LOADING MAP...">NAČÍTAVAM MAPU...</button>
+
+      <div class="controls-preview for-keys">
+        <div data-en="<span>WASD / Arrows</span> Walk &amp;amp; drive"><span>WASD / Šípky</span> Pohyb &amp; jazda</div>
+        <div data-en="<span>F / E</span> Get in / out: car, motorbike, bicycle, bus"><span>F / E</span> Nastúpiť / vystúpiť: auto, motorka, bicykel, autobus</div>
+        <div data-en="<span>Space</span> Handbrake / jump / shoot the ball"><span>Space</span> Ručná brzda / skok / strela na bránu</div>
+        <div data-en="<span>V</span> Real Google Street View"><span>V</span> Skutočný Google Street View</div>
+        <div data-en="<span>Tab</span> Map of the whole village"><span>Tab</span> Celá mapa Gajar</div>
+        <div data-en="<span>T</span> Skip time (day and night change by themselves)"><span>T</span> Posunúť čas (deň a noc sa striedajú samy)</div>
+        <div data-en="<span>Mouse</span> Camera • <span>Wheel</span> Zoom • <span>Esc</span> Free the cursor"><span>Myš</span> Kamera • <span>Koliesko</span> Priblíženie • <span>Esc</span> Uvoľniť kurzor</div>
+        <div data-en="<span>C</span> Camera • <span>R</span> Radio • <span>H</span> Horn • <span>O</span> Settings"><span>C</span> Kamera • <span>R</span> Rádio • <span>H</span> Klaksón • <span>O</span> Nastavenia</div>
+      </div>
+      <div class="controls-preview for-touch">
+        <div data-en="<span>Left thumb</span> Walk and drive"><span>Ľavý palec</span> Chôdza a jazda</div>
+        <div data-en="<span>Drag on the right</span> Turn the camera"><span>Ťahanie vpravo</span> Otáčanie kamery</div>
+        <div data-en="<span>🚪</span> Get in / out: car, bicycle, bus"><span>🚪</span> Nastúpiť / vystúpiť: auto, bicykel, autobus</div>
+        <div data-en="<span>🎮</span> Show or hide the gamepad"><span>🎮</span> Ukázať alebo skryť gamepad</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GTA In-Game HUD -->
+  <div id="hud" class="hidden">
+    <div id="mouse-hint" class="hidden" data-en="🖱️ Click into the game — the camera follows the mouse">🖱️ Klikni do hry — kamera pôjde za myšou</div>
+    <!-- Top Left: Mission & Notifications -->
+    <div id="hud-top-left">
+      <div id="mission-box" class="glass-panel">
+        <div class="mission-header">
+          <span class="mission-tag" id="mission-tag">VOĽNÁ JAZDA</span>
+          <button id="btn-next-mission" class="mini-btn" title="Spustiť / Ďalšia misia (N)" data-en-title="Start / next mission (N)" data-en="Mission<i> [N]</i>">Misia<i> [N]</i></button>
+        </div>
+        <div id="mission-title">Preskúmaj Gajary</div>
+        <div id="mission-desc">Nastúp do auta [F] alebo spusti misiu [N].</div>
+        <div id="mission-timer" class="hidden">00:00</div>
+      </div>
+      <div id="interaction-prompt" class="hidden"></div>
+    </div>
+
+    <!-- Top Right: GTA Stats (Cash, Health, Wanted Stars, Controls) -->
+    <div id="hud-top-right">
+      <div class="hud-toolbar">
+        <button id="btn-reality-check" class="tool-btn accent" title="1:1 porovnanie s uloženými Street View snímkami [B]" data-en-title="Compare 1:1 with the stored Street View frames [B]" data-en="🔍<i> 1:1 Compare [B]</i>">🔍<i> 1:1 Porovnať [B]</i></button>
+        <button id="btn-streetview" class="tool-btn accent" title="Zobraziť reálny Google Street View na tvojej pozícii [V]" data-en-title="Show the real Google Street View where you stand [V]">📍<i> Street View [V]</i></button>
+        <button id="btn-satellite" class="tool-btn active" title="Prepnúť satelitnú mapu [G]" data-en-title="Switch the aerial photograph [G]">🛰️ Satelit [G]</button>
+        <button id="btn-time" class="tool-btn" title="Preskočiť na ráno / obed / západ slnka / noc [T]" data-en-title="Skip to morning / noon / sunset / night [T]">☀️ 10:00 [T]</button>
+        <button id="btn-map" class="tool-btn" title="Veľká mapa Gajar [Tab]" data-en-title="Large map of Gajary [Tab]" data-en="🗺️<i> Map [Tab]</i>">🗺️<i> Mapa [Tab]</i></button>
+        <button id="btn-gamepad" class="tool-btn" title="Ukázať / skryť gamepad na obrazovke" data-en-title="Show / hide the on-screen gamepad"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4M15.5 11.5h.01M18 13.5h.01"/></svg></button>
+        <button class="tool-btn open-settings" title="Nastavenia [O]" data-en-title="Settings [O]">⚙️</button>
+      </div>
+
+      <div class="gta-stats">
+        <div id="wanted-stars" class="wanted-stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <div id="cash-display" class="cash-display">€ 00000500</div>
+        <div class="stat-bars">
+          <div class="bar-row">
+            <span class="bar-label">HP</span>
+            <div class="bar-track"><div id="hp-fill" class="bar-fill hp"></div></div>
+          </div>
+          <div class="bar-row" id="car-hp-row">
+            <span class="bar-label" data-en="CAR">AUTO</span>
+            <div class="bar-track"><div id="car-hp-fill" class="bar-fill car"></div></div>
+          </div>
+        </div>
+        <div class="sub-stats">
+          <span id="packages-display">🏆 0/10</span>
+          <span id="radio-display">📻 Rádio: Vypnuté [R]</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="fps" class="hidden"></div>
+
+    <!-- Center Banner (Mission Passed / Wasted / Busted / Landmark) -->
+    <div id="center-banner" class="hidden">
+      <div id="banner-title">MISIA SPLNENÁ!</div>
+      <div id="banner-sub">+ €500 • RESPEKT +</div>
+    </div>
+
+    <!-- Bottom Left: GTA Minimap Radar -->
+    <div id="minimap-wrap">
+      <canvas id="minimap-canvas" width="210" height="210"></canvas>
+      <div class="minimap-north" id="minimap-north">N</div>
+      <div class="minimap-gps" id="gps-coords">48.4667° N, 16.9240° E</div>
+    </div>
+
+    <!-- Bottom Right: Street Name, Vehicle & Speedometer -->
+    <div id="hud-bottom-right">
+      <div id="speedo-box" class="hidden">
+        <div class="speed-val" id="speed-val">0</div>
+        <div class="speed-unit">KM/H</div>
+        <div class="vehicle-name" id="vehicle-name">Škoda Octavia</div>
+      </div>
+      <div id="street-banner">
+        <div id="street-name">Hlavná ulica</div>
+        <div id="zone-name">Gajary • Záhorie</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- On-screen gamepad -->
+  <div id="touch" class="hidden">
+    <div id="touch-look"></div>
+    <div id="touch-move"><div id="touch-stick"><div id="touch-knob"></div></div></div>
+    <div id="touch-buttons"></div>
+  </div>
+
+  <!-- Settings -->
+  <div id="settings-modal" class="hidden">
+    <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="fullmap-header">
+        <h3 id="settings-title" data-en="⚙️ Settings">⚙️ Nastavenia</h3>
+        <button id="btn-close-settings" class="close-btn" aria-label="Zavrieť">✕</button>
+      </div>
+      <div id="settings-body"></div>
+    </div>
+  </div>
+
+  <!-- In-Game 1:1 Stored Street View Reference Comparison Overlay [B] -->
+  <img id="rc-ghost-img" class="hidden" alt="Street View Ghost Overlay" />
+  <div id="reality-check-panel" class="hidden">
+    <div class="rc-header">
+      <div>
+        <strong>🔍 1:1 Reality Check — Stored Street View Frames</strong>
+        <span id="rc-counter">0 / 0</span>
+      </div>
+      <button id="rc-close" class="close-btn">✕</button>
+    </div>
+    <div class="rc-controls">
+      <select id="rc-street-select"></select>
+      <button id="rc-prev" class="mini-btn" title="Predchádzajúca snímka [[]">◀ Prev [</button>
+      <button id="rc-next" class="mini-btn" title="Ďalšia snímka []]">Next ] ▶</button>
+      <button id="rc-toggle-live" class="mini-btn" title="Prepnúť medzi uloženými snímkami (16) a Live Dense 15m Street View">🌐 Live Dense 15m</button>
+      <button id="rc-view-left" class="mini-btn" title="Pohľad na domy vľavo (-90°)">⬅ Left</button>
+      <button id="rc-view-ahead" class="mini-btn active" title="Pohľad pozdĺž ulice (0°)">⬆ Ahead</button>
+      <button id="rc-view-right" class="mini-btn" title="Pohľad na domy vpravo (+90°)">Right ➡</button>
+      <button id="rc-toggle-ghost" class="mini-btn">👻 Ghost Overlay</button>
+      <input id="rc-opacity" type="range" min="0.1" max="0.9" step="0.05" value="0.45" title="Priehľadnosť Ghost vrstvy" />
+      <button id="rc-reload" class="mini-btn" title="Znovu načítať manifest">🔄</button>
+    </div>
+    <div id="rc-meta">Vyber ulicu a porovnaj 3D kameru 1:1 s reálnou Street View snímkou</div>
+    <div class="rc-img-wrap">
+      <img id="rc-card-img" alt="Stored Gajary Street View Reference" />
+      <iframe id="rc-live-iframe" class="hidden" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- Real Google Street View & Maps Inspector Panel -->
+  <div id="streetview-panel" class="hidden">
+    <div class="sv-header">
+      <div>
+        <h3 data-en="📍 Real Google Street View — Gajary">📍 Skutočný Google Street View — Gajary</h3>
+        <div id="sv-location-meta">Hlavná ulica • 48.46667, 16.92399</div>
+      </div>
+      <button id="btn-close-sv" class="close-btn">✕</button>
+    </div>
+    <div class="sv-body">
+      <div class="sv-tabs">
+        <button class="sv-tab active" data-svtab="map" data-en="Google Maps (satellite)">Google Maps (satelit)</button>
+        <button class="sv-tab" data-svtab="streetview" data-en="Street View (live)">Street View (naživo)</button>
+        <button class="sv-tab" data-svtab="settings" data-en="Google API key">Google API kľúč</button>
+      </div>
+      <div id="sv-iframe-wrap">
+        <iframe id="sv-iframe" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </div>
+      <div id="sv-settings-wrap" class="hidden">
+        <p data-en="Optional: enter your own <strong>Google Maps Embed / Street View API key</strong> to see the 360° panorama inside the game.">Voliteľné: zadaj svoj <strong>Google Maps Embed / Street View API kľúč</strong> pre priame zobrazenie 360° Street View panorámy priamo v hre bez opustenia okna.</p>
+        <input id="gmaps-api-key" type="password" placeholder="AIzaSy... (voliteľné, uloží sa len lokálne)" />
+        <button id="btn-save-key" class="mini-btn" data-en="Save key">Uložiť kľúč</button>
+        <p class="sv-hint" data-en="Without a key you get the Google satellite map here, and one click opens the exact 360° Street View of your position in a new tab.">Bez API kľúča funguje satelitná mapa Google Maps priamo tu + jedným klikom otvoríš presný 360° Street View na tvojej pozícii a smere pohľadu v novej karte.</p>
+      </div>
+      <div class="sv-actions">
+        <a id="sv-external-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-sv-open" data-en="🚶 Open the exact 360° Google Street View here ↗">
+          🚶 Otvoriť presný 360° Google Street View tu ↗
+        </a>
+        <button id="sv-refresh" class="mini-btn" data-en="🔄 Sync with position">🔄 Podľa pozície</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Village Map Modal (Tab) -->
+  <div id="fullmap-modal" class="hidden">
+    <div class="fullmap-card">
+      <div class="fullmap-header">
+        <div>
+          <h3 data-en="🗺️ Map of Gajary — tap to set a GPS point or travel">🗺️ Mapa obce Gajary — ťukni pre GPS bod alebo presun</h3>
+          <span class="fullmap-sub" data-en="OpenStreetMap + LLS: ÚGKK SR • Double-click to travel there">OpenStreetMap + LLS: ÚGKK SR • Dvojklik ťa tam presunie</span>
+        </div>
+        <button id="btn-close-map" class="close-btn">✕</button>
+      </div>
+      <div class="fullmap-content">
+        <canvas id="fullmap-canvas" width="840" height="580"></canvas>
+        <div class="fullmap-legend" id="fullmap-pois"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

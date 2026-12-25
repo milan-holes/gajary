@@ -1,0 +1,926 @@
+import * as THREE from 'three';
+import type { BuildingData, GajaryMapData, RoadData } from '../types';
+import type { WallStyle } from '../textures';
+
+type Pt = [number, number];
+
+/** Rectangle in world space: centre, half extents along `u` and its perpendicular. */
+interface Wing {
+  cx: number;
+  cz: number;
+  ux: number;
+  uz: number;
+  hu: number;
+  hv: number;
+  /** Fixes the ridge to `u` (or its perpendicular) when the proportions no longer tell. */
+  ridgeU?: boolean;
+}
+
+/** Growing vertex buffers for one merged mesh. */
+export class MeshBucket {
+  private pos: number[] = [];
+  private uv: number[] = [];
+  private col: number[] = [];
+
+  tri(a: number[], b: number[], c: number[], uvs: number[], color: THREE.Color): void {
+    this.pos.push(...a, ...b, ...c);
+    this.uv.push(...uvs);
+    for (let i = 0; i < 3; i++) this.col.push(color.r, color.g, color.b);
+  }
+
+  /** a-b is the bottom edge, d-c the top edge. */
+  quad(a: number[], b: number[], c: number[], d: number[], u: number, v0: number, v1: number, color: THREE.Color, u0 = 0): void {
+    this.tri(a, b, c, [u0, v0, u0 + u, v0, u0 + u, v1], color);
+    this.tri(a, c, d, [u0, v0, u0 + u, v1, u0, v1], color);
+  }
+
+  /** Upright box: centre (x, z), half extents along unit direction (dx, dz) and across it. */
+  box(x: number, z: number, dx: number, dz: number, hl: number, hw: number, y0: number, y1: number, color: THREE.Color): void {
+    const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([l, w]) => [x + dx * hl * l - dz * hw * w, z + dz * hl * l + dx * hw * w]);
+    for (let i = 0; i < 4; i++) {
+      const p = c[i], q = c[(i + 1) % 4];
+      this.quad([q[0], y0, q[1]], [p[0], y0, p[1]], [p[0], y1, p[1]], [q[0], y1, q[1]], 1, 0, 1, color);
+    }
+    this.quad([c[3][0], y1, c[3][1]], [c[2][0], y1, c[2][1]], [c[1][0], y1, c[1][1]], [c[0][0], y1, c[0][1]], 1, 0, 1, color);
+  }
+
+  build(material: THREE.Material): THREE.Mesh | null {
+    if (!this.pos.length) return null;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, material);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    return mesh;
+  }
+}
+
+export function pointInPolygon(x: number, z: number, pts: Pt[]): boolean {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, zi] = pts[i];
+    const [xj, zj] = pts[j];
+    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+export function closestOnSegment(x: number, z: number, a: Pt, b: Pt): { x: number; z: number; d: number } {
+  const dx = b[0] - a[0];
+  const dz = b[1] - a[1];
+  const l2 = dx * dx + dz * dz;
+  const t = l2 > 1e-9 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l2)) : 0;
+  const px = a[0] + dx * t;
+  const pz = a[1] + dz * t;
+  return { x: px, z: pz, d: Math.hypot(x - px, z - pz) };
+}
+
+/** Uniform-grid lookup over road segments and building outlines. */
+export class MapIndex {
+  private static readonly CELL = 40;
+  private roads = new Map<string, { r: RoadData; a: Pt; b: Pt }[]>();
+  private blds = new Map<string, { b: BuildingData; x0: number; x1: number; z0: number; z1: number }[]>();
+
+  constructor(map: GajaryMapData) {
+    const add = <T>(m: Map<string, T[]>, pts: Pt[], item: T) => {
+      const xs = pts.map((p) => p[0]);
+      const zs = pts.map((p) => p[1]);
+      const C = MapIndex.CELL;
+      for (let gx = Math.floor(Math.min(...xs) / C); gx <= Math.floor(Math.max(...xs) / C); gx++) {
+        for (let gz = Math.floor(Math.min(...zs) / C); gz <= Math.floor(Math.max(...zs) / C); gz++) {
+          const k = `${gx},${gz}`;
+          const list = m.get(k);
+          if (list) list.push(item);
+          else m.set(k, [item]);
+        }
+      }
+    };
+    for (const r of map.roads) {
+      for (let i = 0; i < r.pts.length - 1; i++) add(this.roads, [r.pts[i], r.pts[i + 1]], { r, a: r.pts[i], b: r.pts[i + 1] });
+    }
+    for (const b of map.buildings) {
+      const xs = b.pts.map((p) => p[0]);
+      const zs = b.pts.map((p) => p[1]);
+      const box = { b, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+      // Registered 1 m beyond the outline so buildingAt() needs a single cell for small margins.
+      add(this.blds, [[box.x0 - 1, box.z0 - 1], [box.x1 + 1, box.z1 + 1]], box);
+    }
+  }
+
+  private *around<T>(m: Map<string, T[]>, x: number, z: number, radius: number): Generator<T> {
+    const C = MapIndex.CELL;
+    const seen = new Set<T>();
+    for (let gx = Math.floor((x - radius) / C); gx <= Math.floor((x + radius) / C); gx++) {
+      for (let gz = Math.floor((z - radius) / C); gz <= Math.floor((z + radius) / C); gz++) {
+        for (const it of m.get(`${gx},${gz}`) ?? []) {
+          if (seen.has(it)) continue;
+          seen.add(it);
+          yield it;
+        }
+      }
+    }
+  }
+
+  /** Nearest accepted way within `radius`; with `margin`, only ways whose surface reaches that close. */
+  nearestRoad(
+    x: number,
+    z: number,
+    radius: number,
+    accept: (r: RoadData) => boolean,
+    margin = Infinity
+  ): { road: RoadData; x: number; z: number; d: number } | null {
+    let best: { road: RoadData; x: number; z: number; d: number } | null = null;
+    for (const s of this.around(this.roads, x, z, radius)) {
+      if (!accept(s.r)) continue;
+      const c = closestOnSegment(x, z, s.a, s.b);
+      if (c.d <= radius && c.d < s.r.width / 2 + margin && (!best || c.d < best.d)) best = { road: s.r, ...c };
+    }
+    return best;
+  }
+
+  /** Any building outline within `radius` of a point. */
+  nearestBuilding(x: number, z: number, radius: number): BuildingData | null {
+    let best: BuildingData | null = null;
+    let bd = radius;
+    for (const e of this.around(this.blds, x, z, radius)) {
+      e.b.pts.forEach((p, i) => {
+        const d = closestOnSegment(x, z, p, e.b.pts[(i + 1) % e.b.pts.length]).d;
+        if (d < bd) { bd = d; best = e.b; }
+      });
+    }
+    return best;
+  }
+
+  /** Building covering a point, or lying within `margin` (at most 1 m) of it. */
+  buildingAt(x: number, z: number, margin = 0): BuildingData | null {
+    const C = MapIndex.CELL;
+    for (const e of this.blds.get(`${Math.floor(x / C)},${Math.floor(z / C)}`) ?? []) {
+      if (x < e.x0 - margin || x > e.x1 + margin || z < e.z0 - margin || z > e.z1 + margin) continue;
+      const pts = e.b.pts;
+      if (pointInPolygon(x, z, pts)) return e.b;
+      for (let i = 0; margin > 0 && i < pts.length; i++) {
+        if (closestOnSegment(x, z, pts[i], pts[(i + 1) % pts.length]).d < margin) return e.b;
+      }
+    }
+    return null;
+  }
+}
+
+/** Axis of the tightest edge-aligned bounding box; `u` is its long side. */
+function mainAxis(pts: Pt[]): { ux: number; uz: number } {
+  let best = Infinity;
+  let ux = 1;
+  let uz = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x1, z1] = pts[i];
+    const [x2, z2] = pts[(i + 1) % pts.length];
+    const len = Math.hypot(x2 - x1, z2 - z1);
+    if (len < 0.5) continue;
+    const ax = (x2 - x1) / len;
+    const az = (z2 - z1) / len;
+    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+    for (const [x, z] of pts) {
+      const u = x * ax + z * az;
+      const v = -x * az + z * ax;
+      u0 = Math.min(u0, u); u1 = Math.max(u1, u);
+      v0 = Math.min(v0, v); v1 = Math.max(v1, v);
+    }
+    const area = (u1 - u0) * (v1 - v0);
+    if (area < best - 1e-6) {
+      best = area;
+      const long = u1 - u0 >= v1 - v0;
+      ux = long ? ax : -az;
+      uz = long ? az : ax;
+    }
+  }
+  return { ux, uz };
+}
+
+/**
+ * Cover a footprint with its largest inscribed rectangles. Overlap is wanted: two gabled
+ * rectangles crossing at the corner of an L meet in the valley a real L-shaped roof has.
+ */
+export function decomposeFootprint(pts: Pt[]): Wing[] {
+  const { ux, uz } = mainAxis(pts);
+  const local = pts.map(([x, z]) => [x * ux + z * uz, -x * uz + z * ux] as Pt);
+  const cuts = (k: 0 | 1) => {
+    const out: number[] = [];
+    for (const v of local.map((p) => p[k]).sort((a, b) => a - b)) {
+      if (!out.length || v - out[out.length - 1] > 0.7) out.push(v);
+    }
+    return out;
+  };
+  const us = cuts(0);
+  const vs = cuts(1);
+  const nu = us.length - 1;
+  const nv = vs.length - 1;
+  if (nu < 1 || nv < 1) return [];
+
+  const free: boolean[][] = [];
+  const area: number[][] = [];
+  let left = 0;
+  for (let i = 0; i < nu; i++) {
+    free.push([]);
+    area.push([]);
+    for (let j = 0; j < nv; j++) {
+      const inside = pointInPolygon((us[i] + us[i + 1]) / 2, (vs[j] + vs[j + 1]) / 2, local);
+      free[i].push(inside);
+      area[i].push(inside ? (us[i + 1] - us[i]) * (vs[j + 1] - vs[j]) : 0);
+      left += area[i][j];
+    }
+  }
+  const total = left;
+  const wings: Wing[] = [];
+  while (left > total * 0.04 && wings.length < 5) {
+    let gain = 0;
+    let pick: [number, number, number, number] | null = null;
+    for (let i0 = 0; i0 < nu; i0++) {
+      for (let j0 = 0; j0 < nv; j0++) {
+        let jMax = nv;
+        const col = new Array<number>(nv).fill(0);
+        for (let i1 = i0; i1 < nu; i1++) {
+          let sum = 0;
+          let size = 0;
+          for (let j1 = j0; j1 < jMax; j1++) {
+            if (!free[i1][j1]) { jMax = j1; break; }
+            col[j1] += area[i1][j1];
+            sum += col[j1];
+            size = (us[i1 + 1] - us[i0]) * (vs[j1 + 1] - vs[j0]);
+            // New cover first; ties go to the larger rectangle so wings run into each other.
+            const g = sum + size * 0.001;
+            if (sum > 0 && g > gain) { gain = g; pick = [i0, i1, j0, j1]; }
+          }
+          if (jMax === j0) break;
+        }
+      }
+    }
+    if (!pick) break;
+    const [i0, i1, j0, j1] = pick;
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { left -= area[i][j]; area[i][j] = 0; }
+    const hu = (us[i1 + 1] - us[i0]) / 2;
+    const hv = (vs[j1 + 1] - vs[j0]) / 2;
+    if (Math.min(hu, hv) < 0.8) continue;
+    const cu = (us[i1 + 1] + us[i0]) / 2;
+    const cv = (vs[j1 + 1] + vs[j0]) / 2;
+    wings.push({ cx: cu * ux - cv * uz, cz: cu * uz + cv * ux, ux, uz, hu, hv });
+  }
+  return wings;
+}
+
+export interface BuildingBuckets {
+  walls: Record<WallStyle, MeshBucket>;
+  plain: MeshBucket;
+  roof: MeshBucket;
+  flatRoof: MeshBucket;
+  dark: MeshBucket;
+  addresses: MeshBucket;
+  addressUV: ReadonlyMap<string, [number, number, number, number]>;
+  /** Collects the street fronts of houses for their decoration. */
+  fronts?: HouseFront[];
+}
+
+/** Street front of a house: middle of the wall, its normal, and what is in it. Offsets run to the right seen from the street. */
+export interface HouseFront {
+  id: number;
+  x: number;
+  z: number;
+  nx: number;
+  nz: number;
+  len: number;
+  h: number;
+  /** Windows in the ground floor, their width and the height of the sill. */
+  bays: number;
+  window: number;
+  sill: number;
+  door: number | null;
+}
+
+/** Glass width of a bay and height of the sill in the painted wall tiles, as parts of the tile. */
+const WINDOW_AT: Record<WallStyle, [number, number]> = {
+  doubleWhite: [0.37, 0.379], doubleBrown: [0.34, 0.371], wideWhite: [0.62, 0.371], wideBrown: [0.59, 0.379],
+  raisedWhite: [0.58, 0.473], raisedBrown: [0.58, 0.473], civic: [0.4, 0.4],
+};
+
+const WINDOW_BAY = 3.1;
+const DARK = new THREE.Color(0x2b3036);
+const tone = (h: number) => new THREE.Color(h);
+const DOORS = [0x6b4128, 0x4d3222, 0xe9e7e0, 0x7c5434, 0x3f4a44, 0x8a6a45].map(tone);
+const GUTTERS = [0x8d9296, 0x6d4a35, 0xe6e4de, 0x9a5f40].map(tone);
+const CHIMNEYS = [0x9a5240, 0x8a4a3a, 0xb8b2a6, 0xa9a297].map(tone);
+const GARAGES = [0x8a3b2e, 0xe4e2da, 0x6b4a34, 0x7f8a90, 0x4f6b52, 0xb9b4a8].map(tone);
+const CAP = tone(0x8f8a82);
+const STEP = tone(0xaaa59b);
+const GLASS = tone(0x54636f);
+
+/** Homes built from the sixties on have wide windows with shutter boxes; the older row houses do not. */
+function wallStyle(b: BuildingData): WallStyle {
+  if (b.kind !== 'house') return b.kind === 'apartments' || b.kind === 'clinic' ? 'wideWhite' : 'civic';
+  if (b.facade) return b.facade;
+  if (b.street === '1. mája' && b.h >= 3.8 && b.h < 5.6) return b.id % 5 >= 3 ? 'raisedBrown' : 'raisedWhite';
+  const newer = b.street === '1. mája' || b.h >= 5.5 || b.roof === 'hip' || b.roof === 'flat' || b.id % 7 === 0;
+  const brown = b.id % 5 >= 3;
+  return newer ? (brown ? 'wideBrown' : 'wideWhite') : brown ? 'doubleBrown' : 'doubleWhite';
+}
+
+/** Front door with frame, glazed top light and a step, standing just proud of the wall. */
+function addDoor(b: BuildingData, x: number, z: number, dx: number, dz: number, nx: number, nz: number, out: MeshBucket): void {
+  const at = (l: number, y: number, o: number) => [x + dx * l + nx * o, y, z + dz * l + nz * o];
+  const panel = (l0: number, l1: number, y0: number, y1: number, o: number, c: THREE.Color) =>
+    out.quad(at(l0, y0, o), at(l1, y0, o), at(l1, y1, o), at(l0, y1, o), 1, 0, 1, c);
+  const door = DOORS[b.id % DOORS.length];
+  const y0 = 0.2;
+  panel(-0.56, 0.56, y0, y0 + 2.2, 0.03, door.clone().multiplyScalar(0.62));
+  panel(-0.47, 0.47, y0, y0 + 2.11, 0.045, door);
+  panel(-0.3, 0.3, y0 + 1.2, y0 + 1.95, 0.055, GLASS);
+  panel(-0.32, 0.32, y0 + 0.2, y0 + 0.95, 0.055, door.clone().multiplyScalar(0.82));
+  panel(0.36, 0.41, y0 + 0.98, y0 + 1.12, 0.07, STEP);
+  out.box(x + nx * 0.4, z + nz * 0.4, dx, dz, 0.75, 0.4, 0, 0.18, STEP);
+}
+
+/**
+ * Walls on the exact OSM outline plus a roof of the real type and colour.
+ * `front` is the nearest street point: walls towards it always get windows.
+ */
+export function addBuilding(
+  b: BuildingData,
+  front: { x: number; z: number } | null,
+  out: BuildingBuckets,
+  /** Another building stands at this point, so a wall facing it is a party wall. */
+  occupied: (x: number, z: number) => boolean = () => false,
+  /** Its front is modelled elsewhere: plain walls only. */
+  ownFront = false,
+  /** Walls with real openings are built elsewhere (Interiors.ts): only number and roof here. */
+  noWalls = false
+): void {
+  const pts = b.pts;
+  let signed = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x1, z1] = pts[i];
+    const [x2, z2] = pts[(i + 1) % pts.length];
+    signed += x1 * z2 - x2 * z1;
+  }
+  // Walk so that the outside is on the left of travel seen from above, which winds quads outwards.
+  const ring = signed > 0 ? [...pts].reverse() : pts;
+
+  const wall = new THREE.Color(b.wall);
+  const roof = new THREE.Color(b.roofColor);
+  const hasWindows = !ownFront && b.kind !== 'shed' && b.kind !== 'bastion' && b.kind !== 'industrial';
+  const storeys = b.storeys ?? (b.h < 5.7 ? 1 : Math.max(2, Math.round(b.h / (b.kind === 'apartments' ? 2.9 : 3.4))));
+  // One-storey houses with tall walls stand on a raised cellar, with plain wall up to the eaves.
+  const spare = storeys === 1 && b.h > 3.7 && !b.facade?.startsWith('raised') ? b.h - 3.3 : 0;
+  const sill = b.storeys ? spare * 0.75 : Math.min(0.9, spare * 0.6);
+  const head = b.h - (spare - sill);
+  const windowed = out.walls[wallStyle(b)];
+  let door = ownFront || b.door === 0 || b.kind === 'shed' || b.kind === 'industrial' || b.kind === 'bastion' || (b.kind === 'house' && b.id % 5 === 4);
+  let addressWall: { x: number; z: number; dx: number; dz: number; nx: number; nz: number; distance: number } | null = null;
+
+  for (let i = 0; i < ring.length; i++) {
+    const [x1, z1] = ring[i];
+    const [x2, z2] = ring[(i + 1) % ring.length];
+    const len = Math.hypot(x2 - x1, z2 - z1);
+    if (len < 0.05) continue;
+    const nx = -(z2 - z1) / len;
+    const nz = (x2 - x1) / len;
+    const mx = (x1 + x2) / 2;
+    const mz = (z1 + z2) / 2;
+    const toRoad = front ? Math.hypot(front.x - mx, front.z - mz) : 0;
+    const facing = front ? (nx * (front.x - mx) + nz * (front.z - mz)) / Math.max(toRoad, 0.1) > 0.5 : false;
+    if (facing && len >= 2.2 && !occupied(mx + nx * 0.45, mz + nz * 0.45) && (!addressWall || toRoad < addressWall.distance)) {
+      const dx = (x2 - x1) / len;
+      const dz = (z2 - z1) / len;
+      addressWall = { x: x1 + dx * 0.65, z: z1 + dz * 0.65, dx, dz, nx, nz, distance: toRoad };
+    }
+    if (noWalls) continue;
+    const party = occupied(mx + nx * 0.45, mz + nz * 0.45);
+    const open = hasWindows && !party && len > 2.2 && (facing || b.area > 240 || (b.id + i * 7) % 5 < 2);
+    const quad = (y0: number, y1: number, bucket: MeshBucket, u: number, v0: number, u0 = 0) =>
+      bucket.quad([x1, y0, z1], [x2, y0, z2], [x2, y1, z2], [x1, y1, z1], u, v0, 1, wall, u0);
+    const cellar = (y1: number) => out.plain.quad([x1, 0, z1], [x2, 0, z2], [x2, y1, z2], [x1, y1, z1], len / WINDOW_BAY, 0.3, 0.45, wall.clone().multiplyScalar(0.66));
+    const report = facing && !party && !ownFront && b.kind === 'house' && toRoad < 24 && len > 4 && b.h > 2.3;
+    if (open) {
+      const bays = Math.max(1, Math.round(len / WINDOW_BAY));
+      // Only the ground floor shows the plinth strip painted in the bottom of the tile.
+      const tile = (head - sill) / storeys;
+      const raised = sill > 0.05;
+      if (raised) cellar(sill);
+      for (let s = 0; s < storeys; s++) quad(sill + tile * s, sill + tile * (s + 1), windowed, bays, s || raised ? 0.14 : 0, (b.id * 7 + i * 31 + s * 57) % 400);
+      if (head < b.h - 0.01) quad(head, b.h, out.plain, len / WINDOW_BAY, 0.5);
+      let doorAt: number | null = null;
+      if (!door && facing && bays >= 2 && len > 4.5) {
+        // Between two window bays, off centre on longer fronts
+        const t = Math.max(1, Math.min(bays - 1, Math.round(bays * (b.id % 2 ? 0.34 : 0.66)))) / bays;
+        addDoor(b, x1 + (x2 - x1) * t, z1 + (z2 - z1) * t, (x2 - x1) / len, (z2 - z1) / len, nx, nz, out.dark);
+        door = true;
+        doorAt = (t - 0.5) * len;
+      }
+      if (report) {
+        const [w, v] = WINDOW_AT[wallStyle(b)], v0 = raised ? 0.14 : 0;
+        out.fronts?.push({ id: b.id, x: mx, z: mz, nx, nz, len, h: b.h, bays, window: (w * len) / bays, sill: sill + (tile * (v - v0)) / (1 - v0), door: doorAt });
+      }
+    } else {
+      quad(0, b.h, out.plain, len / WINDOW_BAY, 0);
+      if (report) out.fronts?.push({ id: b.id, x: mx, z: mz, nx, nz, len, h: b.h, bays: 0, window: 0, sill: 0, door: null });
+      // Garages open onto the street
+      if (b.kind === 'shed' && facing && !party && toRoad < 14 && len > 2.6 && len < 8 && b.h > 2) {
+        const dx = (x2 - x1) / len, dz = (z2 - z1) / len;
+        const w = Math.min(1.35, len / 2 - 0.25), top = Math.min(2.25, b.h - 0.2);
+        const at = (l: number, y: number, o: number) => [mx + dx * l + nx * o, y, mz + dz * l + nz * o];
+        const colour = b.garage ? new THREE.Color(b.garage) : GARAGES[b.id % GARAGES.length];
+        for (const [l0, l1] of [[-w, -0.02], [0.02, w]]) out.dark.quad(at(l0, 0.06, 0.04), at(l1, 0.06, 0.04), at(l1, top, 0.04), at(l0, top, 0.04), 1, 0, 1, colour);
+      }
+    }
+  }
+
+  const address = out.addressUV.get(b.num);
+  if (address && addressWall && b.kind !== 'shed') {
+    const { x, z, dx, dz, nx, nz } = addressWall;
+    const [u0, v0, u1, v1] = address;
+    const at = (offset: number, y: number) => [x + dx * offset + nx * 0.035, y, z + dz * offset + nz * 0.035];
+    const y = Math.min(1.95, b.h - 0.38);
+    out.addresses.quad(at(-0.2, y), at(0.2, y), at(0.2, y + 0.21), at(-0.2, y + 0.21), u1 - u0, v0, v1, tone(0xffffff), u0);
+  }
+
+  // Eave-level cap in the roof colour: the whole roof when flat, a gap-filler under pitched ones.
+  // Under a pitched roof it stays inside the walls, or its edge would show as a line across the gables.
+  const floor = b.roof === 'flat' ? ring : overhang(ring, -0.04, () => false);
+  const contour = floor.map(([x, z]) => new THREE.Vector2(x, z));
+  const cap = b.roof === 'flat' ? out.flatRoof : out.roof;
+  for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(contour, [])) {
+    const at = (n: number) => [floor[n][0], b.h + 0.02, floor[n][1]];
+    const [p, q, r] = [at(i), at(j), at(k)];
+    const up = (q[2] - p[2]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[2] - p[2]) > 0;
+    cap.tri(p, up ? q : r, up ? r : q, [0.1, 0.1, 0.4, 0.1, 0.4, 0.4], roof);
+  }
+  if (b.roof === 'flat') {
+    // Metal edge strip, and a flue on houses
+    ring.forEach(([x1, z1], i) => {
+      const [x2, z2] = ring[(i + 1) % ring.length];
+      const len = Math.hypot(x2 - x1, z2 - z1);
+      if (len > 0.3) out.dark.box((x1 + x2) / 2, (z1 + z2) / 2, (x2 - x1) / len, (z2 - z1) / len, len / 2 + 0.06, 0.09, b.h - 0.14, b.h + 0.16, GUTTERS[b.id % 2 ? 0 : 2]);
+    });
+    if (b.kind === 'house' && pointInPolygon(b.cx, b.cz, pts)) addChimney(b.cx, b.cz, 1, 0, b.h - 0.1, b.h + 1.1, b.id, out.dark);
+    return;
+  }
+
+  if (b.wings) {
+    let edge: Pt[] | null = null;
+    b.wings.forEach((w, n) => {
+      if (w[9] & CUT_TO_WALLS || sticksOut(w, ring)) addCutRoof(b, n, w, ring, (edge ??= overhang(ring, b.kind === 'shed' ? 0.14 : 0.32, occupied)), wall, roof, front, out);
+      else addFittedRoof(b, n, w, wall, roof, front, out);
+    });
+    if (b.dormer && front) addDormer(b, b.wings[0], roof, front, out);
+    return;
+  }
+
+  const wings = decomposeFootprint(pts);
+  wings.forEach((w, n) => {
+    const form = b.roof === 'hip' || wings.length === 1 ? b.roof : n === 0 && b.roof === 'cross' ? 'cross' : 'gable';
+    addWingRoof(b, n, n > 0 && form === 'gable' ? trimToMain(w, wings[0]) : w, form, wall, roof, front, out);
+  });
+}
+
+/**
+ * A side wing sharing the corner of an L runs to the far wall of the main wing. Its ridge should
+ * die into the main ridge instead of showing a second gable there, so pull that end back.
+ */
+function trimToMain(w: Wing, main: Wing): Wing {
+  const alongU = w.hu >= w.hv;
+  if (alongU === main.hu >= main.hv) return w;
+  const rx = alongU ? w.ux : -w.uz;
+  const rz = alongU ? w.uz : w.ux;
+  const half = alongU ? w.hu : w.hv;
+  const mainSpan = alongU ? main.hu : main.hv;
+  const centre = (main.cx - w.cx) * rx + (main.cz - w.cz) * rz;
+  let lo = -half;
+  let hi = half;
+  if (Math.abs(centre + mainSpan - half) < 0.8 && centre > lo + 1) hi = centre;
+  else if (Math.abs(centre - mainSpan + half) < 0.8 && centre < hi - 1) lo = centre;
+  else return w;
+  const shift = (lo + hi) / 2;
+  const h = (hi - lo) / 2;
+  return { ...w, cx: w.cx + rx * shift, cz: w.cz + rz * shift, hu: alongU ? h : w.hu, hv: alongU ? w.hv : h, ridgeU: alongU };
+}
+
+/** Wing flag: the roof reaches past the footprint and has to be cut to it. */
+const CUT_TO_WALLS = 64;
+
+/** The roof piece reaches past the walls somewhere: as drawn it would hang in the air with an open side. */
+function sticksOut(w: number[], ring: Pt[]): boolean {
+  const q: Pt[] = [[w[0], w[1]], [w[2], w[3]], [w[4], w[5]], [w[6], w[7]]];
+  return ring.some((p, i) => {
+    const r = ring[(i + 1) % ring.length];
+    const parts = Math.max(1, Math.ceil(Math.hypot(r[0] - p[0], r[1] - p[1]) / 0.5));
+    for (let k = 0; k < parts; k++) {
+      const x = p[0] + ((r[0] - p[0]) * (k + 0.5)) / parts, z = p[1] + ((r[1] - p[1]) * (k + 0.5)) / parts;
+      if (pointInPolygon(x, z, q) && q.every((a, s) => closestOnSegment(x, z, a, q[(s + 1) % 4]).d > 0.1)) return true;
+    }
+    return false;
+  });
+}
+
+/** The outline moved outwards by the eaves, except along party walls. */
+function overhang(ring: Pt[], o: number, occupied: (x: number, z: number) => boolean): Pt[] {
+  const n = ring.length;
+  const sides = ring.map(([x1, z1], i) => {
+    const [x2, z2] = ring[(i + 1) % n];
+    const l = Math.hypot(x2 - x1, z2 - z1) || 1;
+    const dx = (x2 - x1) / l, dz = (z2 - z1) / l;
+    const free = !occupied((x1 + x2) / 2 - dz * 0.45, (z1 + z2) / 2 + dx * 0.45);
+    return { px: x1 - dz * (free ? o : 0.02), pz: z1 + dx * (free ? o : 0.02), dx, dz };
+  });
+  return ring.map((p, i): Pt => {
+    const s = sides[(i + n - 1) % n], t = sides[i];
+    const det = s.dx * t.dz - s.dz * t.dx;
+    if (Math.abs(det) < 0.2) return [t.px, t.pz];
+    const m = ((t.px - s.px) * t.dz - (t.pz - s.pz) * t.dx) / det;
+    const c: Pt = [s.px + s.dx * m, s.pz + s.dz * m];
+    return Math.hypot(c[0] - p[0], c[1] - p[1]) > Math.abs(o) * 2.5 ? [t.px, t.pz] : c;
+  });
+}
+
+/** Part of a polygon where a * u + b * v <= c. */
+function keepSide(poly: Pt[], a: number, b: number, c: number): Pt[] {
+  const out: Pt[] = [];
+  poly.forEach((p, i) => {
+    const q = poly[(i + 1) % poly.length];
+    const dp = a * p[0] + b * p[1] - c, dq = a * q[0] + b * q[1] - c;
+    if (dp <= 0) out.push(p);
+    if ((dp < 0 && dq > 0) || (dp > 0 && dq < 0)) {
+      const t = dp / (dp - dq);
+      out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+    }
+  });
+  return out;
+}
+
+/** Roof over an uneven footprint: its planes are cut along the eaves and the walls run up to meet them. */
+function addCutRoof(b: BuildingData, n: number, w: number[], ring: Pt[], edge: Pt[], wall: THREE.Color, roof: THREE.Color, front: { x: number; z: number } | null, out: BuildingBuckets): void {
+  const q: Pt[] = [[w[0], w[1]], [w[2], w[3]], [w[4], w[5]], [w[6], w[7]]];
+  const ax = (q[0][0] + q[3][0]) / 2, az = (q[0][1] + q[3][1]) / 2;
+  const bx = (q[1][0] + q[2][0]) / 2, bz = (q[1][1] + q[2][1]) / 2;
+  const length = Math.hypot(bx - ax, bz - az);
+  if (length < 0.3) return;
+  const rx = (bx - ax) / length, rz = (bz - az) / length;
+  // Local frame: u along the ridge, v across it with the low side of a lean-to (corners 0, 1) negative
+  const flip = -(q[0][0] - ax) * rz + (q[0][1] - az) * rx > 0 ? -1 : 1;
+  const local = (p: Pt): Pt => [(p[0] - ax) * rx + (p[1] - az) * rz, (-(p[0] - ax) * rz + (p[1] - az) * rx) * flip];
+  const world = ([u, v]: Pt, y: number) => [ax + rx * u - rz * v * flip, b.h + y, az + rz * u + rx * v * flip];
+  const span = q.reduce((t, p) => t + Math.abs(local(p)[1]), 0) / 4;
+  const rise = w[8];
+  const inset = b.roof === 'hip' ? Math.min(length * 0.5, span * 0.95) : 0;
+  const height = b.roof === 'mono'
+    ? ([, v]: Pt) => (rise * (v + span)) / (2 * span)
+    : ([u, v]: Pt) => {
+        const h = 1 - Math.abs(v) / span;
+        return rise * (inset ? Math.min(h, u / inset, (length - u) / inset) : h);
+      };
+  const o = 0.35;
+  const eaves = edge.map(local);
+  const k = inset / span;
+  const gutter = GUTTERS[b.id % GUTTERS.length];
+  const planes: [number, number, number][][] = b.roof === 'mono'
+    ? [[]]
+    : [[[0, 1, 0]], [[0, -1, 0]]].flatMap(([side]) => {
+        if (!inset) return [[side as [number, number, number]]];
+        const s = side[1];
+        // Between the hips: the slope is lower than both end planes
+        return [[side as [number, number, number], [-1, k * s, -inset], [1, k * s, length - inset]] as [number, number, number][]];
+      });
+  if (inset) {
+    planes.push([[1, k, inset], [1, -k, inset], [1, 0, length / 2]]);
+    planes.push([[-1, k, inset - length], [-1, -k, inset - length], [-1, 0, -length / 2]]);
+  }
+  for (const cuts of planes) {
+    let part = eaves;
+    for (const [a, c, d] of [[-1, 0, w[9] & 1 ? 0 : o], [1, 0, length + (w[9] & 2 ? 0 : o)], [0, 1, span + o], [0, -1, span + o], ...cuts]) part = keepSide(part, a, c, d);
+    if (part.length < 3) continue;
+    // Eave and barge boards along the free edges
+    if (b.kind !== 'shed') part.forEach((p, i) => {
+      const r = part[(i + 1) % part.length];
+      const m: Pt = [(p[0] + r[0]) / 2, (p[1] + r[1]) / 2];
+      if (Math.hypot(r[0] - p[0], r[1] - p[1]) < 0.15 || !eaves.some((a, k) => closestOnSegment(m[0], m[1], a, eaves[(k + 1) % eaves.length]).d < 0.02)) return;
+      const [yp, yr] = [height(p), height(r)];
+      out.dark.quad(world(p, yp - 0.13), world(r, yr - 0.13), world(r, yr + 0.03), world(p, yp + 0.03), 1, 0, 1, gutter);
+    });
+    for (const tri of THREE.ShapeUtils.triangulateShape(part.map(([u, v]) => new THREE.Vector2(u, v)), [])) {
+      const [i, j, l] = tri.map((t) => part[t]);
+      const [p, r, s] = [i, j, l].map((c) => world(c, height(c) + 0.03 + n * 0.004));
+      const up = (r[2] - p[2]) * (s[0] - p[0]) - (r[0] - p[0]) * (s[2] - p[2]) > 0;
+      const uv = (c: Pt) => [c[0] / 2, (span - Math.abs(c[1])) / 2];
+      out.roof.tri(p, up ? r : s, up ? s : r, [...uv(i), ...uv(up ? j : l), ...uv(up ? l : j)], roof);
+    }
+  }
+  // Walls up to the roof, all along the outline under this wing. The outline may lie a little outside the
+  // wing, so they follow the roof as far as it reaches, not only to the wing's own edge.
+  const from = w[9] & 1 ? -0.06 : -o, to = length + (w[9] & 2 ? 0.06 : o);
+  ring.forEach((p, i) => {
+    const a = local(p), c = local(ring[(i + 1) % ring.length]);
+    const lerp = (t: number): Pt => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t];
+    const stops = [0, 1];
+    const cross = (fa: number, fc: number) => { if ((fa < 0) !== (fc < 0)) stops.push(fa / (fa - fc)); };
+    cross(a[1], c[1]);
+    for (const e of [from, to, inset, length - inset]) cross(a[0] - e, c[0] - e);
+    for (const s of [-1, 1]) {
+      cross(a[1] - s * span, c[1] - s * span);
+      cross(a[1] - s * (span + o), c[1] - s * (span + o));
+      if (inset) { cross(a[0] + k * s * a[1] - inset, c[0] + k * s * c[1] - inset); cross(length - a[0] + k * s * a[1] - inset, length - c[0] + k * s * c[1] - inset); }
+    }
+    stops.sort((x, y) => x - y);
+    for (let s = 0; s + 1 < stops.length; s++) {
+      if (stops[s + 1] - stops[s] < 1e-4) continue;
+      const [e, f] = [lerp(stops[s]), lerp(stops[s + 1])];
+      const m = lerp((stops[s] + stops[s + 1]) / 2);
+      if (m[0] < from - 1e-3 || m[0] > to + 1e-3 || Math.abs(m[1]) > span + o) continue;
+      const [ye, yf] = [Math.max(0, height(e) + 0.025), Math.max(0, height(f) + 0.025)];
+      if (Math.max(ye, yf) < 0.04) continue;
+      out.plain.quad(world(e, 0), world(f, 0), world(f, yf), world(e, ye), Math.hypot(f[0] - e[0], f[1] - e[1]) / WINDOW_BAY, 0.5, 0.9, wall);
+    }
+  });
+  // Ends of the roof that stand inside the outline get their own gable (or high wall, on a lean-to)
+  const inside = (p: Pt): boolean => { const g = world(p, 0); return pointInPolygon(g[0], g[2], ring); };
+  const close = (p: Pt, r: Pt) => {
+    const parts = Math.max(2, Math.ceil(Math.hypot(r[0] - p[0], r[1] - p[1]) / 0.5)) & ~1 || 2;
+    const at = (t: number): Pt => [p[0] + ((r[0] - p[0]) * t) / parts, p[1] + ((r[1] - p[1]) * t) / parts];
+    for (let t = 0; t < parts; t++) {
+      const [e, f] = [at(t), at(t + 1)];
+      if (!inside(at(t + 0.5))) continue;
+      const [ye, yf] = [Math.max(0, height(e)), Math.max(0, height(f))];
+      if (Math.max(ye, yf) > 0.04) out.plain.quad(world(e, 0), world(f, 0), world(f, yf), world(e, ye), 0.5 / WINDOW_BAY, 0.5, 0.9, wall);
+    }
+  };
+  if (!inset) {
+    close([0, -span], [0, span]);
+    close([length, -span], [length, span]);
+    if (b.roof === 'mono') close([0, span], [length, span]);
+    // Attic windows where the ridge meets an outer wall
+    if (b.roof !== 'mono') ring.forEach((p, i) => {
+      const a = local(p), c = local(ring[(i + 1) % ring.length]);
+      if ((a[1] < 0) === (c[1] < 0) || Math.hypot(c[0] - a[0], c[1] - a[1]) < 2) return;
+      const t = a[1] / (a[1] - c[1]), u = a[0] + (c[0] - a[0]) * t;
+      for (const [end, flag] of [[0, 1], [length, 2]]) {
+        if (Math.abs(u - end) > 0.6 || w[9] & flag) continue;
+        const q = ring[(i + 1) % ring.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        const g: Pt = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+        // The ring runs with the outside on this side of travel
+        atticWindows(b, g, (q[0] - p[0]) / l, (q[1] - p[1]) / l, -(q[1] - p[1]) / l, (q[0] - p[0]) / l, span, rise, front, out);
+      }
+    });
+  }
+  if (n === 0 && b.kind === 'house') {
+    const m = world([length * 0.45, b.roof === 'mono' ? 0 : span * 0.12], 0);
+    if (pointInPolygon(m[0], m[2], b.pts)) addChimney(m[0], m[2], rx, rz, b.h + rise * 0.5, b.h + rise + 0.75, b.id, out.dark);
+  }
+}
+
+/** Wide roof window under its own small gable, in dark boarding, on the slope towards the street. */
+function addDormer(b: BuildingData, w: number[], roof: THREE.Color, front: { x: number; z: number }, out: BuildingBuckets): void {
+  const mid = (i: number, j: number): Pt => [(w[i] + w[j]) / 2, (w[i + 1] + w[j + 1]) / 2];
+  const [r0, r1, e0, e1] = [mid(0, 6), mid(2, 4), mid(0, 2), mid(4, 6)];
+  const len = Math.hypot(r1[0] - r0[0], r1[1] - r0[1]);
+  const far = (p: Pt) => Math.hypot(front.x - p[0], front.z - p[1]);
+  const eave = far(e0) < far(e1) ? e0 : e1;
+  const c: Pt = [(r0[0] + r1[0]) / 2, (r0[1] + r1[1]) / 2];
+  const span = Math.hypot(eave[0] - c[0], eave[1] - c[1]);
+  if (len < 4 || span < 2) return;
+  const dx = (r1[0] - r0[0]) / len, dz = (r1[1] - r0[1]) / len;
+  const nx = (eave[0] - c[0]) / span, nz = (eave[1] - c[1]) / span;
+  // d runs from the eave up the slope, l along it; the slope height at d is rise * d / span
+  const at = (l: number, d: number, y: number) => [eave[0] + dx * l - nx * d, b.h + y, eave[1] + dz * l - nz * d];
+  const slope = w[8] / span;
+  const d0 = 0.7, y0 = slope * d0, half = 1.25, wallTop = y0 + 1.15, peak = y0 + 1.75;
+  const back = (y: number) => y / slope;
+  const boards = tone(0x4a3b33), frame = tone(0xf4f3ee);
+  // Wound both ways: which side is out depends on how the ridge runs
+  const quad = (a: number[], q: number[], r: number[], s: number[], bucket: MeshBucket, colour: THREE.Color) => {
+    bucket.quad(a, q, r, s, 1, 0, 1, colour);
+    bucket.quad(q, a, s, r, 1, 0, 1, colour);
+  };
+  quad(at(-half - 0.5, d0, y0), at(half + 0.5, d0, y0), at(half, d0, wallTop), at(-half, d0, wallTop), out.dark, boards);
+  quad(at(-half, d0, wallTop), at(half, d0, wallTop), at(0.02, d0, peak), at(-0.02, d0, peak), out.dark, boards);
+  quad(at(-0.95, d0 - 0.03, y0 + 0.1), at(0.95, d0 - 0.03, y0 + 0.1), at(0.95, d0 - 0.03, wallTop), at(-0.95, d0 - 0.03, wallTop), out.dark, frame);
+  for (const s of [-1, 1]) {
+    quad(at(s * 0.06, d0 - 0.05, y0 + 0.2), at(s * 0.85, d0 - 0.05, y0 + 0.2), at(s * 0.85, d0 - 0.05, wallTop - 0.1), at(s * 0.06, d0 - 0.05, wallTop - 0.1), out.dark, GLASS);
+    quad(at(s * (half + 0.5), d0, y0), at(s * half, d0, wallTop), at(s * half, back(wallTop), wallTop), at(s * (half + 0.5), d0, y0), out.dark, boards);
+    quad(at(s * (half + 0.25), d0 - 0.2, wallTop - 0.1), at(0, d0 - 0.2, peak + 0.04), at(0, back(peak), peak + 0.04), at(s * (half + 0.25), back(wallTop - 0.1), wallTop - 0.1), out.roof, roof);
+  }
+}
+
+/** One or two small windows in a street gable: `m` is the foot of the ridge, d along the wall, n outwards. */
+function atticWindows(b: BuildingData, m: Pt, dx: number, dz: number, nx: number, nz: number, span: number, rise: number, front: { x: number; z: number } | null, out: BuildingBuckets): void {
+  if (b.kind !== 'house' || !front || rise <= 1.9) return;
+  const d = Math.hypot(front.x - m[0], front.z - m[1]);
+  if (d >= 24 || (nx * (front.x - m[0]) + nz * (front.z - m[1])) / Math.max(d, 0.1) <= 0.6) return;
+  const v = (l: number, y: number, o: number) => [m[0] + dx * l + nx * o, b.h + y, m[1] + dz * l + nz * o];
+  const y = rise * 0.26;
+  for (const l of span > 4.2 && rise > 3 ? [-0.95, 0.95] : [0]) {
+    out.dark.quad(v(l - 0.5, y - 0.06, 0.03), v(l + 0.5, y - 0.06, 0.03), v(l + 0.5, y + 1.0, 0.03), v(l - 0.5, y + 1.0, 0.03), 1, 0, 1, GUTTERS[2]);
+    out.dark.quad(v(l - 0.42, y, 0.045), v(l + 0.42, y, 0.045), v(l + 0.42, y + 0.92, 0.045), v(l - 0.42, y + 0.92, 0.045), 1, 0, 1, DARK);
+  }
+}
+
+/** Roof piece whose eaves and gables lie exactly on the walls below; see BuildingData.wings. */
+function addFittedRoof(
+  b: BuildingData,
+  n: number,
+  w: number[],
+  wall: THREE.Color,
+  roof: THREE.Color,
+  front: { x: number; z: number } | null,
+  out: BuildingBuckets
+): void {
+  const q: Pt[] = [[w[0], w[1]], [w[2], w[3]], [w[4], w[5]], [w[6], w[7]]];
+  const rise = w[8];
+  const flags = w[9];
+  const mid = (a: Pt, c: Pt): Pt => [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2];
+  const cx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4;
+  const cz = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4;
+  const [e0, e1] = [mid(q[3], q[0]), mid(q[1], q[2])];
+  const length = Math.hypot(e1[0] - e0[0], e1[1] - e0[1]);
+  if (length < 0.3) return;
+  const rx = (e1[0] - e0[0]) / length;
+  const rz = (e1[1] - e0[1]) / length;
+  const across = (p: Pt) => -(p[0] - e0[0]) * rz + (p[1] - e0[1]) * rx;
+  const span = (Math.abs(across(q[0])) + Math.abs(across(q[1])) + Math.abs(across(q[2])) + Math.abs(across(q[3]))) / 4;
+  const mono = b.roof === 'mono';
+  const slope = rise / Math.max(0.4, mono ? span * 2 : span);
+  const over = b.kind === 'shed' ? 0.14 : 0.32;
+
+  // Each side moved out by its overhang; corners are where the moved sides meet.
+  const inner = (s: number) => (s === 3 && (flags & 1) !== 0) || (s === 1 && (flags & 2) !== 0);
+  const sides = q.map((a, s) => {
+    const c = q[(s + 1) % 4];
+    const l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1;
+    const dx = (c[0] - a[0]) / l, dz = (c[1] - a[1]) / l;
+    let nx = -dz, nz = dx;
+    if (nx * (a[0] - cx) + nz * (a[1] - cz) < 0) { nx = -nx; nz = -nz; }
+    const o = inner(s) || (flags & (4 << s)) !== 0 ? 0.02 : over;
+    return { px: a[0] + nx * o, pz: a[1] + nz * o, dx, dz, nx, nz, o };
+  });
+  const c = q.map((p, k): Pt => {
+    const s = sides[(k + 3) % 4], t = sides[k];
+    const det = s.dx * t.dz - s.dz * t.dx;
+    if (Math.abs(det) < 0.2) return p;
+    const m = ((t.px - s.px) * t.dz - (t.pz - s.pz) * t.dx) / det;
+    return [s.px + s.dx * m, s.pz + s.dz * m];
+  });
+  const at = (p: Pt, y: number) => [p[0], b.h + y, p[1]];
+  const low = (s: number) => -sides[s].o * slope;
+  const slopeLen = Math.hypot(span + over, rise) / 2;
+  const gutter = GUTTERS[b.id % GUTTERS.length];
+  const drain = (s: number) => {
+    if (b.kind === 'shed' || sides[s].o < 0.1) return;
+    const [p, r] = [c[s], c[(s + 1) % 4]];
+    const l = Math.hypot(r[0] - p[0], r[1] - p[1]);
+    const y = b.h + low(s);
+    out.dark.box((p[0] + r[0]) / 2 + sides[s].nx * 0.04, (p[1] + r[1]) / 2 + sides[s].nz * 0.04, sides[s].dx, sides[s].dz, l / 2, 0.06, y - 0.11, y + 0.02, gutter);
+  };
+
+  if (mono) {
+    const high = rise + sides[2].o * slope;
+    out.roof.quad(at(c[0], low(0)), at(c[1], low(0)), at(c[2], high), at(c[3], high), length / 2, 0, slopeLen * 2, roof);
+    out.plain.quad(at(q[2], 0), at(q[3], 0), at(q[3], rise - 0.02), at(q[2], rise - 0.02), length / WINDOW_BAY, 0.5, 0.9, wall);
+    out.plain.tri(at(q[1], 0), at(q[2], 0), at(q[2], rise - 0.02), [0, 0.4, 1, 0.4, 1, 0.9], wall);
+    out.plain.tri(at(q[3], 0), at(q[0], 0), at(q[3], rise - 0.02), [0, 0.4, 1, 0.4, 0, 0.9], wall);
+    drain(0);
+    return;
+  }
+
+  const hip = b.roof === 'hip';
+  // Ridge ends: over the gable, or pulled in to where the hips meet
+  const pull = hip ? Math.min(length * 0.5, span * 0.95) : 0;
+  const r0: Pt = inner(3) || !pull ? mid(c[3], c[0]) : [e0[0] + rx * pull, e0[1] + rz * pull];
+  const r1: Pt = inner(1) || !pull ? mid(c[1], c[2]) : [e1[0] - rx * pull, e1[1] - rz * pull];
+  const u = length / 2;
+  out.roof.quad(at(c[0], low(0)), at(c[1], low(0)), at(r1, rise), at(r0, rise), u, 0, slopeLen, roof);
+  out.roof.quad(at(c[2], low(2)), at(c[3], low(2)), at(r0, rise), at(r1, rise), u, 0, slopeLen, roof);
+  drain(0);
+  drain(2);
+  for (const [s, g0, g1, ridge] of [[1, 1, 2, r1], [3, 3, 0, r0]] as [number, number, number, Pt][]) {
+    const m = mid(q[g0], q[g1]);
+    if (inner(s)) {
+      // Mostly inside the main roof; closes the part that is not
+      out.plain.tri(at(q[g0], 0), at(q[g1], 0), at(m, rise - 0.03), [0, 0.4, 1, 0.4, 0.5, 0.9], wall);
+      continue;
+    }
+    if (hip) {
+      out.roof.tri(at(c[g0], low(0)), at(c[g1], low(0)), at(ridge, rise), [0, 0, span, 0, span / 2, slopeLen], roof);
+      drain(s);
+      continue;
+    }
+    // Gable in the plane of the wall below, with its bargeboards
+    out.plain.tri(at(q[g0], 0), at(q[g1], 0), at(m, rise - 0.02), [0, 0.4, 1, 0.4, 0.5, 0.9], wall);
+    if (sides[s].o < 0.1) continue;
+    for (const [p, y] of [[c[g0], low(0)], [c[g1], low(0)]] as [Pt, number][]) {
+      out.dark.quad(at(p, y - 0.14), at(ridge, rise - 0.14), at(ridge, rise + 0.02), at(p, y + 0.02), 1, 0, 1, gutter);
+    }
+    atticWindows(b, m, sides[s].dx, sides[s].dz, sides[s].nx, sides[s].nz, span, rise, front, out);
+  }
+
+  if (n > 0) return;
+  if ((b.kind === 'house' && b.area > 45) || b.kind === 'school' || b.kind === 'municipal') {
+    const t = 0.5 + (b.id % 2 ? 1 : -1) * Math.max(0, 0.5 - pull / length) * (0.35 + (b.id % 5) * 0.1);
+    const s = Math.min(0.45, span * 0.2);
+    addChimney(e0[0] + (e1[0] - e0[0]) * t - rz * s, e0[1] + (e1[1] - e0[1]) * t + rx * s, rx, rz, b.h + rise - s * slope - 0.4, b.h + rise + 0.75, b.id, out.dark);
+  }
+}
+
+function addChimney(x: number, z: number, dx: number, dz: number, y0: number, y1: number, id: number, out: MeshBucket): void {
+  out.box(x, z, dx, dz, 0.3, 0.23, y0, y1, CHIMNEYS[id % CHIMNEYS.length]);
+  out.box(x, z, dx, dz, 0.36, 0.29, y1, y1 + 0.08, CAP);
+  out.box(x, z, dx, dz, 0.1, 0.1, y1 + 0.08, y1 + 0.28, DARK);
+}
+
+function addWingRoof(
+  b: BuildingData,
+  n: number,
+  w: Wing,
+  form: BuildingData['roof'],
+  wall: THREE.Color,
+  roof: THREE.Color,
+  front: { x: number; z: number } | null,
+  out: BuildingBuckets
+): void {
+  // Ridge direction r, slope direction s.
+  const alongU = (w.ridgeU ?? w.hu >= w.hv) !== (form === 'cross');
+  const rx = alongU ? w.ux : -w.uz;
+  const rz = alongU ? w.uz : w.ux;
+  const sx = -rz;
+  const sz = rx;
+  const half = alongU ? w.hu : w.hv;
+  const span = alongU ? w.hv : w.hu;
+
+  // Village houses carry ~40 deg tiles, wide halls and sheds much shallower roofs.
+  const steep = b.roofSlope ?? (b.kind === 'house' ? (b.h >= 5.5 ? 0.6 : 0.84) : b.kind === 'shed' ? 0.55 : b.kind === 'industrial' ? 0.2 : 0.55);
+  const maxRise = b.kind === 'house' ? 4.4 : 3.6;
+  const slope = Math.min(steep, maxRise / span) * (form === 'hip' ? 0.7 : 1);
+  const over = b.kind === 'shed' ? 0.2 : 0.4;
+  const rise = span * slope;
+  const drop = over * slope;
+  const at = (r: number, s: number, y: number) => [w.cx + rx * r + sx * s, b.h + y, w.cz + rz * r + sz * s];
+  const eave = span + over;
+  const slopeLen = Math.hypot(eave, rise + drop) / 2;
+
+  const gutter = GUTTERS[b.id % GUTTERS.length];
+  if (b.kind !== 'shed') {
+    const e = half + over * 0.6;
+    for (const k of [1, -1]) {
+      const g = at(0, (eave + 0.03) * k, 0);
+      out.dark.box(g[0], g[2], rx, rz, e, 0.06, b.h - drop - 0.11, b.h - drop + 0.02, gutter);
+    }
+  }
+  if (n === 0 && (b.kind === 'house' || b.kind === 'school' || b.kind === 'municipal')) {
+    const r = (b.id % 2 ? 1 : -1) * Math.min(half * 0.45, form === 'hip' ? Math.max(0, half - span * 0.95) : half) * (0.6 + (b.id % 5) * 0.1);
+    const s = Math.min(0.45, span * 0.2);
+    const c = at(r, s, 0);
+    addChimney(c[0], c[2], rx, rz, b.h + rise - s * slope - 0.4, b.h + rise + 0.75, b.id, out.dark);
+  }
+  if (n === 0 && b.kind === 'house' && form !== 'hip' && rise > 2.2 && b.id % 4 === 0) {
+    // Roof windows on the slope towards the street
+    const k = front && (front.x - w.cx) * sx + (front.z - w.cz) * sz < 0 ? -1 : 1;
+    const y = (s: number) => rise - s * slope + 0.07;
+    const s0 = span * 0.62, s1 = span * 0.62 - 0.85;
+    for (const r of half > 4 ? [-half * 0.35, half * 0.35] : [0]) {
+      out.dark.quad(at(r - 0.46 * k, s0 * k + 0.06 * k, y(s0) - 0.02), at(r + 0.46 * k, s0 * k + 0.06 * k, y(s0) - 0.02), at(r + 0.46 * k, s1 * k - 0.06 * k, y(s1) - 0.02), at(r - 0.46 * k, s1 * k - 0.06 * k, y(s1) - 0.02), 1, 0, 1, gutter);
+      out.dark.quad(at(r - 0.38 * k, s0 * k, y(s0)), at(r + 0.38 * k, s0 * k, y(s0)), at(r + 0.38 * k, s1 * k, y(s1)), at(r - 0.38 * k, s1 * k, y(s1)), 1, 0, 1, GLASS);
+    }
+  }
+
+  if (form === 'hip') {
+    const e = half + over;
+    const ridge = Math.max(0, half - span * 0.95);
+    for (const k of [1, -1]) {
+      const a = at(-e * k, eave * k, -drop);
+      const c = at(e * k, eave * k, -drop);
+      const d = at(ridge * k, 0, rise);
+      const f = at(-ridge * k, 0, rise);
+      const pad = (e - ridge) / 2;
+      out.roof.tri(a, c, d, [0, 0, e, 0, e - pad, slopeLen], roof);
+      out.roof.tri(a, d, f, [0, 0, e - pad, slopeLen, pad, slopeLen], roof);
+      out.roof.tri(at(e * k, eave * k, -drop), at(e * k, -eave * k, -drop), at(ridge * k, 0, rise), [0, 0, eave, 0, eave / 2, slopeLen], roof);
+    }
+    return;
+  }
+
+  const e = half + over * 0.6;
+  for (const k of [1, -1]) {
+    out.roof.quad(at(-e * k, eave * k, -drop), at(e * k, eave * k, -drop), at(e * k, 0, rise), at(-e * k, 0, rise), e, 0, slopeLen, roof);
+    // Gable triangle in the wall plane
+    const g0 = at(half * k, span * k, 0);
+    const g1 = at(half * k, -span * k, 0);
+    const g2 = at(half * k, 0, rise - 0.02);
+    out.plain.tri(g0, g1, g2, [0, 0.4, 1, 0.4, 0.5, 0.9], wall);
+    // Small attic window on the gable the street sees
+    const gx = w.cx + rx * half * k;
+    const gz = w.cz + rz * half * k;
+    if (b.kind === 'house' && front && rise > 1.9) {
+      const d = Math.hypot(front.x - gx, front.z - gz);
+      if (d < 22 && (rx * k * (front.x - gx) + rz * k * (front.z - gz)) / Math.max(d, 0.1) > 0.6) {
+        const r = half + 0.04;
+        out.dark.quad(at(r * k, 0.38 * k, rise * 0.28), at(r * k, -0.38 * k, rise * 0.28), at(r * k, -0.38 * k, rise * 0.28 + 0.85), at(r * k, 0.38 * k, rise * 0.28 + 0.85), 1, 0, 1, DARK);
+      }
+    }
+  }
+}

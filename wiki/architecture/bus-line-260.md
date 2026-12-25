@@ -1,0 +1,36 @@
+---
+title: "Bus line 260"
+type: architecture
+summary: "The red Arriva bus Gajary - Malacky: real stops and streets, the closed driving path, riding along, and what is simplified."
+updated: 2026-12-25
+tracks: [src/entities/BusLine.ts, src/world/BusStops.ts]
+---
+
+# Bus line 260
+
+Line 260 joins Gajary and Malacky and is run by ARRIVA ([source](../sources/bus-line-260.md)). In the game two red buses drive it and
+a third stands at the Garáže terminus, as in the orthophoto.
+
+## Path and stops
+
+`BusLine` builds one closed path of about 4.4 km from the real road ways, in the right-hand lane: Garáže, Na Riadku, along Hlavná to
+the edge of the map, and back. Corners are rounded; the speed limit at each metre follows from the curve. Order of stops:
+
+Na Riadku, Kostol, Záhorácka, Gagarinova, (Malacky), Gagarinova, Záhorácka, Kostol, Na Riadku, Garáže.
+
+At Na Riadku the bus goes round the flower bed, so that the shelter is on its door side both ways.
+
+`BusStops` draws the stops: plate, shelter, bicycle shelter, planters and notice board as rebuilt in 2024
+([municipality](../sources/municipality-website.md)). Places come from the orthophoto (`STOP_LOOKS` in the map builder).
+
+## Riding
+
+F or 🚪 at an open door gets on, the same key asks for the next stop. The parked bus
+at Garáže can be driven.
+
+## Simplified
+
+- At the edge of the map the bus does not drive on. It skips 48 minutes on the clock and comes back.
+- Departure times are a **guess**.
+
+Test of 2026-12-25: 11 stops in a row served in order, no collision on the path, never blocked.

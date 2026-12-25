@@ -1,0 +1,52 @@
+# Wiki index
+
+Made by `python3 scripts/wiki.py index` from the frontmatter of the pages; do not edit by hand.
+Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
+
+## Start here
+
+- [Decisions](decisions.md): What the user asked for or ruled out, and technical choices with their reasons. Read before proposing something new.
+- [Open gaps](open-gaps.md): What is known to be missing or wrong, checked against the code, and which questions only the user can answer.
+- [Overview](overview.md): What the game is, how the parts fit together, and which page to open for which task.
+- [Real or guessed](reality-status.md): For every kind of thing in the village: measured, observed, estimated or guessed, with source and typical error.
+
+## How the game works
+
+- [Bus line 260](architecture/bus-line-260.md): The red Arriva bus Gajary - Malacky: real stops and streets, the closed driving path, riding along, and what is simplified.
+- [Interface, touch and languages](architecture/interface.md): HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys.
+- [People, missions, football, sound](architecture/people-and-play.md): Player and villagers, the five missions, service zones, the ball at the football ground, and generated sound.
+- [Rendering and performance](architecture/rendering-performance.md): Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls.
+- [Runtime and main loop](architecture/runtime.md): How the page starts, what main.ts owns, the frame loop, keys, saving of settings, and names the test harness relies on.
+- [Vehicles](architecture/vehicles.md): Vehicle kinds, models near and far, traffic and police, and how the parked cars and bicycles are placed.
+- [World building](architecture/world-building.md): How map data becomes roads, houses, fences, signs and colliders; which file draws what; how collisions and floors work.
+
+## Map data
+
+- [Buildings from lidar](data/buildings.md): How outlines, roofs, wall heights and colours are derived, how exact they are, and known faults.
+- [Map file format](data/map-format.md): What is in public/data/gajary-map.json: lists, counts, special values, and id ranges of buildings.
+- [Data pipeline](data/pipeline.md): Which script makes which file, in which order to run them, what they need, and which inputs are hand-made.
+- [Plot fences from the cadastre](data/plot-fences.md): Where fence and garden wall lines come from, how gates and low fronts are decided, and how to remove a wrong fence.
+
+## Places in Gajary
+
+- [Cemetery](places/cemetery.md): Village cemetery on Levárska: 1,186 graves measured from the air, paths, wall, gates, opening hours; the Jewish cemetery.
+- [Buildings you can enter](places/enterable-buildings.md): Culture house, Dom smútku, Matelko pub and stadium stand: what is known about the inside, what is invented, how rooms are built.
+- [Landmarks](places/landmarks.md): Public buildings, shops and pubs: address, map id, what is special about them and how the game draws them.
+- [Football ground ŠK Gajary](places/stadium.md): Pitch, court, stand and club building on Na Riadku and Športová, with exact pitch data and what is modelled freely.
+- [Streets](places/streets.md): All 15 named streets: length, look, landmarks, stored street picture, and what is still missing on each.
+- [Gajary, the village](places/village.md): Location, history in short, recent public works that change how the village looks, and useful Slovak terms.
+
+## How to
+
+- [Correcting the map](guides/correcting-the-map.md): Which list to change when a house, fence, tree, sign or paved area is wrong, and how to rebuild and check.
+- [Testing](guides/testing.md): How to check changes: type check, driving the game in a headless browser, the checks that caught real faults, and their traps.
+
+## Sources
+
+- [Source: bus line 260](sources/bus-line-260.md): Where route, operator and look of the bus Gajary - Malacky come from.
+- [Source: LLM wiki pattern](sources/llm-wiki-pattern.md): Karpathy's idea file this wiki follows, and how it was put into practice for Codex, Claude Code and Antigravity.
+- [Source: municipality website](sources/municipality-website.md): gajary.sk: which pages were read on 2026-12-25, what was taken from them, and why pictures and names stay out.
+- [Source: OpenStreetMap](sources/openstreetmap.md): Extract of 2026-12-22 for Gajary: what is taken from it, licence, and how it is corrected.
+- [Source: state survey data](sources/state-survey-data.md): Lidar, orthophoto and cadastre of Slovakia, plus Esri and Microsoft data: addresses, licences, credits that must be shown.
+- [Source: Google Street View](sources/street-view.md): 16 stored pictures and 932 camera positions of July 2026: how they may be used, how to measure in them, what they cannot tell.
+- [Source: Street View audit](sources/streetview-audit.md): docs/STREETVIEW_AUDIT.md, the record of all accuracy work up to 2026-12-25; how to read it, and where it contradicts itself.
