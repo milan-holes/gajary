@@ -4,7 +4,8 @@ import { HEROES, heroName } from '../../src/entities/Characters';
 import { GAJARY_MISSIONS, missionInLanguage } from '../../src/gameplay/MissionSystem';
 import { tr } from '../../src/i18n';
 import { SPAWNS, TRAVEL } from '../../src/places';
-import { NAME_MAX, PRESETS, setSettings, settings, tidyName } from '../../src/settings';
+import { NAME_MAX, tidyName } from '../../src/names';
+import { PRESETS, setSettings, settings } from '../../src/settings';
 import { ISSUES, reportUrl } from '../../src/ui/Report';
 
 const page = fs.readFileSync(new URL('../../index.html', import.meta.url), 'utf8');

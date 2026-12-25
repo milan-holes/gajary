@@ -3,7 +3,7 @@ import { version } from '../offline';
 import { settings, touchOn } from '../settings';
 
 /** Where bugs and ideas are collected. */
-export const ISSUES = 'https://github.com/milan-holes/gta-gajary/issues';
+export const ISSUES = 'https://github.com/milan-holes/gajary/issues';
 
 export type ReportKind = 'bug' | 'idea';
 

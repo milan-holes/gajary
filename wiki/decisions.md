@@ -11,6 +11,17 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-25, author:** the settings name the user as developer, with a link to LinkedIn; the user's own wish and the one exception to "no private names". Reports go to the issues of `milan-holes/gajary`.
+- **2026-12-25, online:** people who log in are documented, a counter shows who is online, players see each other and play together, and can be kicked. See [Online play](architecture/online.md).
+- **2026-12-25, analytics:** Google Analytics to see how many people play. It runs only with an id and with the player's consent.
+- **2026-12-25, fights:** more realistic. See [Fights](architecture/people-and-play.md#fights-and-the-drunks-in-the-park).
+- **2026-12-25, commits and releases:** Conventional Commits; every deploy is a release with a changelog that is also shown in the game. See [Releasing](guides/releasing.md).
+- **2026-12-25, village life:** too much drink blurs the picture for a while; old gossipers in front of some houses; gates open; doorbells ring. Minigames "Last beer standing" and
+  "Need for Tractor". See [Minigames](architecture/minigames.md).
+- **2026-12-25, settings:** everything the player sets is remembered.
+- **2026-12-25, climbing:** the player can climb over walls and fences. See [Climbing](architecture/people-and-play.md#climbing).
+- **2026-12-25, houses again:** buildings still differed from Street View: missing details, missing fences and walls, wrong shapes of houses with several
+  floors. See [Floors](architecture/world-building.md#floors-of-a-house) and [Buildings](data/buildings.md#method).
 - **2026-12-25, scooters and riders:** kolobežky, people riding them and bicycles, both to be stolen; first-person view as an option. See [Vehicles](architecture/vehicles.md#riders) and [Views](architecture/runtime.md#views).
 - **2026-12-25, water:** the player can swim in the ponds and catch fish. See [Swimming, fishing and animals](architecture/nature.md).
 - **2026-12-25, animals:** stray dogs in the village, chickens and birds.
@@ -42,6 +53,7 @@ Newest first inside each part. Add the date and the reason.
 
 ## Choices and their reasons
 
+- **Climbing is on Space (2026-12-25)**, no new key: it works with the jump button of the touch screen too. Houses are not climbed.
 - **First person is the second view behind C (2026-12-25)**, one press away, and it is remembered. The game still starts from behind the character.
 - **Taking a bicycle or scooter from its rider gives no star (2026-12-25)**, as with cars; the rider runs after the thief instead. Police cars are far faster than a scooter, so a star would end every ride at once.
 - **No animal can be hurt (2026-12-25).** They run or fly away in time; nobody asked for more, and children may play.

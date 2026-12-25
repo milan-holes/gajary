@@ -151,7 +151,10 @@ export function buildPhase1StreetDetails(
 
   // 2. FENCES, WALLS AND GATES on the plot boundaries
   const dummy = new THREE.Object3D();
-  group.add(buildPlotFences(mapData.plotFences ?? [], textures, (street) => (PROFILES[street] ?? DEFAULT_PROFILE).fences, addWall));
+  const fences = buildPlotFences(mapData.plotFences ?? [], textures, (street) => (PROFILES[street] ?? DEFAULT_PROFILE).fences, addWall);
+  group.add(fences.group);
+  group.userData.gates = fences.gates;
+  group.userData.bells = fences.bells;
   // Surveyed walls and fences
   const known = (mapData.barriers ?? []).flatMap((b) => b.pts.slice(1).map((p, i) => [...b.pts[i], ...p]));
 

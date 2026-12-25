@@ -3,6 +3,8 @@ import type { PlotFenceData } from '../types';
 import type { TextureBundle } from '../textures';
 import { MeshBucket, closestOnSegment } from './Footprint';
 import { meshPanelTexture, type AddWall } from './Fences';
+import { addHedge, leafTexture } from './Hedge';
+import { Gates, type GateSpec } from './Gates';
 
 export type FenceKind = 'concrete' | 'masonry' | 'corrugated' | 'wood' | 'hedge';
 type Pt = [number, number];
@@ -62,17 +64,18 @@ const PLASTER = [0xe6dfd0, 0xd9d2c2, 0xeceae4, 0xcfc6b4, 0xdcc9b0].map(tone);
 const COPING = [0xa9674c, 0x9b978f, 0x8a5a45].map(tone);
 const GATES = [0x7a4a30, 0x4a4f55, 0x8d9296, 0x5b3a30, 0x3f5a44, 0xd8d5cc].map(tone);
 const PICKETS = [0x6d4630, 0x8a5c3a, 0xe9e7e1, 0x555b60, 0x4a6b50].map(tone);
-const HEDGE = tone(0x4d7038);
 const POST = tone(0x2b5437);
+const BELL = tone(0xf0eee6);
 
 /**
  * Fences and walls on the plot boundaries of the cadastre. The lines and the driveways are real;
  * the kind of fence follows the street's usual look, since no survey records it.
  */
-export function buildPlotFences(fences: PlotFenceData[], textures: TextureBundle, kindsOf: (street: string) => FenceKind[], addWall: AddWall): THREE.Group {
+export function buildPlotFences(fences: PlotFenceData[], textures: TextureBundle, kindsOf: (street: string) => FenceKind[], addWall: AddWall): { group: THREE.Group; gates: Gates; bells: Pt[] } {
   const group = new THREE.Group();
   group.name = 'PlotFences';
-  const names = ['plain', 'concrete', 'wood', 'corrugated', 'mesh', 'picket'] as const;
+  const gates: GateSpec[] = [], bells: Pt[] = [], pickets = picketTexture();
+  const names = ['plain', 'concrete', 'wood', 'corrugated', 'mesh', 'picket', 'leaves'] as const;
   type Name = (typeof names)[number];
   const wire = meshPanelTexture();
   wire.wrapT = THREE.RepeatWrapping;
@@ -83,7 +86,8 @@ export function buildPlotFences(fences: PlotFenceData[], textures: TextureBundle
     wood: lambert({ map: textures.fenceWood }),
     corrugated: lambert({ map: textures.fenceCorrugated }),
     mesh: lambert({ map: wire, transparent: true, depthWrite: false }),
-    picket: lambert({ map: picketTexture(), alphaTest: 0.5 }),
+    picket: lambert({ map: pickets, alphaTest: 0.5 }),
+    leaves: lambert({ map: leafTexture() }),
   };
   // In 320 m squares, so that only the part in view is drawn
   const cells = new Map<string, Record<Name, MeshBucket>>();
@@ -139,7 +143,7 @@ export function buildPlotFences(fences: PlotFenceData[], textures: TextureBundle
         if (kind === 'concrete') slab(c.concrete, a, b, 0, top, 0.1, WHITE, l / 4);
         else if (kind === 'wood') slab(c.wood, a, b, 0, top, 0.12, WHITE, l / 4.8);
         else if (kind === 'corrugated') slab(c.corrugated, a, b, 0, top, 0.06, pick(GATES, 7).clone().lerp(WHITE, 0.45), l / 6);
-        else if (kind === 'hedge') slab(c.plain, a, b, 0, top, 0.6, HEDGE, 1);
+        else if (kind === 'hedge') addHedge(c.leaves, a, b, top, 0.6);
         else if (kind === 'masonry') {
           slab(c.plain, a, b, 0, top, 0.24, pick(PLASTER), 1);
           slab(c.plain, a, b, top, top + 0.07, 0.34, pick(COPING, 3), 1);
@@ -184,18 +188,16 @@ export function buildPlotFences(fences: PlotFenceData[], textures: TextureBundle
     for (const [from, to] of cuts) if (to - from > 0.05) draw(kind, top, from, to);
     for (const [from, to, leaves] of [[g0, g1, 2], [d0, d1, 1]]) {
       if (to - from < 0.5) continue;
-      for (let k = 0; k < leaves; k++) {
-        for (const [a, b] of between(pts, from + ((to - from) * k) / leaves + 0.02, from + ((to - from) * (k + 1)) / leaves - 0.02)) {
-          const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-          const c = cell(a[0], a[1]);
-          if (low) slab(c.picket, a, b, 0.08, top - 0.05, 0, colour, l / 1.1);
-          else slab(c.corrugated, a, b, 0.08, top - 0.03, 0.05, colour.clone().lerp(WHITE, 0.25), l / 6);
-          addWall(a[0], a[1], b[0], b[1], 0.15, top - 0.05);
-        }
-      }
-      for (const s of [from, to]) {
-        const p = between(pts, Math.min(s, length - 0.1), length)[0]?.[0];
-        if (p) post(cell(p[0], p[1]).plain, p, top + 0.1, low ? 0.1 : 0.17, pick(PLASTER));
+      const ends = [from, to].map((s) => between(pts, Math.min(s, length - 0.1), length)[0]?.[0]);
+      for (const p of ends) if (p) post(cell(p[0], p[1]).plain, p, top + 0.1, low ? 0.1 : 0.17, pick(PLASTER));
+      const [a, b] = ends;
+      if (!a || !b) continue;
+      gates.push({ a, b, leaves: leaves as 1 | 2, low, top, colour: low ? colour : colour.clone().lerp(WHITE, 0.25), wall: addWall(a[0], a[1], b[0], b[1], 0.15, top - 0.05) });
+      // Doorbell on the post of the door for people, or of the only gate
+      if (leaves === 1 || !door) {
+        const w = low ? 0.115 : 0.185;
+        cell(a[0], a[1]).plain.box(a[0], a[1], 1, 0, w, w, 1, 1.16, BELL);
+        bells.push([a[0], a[1]]);
       }
     }
   }
@@ -208,5 +210,5 @@ export function buildPlotFences(fences: PlotFenceData[], textures: TextureBundle
       group.add(mesh);
     }
   }
-  return group;
+  return { group, bells, gates: new Gates(gates, { picket: pickets, sheet: textures.fenceCorrugated }) };
 }

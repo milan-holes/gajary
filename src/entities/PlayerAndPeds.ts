@@ -6,7 +6,8 @@ import { Humanoid, villagerLook, type Look, type Seat } from './Humanoid';
 import { LINES, lateHour, roamer, type Bed } from './Drunks';
 import { stick } from './Shapes';
 import { SWIM_DEPTH, WATER_LEVEL } from '../world/Lakes';
-import { anger, FIST, pursue, takeHit, target, turnTo, type Fighter } from '../gameplay/Fight';
+import { VAULT_TOP, climbAt, wallAhead, type Climb } from './Climbing';
+import { Arms, BLOCKED, MOVES, anger, pursue, takeHit, target, turnTo, type Fighter, type Move } from '../gameplay/Fight';
 
 export interface PlayerState {
   x: number;
@@ -18,6 +19,9 @@ export interface PlayerState {
   inVehicle: boolean;
   animTime: number;
 }
+
+/** How far somebody has tipped over, `t` seconds after they lost their footing: slowly at first, then with a thud and a small bounce. */
+const fallen = (t: number): number => (t < 0.55 ? (t / 0.55) ** 2 : t < 0.75 ? 1 - Math.sin(((t - 0.55) / 0.2) * Math.PI) * 0.05 : 1);
 
 const EULER = new THREE.Euler();
 const EYES = new THREE.Vector3();
@@ -43,8 +47,16 @@ export interface Pedestrian extends Fighter {
   fleeing: number;
   /** Fights back instead of running away. */
   brave: boolean;
-  /** Seconds left of the punch being thrown. */
+  /** Seconds since the last blow began, for the picture. */
   swing: number;
+  /** The blow in the picture, and the last one they took. */
+  striking: Move;
+  hitBy: Move;
+  /** Speed they are pushed back with. */
+  px: number;
+  pz: number;
+  /** Seconds since they were knocked down. */
+  fallen: number;
   /** Seconds left until they stand upright after being woken. */
   rising: number;
   bed: Bed | null;
@@ -64,10 +76,21 @@ export interface Pedestrian extends Fighter {
   passer: boolean;
 }
 
-/** What a punch of the player did. */
-export interface Punch {
-  who: Pedestrian;
-  down: boolean;
+/** Another person playing at the same time, as far as fists are concerned. */
+export interface Rival {
+  id: number;
+  x: number;
+  z: number;
+  knockedDown?: number;
+}
+
+/** What a blow of the player did. */
+export interface Blow {
+  move: Move;
+  who: Pedestrian | null;
+  rival: Rival | null;
+  result: 'miss' | 'hit' | 'blocked' | 'down';
+  damage: number;
   /** The person had done nothing to deserve it. */
   unprovoked: boolean;
 }
@@ -78,6 +101,8 @@ export interface Speech {
   y: number;
   z: number;
   text: string;
+  /** The name of another player instead of something said. */
+  tag?: boolean;
 }
 
 export class PlayerAndPeds {
@@ -90,9 +115,22 @@ export class PlayerAndPeds {
   private others: Pedestrian[] = [];
   /** Ground that villagers leave free, such as the pitch during a match. */
   public keepOut: ((x: number, z: number) => { x: number; z: number } | null) | null = null;
-  private swing = 0;
-  private swingAgain = 0;
-  private rightHand = false;
+  private arms = new Arms();
+  /** Fist or foot has arrived; also told when it hit nobody. */
+  public onBlow: ((blow: Blow) => void) | null = null;
+  /** Other players within sight. */
+  public rivals: Rival[] = [];
+  private hitBy: Move = 'cross';
+  private px = 0;
+  private pz = 0;
+  /** Seconds since the player was knocked out; 0 on their feet. */
+  private down = 0;
+  /** Seconds the player has stood still. */
+  private still = 0;
+  /** Sits here and cannot walk off: at the table in the pub. `sip` 0 … 1 lifts the glass. */
+  public chair: { x: number; z: number; y: number; yaw: number; sip: number } | null = null;
+  /** Sways and walks in curves, 0 … 1. */
+  public drunk = 0;
   private kicking = 0;
   private staggered = 0;
   /** Depth of the water the player stands or swims in; 0 on land and on bridges. */
@@ -195,7 +233,8 @@ export class PlayerAndPeds {
     return {
       role, mesh: h.root, body: h, x, z, yaw, homeX: x, homeZ: z,
       phase: Math.random() * 6, idle: Math.random() < 0.4 ? Math.random() * 8 : 0, speed: 1.1 + Math.random() * 0.5, turnTimer: 1 + Math.random() * 4,
-      fleeing: 0, knockedDown: 0, hp: 100, mood: 'calm', temper: 0, cooldown: 0, stagger: 0, brave: role !== 'villager', swing: 0, rising: 0,
+      fleeing: 0, knockedDown: 0, hp: 100, mood: 'calm', temper: 0, cooldown: 0, stagger: 0, guard: 0, move: null, wind: 0, retreat: 0, side: Math.random() < 0.5 ? -1 : 1,
+      brave: role !== 'villager', swing: 9, striking: 'jab', hitBy: 'jab', px: 0, pz: 0, fallen: 9, rising: 0,
       bed: null, post: null, says: '', saying: 0, roamer: false, gone: false, company: 0, robbed: 0, passer: false,
     };
   }
@@ -316,30 +355,66 @@ export class PlayerAndPeds {
     for (const p of [...this.others, ...this.peds]) if (p.mood === 'angry') { p.mood = 'calm'; p.temper = 0; }
   }
 
+  /** Put something into the player's hand, or take it away again. */
+  public hold(thing: THREE.Object3D | null): void {
+    this.held?.removeFromParent();
+    this.held = thing;
+    if (thing) this.body.hold(thing);
+  }
+
+  private held: THREE.Object3D | null = null;
+
   /** The player kicks a ball; only the picture. */
   public kick(): void {
     this.kicking = 0.32;
   }
 
-  /** Throw a punch in the direction the camera looks. `null` while the arm is still busy. */
-  public punch(yaw: number): { hit: Punch | null } | null {
-    if (this.swingAgain > 0 || this.staggered > 0.2 || this.depth > 0.6 || this.rod !== null) return null;
-    this.swing = FIST.swing;
-    this.swingAgain = FIST.every;
+  /** Begin a punch or a kick in the direction the camera looks. It lands a moment later, see `onBlow`. False while the arms are still busy. */
+  public strike(what: 'punch' | 'kick', yaw: number): boolean {
+    if (this.staggered > 0.2 || this.down > 0 || this.depth > 0.6 || this.rod !== null || this.climbing) return false;
+    if (!this.arms.strike(what)) return false;
     this.fists = 3;
-    this.rightHand = !this.rightHand;
     this.state.yaw = yaw;
-    const people = [...this.others, ...this.peds.slice(0, settings.people)].filter((p) => p.mesh.visible);
-    const p = target(this.state, people);
-    if (!p) return { hit: null };
-    // Turn to the one who is hit
-    this.state.yaw = Math.atan2(p.x - this.state.x, p.z - this.state.z);
+    // Turn to the one it is meant for
+    const foe = this.foe(2.6);
+    if (foe) this.state.yaw = Math.atan2(foe.x - this.state.x, foe.z - this.state.z);
+    return true;
+  }
+
+  /** Someone in front of the player's fists: a villager, or another player. */
+  private foe(reach: number): Pedestrian | Rival | null {
+    return target<Pedestrian | Rival>(this.state, [...this.everybody(), ...this.rivals], reach);
+  }
+
+  private *everybody(): Iterable<Pedestrian> {
+    for (const p of this.others) if (p.mesh.visible) yield p;
+    for (let i = 0; i < Math.min(this.peds.length, settings.people); i++) if (this.peds[i].mesh.visible) yield this.peds[i];
+  }
+
+  /** The fist or the foot is out: whom does it meet? */
+  private arrive(): Blow {
+    const { arms, state } = this, move = arms.move!, spec = MOVES[move];
+    const p = this.foe(spec.reach);
+    if (!p) {
+      arms.missed();
+      return { move, who: null, rival: null, result: 'miss', unprovoked: false, damage: 0 };
+    }
+    const yaw = state.yaw = Math.atan2(p.x - state.x, p.z - state.z), { damage } = arms;
+    if (!('role' in p)) return { move, who: null, rival: p, result: 'hit', unprovoked: false, damage };
     const unprovoked = p.mood !== 'angry';
     if (p.mood === 'asleep') this.wake(p);
-    const down = takeHit(p, FIST.damage) === 'down';
+    // From behind nobody can raise their arms
+    if (Math.abs(turnTo(p.yaw, yaw + Math.PI)) > 1.5) p.guard = 0;
+    const result = takeHit(p, damage, move);
     p.idle = 0;
-    if (down) this.say(p, p.role === 'drunk' ? LINES.beaten() : LINES.hurt());
-    else if (p.role === 'officer') {
+    p.hitBy = move;
+    const push = spec.push * (result === 'down' ? 1.3 : result === 'blocked' ? 0.4 : 1);
+    [p.px, p.pz] = [Math.sin(yaw) * push, Math.cos(yaw) * push];
+    if (result === 'down') {
+      // They fall away from the fist
+      p.yaw = this.roomToFall(p.x, p.z, yaw + Math.PI);
+      this.say(p, p.role === 'drunk' ? LINES.beaten() : LINES.hurt());
+    } else if (p.role === 'officer') {
       anger(p, 40);
       this.say(p, LINES.officer());
     } else if (p.brave) {
@@ -347,17 +422,55 @@ export class PlayerAndPeds {
       this.say(p, p.role === 'drunk' ? LINES.fight() : LINES.brave());
     } else {
       p.fleeing = 7;
-      p.yaw = Math.atan2(p.x - this.state.x, p.z - this.state.z);
+      p.yaw = yaw;
       this.say(p, LINES.hurt());
     }
-    const back = this.world.resolveCircleCollision(p.x + Math.sin(this.state.yaw) * 0.35, p.z + Math.cos(this.state.yaw) * 0.35, 0.45);
-    [p.x, p.z] = [back.x, back.z];
-    return { hit: { who: p, down, unprovoked } };
+    return { move, who: p, rival: null, result, unprovoked, damage };
   }
 
-  /** The player takes a punch. */
-  public stagger(): void {
+  /** The player is hit. Whoever stands with the fists up and looks at it takes less; the share that got through is returned. */
+  public takeBlow(from: { x: number; z: number }, move: Move): number {
+    const { state } = this, yaw = Math.atan2(state.x - from.x, state.z - from.z);
+    const facing = Math.abs(turnTo(state.yaw, yaw + Math.PI)) < 1.1;
+    const blocked = move !== 'kick' && facing && this.still > 0.25 && this.fists > 0 && !this.arms.busy && this.staggered <= 0;
+    const push = MOVES[move].push * (blocked ? 0.4 : 1);
+    [this.px, this.pz] = [Math.sin(yaw) * push, Math.cos(yaw) * push];
+    this.fists = 3;
+    this.hitBy = move;
+    if (blocked) return BLOCKED;
     this.staggered = 0.3;
+    this.arms.stop();
+    return 1;
+  }
+
+  /** One falls on one's back: turned as little as needed for the head not to end up inside a wall. */
+  private roomToFall(x: number, z: number, yaw: number): number {
+    for (const turn of [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2.1, -2.1, 2.7, -2.7]) {
+      const s = Math.sin(yaw + turn), c = Math.cos(yaw + turn);
+      if ([0.8, 1.4, 2].every((d) => !this.world.resolveCircleCollision(x - s * d, z - c * d, 0.25).hit)) return yaw + turn;
+    }
+    return yaw;
+  }
+
+  /** The player goes down and stays there until `getUp`. */
+  public knockOut(): void {
+    this.state.yaw = this.roomToFall(this.state.x, this.state.z, this.state.yaw);
+    this.down = 0.001;
+    this.arms.stop();
+  }
+
+  public getUp(): void {
+    this.down = 0;
+    this.px = this.pz = 0;
+  }
+
+  public get lying(): boolean {
+    return this.down > 0;
+  }
+
+  /** 0 … 100, shown while it is not full. */
+  public get breath(): number {
+    return this.arms.breath;
   }
 
   /** Seat the player on a motorbike or bicycle; `null` hides them inside a closed vehicle. */
@@ -381,6 +494,10 @@ export class PlayerAndPeds {
     return out.lerp(EYES.set(x, this.playerMesh.position.y + 1.66 * size, z), 0.65);
   }
 
+  private climbing: { wall: Climb; k: number; from: { x: number; y: number; z: number }; at: [number, number] } | null = null;
+  private facingWall = false;
+  private lookAgain = 0;
+
   public updatePlayerOnFoot(
     dt: number,
     moveX: number,
@@ -389,11 +506,42 @@ export class PlayerAndPeds {
     jump: boolean,
     cameraYaw: number
   ): void {
-    if (this.state.inVehicle) return;
+    if (this.state.inVehicle) {
+      this.climbing = null;
+      return;
+    }
     this.playerMesh.visible = true;
 
-    const len = Math.hypot(moveX, moveZ);
     const { state } = this;
+    if (this.down > 0) return this.lie(dt);
+    if (this.chair) {
+      const c = this.chair;
+      Object.assign(state, { x: c.x, y: c.y, z: c.z, vy: 0 });
+      if (!this.faceCamera) state.yaw = c.yaw;
+      this.body.sit(this.clock, 0.47);
+      this.body.drink(c.sip);
+      this.playerMesh.position.set(c.x, c.y, c.z);
+      this.playerMesh.rotation.set(0, c.yaw, this.drunk * Math.sin(this.clock * 1.7) * 0.06);
+      return;
+    }
+    // Whoever has just been hit, or is hitting, does not run
+    const hold = this.arms.busy ? 0.35 : this.staggered > 0.05 ? 0.3 : 1;
+    [moveX, moveZ] = [moveX * hold, moveZ * hold];
+    const len = Math.hypot(moveX, moveZ);
+    this.still = len > 0.05 ? 0 : this.still + dt;
+    this.slide(dt);
+    if (this.climbing) {
+      if (this.goOnClimbing(dt)) return;
+    } else if (jump && this.rod === null && this.depth < 0.3) {
+      // Also out of a jump: whoever runs at a wall catches hold of it
+      const yaw = this.faceCamera ? cameraYaw : len > 0.05 ? cameraYaw + Math.atan2(moveX, moveZ) : state.yaw;
+      const wall = wallAhead(this.world, state.x, state.z, yaw);
+      if (wall && state.y < wall.top) {
+        this.climbing = { wall, k: 0, from: { x: state.x, y: state.y, z: state.z }, at: [state.x, state.z] };
+        this.goOnClimbing(dt);
+        return;
+      }
+    }
     const swimming = this.swimming;
     // A touch stick pushed half way means a stroll
     const speed = (swimming ? (sprint ? 2.9 : 1.7) : this.depth > 0.3 ? (sprint ? 4 : 2.6) : sprint ? 10.5 : 5.6) * Math.min(1, len);
@@ -401,7 +549,7 @@ export class PlayerAndPeds {
     if (len > 0.05) {
       // Camera-relative world movement
       const inputAngle = Math.atan2(moveX, moveZ);
-      const targetYaw = cameraYaw + inputAngle;
+      const targetYaw = cameraYaw + inputAngle + this.drunk * (Math.sin(this.clock * 1.3) * 0.55 + Math.sin(this.clock * 0.47 + 1) * 0.4);
       state.yaw += turnTo(state.yaw, targetYaw) * Math.min(1, dt * (swimming ? 4 : 12));
 
       const nx = state.x + Math.sin(targetYaw) * speed * dt;
@@ -443,8 +591,7 @@ export class PlayerAndPeds {
       state.vy = 0;
     }
 
-    this.swing = Math.max(0, this.swing - dt);
-    this.swingAgain = Math.max(0, this.swingAgain - dt);
+    if (this.arms.update(dt) && !this.swimming) this.onBlow?.(this.arrive());
     this.staggered = Math.max(0, this.staggered - dt);
     this.kicking = Math.max(0, this.kicking - dt);
     this.fists = Math.max(0, this.fists - dt);
@@ -452,13 +599,71 @@ export class PlayerAndPeds {
     this.flat = 0;
     if (state.y > groundY + 0.2) this.body.airborne();
     if (this.rod !== null) this.body.angle(this.rod);
-    else if (this.swing > 0) this.body.punch(1 - this.swing / FIST.swing, this.rightHand);
-    else if (this.staggered > 0) this.body.hurt(this.staggered / 0.3);
+    else if (this.arms.move) this.body.blow(this.arms.t / this.arms.time, this.arms.move);
+    else if (this.staggered > 0) this.body.hurt(this.staggered / 0.3, this.hitBy);
     else if (this.kicking > 0) this.body.kick(1 - this.kicking / 0.32);
-    else if (this.fists > 0 && len < 0.05) this.body.guard();
+    else if (this.fists > 0 && len < 0.05) this.body.guard(this.clock);
 
     this.playerMesh.position.set(state.x, state.y, state.z);
+    this.playerMesh.rotation.set(0, state.yaw, this.drunk * Math.sin(this.clock * 1.7) * 0.12);
+  }
+
+  /** Pushed back by a blow, and slowed down by the ground. */
+  private slide(dt: number): void {
+    if (Math.hypot(this.px, this.pz) < 0.1) return;
+    const { state } = this, to = this.world.resolveCircleCollision(state.x + this.px * dt, state.z + this.pz * dt, 0.4, Math.max(0, state.y));
+    if (this.world.floorHeight(to.x, to.z) <= state.y + 0.5) [state.x, state.z] = [to.x, to.z];
+    const k = Math.exp(-dt * 7);
+    this.px *= k;
+    this.pz *= k;
+  }
+
+  /** Knocked out: backwards to the ground. */
+  private lie(dt: number): void {
+    this.down += dt;
+    this.slide(dt);
+    const { state } = this, k = fallen(this.down);
+    state.y = this.world.floorHeight(state.x, state.z);
+    this.body.fall(k);
+    this.playerMesh.position.set(state.x, state.y + 0.16 * k, state.z);
+    this.playerMesh.quaternion.slerpQuaternions(UPRIGHT.setFromEuler(EULER.set(0, state.yaw, 0)), LYING.setFromEuler(EULER.set(-Math.PI / 2, 0, state.yaw)), k);
+  }
+
+  /** The wall in front of the player, for the hint on the screen. Asked for a few times a second only. */
+  public wallToClimb(dt: number): boolean {
+    this.lookAgain -= dt;
+    if (this.lookAgain <= 0) {
+      this.lookAgain = 0.15;
+      const { x, y, z, yaw } = this.state;
+      this.facingWall = !this.climbing && this.depth < 0.3 && y < this.world.floorHeight(x, z) + 0.2 && wallAhead(this.world, x, z, yaw) !== null;
+    }
+    return this.facingWall;
+  }
+
+  public get isClimbing(): boolean {
+    return this.climbing !== null;
+  }
+
+  /** One frame of the way over a wall. False when it has ended or something else has moved the player. */
+  private goOnClimbing(dt: number): boolean {
+    const { state } = this, c = this.climbing!;
+    if (Math.hypot(state.x - c.at[0], state.z - c.at[1]) > 0.05) {
+      this.climbing = null;
+      return false;
+    }
+    c.k = Math.min(1, c.k + dt / c.wall.time);
+    const p = climbAt(c.wall, c.from, c.k);
+    [state.x, state.y, state.z, state.vy] = [p.x, p.y, p.z, 0];
+    c.at = [p.x, p.z];
+    state.yaw += turnTo(state.yaw, c.wall.yaw) * Math.min(1, dt * 14);
+    this.body.walk(state.animTime, 0, dt);
+    this.body.climb(c.k, c.wall.top <= VAULT_TOP);
+    this.playerMesh.position.set(state.x, state.y, state.z);
     this.playerMesh.rotation.set(0, state.yaw, 0);
+    this.kicking = this.staggered = 0;
+    this.arms.stop();
+    if (c.k >= 1) this.climbing = null;
+    return true;
   }
 
   public get swimming(): boolean {
@@ -485,12 +690,15 @@ export class PlayerAndPeds {
     step: number,
     playerCar: { x: number; z: number; speed: number } | null,
     onPedestrianHit: () => void,
-    onPlayerHurt: (damage: number, by: Pedestrian) => void
+    onPlayerHurt: (damage: number, by: Pedestrian, move: Move) => void
   ): void {
     this.tick++;
     this.clock += step;
     const reach = Math.min(170, settings.view * 0.3);
     const onFoot = !this.state.inVehicle;
+    // Two at a time; the others wait around them for their turn
+    this.turns = [...this.everybody()].filter((p) => p.mood === 'angry' && p.knockedDown <= 0).sort((a, b) => Math.hypot(a.x - this.state.x, a.z - this.state.z) - Math.hypot(b.x - this.state.x, b.z - this.state.z)).slice(0, 2);
+    if (this.turns.length && Math.hypot(this.turns[0].x - this.state.x, this.turns[0].z - this.state.z) < 4) this.fists = Math.max(this.fists, 0.5);
     const left = this.others.findIndex((p) => p.passer && Math.hypot(p.x - this.state.x, p.z - this.state.z) > 130);
     if (left >= 0) {
       const [p] = this.others.splice(left, 1);
@@ -501,9 +709,18 @@ export class PlayerAndPeds {
     this.peds.forEach((p, i) => this.updatePerson(p, i, i < settings.people, reach, step, playerCar, onFoot, onPedestrianHit, onPlayerHurt));
   }
 
+  private turns: Pedestrian[] = [];
+
+  /** Pushed back by a blow. */
+  private shove(p: Pedestrian, dt: number): void {
+    if (Math.hypot(p.px, p.pz) < 0.1) return;
+    const to = this.world.resolveCircleCollision(p.x + p.px * dt, p.z + p.pz * dt, 0.45), k = Math.exp(-dt * 6);
+    [p.x, p.z, p.px, p.pz] = [to.x, to.z, p.px * k, p.pz * k];
+  }
+
   private updatePerson(
     p: Pedestrian, i: number, present: boolean, reach: number, step: number, playerCar: { x: number; z: number; speed: number } | null, onFoot: boolean,
-    onPedestrianHit: () => void, onPlayerHurt: (damage: number, by: Pedestrian) => void
+    onPedestrianHit: () => void, onPlayerHurt: (damage: number, by: Pedestrian, move: Move) => void
   ): void {
     const away = Math.hypot(p.x - this.state.x, p.z - this.state.z);
     const shown = present && !p.gone && away < reach;
@@ -529,10 +746,17 @@ export class PlayerAndPeds {
       return;
     }
     if (p.knockedDown > 0) {
+      if (p.fallen === 9) p.fallen = 0;
       p.knockedDown -= dt;
-      p.mesh.rotation.set(-Math.PI / 2, 0, p.yaw);
-      p.mesh.position.set(p.x, 0.16 + this.world.floorHeight(p.x, p.z), p.z);
+      p.fallen += dt;
+      this.shove(p, dt);
+      // Down with a thud, up again slowly
+      const k = Math.min(fallen(p.fallen), Math.max(0, Math.min(1, p.knockedDown / 0.9)));
+      p.mesh.quaternion.slerpQuaternions(UPRIGHT.setFromEuler(EULER.set(0, p.yaw, 0)), LYING.setFromEuler(EULER.set(-Math.PI / 2, 0, p.yaw)), k);
+      p.mesh.position.set(p.x, 0.16 * k + this.world.floorHeight(p.x, p.z), p.z);
+      if (shown) p.body.fall(k);
       if (p.knockedDown <= 0) {
+        p.fallen = 9;
         p.mesh.rotation.set(0, p.yaw, 0);
         if (p.role === 'villager' && !p.robbed) p.fleeing = 4;
       }
@@ -572,19 +796,20 @@ export class PlayerAndPeds {
       }
     }
 
-    let spd = 0;
+    let spd = 0, aside = 0;
     const drunk = p.role === 'drunk';
+    this.shove(p, dt);
     if (p.mood === 'angry') {
-      const next = pursue(p, this.state, dt, onFoot ? (drunk ? 3.7 : p.role === 'officer' ? 5.8 : 4.9) : 0);
+      const was = p.move;
+      const next = pursue(p, { x: this.state.x, z: this.state.z, striking: this.arms.busy }, dt, onFoot && this.down <= 0 ? (drunk ? 3.7 : p.role === 'officer' ? 5.8 : 4.9) : 0, this.turns.includes(p));
       spd = next.speed;
+      aside = next.aside;
+      if (p.move && !was) [p.swing, p.striking] = [0, p.move];
       // Not a straight line after that many beers
-      if (drunk && spd) p.yaw += Math.sin(this.clock * 2.6 + i) * 0.045;
+      if (drunk && spd > 0) p.yaw += Math.sin(this.clock * 2.6 + i) * 0.045;
       if (next.gaveUp) this.say(p, LINES.gaveUp());
       else if (p.saying <= 0 && Math.random() < dt * 0.35) this.say(p, p.role === 'officer' ? LINES.officer() : LINES.fight());
-      if (next.strike && onFoot && this.state.y < 1.2) {
-        p.swing = FIST.swing;
-        onPlayerHurt(p.role === 'officer' ? 15 : drunk ? 7 : 9, p);
-      }
+      if (next.strike && onFoot && this.down <= 0 && this.state.y < 1.2) onPlayerHurt((p.role === 'officer' ? 15 : drunk ? 7 : 9) * (MOVES[next.strike].damage / 20), p, next.strike);
     } else if (p.robbed > 0) {
       // After the thief, shouting; whoever has the nerve lays into them once they stop
       p.robbed = Math.max(0, p.robbed - dt);
@@ -651,21 +876,23 @@ export class PlayerAndPeds {
       }
     }
 
-    if (spd > 0) {
-      const nx = p.x + Math.sin(p.yaw) * spd * dt;
-      const nz = p.z + Math.cos(p.yaw) * spd * dt;
+    if (spd !== 0 || aside !== 0) {
+      const nx = p.x + (Math.sin(p.yaw) * spd + Math.cos(p.yaw) * aside) * dt;
+      const nz = p.z + (Math.cos(p.yaw) * spd - Math.sin(p.yaw) * aside) * dt;
       const col = this.world.resolveCircleCollision(nx, nz, 0.5);
       p.x = col.x;
       p.z = col.z;
       if (col.hit && p.mood !== 'angry') p.yaw += p.bed || p.post ? 0.9 : Math.PI * 0.7;
-      p.phase += dt * (spd > 3 ? 10.5 : 1.6 + spd * 3.4);
+      p.phase += dt * (spd > 3 ? 10.5 : (1.6 + Math.hypot(spd, aside) * 3.4) * (spd < 0 ? -1 : 1));
     }
-    p.swing = Math.max(0, p.swing - dt);
+    p.swing += dt;
     if (p.mesh.visible) {
-      p.body.walk(p.phase, spd, dt);
-      if (p.swing > 0) p.body.punch(1 - p.swing / FIST.swing, i % 2 === 0);
-      else if (p.stagger > 0) p.body.hurt(p.stagger / 0.35);
-      else if (p.mood === 'angry' && away < 4) p.body.guard();
+      p.body.walk(p.phase, Math.hypot(spd, aside), dt);
+      // Same stretch of time as in `pursue`: slower at the start, so that it can be seen coming
+      const { time, lands } = MOVES[p.striking], pace = p.swing < lands + 0.2 ? (p.swing * lands) / (lands + 0.2) : p.swing - 0.2;
+      if (p.stagger > 0) p.body.hurt(p.stagger / (p.hitBy === 'uppercut' || p.hitBy === 'kick' ? 0.5 : 0.32), p.hitBy);
+      else if (pace < time) p.body.blow(pace / time, p.striking);
+      else if (p.mood === 'angry' && away < 4) p.body.guard(this.clock + i, p.guard > 0);
     }
     if (p.roamer && spd > 0 && p.mood !== 'angry') p.yaw += Math.sin(this.clock * 1.1 + i * 2.3) * 0.6 * dt;
     const sway = !drunk ? 0 : p.roamer ? Math.sin(this.clock * 1.9 + i * 1.7) * 0.13 : spd > 0 ? Math.sin(p.phase * 0.5) * 0.09 : 0;

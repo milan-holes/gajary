@@ -16,6 +16,7 @@ gajary_road_adjustments.json ──────┼─ build_gajary_map.py ─ pu
 gajary_wall_colours.json ──────────┤
 derive_aerial_attributes.py ─ gajary_aerial_attributes.json ┤
 derive_plot_fences.py ─ gajary_plot_fences.json ┤
+gajary_parcels.json (yard lines) ───┤
 derive_graves.py ─ gajary_graves.json ─────┘
 
 extend_west.py ─ gajary_osm_west.json, gajary_lidar_west.json ─ the same way as the two raw files
@@ -28,7 +29,8 @@ Normal rebuild, needed after every change to the builder or its inputs:
 uv run --with shapely --with numpy scripts/build_gajary_map.py
 ```
 
-`--stored` reuses the stored lidar result and takes 4 s instead of 50 s; enough when only roads, fences, areas or colours changed.
+`--stored` reuses the stored lidar result and takes about 4 s instead of 20 s; enough when only roads, fences, areas or colours changed.
+It is not enough after a change to `lidar_buildings.py`.
 
 Without shapely the builder uses the stored result in `gajary_lidar_buildings.json`.
 
@@ -54,11 +56,17 @@ x = -818 fence gates were decided on the Esri picture, because the state orthoph
 `gajary_fence_openings.json` holds 73 places where a fence was opened because a house or path behind it could not be reached. They are
 **estimated**: the shortest way through, not a gate seen anywhere. `drop_doubles` removes a shed drawn twice and clips overlapping neighbours.
 
+## Steps the builder adds itself
+
+- `close_yards` closes yards behind an open front lawn: a fence at the house line, from the house corner to the neighbour. **Estimated**, see [Plot fences](plot-fences.md).
+- `paint_annexes` colours the walls of annexes. See [Buildings](buildings.md).
+
 ## Hand-made knowledge inside the builder
 
 `build_gajary_map.py` also holds what people and agents read from pictures: `OBSERVED` and `OBSERVED_AT` (single houses), `TWO_STOREY`,
 `SPLITS`, `STREET_POLES`, `SEEN_TREES`, `SEEN_LOCKERS`, `PROPS`, `STOP_LOOKS`, `BEDS`, `SURFACES`, `GARAGE_DOORS`,
-`EXTRA_BARRIERS`, and for [Špek](../places/spek.md) `SPEK`, `SPEK_WAYS`, `WOODS`, `NO_FENCES`. How to use them: [Correcting the map](../guides/correcting-the-map.md).
+`EXTRA_BARRIERS`, and for [Špek](../places/spek.md) `SPEK`, `SPEK_WAYS`, `WOODS`, `NO_FENCES`. `lidar_buildings.py` holds
+`LOOK` (kind and wall of single buildings), `ONE_ROOF` (split outlines under one roof) and `FORMS` (roof forms), read off the aerial photo. How to use them: [Correcting the map](../guides/correcting-the-map.md).
 
 ## Traps
 

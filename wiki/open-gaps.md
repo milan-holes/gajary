@@ -24,9 +24,13 @@ was made by searching the code for each item on 2026-12-25; "no trace" means the
 ## Weak spots of what is there
 
 - Windows, doors, chimneys and fence types nearly everywhere: only 16 street pictures exist. See [Street View](sources/street-view.md).
+- Small differences still seen beside the 16 pictures: the half-hipped roof of the health centre, the porch of COOP on Hlavná, plants and
+  dormers in detail, glass that looks darker than in the photos.
 - Štúrova, eastern Záhradná and Štefánikova: the street lines fit the camera positions worst.
 - West of the bus terminus no street picture exists at all, and wall heights are less certain. See [Buildings](data/buildings.md).
 - 73 fence openings are only the shortest way in, not real gates. See [Pipeline](data/pipeline.md#the-west-quarter).
+- Online, traffic, villagers and minigames are each player's own; a server with many players at once has not been measured. See [Online play](architecture/online.md).
+- Benches of the gossipers, places of the doorbells and who is at home are invented.
 - Canals are flat strips one walks over; swimming works only in the [ponds](architecture/nature.md).
 - Installing the game has not been tried on a real phone. See [Offline app](architecture/offline-app.md).
 - Frame rate on a real phone has never been measured, only [draw calls](architecture/rendering-performance.md).

@@ -114,7 +114,7 @@ export interface BusStopData {
 
 /** Planted bed: outline from the orthophoto, planting from municipal photos. */
 export interface BedData {
-  kind: 'flowers' | 'perennials' | 'mulch' | 'shrubs';
+  kind: 'flowers' | 'perennials' | 'mulch' | 'shrubs' | 'juniper';
   pts: [number, number][];
 }
 
@@ -134,6 +134,8 @@ export interface BarrierData {
   h?: number;
   from?: number;
   ribs?: 1;
+  /** Panel in a steel frame, or a block wall with pillars and coping. */
+  frame?: 'steel' | 'pillars';
   pts: [number, number][];
 }
 
@@ -214,6 +216,8 @@ export interface ColliderBox {
   top?: number;
   /** The bank of a pond, or the railing of a bridge over it: neither stops a swimmer. */
   wet?: 'shore' | 'rail';
+  /** An open gate stops nobody. */
+  off?: boolean;
   /** Number of the last lookup that saw it (GajaryWorld.resolveCircleCollision). */
   mark?: number;
 }

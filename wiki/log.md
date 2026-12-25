@@ -30,3 +30,11 @@ Everything stood 5 to 17 cm too low, bicycles most visibly; heights now come fro
 ## [2026-12-25] code | Scooters, riders, stealing, first-person view
 
 Electric scooters parked and ridden, villagers on bicycles and scooters (Riders.ts), both can be stolen from under them. Traffic holds its lane and overtakes riders. First-person view on foot, in the water, on two wheels, in vehicles and in the bus (setting `camera`, key C; Cockpit.ts). Seen through the rider's eyes the hands had missed the handlebars of bicycle and motorbike; they now reach for them.
+
+## [2026-12-25] code | Houses with several floors, closed yards, climbing
+
+Roofs of all tall houses compared with the aerial photo: 33 split roofs joined, 14 roof forms corrected, 15 halls no longer drawn as houses. Walls are divided into floors of real height with raised cellars, steps, cornices and balconies (Footprint.ts, HouseDetails.ts). 340 yards closed at the house line, leafy hedges, ten photographed places corrected. Space climbs over walls and fences (Climbing.ts); a jump no longer passes through walls of two metres.
+
+## [2026-12-25] code | Online play, minigames, better fights, releases
+
+Players see and fight each other through a small server (`npm start`) that writes down logins; kick and ban with `npm run players`. Google Analytics with consent. Last beer standing and Need for Tractor, drinking with blurred vision, gates, doorbells, gossipers. Fights with a series of punches, kicks, blocks, breath and falls. Changelog in the game, release script, Conventional Commits in AGENTS.md. New pages: online.md, minigames.md, releasing.md. Found by looking at pictures, not by tests: all gates were drawn black.

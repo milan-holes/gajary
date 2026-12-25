@@ -1,3 +1,5 @@
+import { tidyName } from './names';
+
 /** Everything the player can configure, kept in the browser. */
 export type Quality = 'auto' | 'low' | 'medium' | 'high' | 'custom';
 
@@ -36,17 +38,31 @@ export interface Settings extends Detail {
   camera: CameraView;
   /** Which character the player is (`HEROES` in entities/Characters.ts). */
   hero: string;
-  /** Name the player gave the character; may be empty. Stays in this browser. */
+  /** Name the player gave the character; may be empty. Leaves this browser only if the player goes online. */
   name: string;
+  /** Starting place chosen last (`SPAWNS` in places.ts). */
+  spawn: string;
+  /** Radio station, 0 is off. */
+  radio: number;
+  /** Aerial photograph on the ground. */
+  satellite: boolean;
+  /** Distance of the camera, 1 is normal. */
+  zoom: number;
+  /** Play with others: only once the player has chosen it. */
+  online: boolean;
+  /** Fights between players. Whoever switches it off can neither hit nor be hit. */
+  pvp: boolean;
+  /** Counting of visits by Google Analytics: not asked yet, allowed or refused. */
+  analytics: 'ask' | 'yes' | 'no';
+  /** Newest version whose list of changes the player has opened. */
+  seenNews: string;
+  /** Best time in the tractor race in seconds, and most glasses emptied in the pub contest; 0 is none. */
+  bestRace: number;
+  bestBeer: number;
 }
 
 export const VIEWS = ['classic', 'first', 'close', 'high'] as const;
 export type CameraView = (typeof VIEWS)[number];
-
-export const NAME_MAX = 20;
-
-/** One line, single spaces, not too long for the screen. */
-export const tidyName = (s: string): string => [...s.replace(/[\p{C}\s]+/gu, ' ').trim()].slice(0, NAME_MAX).join('').trim();
 
 export const PRESETS: Record<'low' | 'medium' | 'high', Detail> = {
   low: { view: 320, detail: 70, shadows: 0, pixels: 1.25, fineGround: false, carDetail: 20, lights: 0, people: 16 },
@@ -71,7 +87,8 @@ function load(): Settings {
   const base: Settings = {
     ...PRESETS[autoPreset()], quality: 'auto', lang: slavic ? 'sk' : 'en', adaptive: true, touch: 'auto', sensitivity: 1, fps: false,
     missionBox: true, nightDrunks: false, camera: 'classic',
-    hero: 'driver', name: '',
+    hero: 'driver', name: '', spawn: 'church', radio: 0, satellite: true, zoom: 1,
+    online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestBeer: 0,
   };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Settings>;
@@ -85,6 +102,8 @@ function load(): Settings {
   if (base.lang !== 'en') base.lang = 'sk';
   if (!VIEWS.includes(base.camera)) base.camera = 'classic';
   base.name = tidyName(base.name);
+  if (!['ask', 'yes', 'no'].includes(base.analytics)) base.analytics = 'ask';
+  base.zoom = Math.max(0.55, Math.min(2, base.zoom));
   if (base.quality !== 'custom') Object.assign(base, PRESETS[base.quality === 'auto' ? autoPreset() : base.quality]);
   return base;
 }

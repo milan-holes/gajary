@@ -5,3 +5,4 @@ dist/
 .env.*.local
 references/streetview/frames/
 references/mapillary/frames/
+server/data/

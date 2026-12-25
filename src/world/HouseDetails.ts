@@ -1,6 +1,6 @@
 import type { BuildingData } from '../types';
 import type { HouseFront } from './Footprint';
-import type { Kit } from './Kit';
+import type { Kit, Place } from './Kit';
 import { hash } from './Decorations';
 
 type Pt = [number, number];
@@ -73,6 +73,47 @@ export function solarOnFlat(kit: Kit, b: BuildingData, inside: (x: number, z: nu
   }
 }
 
+/** Slab, railing (bars, boards or plaster) and glazed door in front of one or two bays of the first floor. */
+function balcony(g: Place, f: HouseFront, windows: number[], id: number): void {
+  const u = f.upper[0], pitch = f.len / f.bays;
+  const wide = f.bays > 2 && hash(id, 114) < 0.5;
+  // Away from the front door, whose canopy would stand in the way
+  const at = Math.min(f.bays - (wide ? 2 : 1), f.door !== null && f.door < 0 ? f.bays - 1 : 0);
+  const x = wide ? (windows[at] + windows[at + 1]) / 2 : windows[at];
+  const w = Math.min(f.len, wide ? pitch * 2 - 0.4 : Math.min(3, pitch + 0.1)), deep = 1.05, y = u.floor;
+  g.box(w, 0.16, deep, x, y - 0.14, deep / 2, 0xcfcac0);
+  const door = windows[at] - f.window / 2 + 0.44;
+  g.box(0.94, u.head - y - 0.02, 0.05, door, y + 0.02, 0.02, id % 5 >= 3 ? 0x75492c : 0xf4f3ee);
+  g.box(0.68, u.head - y - 0.42, 0.02, door, y + 0.28, 0.05, 0x6f7f8a);
+  const kind = Math.floor(hash(id, 115) * 3), rail = [0x2a2d30, 0x7a4e30, 0xe4e0d6][kind], top = y + 1;
+  if (kind === 2) {
+    g.box(w, 0.86, 0.09, x, y + 0.02, deep - 0.05, rail);
+    for (const s of [-1, 1]) g.box(0.09, 0.86, deep - 0.08, x + s * (w / 2 - 0.045), y + 0.02, deep / 2, rail);
+    g.box(w + 0.06, 0.05, 0.15, x, y + 0.88, deep - 0.05, 0xb9b4a8);
+    return;
+  }
+  const corners: [number, number][] = [[x - w / 2 + 0.03, 0.03], [x - w / 2 + 0.03, deep - 0.04], [x + w / 2 - 0.03, deep - 0.04], [x + w / 2 - 0.03, 0.03]];
+  for (let k = 0; k < 3; k++) {
+    const [a, b] = [corners[k], corners[k + 1]];
+    g.bar([a[0], top, a[1]], [b[0], top, b[1]], 0.026, rail, 4);
+    if (kind === 1) {
+      // Boards lying one above the other
+      for (const h of [0.14, 0.4, 0.66]) {
+        const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        if (k === 1) g.box(w, 0.2, 0.03, m[0], y + h, m[1], rail);
+        else g.box(0.03, 0.2, deep - 0.1, m[0], y + h, m[1], rail);
+      }
+      continue;
+    }
+    g.bar([a[0], y + 0.1, a[1]], [b[0], y + 0.1, b[1]], 0.016, rail, 3);
+    const n = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.17);
+    for (let i = 0; i <= n; i++) {
+      const [px, pz] = [a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n];
+      g.bar([px, y + 0.02, pz], [px, top, pz], 0.011, rail, 3);
+    }
+  }
+}
+
 /**
  * What nearly every house in the pictures has and the painted walls lack: downpipes, sills, a darker foot of the wall,
  * meter cabinets, canopies, roof windows, aerials. The photos show the things; which house has which is guessed and always
@@ -102,16 +143,24 @@ export function detailHouses(fronts: HouseFront[], buildings: BuildingData[], ki
 
     const base = b.base ?? (hash(id, 101) < 0.42 ? PLINTHS[Math.floor(hash(id, 102) * PLINTHS.length)] : null);
     if (base) {
-      const top = b.base ? Math.max(0.6, Math.min(1.3, f.sill - 0.35)) : Math.min(0.5, Math.max(0.3, f.sill - 0.3));
+      const top = b.base && b.storeys !== 2 ? Math.max(0.6, Math.min(1.3, f.sill - 0.35)) : Math.min(0.5, Math.max(0.3, f.sill - 0.3));
       const spans: [number, number][] = f.door === null ? [[-half, half]] : [[-half, f.door - 0.6], [f.door + 0.6, half]];
       for (const [a, c] of spans) if (c - a > 0.1) g.box(c - a, top, 0.045, (a + c) / 2, 0, 0.02, base);
     }
 
+    // Cellar windows in the painted plinth, which the box above covers
     const windows = Array.from({ length: f.bays }, (_, i) => -half + ((i + 0.5) * f.len) / f.bays);
+    if (b.base && b.facade?.startsWith('raised')) for (const x of windows) {
+      g.box(0.78, 0.42, 0.03, x, 0.5, 0.05, b.facade === 'raisedBrown' ? 0x8a4f2c : 0xf4f3ee);
+      for (const s of [-1, 1]) g.box(0.31, 0.32, 0.02, x + s * 0.17, 0.55, 0.065, 0x5d6b75);
+    }
     const middle = b.balcony ? Math.floor(f.bays / 2) : -1;
     if (f.sill > 0.4) windows.forEach((x, i) => {
       if (i !== middle) g.box(f.window * 1.06, 0.035, 0.13, x, f.sill - 0.05, 0.06, id % 3 ? 0xe4e2dc : 0x9a6a50);
     });
+    for (const u of f.upper) for (const x of windows) g.box(f.window * 1.06, 0.035, 0.13, x, u.sill - 0.05, 0.06, id % 3 ? 0xe4e2dc : 0x9a6a50);
+    // Balcony on the first floor. The photos show them on many houses of this size; which ones have one is a guess.
+    if (f.upper.length && !b.balcony && f.bays > 1 && f.toRoad > 5 && hash(id, 113) < 0.42) balcony(g, f, windows, id);
     if (b.balcony && f.bays) {
       // Glazed door behind an iron railing, in a bay standing a little out of the wall (Hlavná / Pivovar corner)
       const x = windows[middle], floor = Math.max(0.9, f.sill - 0.55), top = Math.min(f.h - 0.35, floor + 2.35);
@@ -137,8 +186,11 @@ export function detailHouses(fronts: HouseFront[], buildings: BuildingData[], ki
     // Small roof over the door
     if (f.door !== null && f.h > 2.95 && hash(id, 105) < 0.4) {
       const col = [0x8a5a45, 0x4a4f55, 0x9a5240, 0x6d4a35][id % 4];
-      g.box(1.5, 0.05, 0.85, f.door, 2.62, 0.4, col, 0.2);
-      for (const s of [-1, 1]) g.bar([f.door + s * 0.66, 2.2, 0.03], [f.door + s * 0.66, 2.52, 0.62], 0.022, 0x3a3d40, 4);
+      const y = f.doorY ? f.doorY - 0.2 : 0;
+      if (y + 2.7 < f.h) {
+        g.box(1.5, 0.05, 0.85, f.door, y + 2.62, 0.4, col, 0.2);
+        for (const s of [-1, 1]) g.bar([f.door + s * 0.66, y + 2.2, 0.03], [f.door + s * 0.66, y + 2.52, 0.62], 0.022, 0x3a3d40, 4);
+      }
     }
     // Paved strip from the door to the pavement
     if (f.door !== null && hash(id, 106) < 0.7) {

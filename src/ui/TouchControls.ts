@@ -19,12 +19,17 @@ interface Button {
   kind: 'tap' | 'hold' | 'switch';
   code?: string;
   modes: TouchMode[];
+  /** Only there while it can do something, see `offer`. */
+  extra?: boolean;
 }
 
 const BUTTONS: Button[] = [
   { id: 'use', icon: '<path d="M5 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17M3 21h18M12.5 12v1.6"/>', sk: 'Nastúpiť / vystúpiť', en: 'Get in / out', kind: 'tap', code: 'KeyF', modes: ['foot', 'car', 'bus'] },
-  { id: 'jump', icon: '<path d="M12 20V6M6 11l6-6 6 6"/>', sk: 'Skok / strela', en: 'Jump / shoot', kind: 'hold', modes: ['foot'] },
+  { id: 'jump', icon: '<path d="M12 20V6M6 11l6-6 6 6"/>', sk: 'Skok / preliezť / strela', en: 'Jump / climb / shoot', kind: 'hold', modes: ['foot'] },
   { id: 'fist', icon: '<path d="M6 12V8.5a1.5 1.5 0 0 1 3 0V7a1.5 1.5 0 0 1 3 0v.5a1.5 1.5 0 0 1 3 0V9a1.5 1.5 0 0 1 3 0v5a6 6 0 0 1-6 6h-1a5 5 0 0 1-5-5zM9 8.5V12M12 7.5V12M15 9v3"/>', sk: 'Úder / prihrávka', en: 'Punch / pass', kind: 'tap', code: 'KeyQ', modes: ['foot'] },
+  { id: 'kick', icon: '<path d="M8 3v8l-2 4v2h4l3-1h7a1 1 0 0 0 1-1c0-2-2-3-4-3l-4-2V3M6 20h15"/>', sk: 'Kopnúť', en: 'Kick', kind: 'tap', code: 'KeyL', modes: ['foot'] },
+  { id: 'bell', icon: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0M12 3v2"/>', sk: 'Zazvoniť', en: 'Ring the bell', kind: 'tap', code: 'KeyU', modes: ['foot'], extra: true },
+  { id: 'turbo', icon: '<path d="M13 2 5 13h6l-1 9 8-12h-6z"/>', sk: 'Turbo', en: 'Turbo', kind: 'hold', modes: ['car'], extra: true },
   { id: 'brake', icon: '<circle cx="12" cy="12" r="9"/><path d="M9.5 17V7h3.2a2.9 2.9 0 0 1 0 5.8H9.5"/>', sk: 'Ručná brzda', en: 'Handbrake', kind: 'hold', modes: ['car'] },
   { id: 'run', icon: '<circle cx="15" cy="4" r="1.7"/><path d="M7 9.5 11 7l3 2-2.5 5 3 2.5-1 5M11.5 14 9 17H4.5M14 9l2 2.5h3.5"/>', sk: 'Beh', en: 'Run', kind: 'switch', modes: ['foot'] },
   { id: 'horn', icon: '<path d="M4 10v4h3l7 5V5L7 10zM17.5 9a4 4 0 0 1 0 6M20 6.5a8 8 0 0 1 0 11"/>', sk: 'Klaksón', en: 'Horn', kind: 'tap', code: 'KeyH', modes: ['car'] },
@@ -41,6 +46,7 @@ export class TouchControls {
   private readonly root: HTMLElement;
   private readonly buttons = new Map<string, HTMLButtonElement>();
   private mode: TouchMode = 'foot';
+  private readonly offered = new Set<string>();
 
   constructor(private readonly hooks: TouchHooks) {
     this.root = document.getElementById('touch')!;
@@ -86,7 +92,7 @@ export class TouchControls {
   }
 
   public get run(): boolean {
-    return this.down.has('run');
+    return this.down.has('run') || this.down.has('turbo');
   }
 
   public show(on: boolean): void {
@@ -101,6 +107,17 @@ export class TouchControls {
     this.arrange();
   }
 
+  /** Show or hide a button that is not always of use. */
+  public offer(id: 'bell' | 'turbo', on: boolean): void {
+    if (this.offered.has(id) === on) return;
+    if (on) this.offered.add(id);
+    else {
+      this.offered.delete(id);
+      this.down.delete(id);
+    }
+    this.arrange();
+  }
+
   public translate(): void {
     for (const b of BUTTONS) {
       const e = this.buttons.get(b.id);
@@ -111,14 +128,14 @@ export class TouchControls {
   /** Let go of everything, for instance when a menu opens. */
   public release(): void {
     this.x = this.y = 0;
-    for (const id of ['jump', 'brake', 'use']) {
+    for (const id of ['jump', 'brake', 'use', 'turbo']) {
       this.down.delete(id);
       this.buttons.get(id)?.classList.remove('on');
     }
   }
 
   private arrange(): void {
-    for (const b of BUTTONS) this.buttons.get(b.id)!.classList.toggle('hidden', !b.modes.includes(this.mode));
+    for (const b of BUTTONS) this.buttons.get(b.id)!.classList.toggle('hidden', !b.modes.includes(this.mode) || (b.extra === true && !this.offered.has(b.id)));
     this.down.delete('jump');
     this.down.delete('brake');
   }

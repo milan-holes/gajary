@@ -14,7 +14,7 @@ import { Kit } from './Kit';
 import { buildBusStops } from './BusStops';
 import { buildCemetery } from './Cemetery';
 import { buildStadium } from './Stadium';
-import { ENTERABLE, ENTERABLE_IDS, buildInteriors, type Platform, type Room } from './Interiors';
+import { ENTERABLE, ENTERABLE_IDS, buildInteriors, type Platform, type PubPlan, type Room } from './Interiors';
 import { buildPonds } from './Ponds';
 import { beds, bottles, type Bed } from '../entities/Drunks';
 import { buildRoadBlocks, planRoadBlocks, type RoadBlock } from './RoadBlocks';
@@ -24,7 +24,9 @@ import { waterMaterial, waterSheet } from './Water';
 import { detailHouses } from './HouseDetails';
 import { buildSeenHouses } from './SeenHouses';
 import { buildSeenPlaces } from './SeenPlaces';
-import { buildMonuments, buildPlayground, decorateHouses, dressBenches, plantBeds } from './Decorations';
+import { buildMonuments, buildPlayground, decorateHouses, dressBenches, hangBells, plantBeds } from './Decorations';
+import type { Bell } from '../gameplay/Doorbells';
+import type { Gates } from './Gates';
 
 /** POIs whose hero model already carries its own sign. */
 const HERO_SIGNED_POIS = new Set([
@@ -104,6 +106,14 @@ export class GajaryWorld {
   /** Places in the park where someone is sleeping. */
   public beds: Bed[] = [];
   private readonly fronts: HouseFront[] = [];
+  /** Gates in the plot fences, which can be opened. */
+  public gates!: Gates;
+  /** Counter and table of the pub that can be entered. */
+  public pub: PubPlan | null = null;
+  /** Doorbells beside front doors and on gate posts. */
+  public readonly bells: Bell[] = [];
+  /** Benches people have put in front of their houses. */
+  public readonly houseBenches: { x: number; z: number; yaw: number }[] = [];
 
   constructor(mapData: GajaryMapData, textures: TextureBundle) {
     this.mapData = mapData;
@@ -157,6 +167,8 @@ export class GajaryWorld {
         const street = buildPhase1StreetDetails(this.mapData, this.textures, this.streetLampLights, this.index, this.addWall, this.lamps);
         street.userData.level = 1;
         walks = street.userData.walks as Set<string>;
+        this.gates = street.userData.gates as Gates;
+        for (const [x, z] of street.userData.bells as [number, number][]) this.bells.push({ x, z, y: 1.7, gate: true });
         this.group.add(street);
       },
       () => this.buildStreetFurnitureAndTrees(),
@@ -181,7 +193,7 @@ export class GajaryWorld {
       progress(0.55 + share * 0.45);
       await breathe();
     });
-    this.group.add(this.scenery.group);
+    this.group.add(this.scenery.group, this.gates.group);
   }
 
   private gridKey(cx: number, cz: number): string {
@@ -215,11 +227,26 @@ export class GajaryWorld {
     const pts: [number, number][] = [[x1 + ox, z1 + oz], [x2 + ox, z2 + oz], [x2 - ox, z2 - oz], [x1 - ox, z1 - oz]];
     const xs = pts.map((p) => p[0]);
     const zs = pts.map((p) => p[1]);
-    this.addCollider({
+    const box: ColliderBox = {
       minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs),
       cx: (x1 + x2) / 2, cz: (z1 + z2) / 2, kind: 'fence', pts, top, wet,
-    });
+    };
+    this.addCollider(box);
+    return box;
   };
+
+  /** Every solid thing whose bounds come within `r` of a point. */
+  public collidersNear(x: number, z: number, r: number): Set<ColliderBox> {
+    const found = new Set<ColliderBox>();
+    for (let gx = Math.floor((x - r) / this.GRID_CELL); gx <= Math.floor((x + r) / this.GRID_CELL); gx++) {
+      for (let gz = Math.floor((z - r) / this.GRID_CELL); gz <= Math.floor((z + r) / this.GRID_CELL); gz++) {
+        for (const b of this.colliderGrid.get(gx * 65536 + gz) ?? []) {
+          if (!b.off && b.maxX >= x - r && b.minX <= x + r && b.maxZ >= z - r && b.minZ <= z + r) found.add(b);
+        }
+      }
+    }
+    return found;
+  }
 
   private lookups = 0;
 
@@ -252,8 +279,10 @@ export class GajaryWorld {
           // Most walls in the cell are nowhere near; two metres are left for being pushed around
           if (box.maxX < x - reach || box.minX > x + reach || box.maxZ < z - reach || box.minZ > z + reach || box.mark === mark) continue;
           box.mark = mark;
+          if (box.off) continue;
           if (box.wet && water !== 'no' && (box.wet === 'shore' || water === 'in')) continue;
-          if (box.top !== undefined && box.top < 2.2 && height > 0.7) continue;
+          // The feet need not be above the top: the knees are drawn up
+          if (box.top !== undefined && height > 0.5 && box.top <= height + 0.3) continue;
           // Kerbs and low steps stop wheels, not feet
           if (box.top !== undefined && box.top < 0.4 && radius < 0.6) continue;
 
@@ -1102,6 +1131,7 @@ export class GajaryWorld {
     const { mapData: map, index, addWall } = this;
     const inside = buildInteriors(map, addWall, this.lamps);
     this.rooms.push(...inside.rooms);
+    this.pub = inside.pub;
     this.platforms.push(...inside.platforms);
     for (const { kit, near } of inside.kits) this.group.add(kit.build(near ? 1 : 0, !near));
 
@@ -1122,7 +1152,8 @@ export class GajaryWorld {
       && index.nearestRoad(x, z, 12, () => true, r + 0.05) === null
       && !walks.has(cellOf(x, z))
       && !paved.some((s) => pointInPolygon(x, z, s.pts));
-    decorateHouses(this.fronts, small, free);
+    this.houseBenches.push(...decorateHouses(this.fronts, small, free));
+    this.bells.push(...hangBells(this.fronts, small));
     dressBenches(map, index, small, free);
     detailHouses(this.fronts, map.buildings, small, (x, z) => walks.has(cellOf(x, z)) || index.nearestRoad(x, z, 8, () => true, 0) !== null);
     const places = new Kit();

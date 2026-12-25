@@ -3,7 +3,7 @@ title: "People, missions, football, sound"
 type: architecture
 summary: "Player's character and name, villagers, drunks in the park and after midnight, fights, the five missions and how they are stopped or skipped, service zones, the football match, and generated sound."
 updated: 2026-12-25
-tracks: [src/entities/Characters.ts, src/entities/Humanoid.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts, src/entities/Drunks.ts, src/gameplay/Fight.ts, src/gameplay/FootballMatch.ts, src/gameplay/MatchRules.ts, src/ui/Speech.ts]
+tracks: [src/entities/Climbing.ts, src/entities/Characters.ts, src/entities/Humanoid.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts, src/entities/Drunks.ts, src/gameplay/Fight.ts, src/gameplay/FootballMatch.ts, src/gameplay/MatchRules.ts, src/ui/Speech.ts]
 ---
 
 # People, missions, football, sound
@@ -20,11 +20,14 @@ The number of villagers follows the [quality setting](rendering-performance.md).
 ## Fights and the drunks in the park
 
 Four invented men sleep in the park by the church (`Drunks.ts`): three on real benches, one in the grass. F wakes them, and they get angry. Q, the left mouse button
-or the fist button strikes. The rules are in `Fight.ts`, without any drawing, so that tests can use them.
+or the fist button strikes, L, the right button or the boot kicks. The rules are in `Fight.ts`, without any drawing, so that tests can use them.
 
-- Three hits put anybody down for some seconds; after that they are calm again. Some villagers hit back, others run.
+- Punches follow each other: jab, cross, hook, uppercut. Each has its own reach, force and time, and lands a moment after it starts, so one can step away. The whole series puts a fresh person down; a pause starts it again.
+- Every blow costs breath (bar `DYCH`); out of breath one hits weakly. Standing still with the fists up blocks: 30 % of a punch gets through, a kick entirely.
+- Opponents circle, step back, raise their arms; at most two attack at a time, the others wait. Whoever is hit staggers and is pushed back.
+- People fall on their backs, away from the blow; `roomToFall` turns them so that they do not end up in a wall. After some seconds they are up and calm again. Some villagers hit back, others run.
 - Hitting a peaceful villager gives one star, an officer three, self-defence none.
-- Health comes back nine seconds after the last blow. At zero the player wakes in front of the health centre and pays up to €100.
+- Health comes back nine seconds after the last blow. At zero the player falls, and two seconds later wakes in front of the health centre and pays up to €100.
 - `Speech.ts` shows what people say as bubbles over their heads. It is mild and in both languages.
 
 ## Drunks after midnight
@@ -37,7 +40,7 @@ setting on, T also stops shortly after midnight. The user asked for this instead
 
 `Characters.ts` lists eight invented types (`HEROES`: driver, footballer, firefighter, winegrower, student, waitress, cyclist, granny). They are no
 real people of the village. The choice and the name (at most 20 characters) are settings and stay in the browser. An empty name shows the type.
-`drawPortraits` photographs all of them with the game's own renderer at start, so there are no image files. Slovak texts about the player go
+With [online play](online.md) the others see both. `drawPortraits` photographs all of them with the game's own renderer at start, so there are no image files. Slovak texts about the player go
 through `gendered('Vystúpil', 'Vystúpila')`.
 
 ## Missions
@@ -73,3 +76,12 @@ a **guess**. A tackle succeeds three times in ten (`TACKLE`), without which the 
 
 `SoundEngine` makes every sound in the browser (engine, horn, radio, kick, door chime); there are no audio files. It sleeps when the
 page is hidden.
+
+## Climbing
+
+Space in front of a wall, fence or hedge climbs over it, also out of a run or a jump; the hint `Preliezť` shows when it is possible.
+
+- `wallAhead` in `Climbing.ts` looks 0.95 m ahead: everything up to 3.05 m with a known top can be climbed, low fences (1.35 m) are vaulted.
+- Not climbed: houses, trees, poles, rails at the water, and anything without free, dry ground behind it. Nobody climbs into a room.
+- `climbAt` gives the way, `Humanoid.climb` the pose; both use the same stages, so change them together.
+- With the ball at the feet Space still shoots. Being moved by anything else (fast travel, a car) ends the climb.

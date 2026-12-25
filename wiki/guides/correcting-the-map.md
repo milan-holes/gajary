@@ -13,9 +13,11 @@ Change the inputs in `scripts/build_gajary_map.py`, then rebuild. Never edit `ga
 |---|---|
 | Colour, wall height, roof form, windows, door of a house | `OBSERVED[id]`, or `OBSERVED_AT` with a point for buildings without an OSM id. `eave` is a height measured in a picture and beats lidar |
 | House has two storeys | `TWO_STOREY` |
+| One roof drawn as two houses | `ONE_ROOF` in `scripts/lidar_buildings.py`, with the positions in the raw list |
+| Roof hipped instead of gabled, or the ridge wrong | `FORMS` in the same file |
 | One outline, two different houses | `SPLITS` |
 | Fence where there is none | `SURFACES` with kind `open`, then the three-step rebuild below |
-| Fence, wall, hedge or gate missing | `EXTRA_BARRIERS` (`panel` with colour and height, `wall`, `hedge`, `mesh`, `gate`) |
+| Fence, wall, hedge or gate missing | `EXTRA_BARRIERS` (`panel` with colour, height and `frame`, `wall`, `hedge`, `railing`, `mesh`, `gate`) |
 | Fence keeps people out of a house or path | `scripts/gajary_fence_openings.json`, a point on the fence |
 | Number of windows, balcony, roof window, colour of the ground floor | `bays`, `balcony`, `skylight`, `base` in `OBSERVED` |
 | Wall that a picture shows quite differently | `blank` in `OBSERVED`, then draw it in `src/world/SeenHouses.ts` |

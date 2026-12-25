@@ -124,6 +124,8 @@ export class HudAndStreetView {
   }
 
   /** Scoreboard of the football match. */
+  private others: { x: number; z: number; name: string }[] = [];
+
   public updateMatch(m: { score: readonly [number, number]; left: number } | null): void {
     this.toggle('match-panel', m === null);
     if (!m) return;
@@ -319,7 +321,16 @@ export class HudAndStreetView {
     missionStep: MissionStep | null;
     missionTimeLeft: number;
     interactionPrompt: string | null;
+    /** Breath for fighting, 0 … 100. */
+    breath: number;
+    /** Goal of a running minigame. */
+    goal: { x: number; z: number } | null;
+    /** Other players. */
+    others: { x: number; z: number; name: string }[];
   }): void {
+    this.others = opts.others;
+    this.toggle('breath-row', opts.breath > 99.5);
+    this.width('breath-fill', opts.breath);
     // Convert Three.js yaw (0 = +Z South, PI = -Z North, PI/2 = +X East) to compass degrees (0 = North, 90 = East)
     const headingDeg = (180 - (opts.yaw * 180) / Math.PI + 360) % 360;
     this.lastPlayerState = {
@@ -384,7 +395,7 @@ export class HudAndStreetView {
     const now = performance.now();
     if (now - this.radarAt < 45) return;
     this.radarAt = now;
-    this.drawMinimap(opts.x, opts.z, opts.yaw, opts.allVehicles, opts.missionStep, opts.wantedLevel);
+    this.drawMinimap(opts.x, opts.z, opts.yaw, opts.allVehicles, opts.goal ?? opts.missionStep, opts.wantedLevel);
   }
 
   private width(id: string, percent: number): void {
@@ -441,7 +452,7 @@ export class HudAndStreetView {
     pz: number,
     yaw: number,
     vehicles: Vehicle[],
-    step: MissionStep | null,
+    step: { x: number; z: number } | null,
     wantedLevel: number
   ): void {
     this.radarMap ??= this.drawRadarMap();
@@ -486,6 +497,20 @@ export class HudAndStreetView {
       ctx.beginPath();
       ctx.arc(vx, vy, v.isPolice ? 3.8 : v.parked ? 1.7 : 2.3, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    // Other players, those further away at the edge
+    for (const o of this.others) {
+      let [ox, oy] = [toMX(o.x), toMY(o.z)];
+      const far = Math.hypot(ox, oy) / (cx - 9);
+      if (far > 1) [ox, oy] = [ox / far, oy / far];
+      ctx.fillStyle = '#e879f9';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(ox, oy, far > 1 ? 3 : 4.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
     }
 
     // Target blip (Mission step or Custom GPS Waypoint) — clamped to radar edge if far!
@@ -659,6 +684,23 @@ export class HudAndStreetView {
       ctx.beginPath();
       ctx.arc(mx(this.customWaypoint.x), mz(this.customWaypoint.z), 6, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    // Other players
+    ctx.font = 'bold 11px Inter, sans-serif';
+    for (const o of this.others) {
+      const [ox, oz] = [mx(o.x), mz(o.z)];
+      ctx.fillStyle = '#e879f9';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(ox, oz, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#111a26';
+      ctx.strokeText(o.name, ox + 8, oz + 4);
+      ctx.fillText(o.name, ox + 8, oz + 4);
     }
 
     // Player marker

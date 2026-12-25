@@ -1,0 +1,91 @@
+import { chromium, type Browser, type Page } from 'playwright';
+
+export interface Person { x: number; z: number; role: string; mood: string; brave?: boolean; knockedDown: number }
+export interface Machine { x: number; z: number; yaw: number; speed: number; ridden?: boolean; parked: boolean; spec: { kind: string; height: number } }
+/** Private parts of the game the tests look at. */
+interface Game {
+  playerPeds: { state: { x: number; y: number; z: number; yaw: number; hp: number }; others: (Person & { roamer: boolean; gone: boolean; robbed: number })[]; peds: Person[]; swimming: boolean };
+  fishing: { phase: string; left: number; caught: number };
+  dayNight: { set(hour: number): void };
+  match: { running: boolean; left: number; score: [number, number] };
+  world: { roadBlocks: { x: number; z: number; yaw: number }[]; resolveCircleCollision(x: number, z: number, r: number): { hit: boolean }; roomAt(x: number, z: number): { id: string } | null; gates: { list: { a: [number, number]; b: [number, number]; swing: number }[] }; bells: { x: number; z: number; gate: boolean }[]; pub: { bar: { x: number; z: number } }; lakes: { waters: { name: string; cx: number; cz: number }[]; under(x: number, z: number): object | null } };
+  missions: { activeMission: { title: string } | null };
+  startMission(): void;
+  stopMission(): void;
+  vehicleSystem: { vehicles: Machine[] };
+  riders: { list: { v: Machine; body: { root: { visible: boolean } } }[] };
+  activeVehicle: Machine | null;
+  activities: {
+    drinking: { level: number };
+    race: { running: boolean; signUp: { x: number; z: number }; drivers: { me: boolean; s: number; v: Machine }[]; course: { length: number; point(s: number): { x: number; z: number; yaw: number } } };
+    beer: { contest: { round: number; pause: number; mark: number; zone: number; lives: number; over: string | null } | null; place: { x: number; z: number } };
+    gossips: { circles: { x: number; z: number; ladies: { x: number; z: number; body: { root: { visible: boolean } } }[] }[] };
+  };
+  online: { on: boolean; update(dt: number): void; everybody(): { x: number; z: number; name: string }[] };
+  renderer: { domElement: HTMLCanvasElement };
+  swim(): void;
+  camera: { position: { x: number; y: number; z: number }; near: number };
+  updateCamera(dt: number): void;
+  cash: number;
+  wantedLevel: number;
+  cameraYaw: number;
+  command(code: string): void;
+  fastTravel(x: number, z: number, label: string, yaw?: number): void;
+  updateSimulation(dt: number, time: number): void;
+}
+declare global {
+  interface Window { game: Game; pass: (seconds: number) => void; opened: string[]; yaw: number }
+}
+
+/** Stands in for every tile of the aerial photograph. */
+const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+
+export interface Opened {
+  browser: Browser;
+  page: Page;
+  /** Every error the page has reported. */
+  faults: string[];
+  text: (id: string) => Promise<string>;
+}
+
+/** Open the game in a browser of its own and hold its clock. `settings`: what the player has saved. */
+export async function openGame(url: string, settings: Record<string, unknown> = {}): Promise<Opened> {
+  // A desktop session is not needed, and under WSL it makes the drawing hang
+  const { DISPLAY: _x, WAYLAND_DISPLAY: _w, ...env } = process.env as Record<string, string>;
+  const browser = await chromium.launch({ env, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const context = await browser.newContext({ viewport: { width: 640, height: 360 }, locale: 'sk-SK', reducedMotion: 'reduce' });
+  const page = await context.newPage(), faults: string[] = [];
+  const text = (id: string) => page.evaluate((i) => document.getElementById(i)?.textContent?.trim() ?? '', id);
+  page.on('pageerror', (e) => faults.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && faults.push(m.text()));
+  await page.route((url) => url.hostname !== '127.0.0.1', (r) => r.fulfill({ contentType: 'image/png', body: PIXEL, headers: { 'access-control-allow-origin': '*' } }));
+  await page.route('**/src/main.ts*', async (r) => {
+    const answer = await r.fetch();
+    const code = await answer.text();
+    const held = code.replace('new GtaGajaryGame();', 'window.game = new GtaGajaryGame();').replace('requestAnimationFrame(this.animate);', '');
+    if (held.length === code.length) throw new Error('main.ts no longer has the lines this test holds on to');
+    await r.fulfill({ response: answer, body: held });
+  });
+  await page.addInitScript((saved) => {
+    // Only at the first visit: a reload finds what the player has set
+    if (!localStorage.getItem('gta-gajary-settings')) localStorage.setItem('gta-gajary-settings', JSON.stringify({ quality: 'low', lang: 'sk', ...saved }));
+    // A headless browser that has caught the mouse sends itself mouse events without end, until nothing else gets through.
+    // The game can do without: it is refused after Esc and in embedded pages as well
+    Element.prototype.requestPointerLock = () => Promise.reject(new Error('refused by the test'));
+    window.opened = [];
+    window.open = (url) => { window.opened.push(String(url)); return null; };
+    let time = 0;
+    window.pass = (seconds) => { for (let t = 0; t < seconds; t += 1 / 30) window.game.updateSimulation(1 / 30, (time += 1 / 30)); };
+  }, settings);
+  await page.goto(url);
+  // Without a graphics card blurred and moving panels take most of the time, and the picture itself is not looked at
+  await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; backdrop-filter: none !important } canvas { visibility: hidden !important }' });
+  // Building the village takes some twenty seconds; an error on the way ends the wait at once
+  const ready = () => page.evaluate(() => !(document.getElementById('btn-play') as HTMLButtonElement).disabled);
+  for (let i = 0; i < 200 && !(await ready()); i++) {
+    if (faults.length) throw new Error(`The game does not start: ${faults.join('; ')}`);
+    await page.waitForTimeout(500);
+  }
+  if (!(await ready())) throw new Error(`The game does not start: ${await text('btn-play')}`);
+  return { browser, page, faults, text };
+}

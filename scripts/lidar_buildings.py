@@ -39,6 +39,31 @@ LOOK = {
     69870151: {"kind": "fire_station", "wall": "#eae4d6"},  # DHZO
     69872363: {"wall": "#8b9299"},                          # KOVIAN halls, grey cladding
     69871286: {"wall": "#8b9299"},
+    # Production halls and stores OpenStreetMap only calls "building": size, low roof and yard seen from the air. The use is
+    # estimated, but none of them is a house with living-room windows.
+    **{i: {"kind": "industrial"} for i in (
+        69872175, 69871985, 69871642, 69871738, 69870412, 69872148, 69870691, 435450667, 69870847, 69871989, 69870480,
+        69871469, 69871584, 69871504, 69870382)},
+}
+
+# One roof the survey traced as two or three outlines, split along the ridge or a hip. Checked by eye on the aerial photo on
+# 2026-12-25 (the first list, `pairs` in the raw file, came from the survey's own slopes). Numbers are positions in the raw list.
+# "one" is a gable with a single ridge although the outline has corners, "box" the same on a plain rectangle.
+ONE_ROOF = {
+    (54, 55): "gabled", (204, 206): "one", (326, 328): "gabled", (933, 935): "gabled", (1082, 1083): "gabled",
+    (1860, 1861): "gabled", (2231, 2234): "gabled", (2285, 2286): "gabled", (2355, 2356): "gabled", (2499, 2500): "one",
+    (2533, 2534): "gabled", (2696, 2697): "box", (3129, 3130): "gabled", (3136, 3140): "gabled", (621, 622): "gabled",
+    (1228, 1230): "gabled", (1008, 1009): "hipped", (1132, 1133): "hipped", (2757, 2758): "hipped", (800, 801): "hipped", (3242, 3243): "hipped",
+}
+
+# Roof forms the height ratio gets wrong, by id: form, and "one" where a single ridge runs along the whole house although the
+# outline has corners. Read off the aerial photo.
+FORMS = {
+    307671394: ("gabled", ""), 7000003469: ("gabled", ""), 7000003462: ("gabled", ""), 7000000458: ("gabled", ""),
+    69872175: ("gabled", ""), 1621323966561: ("gabled", "one"),
+    69870518: ("hipped", ""), 771889707: ("hipped", ""), 771889795: ("hipped", ""), 69872214: ("hipped", ""),
+    69872356: ("hipped", ""), 69871700: ("hipped", ""), 69871297: ("hipped", "one"),
+    69871999: ("hipped", ""),   # Továrenská 2, seen in the street photo
 }
 
 
@@ -46,6 +71,9 @@ def neutral(hexstr):
     """The orthophoto is hazy and blue in the shadows: grey roofs back to grey, tiles a little richer."""
     c = [int(hexstr[i:i + 2], 16) for i in (1, 3, 5)]
     lum = sum(c) / 3
+    if c[1] - c[0] > 15 and c[1] - c[2] > 8 or c[1] - c[0] >= 50 and lum < 190:
+        # Greener than haze or shade can make a grey roof: painted sheet metal
+        return "#%02x%02x%02x" % tuple(round(v * 0.86) for v in c)
     warm = c[0] - c[2]
     k = 1.25 if warm > 22 else 0.12 if warm < 8 else 0.12 + (warm - 8) / 14 * 1.13
     dark = 0.8 if lum < 150 else 0.86
@@ -358,6 +386,46 @@ def split_terrace(poly, parts):
     return pieces
 
 
+def join_halves(raw, pairs, pieces, polys):
+    """Two outlines under one roof become one house, unless both have a house number. Returns the pieces used up and the
+    roof form of each joined one. Pieces with two numbers stay apart and share the roof (`mates` in merge)."""
+    joined, forms = set(), {}
+    for group, form in [(tuple(p), "gabled") for p in pairs] + list(ONE_ROOF.items()):
+        ns = [n for n, (r, _, _, _) in enumerate(pieces) if any(r is raw[i] for i in group)]
+        homes = [n for n in ns if pieces[n][2] is not None and not pieces[n][3] and pieces[n][2]["num"]]
+        if len(ns) != len(group) or len(homes) > 1:
+            print(f"  ONE_ROOF {group}: {len(ns)} outlines, {len(homes)} house numbers, left apart")
+            continue
+        whole = unary_union([polys[n].buffer(0.25, join_style="mitre") for n in ns]).buffer(-0.25, join_style="mitre")
+        size = sum(polys[n].area for n in ns)
+        if biggest(whole).area < 0.97 * size:
+            print(f"  ONE_ROOF {group}: the outlines do not touch, left apart")
+            continue
+        whole = Polygon(biggest(whole).exterior).simplify(0.15)
+        if form == "box":
+            whole = whole.minimum_rotated_rectangle
+        # The house keeps the identity of the half with the number, else of the one known to OpenStreetMap, else of the larger
+        first = max(ns, key=lambda n: (n in homes, pieces[n][2] is not None and not pieces[n][3], polys[n].area))
+        a, b = sorted(ns, key=lambda n: -polys[n].area)[:2]
+        seam = polys[a].buffer(0.4).intersection(polys[b].buffer(0.4))
+        box = seam.minimum_rotated_rectangle
+        record = dict(pieces[a][0], h=max(pieces[n][0]["h"] for n in ns), s=form,
+                      m=sum(min(pieces[n][0]["m"], pieces[n][0]["h"]) * polys[n].area for n in ns) / size)
+        for key in ("e", "q", "t"):
+            record.pop(key, None)
+        # The two slopes meet in the ridge, so the ridge runs along the seam
+        ends = ring(box) if box.geom_type == "Polygon" else []
+        record["d"] = list(main_axis(ends)) if form != "hipped" and len(ends) == 4 else 0
+        pieces[first] = (record, whole, pieces[first][2], pieces[first][3])
+        polys[first] = whole
+        forms[first] = form
+        for n in ns:
+            if n != first:
+                joined.add(n)
+                polys[n] = Polygon()
+    return joined, forms
+
+
 def merge(osm, road_dist):
     """`osm`: building dicts of the game map; `road_dist(x, z)`: metres to the nearest named street."""
     with open(RAW, encoding="utf-8") as f:
@@ -439,6 +507,7 @@ def merge(osm, road_dist):
             pieces[cand[1]] = (r, q, b, False)
 
     polys = [q for _, q, _, _ in pieces]
+    joined, forms = join_halves(raw, data.get("pairs", []), pieces, polys)
     pt = STRtree(polys)
     # One roof over several outlines: fit it to all of them together, each house then carries its own part
     mates = {}
@@ -450,6 +519,8 @@ def merge(osm, road_dist):
             mates[n] = [k for k, piece in enumerate(pieces) if piece[0] is r]
     used = set()
     for n, (r, p, o, annex) in enumerate(pieces):
+        if n in joined:
+            continue  # Part of another piece now; its number stays unused, so the ids after it do not move
         area = p.area
         near = [polys[m] for m in pt.query(p.buffer(0.3)) if m != n and polys[m].distance(p) < 0.3]
         cx, cz = p.centroid.x, p.centroid.y
@@ -482,6 +553,11 @@ def merge(osm, road_dist):
                 shape = "gabled"
         if LOOK.get(ident, {}).get("roof") == "hip":
             shape = "hipped"
+        single = ""
+        if n in forms:
+            shape, single = ("gabled", "one") if forms[n] in ("one", "box") else (forms[n], "")
+        elif ident in FORMS:
+            shape, single = FORMS[ident]
         ratio = m / H
         # Untagged roofs: a visible ridge (one half lit, one dark) decides, the height ratio only when it is unclear
         seen_ridge = r.get("q", 0.4)
@@ -503,7 +579,12 @@ def merge(osm, road_dist):
         if roof != "flat":
             body = wall if whole is None else whole
             ridge = r["d"] if whole is None or id(r) in carved else None
-            quads = [orient(q, along=(ridge or None) if k == 0 else None) for k, q in enumerate(wings_of(body))]
+            if single:
+                # Without narrow extensions, which would pull the ridge off the middle of the house
+                core = biggest(body.buffer(-2.2, join_style="mitre").buffer(2.2, join_style="mitre"))
+                quads = [orient(ring((core if core.area > 0.6 * body.area else body).minimum_rotated_rectangle), along=(r["d"] or None) if n in forms else None)]
+            else:
+                quads = [orient(q, along=(ridge or None) if k == 0 else None) for k, q in enumerate(wings_of(body))]
             ends = [0] * len(quads)
             if roof == "gable":
                 for k in range(1, len(quads)):

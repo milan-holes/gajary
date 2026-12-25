@@ -1,0 +1,27 @@
+{
+  "next": [
+    { "type": "feat", "sk": "Hranie online: na mape vidíš ostatných hráčov, môžete sa spolu voziť aj pobiť. Počet hráčov online je na úvodnej obrazovke.", "en": "Online play: see the other players on the map, ride and fight together. The start screen shows how many are online." },
+    { "type": "feat", "sk": "Bitky sú skutočnejšie: séria štyroch úderov, kop, krytie, dych, zapotácanie a pády.", "en": "Fights are more realistic: a series of four punches, a kick, blocking, breath, staggering and falls." },
+    { "type": "feat", "sk": "Minihra Posledný pri pive v pohostinstve Matelko.", "en": "Minigame Last Beer Standing in the Matelko pub." },
+    { "type": "feat", "sk": "Minihra Need for Tractor: preteky traktorov po skutočných uliciach.", "en": "Minigame Need for Tractor: a tractor race on the real streets." },
+    { "type": "feat", "sk": "Pivo v troch krčmách. Kto to preženie, vidí chvíľu rozmazane a netrafí do dverí.", "en": "Beer in three pubs. Whoever overdoes it sees blurred for a while and misses the door." },
+    { "type": "feat", "sk": "Brány a bránky sa dajú otvoriť a pri domoch sa dá zazvoniť.", "en": "Gates can be opened and doorbells rung." },
+    { "type": "feat", "sk": "Na lavičkách pred domami klebetia babky. Vedia o tebe všetko.", "en": "Old ladies gossip on the benches in front of the houses. They know everything about you." },
+    { "type": "feat", "sk": "Cez múry a ploty sa dá preliezť.", "en": "Walls and fences can be climbed over." },
+    { "type": "feat", "sk": "Okno s novinkami, ktoré práve čítaš.", "en": "The window with the news you are reading." },
+    { "type": "fix", "sk": "Hra si pamätá miesto štartu, rádio, satelitnú mapu a priblíženie kamery.", "en": "The game remembers the starting place, the radio, the aerial photo and the camera distance." },
+    { "type": "fix", "sk": "Poschodové domy, ploty a múry sú bližšie skutočnosti.", "en": "Houses with several floors, fences and walls are closer to reality." },
+    { "type": "fix", "sk": "Hlásenia chýb a nápadov idú na nové miesto na GitHube a v nastaveniach nájdeš autora hry.", "en": "Bug reports and ideas go to their new place on GitHub, and the settings show who made the game." }
+  ],
+  "releases": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-25",
+      "changes": [
+        { "type": "feat", "sk": "Celé Gajary v 3D podľa skutočných meraní: ulice, domy, kostol, škola, ihrisko a Špek.", "en": "All of Gajary in 3D from real survey data: streets, houses, church, school, football ground and Špek." },
+        { "type": "feat", "sk": "Futbalový zápas, plávanie, rybačka, autobus 260 a päť misií.", "en": "A football match, swimming, fishing, bus 260 and five missions." },
+        { "type": "feat", "sk": "Výber postavy a hranie bez internetu po nainštalovaní.", "en": "A choice of characters, and offline play once installed." }
+      ]
+    }
+  ]
+}

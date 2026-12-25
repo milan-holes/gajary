@@ -15,11 +15,11 @@ hand. The exact fields are in `src/types.ts` (`GajaryMapData`). Points are `[x, 
 | List | Count (2026-12-25) | Note |
 |---|---|---|
 | `roads` | 217 | 15 named streets; `widthSource` tells how the width is known |
-| `buildings` | 3,760 | 3,536 lidar, 145 OSM, 79 aerial; 2,259 sheds, 1,450 houses |
-| `plotFences` | 6,844 | [Cadastre lines](plot-fences.md); `front` low or high on the street side, `gate` in metres along the line |
-| `barriers` | 64 | Fences, walls, hedges from OSM, pictures or orthophoto |
+| `buildings` | 3,726 | 3,502 lidar, 145 OSM, 79 aerial; 2,205 sheds, 1,454 houses |
+| `plotFences` | 7,180 | [Cadastre lines](plot-fences.md); `front` low or high on the street side, `gate` in metres along the line |
+| `barriers` | 67 | Fences, walls, hedges from OSM, pictures or orthophoto |
 | `trees` | 8,611 | `[x, z, crown radius, kind?, height?]`; kind 0 broadleaf, 1 conifer, 2 thuja |
-| `surfaces` | 29 | Paved ground. Kind `open` draws nothing, it only keeps generated fences, poles and trees away |
+| `surfaces` | 31 | Paved ground. Kind `open` draws nothing, it only keeps generated fences, poles and trees away |
 | `spek` | 1 | Dam, gaps, footbridges and concrete panels of [Špek](../places/spek.md) |
 | `graves` | 1,186 slabs | [Cemetery](../places/cemetery.md) |
 | `busStops`, `parkedBus` | 8, 1 | [Line 260](../architecture/bus-line-260.md) |

@@ -14,8 +14,10 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 
 - [Bus line 260](architecture/bus-line-260.md): The red Arriva bus Gajary - Malacky: real stops and streets, the closed driving path, riding along, and what is simplified.
 - [Interface, touch and languages](architecture/interface.md): HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys.
+- [Minigames, beer, gates and gossipers](architecture/minigames.md): Last beer standing, Need for Tractor, drinking and blurred vision, gates that open, doorbells, and the old ladies on the benches.
 - [Swimming, fishing and animals](architecture/nature.md): Ponds one can swim and fish in, fish, stray dogs, chickens, pigeons, swallows and ducks: rules, places, drawing cost, and what is invented.
 - [Installed app, offline play and updates](architecture/offline-app.md): How a build stores itself on the device, how updates are downloaded and applied, what still needs the internet, how to test it.
+- [Online play](architecture/online.md): How players see, meet and hit each other, the counter, what the server stores about them, kick and ban, hosting, limits, and Google Analytics.
 - [People, missions, football, sound](architecture/people-and-play.md): Player's character and name, villagers, drunks in the park and after midnight, fights, the five missions and how they are stopped or skipped, service zones, the football match, and generated sound.
 - [Rendering and performance](architecture/rendering-performance.md): Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls.
 - [Runtime and main loop](architecture/runtime.md): How the page starts, what main.ts owns, the frame loop, keys, saving of settings, and names the test harness relies on.
@@ -42,7 +44,8 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 ## How to
 
 - [Correcting the map](guides/correcting-the-map.md): Which list to change when a house, fence, tree, sign or paved area is wrong, and how to rebuild and check.
-- [Testing](guides/testing.md): Lint, unit tests and the browser test: what each one checks, how to run them, how to add one, and their traps.
+- [Releasing](guides/releasing.md): Every deploy is a release: where changes are written down, how a version is made, how the game shows the changelog, and what to check.
+- [Testing](guides/testing.md): Lint, unit tests and the browser tests: what each one checks, how to run them, how to add one, and their traps.
 
 ## Sources
 

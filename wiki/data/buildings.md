@@ -14,8 +14,13 @@ supplies what lidar cannot: names, house numbers, use, and buildings newer than 
 ## Method
 
 - **Outline:** the traced roof edge, drawn in by an assumed 0.3 m. Outlines are cleaned of paper-thin tails (`drop_whiskers`).
-- **Roof:** fitted to the walls as pieces. `cover` stretches pieces over strips they miss. 13 roofs the survey had split along the ridge
-  are joined (`pairs`), and a roof over several house numbers is fitted as one.
+- **Roof:** fitted to the walls as pieces. `cover` stretches pieces over strips they miss. 33 roofs the survey had split along the
+  ridge or a hip become one house (`pairs` in the raw file and `ONE_ROOF`, the second checked by eye on the aerial photo); a roof over several
+  house numbers is fitted as one. The unused half keeps its number, so the ids after it do not move.
+- **Form by hand:** `FORMS` corrects 14 roofs the height ratio reads wrongly (tall hipped or low gabled ones). Halls OpenStreetMap only calls
+  "building" are `industrial` through `LOOK`, so they get no living-room windows; that use is estimated.
+- **Colour:** grey roofs look blue in the haze and are brought back to grey; clearly green and teal sheet metal stays (`neutral`).
+- **Wings:** an unnumbered part leaning on a house takes the render of the house, and windows when it is two storeys high (`paint_annexes`). Estimated.
 - **Flat or pitched:** where the survey has no shape, a lit and a dark half decide. Finds 84 % of gables, mistakes 7 % of flat roofs.
 - **Wall height:** ridge height minus slope, mixed with the height from roof shadows, corrected for depth. Median error 0.34 m on 19
   walls measured in [street pictures](../sources/street-view.md), no overall bias.
@@ -24,7 +29,7 @@ supplies what lidar cannot: names, house numbers, use, and buildings newer than 
 
 ## Result (2026-12-25)
 
-3,760 buildings, no overlap of more than 1 m² (16 before neighbours were clipped), no house number used twice. House walls: median 3.7 m. All house numbers in
+3,726 buildings, no overlap of more than 1 m² (16 before neighbours were clipped), no house number used twice. House walls: median 3.7 m. All house numbers in
 OSM but three stand on a building. Hlavná 153, Záhradná 92 and 1079 are left out on purpose: no survey shows a house there any more. Five more OSM outlines without a number (14 to 80 m²) have no roof in the survey and are
 left out. Ten corners still reach 1 to 4 m² into a carriageway. `check_buildings.py` prints both lists.
 

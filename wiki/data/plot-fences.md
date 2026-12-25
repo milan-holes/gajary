@@ -18,6 +18,13 @@ west quarter). Earlier versions invented fences between houses, which the user n
 - **Kind of fence:** a **guess** from the street's usual look (`PROFILES` in `src/world/StreetDetails.ts`), drawn by
   [PlotFences](../architecture/world-building.md).
 
+**Closed at the house line:** where the lawn before a house is open, the yard still closes from the corner of the house to the neighbour or the plot
+boundary (`close_yards` in the builder: 340 yards, 2.3 km). Four street pictures show it (Gagarinova 36, Štefánikova 12, 1. mája 15, Mládežnícka 21);
+everywhere else it is estimated, although the aerial photo shows gates at many of these places. Houses in `OBSERVED` are left out, their fences
+stand in `EXTRA_BARRIERS`.
+
+All gates can be [opened in the game](../architecture/minigames.md#gates).
+
 73 fences were opened by hand of a script so that every house can be reached: [the west quarter](pipeline.md#the-west-quarter).
 
 A boundary is not always a fence. To remove one, add an `open` area: see

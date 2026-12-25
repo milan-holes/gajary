@@ -64,6 +64,15 @@ export class SoundEngine {
     return this.getRadioName();
   }
 
+  public get station(): number {
+    return this.radioStation;
+  }
+
+  /** The station of the last visit. */
+  public tune(station: number): void {
+    this.radioStation = Math.max(0, Math.min(this.stationNames.length - 1, Math.round(station)));
+  }
+
   public getRadioName(): string {
     return this.stationNames[this.radioStation] || tr('Vypnuté', 'Off');
   }
@@ -166,11 +175,44 @@ export class SoundEngine {
   }
 
   /** Fist on a jacket, or only air. */
-  public playPunch(hit: boolean): void {
+  public playPunch(hit: boolean, force = 1): void {
     if (hit) {
-      this.blip('triangle', 190, 48, 0.2, 0.11);
-      this.blip('square', 90, 40, 0.06, 0.07);
+      this.blip('triangle', 190 / Math.sqrt(force), 48, 0.2 * Math.min(1.2, force), 0.11 * force);
+      this.blip('square', 90, 40, 0.06 * Math.min(1.2, force), 0.07);
+      this.hiss(0.05 * Math.min(1.2, force), 0.06, 700, 300);
     } else this.blip('sine', 420, 160, 0.025, 0.12);
+  }
+
+  /** Somebody falls to the ground. */
+  public playThud(): void {
+    window.setTimeout(() => {
+      this.blip('sine', 95, 34, 0.26, 0.2);
+      this.hiss(0.07, 0.18, 420, 160);
+    }, 480);
+  }
+
+  /** An electric doorbell: ding, dong. */
+  public playDoorbell(): void {
+    this.blip('sine', 988, 980, 0.06, 0.55);
+    window.setTimeout(() => this.blip('sine', 784, 778, 0.06, 0.8), 330);
+  }
+
+  /** Iron hinges and the latch. */
+  public playGate(open: boolean): void {
+    this.blip('square', 1300, 900, 0.018, 0.04);
+    window.setTimeout(() => this.blip('sawtooth', open ? 310 : 420, open ? 460 : 260, 0.012, 0.42), 60);
+    if (!open) window.setTimeout(() => this.blip('square', 240, 90, 0.05, 0.07), 540);
+  }
+
+  /** Beer going down, and the glass on the table. */
+  public playDrink(): void {
+    for (let i = 0; i < 4; i++) window.setTimeout(() => this.blip('sine', 210, 330, 0.045, 0.09), i * 170);
+    window.setTimeout(() => this.blip('triangle', 900, 500, 0.04, 0.06), 780);
+  }
+
+  /** Countdown of a race: three low ones and a high one. */
+  public playBeep(go: boolean): void {
+    this.blip('square', go ? 1040 : 520, go ? 1040 : 520, 0.04, go ? 0.5 : 0.18);
   }
 
   /** The referee. */

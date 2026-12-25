@@ -4,6 +4,7 @@ import { closestOnSegment, pointInPolygon } from './Footprint';
 import type { HouseFront, MapIndex } from './Footprint';
 import type { Kit, Place, Plant } from './Kit';
 import { bench } from './Cemetery';
+import type { Bell } from '../gameplay/Doorbells';
 
 type Pt = [number, number];
 
@@ -25,7 +26,8 @@ const FLOWER: Plant[] = ['red', 'pink', 'red', 'white', 'yellow', 'red'];
 /** Fronts a street photo shows without flowers and other extras: Mládežnícka 23. */
 const UNADORNED = new Set([309097108]);
 
-export function decorateHouses(fronts: HouseFront[], kit: Kit, free: (x: number, z: number, r: number) => boolean): void {
+export function decorateHouses(fronts: HouseFront[], kit: Kit, free: (x: number, z: number, r: number) => boolean): { x: number; z: number; yaw: number }[] {
+  const benches: { x: number; z: number; yaw: number }[] = [];
   for (const f of fronts) {
     if (UNADORNED.has(f.id)) continue;
     const id = f.id;
@@ -91,6 +93,7 @@ export function decorateHouses(fronts: HouseFront[], kit: Kit, free: (x: number,
       if (open(x, 0.55, 0.38) && open(x - 0.7, 0.55, 0.3) && open(x + 0.7, 0.55, 0.3)) {
         const p = g.p(x, 0, 0.42);
         bench(kit, p[0], p[2], yaw);
+        benches.push({ x: p[0], z: p[2], yaw });
       }
     }
     // Household bins at the end of the front
@@ -104,6 +107,21 @@ export function decorateHouses(fronts: HouseFront[], kit: Kit, free: (x: number,
       }
     }
   }
+  return benches;
+}
+
+/** A bell push beside every front door. That there is one is certain; its place and look are a guess. */
+export function hangBells(fronts: HouseFront[], kit: Kit): Bell[] {
+  const out: Bell[] = [];
+  for (const { id, x, z, nx, nz, door, doorY } of fronts) {
+    if (door === null) continue;
+    const at = door + (id % 2 ? 1 : -1) * 0.66;
+    const g = kit.at(x, z, Math.atan2(nx, nz));
+    g.box(0.09, 0.14, 0.03, at, doorY + 1.2, 0.015, 0xe8e4d8).box(0.04, 0.04, 0.02, at, doorY + 1.25, 0.035, 0x8a2f2a);
+    const p = g.p(at, 0, 0.35);
+    out.push({ x: p[0], z: p[2], y: doorY + 1.9, gate: false });
+  }
+  return out;
 }
 
 /** Wheeled 120-litre bin. */
@@ -123,9 +141,9 @@ export function plantBeds(map: GajaryMapData, kit: Kit): void {
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
       g.box(len + 0.08, 0.24, 0.09, (a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, 0xc2beb4, 0, -Math.atan2(b[1] - a[1], b[0] - a[0]));
     });
-    const step = kind === 'mulch' ? 1 : kind === 'shrubs' ? 0.8 : 0.62;
+    const step = kind === 'mulch' ? 1 : kind === 'shrubs' || kind === 'juniper' ? 0.8 : 0.62;
     const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
-    const kinds: Plant[] = kind === 'flowers' ? ['red', 'yellow', 'red', 'white', 'pink'] : kind === 'shrubs' ? ['shrub', 'rose', 'shrub'] : kind === 'mulch' ? ['lavender', 'grass', 'shrub'] : ['lavender', 'grass', 'pink', 'yellow', 'grass', 'white'];
+    const kinds: Plant[] = kind === 'flowers' ? ['red', 'yellow', 'red', 'white', 'pink'] : kind === 'juniper' ? ['shrub'] : kind === 'shrubs' ? ['shrub', 'rose', 'shrub'] : kind === 'mulch' ? ['lavender', 'grass', 'shrub'] : ['lavender', 'grass', 'pink', 'yellow', 'grass', 'white'];
     let i = 0;
     for (let x = Math.min(...xs); x < Math.max(...xs); x += step) for (let z = Math.min(...zs); z < Math.max(...zs); z += step) {
       i++;

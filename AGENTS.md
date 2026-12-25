@@ -12,6 +12,8 @@ the single set of instructions for all three (`CLAUDE.md` only imports it).
   calling a change finished, and add a test for new behaviour. `npm run check` runs everything. Details: [Testing](wiki/guides/testing.md).
 - `npm run build`: writes `dist/`. Only when asked; for a test build pass another `--outDir`.
 - `uv run --with shapely --with numpy scripts/build_gajary_map.py`: rebuild `public/data/gajary-map.json`. Never edit that file by hand.
+- `npm start`: the built game with its online part on port 8080. `npm run players`: who has played online, kick, ban, delete.
+- `npm run release`: new version from the entries in `changelog.json`. Details: [Releasing](wiki/guides/releasing.md).
 - `python3 scripts/wiki.py check`: health of the wiki.
 
 ## Rules
@@ -24,6 +26,28 @@ the single set of instructions for all three (`CLAUDE.md` only imports it).
 - Player-facing texts need both languages: `tr('slovensky', 'English')` or `data-en`. Signs inside the village stay Slovak.
 - Another agent may be editing: look at a file again right before changing it, and build on what you find.
 - Commit or push only when asked.
+- Players online are real people: never print, copy or commit `server/data/`, and store nothing more about them than the wiki page
+  [Online play](wiki/architecture/online.md) lists.
+
+## Commits
+
+Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/): `type(scope): what it does`, in English, imperative, lower case, no full
+stop, at most 72 characters. Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `style`, `revert`. The scope is optional
+(`map`, `online`, `fight`, `wiki`, …). A change that breaks something for players or for the server gets `!` before the colon and a
+`BREAKING CHANGE:` line at the end. One subject per commit; the body says why.
+
+    feat(online): show other players on the radar
+    fix(map): give the houses on Štúrova their second floor
+
+## Releases
+
+Every deploy is a new release with a changelog; the changelog is shown in the game.
+
+1. With every change a player can notice, add an entry to `next` in `changelog.json`: type `feat` or `fix`, one sentence in Slovak and in English,
+   written for players. Not for refactoring, tests or the wiki.
+2. Before a deploy, and only when asked: `npm run release`. It raises the version, writes `CHANGELOG.md` and prints the commands for commit
+   (`chore(release): vX.Y.Z`), tag and GitHub release. Then `npm run build` and deploy.
+3. Never deploy a build that warns about unreleased changes.
 
 ## The wiki
 

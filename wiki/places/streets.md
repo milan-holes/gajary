@@ -40,6 +40,11 @@ Rebuilt on 2026-12-25 in `src/world/SeenHouses.ts` after the user said they diff
   dish on 17. The gables of the other pairs on the north side copy number 15: **estimated**, because the pairs are one series.
 - **Mládežnícka:** 21 has a blank cream wall, then coping, brown door, white pillar, orange and grey gate; 23 a weathered gable with one dark hatch and no flowers.
 
+Added on 2026-12-25 from the other pictures, also **observed**: Gagarinova 17 (one window and a small one in the gable), 36 (two windows, juniper), 38
+(weathered gable), grey gate between 36 and 38; Štefánikova 12 (gable with one window, framed brown gate, cellar windows); Hlavná 217 (flower garden instead
+of a fence); Pivovar 2 (caravan, which the survey took for a building); Levárska (sheet-metal fence without a gap); Továrenská 2 (hipped roof, low railing);
+Záhorácka 25 (roof sloping sideways, pillars in the block wall). Positions are good to about half a metre.
+
 All other houses of both streets are measured in outline, height and roof, but their windows, doors and fences are still a guess.
 
 ## Known peculiarities

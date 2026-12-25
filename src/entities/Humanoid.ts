@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Move } from '../gameplay/Fight';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
@@ -23,6 +24,8 @@ export interface Look {
   shoes: number;
   beard?: boolean;
   glasses?: boolean;
+  /** Skirt that follows the thighs, for somebody who sits. */
+  lap?: boolean;
 }
 
 /** Two-wheeler a figure is put on: how, where, and the object it moves with. */
@@ -334,7 +337,16 @@ function buildGeometry(l: Look): THREE.BufferGeometry {
   if (l.lower === 'skirt') {
     const K = (y: number, rx: number, rz: number, w: number): Ring => ({ y, rx, rz, color: bottoms, skin: [B.hips, B.thighL, w] });
     // Weighted to the hips only: it hangs, the legs move beneath it.
-    parts.push(loft([K(0.95, 0.178 * g, 0.12 * g, 0), K(0.85, 0.2 * g, 0.145 * g, 0), K(0.7, 0.215 * g, 0.175 * g, 0), K(0.52, 0.23 * g, 0.21 * g, 0)], 20));
+    const skirt = loft([K(0.95, 0.178 * g, 0.12 * g, 0), K(0.85, 0.2 * g, 0.145 * g, 0), K(0.7, 0.215 * g, 0.175 * g, 0), K(0.52, 0.23 * g, l.lap ? 0.14 * g : 0.21 * g, 0)], 20);
+    if (l.lap) {
+      const { position: p, skinIndex: si, skinWeight: sw } = skirt.attributes;
+      for (let i = 0; i < p.count; i++) {
+        const w = THREE.MathUtils.clamp((0.93 - p.getY(i)) / 0.12, 0, 1), left = THREE.MathUtils.clamp(0.5 + p.getX(i) * 4, 0, 1);
+        si.setXYZ(i, B.hips, B.thighL, B.thighR);
+        sw.setXYZ(i, 1 - w, w * left, w * (1 - left));
+      }
+    }
+    parts.push(skirt);
   }
 
   // Jacket front: zip and collar
@@ -469,32 +481,148 @@ export class Humanoid {
     this.rot('armR', -0.3, 0, -0.5);
   }
 
-  /** Fists up. Laid over the walking pose, so call it after `walk`. */
-  guard(): void {
-    this.rot('armL', -0.75, 0.25, 0.12);
-    this.rot('foreL', -1.85);
-    this.rot('armR', -0.6, -0.25, -0.12);
-    this.rot('foreR', -1.95);
+  /**
+   * Over a wall: hands on top, pulling up with the feet against it, crouching on the top, dropping. `low`: a vault with one hand.
+   * Keeps step with `climbAt` in Climbing.ts, which moves the feet.
+   */
+  climb(k: number, low: boolean): void {
+    const part = (from: number, to: number) => Math.max(0, Math.min(1, (k - from) / (to - from)));
+    const pull = part(0.12, 0.4), feet = Math.sin(k * 26) * (1 - part(0.36, 0.44));
+    // x turns of each bone in the four stages, and how far the arms are spread
+    const hang: Record<string, number> = {
+      armL: -1.2 - 1.75 * part(0, 0.1) + pull * 1.9, armR: -1.2 - 1.75 * part(0, 0.1) + pull * 1.9, foreL: -0.12 - pull * 1.45, foreR: -0.12 - pull * 1.45,
+      thighL: -0.75 - feet * 0.5, thighR: -0.75 + feet * 0.5, shinL: 1.1 + feet * 0.3, shinR: 1.1 - feet * 0.3, spine: 0.1 + pull * 0.25, head: -0.35 + pull * 0.35, out: 0.12 + pull * 0.3,
+    };
+    const crouch: Record<string, number> = low
+      ? { armL: -0.95, armR: 0.5, foreL: -0.12, foreR: -0.3, thighL: -1.6, thighR: -1.35, shinL: 1.6, shinR: 1.2, spine: 0.5, head: -0.2, out: 0.35 }
+      : { armL: -0.95, armR: -0.95, foreL: -0.12, foreR: -0.12, thighL: -1.8, thighR: -1.65, shinL: 2, shinR: 2, spine: 0.62, head: -0.35, out: 0.18 };
+    const bend = part(0.86, 1);
+    const drop: Record<string, number> = {
+      armL: -0.7, armR: -0.7, foreL: -0.3, foreR: -0.3, thighL: -0.5 - bend * 0.35, thighR: -0.3 - bend * 0.35, shinL: 0.6 + bend * 0.35, shinR: 0.5 + bend * 0.35, spine: 0.25 + bend * 0.2, head: 0, out: 0.7 - bend * 0.4,
+    };
+    const stand = Object.fromEntries(Object.keys(drop).map((b) => [b, 0]));
+    const [a, b, t] = low
+      ? k < 0.6 ? [stand, crouch, part(0, 0.32)] : [crouch, drop, part(0.6, 0.78)]
+      : k < 0.56 ? [hang, crouch, part(0.4, 0.56)] : [crouch, drop, part(0.72, 0.84)];
+    const turn = (bone: string) => a[bone] + (b[bone] - a[bone]) * t;
+    for (const bone of ['foreL', 'foreR', 'thighL', 'thighR', 'shinL', 'shinR', 'spine', 'head'] as const) this.rot(bone, turn(bone));
+    this.rot('armL', turn('armL'), 0, turn('out'));
+    this.rot('armR', turn('armR'), 0, -turn('out'));
   }
 
-  /** A punch; `t` runs from 0 to 1, the fist lands at about 0.4. */
-  punch(t: number, right: boolean): void {
+  /** Fists up, knees soft, always a little in motion. Laid over the walking pose, so call it after `walk`. `block`: arms right in front of the face. */
+  guard(time = 0, block = false): void {
+    const bob = Math.sin(time * 6.5) * 0.04;
+    this.rot('armL', block ? -1.35 : -0.85 + bob, block ? 0.35 : 0.25, 0.12);
+    this.rot('foreL', block ? -2.15 : -1.85 - bob);
+    this.rot('armR', block ? -1.3 : -0.62 - bob, block ? -0.35 : -0.25, -0.12);
+    this.rot('foreR', block ? -2.2 : -1.98 + bob);
+    this.rot('head', block ? 0.32 : 0.12);
+    if (this.blend > 0.25) return;
+    // Standing: sideways on, left foot ahead, bouncing
+    this.rot('spine', block ? 0.28 : 0.14, -0.3);
+    this.rot('hips', 0, -0.2);
+    this.rot('thighL', -0.42 + bob, 0, 0.06);
+    this.rot('shinL', 0.42 - bob);
+    this.rot('thighR', 0.12 + bob, 0, -0.1);
+    this.rot('shinR', 0.32 - bob);
+    this.bones[B.hips].position.y = JOINT.hips[1] - 0.045 + bob * 0.4;
+  }
+
+  /**
+   * One blow, `t` from 0 to 1: drawing back, out, and home again. It arrives where `out` is largest, at about 0.4, as in `MOVES`. The whole body goes
+   * with it: hips and shoulders turn, the weight comes forward.
+   */
+  blow(t: number, move: Move): void {
+    if (move === 'kick') return this.boot(t);
     this.guard();
-    const out = Math.sin(Math.min(1, t * 1.25) * Math.PI);
-    const [arm, fore, sign] = right ? (['armR', 'foreR', -1] as const) : (['armL', 'foreL', 1] as const);
-    this.rot(arm, -0.6 - out * 0.95, sign * (0.25 - out * 0.45), sign * 0.1);
-    this.rot(fore, -1.9 + out * 1.75);
-    this.rot('spine', 0.1 + out * 0.08, -sign * out * 0.5);
+    const back = Math.sin(Math.min(1, t / 0.2) * Math.PI) * 0.6;
+    const out = t < 0.14 ? 0 : t < 0.42 ? Math.sin(((t - 0.14) / 0.28) * (Math.PI / 2)) : Math.max(0, Math.cos(((t - 0.42) / 0.5) * (Math.PI / 2)));
+    const lift = this.bones[B.hips].position;
+    if (move === 'jab') {
+      this.rot('armL', -0.85 - out * 0.75 + back * 0.15, 0.25 - out * 0.3, 0.1);
+      this.rot('foreL', -1.85 + out * 1.75);
+      this.rot('spine', 0.14 + out * 0.1, -0.3 - out * 0.3);
+      this.rot('thighL', -0.45 - out * 0.22, 0, 0.06);
+    } else if (move === 'cross') {
+      this.rot('armR', -0.62 - out * 0.98 + back * 0.35, -0.25 + out * 0.4, -0.1);
+      this.rot('foreR', -1.98 + out * 1.9);
+      this.rot('spine', 0.14 + out * 0.16, -0.3 + out * 1.05 - back * 0.2);
+      this.rot('hips', 0, -0.2 + out * 0.5);
+      this.rot('thighR', 0.12 + out * 0.3, 0, -0.1);
+      this.rot('shinR', 0.32 + out * 0.3);
+    } else if (move === 'hook') {
+      // Elbow up, the fist comes round from the side
+      this.rot('armL', -1.1 - out * 0.3, 0.9 * back - out * 0.55, 0.35 + out * 0.95 + back * 0.4);
+      this.rot('foreL', -1.6);
+      this.rot('spine', 0.14, -0.3 + back * 0.55 - out * 0.85);
+      this.rot('hips', 0, -0.2 - out * 0.35);
+    } else {
+      // Down first, then up from the legs
+      const down = Math.sin(Math.min(1, t / 0.34) * Math.PI);
+      lift.y -= down * 0.1;
+      lift.y += out * 0.05;
+      this.rot('armR', 0.25 * down - out * 1.75, 0.1 * out, -0.08);
+      this.rot('foreR', -1.7 - out * 0.35);
+      this.rot('spine', 0.14 + down * 0.3 - out * 0.22, -0.3 + out * 0.8);
+      this.rot('shinL', 0.42 + down * 0.35);
+      this.rot('shinR', 0.32 + down * 0.35 - out * 0.2);
+    }
   }
 
-  /** Bent over for a moment after taking a hit. */
-  hurt(k: number): void {
-    this.rot('spine', 0.55 * k);
-    this.rot('head', 0.35 * k, 0.3 * k);
-    this.rot('armL', -0.5 * k, 0, 0.25);
-    this.rot('foreL', -1.4 * k);
-    this.rot('armR', -0.5 * k, 0, -0.25);
-    this.rot('foreR', -1.4 * k);
+  /** Front kick into the belly: the knee comes up, the foot goes out, arms balance. */
+  private boot(t: number): void {
+    this.guard();
+    const knee = Math.sin(Math.min(1, t / 0.78) * Math.PI), out = t < 0.2 || t > 0.75 ? 0 : Math.sin(((t - 0.2) / 0.55) * Math.PI);
+    this.rot('thighR', 0.12 - knee * 1.55, 0, -0.04);
+    this.rot('shinR', 0.32 + knee * 1.5 - out * 1.65);
+    this.rot('spine', 0.14 - out * 0.42, -0.1 + out * 0.2);
+    this.rot('hips', 0, out * 0.15);
+    this.rot('shinL', 0.42 - out * 0.25);
+    this.rot('armL', -0.85 + out * 0.35, 0.25, 0.12 + out * 0.5);
+    this.rot('armR', -0.62 + out * 0.8, -0.25, -0.12 - out * 0.45);
+  }
+
+  /** What a hit does to the body; `k` goes from 1 to 0. The head flies away from the fist, a kick folds the belly. */
+  hurt(k: number, by: Move = 'cross'): void {
+    const snap = Math.sin(Math.min(1, k * 1.15) * Math.PI * 0.62);
+    if (by === 'kick') {
+      this.rot('spine', 0.85 * snap);
+      this.rot('head', -0.25 * snap);
+      for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+        this.rot(`arm${side}`, -0.75 * snap, 0, sign * 0.12);
+        this.rot(`fore${side}`, -1.55 * snap, 0, -sign * 0.5 * snap);
+        this.rot(`shin${side}`, 0.45 * snap);
+        this.rot(`thigh${side}`, -0.35 * snap);
+      }
+      return;
+    }
+    const up = by === 'uppercut', side = by === 'hook' ? 1 : by === 'cross' ? -0.6 : 0.25;
+    this.rot('head', (up ? -0.75 : by === 'jab' ? -0.35 : -0.2) * snap, -side * 0.85 * snap, side * 0.3 * snap);
+    this.rot('spine', (up ? -0.34 : -0.16) * snap, -side * 0.45 * snap, side * 0.1 * snap);
+    this.rot('armL', -0.5 * snap, 0, 0.2 + 0.45 * snap);
+    this.rot('foreL', -0.9 * snap - 0.2);
+    this.rot('armR', -0.35 * snap, 0, -0.2 - 0.45 * snap);
+    this.rot('foreR', -0.9 * snap - 0.2);
+    this.rot('thighR', 0.35 * snap, 0, -0.08);
+    this.rot('shinR', 0.35 * snap);
+  }
+
+  /** On the way to the ground and lying there; `k` 0 … 1 is how far down, the root is tipped by the caller. */
+  fall(k: number): void {
+    this.blend = 0;
+    const fly = Math.sin(k * Math.PI), lie = k * k;
+    this.rot('hips', 0);
+    this.rot('spine', 0.28 * fly - 0.02);
+    this.rot('head', 0.55 * fly + 0.05 * lie, 0.5 * lie);
+    this.rot('armL', -0.9 * fly, 0, 0.35 + 0.75 * lie);
+    this.rot('foreL', -0.7 * fly - 0.55 * lie);
+    this.rot('armR', -1.1 * fly, 0, -0.3 - 0.45 * lie);
+    this.rot('foreR', -0.5 * fly - 0.9 * lie);
+    this.rot('thighL', -0.7 * fly - 0.5 * lie, 0, 0.12);
+    this.rot('shinL', 0.7 * fly + 0.9 * lie);
+    this.rot('thighR', -0.5 * fly, 0, -0.16);
+    this.rot('shinR', 0.5 * fly + 0.12 * lie);
   }
 
   /** Asleep on the back: root is tipped over by the caller. One hand on the belly, one knee up, slow breath. */
@@ -542,6 +670,54 @@ export class Humanoid {
     this.rot('armL', -0.95 - strain * 0.2, 0.45, 0.05);
     this.rot('foreL', -0.85);
     this.rot('spine', 0.02 - strain * 0.14);
+  }
+
+  /**
+   * On a seat `seat` metres above the ground, feet on the floor. `talk` 0 … 1 moves the hands, `look` turns the head. The root stands on the
+   * ground below the seat.
+   */
+  sit(time: number, seat: number, talk = 0, look = 0): void {
+    this.blend = 0;
+    const hip = seat / this.root.scale.y + 0.09, breath = Math.sin(time * 1.4) * 0.012;
+    this.bones[B.hips].position.y = hip + 0.03;
+    this.rot('hips', 0);
+    this.rot('spine', 0.05 + breath + talk * 0.06, look * 0.25);
+    this.rot('head', 0.04 - breath + talk * Math.sin(time * 5.2) * 0.05, look * 0.75, talk * Math.sin(time * 2.3) * 0.05);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`thigh${side}`, -1.47, 0, sign * 0.08);
+      this.rot(`shin${side}`, 1.47 + sign * 0.06);
+      // Hands in the lap, or in the air when there is something to tell
+      const up = side === 'R' ? talk * (0.6 + Math.sin(time * 4.1) * 0.4) : talk * 0.3 * (1 + Math.sin(time * 3.3));
+      this.rot(`arm${side}`, -0.5 - up * 0.35, 0, sign * 0.1);
+      this.rot(`fore${side}`, -0.95 - up * 0.75, 0, -sign * 0.55 * (1 - up));
+    }
+  }
+
+  /** The glass goes to the mouth, 0 … 1. Laid over sitting or standing. */
+  drink(k: number): void {
+    if (k <= 0) return;
+    this.rot('armR', -0.55 - k * 0.65, 0.2 * k, -0.22 * k);
+    this.rot('foreR', -0.95 - k * 1.25, 0, 0.35 * k);
+    this.rot('head', -0.42 * k);
+  }
+
+  /** Forehead on the table: this one has had enough. After `sit`. */
+  slump(k: number): void {
+    this.rot('spine', 0.05 + k * 0.82, 0.12 * k);
+    this.rot('head', 0.35 * k, 0.5 * k);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, -0.5 - k * 1.05, 0, sign * 0.35 * k);
+      this.rot(`fore${side}`, -0.95 - k * 0.5, 0, -sign * 0.75 * k);
+    }
+  }
+
+  /** Talking with the hands while standing. Laid over the walking pose. */
+  chat(time: number, talk: number): void {
+    this.rot('head', Math.sin(time * 4.7) * 0.05 * talk, Math.sin(time * 0.9) * 0.3);
+    this.rot('armR', -0.35 - talk * (0.4 + Math.sin(time * 4) * 0.25), 0, -0.12);
+    this.rot('foreR', -1.1 - talk * 0.5);
+    this.rot('armL', -0.45, 0, 0.1);
+    this.rot('foreL', -1.35, 0, -0.45);
   }
 
   /** Put something into the right hand. */

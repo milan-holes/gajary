@@ -3,7 +3,7 @@ title: "World building"
 type: architecture
 summary: "How map data becomes roads, houses, fences, signs and colliders; which file draws what; how collisions and floors work."
 updated: 2026-12-25
-tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, src/world/HeroLandmarks.ts, src/world/StreetDetails.ts, src/world/Fences.ts, src/world/PlotFences.ts, src/world/RoadSigns.ts, src/world/Kit.ts, src/world/Decorations.ts, src/world/HouseDetails.ts, src/world/Ponds.ts, src/world/SeenPlaces.ts, src/textures.ts, src/world/RoadBlocks.ts, src/world/SeenHouses.ts, src/world/Water.ts]
+tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, src/world/HeroLandmarks.ts, src/world/StreetDetails.ts, src/world/Fences.ts, src/world/PlotFences.ts, src/world/Hedge.ts, src/world/RoadSigns.ts, src/world/Kit.ts, src/world/Decorations.ts, src/world/HouseDetails.ts, src/world/Ponds.ts, src/world/SeenPlaces.ts, src/textures.ts, src/world/RoadBlocks.ts, src/world/SeenHouses.ts, src/world/Water.ts]
 ---
 
 # World building
@@ -16,7 +16,7 @@ tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, 
 | Buildings | Walls on the exact outline, fitted roofs, windows, numbers | `Footprint.ts` (`addBuilding`) |
 | Landmarks | Shop fronts, fire station tower, chapel, kiosk, signs | `HeroLandmarks.ts` |
 | Street details | Pavements, poles and wires, crossings, traffic signs, mirrors | `StreetDetails.ts`, `RoadSigns.ts` |
-| Fences | Mapped and seen barriers; plot boundaries | `Fences.ts`, `PlotFences.ts` |
+| Fences | Mapped and seen barriers; plot boundaries; [gates that open](minigames.md#gates) | `Fences.ts`, `PlotFences.ts`, `Gates.ts` |
 | Places | [Rooms](../places/enterable-buildings.md), [cemetery](../places/cemetery.md), [stadium](../places/stadium.md), [bus stops](bus-line-260.md), playground, beds, house decorations | `Interiors.ts`, `Cemetery.ts`, `Stadium.ts`, `BusStops.ts`, `Decorations.ts` |
 | House details | Downpipes, plinths, sills, meter boxes, door canopies, paved strips, roof windows, balconies, aerials | `HouseDetails.ts` |
 | Ponds | Shore, water, reeds; a collider along the shore; dam and bridges of [Špek](../places/spek.md) | `Ponds.ts`, `Water.ts` |
@@ -33,6 +33,8 @@ hand; `OWN_FRONT_IDS` (both COOP shops, Pizzeria Kino, the fire station) get a f
 
 Roofs come as `wings`, fitted by [the pipeline](../data/buildings.md). `addCutRoof` cuts a roof piece to the outline and carries the
 wall up to it. Before that, gable walls were missing on 389 buildings.
+
+Front doors and gate posts carry a bell push (`world.bells`, `hangBells`), and the benches are returned for the [gossipers](minigames.md#gossipers).
 
 `addBuilding` reports each street front as a `HouseFront`; `decorateHouses` uses it for window boxes, letterboxes, benches and
 bins. What a house gets depends only on its id, so it never changes between visits. `detailHouses` works the same way: the details are a **guess** unless the map data names them (`bays`, `base`, `balcony`, `skylight`). `blank` in the map data keeps generated windows off walls that `SeenHouses.ts` draws.
@@ -53,8 +55,20 @@ lanes one of each, field tracks only a barrier. They are invented. The [bus](bus
 ## Collisions and floors
 
 - `colliders` are outlines in a 12 m grid. `resolveCircleCollision(x, z, radius, height)` pushes a circle out of them.
-- A jump clears anything lower than 2.2 m. Things lower than 0.4 m stop wheels but not feet.
+- A jump clears what it really gets over: things up to 0.3 m above the soles, in practice low garden fences (1.25 m). Higher ones are
+  [climbed](people-and-play.md#climbing). Things lower than 0.4 m stop wheels but not feet.
 - `Paving` reads every flat surface up to 32 cm from the finished scenery before it is baked. `pavingHeight(x, z)` is what vehicles stand on, 5 cm (the aerial photo) where nothing is paved.
 - `floorHeight(x, z)` adds ramps, stage, steps and stand rows; people and animals stand on it.
 - Colliders with `wet` belong to ponds, see [Swimming](nature.md). `roomAt(x, z)` tells in which room a point lies.
 - `addWall` makes a thin solid strip; it is passed to every builder that needs one.
+
+## Floors of a house
+
+`floorPlan` in `Footprint.ts` divides the measured wall height into storeys. Rooms in the village are about 2.6 m high, so a storey of a house takes
+at most 2.95 m; the rest becomes a raised cellar (up to 1.5 m, with its small windows) and a plain strip under the eaves. Before 2026-12-25 two
+floors were pulled over 7 to 8 m, which made most tall houses look wrong. The height is measured, the division is estimated.
+
+- A raised ground floor gets steps along the wall where there are 7 m to the middle of the street; otherwise the door stays at street level.
+- Flat roofs of houses reach 0.3 m past the walls, as the survey sees their edge; the second chimney is a **guess**.
+- Balconies on the first floor stand on about four in ten tall houses, fixed per house id: a **guess** (`HouseDetails.ts`).
+- Clipped hedges are uneven leafy bodies (`Hedge.ts`), in the plots as well as in the parks.

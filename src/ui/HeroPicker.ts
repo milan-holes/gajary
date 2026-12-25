@@ -1,6 +1,7 @@
 import { HEROES, hero, portrait } from '../entities/Characters';
 import { tr } from '../i18n';
-import { NAME_MAX, setSettings, settings, tidyName } from '../settings';
+import { NAME_MAX, tidyName } from '../names';
+import { setSettings, settings } from '../settings';
 
 /** Row of portraits and a box for the name; stands on the start screen and in the settings. */
 export function heroPicker(prefix: string): HTMLElement {

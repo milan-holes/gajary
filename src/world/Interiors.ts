@@ -171,7 +171,7 @@ export function block(g: Place, addWall: AddWall, w: number, h: number, d: numbe
  * photographs where those show them. What is known from inside: the hall has a stage where balls are held, a kitchen
  * renovated in grey tiles and steel, and the village library; how they lie inside the walls is a reconstruction.
  */
-export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x: number; y: number; z: number }[]): { kits: { kit: Kit; near: boolean }[]; rooms: Room[]; platforms: Platform[] } {
+export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x: number; y: number; z: number }[]): { kits: { kit: Kit; near: boolean }[]; rooms: Room[]; platforms: Platform[]; pub: PubPlan | null } {
   const out = new Kit(), inn = new Kit(true);
   const rooms: Room[] = [], platforms: Platform[] = [];
   const outline = (id: number): Pt[] | null => map.buildings.find((b) => b.id === id)?.pts ?? null;
@@ -188,14 +188,15 @@ export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x:
     rooms.push({ id: 'farewell', sk: 'Dom smútku', en: 'Funeral Hall', pts: farewell, top: 5.6 });
   }
   const pub = outline(ENTERABLE.pub);
+  let plan: PubPlan | null = null;
   if (pub) {
-    buildPub(out, inn, addWall, lamps, pub);
+    plan = buildPub(out, inn, addWall, lamps, pub);
     rooms.push({ id: 'pub', sk: 'Pohostinstvo Matelko', en: 'Matelko Pub', pts: pub, top: 3.1 });
   }
   const stand = outline(ENTERABLE.stand);
   if (stand) rooms.push({ id: 'stand', sk: 'Tribúna ŠK Gajary', en: 'ŠK Gajary grandstand', pts: stand, top: 4.95 });
   rooms.push(...buildSchool(out, inn, addWall, lamps, outline));
-  return { kits: [{ kit: out, near: false }, { kit: inn, near: true }], rooms, platforms };
+  return { kits: [{ kit: out, near: false }, { kit: inn, near: true }], rooms, platforms, pub: plan };
 }
 
 /** Spoločenský dom, Skuteckého 59. Local frame: X from the west gable eastwards, Z from the north side southwards. */
@@ -392,7 +393,14 @@ function buildFarewell(out: Kit, inn: Kit, addWall: AddWall, lamps: { x: number;
 }
 
 /** Matelko, the pub in the football club's building, with a window towards the pitch. */
-function buildPub(out: Kit, inn: Kit, addWall: AddWall, lamps: { x: number; y: number; z: number }[], pts: Pt[]): void {
+/** Where things happen in the pub: the counter, and the four chairs of the table in the corner. */
+export interface PubPlan {
+  bar: { x: number; z: number };
+  table: { x: number; z: number; top: number };
+  seats: { x: number; z: number; yaw: number }[];
+}
+
+function buildPub(out: Kit, inn: Kit, addWall: AddWall, lamps: { x: number; y: number; z: number }[], pts: Pt[]): PubPlan {
   // Corners 0-1 lie on the pitch side; 2-3-4-5 step back towards the street
   const [a, b] = [pts[0], pts[1]];
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -449,6 +457,13 @@ function buildPub(out: Kit, inn: Kit, addWall: AddWall, lamps: { x: number; y: n
   }
   // Terrace towards the pitch
   o.box(len, 0.14, 1.6, len / 2, 0, 0.8, 0xa9a69e).box(3.2, 0.5, 0.08, len / 2 + 0.6, 2.55, 0.06, 0x1f3f2c);
+  const at = (x: number, z: number) => { const p = g.p(x, 0, z); return { x: p[0], z: p[2] }; };
+  const [tx, tz] = [4.8, -2.1];
+  return {
+    bar: at(barX - 1.5, -4.2),
+    table: { ...at(tx, tz), top: 0.77 },
+    seats: ([[-0.32, 1], [0.32, 1], [-0.32, -1], [0.32, -1]] as const).map(([e, s]) => ({ ...at(tx + e, tz + s * 0.72), yaw: yaw + (s > 0 ? Math.PI : 0) })),
+  };
 }
 
 const inside = (g: Place, pts: Pt[], x: number, z: number): boolean => {

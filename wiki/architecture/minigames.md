@@ -1,0 +1,49 @@
+---
+title: "Minigames, beer, gates and gossipers"
+type: architecture
+summary: "Last beer standing, Need for Tractor, drinking and blurred vision, gates that open, doorbells, and the old ladies on the benches."
+updated: 2026-12-25
+tracks: [src/gameplay/Activities.ts, src/gameplay/Beer.ts, src/gameplay/BeerRules.ts, src/gameplay/Drinking.ts, src/gameplay/Doorbells.ts, src/gameplay/Race.ts, src/gameplay/RaceRules.ts, src/entities/Gossips.ts, src/world/Gates.ts, src/ui/GamePanel.ts]
+---
+
+# Minigames, beer, gates and gossipers
+
+`Activities` holds all of it and decides what F does; the rest of the game is reached through the interface `Host`. The files ending in `Rules` draw nothing, so that
+[tests](../guides/testing.md) can play them. Everything here is a wish of the user of 2026-12-25; what people say, the prizes and the rivals are invented.
+
+## Last beer standing
+
+At a table in [Matelko](../places/enterable-buildings.md), entry €10, three opponents. A marker swings over a bar: Space while it is in the green takes a gulp, three gulps empty a glass, three spills lose.
+The green gets narrower and the marker faster; every third glass is wine. The last one upright wins.
+
+## Need for Tractor
+
+Sign up in the orange ring on Hlavná near (-176, -19) or travel there. Five tractors, one lap of about 2 km over Hlavná, Gráfova, Skuteckého and Športová; prizes 500, 250 and 100 €. Shift gives a
+turbo, three times a race. `routeAlong` finds the way on named streets of the [map](../data/map-format.md), so it follows a corrected map.
+
+- Traffic leaves the streets meanwhile (`closeStreets`). Rivals wait a little for a slow player and hurry behind a fast one.
+- Arrows show only the next 110 m, because the lap uses some streets twice and arrows of both directions would lie on top of each other.
+- More than nine seconds off the course puts the player back onto it. X, or getting out, gives up. The best time is remembered.
+
+## Drinking
+
+Beer costs €2 at the bar of Matelko and at the doors of the two other pubs. `Drinking.level` rises by 0.4 a beer and falls by the same in 55 seconds. From 0.7 the picture blurs (a CSS filter on the canvas) and
+sways, walking and steering drift; at 3.1 the player wakes on a bench in the park. Driving above 0.4, so from the second beer on, costs a star if a police car is within 38 m. With "reduce motion" on the device nothing sways.
+
+## Gates
+
+Every gate of the [plot fences](../data/plot-fences.md) opens with F, 2,714 of them; the leaves turn away from the player. An open gate shuts by itself once the player is 70 m away. A baked fence cannot move,
+so `Gates` draws them as instances, only those nearby.
+
+**Trap of 2026-12-25:** all gates were black. three.js uploads the colours of instances once per frame number, and in frames without shadows it skips meshes that got theirs only now.
+Give an `InstancedMesh` its colours (`setColorAt`) in the constructor.
+
+## Doorbells
+
+U rings beside a front door or at a gate. A quarter of the houses never answer, others have a dog; after three rings in a row they get angry, at five they call the police (one star). It is
+always the same for the same house.
+
+## Gossipers
+
+Groups of two or three old ladies on house benches from 7:00 to 20:30: at most ten groups, 120 m apart (`pickBenches`). They talk about what the player has done (`remark`): stars, beer, fights, races. Hitting
+one of them is not possible, they only scold. The benches are a **guess**.

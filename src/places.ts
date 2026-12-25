@@ -51,6 +51,8 @@ export const TRAVEL: TravelPlace[] = [
   { id: 'cermak', icon: '🍺', sk: 'Pohostinstvo Čermák', en: 'Čermák Pub', x: 378, z: 182 },
   { id: 'fabis', icon: '🍺', sk: 'Pohostinstvo Fabiš', en: 'Fabiš Pub', x: -385.8, z: -373.2 },
   { id: 'matelko', icon: '🍺', sk: 'Pohostinstvo Matelko (dnu)', en: 'Matelko Pub (inside)', x: -57.5, z: -589 },
+  { id: 'race', icon: '🚜', sk: 'Need for Tractor — preteky traktorov', en: 'Need for Tractor — tractor race', x: -175.6, z: -19 },
+  { id: 'contest', icon: '🍻', sk: 'Posledný pri pive — súboj v Matelku', en: 'Last beer standing — contest in Matelko', x: -57.5, z: -589 },
   { id: 'bunker147', icon: '🪖', sk: 'WWII Bunker LV/147', en: 'WWII Bunker LV/147', x: -395, z: -644 },
   { id: 'bunker238', icon: '🪖', sk: 'WWII Bunker LV/238', en: 'WWII Bunker LV/238', x: 184, z: -992 },
 ];

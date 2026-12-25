@@ -295,6 +295,43 @@ export interface HouseFront {
   window: number;
   sill: number;
   door: number | null;
+  /** Threshold of the door above the ground. */
+  doorY: number;
+  /** Floor level and window sill of every storey above the ground floor. */
+  upper: { floor: number; sill: number; head: number }[];
+  /** Distance from the wall to the middle of the street. */
+  toRoad: number;
+}
+
+/** Levels of a building: `foot` is the top of the raised cellar, `head` the ceiling of the last storey, `tile` the height of one. */
+export interface FloorPlan {
+  storeys: number;
+  foot: number;
+  tile: number;
+  head: number;
+}
+
+/**
+ * How the measured height of the walls divides into floors. Rooms in the houses of the village are about 2.6 m high, so a
+ * storey takes at most 2.95 m; what is left over is a raised cellar and a plain strip under the eaves, as in the street photos.
+ * The height is measured, the division is estimated.
+ */
+export function floorPlan(b: Pick<BuildingData, 'h' | 'kind' | 'storeys' | 'facade'>): FloorPlan {
+  if (b.kind !== 'house') {
+    const storeys = b.storeys ?? (b.h < 5.7 ? 1 : Math.max(2, Math.round(b.h / (b.kind === 'apartments' ? 2.9 : 3.4))));
+    return { storeys, foot: 0, tile: b.h / storeys, head: b.h };
+  }
+  const storeys = b.storeys ?? (b.h < 5.7 ? 1 : Math.max(2, Math.round((b.h - 0.9) / 2.9)));
+  if (storeys === 1) {
+    // Tall walls stand on a raised cellar; a painted plinth already contains one
+    const spare = b.h > 3.7 && !b.facade?.startsWith('raised') ? b.h - 3.3 : 0;
+    const foot = b.storeys ? spare * 0.75 : Math.min(0.9, spare * 0.6);
+    return { storeys, foot, tile: b.h - spare, head: b.h - spare + foot };
+  }
+  const tile = Math.min(2.95, b.h / storeys);
+  const spare = b.h - tile * storeys;
+  const foot = spare < 0.25 ? 0 : Math.min(1.5, spare * 0.75);
+  return { storeys, foot, tile, head: foot + tile * storeys };
 }
 
 /** Glass width of a bay and height of the sill in the painted wall tiles, as parts of the tile. */
@@ -324,19 +361,33 @@ function wallStyle(b: BuildingData): WallStyle {
   return newer ? (brown ? 'wideBrown' : 'wideWhite') : brown ? 'doubleBrown' : 'doubleWhite';
 }
 
-/** Front door with frame, glazed top light and a step, standing just proud of the wall. */
-function addDoor(b: BuildingData, x: number, z: number, dx: number, dz: number, nx: number, nz: number, out: MeshBucket): void {
+/** Front door with frame, glazed top light and a step, standing just proud of the wall. `up`: threshold of a raised ground floor, reached by steps along the wall towards `side`. */
+function addDoor(b: BuildingData, x: number, z: number, dx: number, dz: number, nx: number, nz: number, out: MeshBucket, up = 0, side = 1): void {
   const at = (l: number, y: number, o: number) => [x + dx * l + nx * o, y, z + dz * l + nz * o];
   const panel = (l0: number, l1: number, y0: number, y1: number, o: number, c: THREE.Color) =>
     out.quad(at(l0, y0, o), at(l1, y0, o), at(l1, y1, o), at(l0, y1, o), 1, 0, 1, c);
   const door = DOORS[b.id % DOORS.length];
-  const y0 = 0.2;
+  const y0 = Math.max(0.2, up);
   panel(-0.56, 0.56, y0, y0 + 2.2, 0.03, door.clone().multiplyScalar(0.62));
   panel(-0.47, 0.47, y0, y0 + 2.11, 0.045, door);
   panel(-0.3, 0.3, y0 + 1.2, y0 + 1.95, 0.055, GLASS);
   panel(-0.32, 0.32, y0 + 0.2, y0 + 0.95, 0.055, door.clone().multiplyScalar(0.82));
   panel(0.36, 0.41, y0 + 0.98, y0 + 1.12, 0.07, STEP);
-  out.box(x + nx * 0.4, z + nz * 0.4, dx, dz, 0.75, 0.4, 0, 0.18, STEP);
+  if (!up) {
+    out.box(x + nx * 0.4, z + nz * 0.4, dx, dz, 0.75, 0.4, 0, 0.18, STEP);
+    return;
+  }
+  const steps = Math.max(1, Math.round(up / 0.17) - 1);
+  const bar = (l: number, y1: number, half: number) => out.box(x + dx * l + nx * 1.02, z + dz * l + nz * 1.02, dx, dz, half, 0.02, y1 - 0.04, y1, DARK);
+  out.box(x + nx * 0.53, z + nz * 0.53, dx, dz, 0.75, 0.53, 0, up - 0.02, STEP);
+  for (let s = 0; s < steps; s++) {
+    const l = side * (0.75 + 0.14 + s * 0.28);
+    out.box(x + dx * l + nx * 0.53, z + dz * l + nz * 0.53, dx, dz, 0.14, 0.53, 0, (up * (steps - s)) / (steps + 1), STEP);
+  }
+  // Railing on the landing
+  bar(0, up + 0.95, 0.75);
+  bar(0, up + 0.5, 0.75);
+  for (const l of [-0.73, 0, 0.73]) out.box(x + dx * l + nx * 1.02, z + dz * l + nz * 1.02, dx, dz, 0.02, 0.02, up - 0.02, up + 0.95, DARK);
 }
 
 /**
@@ -367,11 +418,7 @@ export function addBuilding(
   const wall = new THREE.Color(b.wall);
   const roof = new THREE.Color(b.roofColor);
   const hasWindows = !ownFront && b.kind !== 'shed' && b.kind !== 'bastion' && b.kind !== 'industrial';
-  const storeys = b.storeys ?? (b.h < 5.7 ? 1 : Math.max(2, Math.round(b.h / (b.kind === 'apartments' ? 2.9 : 3.4))));
-  // One-storey houses with tall walls stand on a raised cellar, with plain wall up to the eaves.
-  const spare = storeys === 1 && b.h > 3.7 && !b.facade?.startsWith('raised') ? b.h - 3.3 : 0;
-  const sill = b.storeys ? spare * 0.75 : Math.min(0.9, spare * 0.6);
-  const head = b.h - (spare - sill);
+  const { storeys, foot: sill, tile, head } = floorPlan(b);
   const windowed = out.walls[wallStyle(b)];
   let door = ownFront || b.door === 0 || b.blank === 'all' || b.kind === 'shed' || b.kind === 'industrial' || b.kind === 'bastion' || (b.kind === 'house' && b.id % 5 === 4);
   let addressWall: { x: number; z: number; dx: number; dz: number; nx: number; nz: number; distance: number } | null = null;
@@ -403,26 +450,42 @@ export function addBuilding(
       const bays = (facing && b.bays) || Math.max(1, Math.round(len / WINDOW_BAY));
       const foot = b.base && storeys > 1 ? new THREE.Color(b.base) : wall;
       // Only the ground floor shows the plinth strip painted in the bottom of the tile.
-      const tile = (head - sill) / storeys;
       const raised = sill > 0.05;
       if (raised) cellar(sill);
+      // Windows of the cellar, under every second bay
+      if (sill > 0.6 && b.kind === 'house') for (let k = (b.id + i) % 2; k < bays; k += 2) {
+        const c = ((k + 0.5) / bays - 0.5) * len, dx = (x2 - x1) / len, dz = (z2 - z1) / len;
+        const pane = (w: number, y0: number, y1: number, o: number, colour: THREE.Color) => {
+          const at = (l: number, y: number) => [mx + dx * l + nx * o, y, mz + dz * l + nz * o];
+          out.dark.quad(at(c - w, y0), at(c + w, y0), at(c + w, y1), at(c - w, y1), 1, 0, 1, colour);
+        };
+        pane(0.42, sill - 0.5, sill - 0.08, 0.025, CAP);
+        pane(0.35, sill - 0.44, sill - 0.14, 0.035, GLASS);
+      }
       for (let s = 0; s < storeys; s++) quad(sill + tile * s, sill + tile * (s + 1), windowed, bays, s || raised ? 0.14 : 0, (b.id * 7 + i * 31 + s * 57) % 400, s ? wall : foot);
       if (head < b.h - 0.01) quad(head, b.h, out.plain, len / WINDOW_BAY, 0.5);
-      let doorAt: number | null = null;
+      let doorAt: number | null = null, doorY = 0;
       if (!door && facing && bays >= 2 && len > 4.5) {
         // Between two window bays, off centre on longer fronts
         const t = Math.max(1, Math.min(bays - 1, Math.round(bays * (b.id % 2 ? 0.34 : 0.66)))) / bays;
-        addDoor(b, x1 + (x2 - x1) * t, z1 + (z2 - z1) * t, (x2 - x1) / len, (z2 - z1) / len, nx, nz, out.dark);
-        door = true;
         doorAt = (t - 0.5) * len;
+        // Steps need room between the house and the pavement; without it the stairs are inside
+        const [px, pz] = [x1 + (x2 - x1) * t, z1 + (z2 - z1) * t];
+        if (sill > 0.35 && toRoad > 7 && !occupied(px + nx * 1.1, pz + nz * 1.1)) doorY = sill;
+        addDoor(b, px, pz, (x2 - x1) / len, (z2 - z1) / len, nx, nz, out.dark, doorY, doorAt > 0 ? -1 : 1);
+        door = true;
       }
       if (report) {
         const [w, v] = WINDOW_AT[wallStyle(b)], v0 = raised ? 0.14 : 0;
-        out.fronts?.push({ id: b.id, x: mx, z: mz, nx, nz, len, h: b.h, bays, window: (w * len) / bays, sill: sill + (tile * (v - v0)) / (1 - v0), door: doorAt });
+        const upper = Array.from({ length: storeys - 1 }, (_, s) => {
+          const floor = sill + tile * (s + 1);
+          return { floor, sill: floor + (tile * (v - 0.14)) / 0.86, head: floor + tile * 0.76 };
+        });
+        out.fronts?.push({ id: b.id, x: mx, z: mz, nx, nz, len, h: b.h, bays, window: (w * len) / bays, sill: sill + (tile * (v - v0)) / (1 - v0), door: doorAt, doorY, upper, toRoad });
       }
     } else {
       quad(0, b.h, out.plain, len / WINDOW_BAY, 0);
-      if (report) out.fronts?.push({ id: b.id, x: mx, z: mz, nx, nz, len, h: b.h, bays: 0, window: 0, sill: 0, door: null });
+      if (report) out.fronts?.push({ id: b.id, x: mx, z: mz, nx, nz, len, h: b.h, bays: 0, window: 0, sill: 0, door: null, doorY: 0, upper: [], toRoad });
       // Garages open onto the street
       if (b.kind === 'shed' && facing && !party && toRoad < 14 && len > 2.6 && len < 8 && b.h > 2) {
         const dx = (x2 - x1) / len, dz = (z2 - z1) / len;
@@ -445,23 +508,35 @@ export function addBuilding(
 
   // Eave-level cap in the roof colour: the whole roof when flat, a gap-filler under pitched ones.
   // Under a pitched roof it stays inside the walls, or its edge would show as a line across the gables.
-  const floor = b.roof === 'flat' ? ring : overhang(ring, -0.04, () => false);
+  // Flat roofs of houses reach past the walls: the survey sees their edge 0.3 m further out than the walls stand.
+  const ledge = b.roof === 'flat' && b.kind !== 'shed' && b.kind !== 'industrial' && b.area > 40;
+  const floor = b.roof !== 'flat' ? overhang(ring, -0.04, () => false) : ledge ? overhang(ring, 0.3, occupied) : ring;
   const contour = floor.map(([x, z]) => new THREE.Vector2(x, z));
   const cap = b.roof === 'flat' ? out.flatRoof : out.roof;
+  const top = b.h + (ledge ? 0.18 : 0.02);
   for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(contour, [])) {
-    const at = (n: number) => [floor[n][0], b.h + 0.02, floor[n][1]];
+    const at = (n: number) => [floor[n][0], top, floor[n][1]];
     const [p, q, r] = [at(i), at(j), at(k)];
     const up = (q[2] - p[2]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[2] - p[2]) > 0;
     cap.tri(p, up ? q : r, up ? r : q, [0.1, 0.1, 0.4, 0.1, 0.4, 0.4], roof);
+    if (ledge) out.plain.tri([p[0], b.h - 0.02, p[2]], [q[0], b.h - 0.02, q[2]], [r[0], b.h - 0.02, r[2]], [0.1, 0.5, 0.4, 0.5, 0.4, 0.6], wall);
   }
   if (b.roof === 'flat') {
     // Metal edge strip, and a flue on houses
-    ring.forEach(([x1, z1], i) => {
-      const [x2, z2] = ring[(i + 1) % ring.length];
+    floor.forEach(([x1, z1], i) => {
+      const [x2, z2] = floor[(i + 1) % floor.length];
       const len = Math.hypot(x2 - x1, z2 - z1);
-      if (len > 0.3) out.dark.box((x1 + x2) / 2, (z1 + z2) / 2, (x2 - x1) / len, (z2 - z1) / len, len / 2 + 0.06, 0.09, b.h - 0.14, b.h + 0.16, GUTTERS[b.id % 2 ? 0 : 2]);
+      if (len > 0.3) out.dark.box((x1 + x2) / 2, (z1 + z2) / 2, (x2 - x1) / len, (z2 - z1) / len, len / 2 + 0.04, ledge ? 0.05 : 0.09, b.h - (ledge ? 0.05 : 0.14), top + (ledge ? 0.06 : 0.14), GUTTERS[b.id % 2 ? 0 : 2]);
     });
-    if (b.kind === 'house' && pointInPolygon(b.cx, b.cz, pts)) addChimney(b.cx, b.cz, 1, 0, b.h - 0.1, b.h + 1.1, b.id, out.dark);
+    if (b.kind === 'house') {
+      // Two-storey houses usually have a flue for the boiler and one for the kitchen; where they stand is a guess
+      const [p, q] = [ring[0], ring[1]], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+      const [dx, dz] = [(q[0] - p[0]) / l, (q[1] - p[1]) / l];
+      for (const t of b.h >= 5.7 && b.area > 80 ? [-2.4, 2.1] : [0]) {
+        const x = b.cx + dx * t, z = b.cz + dz * t;
+        if (pointInPolygon(x, z, pts)) addChimney(x, z, dx, dz, b.h - 0.1, b.h + 1.1 + (t > 0 ? 0.25 : 0), b.id, out.dark);
+      }
+    }
     return;
   }
 

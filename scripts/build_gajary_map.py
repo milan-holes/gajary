@@ -20,6 +20,7 @@ ROAD_ADJUSTMENTS_PATH = os.path.join(HERE, "gajary_road_adjustments.json")
 LIDAR_RESULT_PATH = os.path.join(HERE, "gajary_lidar_buildings.json")
 PLOT_FENCES_PATH = os.path.join(HERE, "gajary_plot_fences.json")  # made by derive_plot_fences.py
 GRAVES_PATH = os.path.join(os.path.dirname(PLOT_FENCES_PATH), "gajary_graves.json")
+PARCELS_PATH = os.path.join(HERE, "gajary_parcels.json")
 OPENINGS_PATH = os.path.join(HERE, "gajary_fence_openings.json")
 WEST_TREES_PATH = os.path.join(HERE, "gajary_trees_west.json")   # derive_aerial_attributes.py on the wider map, x < WEST_EDGE
 WEST_EDGE = -818.0
@@ -51,10 +52,11 @@ OBSERVED = {
     309092430: {"wall": "#f1efea", "eave": 5.0},                        # 1. mája 13, white
     69872172: {"wall": "#ece9e1", "eave": 5.0},                         # 1. mája 15, white
     69872188: {"wall": "#ece9e1", "facade": "raisedWhite", "eave": 4.65, "roofColor": "#b8694a"},    # 1. mája 17, white, orange tiles
-    69872364: {"wall": "#efe0d8", "dormer": 1, "eave": 5.0, "facade": "wideWhite"},                # Gagarinova 36, pale pink, wide dormer
-    69871534: {"wall": "#dcd8cf", "eave": 4.3},                         # Gagarinova 38, weathered white gable
+    69872364: {"wall": "#efe0d8", "dormer": 1, "eave": 5.0, "facade": "wideWhite", "bays": 2},                # Gagarinova 36, pale pink, wide dormer
+    69871534: {"wall": "#dcd8cf", "eave": 4.0, "blank": "sides"},                         # Gagarinova 38, weathered white gable
     69872141: {"wall": "#f0e3b6", "blank": "all", "roofColor": "#b98a72"},                              # Mládežnícka 21, cream
     309097108: {"wall": "#d8d4cb", "eave": 3.5, "blank": "sides"},                        # Mládežnícka 23, weathered white
+    69872356: {"eave": 6.6, "storeys": 2},                      # Pivovar 52, from the air: wide dormers lift the mean height, so the measured eave comes out a storey too high
     69871999: {"wall": "#e8e4da", "eave": 3.45, "facade": "wideWhite", "bays": 2, "base": "#a39c90"},   # Továrenská 2, two wide white windows, stone plinth
     309186402: {"wall": "#dbe6d0", "roof": "gable", "eave": 3.5, "facade": "wideWhite"},  # Gagarinova 17, pale mint gable, white window
     309186403: {"wall": "#dbb39b", "roof": "gable"},             # Gagarinova 19, salmon render
@@ -75,7 +77,7 @@ OBSERVED = {
     771889763: {"wall": "#ece9e1", "eave": 3.3},                # Levárska 60, white
     309522760: {"wall": "#ece6dc", "eave": 4.3, "roofColor": "#9a7560"},                # Záhradná 64, white
     771889821: {"wall": "#e4e4e1"},                             # Štúrova 66, light grey
-    69871820: {"wall": "#ded5bf", "door": 0, "facade": "raisedBrown", "eave": 5.05, "roofColor": "#8d6a5c", "bays": 2, "base": "#a8917c", "skylight": 1}, # Štefánikova 12, brown windows and basement
+    69871820: {"wall": "#ded5bf", "door": 0, "facade": "raisedBrown", "eave": 5.05, "roofColor": "#8d6a5c", "bays": 2, "base": "#a8776a", "skylight": 1, "blank": "sides"}, # Štefánikova 12, brown windows and basement
     69871670: {"wall": "#e7e0d4", "roof": "gable"},             # Štefánikova 15, white render
     69871422: {"wall": "#ece9e1", "eave": 3.65, "roofColor": "#b5553c"},                             # Na Riadku 97B, white
     69871169: {"wall": "#e8e4d9", "h": 3.2, "roofSlope": 0.6},  # Na Riadku 97
@@ -98,7 +100,7 @@ OBSERVED = {
 
 # The same for buildings OpenStreetMap does not have, by a point inside them.
 OBSERVED_AT = [
-    (827.0, 11.5, {"wall": "#dbe6d0", "eave": 3.5, "kind": "house", "facade": "wideWhite", "bays": 1}),   # street end of Gagarinova 17, pale green gable
+    (827.0, 11.5, {"wall": "#dbe6d0", "eave": 3.5, "kind": "house", "blank": "all"}),   # street end of Gagarinova 17, windows in SeenHouses.ts, pale green gable
     (91.9, -500.8, {"wall": "#a87f69"}),                                # brick gable behind the pink wall, Športová
     (-229.1, -345.5, {"wall": "#e6e6e3", "roofColor": "#4a4d50"}),      # white and grey building with a dark roof at the Štúrova fork
     (-6.17, -516.01, {"wall": "#f0e3b6", "roof": "mono", "roofColor": "#b98a72"}),   # lean-to of Mládežnícka 21, hidden behind the wall with the door
@@ -217,7 +219,10 @@ NO_FENCES = [[[-203, -789.5], [-186, -783], [-60, -848], [20, -860], [30, -935],
 PLACES = [("Špek", "water", -120.0, -790.0)]
 
 # Aerial detections that are no buildings
-NOT_BUILDINGS = {1617992964716}   # Továrenská 15: a pale heap in the yard, where the street photo shows baskets of stone
+NOT_BUILDINGS = {
+    1617992964716,   # Továrenská 15: a pale heap in the yard, where the street photo shows baskets of stone
+    7000000247,      # Pivovar 2: the caravan of the street photo (SeenHouses.ts)
+}
 
 # The library moved into the culture house; OpenStreetMap still has it at Hlavná 86
 NAMES_GONE = {69870721}
@@ -227,6 +232,9 @@ PARKED_BUS = [-837.6, 26.0, 2.75]
 
 # Planted beds: outlines from the orthophoto, planting from the photos of finished projects on gajary.sk
 BEDS = [
+    {"kind": "perennials", "pts": [[-622.6, -156.6], [-612.4, -154.6], [-611.6, -158.4], [-621.6, -160.6]]},                 # Hlavná 217, garden on the corner of Pivovar, street photo
+    {"kind": "juniper", "pts": [[843.2, 21.6], [845.2, 22.2], [848.6, 13.2], [846.4, 12.6]]},                                 # Gagarinova 36, juniper before the house, street photo
+    {"kind": "juniper", "pts": [[830.6, 15.2], [831.8, 15.4], [832.8, 12.2], [831.6, 11.8]]},                                 # Gagarinova 17
     {"kind": "flowers", "pts": [[-611.2, -196], [-610, -200.4], [-606.4, -202.6], [-602.2, -200.4], [-599.9, -195.5], [-600.2, -190.6], [-603.4, -188.2], [-607.6, -189], [-610.4, -192]]},   # Na Riadku island
     {"kind": "shrubs", "pts": [[-828.6, 0.6], [-826.4, -3.4], [-820.4, -10.6], [-818.6, -10.2], [-820.0, -6.4], [-824.6, 0.0], [-827.0, 1.6]]},   # island at Garáže
     {"kind": "perennials", "pts": [[80.6, -39.6], [87.6, -38.4], [92.6, -35.4], [88.4, -34], [82, -36.4]]},                     # Spoločenský dom, north side
@@ -277,6 +285,8 @@ SURFACES = [
     {"kind": "open", "pts": [[-3.0, -506.6], [-10.6, -510.8], [-11.4, -508.6], [-4.0, -505.0]]},            # Mládežnícka 21, see EXTRA_BARRIERS
     {"kind": "open", "pts": [[-203.4, -602.4], [-199.8, -602.4], [-199.6, -599], [-201.8, -590], [-206.0, -588.3], [-206.0, -590.4], [-203.4, -592.4], [-201.8, -600]]},   # Na Riadku 95
     {"kind": "open", "pts": [[-622.2, -153.6], [-625.6, -154.8], [-623.2, -165.8], [-604.0, -164.2], [-604.4, -161.4], [-621.2, -162.8]]},   # Pivovar 4, flower garden
+    {"kind": "open", "pts": [[-622.5, -155.6], [-609.5, -153.5], [-609.5, -158.0], [-622.5, -160.5]]},      # Hlavná 217, flowers up to the road
+    {"kind": "open", "pts": [[534.0, -466.5], [536.0, -465.0], [528.6, -459.8], [527.0, -461.4]]},          # Levárska, sheet fence instead (EXTRA_BARRIERS)
     {"kind": "open", "pts": [[-634.4, -151.2], [-629.8, -149.8], [-632.6, -139.6], [-635.6, -139.8]]},      # Pivovar, driveway
     {"kind": "open", "pts": [[321.6, 290.6], [323.8, 290.6], [322.6, 267.6], [320.2, 267.6]]},              # Továrenská 2, trees beside the house
     {"kind": "open", "pts": [[363.5, 443.5], [374.6, 443.5], [374.6, 463.0], [363.5, 463.0]]},              # Továrenská 15, baskets of stone instead (SeenPlaces.ts)
@@ -308,7 +318,10 @@ EXTRA_BARRIERS = [
     # Fences and gates in the Street View frames, placed by projecting the photo onto the ground
     {"kind": "panel", "color": "#93a0b0", "h": 2.2, "ribs": 1, "pts": [[526.9, -457.7], [521.0, -453.9]]},   # Levárska 60
     {"kind": "panel", "color": "#5d6772", "h": 2.2, "pts": [[521.0, -453.9], [515.6, -449.9]]},
-    {"kind": "panel", "color": "#8f4f38", "h": 2.4, "pts": [[781.9, -202.2], [788.8, -199.2]]},              # Štefánikova 12
+    {"kind": "panel", "color": "#93a0b0", "h": 2.1, "ribs": 1, "pts": [[534.5, -465.2], [528.05, -461.0], [526.9, -457.7]]},   # the sheets go on towards the camera
+    {"kind": "panel", "color": "#9aa0a6", "h": 1.9, "ribs": 1, "pts": [[851.4, 13.2], [853.5, 6.7]]},        # Gagarinova 36 / 38, grey slatted gate
+    {"kind": "railing", "color": "#7a5344", "h": 0.95, "pts": [[320.6, 299.6], [321.6, 299.0], [324.4, 290.5]]},   # Továrenská 2
+    {"kind": "panel", "color": "#a0553a", "h": 2.4, "frame": "steel", "pts": [[781.9, -202.2], [788.8, -199.2]]},              # Štefánikova 12
     {"kind": "panel", "color": "#e6e0da", "h": 2.1, "pts": [[323.8, 304.1], [321.6, 302.3]]},                # Továrenská 4
     {"kind": "panel", "color": "#5b3a30", "h": 2.1, "pts": [[321.6, 302.3], [321.5, 300.4]]},
     {"kind": "panel", "color": "#e6e0da", "h": 2.1, "pts": [[321.5, 300.4], [319.4, 298.2]]},
@@ -323,7 +336,7 @@ EXTRA_BARRIERS = [
     {"kind": "panel", "color": "#c0622f", "h": 1.9, "from": 0.95, "pts": [[-4.34, -507.91], [-3.68, -507.58]]},
     {"kind": "panel", "color": "#7a4a30", "h": 1.3, "ribs": 1, "pts": [[-34.94, -367.2], [-36.47, -379.5]]},   # 1. mája 15, brown pickets
     {"kind": "panel", "color": "#b9c0c4", "h": 2.6, "ribs": 1, "pts": [[442.0, -12.9], [438.6, -13.2]]},     # Záhorácka 25
-    {"kind": "panel", "color": "#a39a92", "h": 2.5, "pts": [[433.0, -14.0], [430.6, -14.4], [420.6, -16.3]]},
+    {"kind": "panel", "color": "#a39a92", "h": 2.5, "frame": "pillars", "pts": [[433.0, -14.0], [430.6, -14.4], [420.6, -16.3]]},
     {"kind": "panel", "color": "#a9a59c", "h": 0.5, "pts": [[-630.3, -157.0], [-631.3, -160.2], [-637.0, -155.3]]},   # Pivovar, low stone wall
     # Clipped hedges south of the church
     {"kind": "hedge", "h": 1.2, "pts": [[-42.1, 23.1], [-27.9, 26.9], [-30.7, 39.2], [-45.5, 34.0], [-42.1, 23.1]]},
@@ -570,12 +583,17 @@ def apply_seen(buildings):
             if b["kind"] == "house":
                 b["wall"] = measured.get(str(b["id"])) or mix[(b["id"] * 2654435761 >> 7) % len(mix)]
             continue
+        if "wall" not in seen and b["kind"] == "house":
+            b["wall"] = measured.get(str(b["id"])) or b["wall"]
         for key in ("wall", "facade", "dormer", "kind", "storeys", "roofColor", "door", "bays", "base", "balcony", "skylight", "blank"):
             if key in seen:
                 b[key] = seen[key]
         if seen.get("roof") == "mono" and b["roof"] != "mono" and (b.get("wings") or len(b["pts"]) == 4):
             b["roof"] = "mono"
-            b["wings"] = [[v for p in b["pts"] for v in p] + [0.7, 0]] if len(b["pts"]) == 4 else b["wings"][:1]
+            if len(b["pts"]) == 4:
+                b["wings"] = [[v for p in b["pts"] for v in p] + [0.7, 0]]
+            else:
+                b["wings"] = [over_all(b["wings"][0], b["pts"])]
         if "eave" in seen and b["h"] != seen["eave"]:
             # The ridge stays where the survey has it
             wings = b.get("wings", [])
@@ -586,6 +604,159 @@ def apply_seen(buildings):
                     w[8] = round(w[8] * k, 2)
             b["h"] = seen["eave"]
             b["heightSource"] = "observed-estimate"
+
+
+def paint_annexes(buildings):
+    """The survey sees a house and its wing as two roofs. An unnumbered part leaning on a house gets its render, and one as
+    tall as a second storey also its windows. That such a part belongs to the house is estimated from the shared wall."""
+    from shapely.geometry import Polygon
+    from shapely.strtree import STRtree
+    shapes = [Polygon(b["pts"]).buffer(0) for b in buildings]
+    tree = STRtree(shapes)
+    at = {id(b) for x, z, _ in OBSERVED_AT for b in buildings if inside(x, z, b["pts"])}
+    done = 0
+    for b, p in zip(buildings, shapes):
+        if b["kind"] != "shed" or b["num"] or b["name"] or b["area"] > 130 or id(b) in at or b["id"] in OBSERVED or b["id"] in GARAGE_DOORS:
+            continue
+        hosts = [(p.buffer(0.45).intersection(shapes[k]).area / 0.45, k) for k in tree.query(p.buffer(0.45)) if buildings[k]["kind"] == "house" and buildings[k]["num"]]
+        shared, k = max(hosts, default=(0, 0))
+        if shared < 2.5 or buildings[k]["street"] == "1. mája":
+            continue
+        b["wall"] = buildings[k]["wall"]
+        done += 1
+        if b["h"] >= 5 and buildings[k]["h"] >= 5:
+            b["kind"], b["door"] = "house", 0
+    print(f"  {done} annexes in the colour of their house")
+
+
+def close_yards(fences, buildings, barriers, roads):
+    """Where the lawn before a house is open, the yard still closes at the house line, from the corner to the neighbour.
+
+    Seen in the stored photos of Gagarinova 36, Štefánikova 12, 1. mája 15 and Mládežnícka 21; for all other houses it is
+    estimated. The end points are measured: house corners (lidar), plot boundaries (cadastre), neighbours."""
+    from shapely.geometry import LineString, Point, Polygon
+    from shapely.ops import nearest_points
+    from shapely.strtree import STRtree
+    with open(PARCELS_PATH, "r", encoding="utf-8") as f:
+        plots = [LineString(r["rings"][0]) for r in json.load(f) if len(r["rings"][0]) > 3]
+    streets = [(LineString(r["pts"]), r) for r in roads if r["drivable"] and r["name"] and len(r["pts"]) > 1]
+    st = STRtree([g for g, _ in streets])
+    shapes = [Polygon(b["pts"]).buffer(0) for b in buildings]
+    bt, pt = STRtree(shapes), STRtree(plots)
+    lines = [LineString(f["pts"]) for f in fences] + [LineString(b["pts"]) for b in barriers if len(b["pts"]) > 1]
+    lt = STRtree(lines)
+    placed = [LineString(b["pts"]) for b in EXTRA_BARRIERS]
+    ways = [LineString(r["pts"]).buffer(1.2 if not r["drivable"] else r["width"] / 2 + 0.6) for r in roads if len(r["pts"]) > 1]
+    wt = STRtree(ways)
+    out = []
+    crosses = lambda g, tree, geoms: [geoms[k].intersection(g) for k in tree.query(g, predicate="intersects")]
+    for b, p in zip(buildings, shapes):
+        # Houses in the photos have their fences in EXTRA_BARRIERS
+        if b["kind"] != "house" or not b["num"] or b["area"] < 40 or b["id"] in OBSERVED:
+            continue
+        c = Point(b["cx"], b["cz"])
+        near = [k for k in st.query(c.buffer(45)) if streets[k][1]["name"] == b["street"]] or list(st.query(c.buffer(35)))
+        if not near:
+            continue
+        k = min(near, key=lambda k: streets[k][0].distance(c))
+        line, road = streets[k]
+        s = line.project(c)
+        a, e = line.interpolate(max(0, s - 2)), line.interpolate(s + 2)
+        ln = a.distance(e) or 1
+        ux, uz = (e.x - a.x) / ln, (e.y - a.y) / ln
+        foot = line.interpolate(s)
+        nx, nz = -uz, ux
+        if (foot.x - c.x) * nx + (foot.y - c.y) * nz < 0:
+            nx, nz = -nx, -nz
+        deep = [x * nx + z * nz for x, z in b["pts"]]
+        # A metre behind the front corner
+        v = max(deep) - 1.0
+        if foot.x * nx + foot.y * nz - v > 32:
+            continue
+        for sign in (1, -1):
+            dx, dz = ux * sign, uz * sign
+            u0 = b["cx"] * dx + b["cz"] * dz
+            at = lambda t: (dx * (u0 + t) + nx * v, dz * (u0 + t) + nz * v)
+            along = lambda x, z: x * dx + z * dz - u0
+            ray = LineString([at(-30), at(45)])
+            spans = []
+            for j in bt.query(ray, predicate="intersects"):
+                for g in getattr(shapes[j].intersection(ray), "geoms", [shapes[j].intersection(ray)]):
+                    if g.length > 0.05:
+                        t = sorted(along(*q) for q in g.coords)
+                        spans.append((t[0], t[-1], j))
+            own = [t for t in spans if shapes[t[2]] is p]
+            if not own:
+                continue
+            start = max(t[1] for t in own)
+            end = None
+            for t0, t1, _ in sorted(spans):
+                if t1 <= start:
+                    continue
+                if t0 - start < 0.8:
+                    start = max(start, t1)   # wing or neighbour standing against it
+                else:
+                    end = t0
+                    break
+            reach = min(end if end is not None else 99, start + 16)
+            gap = LineString([at(start + 0.02), at(reach)])
+            stops = [along(*q) for g in crosses(gap, lt, lines) for h in getattr(g, "geoms", [g]) for q in h.coords]
+            tail = None
+            if stops:
+                reach = min(stops)
+            elif end is None or end > start + 16:
+                # Nothing to lean on: up to the plot boundary, and on to the side fence if that begins a little further back
+                edge = [t for g in crosses(gap, pt, plots) for h in getattr(g, "geoms", [g]) for q in h.coords for t in [along(*q)] if t > start + 0.8]
+                if not edge:
+                    continue
+                reach = min(edge)
+                tip = Point(at(reach))
+                close = min((lines[j] for j in lt.query(tip.buffer(3.2))), key=lambda g: g.distance(tip), default=None)
+                if close is not None and 0.3 < close.distance(tip) < 3.2:
+                    q = nearest_points(close, tip)[0]
+                    tail = (q.x, q.y)
+            length = reach - start
+            if not 0.8 <= length <= 16:
+                continue
+            path = LineString([at(start), at(reach)])
+            # Running along a slanting house wall, or doubling a fence that is there
+            spots = [path.interpolate(t, normalized=True) for t in (0.3, 0.6, 0.95)]
+            beside = [lines[j] for j in lt.query(path.buffer(1.3), predicate="intersects")]
+            if length > 1.6 and any(all(g.distance(q) < 1.2 for q in spots) for g in beside + [p]):
+                continue
+            if any(all(g.distance(q) < 5 for q in spots) for g in placed):
+                continue
+            middle = path.interpolate(0.5, normalized=True)
+            # Already closed towards the street, or a way leads through
+            out_there = line.interpolate(line.project(middle))
+            sight = [LineString([q, out_there]) for q in (middle, path.interpolate(0.25, normalized=True), path.interpolate(0.75, normalized=True))]
+            if any(len(lt.query(q, predicate="intersects")) for q in sight) or len(wt.query(path, predicate="intersects")):
+                continue
+            if any(shapes[j].intersection(sight[0]).length > 0.5 for j in bt.query(sight[0], predicate="intersects")):
+                continue
+            pts = [list(at(start)), list(at(reach))] + ([list(tail)] if tail else [])
+            fence = {"pts": [[round(x, 2), round(z, 2)] for x, z in pts], "front": "high", "s": road["name"]}
+            if length > 3.2:
+                fence["gate"] = round(min(length / 2, 2.4), 1)   # the drive runs along the house
+            out.append(fence)
+            lines.append(LineString(pts))
+        if len(lines) != len(lt.geometries):
+            lt = STRtree(lines)
+    print(f"  {len(out)} yards closed at the house line, {sum(LineString(f['pts']).length for f in out):.0f} m")
+    return fences + out
+
+
+def over_all(wing, pts):
+    """One lean-to roof, stretched from its own rectangle over the whole outline and cut to the walls (64)."""
+    x, z = wing[0], wing[1]
+    ln = math.hypot(wing[2] - x, wing[3] - z)
+    ux, uz = (wing[2] - x) / ln, (wing[3] - z) / ln
+    side = 1 if -(wing[6] - x) * uz + (wing[7] - z) * ux > 0 else -1
+    u = [(p[0] - x) * ux + (p[1] - z) * uz for p in pts]
+    v = [(-(p[0] - x) * uz + (p[1] - z) * ux) * side for p in pts]
+    at = lambda a, b: (round(x + ux * a - uz * b * side, 2), round(z + uz * a + ux * b * side, 2))
+    corners = [at(min(u), min(v)), at(max(u), min(v)), at(max(u), max(v)), at(min(u), max(v))]
+    return [c for p in corners for c in p] + [wing[8], 64]
 
 
 def split_houses(buildings):
@@ -944,6 +1115,7 @@ def main():
     apply_seen(buildings)
 
     buildings = drop_doubles([b for b in buildings if b["id"] not in NOT_BUILDINGS])
+    paint_annexes(buildings)
     covered = by_square(buildings)
     city_limits = []
 
@@ -1073,7 +1245,9 @@ def main():
     plot_fences = [f for f in plot_fences if not any(s["kind"] == "open" and inside(*middle(f["pts"]), s["pts"]) for s in SURFACES)
                    and not any(inside(*middle(f["pts"]), area) for area in NO_FENCES)]
     with open(OPENINGS_PATH, "r", encoding="utf-8") as f:
-        plot_fences = open_ways(plot_fences, roads, json.load(f)["openings"])
+        openings = json.load(f)["openings"]
+    plot_fences = close_yards(open_ways(plot_fences, roads, openings), buildings, barriers + EXTRA_BARRIERS, roads)
+    plot_fences = [f for f in plot_fences if not any(s["kind"] == "open" and inside(*middle(f["pts"]), s["pts"]) for s in SURFACES)]
     barriers = open_ways(barriers, roads)
     with open(GRAVES_PATH, "r", encoding="utf-8") as f:
         graves = json.load(f)

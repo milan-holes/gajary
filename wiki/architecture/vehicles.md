@@ -28,6 +28,8 @@ bicycles were buried up to a third of the wheel. See [Paving](world-building.md#
 the right half, two-wheelers 0.7 m from the edge. Cars slow down behind a rider and swing round to the left. A rider who meets something at the edge keeps to the middle for a while; only when that does not help do they
 turn back. Cars stop for a player nearby, riders only for one who stands in their way.
 
+`closeStreets` empties the streets for the [tractor race](minigames.md#need-for-tractor). A vehicle with `puppet` is moved by somebody else, a rival or another [player](online.md): the traffic code leaves it alone and it cannot be stolen.
+
 ## Riders
 
 `Riders` puts villagers on bicycles and scooters: a quarter of the number of villagers plus one, twelve at most, two in five on a scooter. They stay between about 25 and 190 m around the player; whoever is left behind

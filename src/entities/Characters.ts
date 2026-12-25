@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { settings, tidyName } from '../settings';
+import { tidyName } from '../names';
+import { settings } from '../settings';
 import { Humanoid, PLAYER_LOOK, type Look } from './Humanoid';
 
 /** Someone the player can be. All of them are invented types, not people from the village. */
@@ -45,6 +46,9 @@ export const HEROES: Hero[] = [
 export const hero = (): Hero => HEROES.find((h) => h.id === settings.hero) ?? HEROES[0];
 
 /** The name the player typed, or else the kind of character. */
+/** The look of a character by its id; the first one if this version does not know it. */
+export const lookOf = (id: string): Look => (HEROES.find((h) => h.id === id) ?? HEROES[0]).look;
+
 export const heroName = (): string => tidyName(settings.name) || (settings.lang === 'en' ? hero().en : hero().sk);
 
 /** Slovak past tense and adjectives follow the character: `gendered('Vystúpil', 'Vystúpila')`. */

@@ -158,6 +158,8 @@ export interface Vehicle {
   stuck: number;
   /** Driven by the bus line, not by the traffic code. */
   onLine?: boolean;
+  /** Moved by somebody else: a rival in the race, or a player on another computer. */
+  puppet?: boolean;
 }
 
 /** Vehicle name in the player's language. */
@@ -168,6 +170,8 @@ export function vehicleName(v: Vehicle): string {
   };
   return tr(v.spec.name, en[v.spec.kind] ?? v.spec.name);
 }
+
+export const isVehicleKind = (kind: string): kind is VehicleKind => kind in SPECS;
 
 export interface DriveControls {
   throttle: number; // -1..1
@@ -730,6 +734,24 @@ export class VehicleSystem {
     return { pose: v.spec.bike, saddle: m.saddle, seatZ: m.seatZ, grip: m.grip, crank: v.crankAngle, steer: v.steerAngle, turn: v.frontWheels[0].rotation.y, frame: v.mesh };
   }
 
+  /** Cars waiting outside the village while the streets are closed for a race. */
+  private readonly waiting = new Map<Vehicle, RoadData>();
+
+  /** Take the traffic off the streets, or let it back in. Bicycles, the bus and the police stay. */
+  public closeStreets(closed: boolean): void {
+    const away = 9000;
+    if (closed) {
+      for (const v of this.vehicles) {
+        if (!v.aiRoad || v.spec.bike || v.onLine || v.isPolice || v.isPlayer || this.waiting.has(v)) continue;
+        this.waiting.set(v, v.aiRoad);
+        Object.assign(v, { aiRoad: undefined, parked: true, speed: 0, x: v.x + away });
+      }
+      return;
+    }
+    for (const [v, road] of this.waiting) if (this.vehicles.includes(v)) Object.assign(v, { aiRoad: road, parked: false, x: v.x - away });
+    this.waiting.clear();
+  }
+
   public remove(v: Vehicle): void {
     this.vehicles.splice(this.vehicles.indexOf(v), 1);
     v.mesh.removeFromParent();
@@ -762,6 +784,8 @@ export class VehicleSystem {
     for (const v of this.vehicles) {
       // Measured from the bodywork, so a bicycle beside a car can still be picked
       const d = Math.max(0, Math.hypot(v.x - x, v.z - z) - v.spec.length * 0.35) ** 2;
+      // Other players and rivals in a race keep their seats
+      if (v.puppet) continue;
       // A rider has to be caught by the sleeve
       if (v.ridden && d > 9) continue;
       if (d < bestD) {
@@ -836,7 +860,7 @@ export class VehicleSystem {
         this.updatePoliceChaseAI(v, dt, playerPos, wantedLevel, onPoliceBustAttempt);
       } else if (v.aiRoad) {
         this.updateTrafficAI(v, dt, playerPos);
-      } else if (!v.onLine) {
+      } else if (!v.onLine && !v.puppet) {
         // Parked vehicle friction settle
         v.speed *= Math.max(0, 1 - dt * 4);
       }

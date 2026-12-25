@@ -1,82 +1,16 @@
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+import { openGame } from './open';
 
 /**
  * Plays the real game in a headless browser. The clock is held: each test lets a given number of seconds pass in the village, so the
  * result does not depend on how fast the computer draws. The aerial photograph is not loaded, nothing leaves the computer.
  */
 
-interface Person { x: number; z: number; role: string; mood: string; brave?: boolean; knockedDown: number }
-interface Machine { x: number; z: number; yaw: number; speed: number; ridden?: boolean; parked: boolean; spec: { kind: string; height: number } }
-/** Private parts of the game the tests look at. */
-interface Game {
-  playerPeds: { state: { x: number; y: number; z: number; yaw: number; hp: number }; others: (Person & { roamer: boolean; gone: boolean; robbed: number })[]; peds: Person[]; swimming: boolean };
-  fishing: { phase: string; left: number; caught: number };
-  dayNight: { set(hour: number): void };
-  match: { running: boolean; left: number; score: [number, number] };
-  world: { roadBlocks: { x: number; z: number; yaw: number }[]; resolveCircleCollision(x: number, z: number, r: number): { hit: boolean }; roomAt(x: number, z: number): { id: string } | null; lakes: { waters: { name: string; cx: number; cz: number }[]; under(x: number, z: number): object | null } };
-  missions: { activeMission: { title: string } | null };
-  startMission(): void;
-  stopMission(): void;
-  vehicleSystem: { vehicles: Machine[] };
-  riders: { list: { v: Machine; body: { root: { visible: boolean } } }[] };
-  activeVehicle: Machine | null;
-  camera: { position: { x: number; y: number; z: number }; near: number };
-  updateCamera(dt: number): void;
-  cash: number;
-  wantedLevel: number;
-  cameraYaw: number;
-  command(code: string): void;
-  fastTravel(x: number, z: number, label: string, yaw?: number): void;
-  updateSimulation(dt: number, time: number): void;
-}
-declare global {
-  interface Window { game: Game; pass: (seconds: number) => void; opened: string[]; yaw: number }
-}
-
-/** Stands in for every tile of the aerial photograph. */
-const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
-
-let browser: Browser, page: Page;
-const faults: string[] = [];
-const text = (id: string) => page.evaluate((i) => document.getElementById(i)?.textContent?.trim() ?? '', id);
+let browser: Browser, page: Page, faults: string[], text: (id: string) => Promise<string>;
 
 beforeAll(async () => {
-  // A desktop session is not needed, and under WSL it makes the drawing hang
-  const { DISPLAY: _x, WAYLAND_DISPLAY: _w, ...env } = process.env as Record<string, string>;
-  browser = await chromium.launch({ env, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const context = await browser.newContext({ viewport: { width: 640, height: 360 }, locale: 'sk-SK', reducedMotion: 'reduce' });
-  page = await context.newPage();
-  page.on('pageerror', (e) => faults.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && faults.push(m.text()));
-  await page.route((url) => url.hostname !== '127.0.0.1', (r) => r.fulfill({ contentType: 'image/png', body: PIXEL, headers: { 'access-control-allow-origin': '*' } }));
-  await page.route('**/src/main.ts*', async (r) => {
-    const answer = await r.fetch();
-    const code = await answer.text();
-    const held = code.replace('new GtaGajaryGame();', 'window.game = new GtaGajaryGame();').replace('requestAnimationFrame(this.animate);', '');
-    if (held.length === code.length) throw new Error('main.ts no longer has the lines this test holds on to');
-    await r.fulfill({ response: answer, body: held });
-  });
-  await page.addInitScript(() => {
-    localStorage.setItem('gta-gajary-settings', JSON.stringify({ quality: 'low', lang: 'sk' }));
-    // A headless browser that has caught the mouse sends itself mouse events without end, until nothing else gets through.
-    // The game can do without: it is refused after Esc and in embedded pages as well
-    Element.prototype.requestPointerLock = () => Promise.reject(new Error('refused by the test'));
-    window.opened = [];
-    window.open = (url) => { window.opened.push(String(url)); return null; };
-    let time = 0;
-    window.pass = (seconds) => { for (let t = 0; t < seconds; t += 1 / 30) window.game.updateSimulation(1 / 30, (time += 1 / 30)); };
-  });
-  await page.goto(inject('url'));
-  // Without a graphics card blurred and moving panels take most of the time, and the picture itself is not looked at
-  await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; backdrop-filter: none !important } canvas { visibility: hidden !important }' });
-  // Building the village takes some twenty seconds; an error on the way ends the wait at once
-  const ready = () => page.evaluate(() => !(document.getElementById('btn-play') as HTMLButtonElement).disabled);
-  for (let i = 0; i < 200 && !(await ready()); i++) {
-    if (faults.length) throw new Error(`The game does not start: ${faults.join('; ')}`);
-    await page.waitForTimeout(500);
-  }
-  if (!(await ready())) throw new Error(`The game does not start: ${await text('btn-play')}`);
+  ({ browser, page, faults, text } = await openGame(inject('url')));
 });
 
 afterAll(async () => {
@@ -289,6 +223,20 @@ describe('the game', () => {
     expect(r.inside.high).toBeGreaterThan(1);
   });
 
+  it('climbs over the wall of the football ground', async () => {
+    // Looking east, the wall two metres high runs north to south at x = -179.6
+    await page.evaluate(() => { window.game.fastTravel(-180.5, -580, 'wall', Math.PI / 2); window.pass(0.4); });
+    expect(await text('interaction-prompt')).toMatch(/Preliezť/);
+    await page.keyboard.down('Space');
+    const top = await page.evaluate(() => { let y = 0; for (let i = 0; i < 24; i++) { window.pass(0.034); y = Math.max(y, window.game.playerPeds.state.y); } return y; });
+    await page.keyboard.up('Space');
+    const at = await page.evaluate(() => { window.pass(1.5); const s = window.game.playerPeds.state; return { x: s.x, y: s.y, hit: window.game.world.resolveCircleCollision(s.x, s.z, 0.35).hit }; });
+    expect(top).toBeGreaterThan(1.4);
+    expect(at.x).toBeGreaterThan(-179.4);
+    expect(at.y).toBeLessThan(0.3);
+    expect(at.hit).toBe(false);
+  });
+
   it('hides the mission card and brings it back', async () => {
     const shown = () => page.evaluate(() => { window.pass(0.1); return ['mission-box', 'btn-show-mission'].map((i) => getComputedStyle(document.getElementById(i)!).display !== 'none'); });
     expect(await shown()).toEqual([true, false]);
@@ -314,7 +262,17 @@ describe('the game', () => {
       return window.opened;
     });
     expect(urls).toHaveLength(2);
-    for (const u of urls) expect(u).toMatch(/^https:\/\/github\.com\/milan-holes\/gta-gajary\/issues\/new\?/);
+    for (const u of urls) expect(u).toMatch(/^https:\/\/github\.com\/milan-holes\/gajary\/issues\/new\?/);
+  });
+
+  it('names its author in the settings', async () => {
+    const link = await page.evaluate(() => {
+      window.game.command('KeyO');
+      const a = document.querySelector<HTMLAnchorElement>('#author-link')!, out = [a.textContent, a.href, a.target, a.rel];
+      document.getElementById('btn-close-settings')!.click();
+      return out;
+    });
+    expect(link).toEqual(['Milan Holes', 'https://www.linkedin.com/in/milanholes/', '_blank', 'noopener']);
   });
 
   it('speaks English when told to', async () => {

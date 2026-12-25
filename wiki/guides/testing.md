@@ -1,7 +1,7 @@
 ---
 title: "Testing"
 type: guide
-summary: "Lint, unit tests and the browser test: what each one checks, how to run them, how to add one, and their traps."
+summary: "Lint, unit tests and the browser tests: what each one checks, how to run them, how to add one, and their traps."
 updated: 2026-12-25
 tracks: [tests/**/*.ts, eslint.config.js, vitest.config.ts, vitest.browser.config.ts]
 ---
@@ -12,9 +12,9 @@ tracks: [tests/**/*.ts, eslint.config.js, vitest.config.ts, vitest.browser.confi
 |---|---|---|
 | `npm run typecheck` | TypeScript for the game, the tests and the offline worker | 10 s |
 | `npm run lint` | ESLint with the recommended typed rules plus a few of our own; no rules on layout | 15 s |
-| `npm test` | Unit tests without a browser (`tests/unit`) | 30 s |
-| `npm run test:browser` | Plays the real game in headless Chromium (`tests/browser`) | 35 s |
-| `npm run check` | All of it | 95 s |
+| `npm test` | Unit tests without a browser (`tests/unit`) | 30 to 80 s, by load |
+| `npm run test:browser` | Plays the real game in headless Chromium (`tests/browser`), two files side by side | 60 s |
+| `npm run check` | All of it | 2 to 3 min |
 
 The browser test needs Chromium once: `npx playwright install chromium`.
 
@@ -26,11 +26,14 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `ground`: wheels of every parked vehicle touch the drawn surface, and no bicycle stands in anything. It reads the finished scenery, not the lookup under test.
 - `riders`: 90 seconds of traffic in which bicycles and scooters keep to their streets and every car gets on; theft and accident; hands on the bar of all four two-wheelers for three body heights.
 - `nature`: in and out of three ponds, dry over and wet under the bridges, animals stay where they belong, drunks come only when switched on. `fishing`: the rules.
+- `climbing`: which walls are climbed and which not, never through the wall, and most garden fences of the village in both directions. `floors`: storeys as high as real rooms, and split roofs that stay one house.
 - `match`, `fight`: the rules, and eight whole matches with fixed dice in which both sides score.
+- `gates`: gates, doorbells, gossipers, falling beside a wall. `minigames`: drinking, the contest and a whole race. `online`: two players and a real server, kick, ban, delete, what is stored. `release`: versions and changelog.
 - `texts`: both languages, the start screen, settings, names, and that a report never holds the name of the character.
 - `browser/game`: start at a chosen place, walk, drive, wake a drunk, lose a fight, hit a villager, play a match, meet a roadblock, start and stop a mission,
-  swim, catch a fish, steal a scooter from its rider, see through the character's eyes, hide the mission box, meet the drunks of the night,
+  swim, catch a fish, climb the wall of the football ground, steal a scooter from its rider, see through the character's eyes, hide the mission box, meet the drunks of the night,
   open the report form, switch to English; no error may appear.
+- `browser/village`: a second player on a real connection, a gate, doorbells, gossipers, a fight to the ground, beer and blur, both minigames, news, remembered settings.
 
 On the first run they found four fast-travel points inside walls.
 
@@ -40,7 +43,7 @@ On the first run they found four fast-travel points inside walls.
   village from the church.
 - The browser test refuses the game's wish to catch the mouse. Headless Chromium with a caught mouse keeps its compositor thread at 100 % and grows without end; key presses then take up to a minute (measured 2026-12-25, not a fault of the game).
   A run cut off half-way leaves a `node (vitest` process that keeps a core busy; stop it.
-- The browser test replaces two exact strings in `src/main.ts` to hold the clock, and lets time pass with `window.pass(seconds)`. It starts its own web server and
+- `tests/browser/open.ts` opens the game for both files. It replaces two exact strings in `src/main.ts` to hold the clock, and lets time pass with `window.pass(seconds)`. It starts its own web server and
   loads nothing from the internet.
 
 ## Checks by hand
@@ -51,6 +54,7 @@ render, read the canvas. Not covered by tests: draw calls ([Performance](../arch
 
 ## Traps
 
+- Now and then a picture taken with `page.screenshot` never comes back although the page answers. Take it again, or read the page instead.
 - Without a graphics card blurred panels, animations and frames eat all time; the browser test switches them off. Remove `DISPLAY` and `WAYLAND_DISPLAY` under WSL.
 - A web server inside a test worker hangs. It runs in the global set-up instead.
 - A test run that is killed can leave a spinning `node (vitest)` or Chromium behind. That makes the next run look like a hang: `pgrep -af vitest`.

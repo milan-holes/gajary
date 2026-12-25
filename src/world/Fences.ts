@@ -1,7 +1,9 @@
 import * as THREE from 'three';
-import type { BarrierData } from '../types';
+import type { BarrierData, ColliderBox } from '../types';
+import { MeshBucket } from './Footprint';
+import { addHedge, leafTexture } from './Hedge';
 
-export type AddWall = (x1: number, z1: number, x2: number, z2: number, thick: number, top: number, wet?: 'shore' | 'rail') => void;
+export type AddWall = (x1: number, z1: number, x2: number, z2: number, thick: number, top: number, wet?: 'shore' | 'rail') => ColliderBox;
 
 /** Welded-mesh panel: 2.5 m wide, alpha-cut wires between flat steel posts. */
 export function meshPanelTexture(): THREE.CanvasTexture {
@@ -30,12 +32,12 @@ export function buildBarriers(barriers: BarrierData[], addWall: AddWall): THREE.
   const mats = {
     wall: new THREE.MeshLambertMaterial({ color: 0xffffff }),
     coping: new THREE.MeshLambertMaterial({ color: 0xa8a297 }),
-    hedge: new THREE.MeshLambertMaterial({ color: 0x50693a }),
     post: new THREE.MeshLambertMaterial({ color: 0x2b5437 }),
     base: new THREE.MeshLambertMaterial({ color: 0xb4b0a7 }),
     mesh: new THREE.MeshLambertMaterial({ map: meshPanelTexture(), transparent: true, side: THREE.DoubleSide, depthWrite: false }),
   };
-  const inst: Record<'wall' | 'coping' | 'hedge' | 'post' | 'base', THREE.Matrix4[]> = { wall: [], coping: [], hedge: [], post: [], base: [] };
+  const inst: Record<'wall' | 'coping' | 'post' | 'base', THREE.Matrix4[]> = { wall: [], coping: [], post: [], base: [] };
+  const hedges = new MeshBucket();
   const d = new THREE.Object3D();
   const put = (list: THREE.Matrix4[], x: number, y: number, z: number, yaw: number, sx: number, sy: number, sz: number) => {
     d.position.set(x, y, z);
@@ -87,12 +89,36 @@ export function buildBarriers(barriers: BarrierData[], addWall: AddWall): THREE.
             tints.push(dark);
           }
         }
+        if (b.frame) {
+          // Steel frame round the sheets, or pillars and coping of a block wall
+          const n = Math.max(1, Math.round(len / 1.9)), [dark, w, d] = b.frame === 'steel' ? [tint.clone().multiplyScalar(0.7), 0.07, 0.17] : [tint.clone().multiplyScalar(0.86), 0.34, 0.22];
+          for (let k = 0; k <= n; k++) {
+            put(inst.wall, x1 + ((x2 - x1) * k) / n, (top + 0.04) / 2, z1 + ((z2 - z1) * k) / n, yaw, w, top + 0.04, d);
+            tints.push(dark);
+          }
+          for (const y of b.frame === 'steel' ? [0.12, top * 0.5, top - 0.04] : [top + 0.03]) {
+            put(inst.wall, mx, y, mz, yaw, len, 0.07, d);
+            tints.push(dark);
+          }
+        }
         addWall(x1, z1, x2, z2, 0.15, top);
+        continue;
+      }
+      if (b.kind === 'railing') {
+        // Low steel railing of thin bars
+        const top = b.h ?? 0.95, tint = new THREE.Color(b.color ?? 0x6d4a3a), n = Math.max(1, Math.round(len / 0.16));
+        for (const y of [0.14, top]) { put(inst.wall, mx, y, mz, yaw, len, 0.035, 0.035); tints.push(tint); }
+        for (let k = 0; k <= n; k++) {
+          const w = k % 12 === 0 || k === n ? 0.05 : 0.016;
+          put(inst.wall, x1 + ((x2 - x1) * k) / n, top / 2, z1 + ((z2 - z1) * k) / n, yaw, w, top, w);
+          tints.push(tint);
+        }
+        addWall(x1, z1, x2, z2, 0.1, top);
         continue;
       }
       if (b.kind === 'hedge') {
         const top = b.h ?? 1.4;
-        put(inst.hedge, mx, top / 2, mz, yaw, len + 0.4, top, 0.8);
+        addHedge(hedges, [x1, z1], [x2, z2], top, 0.8);
         addWall(x1, z1, x2, z2, 0.7, top);
         continue;
       }
@@ -107,7 +133,9 @@ export function buildBarriers(barriers: BarrierData[], addWall: AddWall): THREE.
     }
   }
 
-  for (const key of ['wall', 'coping', 'hedge', 'post', 'base'] as const) {
+  const leaves = hedges.build(new THREE.MeshLambertMaterial({ map: leafTexture(), vertexColors: true, side: THREE.DoubleSide }));
+  if (leaves) group.add(leaves);
+  for (const key of ['wall', 'coping', 'post', 'base'] as const) {
     if (!inst[key].length) continue;
     const m = new THREE.InstancedMesh(box, mats[key], inst[key].length);
     inst[key].forEach((mat, i) => m.setMatrixAt(i, mat));

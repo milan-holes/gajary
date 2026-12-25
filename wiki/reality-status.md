@@ -21,11 +21,13 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | Wall colour, 463 houses | Estimated | Strip of wall visible from the air | White, light or tinted is reliable, the shade is not |
 | Wall colour, the rest | **Guess** | Drawn from the measured mix | |
 | Windows, doors, chimneys | **Guess** | Style by age and house id; real only where a photo shows them | |
+| Floors, raised cellars, steps to the door | Estimated | Measured wall height, usual room height | See [World building](architecture/world-building.md#floors-of-a-house) |
 | Street lines | Measured | OSM, nine ways re-centred on the orthophoto | 28 of 932 camera positions lie off the carriageway |
 | Street widths | Estimated | Aerial cross-sections of 59 ways | |
 | Street names, house numbers | Real | OSM | All but 3 numbers stand on a building |
 | [Plot fence](data/plot-fences.md) lines | Measured | Cadastre | A line may have no fence in reality |
 | Gates in fences | Estimated | Least green spot in the orthophoto | |
+| Fences that close a yard at the house line | Estimated | House corners, cadastre; seen in four pictures | 340 yards |
 | Kind, height, colour of fences | **Guess** | Usual look of the street | Real only near the 16 pictures |
 | Trees | Estimated | Detected from the air | Too few in the leafless eastern half |
 | Bus stops and the streets of [line 260](architecture/bus-line-260.md) | Real | OSM, orthophoto, municipal photos | |
@@ -39,6 +41,7 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | [Animals and fish](architecture/nature.md) | Invented | | Kinds usual in Slovak villages and ponds; numbers and places are a **guess** |
 | [Špek](places/spek.md): waters, dam, two footbridges | Measured | OSM, orthophoto 2020 | Third bridge, plants and depth are a guess |
 | Houses at two corners of 1. mája and Mládežnícka | Observed | [One picture each](places/streets.md#the-two-photographed-corners) | About 0.5 m along the wall |
+| [Gossipers, doorbells, minigames](architecture/minigames.md), what people say | Invented | Wishes of the user | The course of the race runs on real streets |
 | Police roadblocks, drunks, match, kits | Invented | Part of the game | |
 | Openings in fences so that houses can be reached | Estimated | Shortest way through | 73 places |
 | Transformer tower Ts-1 | Observed | Audit note, OSM outline | Which building it is and its height are estimated |

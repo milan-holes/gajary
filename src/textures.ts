@@ -298,14 +298,15 @@ export function createTextureBundle(): TextureBundle {
       const lw = inner * part;
       const lh = top + h - 9 - y0;
       const glass = ctx.createLinearGradient(x, y0, x + lw * 0.6, y0 + lh);
-      glass.addColorStop(0, '#8fa3b1');
-      glass.addColorStop(0.45, '#46535e');
-      glass.addColorStop(1, '#262e35');
+      // By day the panes mirror the sky; the street photos show them grey-blue, never black
+      glass.addColorStop(0, '#b3c2cc');
+      glass.addColorStop(0.45, '#71818c');
+      glass.addColorStop(1, '#46535d');
       ctx.fillStyle = glass;
       ctx.fillRect(x, y0, lw, lh);
       // Net curtain
-      ctx.fillStyle = 'rgba(238,236,228,0.3)';
-      ctx.fillRect(x, y0, lw, lh * 0.56);
+      ctx.fillStyle = 'rgba(238,236,228,0.42)';
+      ctx.fillRect(x, y0, lw, lh * 0.62);
       ctx.strokeStyle = 'rgba(0,0,0,0.35)';
       ctx.lineWidth = 2;
       ctx.strokeRect(x, y0, lw, lh);

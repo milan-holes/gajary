@@ -24,7 +24,7 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
     rules: { 'no-console': ['error', { allow: ['warn', 'error', 'info'] }] },
   },
-  { files: ['**/*.{js,mjs}', 'pwa/**/*.ts', '*.config.ts'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
+  { files: ['**/*.{js,mjs}', 'pwa/**/*.ts', 'server/**/*.ts', '*.config.ts'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
   { files: ['pwa/service-worker.js'], languageOptions: { globals: globals.serviceworker } },
   {
     rules: {

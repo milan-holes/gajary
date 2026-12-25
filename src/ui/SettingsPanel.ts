@@ -1,8 +1,13 @@
 import { tr } from '../i18n';
 import { app, check, install, isApple, isInstalled, onApp, restart, version } from '../offline';
+import { analyticsOffered } from '../analytics';
+import { released } from '../changelog';
 import { heroPicker } from './HeroPicker';
 import { openReport } from './Report';
 import { autoPreset, onSettings, setSettings, settings, type Quality } from '../settings';
+
+/** Who made the game. */
+const AUTHOR = { name: 'Milan Holes', url: 'https://www.linkedin.com/in/milanholes/' };
 
 type Choice = [value: string, sk: string, en: string];
 
@@ -13,7 +18,7 @@ export class SettingsPanel {
 
   private appBox: HTMLElement | null = null;
 
-  constructor(private readonly onClose: () => void) {
+  constructor(private readonly onClose: () => void, private readonly forgetOnline: () => void) {
     document.getElementById('btn-close-settings')!.addEventListener('click', () => this.close());
     this.root.addEventListener('click', (e) => e.target === this.root && this.close());
     for (const b of document.querySelectorAll('.open-settings')) b.addEventListener('click', () => this.open());
@@ -49,6 +54,20 @@ export class SettingsPanel {
     this.pills('camera', tr('Pohľad (kláves C)', 'View (key C)'), [['classic', 'Spoza postavy', 'From behind'], ['first', 'Z vlastných očí', 'First person'], ['close', 'Zblízka', 'Close'], ['high', 'Zhora', 'From above']]);
     this.check('missionBox', tr('Ukázať okno s misiou', 'Show the mission card'));
     this.check('nightDrunks', tr('Po polnoci chodia po obci opití', 'Drunks roam the village after midnight'));
+
+    this.check('satellite', tr('Letecká snímka na zemi (kláves G)', 'Aerial photo on the ground (key G)'));
+
+    this.head('Online');
+    this.check('online', tr('Hrať s ostatnými', 'Play with others'));
+    this.check('pvp', tr('Bitky s hráčmi (vypnuté: nikoho neudrieš a nikto neudrie teba)', 'Fights with players (off: you cannot hit anybody, nobody can hit you)'));
+    this.line(tr('Server si o online hráčoch pamätá meno, postavu, časy prihlásenia a odohraný čas. Kto rok nehrá, je zabudnutý.', 'About online players the server remembers name, character, login times and time played. Whoever does not play for a year is forgotten.'));
+    this.button('forget-online', tr('🗑️ Vymazať môj online profil', '🗑️ Delete my online profile'), this.forgetOnline, !settings.online);
+    if (analyticsOffered) {
+      const id = 'set-analytics', r = this.row(tr('Google Analytics smie počítať moje návštevy', 'Google Analytics may count my visits'), id), i = document.createElement('input');
+      Object.assign(i, { type: 'checkbox', id, checked: settings.analytics === 'yes' });
+      i.addEventListener('change', () => setSettings({ analytics: i.checked ? 'yes' : 'no' }));
+      r.appendChild(i);
+    }
 
     this.head(tr('Grafika', 'Graphics'));
     const auto = { low: tr('nízka', 'low'), medium: tr('stredná', 'medium'), high: tr('vysoká', 'high') }[autoPreset()];
@@ -95,9 +114,17 @@ export class SettingsPanel {
     }
 
     this.head(tr('Aplikácia', 'App'));
+    this.button('settings-news', tr('📰 Čo je nové v hre', '📰 What is new in the game'), () => document.querySelector<HTMLElement>('.open-news')!.click());
     this.appBox = document.createElement('div');
     this.body.appendChild(this.appBox);
     this.drawApp();
+
+    this.head(tr('O hre', 'About the game'));
+    const about = document.createElement('p'), author = document.createElement('a');
+    about.className = 'app-line';
+    Object.assign(author, { id: 'author-link', href: AUTHOR.url, target: '_blank', rel: 'noopener', textContent: AUTHOR.name });
+    about.append(tr('Hru vytvoril ', 'Developed by '), author, ' (LinkedIn).');
+    this.body.appendChild(about);
     this.body.scrollTop = scroll;
     if (focus) document.getElementById(focus)?.focus();
   }
@@ -119,7 +146,7 @@ export class SettingsPanel {
     const line = document.createElement('p');
     line.className = 'app-line';
     line.setAttribute('role', 'status');
-    line.textContent = `${state} ${tr('Verzia', 'Version')} ${version}.`;
+    line.textContent = `${state} ${tr('Verzia', 'Version')} ${released} (${version}).`;
     const out: HTMLElement[] = [line];
     const button = (text: string, act: () => void, go = false) => {
       const b = document.createElement('button');
@@ -138,6 +165,20 @@ export class SettingsPanel {
       out.push(tip);
     }
     this.appBox!.replaceChildren(...out);
+  }
+
+  private line(text: string): void {
+    const p = document.createElement('p');
+    p.className = 'app-line';
+    p.textContent = text;
+    this.body.appendChild(p);
+  }
+
+  private button(id: string, text: string, act: () => void, disabled = false): void {
+    const b = document.createElement('button');
+    Object.assign(b, { id, className: 'mini-btn wide', textContent: text, disabled });
+    b.addEventListener('click', act);
+    this.body.appendChild(b);
   }
 
   private head(text: string): void {
@@ -192,7 +233,7 @@ export class SettingsPanel {
     r.append(i, o);
   }
 
-  private check(key: 'fineGround' | 'adaptive' | 'fps' | 'missionBox' | 'nightDrunks', label: string): void {
+  private check(key: 'fineGround' | 'adaptive' | 'fps' | 'missionBox' | 'nightDrunks' | 'satellite' | 'online' | 'pvp', label: string): void {
     const id = `set-${key}`;
     const r = this.row(label, id);
     const i = document.createElement('input');

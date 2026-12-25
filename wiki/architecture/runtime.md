@@ -44,7 +44,9 @@ The first-person view (`lookThroughEyes`) works on foot, swimming, on two wheels
 - `command(code)` is the one entry for actions; keyboard and [touch buttons](interface.md) both use it.
 - `playerPeds.state` is the player's position; `activeVehicle` and `riding` say whether they drive or sit in the bus.
 - `src/places.ts` lists the starting places and the fast-travel places; [a test](../guides/testing.md) checks that each lies on free ground.
-- F does the nearest thing in this order: sign up for the match, wake a sleeper, take a vehicle. Q strikes, or passes the ball during a match.
+- F does the nearest thing: sign up for the match, wake a sleeper, [a gate, a beer or a minigame](minigames.md), take a vehicle. Q strikes, or passes the ball during a match.
+- All settings are saved in the browser, also starting place, radio, aerial photo, camera distance, best results and whether to play [online](online.md).
+- `online.update` and `swim()` (blur) run in `animate`, not in `updateSimulation`, because the others go on while a window is open. Tests call them on their own.
 - The Google key is read by `src/config/mapsKey.ts` from `.env` or the browser's storage. It is optional.
-- `vite.config.ts` serves `references/streetview/` only from the dev server, so the pictures never reach a build, and adds the offline worker to builds.
+- `vite.config.ts` serves `references/streetview/` only from the dev server, so the pictures never reach a build, adds the offline worker to builds and [online play](online.md) to the dev server, and warns about [unreleased changes](../guides/releasing.md).
 - [The browser test](../guides/testing.md) replaces the exact strings `new GtaGajaryGame();` and `requestAnimationFrame(this.animate);`. Keep them.

@@ -15,6 +15,7 @@ export class SpeechBubbles {
       const e = (this.pool[n] ??= this.root.appendChild(document.createElement('div')));
       n++;
       if (e.textContent !== s.text) e.textContent = s.text;
+      e.className = s.tag ? 'tag' : '';
       e.hidden = false;
       e.style.transform = `translate(-50%, -100%) translate(${((this.at.x + 1) / 2) * window.innerWidth}px, ${((1 - this.at.y) / 2) * window.innerHeight}px)`;
     }

@@ -12,7 +12,7 @@ tracks: [src/world/Interiors.ts, src/world/School.ts]
 |---|---|---|
 | Spoločenský dom (`hall`) | Foyer, library, kitchen, ballroom, stage 1.05 m high with steps | It has a hall with a stage used for balls, the village library (moved there) and a kitchen renovated in 2025 |
 | Dom smútku (`farewell`) | Hall with pews, lectern, bier, cross, wreaths | Its use |
-| Matelko (`pub`) | Bar, tables, scarves, window to the pitch | It is the pub in the football club's building |
+| Matelko (`pub`) | Bar, tables, scarves, window to the pitch | It is the pub in the football club's building; [beer and the contest](../architecture/minigames.md) are invented |
 | Základná škola (`schoolLobby`, `schoolLink`, `school`) | Lobby, corridor, three classrooms, computer room, cloakroom, staff room; ground floor of the north wing only | Outlines, heights and how the parts join |
 | Gym (`gymChanging`, `gym`) | Changing rooms, hall with baskets and wall bars | Its use and outline |
 | Stand (`stand`) | Rows that can be climbed | Outline and roof |
