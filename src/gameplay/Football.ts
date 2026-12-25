@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { GajaryWorld } from '../world/GajaryWorld';
-import { PITCH } from '../world/Stadium';
+import { GRASS, PITCH } from '../world/Stadium';
 
 const R = 0.15;
 
@@ -29,8 +29,8 @@ function ballTexture(): THREE.CanvasTexture {
 export class Football {
   public readonly mesh: THREE.Mesh;
   public goals = 0;
-  private readonly pos = new THREE.Vector3(PITCH.x + 6, R, PITCH.z + 4);
-  private readonly vel = new THREE.Vector3();
+  public readonly pos = new THREE.Vector3(PITCH.x + 6, R, PITCH.z + 4);
+  public readonly vel = new THREE.Vector3();
   private readonly axis = new THREE.Vector3();
   private rest = 0;
   private touched = 0;
@@ -38,7 +38,7 @@ export class Football {
   constructor(private readonly world: GajaryWorld) {
     this.mesh = new THREE.Mesh(new THREE.SphereGeometry(R, 16, 12), new THREE.MeshLambertMaterial({ map: ballTexture() }));
     this.mesh.castShadow = true;
-    this.mesh.position.copy(this.pos);
+    this.mesh.position.set(this.pos.x, this.pos.y + GRASS, this.pos.z);
   }
 
   /** Is the ball at this player's feet? */
@@ -52,13 +52,32 @@ export class Football {
     this.touched = 0.3;
   }
 
-  private kickOff(): void {
+  /** A kick by somebody else than the player. */
+  public kick(vx: number, vy: number, vz: number): void {
+    this.vel.set(vx, vy, vz);
+    this.touched = 0.15;
+  }
+
+  /** Put the ball down somewhere on the pitch. */
+  public place(x: number, z: number): void {
+    this.pos.set(x, R, z);
+    this.vel.set(0, 0, 0);
+    this.rest = 0;
+    this.mesh.position.set(this.pos.x, this.pos.y + GRASS, this.pos.z);
+  }
+
+  /** A goal was scored and the ball has not yet been brought back. */
+  public get celebrating(): boolean {
+    return this.rest > 0;
+  }
+
+  public kickOff(): void {
     this.pos.set(PITCH.x, R, PITCH.z);
     this.vel.set(0, 0, 0);
     this.rest = 0;
   }
 
-  public update(dt: number, mover: { x: number; z: number; vx: number; vz: number; r: number; y: number }, onKick: () => void, onGoal: (goals: number) => void): void {
+  public update(dt: number, mover: { x: number; z: number; vx: number; vz: number; r: number; y: number }, onKick: () => void, onGoal: (goals: number, end: 1 | -1) => void): void {
     const far = Math.hypot(this.pos.x - mover.x, this.pos.z - mover.z);
     this.mesh.visible = far < 160;
     if (far > 160 && !this.rest) return;
@@ -111,21 +130,31 @@ export class Football {
         && Math.abs(after.across) < PITCH.goalWidth / 2 && this.pos.y < PITCH.goalHeight) {
         this.goals++;
         this.rest = 3.5;
-        onGoal(this.goals);
+        onGoal(this.goals, after.along > 0 ? 1 : -1);
       }
     }
     if (Math.hypot(this.vel.x, this.vel.z) < 0.15 && this.pos.y <= R + 0.01) this.vel.set(0, 0, 0);
     // Lost somewhere behind the fence: back to the centre spot
     const s = this.side();
     if (!this.rest && (Math.abs(s.along) > 75 || Math.abs(s.across) > 58)) this.rest = 1.5;
-    this.mesh.position.copy(this.pos);
+    this.mesh.position.set(this.pos.x, this.pos.y + GRASS, this.pos.z);
     const v = Math.hypot(this.vel.x, this.vel.z);
     if (v > 0.05) this.mesh.rotateOnWorldAxis(this.axis.set(this.vel.z / v, 0, -this.vel.x / v), (v * dt) / R);
   }
 
   private side(): { along: number; across: number } {
-    const dx = this.pos.x - PITCH.x, dz = this.pos.z - PITCH.z;
-    const s = Math.sin(PITCH.yaw), c = Math.cos(PITCH.yaw);
-    return { along: dx * s + dz * c, across: dx * c - dz * s };
+    return onPitch(this.pos.x, this.pos.z);
   }
+}
+
+/** Position on the pitch: metres from the centre spot towards the goals and towards the touchlines. */
+export function onPitch(x: number, z: number): { along: number; across: number } {
+  const dx = x - PITCH.x, dz = z - PITCH.z;
+  const s = Math.sin(PITCH.yaw), c = Math.cos(PITCH.yaw);
+  return { along: dx * s + dz * c, across: dx * c - dz * s };
+}
+
+export function fromPitch(along: number, across: number): { x: number; z: number } {
+  const s = Math.sin(PITCH.yaw), c = Math.cos(PITCH.yaw);
+  return { x: PITCH.x + along * s + across * c, z: PITCH.z + along * c - across * s };
 }

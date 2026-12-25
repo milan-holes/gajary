@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { SETBACK } from '../world/RoadBlocks';
 import type { GajaryWorld } from '../world/GajaryWorld';
 import type { Vehicle, VehicleSystem } from './VehicleSystem';
 
@@ -49,7 +50,8 @@ export class BusLine {
 
   constructor(private readonly world: GajaryWorld, private readonly fleet: VehicleSystem) {
     const road = (id: number): Pt[] => world.mapData.roads.find((r) => r.id === id)?.pts ?? [];
-    const ends = world.mapData.meta.bounds.maxX - 8;
+    // It turns in front of the police roadblock at the edge of the map
+    const ends = world.mapData.meta.bounds.maxX - SETBACK - 17;
     const main: Pt[] = [...road(326740782), ...road(326740781).slice(1)]; // Garáže, bend, …, junction, bend, Hlavná
     const hlavna = [...road(175842946), ...[...road(171941328)].reverse().slice(1)];
     const east = [...road(24672422)].reverse().slice(1);

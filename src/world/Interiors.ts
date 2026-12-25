@@ -2,6 +2,7 @@ import type { GajaryMapData } from '../types';
 import type { AddWall } from './Fences';
 import { pointInPolygon } from './Footprint';
 import { Kit, type Place } from './Kit';
+import { buildSchool } from './School';
 
 type Pt = [number, number];
 
@@ -27,10 +28,13 @@ export interface Room {
 }
 
 /** Buildings whose walls are drawn here, with real openings, instead of by the map builder. */
-export const ENTERABLE = { hall: 69871494, farewell: 7000002366, pub: 7000001441, stand: 69872391 } as const;
+export const ENTERABLE = {
+  hall: 69871494, farewell: 7000002366, pub: 7000001441, stand: 69872391,
+  school: 69871633, schoolLobby: 7000001888, schoolLink: 7000001890, gymChanging: 7000001887, gym: 69871189,
+} as const;
 export const ENTERABLE_IDS = new Set<number>(Object.values(ENTERABLE));
 
-interface Opening {
+export interface Opening {
   /** Middle, measured along the wall from its first corner. */
   at: number;
   w: number;
@@ -47,7 +51,7 @@ const WHITE = 0xf3f2ee, STEEL = 0xb9bdc1, PARQUET = 0xb08251;
  * One wall between two world points: outside skin, inside skin, openings with frames and glass.
  * `out` is the outside colour, `inn` the inside one; the inside lies to the right of a → b.
  */
-function wall(out: Kit, inn: Kit, addWall: AddWall, a: Pt, b: Pt, h: number, colours: { out: number; inn: number; plinth?: number }, openings: Opening[] = [], innTop = h, thick = 0.3): void {
+export function wall(out: Kit, inn: Kit, addWall: AddWall, a: Pt, b: Pt, h: number, colours: { out: number; inn: number; plinth?: number }, openings: Opening[] = [], innTop = h, thick = 0.3): void {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const dx = (b[0] - a[0]) / len, dz = (b[1] - a[1]) / len;
   // Inward normal
@@ -123,7 +127,7 @@ function wall(out: Kit, inn: Kit, addWall: AddWall, a: Pt, b: Pt, h: number, col
 }
 
 /** Thin inner wall seen from both sides, in a local frame. */
-function partition(k: Kit, g: Place, addWall: AddWall, a: Pt, b: Pt, h: number, col: number, door?: { at: number; w: number }): void {
+export function partition(k: Kit, g: Place, addWall: AddWall, a: Pt, b: Pt, h: number, col: number, door?: { at: number; w: number }): void {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const at = (l: number): Pt => [a[0] + ((b[0] - a[0]) * l) / len, a[1] + ((b[1] - a[1]) * l) / len];
   const ry = -Math.atan2(b[1] - a[1], b[0] - a[0]);
@@ -142,11 +146,11 @@ function partition(k: Kit, g: Place, addWall: AddWall, a: Pt, b: Pt, h: number, 
 }
 
 /** Flat floor or ceiling over a polygon of world points. */
-function plate(k: Kit, pts: Pt[], y: number, col: number): void {
+export function plate(k: Kit, pts: Pt[], y: number, col: number): void {
   k.at(0, 0, 0).flat(pts, y, col);
 }
 
-function chair(g: Place, x: number, z: number, ry: number, seat: number, legs = 0x5b4632): void {
+export function chair(g: Place, x: number, z: number, ry: number, seat: number, legs = 0x5b4632): void {
   const [c, s] = [Math.cos(ry), Math.sin(ry)];
   const at = (u: number, v: number): Pt => [x + u * c + v * s, z - u * s + v * c];
   const b = at(0, -0.2);
@@ -155,7 +159,7 @@ function chair(g: Place, x: number, z: number, ry: number, seat: number, legs = 
 }
 
 /** Solid furniture: a box that also stops people. */
-function block(g: Place, addWall: AddWall, w: number, h: number, d: number, x: number, z: number, col: number, top = h): void {
+export function block(g: Place, addWall: AddWall, w: number, h: number, d: number, x: number, z: number, col: number, top = h): void {
   g.box(w, h, d, x, 0, z, col);
   const long = w >= d;
   const [p, q] = long ? [g.p(x - w / 2, 0, z), g.p(x + w / 2, 0, z)] : [g.p(x, 0, z - d / 2), g.p(x, 0, z + d / 2)];
@@ -190,6 +194,7 @@ export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x:
   }
   const stand = outline(ENTERABLE.stand);
   if (stand) rooms.push({ id: 'stand', sk: 'Tribúna ŠK Gajary', en: 'ŠK Gajary grandstand', pts: stand, top: 4.95 });
+  rooms.push(...buildSchool(out, inn, addWall, lamps, outline));
   return { kits: [{ kit: out, near: false }, { kit: inn, near: true }], rooms, platforms };
 }
 

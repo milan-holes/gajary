@@ -1,48 +1,60 @@
 ---
 title: "Testing"
 type: guide
-summary: "How to check changes: type check, driving the game in a headless browser, the checks that caught real faults, and their traps."
+summary: "Lint, unit tests and the browser test: what each one checks, how to run them, how to add one, and their traps."
 updated: 2026-12-25
+tracks: [tests/**/*.ts, eslint.config.js, vitest.config.ts, vitest.browser.config.ts]
 ---
 
 # Testing
 
-There is no test suite in the repository. `npx tsc --noEmit` is the only built-in check. On 2026-12-25 the checks below were done with
-throwaway Playwright scripts kept outside the repository; they can be lost at any time ([open gap](../open-gaps.md)).
+| Command | What it does | Time |
+|---|---|---|
+| `npm run typecheck` | TypeScript for the game, the tests and the offline worker | 10 s |
+| `npm run lint` | ESLint with the recommended typed rules plus a few of our own; no rules on layout | 15 s |
+| `npm test` | Unit tests without a browser (`tests/unit`) | 30 s |
+| `npm run test:browser` | Plays the real game in headless Chromium (`tests/browser`) | 35 s |
+| `npm run check` | All of it | 95 s |
 
-## Driving the real game
+The browser test needs Chromium once: `npx playwright install chromium`.
 
-1. Open `http://localhost:5173/` in headless Chromium with `--use-angle=swiftshader`. Remove `DISPLAY` and `WAYLAND_DISPLAY` from the
-   environment, else the browser may hang.
-2. Intercept `src/main.ts` and replace `new GtaGajaryGame();` by `window.__g = new GtaGajaryGame();`, and make
-   `requestAnimationFrame(this.animate);` conditional, so the loop can be held.
-3. Wait until `#btn-play` is enabled, call `__g.startGame()`, then step with `__g.updateSimulation(dt, t)`.
-4. For a picture place `__g.camera`, call `__g.world.cull(x, z)`, render and read the canvas.
+## What the tests hold on to
 
-For parts of the world alone, block `main.ts` and import the modules in the page, for example `/src/world/GajaryWorld.ts`. Call
-`await world.build(() => {})`; the constructor alone builds nothing.
+- `map-data`: 15 streets, sound outlines, buildings that can be entered still at their ids, [Špek](../places/spek.md) in several parts, no tree in the water.
+- `walking`: from the church one reaches every starting and travel place, every street, every room, every mission step and every bridge.
+- `driving`: the same by car for streets and missions; [roadblocks](../architecture/world-building.md#roadblocks) close every road out of the map from side to side.
+- `ground`: wheels of every parked vehicle touch the drawn surface, and no bicycle stands in anything. It reads the finished scenery, not the lookup under test.
+- `riders`: 90 seconds of traffic in which bicycles and scooters keep to their streets and every car gets on; theft and accident; hands on the bar of all four two-wheelers for three body heights.
+- `nature`: in and out of three ponds, dry over and wet under the bridges, animals stay where they belong, drunks come only when switched on. `fishing`: the rules.
+- `match`, `fight`: the rules, and eight whole matches with fixed dice in which both sides score.
+- `texts`: both languages, the start screen, settings, names, and that a report never holds the name of the character.
+- `browser/game`: start at a chosen place, walk, drive, wake a drunk, lose a fight, hit a villager, play a match, meet a roadblock, start and stop a mission,
+  swim, catch a fish, steal a scooter from its rider, see through the character's eyes, hide the mission box, meet the drunks of the night,
+  open the report form, switch to English; no error may appear.
 
-## Checks that found real faults
+On the first run they found four fast-travel points inside walls.
 
-| Check | Good result (2026-12-25) |
-|---|---|
-| `scripts/check_buildings.py` (in the repository) | 0 overlaps, 0 doubled numbers, 8 outlines without a building |
-| Walk from the church over a 1 m grid; every street and building within reach | All streets, 0 of 3,760 buildings cut off |
-| The same as a car | All streets; 89 houses stand behind closed gates |
-| Stop, skip, lose and finish every mission | 5 of 5 |
-| Offline start and update of a build | See [Offline app](../architecture/offline-app.md) |
-| Drive a circle along every street and look for collisions | 6,522 stations, 0 blocked |
-| Reach a street from every mission point, package, zone and parked vehicle | 210 spots, 0 enclosed |
-| Bus follows its path with every stop in order | 0 collisions |
-| Walk into each room and onto stage and stand | 4 rooms reached |
-| Outline quality: validity, overlaps, wall heights | 0 invalid, 0 overlaps |
-| Draw calls and triangles at five places | See [Performance](../architecture/rendering-performance.md) |
-| Phone: touch, upright and sideways, English | No overlap of controls |
+## How they work
+
+- `tests/unit/map.ts` builds the **whole village in Node** in about four seconds; `tests/unit/setup.ts` stands in for canvas and page. `reachable(world, radius)` floods the
+  village from the church.
+- The browser test refuses the game's wish to catch the mouse. Headless Chromium with a caught mouse keeps its compositor thread at 100 % and grows without end; key presses then take up to a minute (measured 2026-12-25, not a fault of the game).
+  A run cut off half-way leaves a `node (vitest` process that keeps a core busy; stop it.
+- The browser test replaces two exact strings in `src/main.ts` to hold the clock, and lets time pass with `window.pass(seconds)`. It starts its own web server and
+  loads nothing from the internet.
+
+## Checks by hand
+
+`scripts/check_buildings.py` compares with OSM. Things only a picture shows (look of houses, phone layout, night) still have to be looked at: place `game.camera`, call `world.cull`,
+render, read the canvas. Not covered by tests: draw calls ([Performance](../architecture/rendering-performance.md)), the round of the [bus](../architecture/bus-line-260.md), and the
+[offline update](../architecture/offline-app.md).
 
 ## Traps
 
-- Without a graphics card the first frame takes 15 to 30 s. Take few pictures per run, at most three runs side by side.
-- `page.screenshot` times out while the loop runs. Hold it, or read the canvas.
-- A camera inside a building or tree shows a plain colour. Check with the outlines first.
+- Without a graphics card blurred panels, animations and frames eat all time; the browser test switches them off. Remove `DISPLAY` and `WAYLAND_DISPLAY` under WSL.
+- A web server inside a test worker hangs. It runs in the global set-up instead.
+- A test run that is killed can leave a spinning `node (vitest)` or Chromium behind. That makes the next run look like a hang: `pgrep -af vitest`.
+- `three` and the game share one page: at most three browser runs side by side.
+- Let every unit test file keep its own process: with `isolate: false` the walks across the village did not finish in 100 s.
+- A door 1 m wide needs a grid finer than 0.5 m, else the room behind counts as closed.
 - Look at the time stamp of a picture before judging it; an old one was mistaken for a new one twice.
-- Frame rates from a software renderer say nothing about real devices. Compare draw calls.

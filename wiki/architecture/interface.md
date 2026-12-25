@@ -3,7 +3,7 @@ title: "Interface, touch and languages"
 type: architecture
 summary: "HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys."
 updated: 2026-12-25
-tracks: [src/ui/HeroPicker.ts, src/ui/HudAndStreetView.ts, src/ui/SettingsPanel.ts, src/ui/TouchControls.ts, src/ui/RealityCheckOverlay.ts, src/i18n.ts, src/style.css, index.html]
+tracks: [src/ui/HeroPicker.ts, src/ui/HudAndStreetView.ts, src/ui/SettingsPanel.ts, src/ui/TouchControls.ts, src/ui/RealityCheckOverlay.ts, src/i18n.ts, src/style.css, index.html, src/ui/Report.ts]
 ---
 
 # Interface, touch and languages
@@ -27,10 +27,13 @@ on touch devices and can be switched with 🎮 (setting `touch`: auto, on, off).
 - `HeroPicker`: portraits and name of [the player's character](people-and-play.md#the-players-character), on the start screen and in the settings.
 - `RealityCheckOverlay` (key B): puts the camera where a stored [street picture](../sources/street-view.md) was taken and lays the
   picture over the game. Works only with the dev server.
-- The mission box shows the mission on offer with Start and Skip, or the running one with Skip and Stop. With the mouse caught by the game, use the keys or press Esc first.
+- The mission box shows the mission on offer with Start and Skip, or the running one with Skip and Stop. ✕ or J hides it (setting `missionBox`, remembered); a small 🎯 button stays and shows distance and time of a running mission. With the mouse caught by the game, use the keys or press Esc first.
+- `Report.ts`: the buttons for a bug or an idea (start screen, 🐞 in the game, settings) open GitHub's form for a new issue with place, coordinates and version filled in. The player submits it there and needs a GitHub account.
+- A computer window lower than 620 px gets a smaller radar, which used to cover the mission box.
+- The match panel takes the place of the mission box while a match runs.
 - The start screen carries the credits of the map data. They are a licence condition and must stay.
 
 ## Keys
 
-W A S D or arrows move, Space jumps, F or E gets in and out, N starts the mission on offer, K skips a mission, X stops it, C camera, T time of day, V Street View, B comparison,
-G aerial photo, O settings, R radio, H horn, Tab map.
+W A S D or arrows move, Space jumps, F or E gets in and out, N starts the mission on offer, K skips a mission, X stops it or a match, J hides the mission box, F by a pond [fishes](nature.md), Q or the left mouse button strikes or passes, C goes through the four [views](runtime.md#views) (first person is the second), H the horn or bell, T time of day, V Street View, B comparison,
+G aerial photo, O settings, R radio, Tab map.

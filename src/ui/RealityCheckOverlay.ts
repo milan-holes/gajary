@@ -91,11 +91,11 @@ export class RealityCheckOverlay {
   }
 
   private bindEvents(): void {
-    document.getElementById('btn-reality-check')?.addEventListener('click', () => this.toggle());
+    document.getElementById('btn-reality-check')?.addEventListener('click', () => void this.toggle());
     document.getElementById('rc-close')?.addEventListener('click', () => this.close());
     document.getElementById('rc-prev')?.addEventListener('click', () => this.step(-1));
     document.getElementById('rc-next')?.addEventListener('click', () => this.step(1));
-    document.getElementById('rc-reload')?.addEventListener('click', () => this.loadManifest(true));
+    document.getElementById('rc-reload')?.addEventListener('click', () => void this.loadManifest(true));
 
     this.selectStreet.addEventListener('change', () => {
       this.applyStreetFilter();
@@ -167,14 +167,14 @@ export class RealityCheckOverlay {
         fetch(`/references/streetview/manifest.json?t=${ts}`),
         fetch(`/references/streetview/dense-manifest.json?t=${ts}`).catch(() => null),
       ]);
-      const baseData = baseResp.ok ? await baseResp.json() : { frames: [] };
+      const baseData = (baseResp.ok ? await baseResp.json() : {}) as { frames?: StoredSvFrame[] };
       const baseFrames: StoredSvFrame[] = baseData.frames || [];
       this.storedFrames = baseFrames.filter(
         (fr) => fr.capture && fr.capture.status === 'ok' && fr.capture.file
       );
 
       if (denseResp && denseResp.ok) {
-        const denseData = await denseResp.json();
+        const denseData = await denseResp.json() as { frames?: StoredSvFrame[] };
         this.liveDenseFrames = denseData.frames || baseFrames;
       } else {
         this.liveDenseFrames = baseFrames;

@@ -7,14 +7,26 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host 0.0.0.0 --port 4173"
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "test": "vitest run",
+    "test:browser": "vitest run --config vitest.browser.config.ts",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests && tsc --noEmit -p pwa",
+    "lint": "eslint .",
+    "check": "npm run typecheck && npm run lint && npm test && npm run test:browser"
   },
   "dependencies": {
     "three": "^0.170.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
     "@types/three": "^0.170.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "playwright": "^1.58.0",
     "typescript": "^5.7.2",
-    "vite": "^6.0.0"
+    "typescript-eslint": "^8.77.0",
+    "vite": "^6.0.0",
+    "vitest": "^3.2.7"
   }
 }

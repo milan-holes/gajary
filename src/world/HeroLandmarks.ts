@@ -445,7 +445,6 @@ export function buildPhase2HeroLandmarks(
   if (cermak) {
     const roadPt = findNearestRoadPoint(mapData, cermak.cx, cermak.cz);
     const obb = computeMinOBB(cermak.pts, cermak.area, roadPt);
-    const h = cermak.h;
 
     const g = new THREE.Group();
     g.position.set(obb.cx, 0, obb.cz);
@@ -546,7 +545,6 @@ export function buildPhase2HeroLandmarks(
   if (dhzo) {
     const roadPt = findNearestRoadPoint(mapData, dhzo.cx, dhzo.cz);
     const obb = computeMinOBB(dhzo.pts, dhzo.area, roadPt);
-    const h = dhzo.h;
 
     const g = new THREE.Group();
     g.position.set(obb.cx, 0, obb.cz);

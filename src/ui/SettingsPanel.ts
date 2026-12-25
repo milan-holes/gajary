@@ -1,7 +1,8 @@
 import { tr } from '../i18n';
 import { app, check, install, isApple, isInstalled, onApp, restart, version } from '../offline';
 import { heroPicker } from './HeroPicker';
-import { autoPreset, onSettings, setSettings, settings, type Quality, type Settings } from '../settings';
+import { openReport } from './Report';
+import { autoPreset, onSettings, setSettings, settings, type Quality } from '../settings';
 
 type Choice = [value: string, sk: string, en: string];
 
@@ -44,6 +45,11 @@ export class SettingsPanel {
     this.head(tr('Tvoja postava', 'Your character'));
     this.body.appendChild(heroPicker('set-hero'));
 
+    this.head(tr('Hra', 'Game'));
+    this.pills('camera', tr('Pohľad (kláves C)', 'View (key C)'), [['classic', 'Spoza postavy', 'From behind'], ['first', 'Z vlastných očí', 'First person'], ['close', 'Zblízka', 'Close'], ['high', 'Zhora', 'From above']]);
+    this.check('missionBox', tr('Ukázať okno s misiou', 'Show the mission card'));
+    this.check('nightDrunks', tr('Po polnoci chodia po obci opití', 'Drunks roam the village after midnight'));
+
     this.head(tr('Grafika', 'Graphics'));
     const auto = { low: tr('nízka', 'low'), medium: tr('stredná', 'medium'), high: tr('vysoká', 'high') }[autoPreset()];
     this.pills('quality', tr('Kvalita', 'Quality'), [
@@ -70,10 +76,24 @@ export class SettingsPanel {
       b.textContent = document.fullscreenElement ? tr('Ukončiť celú obrazovku', 'Leave full screen') : tr('⛶ Celá obrazovka', '⛶ Full screen');
       b.addEventListener('click', () => {
         const done = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-        done.catch(() => undefined).then(() => this.isOpen() && this.draw());
+        void done.catch(() => undefined).then(() => this.isOpen() && this.draw());
       });
       this.body.appendChild(b);
     }
+    this.head(tr('Chyby a nápady', 'Bugs and ideas'));
+    const tip = document.createElement('p');
+    tip.className = 'app-line';
+    tip.textContent = tr('Otvorí sa predvyplnený formulár na GitHube (treba účet). Nič sa neodošle, kým ho sám neodošleš.', 'Opens a form on GitHub, already filled in (an account is needed). Nothing is sent until you submit it.');
+    this.body.appendChild(tip);
+    for (const [kind, text] of [['bug', tr('🐞 Nahlásiť chybu', '🐞 Report a bug')], ['idea', tr('💡 Navrhnúť vylepšenie', '💡 Suggest a feature')]] as const) {
+      const b = document.createElement('button');
+      b.id = `report-${kind}`;
+      b.className = 'mini-btn wide';
+      b.textContent = text;
+      b.addEventListener('click', () => openReport(kind));
+      this.body.appendChild(b);
+    }
+
     this.head(tr('Aplikácia', 'App'));
     this.appBox = document.createElement('div');
     this.body.appendChild(this.appBox);
@@ -137,7 +157,7 @@ export class SettingsPanel {
     return r;
   }
 
-  private pills(key: 'lang' | 'quality' | 'shadows' | 'touch', label: string, choices: Choice[]): void {
+  private pills(key: 'lang' | 'quality' | 'shadows' | 'touch' | 'camera', label: string, choices: Choice[]): void {
     const box = document.createElement('div');
     box.className = 'set-pills';
     box.setAttribute('role', 'group');
@@ -152,7 +172,7 @@ export class SettingsPanel {
       b.addEventListener('click', () => {
         if (key === 'shadows') setSettings({ shadows: +value as 0 | 1 | 2 });
         else if (key === 'quality') setSettings({ quality: value as Quality });
-        else setSettings({ [key]: value } as Partial<Settings>);
+        else setSettings({ [key]: value });
       });
       box.appendChild(b);
     }
@@ -168,18 +188,18 @@ export class SettingsPanel {
     const o = document.createElement('output');
     o.textContent = show(settings[key]);
     i.addEventListener('input', () => (o.textContent = show(+i.value)));
-    i.addEventListener('change', () => setSettings({ [key]: +i.value } as Partial<Settings>));
+    i.addEventListener('change', () => setSettings({ [key]: +i.value }));
     r.append(i, o);
   }
 
-  private check(key: 'fineGround' | 'adaptive' | 'fps', label: string): void {
+  private check(key: 'fineGround' | 'adaptive' | 'fps' | 'missionBox' | 'nightDrunks', label: string): void {
     const id = `set-${key}`;
     const r = this.row(label, id);
     const i = document.createElement('input');
     i.type = 'checkbox';
     i.id = id;
     i.checked = settings[key];
-    i.addEventListener('change', () => setSettings({ [key]: i.checked } as Partial<Settings>));
+    i.addEventListener('change', () => setSettings({ [key]: i.checked }));
     r.appendChild(i);
   }
 }

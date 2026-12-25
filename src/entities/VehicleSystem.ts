@@ -6,13 +6,14 @@ import { BUS, bikeModel, busModel, carModel, carWheel, simpleBike, simpleCar, ty
 import { settings } from '../settings';
 import { tr } from '../i18n';
 import { planParkedFleet } from './ParkedFleet';
+import type { Seat } from './Humanoid';
 
 export type VehicleKind =
   | 'octavia' | 'felicia' | 'sport' | 'tractor' | 'police' | 'firetruck'
   | 'fabia' | 'golf' | 'suv' | 'van' | 'bus'
   | BikeKind;
 
-const CAR_BODY: Partial<Record<VehicleKind, CarBody>> = {
+export const CAR_BODY: Partial<Record<VehicleKind, CarBody>> = {
   octavia: 'wagon', police: 'wagon', felicia: 'hatch', fabia: 'hatch', golf: 'hatch', sport: 'coupe', suv: 'suv', van: 'van',
 };
 
@@ -27,7 +28,9 @@ export interface VehicleSpec {
   height: number;
   maxHp: number;
   /** Two-wheelers: the rider stays visible, the machine leans, no roof over your head. */
-  bike?: 'moto' | 'bicycle';
+  bike?: Seat['pose'];
+  /** How fast villagers drive it, m/s. */
+  cruise?: number;
 }
 
 const SPECS: Record<VehicleKind, VehicleSpec> = {
@@ -68,6 +71,7 @@ const SPECS: Record<VehicleKind, VehicleSpec> = {
     kind: 'tractor',
     name: 'Zetor 7211 Traktor',
     maxSpeed: 18,
+    cruise: 7.5,
     accel: 11,
     turnSpeed: 2.0,
     width: 2.1,
@@ -104,7 +108,9 @@ const SPECS: Record<VehicleKind, VehicleSpec> = {
   bus: { kind: 'bus', name: 'ARRIVA — linka 260', maxSpeed: 24, accel: 7, turnSpeed: 0.95, width: BUS.wid, length: BUS.len, height: BUS.high, maxHp: 320 },
   jawa: { kind: 'jawa', name: 'Jawa 350', maxSpeed: 35, accel: 19, turnSpeed: 2.7, width: 0.75, length: 2.1, height: 1.1, maxHp: 60, bike: 'moto' },
   babetta: { kind: 'babetta', name: 'Moped Babetta 210', maxSpeed: 13, accel: 7, turnSpeed: 2.9, width: 0.65, length: 1.75, height: 1.05, maxHp: 45, bike: 'moto' },
-  bicycle: { kind: 'bicycle', name: 'Bicykel', maxSpeed: 9.5, accel: 4.5, turnSpeed: 2.9, width: 0.6, length: 1.8, height: 1.05, maxHp: 30, bike: 'bicycle' },
+  bicycle: { kind: 'bicycle', name: 'Bicykel', maxSpeed: 9.5, accel: 4.5, turnSpeed: 2.9, width: 0.6, length: 1.8, height: 1.05, maxHp: 30, bike: 'bicycle', cruise: 4.6 },
+  // The law allows 25 km/h; this one has been unlocked, or running would be faster than riding (guess)
+  scooter: { kind: 'scooter', name: 'Elektrická kolobežka', maxSpeed: 12, accel: 6.5, turnSpeed: 3, width: 0.5, length: 1.12, height: 1.14, maxHp: 30, bike: 'scooter', cruise: 5.8 },
 };
 
 export interface Vehicle {
@@ -123,6 +129,8 @@ export interface Vehicle {
   roll: number;
   /** Standing at the kerb, empty: skipped by simulation until someone takes it. */
   parked: boolean;
+  /** Standing guard at a roadblock with its lights on. */
+  guard?: boolean;
   beaconRed?: THREE.MeshBasicMaterial;
   beaconBlue?: THREE.MeshBasicMaterial;
   x: number;
@@ -134,12 +142,20 @@ export interface Vehicle {
   lateralSpeed: number;
   steerAngle: number;
   hp: number;
+  /** The drawn surface under the wheels, and where it was looked up. */
+  ground: { x: number; z: number; yaw: number; y: number; pitch: number; roll: number };
   isPlayer: boolean;
   isPolice: boolean;
   aiRoad?: RoadData;
   aiSegIdx: number;
   aiDir: number;
   aiPauseTimer: number;
+  /** Someone from the village rides it (entities/Riders.ts). */
+  ridden?: boolean;
+  /** Seconds a rider still keeps to the middle of the street, away from something at its edge. */
+  shy: number;
+  /** Seconds the way has been blocked. */
+  stuck: number;
   /** Driven by the bus line, not by the traffic code. */
   onLine?: boolean;
 }
@@ -148,7 +164,7 @@ export interface Vehicle {
 export function vehicleName(v: Vehicle): string {
   const en: Partial<Record<VehicleKind, string>> = {
     tractor: 'Zetor 7211 Tractor', police: 'SLOVAK POLICE — Škoda Patrol', firetruck: 'DHZO Gajary — Tatra Fire Engine',
-    babetta: 'Babetta 210 Moped', bicycle: 'Bicycle', bus: 'ARRIVA — line 260',
+    babetta: 'Babetta 210 Moped', bicycle: 'Bicycle', scooter: 'Electric scooter', bus: 'ARRIVA — line 260',
   };
   return tr(v.spec.name, en[v.spec.kind] ?? v.spec.name);
 }
@@ -225,6 +241,8 @@ export class VehicleSystem {
   private smokeGeo = new THREE.SphereGeometry(0.35, 6, 6);
   private smokeMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.55 });
   private nightLightsOn = false;
+  /** Everything that is not parked, renewed every frame. */
+  private moving: Vehicle[] = [];
   private readonly plates = new PlateSheet();
   /** Distant vehicles: one instanced mesh per model. */
   private readonly distant = new Map<VehicleKind, THREE.InstancedMesh>();
@@ -303,6 +321,11 @@ export class VehicleSystem {
     this.spawnVehicle('sport', 176, -214, 0.3, 0xf97316, 'MA-999GJ'); // By RAJA PNEU
     this.spawnVehicle('felicia', 368, 178, 1.4, 0x16a34a, 'MA-214GA'); // By Pohostinstvo Čermák
     this.spawnVehicle('tractor', -385, -628, 0.9, 0xdc2626, 'MA-037ZT'); // Near WWII Bunker
+
+    // Police at the roadblocks
+    this.world.roadBlocks.flatMap((b) => b.cars).forEach((c, i) => {
+      this.spawnVehicle('police', c.x, c.z, c.yaw, 0xffffff, `MA-1${60 + i}PZ`).guard = true;
+    });
 
     // Parked cars, motorbikes and bicycles all over the village, unlocked
     for (const p of planParkedFleet(this.world)) {
@@ -412,6 +435,7 @@ export class VehicleSystem {
       hood.castShadow = true;
       const cab = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.35, 1.45), glassMat);
       cab.position.set(0, 1.9, -0.75);
+      cab.userData.glass = true;
       const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.18, 1.65), new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
       cabRoof.position.set(0, 2.62, -0.75);
       const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.4, 6), darkMat);
@@ -443,6 +467,7 @@ export class VehicleSystem {
       const m = carModel(carBody!);
       const add = (geo: THREE.BufferGeometry, mat: THREE.Material, cast = false) => {
         const mesh = new THREE.Mesh(geo, mat);
+        mesh.userData.glass = mat === SHARED.glass;
         mesh.castShadow = cast;
         root.add(mesh);
       };
@@ -659,9 +684,12 @@ export class VehicleSystem {
       lateralSpeed: 0,
       steerAngle: 0,
       crankAngle: 0,
+      shy: 0,
+      stuck: 0,
       roll: 0,
       parked: false,
       hp: v.spec.maxHp,
+      ground: { x: NaN, z: NaN, yaw: 0, y: 0, pitch: 0, roll: 0 },
       isPlayer: false,
       isPolice: v.spec.kind === 'police',
       aiSegIdx: 0,
@@ -676,17 +704,43 @@ export class VehicleSystem {
     return vehicle;
   }
 
-  private pose(v: Vehicle): void {
-    v.mesh.position.set(v.x, v.y, v.z);
+  /** `dt` 0 puts the wheels on the ground at once, otherwise kerbs are taken softly. */
+  private pose(v: Vehicle, dt = 0): void {
+    const g = v.ground;
+    if (g.x !== v.x || g.z !== v.z || g.yaw !== v.yaw || dt) {
+      // Height of the drawn surface under each wheel; two-wheelers only have one track
+      const s = Math.sin(v.yaw), c = Math.cos(v.yaw), a = v.spec.length * (v.spec.bike ? 0.29 : 0.3), b = v.spec.bike ? 0 : v.spec.width * 0.4;
+      const at = (along: number, across: number) => this.world.pavingHeight(v.x + s * along + c * across, v.z + c * along - s * across);
+      const [fl, fr, rl, rr] = b ? [at(a, b), at(a, -b), at(-a, b), at(-a, -b)] : [at(a, 0), at(a, 0), at(-a, 0), at(-a, 0)];
+      const k = dt && Math.hypot(v.x - g.x, v.z - g.z) < 3 ? Math.min(1, dt * (4 + Math.abs(v.speed) * 1.5)) : 1;
+      g.y += ((fl + fr + rl + rr) / 4 - g.y) * k;
+      g.pitch += (Math.atan((rl + rr - fl - fr) / (4 * a)) - g.pitch) * k;
+      g.roll += ((b ? Math.atan((fl + rl - fr - rr) / (4 * b)) : 0) - g.roll) * k;
+      Object.assign(g, { x: v.x, z: v.z, yaw: v.yaw });
+    }
+    v.mesh.position.set(v.x, Math.max(v.y, g.y), v.z);
     // Pitch slightly when airborne; two-wheelers roll into corners
-    v.mesh.rotation.set(THREE.MathUtils.clamp(-v.vy * 0.045, -0.32, 0.32), v.yaw, v.roll);
+    v.mesh.rotation.set(THREE.MathUtils.clamp(-v.vy * 0.045, -0.32, 0.32) + g.pitch, v.yaw, v.roll + g.roll);
   }
 
   /** Where and how the player sits on a two-wheeler. */
-  public riderSeat(v: Vehicle): { pose: 'moto' | 'bicycle'; saddle: number; seatZ: number; crank: number; steer: number; frame: THREE.Object3D } | null {
+  public riderSeat(v: Vehicle): Seat | null {
     if (!v.spec.bike) return null;
     const m = bikeModel(v.spec.kind as BikeKind);
-    return { pose: v.spec.bike, saddle: m.saddle, seatZ: m.seatZ, crank: v.crankAngle, steer: v.steerAngle, frame: v.mesh };
+    return { pose: v.spec.bike, saddle: m.saddle, seatZ: m.seatZ, grip: m.grip, crank: v.crankAngle, steer: v.steerAngle, turn: v.frontWheels[0].rotation.y, frame: v.mesh };
+  }
+
+  public remove(v: Vehicle): void {
+    this.vehicles.splice(this.vehicles.indexOf(v), 1);
+    v.mesh.removeFromParent();
+    for (const m of [v.bodyMat, v.headlights, v.taillights]) m.dispose();
+  }
+
+  /** Leave it standing where it is, for anyone to take. `fallen` drops a two-wheeler on its side. */
+  public park(v: Vehicle, fallen = false): void {
+    Object.assign(v, { isPlayer: false, parked: true, ridden: false, aiRoad: undefined, speed: 0, lateralSpeed: 0, steerAngle: 0, vy: 0, y: this.world.getRampHeight(v.x, v.z) });
+    if (v.spec.bike) v.roll = fallen ? 1.2 : STAND_LEAN;
+    this.pose(v);
   }
 
   public setNightLights(isNight: boolean): void {
@@ -708,6 +762,8 @@ export class VehicleSystem {
     for (const v of this.vehicles) {
       // Measured from the bodywork, so a bicycle beside a car can still be picked
       const d = Math.max(0, Math.hypot(v.x - x, v.z - z) - v.spec.length * 0.35) ** 2;
+      // A rider has to be caught by the sleeve
+      if (v.ridden && d > 9) continue;
       if (d < bestD) {
         bestD = d;
         best = v;
@@ -750,11 +806,17 @@ export class VehicleSystem {
   ): { drifting: boolean } {
     let playerDrifting = false;
     const flash = Math.floor(time * 9) % 2 === 0;
+    this.moving = this.vehicles.filter((v) => !v.parked);
 
     for (const v of this.vehicles) {
       if (v.parked && !v.isPlayer) {
         // Nudged cars settle; everything else about a parked car is static.
         if (Math.abs(v.x - playerPos.x) < 60 && Math.abs(v.z - playerPos.z) < 60) this.pose(v);
+        if (v.guard && Math.hypot(v.x - playerPos.x, v.z - playerPos.z) < 400) {
+          const on = Math.floor(time * 5 + v.id) % 2 === 0;
+          v.beaconRed?.color.setHex(on ? 0xff2222 : 0x551111);
+          v.beaconBlue?.color.setHex(on ? 0x112255 : 0x2288ff);
+        }
         continue;
       }
 
@@ -782,14 +844,14 @@ export class VehicleSystem {
       // Apply transform & wheel visuals
       if (v.spec.bike) {
         const moving = Math.min(1, Math.abs(v.speed) / 5);
-        const target = v.isPlayer ? -v.steerAngle * moving * (v.spec.bike === 'moto' ? 0.5 : 0.3) : STAND_LEAN;
+        const target = v.isPlayer || v.ridden ? -v.steerAngle * moving * (v.spec.bike === 'moto' ? 0.5 : 0.3) : STAND_LEAN;
         v.roll = THREE.MathUtils.lerp(v.roll, target, Math.min(1, dt * 7));
         if (v.crank) {
-          if (playerControls && v.isPlayer && playerControls.throttle > 0) v.crankAngle += (v.speed * dt) / v.wheelR / 2.4;
+          if (v.ridden ? v.speed > 0.8 : playerControls && v.isPlayer && playerControls.throttle > 0) v.crankAngle += (v.speed * dt) / v.wheelR / 2.4;
           v.crank.rotation.x = v.crankAngle;
         }
       }
-      this.pose(v);
+      this.pose(v, dt);
       const spin = (v.speed * dt) / v.wheelR;
       for (const w of v.wheels) w.rotation.x += spin;
       for (const fw of v.frontWheels) fw.rotation.y = v.steerAngle * (v.spec.bike ? 0.5 / (1 + Math.abs(v.speed) * 0.12) : 0.45);
@@ -799,8 +861,7 @@ export class VehicleSystem {
     }
 
     // Vehicle-to-vehicle soft collisions
-    const moving = this.vehicles.filter((v) => !v.parked);
-    for (const a of moving) {
+    for (const a of this.moving) {
       for (const b of this.vehicles) {
         // Each pair once, and parked cars only against moving ones
         if (a === b || (!b.parked && b.id < a.id)) continue;
@@ -1004,58 +1065,80 @@ export class VehicleSystem {
   private updateTrafficAI(v: Vehicle, dt: number, playerPos: { x: number; z: number }): void {
     const road = v.aiRoad;
     if (!road || road.pts.length < 2) return;
+    const s = Math.sin(v.yaw), c = Math.cos(v.yaw);
+    /** Metres ahead of and to the left of this vehicle. */
+    const seen = (o: { x: number; z: number }) => ({ on: (o.x - v.x) * s + (o.z - v.z) * c, left: (o.x - v.x) * c - (o.z - v.z) * s });
+    const brake = (k: number) => {
+      v.speed = THREE.MathUtils.lerp(v.speed, 0, Math.min(1, dt * k));
+    };
 
-    // Pause if player is directly in front
-    const distToPlayer = Math.hypot(playerPos.x - v.x, playerPos.z - v.z);
-    if (distToPlayer < 7.5) {
-      v.speed = THREE.MathUtils.lerp(v.speed, 0, dt * 6);
-      return;
+    // Pause if player is directly in front. Riders ride past whoever does not stand in their way
+    if (Math.hypot(playerPos.x - v.x, playerPos.z - v.z) < 7.5) {
+      const p = seen(playerPos);
+      if (!v.ridden || (p.on > 0.3 && p.on < 5.5 && Math.abs(p.left) < 1.1)) return brake(6);
     }
 
-    // Wait behind the bus at its stop
-    const bus = this.vehicles.find((o) => o.onLine && Math.abs(o.speed) < v.speed + 1 && Math.hypot(o.x - v.x, o.z - v.z) < 15);
-    if (bus && (bus.x - v.x) * Math.sin(v.yaw) + (bus.z - v.z) * Math.cos(v.yaw) > 4 && Math.abs((bus.x - v.x) * Math.cos(v.yaw) - (bus.z - v.z) * Math.sin(v.yaw)) < 2.4) {
-      v.speed = THREE.MathUtils.lerp(v.speed, 0, Math.min(1, dt * 5));
-      return;
+    // Wait behind the bus at its stop, keep behind or swing round whoever is slower
+    let limit = Infinity, around = false;
+    for (const o of this.moving) {
+      if (o === v || Math.abs(o.x - v.x) > 16 || Math.abs(o.z - v.z) > 16) continue;
+      const p = seen(o), side = Math.abs(p.left);
+      if (o.onLine) {
+        if (Math.abs(o.speed) < v.speed + 1 && p.on > 4 && Math.hypot(p.on, p.left) < 15 && side < 2.4) return brake(5);
+        continue;
+      }
+      const gap = p.on - (v.spec.length + o.spec.length) / 2, along = Math.cos(o.yaw - v.yaw) * o.speed;
+      if (p.on < 0.3 || along > v.speed + 0.5) continue;
+      if (o.spec.bike && !v.spec.bike) {
+        // Cars overtake riders in the middle of the street once there is room beside them
+        if (gap < 12 && side < 3.4 && along > -0.5) around = true;
+        if (gap < 4 && side < 1.1) limit = Math.min(limit, Math.max(1.2, along));
+      } else if (gap < 3 + v.speed * 0.25 && side < (v.spec.width + o.spec.width) * 0.5 + 0.15 && Math.cos(o.yaw - v.yaw) > 0.3) limit = Math.min(limit, Math.max(0, along - 0.4));
     }
 
-    const targetIdx = THREE.MathUtils.clamp(v.aiSegIdx + v.aiDir, 0, road.pts.length - 1);
-    const [cx, cz] = road.pts[targetIdx];
-    const [bx, bz] = road.pts[THREE.MathUtils.clamp(targetIdx - v.aiDir, 0, road.pts.length - 1)];
-    // Keep to the right-hand lane
-    const segLen = Math.hypot(cx - bx, cz - bz) || 1;
-    const lane = Math.min(1.6, road.width / 4);
-    const tx = cx - ((cz - bz) / segLen) * lane;
-    const tz = cz + ((cx - bx) / segLen) * lane;
-    const dx = tx - v.x;
-    const dz = tz - v.z;
-    const dist = Math.hypot(dx, dz);
-
+    const last = road.pts.length - 1;
+    const to = THREE.MathUtils.clamp(v.aiSegIdx + v.aiDir, 0, last);
+    if (to === v.aiSegIdx) {
+      v.aiDir *= -1;
+      return;
+    }
+    const [bx, bz] = road.pts[v.aiSegIdx], [cx, cz] = road.pts[to];
+    const len = Math.hypot(cx - bx, cz - bz) || 1, ux = (cx - bx) / len, uz = (cz - bz) / len;
+    const gone = (v.x - bx) * ux + (v.z - bz) * uz;
     // Reached, or already driven past it
-    const passed = (v.x - cx) * (cx - bx) + (v.z - cz) * (cz - bz) > 0 && targetIdx !== v.aiSegIdx;
-    if (dist < 4.5 || (passed && dist < 14)) {
-      v.aiSegIdx = targetIdx;
-      if (v.aiSegIdx <= 0) v.aiDir = 1;
-      else if (v.aiSegIdx >= road.pts.length - 1) v.aiDir = -1;
+    if (len - gone < (v.spec.bike ? 2 : 4.5)) {
+      v.aiSegIdx = to;
+      if (to <= 0) v.aiDir = 1;
+      else if (to >= last) v.aiDir = -1;
       return;
     }
 
-    const desiredYaw = Math.atan2(dx, dz);
-    let diff = desiredYaw - v.yaw;
-    while (diff > Math.PI) diff -= Math.PI * 2;
-    while (diff < -Math.PI) diff += Math.PI * 2;
+    // Aim at a point a little way ahead in the right-hand lane; two-wheelers keep to the edge
+    v.shy = Math.max(0, v.shy - dt);
+    const lane = v.spec.bike ? (v.shy > 0 ? 0.5 : Math.max(0.5, road.width / 2 - 0.7)) : around ? -0.3 : Math.min(1.6, road.width / 4);
+    const ahead = Math.min(len, Math.max(gone, 0) + (v.spec.bike ? 3 + v.speed * 0.5 : 6 + v.speed * 0.5));
+    let diff = Math.atan2(bx + ux * ahead - uz * lane - v.x, bz + uz * ahead + ux * lane - v.z) - v.yaw;
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
 
     v.yaw += THREE.MathUtils.clamp(diff, -2.2 * dt, 2.2 * dt);
+    if (v.spec.bike) v.steerAngle = THREE.MathUtils.lerp(v.steerAngle, THREE.MathUtils.clamp(diff * 1.6, -1, 1), Math.min(1, dt * 6));
     // Ease off for bends and turns, or the car circles its next waypoint forever
-    const cruise = (v.spec.kind === 'tractor' ? 7.5 : 11.5) * Math.max(0.22, 1 - Math.abs(diff) * 0.75);
-    v.speed = THREE.MathUtils.lerp(v.speed, cruise, dt * 2.5);
+    const cruise = (v.spec.cruise ?? 11.5) * Math.max(0.22, 1 - Math.abs(diff) * 0.75);
+    v.speed = THREE.MathUtils.lerp(v.speed, Math.min(limit, cruise), Math.min(1, dt * (limit < cruise ? 5 : v.spec.bike ? 1.2 : 2.5)));
 
     const nx = v.x + Math.sin(v.yaw) * v.speed * dt;
     const nz = v.z + Math.cos(v.yaw) * v.speed * dt;
     const col = this.world.resolveCircleCollision(nx, nz, v.spec.width * 0.72);
     v.x = col.x;
     v.z = col.z;
-    if (col.hit) {
+    if (!col.hit) v.stuck = Math.max(0, v.stuck - dt);
+    else if (v.ridden && v.stuck < 1.5) {
+      // Something at the edge of the street: round it
+      v.stuck += dt;
+      v.shy = 2.5;
+      v.speed *= Math.max(0, 1 - dt * 2);
+    } else {
+      v.stuck = 0;
       v.aiDir *= -1;
       v.yaw += Math.PI * 0.5;
     }

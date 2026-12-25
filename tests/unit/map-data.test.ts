@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { ENTERABLE } from '../../src/world/Interiors';
+import { pointInPolygon } from '../../src/world/Footprint';
+import { map } from './map';
+
+/** All named streets of Gajary in OpenStreetMap (extract of 2026-12-22). */
+const STREETS = [
+  '1. mája', 'Gagarinova', 'Gráfova', 'Hlavná', 'Levárska', 'Mládežnícka', 'Na Riadku', 'Pivovar', 'Skuteckého', 'Továrenská', 'Záhorácka',
+  'Záhradná', 'Športová', 'Štefánikova', 'Štúrova',
+];
+
+describe('map', () => {
+  it('has all 15 streets', () => {
+    expect([...new Set(map.roads.map((r) => r.name).filter(Boolean))].sort()).toEqual([...STREETS].sort());
+  });
+
+  it('has houses with a number in every street', () => {
+    for (const s of STREETS) expect(map.buildings.filter((b) => b.street === s && b.num).length, s).toBeGreaterThan(5);
+  });
+
+  it('has sound outlines and heights', () => {
+    expect(map.buildings.length).toBeGreaterThan(3500);
+    expect(new Set(map.buildings.map((b) => b.id)).size).toBe(map.buildings.length);
+    for (const b of map.buildings) {
+      expect(b.pts.length, String(b.id)).toBeGreaterThanOrEqual(3);
+      expect(b.pts.flat().every(Number.isFinite), String(b.id)).toBe(true);
+      expect(b.h, String(b.id)).toBeGreaterThan(1);
+      expect(b.h, String(b.id)).toBeLessThan(30);
+      expect(b.wall, String(b.id)).toMatch(/^#[0-9a-f]{6}$/i);
+    }
+  });
+
+  it('has roads of at least two points with a width', () => {
+    for (const r of map.roads) {
+      expect(r.pts.length, String(r.id)).toBeGreaterThan(1);
+      expect(r.width, String(r.id)).toBeGreaterThan(0.5);
+    }
+  });
+
+  it('still has every building that can be entered, where the rooms are', () => {
+    // Ids above 7 000 000 000 are given out by the builder and could move when the map is rebuilt
+    const at: Record<keyof typeof ENTERABLE, [number, number]> = {
+      hall: [86.5, -20], farewell: [262, -345], pub: [-48, -590], stand: [-100, -600],
+      school: [180, 0], schoolLobby: [208, 0], schoolLink: [205, 5], gymChanging: [215, 15], gym: [235, 15],
+    };
+    for (const [name, id] of Object.entries(ENTERABLE)) {
+      const b = map.buildings.find((q) => q.id === id);
+      expect(b, name).toBeDefined();
+      const [x, z] = at[name as keyof typeof ENTERABLE];
+      expect(Math.hypot(b!.cx - x, b!.cz - z), name).toBeLessThan(45);
+    }
+  });
+
+  it('shows Špek as ponds with bridges, not as a river', () => {
+    const spek = map.spek!;
+    expect(spek).toBeDefined();
+    expect(spek.bridges.length).toBeGreaterThanOrEqual(3);
+    const ponds = map.areas.filter((a) => a.kind === 'water' && a.pts.some(([x, z]) => Math.hypot(x + 120, z + 850) < 260));
+    expect(ponds.length).toBeGreaterThanOrEqual(2);
+    for (const t of map.trees!) expect(ponds.some((p) => pointInPolygon(t[0], t[1], p.pts)), `tree in the water at ${t[0]}, ${t[1]}`).toBe(false);
+  });
+});

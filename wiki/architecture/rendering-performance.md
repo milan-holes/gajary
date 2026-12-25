@@ -46,6 +46,8 @@ After the west quarter and the house details were added later that day, calls an
 state before; the west quarter itself takes 190 to 310 calls on high. Building the village takes about 40 % longer (12.7 s against 9.1 s, development
 server, no graphics card), mostly in baking.
 
+After Špek, school, roadblocks and match (same day, one direction each): 298 calls at the church, 379 on Levárska, 199 at the stadium on medium; 460, 703 and 244 on high.
+
 High at the church: 844 / 785 (four directions). Memory of the page fell from 225 to 123 MB. Loading a production build took
 12 s on a machine without a graphics card, 19 s before. **Not measured:** frames per second on a real phone.
 

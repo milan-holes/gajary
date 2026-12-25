@@ -36,11 +36,16 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | Rooms: layout, furniture | **Guess** | Only their use is known | |
 | Downpipes, sills, meter boxes, canopies, aerials, balconies | **Guess** | Fixed per house id | Real only on the houses in the pictures |
 | Ponds Habán: outline, name | Real | OSM | Reeds and depth are a guess |
+| [Animals and fish](architecture/nature.md) | Invented | | Kinds usual in Slovak villages and ponds; numbers and places are a **guess** |
+| [Špek](places/spek.md): waters, dam, two footbridges | Measured | OSM, orthophoto 2020 | Third bridge, plants and depth are a guess |
+| Houses at two corners of 1. mája and Mládežnícka | Observed | [One picture each](places/streets.md#the-two-photographed-corners) | About 0.5 m along the wall |
+| Police roadblocks, drunks, match, kits | Invented | Part of the game | |
 | Openings in fences so that houses can be reached | Estimated | Shortest way through | 73 places |
 | Transformer tower Ts-1 | Observed | Audit note, OSM outline | Which building it is and its height are estimated |
 | Solar panels on the gym and municipal office | Real | Municipality | Number and layout **guessed** |
 | Decorations at house fronts | **Guess** | Fixed per house id | |
-| Parked vehicles | **Guess** | Two cars were seen in photos | |
+| Parked vehicles | **Guess** | Five cars were seen in photos | |
+| People on bicycles and scooters | **Guess** | Wish of the user; number, looks and ways invented | |
 | Traffic signs | Mostly **guess** | Placed by Slovak practice; crossings and `GAJARY` signs are from OSM | |
 
 Older percentages such as "85 % match" in the [audit](sources/streetview-audit.md) were rough visual impressions. Do not quote them.

@@ -83,10 +83,10 @@ export class StaticScene {
     }
     const level = (o.userData.level ?? inherited) as Level | -1;
     for (const c of [...o.children]) this.collect(c, level);
-    if (o instanceof THREE.InstancedMesh) this.addInstances(o, level === -1 ? 0 : level);
-    else if (o instanceof THREE.Mesh) this.addMesh(o, level === -1 ? 0 : level);
+    if (o instanceof THREE.InstancedMesh) this.addInstances(o as THREE.InstancedMesh, level === -1 ? 0 : level);
+    else if (o instanceof THREE.Mesh) this.addMesh(o as THREE.Mesh, level === -1 ? 0 : level);
     else if (o instanceof THREE.Line) {
-      o.geometry.applyMatrix4(o.matrixWorld);
+      (o.geometry as THREE.BufferGeometry).applyMatrix4(o.matrixWorld);
       o.position.set(0, 0, 0);
       this.keep(o, 1);
     }
@@ -159,7 +159,7 @@ export class StaticScene {
 
   /** Materials that differ only in colour become one, with the colour moved into the vertices. */
   private materialFor(m: THREE.Material): { key: string; make: () => THREE.Material; tint: THREE.Color | null } {
-    const own = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') || m.userData.keep;
+    const own = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') || Boolean(m.userData.keep);
     const L = m instanceof THREE.MeshLambertMaterial, S = m instanceof THREE.MeshStandardMaterial;
     if (own || !(L || S) || (m as THREE.MeshLambertMaterial).wireframe) return { key: m.uuid, make: () => m, tint: null };
     const a = m as THREE.MeshStandardMaterial;
@@ -183,7 +183,7 @@ export class StaticScene {
   private bucket(x: number, z: number, level: Level, m: { key: string; make: () => THREE.Material }, cast: boolean, receive: boolean, uv: boolean): Bucket {
     const cell = `${Math.floor(x / CELL[level])},${Math.floor(z / CELL[level])},${level}`;
     let c = this.cells.get(cell);
-    if (!c) this.cells.set(cell, (c = new Map()));
+    if (!c) this.cells.set(cell, (c = new Map<string, Bucket>()));
     const key = `${m.key}|${cast}|${receive}|${uv}`;
     let b = c.get(key);
     if (!b) {

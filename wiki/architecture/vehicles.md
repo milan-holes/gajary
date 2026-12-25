@@ -1,27 +1,53 @@
 ---
 title: "Vehicles"
 type: architecture
-summary: "Vehicle kinds, models near and far, traffic and police, and how the parked cars and bicycles are placed."
+summary: "Vehicle kinds, models near and far, traffic, villagers on bicycles and scooters, stealing, the view from the driver's seat, and how parked vehicles are placed."
 updated: 2026-12-25
-tracks: [src/entities/VehicleSystem.ts, src/entities/VehicleModels.ts, src/entities/ParkedFleet.ts]
+tracks: [src/entities/VehicleSystem.ts, src/entities/VehicleModels.ts, src/entities/ParkedFleet.ts, src/entities/Riders.ts, src/entities/Cockpit.ts]
 ---
 
 # Vehicles
 
 - `VehicleSystem` owns every vehicle: specification, driving, traffic, police, number plates and what is drawn at which distance.
-- `VehicleModels` builds the shapes: five car bodies, a Jawa motorbike, a Babetta moped, a bicycle and the [bus](bus-line-260.md).
-- `ParkedFleet` plans what stands around: 177 vehicles on 2026-12-25, all of which can be taken.
+- `VehicleModels` builds the shapes: five car bodies, a Jawa motorbike, a Babetta moped, a bicycle, an electric scooter (kolobežka) and the [bus](bus-line-260.md).
+- `ParkedFleet` plans what stands around: about 180 vehicles, all of which can be taken.
 
 ## Near and far
 
 A full model is used within `settings.carDetail` metres (20, 34 or 60 by preset). Further away one instanced mesh per kind is
 drawn, and nothing beyond 260 m. All plates share one texture, so hundreds of cars cost a single material.
 
+## Wheels on the ground
+
+`pose` asks `world.pavingHeight` under each wheel and lifts and tilts the vehicle, softly while it moves. Until 2026-12-25 everything stood at height 0 while pavements are drawn at 10 to 17 cm, so
+bicycles were buried up to a third of the wheel. See [Paving](world-building.md#collisions-and-floors).
+
+## Traffic
+
+`updateTrafficAI` leads cars and riders to and fro along named streets. They aim at a point a few metres ahead in their lane, so they hold it on long straight pieces: cars in the middle of
+the right half, two-wheelers 0.7 m from the edge. Cars slow down behind a rider and swing round to the left. A rider who meets something at the edge keeps to the middle for a while; only when that does not help do they
+turn back. Cars stop for a player nearby, riders only for one who stands in their way.
+
+## Riders
+
+`Riders` puts villagers on bicycles and scooters: a quarter of the number of villagers plus one, twelve at most, two in five on a scooter. They stay between about 25 and 190 m around the player; whoever is left behind
+appears in another street, at least 95 m away, where nobody sees it. How many ride in the real village is a **guess**; that they are there is a wish of the user.
+
+- **Stealing:** F within about 3 m pulls the rider off. They get up, run after the thief for 14 seconds and shout; about six in ten attack once the player gets off. It gives no star, like taking a car.
+- **Knocking one down** with a vehicle does give a star, and the bicycle stays lying there, free to take.
+- `BikeModel.grip` says where the hands belong. `Humanoid.holdOn` bends the arms until they are there, for any body height.
+- The scooter goes 43 km/h although the law allows 25, or running would be faster. Its measures are those of a common model (1.1 m long, 8.5-inch tyres): estimated, not measured.
+
+## The driver's seat
+
+In the [first-person view](runtime.md#views) `Cockpit` adds a dashboard and a steering wheel to the vehicle, leaves out its tinted glass and gives the place of the eyes. Tractor, fire engine and bus have no modelled inside, so there the
+eyes are at the very front. All of it is invented.
+
 ## Parking
 
 A place is used only if a vehicle fits: no wall, not on the carriageway, not in a room (`world.roomAt`), not in a garden closed by a
-hedge, not in a service zone. `RACKS` lists where bicycles and mopeds lean; `SEEN` holds two cars seen in
-[street pictures](../sources/street-view.md), a dark Golf on Na Riadku and a white Rifter on Hlavná. The rest is a **guess**.
+hedge, not in a service zone. `RACKS` lists where bicycles, scooters and mopeds lean; `SEEN` holds two cars seen in
+[street pictures](../sources/street-view.md), a dark Golf on Na Riadku and a white Rifter on Hlavná; `SEEN_ON_DRIVES` three on the driveways of 1. mája. Police cars with flashing beacons stand at the [roadblocks](world-building.md#roadblocks). The rest is a **guess**.
 
 Lesson of 2026-12-25: three two-wheelers stood inside the stadium stand once it could be entered. After moving walls, run the
 reachability check in [Testing](../guides/testing.md).

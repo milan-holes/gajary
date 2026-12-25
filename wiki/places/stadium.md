@@ -16,4 +16,4 @@ from north-west to south-east (`PITCH` in `Stadium.ts`). Goals have the standard
 - Matelko pub in the same block, window towards the pitch.
 - White wall along Na Riadku with the "GAJARANE" mural. The gate carries the lettering "ŠK GAJARY 1932" (`SeenPlaces.ts`).
 
-A ball lies on the pitch: see [Football](../architecture/people-and-play.md#football).
+A ball lies on the pitch, and a match can be played: see [Football](../architecture/people-and-play.md#football).

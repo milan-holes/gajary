@@ -18,6 +18,7 @@ Change the inputs in `scripts/build_gajary_map.py`, then rebuild. Never edit `ga
 | Fence, wall, hedge or gate missing | `EXTRA_BARRIERS` (`panel` with colour and height, `wall`, `hedge`, `mesh`, `gate`) |
 | Fence keeps people out of a house or path | `scripts/gajary_fence_openings.json`, a point on the fence |
 | Number of windows, balcony, roof window, colour of the ground floor | `bays`, `balcony`, `skylight`, `base` in `OBSERVED` |
+| Wall that a picture shows quite differently | `blank` in `OBSERVED`, then draw it in `src/world/SeenHouses.ts` |
 | Tree, pole, statue, parcel locker | `SEEN_TREES`, `STREET_POLES`, `PROPS`, `SEEN_LOCKERS` |
 | Paved or gravel ground | `SURFACES` |
 | Flower bed, bus stop | `BEDS`, `STOP_LOOKS` |

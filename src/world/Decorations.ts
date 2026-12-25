@@ -22,8 +22,12 @@ const FLOWER: Plant[] = ['red', 'pink', 'red', 'white', 'yellow', 'red'];
  * bins, satellite dishes. Which house has what is made up (always the same per house); it only goes where the
  * survey leaves room between the wall and the pavement.
  */
+/** Fronts a street photo shows without flowers and other extras: Mládežnícka 23. */
+const UNADORNED = new Set([309097108]);
+
 export function decorateHouses(fronts: HouseFront[], kit: Kit, free: (x: number, z: number, r: number) => boolean): void {
   for (const f of fronts) {
+    if (UNADORNED.has(f.id)) continue;
     const id = f.id;
     const yaw = Math.atan2(f.nx, f.nz);
     // Local frame: middle of the wall, X along it, Z away from the house

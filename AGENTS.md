@@ -7,7 +7,9 @@ the single set of instructions for all three (`CLAUDE.md` only imports it).
 ## Commands
 
 - `npm run dev`: game on port 5173. A server is often already running there and belongs to the user: use it, never stop it.
-- `npx tsc --noEmit`: type check, after every code change.
+- `npm run typecheck` and `npm run lint`: after every code change. Fix findings instead of switching rules off.
+- `npm test`: unit tests without a browser, 30 s. `npm run test:browser`: plays the real game in headless Chromium, 40 s. Run both before
+  calling a change finished, and add a test for new behaviour. `npm run check` runs everything. Details: [Testing](wiki/guides/testing.md).
 - `npm run build`: writes `dist/`. Only when asked; for a test build pass another `--outDir`.
 - `uv run --with shapely --with numpy scripts/build_gajary_map.py`: rebuild `public/data/gajary-map.json`. Never edit that file by hand.
 - `python3 scripts/wiki.py check`: health of the wiki.

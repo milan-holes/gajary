@@ -17,26 +17,34 @@ const SEEN: { kind: VehicleKind; x: number; z: number; color: number }[] = [
   { kind: 'van', x: -62, z: 38, color: 0xf0f1f0 }, // Hlavná 88, white Rifter
 ];
 
-/** Where bicycles and mopeds lean: pubs, shops, school, church, stadium. */
-const RACKS: { x: number; z: number; bikes: number; moto?: 'jawa' | 'babetta' }[] = [
-  { x: 102, z: 82, bikes: 3, moto: 'babetta' }, // COOP Jednota
+/** Cars seen on the driveways between 1. mája 15 and 17, nose to the houses; places measured from the photo to about a metre. */
+const SEEN_ON_DRIVES: { kind: VehicleKind; x: number; z: number; yaw: number; color: number }[] = [
+  { kind: 'suv', x: -26.6, z: -354.2, yaw: Math.PI, color: 0x8d8a86 },
+  { kind: 'octavia', x: -30.6, z: -354.3, yaw: Math.PI, color: 0x23272d },
+  { kind: 'golf', x: -34.4, z: -353.8, yaw: Math.PI, color: 0xc9ccd0 },
+];
+
+/** Where bicycles, scooters and mopeds lean: pubs, shops, school, church, stadium. The places are real, what stands there is a guess. */
+const RACKS: { x: number; z: number; bikes: number; scooters?: number; moto?: 'jawa' | 'babetta' }[] = [
+  { x: 104, z: 84.8, bikes: 3, scooters: 1, moto: 'babetta' }, // COOP Jednota, on the grass in front of the raised entrance
   { x: 446, z: -175, bikes: 2 }, // COOP, Záhradná
-  { x: 152, z: -14, bikes: 4 }, // ZŠ
-  { x: -72, z: -9, bikes: 2, moto: 'jawa' }, // Pizzeria Kino
+  { x: 152, z: -14, bikes: 4, scooters: 3 }, // ZŠ
+  { x: -72, z: -9, bikes: 2, scooters: 1, moto: 'jawa' }, // Pizzeria Kino
   { x: 386, z: 180, bikes: 2, moto: 'jawa' }, // Pohostinstvo Čermák
   { x: -392, z: -378, bikes: 2, moto: 'babetta' }, // Pohostinstvo Fabiš
-  { x: -36, z: -600, bikes: 2, moto: 'jawa' }, // Matelko, ŠK Gajary
-  { x: 92, z: -4, bikes: 2 }, // Fontána
-  { x: -60, z: 17, bikes: 1, moto: 'jawa' }, // Church
+  { x: -36, z: -600, bikes: 2, scooters: 2, moto: 'jawa' }, // Matelko, ŠK Gajary
+  { x: 92, z: -4, bikes: 2, scooters: 2 }, // Fontána
+  { x: -60, z: 17, bikes: 1, scooters: 1, moto: 'jawa' }, // Church
   { x: 72, z: 112, bikes: 2 }, // Post office
   { x: 98, z: -96, bikes: 2, moto: 'babetta' }, // Ajka
   { x: 184, z: -222, bikes: 0, moto: 'jawa' }, // RAJA PNEU
-  { x: 165, z: -30, bikes: 1 }, // Krtek
+  { x: 165, z: -30, bikes: 1, scooters: 1 }, // Krtek
 ];
 
 const CAR_KINDS: VehicleKind[] = ['octavia', 'fabia', 'golf', 'suv', 'felicia', 'octavia', 'van', 'fabia', 'golf'];
 const CAR_COLOURS = [0xc9ccd0, 0x23272d, 0xeeeeec, 0x7d1a1d, 0x27405f, 0x5d6369, 0xa9acb0, 0x3f4a3d, 0xb3231f, 0x6f5d49, 0x1b2f52];
-const BIKE_COLOURS = [0x1f4f8f, 0xa52a22, 0x2c6b3f, 0x23262b, 0xd9d7cf, 0x7a3d86];
+export const SCOOTER_COLOURS = [0x24272b, 0xe4e4e0, 0x24272b, 0x4a5057, 0x1f8f88, 0xb43a2c];
+export const BIKE_COLOURS = [0x1f4f8f, 0xa52a22, 0x2c6b3f, 0x23262b, 0xd9d7cf, 0x7a3d86];
 
 export function planParkedFleet(world: GajaryWorld): ParkedSpot[] {
   let seed = 90061;
@@ -53,7 +61,7 @@ export function planParkedFleet(world: GajaryWorld): ParkedSpot[] {
     x > bounds.minX + 5 && x < bounds.maxX - 5 && z > bounds.minZ + 5 && z < bounds.maxZ - 5 &&
     !world.resolveCircleCollision(x, z, r).hit &&
     !world.roomAt(x, z) &&
-    spots.every((s) => Math.hypot(s.x - x, s.z - z) > (s.kind === 'bicycle' ? 1.6 : r * 2 + 0.8)) &&
+    spots.every((s) => Math.hypot(s.x - x, s.z - z) > (s.kind === 'bicycle' || s.kind === 'scooter' ? 1.6 : r * 2 + 0.8)) &&
     world.serviceZones.every((s) => Math.hypot(s.x - x, s.z - z) > 7);
   const onRoad = (x: number, z: number, margin: number) => world.index.nearestRoad(x, z, 9, (r) => r.drivable, margin) !== null;
   /** Whole car length clear of walls and of the carriageway. */
@@ -78,6 +86,8 @@ export function planParkedFleet(world: GajaryWorld): ParkedSpot[] {
     const yaw = Math.atan2(-(s.z - near.z), s.x - near.x);
     if (fits(x, z, yaw, 0.6)) car(x, z, yaw, s.kind, s.color);
   }
+
+  for (const s of SEEN_ON_DRIVES) if (fits(s.x, s.z, s.yaw, 0.3)) car(s.x, s.z, s.yaw, s.kind, s.color);
 
   // Surveyed car parks: rows square to the longest edge
   for (const lot of world.mapData.parkings ?? []) {
@@ -136,6 +146,14 @@ export function planParkedFleet(world: GajaryWorld): ParkedSpot[] {
       if (!free(x, z, 0.8) || onRoad(x, z, 0.5)) continue;
       spots.push({ kind: 'bicycle', x, z, yaw: 0.3 + (rand() - 0.5) * 0.3, color: pick(BIKE_COLOURS), plate: '' });
       placed++;
+    }
+    // A row of its own behind the bicycles. Own numbers instead of `rand`, which everything after it depends on
+    for (let i = 0, n = 0; i < 14 && n < (k.scooters ?? 0); i++) {
+      const x = at.x + (i % 7) * 1.65 - 2.5;
+      const z = at.z + 2.4 + Math.floor(i / 7) * 2.4;
+      if (!free(x, z, 0.8) || onRoad(x, z, 0.5)) continue;
+      spots.push({ kind: 'scooter', x, z, yaw: 0.3 + Math.sin(x * 7) * 0.2, color: SCOOTER_COLOURS[Math.abs(Math.round(x + n * 3)) % SCOOTER_COLOURS.length], plate: '' });
+      n++;
     }
     for (let i = 0; k.moto && i < 10; i++) {
       const x = at.x - 4.5 + i * 1.2;

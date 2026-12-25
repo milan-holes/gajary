@@ -169,9 +169,9 @@ export class DayNight {
     this.lampTimer = 0;
   }
 
-  /** Jump forward to the next of morning, noon, sunset, night. */
+  /** Jump forward to the next of morning, noon, sunset, night, and past midnight when there is something to see then. */
   public skip(): void {
-    const next = STOPS.find((s) => s > this.hour + 0.4) ?? STOPS[0] + 24;
+    const next = [...STOPS, ...(settings.nightDrunks ? [24.2] : [])].find((s) => s > this.hour + 0.4) ?? STOPS[0] + 24;
     this.target = next;
   }
 
@@ -239,7 +239,7 @@ export class DayNight {
     const col = (p: 'top' | 'horizon' | 'sun' | 'hemi' | 'ground', out: THREE.Color) => out.setHex(a[p]).lerp(scratch.setHex(b[p]), k);
     const num = (p: 'sunI' | 'hemiI' | 'amb' | 'fog' | 'night') => a[p] + (b[p] - a[p]) * k;
 
-    const u = this.dome.material.uniforms;
+    const u = this.dome.material.uniforms as Record<'top' | 'horizon' | 'sunCol', THREE.IUniform<THREE.Color>> & Record<'sunDir' | 'moonDir', THREE.IUniform<THREE.Vector3>> & Record<'night', THREE.IUniform<number>>;
     col('top', u.top.value);
     col('horizon', u.horizon.value);
     col('sun', u.sunCol.value);
@@ -252,11 +252,11 @@ export class DayNight {
     // Summer sun over 48.5°N: up in the east (+X), highest in the south (+Z), down in the west
     const day = (this.hour - SUNRISE) / (SUNSET - SUNRISE);
     const arc = day * Math.PI;
-    const sunDir: THREE.Vector3 = u.sunDir.value;
+    const sunDir = u.sunDir.value;
     sunDir.set(Math.cos(arc) * 0.92, Math.sin(arc) * 0.86 - 0.02, 0.28 + Math.sin(arc) * 0.3).normalize();
     if (day < 0 || day > 1) sunDir.set(day < 0 ? 0.9 : -0.9, -0.4, 0.2).normalize();
     const nightArc = (((this.hour - SUNSET + 24) % 24) / (24 - SUNSET + SUNRISE)) * Math.PI;
-    const moonDir: THREE.Vector3 = u.moonDir.value;
+    const moonDir = u.moonDir.value;
     moonDir.set(Math.cos(nightArc) * 0.8, 0.28 + Math.sin(nightArc) * 0.45, 0.5).normalize();
 
     const useSun = day > 0.005 && day < 0.995;

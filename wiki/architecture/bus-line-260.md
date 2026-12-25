@@ -30,7 +30,7 @@ at Garáže can be driven.
 
 ## Simplified
 
-- At the edge of the map the bus does not drive on. It skips 48 minutes on the clock and comes back.
+- The bus turns before the [police roadblock](world-building.md#roadblocks) at the edge of the map, never nearer than 28 m. It skips 48 minutes on the clock and comes back.
 - Departure times are a **guess**.
 
 Test of 2026-12-25: 11 stops in a row served in order, no collision on the path, never blocked.

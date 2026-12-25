@@ -28,7 +28,19 @@ bend of Športová have lane markings. Pavements and usual fences are coded in `
 | Mládežnícka | 394 m | One lane, long village houses with the gable to the street | `mladeznicka-03` |
 | 1. mája | 320 m | Semi-detached houses of the 1970s and 80s, open lawns, hedges | `1-maja-02` |
 
+OpenStreetMap has exactly these 15 names; compared again on 2026-12-25, no street is missing.
+
 Unnamed roads and field tracks add about 27 km, mostly without Street View.
+
+## The two photographed corners
+
+Rebuilt on 2026-12-25 in `src/world/SeenHouses.ts` after the user said they differ from reality. There is one picture of each street, so only these spots are **observed**:
+
+- **1. mája:** gable of number 15 (strip of glass bricks, red side door above the cellar with steps, small windows), gable of 8, brown pickets, driveways with three cars, flower bowl, brick edge,
+  dish on 17. The gables of the other pairs on the north side copy number 15: **estimated**, because the pairs are one series.
+- **Mládežnícka:** 21 has a blank cream wall, then coping, brown door, white pillar, orange and grey gate; 23 a weathered gable with one dark hatch and no flowers.
+
+All other houses of both streets are measured in outline, height and roof, but their windows, doors and fences are still a guess.
 
 ## Known peculiarities
 

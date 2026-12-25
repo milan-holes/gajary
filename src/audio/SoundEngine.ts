@@ -7,6 +7,7 @@ export class SoundEngine {
   private sirenOsc: OscillatorNode | null = null;
   private sirenGain: GainNode | null = null;
   private radioStation = 0; // 0 = off, 1 = Záhorie Synth FM, 2 = Bratislava Club FM
+  private noise: AudioBuffer | null = null;
   private radioTimer = 0;
   private radioStep = 0;
 
@@ -14,13 +15,13 @@ export class SoundEngine {
 
   /** Silence while the page is in the background. */
   public sleep(hidden: boolean): void {
-    if (hidden) this.ctx?.suspend();
-    else this.ctx?.resume();
+    if (hidden) void this.ctx?.suspend();
+    else void this.ctx?.resume();
   }
 
   public init(): void {
     if (this.ctx) {
-      if (this.ctx.state === 'suspended') this.ctx.resume();
+      if (this.ctx.state === 'suspended') void this.ctx.resume();
       return;
     }
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -164,10 +165,81 @@ export class SoundEngine {
     this.blip('sine', 170, 60, 0.12, 0.12);
   }
 
+  /** Fist on a jacket, or only air. */
+  public playPunch(hit: boolean): void {
+    if (hit) {
+      this.blip('triangle', 190, 48, 0.2, 0.11);
+      this.blip('square', 90, 40, 0.06, 0.07);
+    } else this.blip('sine', 420, 160, 0.025, 0.12);
+  }
+
+  /** The referee. */
+  public playWhistle(): void {
+    for (const at of [0, 190]) window.setTimeout(() => {
+      this.blip('square', 2350, 2300, 0.022, 0.16);
+      this.blip('square', 2430, 2380, 0.018, 0.16);
+    }, at);
+  }
+
+  /** Water: a stroke is soft, a jump into it loud. */
+  public playSplash(volume: number): void {
+    this.hiss(0.1 * volume, 0.35 + volume * 0.3, 900, 350);
+    if (volume > 0.6) this.blip('sine', 260, 70, 0.05 * volume, 0.25);
+  }
+
+  /** Line running off the reel. */
+  public playReel(): void {
+    for (let i = 0; i < 7; i++) window.setTimeout(() => this.blip('square', 1500, 1200, 0.008, 0.02), i * 45);
+  }
+
+  /** Animals, quieter with distance in metres. All voices are made of a few gliding tones. */
+  public playAnimal(what: 'bark' | 'whine' | 'cluck' | 'crow' | 'flutter' | 'quack' | 'chirp', distance: number): void {
+    const v = Math.max(0, 1 - distance / 70) ** 2;
+    if (v < 0.02) return;
+    const pitch = 0.88 + Math.random() * 0.24;
+    const later = (ms: number, tone: () => void) => window.setTimeout(tone, ms);
+    if (what === 'bark') for (const at of [0, 230]) later(at, () => {
+      this.blip('sawtooth', 430 * pitch, 170 * pitch, 0.07 * v, 0.11);
+      this.hiss(0.05 * v, 0.09, 900, 500);
+    });
+    else if (what === 'whine') this.blip('sine', 900 * pitch, 520 * pitch, 0.03 * v, 0.35);
+    else if (what === 'cluck') for (const at of [0, 130, 300]) later(at, () => this.blip('triangle', 620 * pitch, 380 * pitch, 0.03 * v, 0.07));
+    else if (what === 'quack') for (const at of [0, 190]) later(at, () => this.blip('sawtooth', 340 * pitch, 230 * pitch, 0.035 * v, 0.13));
+    else if (what === 'flutter') for (let i = 0; i < 7; i++) later(i * 55, () => this.hiss(0.045 * v, 0.045, 1400, 700));
+    else if (what === 'crow') [[0, 520, 700, 0.16], [190, 720, 760, 0.16], [380, 700, 980, 0.2], [600, 980, 480, 0.7]].forEach(([at, a, b, s]) => later(at, () => this.blip('sawtooth', a * pitch, b * pitch, 0.03 * v, s)));
+    else for (let i = 0; i < 3 + Math.random() * 3; i++) later(i * 95, () => this.blip('sine', 3100 * pitch, 4200 * pitch, 0.012 * v, 0.06));
+  }
+
+  /** A burst of filtered noise. */
+  private hiss(volume: number, seconds: number, from: number, to: number): void {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const { ctx } = this, now = ctx.currentTime;
+    if (!this.noise) {
+      this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const data = this.noise.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = this.noise;
+    f.type = 'bandpass';
+    f.frequency.setValueAtTime(from, now);
+    f.frequency.exponentialRampToValueAtTime(to, now + seconds);
+    g.gain.setValueAtTime(volume, now);
+    g.gain.exponentialRampToValueAtTime(0.0005, now + seconds);
+    s.connect(f).connect(g).connect(ctx.destination);
+    s.start(now, Math.random() * 0.3);
+    s.stop(now + seconds + 0.02);
+  }
+
   /** Two-tone chime before a stop is announced. */
   public playChime(): void {
     this.blip('sine', 740, 740, 0.05, 0.35);
     window.setTimeout(() => this.blip('sine', 554, 554, 0.05, 0.5), 260);
+  }
+
+  /** Bell of a bicycle or a scooter. */
+  public playBell(): void {
+    for (const at of [0, 130]) window.setTimeout(() => this.blip('sine', 2350, 2300, 0.05, 0.4), at);
   }
 
   private blip(type: OscillatorType, from: number, to: number, volume: number, seconds: number): void {

@@ -27,12 +27,16 @@ was made by searching the code for each item on 2026-12-25; "no trace" means the
 - Štúrova, eastern Záhradná and Štefánikova: the street lines fit the camera positions worst.
 - West of the bus terminus no street picture exists at all, and wall heights are less certain. See [Buildings](data/buildings.md).
 - 73 fence openings are only the shortest way in, not real gates. See [Pipeline](data/pipeline.md#the-west-quarter).
+- Canals are flat strips one walks over; swimming works only in the [ponds](architecture/nature.md).
 - Installing the game has not been tried on a real phone. See [Offline app](architecture/offline-app.md).
 - Frame rate on a real phone has never been measured, only [draw calls](architecture/rendering-performance.md).
-- The test tools live outside the repository and can vanish. See [Testing](guides/testing.md).
 
 ## Questions for someone who knows Gajary
 
+- Which houses on 1. mája and Mládežnícka still look wrong, and how? Only [two corners](places/streets.md#the-two-photographed-corners) are on a picture. The report button in the game writes down the place.
+- Which fish are caught in Špek and Habán, and are there storks, geese or other animals one should meet?
+- How does the school look inside, and which colours do the kits of ŠK Gajary have?
+- Is there a footbridge at the eastern end of the dam at [Špek](places/spek.md)?
 - How do the culture house, Dom smútku and the Matelko pub look inside? The [layouts](places/enterable-buildings.md) are invented.
 - Is "Habán" the two ponds in Pivovar (OSM calls them so), or did you mean another place?
 - What kind of fence do the school, the kindergarten and the tennis court have, and where are the gates?

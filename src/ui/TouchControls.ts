@@ -24,6 +24,7 @@ interface Button {
 const BUTTONS: Button[] = [
   { id: 'use', icon: '<path d="M5 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17M3 21h18M12.5 12v1.6"/>', sk: 'Nastúpiť / vystúpiť', en: 'Get in / out', kind: 'tap', code: 'KeyF', modes: ['foot', 'car', 'bus'] },
   { id: 'jump', icon: '<path d="M12 20V6M6 11l6-6 6 6"/>', sk: 'Skok / strela', en: 'Jump / shoot', kind: 'hold', modes: ['foot'] },
+  { id: 'fist', icon: '<path d="M6 12V8.5a1.5 1.5 0 0 1 3 0V7a1.5 1.5 0 0 1 3 0v.5a1.5 1.5 0 0 1 3 0V9a1.5 1.5 0 0 1 3 0v5a6 6 0 0 1-6 6h-1a5 5 0 0 1-5-5zM9 8.5V12M12 7.5V12M15 9v3"/>', sk: 'Úder / prihrávka', en: 'Punch / pass', kind: 'tap', code: 'KeyQ', modes: ['foot'] },
   { id: 'brake', icon: '<circle cx="12" cy="12" r="9"/><path d="M9.5 17V7h3.2a2.9 2.9 0 0 1 0 5.8H9.5"/>', sk: 'Ručná brzda', en: 'Handbrake', kind: 'hold', modes: ['car'] },
   { id: 'run', icon: '<circle cx="15" cy="4" r="1.7"/><path d="M7 9.5 11 7l3 2-2.5 5 3 2.5-1 5M11.5 14 9 17H4.5M14 9l2 2.5h3.5"/>', sk: 'Beh', en: 'Run', kind: 'switch', modes: ['foot'] },
   { id: 'horn', icon: '<path d="M4 10v4h3l7 5V5L7 10zM17.5 9a4 4 0 0 1 0 6M20 6.5a8 8 0 0 1 0 11"/>', sk: 'Klaksón', en: 'Horn', kind: 'tap', code: 'KeyH', modes: ['car'] },

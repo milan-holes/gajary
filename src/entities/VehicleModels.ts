@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export type CarBody = 'wagon' | 'hatch' | 'coupe' | 'suv' | 'van';
-export type BikeKind = 'jawa' | 'babetta' | 'bicycle';
+export type BikeKind = 'jawa' | 'babetta' | 'bicycle' | 'scooter';
 
 /** Merged geometry per material. Built once per model and shared by every vehicle of that kind. */
 export interface ModelParts {
@@ -52,7 +52,7 @@ function tube(a: P3, b: P3, r: number, c: THREE.Color, seg = 8, r2 = r): THREE.B
 const ball = (rx: number, ry: number, rz: number, x: number, y: number, z: number, c: THREE.Color, rx0 = 0) =>
   paintAll(new THREE.SphereGeometry(1, 14, 10).scale(rx, ry, rz).rotateX(rx0).translate(x, y, z), c);
 
-const merge = (list: THREE.BufferGeometry[]): THREE.BufferGeometry => mergeGeometries(list, false)!;
+const merge = (list: THREE.BufferGeometry[]): THREE.BufferGeometry => mergeGeometries(list, false);
 
 interface Station {
   z: number;
@@ -210,7 +210,6 @@ export function carModel(kind: CarBody): ModelParts & { wheels: WheelSpec[]; sha
   roof.setIndex(roofIdx);
   roof.computeVertexNormals();
   paint.push(paintAll(roof, paintC));
-  const lerp3 = (a: P3, b: P3, t: number): P3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   for (const side of [1, -1]) {
     paint.push(tube(rowB(c0 + 0.02, side), rowR(c1, side), 0.034, paintC, 6), tube(rowB(c3, side), rowR(c2, side), 0.05, paintC, 6));
     paint.push(tube(rowR(c1, side), rowR(c2, side), 0.034, paintC, 6));
@@ -327,8 +326,11 @@ export interface BikeModel {
   wheelR: number;
   axleF: number;
   axleR: number;
+  /** Height of the saddle; of the deck to stand on for a scooter. */
   saddle: number;
   seatZ: number;
+  /** Where the left hand holds on: to the side, height, and distance ahead of the seat. */
+  grip: { x: number; y: number; ahead: number };
   crank: THREE.BufferGeometry | null;
   crankAt: P3;
 }
@@ -372,12 +374,36 @@ export function bikeModel(kind: BikeKind): BikeModel {
         guard(fz, r - head[1], 0.75, 1.7),
       ]),
       head: ball(0.035, 0.035, 0.03, 0, 0.02, 0.1, W),
-      wheel: bikeWheel(r, 0.019, 28), wheelR: r, axleF: zf, axleR: zr, saddle: 0.98, seatZ: -0.3,
+      wheel: bikeWheel(r, 0.019, 28), wheelR: r, axleF: zf, axleR: zr, saddle: 0.98, seatZ: -0.3, grip: { x: 0.29, y: head[1] + 0.208, ahead: head[2] - 0.15 + 0.3 },
       crank: merge([
         box(0.012, 0.17, 0.022, 0.06, 0.085, 0, CHROME), box(0.012, 0.17, 0.022, -0.06, -0.085, 0, CHROME),
         box(0.09, 0.02, 0.07, 0.115, 0.17, 0, rubber), box(0.09, 0.02, 0.07, -0.115, -0.17, 0, rubber),
       ]),
       crankAt: bb,
+    };
+  } else if (kind === 'scooter') {
+    // Electric kick scooter of the common kind: 1.1 m long, 1.14 m to the handlebar, 8.5-inch tyres
+    const r = 0.108, zf = 0.43, zr = -0.43, foot: P3 = [0, 0.2, 0.42], deck = 0.165;
+    const top: P3 = [0, 0.92, -0.09];
+    m = {
+      paint: merge([
+        box(0.15, 0.05, 0.56, 0, deck - 0.03, -0.08, W), tube([0, deck - 0.03, 0.17], [0, 0.25, 0.36], 0.03, W), box(0.1, 0.03, 0.2, 0, deck - 0.01, -0.42, W, [-0.12, 0, 0]),
+        ...[1, -1].map((s) => tube([s * 0.055, deck - 0.03, -0.34], [s * 0.05, r, zr], 0.012, W, 6)),
+      ]),
+      trim: merge([box(0.135, 0.008, 0.5, 0, deck - 0.001, -0.08, rubber), box(0.11, 0.03, 0.44, 0, deck - 0.068, -0.08, PLASTIC), tube([0.076, deck - 0.03, -0.2], [0.13, 0.03, -0.24], 0.006, STEEL, 5)]),
+      tail: ball(0.026, 0.016, 0.01, 0, 0.17, -0.525, W),
+      steerAt: foot,
+      forkPaint: merge([tube([0, 0.02, 0], top, 0.021, W), ...[1, -1].map((s) => tube([s * 0.045, r - foot[1], zf - foot[2]], [s * 0.03, 0.04, 0], 0.012, W, 6))]),
+      forkTrim: merge([
+        tube([-0.22, top[1], top[2]], [0.22, top[1], top[2]], 0.013, BLACK), ball(0.034, 0.02, 0.045, 0, top[1] + 0.012, top[2], BLACK),
+        ...[1, -1].flatMap((s) => [tube([s * 0.13, top[1], top[2]], [s * 0.235, top[1], top[2]], 0.017, rubber), tube([s * 0.12, top[1] - 0.01, top[2] + 0.02], [s * 0.2, top[1] - 0.03, top[2] + 0.055], 0.005, STEEL, 4)]),
+        paintAll(new THREE.TorusGeometry(r + 0.016, 0.014, 4, 12, 1.9).rotateZ(0.55).rotateY(-Math.PI / 2).translate(0, r - foot[1], zf - foot[2]), PLASTIC),
+        ball(0.04, 0.035, 0.03, 0, 0.05, 0.01, BLACK),
+      ]),
+      head: ball(0.026, 0.026, 0.02, 0, top[1] - 0.08, top[2] + 0.035, W),
+      wheel: bikeWheel(r, 0.021, 5), wheelR: r, axleF: zf, axleR: zr, saddle: deck, seatZ: 0.03,
+      grip: { x: 0.19, y: foot[1] + top[1], ahead: foot[2] + top[2] - 0.03 },
+      crank: null, crankAt: [0, 0, 0],
     };
   } else {
     const jawa = kind === 'jawa';
@@ -434,7 +460,7 @@ export function bikeModel(kind: BikeKind): BikeModel {
         ball(jawa ? 0.095 : 0.07, jawa ? 0.095 : 0.07, 0.09, 0, 0.03, 0.11, jawa ? BLACK : CHROME),
       ]),
       head: ball(jawa ? 0.082 : 0.058, jawa ? 0.082 : 0.058, 0.03, 0, 0.03, jawa ? 0.185 : 0.18, W),
-      wheel: bikeWheel(r, ty, 20), wheelR: r, axleF: zf, axleR: zr, saddle: jawa ? 0.84 : 0.85, seatZ: jawa ? -0.26 : -0.28,
+      wheel: bikeWheel(r, ty, 20), wheelR: r, axleF: zf, axleR: zr, saddle: jawa ? 0.84 : 0.85, seatZ: jawa ? -0.26 : -0.28, grip: { x: (jawa ? 0.35 : 0.3) * 0.93, y: head[1] + (jawa ? 0.12 : 0.16) + 0.05, ahead: head[2] - 0.1 + (jawa ? 0.26 : 0.28) },
       crank: null, crankAt: [0, 0, 0],
     };
   }
@@ -482,9 +508,12 @@ export function simpleCar(kind: CarBody): THREE.BufferGeometry {
 export function simpleBike(kind: BikeKind): THREE.BufferGeometry {
   const hit = simple.get(kind);
   if (hit) return hit;
-  const m = bikeModel(kind), white = new THREE.Color(1, 1, 1), thin = kind === 'bicycle' ? 0.03 : 0.1;
+  const m = bikeModel(kind), white = new THREE.Color(1, 1, 1), thin = kind === 'bicycle' ? 0.03 : kind === 'scooter' ? 0.04 : 0.1;
   const ring = (z: number) => paintAll(new THREE.CylinderGeometry(m.wheelR, m.wheelR, thin, 10, 1, true).rotateZ(Math.PI / 2).translate(0, m.wheelR, z), BLACK);
-  const geo = merge([
+  const geo = kind === 'scooter' ? merge([
+    ring(m.axleF), ring(m.axleR), box(0.15, 0.06, 0.68, 0, 0.14, -0.1, white),
+    box(0.045, 0.95, 0.045, 0, 0.64, 0.375, white, [-0.1, 0, 0]), box(0.46, 0.035, 0.035, 0, m.grip.y, m.seatZ + m.grip.ahead, BLACK),
+  ]) : merge([
     ring(m.axleF), ring(m.axleR),
     box(thin * 1.6, kind === 'bicycle' ? 0.05 : 0.3, 0.72, 0, 0.62, 0, white),
     box(0.04, 0.6, 0.05, 0, 0.62, m.steerAt[2] + 0.06, PLASTIC, [-0.3, 0, 0]),

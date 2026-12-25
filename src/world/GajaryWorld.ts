@@ -16,7 +16,13 @@ import { buildCemetery } from './Cemetery';
 import { buildStadium } from './Stadium';
 import { ENTERABLE, ENTERABLE_IDS, buildInteriors, type Platform, type Room } from './Interiors';
 import { buildPonds } from './Ponds';
+import { beds, bottles, type Bed } from '../entities/Drunks';
+import { buildRoadBlocks, planRoadBlocks, type RoadBlock } from './RoadBlocks';
+import { Lakes, WATER_LEVEL } from './Lakes';
+import { Paving } from './Paving';
+import { waterMaterial, waterSheet } from './Water';
 import { detailHouses } from './HouseDetails';
+import { buildSeenHouses } from './SeenHouses';
 import { buildSeenPlaces } from './SeenPlaces';
 import { buildMonuments, buildPlayground, decorateHouses, dressBenches, plantBeds } from './Decorations';
 
@@ -78,8 +84,8 @@ export class GajaryWorld {
   public readonly streetLampLights: THREE.MeshBasicMaterial;
   public readonly drivableRoads: RoadData[];
 
-  private readonly colliderGrid = new Map<string, ColliderBox[]>();
-  private readonly GRID_CELL = 40;
+  private readonly colliderGrid = new Map<number, ColliderBox[]>();
+  private readonly GRID_CELL = 12;
   private readonly textures: TextureBundle;
   public readonly index: MapIndex;
   /** The merged village, culled by distance. */
@@ -89,14 +95,24 @@ export class GajaryWorld {
   public readonly rooms: Room[] = [];
   /** Raised floors: the stage, its steps, the rows of the grandstand. */
   private readonly platforms: Platform[] = [];
+  private readonly paving = new Paving();
+  /** Ponds one can swim and fish in. */
+  public readonly lakes: Lakes;
+  private readonly water = waterMaterial();
+  /** Police barriers where roads leave the map. */
+  public readonly roadBlocks: RoadBlock[];
+  /** Places in the park where someone is sleeping. */
+  public beds: Bed[] = [];
   private readonly fronts: HouseFront[] = [];
 
   constructor(mapData: GajaryMapData, textures: TextureBundle) {
     this.mapData = mapData;
     this.textures = textures;
     this.index = new MapIndex(mapData);
+    this.lakes = new Lakes(mapData);
     this.drivableRoads = mapData.roads.filter((r) => r.drivable && r.pts.length >= 2);
     this.streetLampLights = new THREE.MeshBasicMaterial({ color: 0xffe49e });
+    this.roadBlocks = planRoadBlocks(mapData);
 
     // Base procedural Záhorie ground plane (always present beneath satellite)
     // (subdivided and sunk a little: one huge quad loses depth precision and covers the thin layers above)
@@ -159,6 +175,7 @@ export class GajaryWorld {
     // Everything is in place: bake it into few meshes
     const built = new THREE.Group();
     for (const c of [...this.group.children]) built.add(c);
+    this.paving.read(built);
     this.scenery = new StaticScene();
     await this.scenery.bakeAll(built, async (share) => {
       progress(0.55 + share * 0.45);
@@ -179,7 +196,7 @@ export class GajaryWorld {
     const maxGZ = Math.floor(box.maxZ / this.GRID_CELL);
     for (let gx = minGX; gx <= maxGX; gx++) {
       for (let gz = minGZ; gz <= maxGZ; gz++) {
-        const k = this.gridKey(gx, gz);
+        const k = gx * 65536 + gz;
         let arr = this.colliderGrid.get(k);
         if (!arr) {
           arr = [];
@@ -191,7 +208,7 @@ export class GajaryWorld {
   }
 
   /** Thin solid strip between two points: fences and garden walls. */
-  private addWall: AddWall = (x1, z1, x2, z2, thick, top) => {
+  private addWall: AddWall = (x1, z1, x2, z2, thick, top, wet) => {
     const len = Math.hypot(x2 - x1, z2 - z1) || 1;
     const ox = (-(z2 - z1) / len) * (thick / 2);
     const oz = ((x2 - x1) / len) * (thick / 2);
@@ -200,16 +217,19 @@ export class GajaryWorld {
     const zs = pts.map((p) => p[1]);
     this.addCollider({
       minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs),
-      cx: (x1 + x2) / 2, cz: (z1 + z2) / 2, kind: 'fence', pts, top,
+      cx: (x1 + x2) / 2, cz: (z1 + z2) / 2, kind: 'fence', pts, top, wet,
     });
   };
 
-  /** `height` is how far off the ground the mover is: a jump clears garden fences. */
+  private lookups = 0;
+
+  /** `height` is how far off the ground the mover is: a jump clears garden fences. `water`: may walk into it, or is in it already. */
   public resolveCircleCollision(
     x: number,
     z: number,
     radius: number,
-    height = 0
+    height = 0,
+    water: 'no' | 'enter' | 'in' = 'no'
   ): { x: number; z: number; hit: boolean; nx: number; nz: number } {
     let rx = x;
     let rz = z;
@@ -222,14 +242,17 @@ export class GajaryWorld {
     const minGZ = Math.floor((z - radius - 2) / this.GRID_CELL);
     const maxGZ = Math.floor((z + radius + 2) / this.GRID_CELL);
 
-    const seen = new Set<ColliderBox>();
+    // A wall lies in several cells; the mark keeps it from being looked at twice
+    const mark = ++this.lookups, reach = radius + 2;
     for (let gx = minGX; gx <= maxGX; gx++) {
       for (let gz = minGZ; gz <= maxGZ; gz++) {
-        const list = this.colliderGrid.get(this.gridKey(gx, gz));
+        const list = this.colliderGrid.get(gx * 65536 + gz);
         if (!list) continue;
         for (const box of list) {
-          if (seen.has(box)) continue;
-          seen.add(box);
+          // Most walls in the cell are nowhere near; two metres are left for being pushed around
+          if (box.maxX < x - reach || box.minX > x + reach || box.maxZ < z - reach || box.minZ > z + reach || box.mark === mark) continue;
+          box.mark = mark;
+          if (box.wet && water !== 'no' && (box.wet === 'shore' || water === 'in')) continue;
           if (box.top !== undefined && box.top < 2.2 && height > 0.7) continue;
           // Kerbs and low steps stop wheels, not feet
           if (box.top !== undefined && box.top < 0.4 && radius < 0.6) continue;
@@ -298,6 +321,19 @@ export class GajaryWorld {
     return { x: rx, z: rz, hit, nx: hitNx, nz: hitNz };
   }
 
+  /** Is there a bridge, a stage or another raised floor here? */
+  public onDeck(x: number, z: number): boolean {
+    return this.platforms.some((p) => {
+      const dx = x - p.x, dz = z - p.z, s = Math.sin(p.yaw), c = Math.cos(p.yaw);
+      return Math.abs(dx * c - dz * s) <= p.hw && Math.abs(dx * s + dz * c) <= p.hd;
+    });
+  }
+
+  /** Top of the road, pavement or yard drawn here, or of the grass beside it. */
+  public pavingHeight(x: number, z: number): number {
+    return this.paving.at(x, z);
+  }
+
   public getRampHeight(x: number, z: number): number {
     for (const r of this.stuntRamps) {
       const dx = x - r.x;
@@ -316,7 +352,7 @@ export class GajaryWorld {
 
   /** Height of the floor under someone's feet: ramps, steps, the stage, the rows of the stand. */
   public floorHeight(x: number, z: number): number {
-    let y = this.getRampHeight(x, z);
+    let y = Math.max(this.getRampHeight(x, z), this.paving.at(x, z));
     for (const p of this.platforms) {
       const dx = x - p.x, dz = z - p.z;
       const s = Math.sin(p.yaw), c = Math.cos(p.yaw);
@@ -361,15 +397,23 @@ export class GajaryWorld {
   }
 
   private buildAreasAndWater(): void {
-    const waterMat = new THREE.MeshLambertMaterial({ color: 0x2c6f91, side: THREE.DoubleSide });
-
+    // Canals and ponds share one sheet of water. The canals keep a band of darker grass on both banks.
+    const bankMat = new THREE.MeshLambertMaterial({ color: 0x55603a, side: THREE.DoubleSide });
+    const water = [waterSheet(this.mapData.areas.filter((a) => a.kind === 'water').map((a) => a.pts), WATER_LEVEL)];
     for (const w of this.mapData.waterways) {
-      const ribbon = this.buildRibbonGeometry(w.pts, 3.6, 0.08);
-      if (ribbon) {
-        const mesh = new THREE.Mesh(ribbon, waterMat);
-        this.group.add(mesh);
-      }
+      const ribbon = this.buildRibbonGeometry(w.pts, 3.2, 0.08);
+      const bank = this.buildRibbonGeometry(w.pts, 5.4, 0.05);
+      if (!ribbon || !bank) continue;
+      this.group.add(new THREE.Mesh(bank, bankMat));
+      const flat = ribbon.toNonIndexed();
+      flat.deleteAttribute('uv');
+      flat.deleteAttribute('normal');
+      water.push(flat);
     }
+    const sheet = new THREE.Mesh(mergeGeometries(water, false), this.water);
+    sheet.userData.live = true;
+    sheet.matrixAutoUpdate = false;
+    this.group.add(sheet);
 
     // Real OSM parking lots
     if (this.mapData.parkings?.length) {
@@ -428,8 +472,7 @@ export class GajaryWorld {
       }
       shape.closePath();
 
-      let color = 0x457b3b;
-      let y = 0.055;
+      let color: number, y: number;
       if (a.kind === 'park' || a.kind === 'playground') {
         color = 0x4e8c42;
         y = 0.062;
@@ -1083,7 +1126,18 @@ export class GajaryWorld {
     dressBenches(map, index, small, free);
     detailHouses(this.fronts, map.buildings, small, (x, z) => walks.has(cellOf(x, z)) || index.nearestRoad(x, z, 8, () => true, 0) !== null);
     const places = new Kit();
-    buildPonds(map, places, addWall);
+    buildPonds(map, places, small, addWall, this.platforms);
+    this.beds = beds(map, index);
+    bottles(small, this.beds);
+    const warning = new THREE.MeshLambertMaterial({ map: this.textures.createSignTexture('STOP — POLÍCIA', 'CESTA UZAVRETÁ', '#f4f3ee', '#b3202c', '#cf2230') });
+    buildRoadBlocks(this.roadBlocks, places, small, addWall, (x, z, y, yaw) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.62), warning);
+      m.position.set(x, y, z);
+      m.rotation.y = yaw;
+      m.userData.level = 1;
+      this.group.add(m);
+    });
+    buildSeenHouses(map, places, small, index, addWall);
     buildSeenPlaces(map, places, small, this.textures, index, addWall, this.group);
     this.group.add(places.build(1), small.build(2, true));
   }
@@ -1162,6 +1216,24 @@ export class GajaryWorld {
     this.group.add(g);
   }
 
+  /** Crowns seen from the air reach over the walls; in a house one can enter they would hang in the rooms, so they are cut back there. */
+  private treesOutsideRooms(): NonNullable<GajaryMapData['trees']> {
+    const houses = this.mapData.buildings.filter((b) => ENTERABLE_IDS.has(b.id));
+    return (this.mapData.trees ?? []).flatMap((tree) => {
+      const [x, z, r, kind, h] = tree;
+      let room = Infinity;
+      for (const b of houses) {
+        if (Math.hypot(b.cx - x, b.cz - z) > 60) continue;
+        if (pointInPolygon(x, z, b.pts)) return [];
+        b.pts.forEach((p, i) => (room = Math.min(room, closestOnSegment(x, z, p, b.pts[(i + 1) % b.pts.length]).d)));
+      }
+      // Crowns are drawn up to 1.15 times as wide, and lumpy
+      const free = room / 1.35;
+      if (free >= r) return [tree];
+      return free < 0.7 ? [] : [[x, z, free, kind, h] as typeof tree];
+    });
+  }
+
   private buildStreetFurnitureAndTrees(): void {
     this.buildProps();
     // 1. Real benches around church park & Spoločenský dom
@@ -1197,10 +1269,11 @@ export class GajaryWorld {
       seed = (seed * 1664525 + 1013904223) % 4294967296;
       return seed / 4294967296;
     };
-    const [conifers, thujas] = [1, 2].map((kind) => (this.mapData.trees ?? []).filter((t) => t[3] === kind));
+    const trees = this.treesOutsideRooms();
+    const [conifers, thujas] = [1, 2].map((kind) => trees.filter((t) => t[3] === kind));
     this.buildEvergreens(conifers, thujas);
     // Broadleaf crowns; with a height from a photo they also get their real proportions
-    const treeSpots = (this.mapData.trees ?? []).filter((t) => !t[3]).map(([x, z, r, , h]) => ({ h, r, x, z, s: (r / 2.5) * (0.85 + rand() * 0.3) }));
+    const treeSpots = trees.filter((t) => !t[3]).map(([x, z, r, , h]) => ({ h, r, x, z, s: (r / 2.5) * (0.85 + rand() * 0.3) }));
 
     // Grouped by 160 m cell so that only trees near the view are drawn
     const cells = new Map<string, typeof treeSpots>();
@@ -1406,6 +1479,7 @@ export class GajaryWorld {
   }
 
   public updateVisuals(time: number): void {
+    this.water.uniforms.time.value = time;
     for (const sz of this.serviceZones) {
       sz.ring.position.y = 0.35 + Math.sin(time * 3.2) * 0.14;
       sz.ring.rotation.z = time * 0.8;

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { BarrierData } from '../types';
 
-export type AddWall = (x1: number, z1: number, x2: number, z2: number, thick: number, top: number) => void;
+export type AddWall = (x1: number, z1: number, x2: number, z2: number, thick: number, top: number, wet?: 'shore' | 'rail') => void;
 
 /** Welded-mesh panel: 2.5 m wide, alpha-cut wires between flat steel posts. */
 export function meshPanelTexture(): THREE.CanvasTexture {

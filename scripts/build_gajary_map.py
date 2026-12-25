@@ -13,6 +13,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW_PATH = os.path.join(HERE, "gajary_osm_raw.json")
 WEST_PATH = os.path.join(HERE, "gajary_osm_west.json")   # Pivovar beyond the bus terminus, made by extend_west.py
+WATER_PATH = os.path.join(HERE, "gajary_osm_water.json")  # Špek and other water the first extract left out (OpenStreetMap, 2026-12-25)
 AERIAL_PATH = os.path.join(HERE, "gajary_aerial_attributes.json")
 SUPPLEMENT_PATH = os.path.join(HERE, "gajary_building_supplement.json")
 ROAD_ADJUSTMENTS_PATH = os.path.join(HERE, "gajary_road_adjustments.json")
@@ -45,14 +46,15 @@ def to_xz(lat: float, lon: float):
 # "eave" is measured in the frame with the map outlines laid over it and overrides the lidar height.
 OBSERVED = {
     309092432: {"wall": "#ebe7dd", "door": 0, "facade": "raisedBrown", "eave": 4.7, "roofColor": "#8a7268"},  # 1. mája 10, white, raised on a dark brick plinth
-    69870262: {"wall": "#dfa892", "eave": 5.4, "storeys": 1},   # 1. mája 8, peach
+    # "blank": walls without generated windows, their real openings are in SeenHouses.ts; "sides" leaves the street front alone
+    69870262: {"wall": "#dfa892", "eave": 5.4, "storeys": 1, "blank": "sides"},   # 1. mája 8, peach
     309092430: {"wall": "#f1efea", "eave": 5.0},                        # 1. mája 13, white
     69872172: {"wall": "#ece9e1", "eave": 5.0},                         # 1. mája 15, white
     69872188: {"wall": "#ece9e1", "facade": "raisedWhite", "eave": 4.65, "roofColor": "#b8694a"},    # 1. mája 17, white, orange tiles
     69872364: {"wall": "#efe0d8", "dormer": 1, "eave": 5.0, "facade": "wideWhite"},                # Gagarinova 36, pale pink, wide dormer
     69871534: {"wall": "#dcd8cf", "eave": 4.3},                         # Gagarinova 38, weathered white gable
-    69872141: {"wall": "#f0e3b6"},                              # Mládežnícka 21, cream
-    309097108: {"wall": "#d8d4cb", "eave": 3.5},                        # Mládežnícka 23, weathered white
+    69872141: {"wall": "#f0e3b6", "blank": "all", "roofColor": "#b98a72"},                              # Mládežnícka 21, cream
+    309097108: {"wall": "#d8d4cb", "eave": 3.5, "blank": "sides"},                        # Mládežnícka 23, weathered white
     69871999: {"wall": "#e8e4da", "eave": 3.45, "facade": "wideWhite", "bays": 2, "base": "#a39c90"},   # Továrenská 2, two wide white windows, stone plinth
     309186402: {"wall": "#dbe6d0", "roof": "gable", "eave": 3.5, "facade": "wideWhite"},  # Gagarinova 17, pale mint gable, white window
     309186403: {"wall": "#dbb39b", "roof": "gable"},             # Gagarinova 19, salmon render
@@ -99,6 +101,7 @@ OBSERVED_AT = [
     (827.0, 11.5, {"wall": "#dbe6d0", "eave": 3.5, "kind": "house", "facade": "wideWhite", "bays": 1}),   # street end of Gagarinova 17, pale green gable
     (91.9, -500.8, {"wall": "#a87f69"}),                                # brick gable behind the pink wall, Športová
     (-229.1, -345.5, {"wall": "#e6e6e3", "roofColor": "#4a4d50"}),      # white and grey building with a dark roof at the Štúrova fork
+    (-6.17, -516.01, {"wall": "#f0e3b6", "roof": "mono", "roofColor": "#b98a72"}),   # lean-to of Mládežnícka 21, hidden behind the wall with the door
     (435.1, -11.2, {"wall": "#aba196", "eave": 3.3, "roof": "mono"}),                   # bare concrete garage, Záhorácka 25
 ]
 
@@ -170,6 +173,49 @@ WAY_LINES = {
 }
 WAY_WIDTH = {1306254167: 3.6}
 
+# Špek, read from the orthophoto (GKÚ/NLC 2020) on top of the OpenStreetMap outlines: a fire-water basin and an overgrown pond, divided
+# by a narrow grass dam from the channel of the Zohorský kanál. Nothing here is wide enough for a car, although the map calls it a track.
+DAM = [[-174.4, -790.0], [-166.5, -791.6], [-155.0, -793.4], [-145.4, -799.0], [-136.99, -805.83], [-92.52, -839.79], [-83.38, -846.93], [-77.1, -851.93],
+       [-72.44, -857.53], [-51.93, -887.0], [-50.4, -889.2]]
+CHANNEL = [[-190.0, -795.2], [-175.0, -797.2], [-165.0, -797.6], [-155.7, -800.4], [-144.1, -806.4], [-92.6, -845.4], [-82.3, -854.3],
+           [-75.9, -861.6], [-46.5, -902.5]]
+SPEK = {
+    "dam": DAM,
+    # Gaps in the dam, [middle line, width]: the sluice in the west is on the photo, the eastern one is half hidden by trees
+    "gaps": [[[-178.9, -796.0], [-178.9, -786.0]], [[-51.6, -900.0], [-43.2, -886.6]]],
+    # Footbridges: from, to, width. The first two are on the photo; the third is a guess, the path goes on behind the gap.
+    "bridges": [[-183.6, -787.5, -174.6, -789.7, 2.2], [-173.8, -793.0, -173.8, -802.6, 1.7], [-50.6, -889.0, -41.6, -894.7, 1.7]],
+    # Concrete panels of the promenade: middle line and width
+    "slabs": [
+        {"pts": [[-220.0, -762.6], [-196.4, -783.2]], "width": 3.4},
+        {"pts": [[-196.2, -784.4], [-186.4, -774.8], [-173.6, -757.0]], "width": 5.0},
+        {"pts": [[-211.0, -760.8], [-187.4, -769.4]], "width": 2.2},
+        {"pts": [[-174.6, -757.0], [-177.3, -735.3], [-178.0, -727.8], [-178.4, -717.2], [-178.6, -707.6]], "width": 2.7},
+    ],
+}
+# The ways there: (points, width, surface), walkers only
+SPEK_WAYS = {
+    1024002179: [(DAM, 1.5, "gravel"), ([[18.34, -928.92], [13.13, -926.55], [8.13, -922.42], [2.7, -916.64], [-6.86, -908.12], [-15.14, -901.65],
+                                         [-22.2, -898.21], [-29.44, -896.83], [-38.66, -895.01], [-42.0, -894.4]], 2.0, "gravel")],
+    1024002180: [([[-211.0, -760.8], [-187.4, -769.4]], 1.0, "concrete")],
+    1024002181: [([[-195.24, -784.04], [-182.74, -775.51], [-174.81, -756.46], [-177.32, -735.27], [-178.35, -717.18], [-178.61, -706.4]], 1.0, "concrete")],
+    1428845533: [([[-195.24, -784.04], [-220.39, -763.4], [-226.47, -764.09]], 1.0, "concrete")],
+}
+
+# Closed woods round Špek on the orthophoto. The crown detection finds only every third tree there; the rest are spread evenly, so the
+# edge of the wood is measured and the single trunks are not.
+WOODS = [
+    [[-196, -806], [-176, -806], [-150, -813], [-130, -827], [-95, -855], [-64, -888], [-61, -918], [-46, -965], [-44, -1000], [-52, -1040], [-76, -1040],
+     [-76, -960], [-110, -920], [-150, -872], [-196, -832]],
+    [[-38, -888], [-22, -876], [3, -862], [12, -880], [12, -918], [0, -911], [-12, -899], [-24, -893]],
+    [[24, -938], [58, -984], [58, -1042], [20, -1042], [21, -1010], [18, -960]],
+]
+# Shores and woods where the cadastral lines carry no fence
+NO_FENCES = [[[-203, -789.5], [-186, -783], [-60, -848], [20, -860], [30, -935], [62, -1000], [62, -1050], [-120, -1050], [-120, -905], [-203, -845]]]
+
+# Named places without a building: name, kind, x, z
+PLACES = [("Špek", "water", -120.0, -790.0)]
+
 # Aerial detections that are no buildings
 NOT_BUILDINGS = {1617992964716}   # Továrenská 15: a pale heap in the yard, where the street photo shows baskets of stone
 
@@ -217,6 +263,9 @@ SURFACES = [
     {"kind": "asphalt", "pts": [[248.4, -342.4], [254.0, -342.6], [249.4, -326.0], [244.0, -323.4]]},
     {"kind": "asphalt", "pts": [[249.6, -326.6], [258.0, -326.4], [257.6, -324.0], [248.4, -324.2]]},
     {"kind": "concrete", "pts": [[232.4, -375.8], [285.2, -438.0], [283.8, -438.8], [231.4, -376.6]]},
+    {"kind": "gravel", "pts": [[-16.6, -511.7], [-9.6, -510.8], [-3.3, -507.8], [-3.6, -504.6], [-11.6, -507.2], [-18.0, -507.6]]},   # Mládežnícka 21, bare ground up to the wall
+    {"kind": "asphalt", "pts": [[-37.8, -357.6], [-30.9, -358.6], [-24.4, -358.3], [-24.6, -350.2], [-37.6, -348.9]]},   # 1. mája 15 / 17, driveways
+    {"kind": "concrete", "pts": [[-24.4, -357.9], [-20.6, -357.8], [-20.8, -350.0], [-24.6, -350.2]]},   # 1. mája 17
     # "open" draws nothing: the frame shows bare grass there, so no fence, pole or tree is generated
     {"kind": "open", "pts": [[-236.5, -332.1], [-224.9, -331.2], [-223.9, -319.6], [-234.8, -312.7]]},      # Štúrova 64, verge at the fork
     {"kind": "open", "pts": [[-237.1, -338.6], [-225.2, -340.6], [-226.0, -349.6], [-237.9, -348.5]]},      # Štúrova 64, lawn by the white house
@@ -224,7 +273,8 @@ SURFACES = [
     {"kind": "open", "pts": [[-831.6, 5.8], [-825.8, -0.4], [-817.6, 4.2], [-819.0, 7.4], [-825.4, 4.4], [-829.6, 7.8]]},
     # Plot boundaries without a fence in the photos
     {"kind": "open", "pts": [[46.5, -59], [50, -55.5], [59.5, -54.2], [61, -60], [54, -63.5]]},             # Skuteckého 64, terrace of the pub
-    {"kind": "open", "pts": [[-3.0, -506.6], [-10.6, -510.8], [-11.4, -508.6], [-4.0, -505.0]]},            # Mládežnícka 21, the wall stands further back
+    {"kind": "open", "pts": [[-34.0, -367.5], [-36.4, -367.5], [-36.4, -370.4], [-34.0, -370.4]]},           # 1. mája 15, brown pickets instead (EXTRA_BARRIERS)
+    {"kind": "open", "pts": [[-3.0, -506.6], [-10.6, -510.8], [-11.4, -508.6], [-4.0, -505.0]]},            # Mládežnícka 21, see EXTRA_BARRIERS
     {"kind": "open", "pts": [[-203.4, -602.4], [-199.8, -602.4], [-199.6, -599], [-201.8, -590], [-206.0, -588.3], [-206.0, -590.4], [-203.4, -592.4], [-201.8, -600]]},   # Na Riadku 95
     {"kind": "open", "pts": [[-622.2, -153.6], [-625.6, -154.8], [-623.2, -165.8], [-604.0, -164.2], [-604.4, -161.4], [-621.2, -162.8]]},   # Pivovar 4, flower garden
     {"kind": "open", "pts": [[-634.4, -151.2], [-629.8, -149.8], [-632.6, -139.6], [-635.6, -139.8]]},      # Pivovar, driveway
@@ -234,6 +284,20 @@ SURFACES = [
 
 # Garage doors seen in the photos
 GARAGE_DOORS = {7000001917: "#9c3b30"}   # Záhorácka 25
+
+
+def spek_water():
+    """The channel beside the dam and the two gaps in the dam, as outlines."""
+    from shapely.geometry import LineString
+    dam = LineString(DAM).buffer(2.3)
+    basin_side = [LineString(CHANNEL).buffer(3.3, cap_style="flat").difference(dam)] + [LineString(g).buffer(1.6, cap_style="flat") for g in SPEK["gaps"]]
+    out = []
+    for shape, name in zip(basin_side, ("Zohorský kanál", "", "")):
+        shape = max(getattr(shape, "geoms", [shape]), key=lambda s: s.area)
+        out.append({"name": name, "kind": "water", "cx": round(shape.centroid.x, 2), "cz": round(shape.centroid.y, 2),
+                    "pts": [[round(x, 2), round(z, 2)] for x, z in shape.exterior.simplify(0.15).coords[:-1]]})
+    return out
+
 
 # Structures missing from OSM, traced from the aerial image.
 EXTRA_BARRIERS = [
@@ -248,10 +312,16 @@ EXTRA_BARRIERS = [
     {"kind": "panel", "color": "#e6e0da", "h": 2.1, "pts": [[323.8, 304.1], [321.6, 302.3]]},                # Továrenská 4
     {"kind": "panel", "color": "#5b3a30", "h": 2.1, "pts": [[321.6, 302.3], [321.5, 300.4]]},
     {"kind": "panel", "color": "#e6e0da", "h": 2.1, "pts": [[321.5, 300.4], [319.4, 298.2]]},
-    {"kind": "panel", "color": "#7b4a30", "h": 2.3, "pts": [[-6.4, -513.8], [-6.3, -512.4]]},                # Mládežnícka 21
-    {"kind": "panel", "color": "#efece6", "h": 2.3, "pts": [[-6.3, -512.4], [-5.8, -511.6]]},
-    {"kind": "panel", "color": "#8f979c", "h": 0.95, "pts": [[-5.8, -511.6], [-0.8, -509.3]]},
-    {"kind": "panel", "color": "#c0622f", "h": 1.9, "from": 0.95, "pts": [[-5.8, -511.6], [-0.8, -509.3]]},
+    # Mládežnícka 21: wall, door, pillar and gate run from the corner of the house to the next one (SeenHouses.ts has door and pillars)
+    {"kind": "panel", "color": "#f0e3b6", "h": 2.5, "pts": [[-9.78, -510.62], [-9.51, -510.5]]},
+    {"kind": "panel", "color": "#7b4a30", "h": 2.1, "pts": [[-9.51, -510.5], [-8.53, -510.01]]},
+    {"kind": "panel", "color": "#f0e3b6", "h": 2.5, "from": 2.1, "pts": [[-9.51, -510.5], [-8.53, -510.01]]},
+    {"kind": "panel", "color": "#efece6", "h": 2.5, "pts": [[-8.53, -510.01], [-7.81, -509.64]]},
+    {"kind": "panel", "color": "#8f979c", "h": 0.95, "pts": [[-7.81, -509.64], [-4.68, -508.08]]},
+    {"kind": "panel", "color": "#c0622f", "h": 1.9, "from": 0.95, "pts": [[-7.81, -509.64], [-4.68, -508.08]]},
+    {"kind": "panel", "color": "#8f979c", "h": 0.95, "pts": [[-4.34, -507.91], [-3.68, -507.58]]},
+    {"kind": "panel", "color": "#c0622f", "h": 1.9, "from": 0.95, "pts": [[-4.34, -507.91], [-3.68, -507.58]]},
+    {"kind": "panel", "color": "#7a4a30", "h": 1.3, "ribs": 1, "pts": [[-34.94, -367.2], [-36.47, -379.5]]},   # 1. mája 15, brown pickets
     {"kind": "panel", "color": "#b9c0c4", "h": 2.6, "ribs": 1, "pts": [[442.0, -12.9], [438.6, -13.2]]},     # Záhorácka 25
     {"kind": "panel", "color": "#a39a92", "h": 2.5, "pts": [[433.0, -14.0], [430.6, -14.4], [420.6, -16.3]]},
     {"kind": "panel", "color": "#a9a59c", "h": 0.5, "pts": [[-630.3, -157.0], [-631.3, -160.2], [-637.0, -155.3]]},   # Pivovar, low stone wall
@@ -492,12 +562,15 @@ def apply_seen(buildings):
         else:
             print(f"  OBSERVED_AT: no building at {x}, {z}")
     for b in buildings:
+        # The pairs on the north side of 1. mája are one series. The photo shows the gable of number 15; that the others look the same is an estimate.
+        if b["street"] == "1. mája" and b["num"].isdigit() and int(b["num"]) % 2:
+            b["blank"] = "sides"
         seen = at.get(id(b)) or OBSERVED.get(b["id"])
         if not seen:
             if b["kind"] == "house":
                 b["wall"] = measured.get(str(b["id"])) or mix[(b["id"] * 2654435761 >> 7) % len(mix)]
             continue
-        for key in ("wall", "facade", "dormer", "kind", "storeys", "roofColor", "door", "bays", "base", "balcony", "skylight"):
+        for key in ("wall", "facade", "dormer", "kind", "storeys", "roofColor", "door", "bays", "base", "balcony", "skylight", "blank"):
             if key in seen:
                 b[key] = seen[key]
         if seen.get("roof") == "mono" and b["roof"] != "mono" and (b.get("wings") or len(b["pts"]) == 4):
@@ -655,9 +728,13 @@ def open_ways(fences, roads, openings=()):
 
 
 def main():
+    from shapely.geometry import LineString, Point, Polygon, box
+    from shapely.ops import unary_union
     with open(RAW_PATH, "r", encoding="utf-8") as f:
         data = json.load(f)
     with open(WEST_PATH, "r", encoding="utf-8") as f:
+        data["elements"] += json.load(f)["elements"]
+    with open(WATER_PATH, "r", encoding="utf-8") as f:
         data["elements"] += json.load(f)["elements"]
     with open(AERIAL_PATH, "r", encoding="utf-8") as f:
         aerial = json.load(f)
@@ -708,6 +785,11 @@ def main():
             if not any(in_bounds(x, z, 200.0) for x, z in pts):
                 continue
             adjustment = road_adjustments.get(str(w["id"]), {})
+            for pts_, width_, surface_ in SPEK_WAYS.get(w["id"], []):
+                roads.append({"id": w["id"], "name": "", "type": "path", "drivable": False, "width": width_, "lanes": 0, "surface": surface_,
+                              "pts": pts_, "widthSource": "aerial-estimate"})
+            if w["id"] in SPEK_WAYS:
+                continue
             width = tagged_width(tags) or adjustment.get("width", STREET_WIDTH.get(tags.get("name", ""), road_width(hw)))
             roads.append({
                 "id": w["id"],
@@ -794,7 +876,7 @@ def main():
                     "type": tags["waterway"],
                     "pts": pts,
                 })
-        elif any(k in tags for k in ("leisure", "landuse")) or tags.get("natural") == "water":
+        elif any(k in tags for k in ("leisure", "landuse")) or tags.get("natural") in ("water", "wetland"):
             lu = tags.get("landuse", "") or tags.get("natural", "")
             le = tags.get("leisure", "")
             if lu in ("residential",):
@@ -805,6 +887,12 @@ def main():
                 pts = pts[:-1]
             cx = sum(p[0] for p in pts) / len(pts)
             cz = sum(p[1] for p in pts) / len(pts)
+            if lu == "wetland":
+                # Only the reeds at the edge of the map can be seen
+                part = Polygon(pts).buffer(0).intersection(box(MIN_X, MIN_Z - 60, MAX_X, MAX_Z))
+                part = max(getattr(part, "geoms", [part]), key=lambda g: g.area)
+                pts = [[round(x, 2), round(z, 2)] for x, z in part.exterior.coords[:-1]]
+                cx, cz = (sum(p[k] for p in pts) / len(pts) for k in (0, 1))
             if not in_bounds(cx, cz, 120.0):
                 continue
             if lu == "industrial" and cx < -840:
@@ -943,6 +1031,10 @@ def main():
                 "lon": round(LON0 + b["cx"] / (METERS_PER_DEG * COS_LAT), 6),
             })
 
+    areas += spek_water()
+    for name, kind, x, z in PLACES:
+        pois.append({"name": name, "kind": kind, "x": x, "z": z, "lat": round(LAT0 - z / METERS_PER_DEG, 6), "lon": round(LON0 + x / (METERS_PER_DEG * COS_LAT), 6)})
+
     # Add ŠK Gajary football pitch POI
     for a in areas:
         if a["kind"] == "pitch_soccer":
@@ -959,8 +1051,27 @@ def main():
         aerial["trees"] = [t for t in aerial["trees"] if t[0] >= WEST_EDGE] + json.load(f)["trees"]
     with open(PLOT_FENCES_PATH, "r", encoding="utf-8") as f:
         plot_fences = json.load(f)
+    # Duckweed and lily pads look like crowns from the air; and nothing grows on the dam
+    wet = unary_union([Polygon(a["pts"]).buffer(0.4) for a in areas if a["kind"] == "water"] + [LineString(DAM).buffer(2.6)]
+                      + [LineString([b[:2], b[2:4]]).buffer(2.4) for b in SPEK["bridges"]] + [LineString(s["pts"]).buffer(s["width"] / 2 + 0.6) for s in SPEK["slabs"]])
+    before = len(aerial["trees"])
+    aerial["trees"] = [t for t in aerial["trees"] if not wet.covers(Point(t[0], t[1]))]
+    print(f"  {before - len(aerial['trees'])} trees standing in water dropped")
+    lanes = unary_union([LineString(r["pts"]).buffer(r["width"] / 2 + 1.6) for r in roads if len(r["pts"]) > 1 and in_bounds(*r["pts"][0])])
+    for wood in WOODS:
+        shape, crowns = Polygon(wood), [t for t in aerial["trees"]]
+        x0, z0, x1, z1 = shape.bounds
+        for i in range(int((x1 - x0) / 5.2) + 1):
+            for j in range(int((z1 - z0) / 5.2) + 1):
+                k = (i * 7919 + j * 104729) % 1000
+                x, z = x0 + i * 5.2 + k % 37 / 10, z0 + j * 5.2 + k % 41 / 11
+                at = Point(x, z)
+                if shape.contains(at) and not wet.covers(at) and not lanes.covers(at) and all(math.hypot(t[0] - x, t[1] - z) > 4.4 for t in crowns):
+                    aerial["trees"].append([round(x, 1), round(z, 1), round(2.4 + k % 23 / 12, 1)])
+    print(f"  {len(aerial['trees'])} trees with the woods round Špek")
     middle = lambda pts: [(pts[0][k] + pts[-1][k]) / 2 for k in (0, 1)]
-    plot_fences = [f for f in plot_fences if not any(s["kind"] == "open" and inside(*middle(f["pts"]), s["pts"]) for s in SURFACES)]
+    plot_fences = [f for f in plot_fences if not any(s["kind"] == "open" and inside(*middle(f["pts"]), s["pts"]) for s in SURFACES)
+                   and not any(inside(*middle(f["pts"]), area) for area in NO_FENCES)]
     with open(OPENINGS_PATH, "r", encoding="utf-8") as f:
         plot_fences = open_ways(plot_fences, roads, json.load(f)["openings"])
     barriers = open_ways(barriers, roads)
@@ -1003,6 +1114,7 @@ def main():
         "graves": graves,
         "beds": BEDS,
         "parkedBus": PARKED_BUS,
+        "spek": SPEK,
     }
 
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)

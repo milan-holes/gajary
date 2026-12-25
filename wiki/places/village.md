@@ -10,7 +10,7 @@ updated: 2026-12-25
 Gajary lies in Záhorie, district Malacky, Bratislava region, on a terrace of the river Morava near the Austrian border. The land is flat,
 with sand, meadows and small pine woods. The ground in the game is flat too.
 
-In the west of the village, in the quarter Pivovar, lie two ponds named Habán (OpenStreetMap), beside a canal.
+In the west of the village, in the quarter Pivovar, lie two ponds named Habán (OpenStreetMap), beside a canal. In the north lies [Špek](spek.md), a fishing water in several parts with a dam and footbridges.
 
 ## History
 

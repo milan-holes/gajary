@@ -1,9 +1,9 @@
 ---
 title: "People, missions, football, sound"
 type: architecture
-summary: "Player's character and name, villagers, the five missions and how they are stopped or skipped, service zones, the ball at the football ground, and generated sound."
+summary: "Player's character and name, villagers, drunks in the park and after midnight, fights, the five missions and how they are stopped or skipped, service zones, the football match, and generated sound."
 updated: 2026-12-25
-tracks: [src/entities/Characters.ts, src/entities/Humanoid.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts]
+tracks: [src/entities/Characters.ts, src/entities/Humanoid.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts, src/entities/Drunks.ts, src/gameplay/Fight.ts, src/gameplay/FootballMatch.ts, src/gameplay/MatchRules.ts, src/ui/Speech.ts]
 ---
 
 # People, missions, football, sound
@@ -15,7 +15,23 @@ all share one material. Bind pose: 1.78 m, facing +Z. `setDetail(near)` switches
 rejected the earlier blocky figures.
 
 `PlayerAndPeds` moves the player and the villagers. Height comes from `world.floorHeight`; steps above 0.5 m stop a walker.
-The number of villagers follows the [quality setting](rendering-performance.md).
+The number of villagers follows the [quality setting](rendering-performance.md). Some also [ride bicycles and scooters](vehicles.md#riders); one who loses theirs goes on as a walker and is removed 130 m away. In ponds the player [swims](nature.md).
+
+## Fights and the drunks in the park
+
+Four invented men sleep in the park by the church (`Drunks.ts`): three on real benches, one in the grass. F wakes them, and they get angry. Q, the left mouse button
+or the fist button strikes. The rules are in `Fight.ts`, without any drawing, so that tests can use them.
+
+- Three hits put anybody down for some seconds; after that they are calm again. Some villagers hit back, others run.
+- Hitting a peaceful villager gives one star, an officer three, self-defence none.
+- Health comes back nine seconds after the last blow. At zero the player wakes in front of the health centre and pays up to €100.
+- `Speech.ts` shows what people say as bubbles over their heads. It is mild and in both languages.
+
+## Drunks after midnight
+
+A setting (`nightDrunks`), **off** unless the player switches it on. From 0:00 to 5:00 villagers go home and sixteen drunks stagger along the streets around the player
+(`updateNight`). They come close, talk and hold a bottle; every fourth gets angry when one stands with them for five seconds. They appear at least 24 m away and go when nobody is near. With the
+setting on, T also stops shortly after midnight. The user asked for this instead of zombies.
 
 ## The player's character
 
@@ -48,6 +64,10 @@ health centre restore health. Ten packages are hidden in the village.
 ## Football
 
 `Football` is a ball on the real [pitch](../places/stadium.md): walk into it to dribble, run or jump into it to shoot; goals are counted.
+
+**The match** (`FootballMatch.ts`, tactics in `MatchRules.ts`): stand in the green ring by the touchline and press F, or travel to "ŠK Gajary, play a match". Six against six, three
+minutes, throw-ins, corners and goal kicks. Space or running shoots, Q passes to the mate in front, X gives up. A win pays €300, a draw €100. Opponents are called "guests"; the kits are
+a **guess**. A tackle succeeds three times in ten (`TACKLE`), without which the ball never left midfield.
 
 ## Sound
 

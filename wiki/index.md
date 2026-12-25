@@ -14,11 +14,12 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 
 - [Bus line 260](architecture/bus-line-260.md): The red Arriva bus Gajary - Malacky: real stops and streets, the closed driving path, riding along, and what is simplified.
 - [Interface, touch and languages](architecture/interface.md): HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys.
+- [Swimming, fishing and animals](architecture/nature.md): Ponds one can swim and fish in, fish, stray dogs, chickens, pigeons, swallows and ducks: rules, places, drawing cost, and what is invented.
 - [Installed app, offline play and updates](architecture/offline-app.md): How a build stores itself on the device, how updates are downloaded and applied, what still needs the internet, how to test it.
-- [People, missions, football, sound](architecture/people-and-play.md): Player's character and name, villagers, the five missions and how they are stopped or skipped, service zones, the ball at the football ground, and generated sound.
+- [People, missions, football, sound](architecture/people-and-play.md): Player's character and name, villagers, drunks in the park and after midnight, fights, the five missions and how they are stopped or skipped, service zones, the football match, and generated sound.
 - [Rendering and performance](architecture/rendering-performance.md): Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls.
 - [Runtime and main loop](architecture/runtime.md): How the page starts, what main.ts owns, the frame loop, keys, saving of settings, and names the test harness relies on.
-- [Vehicles](architecture/vehicles.md): Vehicle kinds, models near and far, traffic and police, and how the parked cars and bicycles are placed.
+- [Vehicles](architecture/vehicles.md): Vehicle kinds, models near and far, traffic, villagers on bicycles and scooters, stealing, the view from the driver's seat, and how parked vehicles are placed.
 - [World building](architecture/world-building.md): How map data becomes roads, houses, fences, signs and colliders; which file draws what; how collisions and floors work.
 
 ## Map data
@@ -31,8 +32,9 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 ## Places in Gajary
 
 - [Cemetery](places/cemetery.md): Village cemetery on Levárska: 1,186 graves measured from the air, paths, wall, gates, opening hours; the Jewish cemetery.
-- [Buildings you can enter](places/enterable-buildings.md): Culture house, Dom smútku, Matelko pub and stadium stand: what is known about the inside, what is invented, how rooms are built.
+- [Buildings you can enter](places/enterable-buildings.md): School and gym, culture house, Dom smútku, Matelko pub and stadium stand: what is known about the inside, what is invented, how rooms are built.
 - [Landmarks](places/landmarks.md): Public buildings, shops and pubs: address, map id, what is special about them and how the game draws them.
+- [Špek](places/spek.md): The waters in the north of the village: fire-water basin, overgrown pond, channel, dam with footbridges; what is measured and what is guessed.
 - [Football ground ŠK Gajary](places/stadium.md): Pitch, court, stand and club building on Na Riadku and Športová, with exact pitch data and what is modelled freely.
 - [Streets](places/streets.md): All 15 named streets: length, look, landmarks, stored street picture, and what is still missing on each.
 - [Gajary, the village](places/village.md): Location, history in short, recent public works that change how the village looks, and useful Slovak terms.
@@ -40,7 +42,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 ## How to
 
 - [Correcting the map](guides/correcting-the-map.md): Which list to change when a house, fence, tree, sign or paved area is wrong, and how to rebuild and check.
-- [Testing](guides/testing.md): How to check changes: type check, driving the game in a headless browser, the checks that caught real faults, and their traps.
+- [Testing](guides/testing.md): Lint, unit tests and the browser test: what each one checks, how to run them, how to add one, and their traps.
 
 ## Sources
 

@@ -51,6 +51,8 @@ export interface BuildingData {
   door?: 0;
   /** Colour of the garage door, seen in a street photo. */
   garage?: string;
+  /** Walls that get no generated windows, because a street photo shows them otherwise; SeenHouses.ts draws what is really there. */
+  blank?: 'sides' | 'all';
   /** Windows in the ground floor of the street front, counted in a street photo. */
   bays?: number;
   /** Colour of the foot of the wall, or of the whole ground floor of a taller building, seen in a street photo. */
@@ -184,6 +186,18 @@ export interface GajaryMapData {
   graves?: GraveData;
   /** Bus waiting at the terminus in the orthophoto: x, z, yaw. */
   parkedBus?: [number, number, number];
+  spek?: SpekData;
+}
+
+/** The lake Špek, read from the orthophoto. */
+export interface SpekData {
+  /** Middle line of the grass dam between the basin and the channel. */
+  dam: [number, number][];
+  gaps: [number, number][][];
+  /** Footbridges: x1, z1, x2, z2, width. */
+  bridges: [number, number, number, number, number][];
+  /** Promenade of concrete panels. */
+  slabs: { pts: [number, number][]; width: number }[];
 }
 
 export interface ColliderBox {
@@ -198,6 +212,10 @@ export interface ColliderBox {
   pts?: [number, number][];
   /** Height of a fence or wall; a jumping person clears it. */
   top?: number;
+  /** The bank of a pond, or the railing of a bridge over it: neither stops a swimmer. */
+  wet?: 'shore' | 'rail';
+  /** Number of the last lookup that saw it (GajaryWorld.resolveCircleCollision). */
+  mark?: number;
 }
 
 export interface MissionStep {

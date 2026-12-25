@@ -2,7 +2,8 @@ import type { GajaryMapData, MissionDef, MissionStep } from '../types';
 import { vehicleName, type Vehicle } from '../entities/VehicleSystem';
 import { heroName } from '../entities/Characters';
 import { tr } from '../i18n';
-import { settings, touchOn } from '../settings';
+import { TRAVEL } from '../places';
+import { setSettings, settings, touchOn } from '../settings';
 import { getEnvGoogleMapsApiKey, getGoogleMapsApiKey, setStoredGoogleMapsApiKey } from '../config/mapsKey';
 
 /** Map pixels per metre on the radar, before the sharpness of the screen. */
@@ -17,7 +18,7 @@ export interface HudCallbacks {
   onStopMission: () => void;
   onToggleSatellite: () => boolean;
   onCycleTime: () => void;
-  onFastTravel: (x: number, z: number, label: string) => void;
+  onFastTravel: (x: number, z: number, label: string, yaw?: number) => void;
   onSetWaypoint: (x: number, z: number) => void;
 }
 
@@ -114,6 +115,23 @@ export class HudAndStreetView {
     if (this.isOverlayOpen()) this.drawFullMap();
   }
 
+  /** Red edges for a moment after a blow. */
+  public flashHurt(): void {
+    const e = this.el('hurt');
+    e.classList.remove('on');
+    void e.offsetWidth;
+    e.classList.add('on');
+  }
+
+  /** Scoreboard of the football match. */
+  public updateMatch(m: { score: readonly [number, number]; left: number } | null): void {
+    this.toggle('match-panel', m === null);
+    if (!m) return;
+    const s = Math.max(0, Math.ceil(m.left));
+    this.text('match-score', `${m.score[0]} : ${m.score[1]}`);
+    this.text('match-time', `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
+  }
+
   private bindUI(): void {
     // Let go of the button afterwards, or the next press of Space would press it again
     const press = (id: string, act: () => void) => this.el(id).addEventListener('click', () => {
@@ -123,6 +141,8 @@ export class HudAndStreetView {
     press('btn-start-mission', () => this.cb.onStartMission());
     press('btn-skip-mission', () => this.cb.onSkipMission());
     press('btn-stop-mission', () => this.cb.onStopMission());
+    press('btn-hide-mission', () => setSettings({ missionBox: false }));
+    press('btn-show-mission', () => setSettings({ missionBox: true }));
 
     const btnSat = document.getElementById('btn-satellite')!;
     btnSat.addEventListener('click', () => {
@@ -331,12 +351,16 @@ export class HudAndStreetView {
     this.text('zone-name', opts.zone);
     this.text('gps-coords', `${opts.lat.toFixed(4)}° N, ${opts.lon.toFixed(4)}° E`);
 
-    // Mission panel
+    // Mission panel, or only a button in its place
+    this.toggle('mission-box', !settings.missionBox);
+    this.toggle('btn-show-mission', settings.missionBox);
     this.toggle('btn-start-mission', Boolean(opts.mission));
     this.toggle('btn-stop-mission', !opts.mission);
     if (opts.mission && opts.missionStep) {
       const dist = Math.round(Math.hypot(opts.missionStep.x - opts.x, opts.missionStep.z - opts.z));
       this.text('mission-tag', `${tr('AKTÍVNA MISIA', 'ACTIVE MISSION')} • ${dist} m`);
+      const seconds = Math.max(0, Math.floor(opts.missionTimeLeft));
+      this.text('btn-show-mission', `🎯 ${dist} m${opts.mission.timeLimit ? ` · ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : ''}`);
       this.text('mission-title', opts.mission.title);
       this.text('mission-desc', opts.missionStep.hint);
       this.toggle('mission-timer', !opts.mission.timeLimit);
@@ -346,6 +370,7 @@ export class HudAndStreetView {
       }
     } else {
       const { mission, no, of } = opts.offer;
+      this.text('btn-show-mission', '🎯');
       this.text('mission-tag', tr('VOĽNÁ JAZDA • GAJARY', 'FREE ROAM • GAJARY'));
       this.text('mission-title', `${tr('Misia', 'Mission')} ${no}/${of}: ${mission.title}`);
       this.text('mission-desc', `${mission.subtitle} ${tr('Alebo sa len tak prejdi po obci.', 'Or just wander about the village.')}`);
@@ -445,7 +470,7 @@ export class HudAndStreetView {
       const vx = toMX(v.x);
       const vy = toMY(v.z);
       if (Math.abs(vx) > cx + 6 || Math.abs(vy) > cy + 6) continue;
-      if (v.parked && v.spec.bike === 'bicycle') continue;
+      if (v.parked && (v.spec.bike === 'bicycle' || v.spec.bike === 'scooter')) continue;
       if (v.spec.kind === 'bus') {
         ctx.fillStyle = '#e0243a';
         ctx.fillRect(vx - 3.5, vy - 3.5, 7, 7);
@@ -650,26 +675,6 @@ export class HudAndStreetView {
 
   private populateFullMapLegend(): void {
     const container = document.getElementById('fullmap-pois')!;
-    const featured = [
-      { icon: '⛪', name: tr('Kostol Zvestovania Pána', 'Church of the Annunciation'), x: -24, z: 38 },
-      { icon: '🍕', name: 'Pizzeria Kino', x: -66, z: -12 },
-      { icon: '🚒', name: tr('DHZO Gajary (Hasiči)', 'DHZO Gajary (fire brigade)'), x: 16, z: -38 },
-      { icon: '🏛️', name: tr('Obecný úrad & Pošta 67', 'Municipal & post office 67'), x: 76, z: 112 },
-      { icon: '🛒', name: tr('COOP Jednota Centrum', 'COOP Jednota Centre'), x: 96, z: 68 },
-      { icon: '⚽', name: tr('ŠK Gajary — ihrisko a tribúna', 'ŠK Gajary — football ground'), x: -102, z: -545 },
-      { icon: '🎭', name: tr('Spoločenský dom (dnu)', 'Community hall (inside)'), x: 86.5, z: -35 },
-      { icon: '🕯️', name: tr('Cintorín a Dom smútku', 'Cemetery and funeral hall'), x: 254, z: -333 },
-      { icon: '🚌', name: tr('Autobus Garáže (konečná)', 'Garáže bus terminus'), x: -826, z: 16 },
-      { icon: '🚌', name: tr('Autobus Na Riadku', 'Na Riadku bus stop'), x: -613, z: -207 },
-      { icon: '🎣', name: tr('Rybníky Habán', 'Habán ponds'), x: -985, z: 135 },
-      { icon: '🔧', name: 'RAJA PNEU (Pay & Spray)', x: 185, z: -222 },
-      { icon: '🔧', name: tr('Autoservis Čermák', 'Čermák Garage'), x: 365, z: 16 },
-      { icon: '🍺', name: tr('Pohostinstvo Čermák', 'Čermák Pub'), x: 378, z: 182 },
-      { icon: '🍺', name: tr('Pohostinstvo Fabiš', 'Fabiš Pub'), x: -392, z: -380 },
-      { icon: '🍺', name: tr('Pohostinstvo Matelko (dnu)', 'Matelko Pub (inside)'), x: -57.5, z: -589 },
-      { icon: '🪖', name: 'WWII Bunker LV/147', x: -395, z: -644 },
-      { icon: '🪖', name: 'WWII Bunker LV/238', x: 184, z: -992 },
-    ];
 
     container.innerHTML = `<div class="legend-title">${tr('RÝCHLY PRESUN', 'FAST TRAVEL')}</div>`;
     if (this.customWaypoint) {
@@ -682,13 +687,14 @@ export class HudAndStreetView {
       });
       container.appendChild(go);
     }
-    for (const f of featured) {
+    for (const f of TRAVEL) {
       const btn = document.createElement('button');
       btn.className = 'poi-jump-btn';
-      btn.textContent = `${f.icon} ${f.name}`;
+      const name = tr(f.sk, f.en);
+      btn.textContent = `${f.icon} ${name}`;
       btn.addEventListener('click', () => {
         this.fullmapModal.classList.add('hidden');
-        this.cb.onFastTravel(f.x, f.z, f.name);
+        this.cb.onFastTravel(f.x, f.z, name, f.yaw);
       });
       container.appendChild(btn);
     }

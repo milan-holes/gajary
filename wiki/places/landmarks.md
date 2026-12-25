@@ -23,7 +23,7 @@ updated: 2026-12-25
 | Spoločenský dom, culture house | Skuteckého 59 | 69871494 | rooms |
 | Zdravotné stredisko, health centre | Skuteckého | 308706278 | data and sign; ice-cream kiosk nearby |
 | Block of flats | Beside the culture house | 1463401347 | data |
-| School, two wings; canteen; gym | Skuteckého | 69870351, 69871633; 1459934438; 69871189 | data |
+| School, two wings; canteen; gym | Skuteckého | 69870351, 69871633; 1459934438; 69871189 | data; north wing, lobby and gym: rooms |
 | Kindergarten | Hlavná 147 | 69872187 | data |
 | Dom smútku, funeral hall | Levárska 19A | 7000002366 | rooms |
 | Stand; Matelko pub | [Stadium](stadium.md) | 69872391; 7000001441 | rooms |
@@ -32,6 +32,7 @@ updated: 2026-12-25
 | Company yard: gabions, digger, solar panels | Továrenská 15 | | `SeenPlaces.ts`, layout estimated |
 | Building supplies, store and shop | Levárska 94 | 904706072, 69870857 | data and signs |
 | Ponds Habán | Pivovar, west | OSM areas | `Ponds.ts`; gazebo and signpost from OSM |
+| [Špek](spek.md) | North of the village | OSM areas | `Ponds.ts` |
 | Kaplnka Blahoslavenej Panny Márie | Eastern end of Hlavná | 1154716096 | entirely by hand |
 
 Addresses follow the audit and OSM. The culture house has number 59 in OSM and 440 in the

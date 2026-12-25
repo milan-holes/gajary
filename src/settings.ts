@@ -28,11 +28,20 @@ export interface Settings extends Detail {
   touch: 'auto' | 'on' | 'off';
   sensitivity: number;
   fps: boolean;
+  /** Show the card with the mission on offer; otherwise only a small button for it. */
+  missionBox: boolean;
+  /** After midnight the village belongs to drunks. Off unless the player wants it. */
+  nightDrunks: boolean;
+  /** Where the player sees the village from; C goes through them in this order. */
+  camera: CameraView;
   /** Which character the player is (`HEROES` in entities/Characters.ts). */
   hero: string;
   /** Name the player gave the character; may be empty. Stays in this browser. */
   name: string;
 }
+
+export const VIEWS = ['classic', 'first', 'close', 'high'] as const;
+export type CameraView = (typeof VIEWS)[number];
 
 export const NAME_MAX = 20;
 
@@ -61,6 +70,7 @@ function load(): Settings {
   const slavic = /^(sk|cs)/i.test(navigator.language || 'sk');
   const base: Settings = {
     ...PRESETS[autoPreset()], quality: 'auto', lang: slavic ? 'sk' : 'en', adaptive: true, touch: 'auto', sensitivity: 1, fps: false,
+    missionBox: true, nightDrunks: false, camera: 'classic',
     hero: 'driver', name: '',
   };
   try {
@@ -73,6 +83,7 @@ function load(): Settings {
   }
   if (!(base.quality === 'auto' || base.quality === 'custom' || base.quality in PRESETS)) base.quality = 'auto';
   if (base.lang !== 'en') base.lang = 'sk';
+  if (!VIEWS.includes(base.camera)) base.camera = 'classic';
   base.name = tidyName(base.name);
   if (base.quality !== 'custom') Object.assign(base, PRESETS[base.quality === 'auto' ? autoPreset() : base.quality]);
   return base;

@@ -3,7 +3,7 @@ title: "Runtime and main loop"
 type: architecture
 summary: "How the page starts, what main.ts owns, the frame loop, keys, saving of settings, and names the test harness relies on."
 updated: 2026-12-25
-tracks: [src/main.ts, src/vite-env.d.ts, vite.config.ts, src/config/mapsKey.ts]
+tracks: [src/main.ts, src/vite-env.d.ts, vite.config.ts, src/config/mapsKey.ts, src/places.ts]
 ---
 
 # Runtime and main loop
@@ -27,6 +27,15 @@ Metres, x east, z **south**, origin at the church (48.46667 N, 16.92399 E). Yaw 
 `(sin yaw, cos yaw)`. With `rotation.y = yaw`, local +X points to `(cos yaw, -sin yaw)` and local +Z to `(sin yaw, cos yaw)`.
 The right-hand side of a vehicle, where a bus has its doors, is local **-X**.
 
+## Views
+
+`settings.camera` is one of `classic`, `first`, `close`, `high`; C, the camera button and the settings window change it, and it is remembered.
+The first-person view (`lookThroughEyes`) works on foot, swimming, on two wheels, in vehicles and as a passenger of the bus:
+
+- The eyes are those of the figure itself, two thirds steadied on foot. The figure stays visible, so one sees arms and legs; only its head is left out by a second material. The shadow keeps the head.
+- On foot the body turns with the view. In a vehicle the view turns with it, and looks ahead again 1.6 seconds after the last movement of the mouse.
+- The near plane is 9 cm instead of 30, or one's own hands would be cut open.
+
 ## Things worth knowing
 
 - `keepPace` lowers the resolution when the picture stutters, then the quality preset if that was on automatic.
@@ -34,6 +43,8 @@ The right-hand side of a vehicle, where a bus has its doors, is local **-X**.
   second time. Geometry is not kept in main memory, so it cannot be restored.
 - `command(code)` is the one entry for actions; keyboard and [touch buttons](interface.md) both use it.
 - `playerPeds.state` is the player's position; `activeVehicle` and `riding` say whether they drive or sit in the bus.
+- `src/places.ts` lists the starting places and the fast-travel places; [a test](../guides/testing.md) checks that each lies on free ground.
+- F does the nearest thing in this order: sign up for the match, wake a sleeper, take a vehicle. Q strikes, or passes the ball during a match.
 - The Google key is read by `src/config/mapsKey.ts` from `.env` or the browser's storage. It is optional.
 - `vite.config.ts` serves `references/streetview/` only from the dev server, so the pictures never reach a build, and adds the offline worker to builds.
-- [Tests](../guides/testing.md) replace the exact strings `new GtaGajaryGame();` and `requestAnimationFrame(this.animate);`. Keep them.
+- [The browser test](../guides/testing.md) replaces the exact strings `new GtaGajaryGame();` and `requestAnimationFrame(this.animate);`. Keep them.

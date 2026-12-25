@@ -19,6 +19,7 @@ derive_plot_fences.py ─ gajary_plot_fences.json ┤
 derive_graves.py ─ gajary_graves.json ─────┘
 
 extend_west.py ─ gajary_osm_west.json, gajary_lidar_west.json ─ the same way as the two raw files
+gajary_osm_water.json (Špek, own extract) ─ build_gajary_map.py
 ```
 
 Normal rebuild, needed after every change to the builder or its inputs:
@@ -57,7 +58,7 @@ x = -818 fence gates were decided on the Esri picture, because the state orthoph
 
 `build_gajary_map.py` also holds what people and agents read from pictures: `OBSERVED` and `OBSERVED_AT` (single houses), `TWO_STOREY`,
 `SPLITS`, `STREET_POLES`, `SEEN_TREES`, `SEEN_LOCKERS`, `PROPS`, `STOP_LOOKS`, `BEDS`, `SURFACES`, `GARAGE_DOORS`,
-`EXTRA_BARRIERS`. How to use them: [Correcting the map](../guides/correcting-the-map.md).
+`EXTRA_BARRIERS`, and for [Špek](../places/spek.md) `SPEK`, `SPEK_WAYS`, `WOODS`, `NO_FENCES`. How to use them: [Correcting the map](../guides/correcting-the-map.md).
 
 ## Traps
 

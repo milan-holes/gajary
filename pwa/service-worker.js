@@ -6,7 +6,7 @@
  */
 const VERSION = '__VERSION__';
 /** [path, content hash, bytes] of everything the game is made of. */
-const FILES = __FILES__;
+const FILES = __FILES__; // eslint-disable-line no-undef
 
 const CACHE = 'gta-gajary';
 const scope = self.registration.scope;

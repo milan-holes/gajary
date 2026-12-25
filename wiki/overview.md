@@ -9,8 +9,8 @@ tracks: [package.json]
 # Overview
 
 GTA: Gajary is a browser game in the style of GTA, set in the real village of Gajary (district Malacky, Slovakia). The aim is
-a 1:1 copy of the village. The player walks, takes cars, motorbikes and bicycles, rides bus 260, plays missions, kicks a ball
-at the football ground and can enter four buildings.
+a 1:1 copy of the village. The player walks, takes cars, motorbikes and bicycles, rides bus 260, plays missions, plays a football
+match, can quarrel with people, and can enter five places, among them the [school](places/enterable-buildings.md).
 
 ## From source to screen
 
@@ -32,10 +32,10 @@ at the football ground and can enter four buildings.
 | Is this real or made up? | [Real or guessed](reality-status.md) |
 | What is still missing | [Open gaps](open-gaps.md) |
 | Why is it done this way, what does the user want | [Decisions](decisions.md) |
-| Check a change without a graphics card | [Testing](guides/testing.md) |
+| Lint, tests, checks without a graphics card | [Testing](guides/testing.md) |
 | Facts about a street or a building | [Streets](places/streets.md), [Landmarks](places/landmarks.md), [Village](places/village.md) |
 
 ## Size of it (2026-12-25)
 
-About 15,200 lines of TypeScript and CSS, 216 roads, 3,760 buildings, 6,848 plot fences, 8,257 trees, 1,186 graves. The only
+About 18,000 lines of TypeScript and CSS with the tests, 217 roads, 3,760 buildings, 6,844 plot fences, 8,611 trees, 1,186 graves. The only
 runtime dependency is Three.js. Sources and method of this wiki: [LLM wiki pattern](sources/llm-wiki-pattern.md).

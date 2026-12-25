@@ -7,6 +7,9 @@ import type { Platform } from './Interiors';
 /** Pitch of ŠK Gajary, from the orthophoto: middle, direction of play and half sizes in metres. */
 export const PITCH = { x: -109.14, z: -583.8, yaw: Math.atan2(82.89, 63.16), halfLength: 50.7, halfWidth: 31, goalWidth: 7.32, goalHeight: 2.44 };
 
+/** Height at which the grass of the pitch is drawn. */
+export const GRASS = 0.07;
+
 /** Mown grass with thin worn lines, as it looks from the air. */
 function pitchTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas');

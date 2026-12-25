@@ -243,12 +243,11 @@ export function decomposeFootprint(pts: Pt[]): Wing[] {
         const col = new Array<number>(nv).fill(0);
         for (let i1 = i0; i1 < nu; i1++) {
           let sum = 0;
-          let size = 0;
           for (let j1 = j0; j1 < jMax; j1++) {
             if (!free[i1][j1]) { jMax = j1; break; }
             col[j1] += area[i1][j1];
             sum += col[j1];
-            size = (us[i1 + 1] - us[i0]) * (vs[j1 + 1] - vs[j0]);
+            const size = (us[i1 + 1] - us[i0]) * (vs[j1 + 1] - vs[j0]);
             // New cover first; ties go to the larger rectangle so wings run into each other.
             const g = sum + size * 0.001;
             if (sum > 0 && g > gain) { gain = g; pick = [i0, i1, j0, j1]; }
@@ -374,7 +373,7 @@ export function addBuilding(
   const sill = b.storeys ? spare * 0.75 : Math.min(0.9, spare * 0.6);
   const head = b.h - (spare - sill);
   const windowed = out.walls[wallStyle(b)];
-  let door = ownFront || b.door === 0 || b.kind === 'shed' || b.kind === 'industrial' || b.kind === 'bastion' || (b.kind === 'house' && b.id % 5 === 4);
+  let door = ownFront || b.door === 0 || b.blank === 'all' || b.kind === 'shed' || b.kind === 'industrial' || b.kind === 'bastion' || (b.kind === 'house' && b.id % 5 === 4);
   let addressWall: { x: number; z: number; dx: number; dz: number; nx: number; nz: number; distance: number } | null = null;
 
   for (let i = 0; i < ring.length; i++) {
@@ -395,11 +394,11 @@ export function addBuilding(
     }
     if (noWalls) continue;
     const party = occupied(mx + nx * 0.45, mz + nz * 0.45);
-    const open = hasWindows && !party && len > 2.2 && (facing || b.area > 240 || (b.id + i * 7) % 5 < 2);
+    const open = hasWindows && !party && len > 2.2 && !(b.blank === 'all' || (b.blank && !facing)) && (facing || b.area > 240 || (b.id + i * 7) % 5 < 2);
     const quad = (y0: number, y1: number, bucket: MeshBucket, u: number, v0: number, u0 = 0, colour = wall) =>
       bucket.quad([x1, y0, z1], [x2, y0, z2], [x2, y1, z2], [x1, y1, z1], u, v0, 1, colour, u0);
     const cellar = (y1: number) => out.plain.quad([x1, 0, z1], [x2, 0, z2], [x2, y1, z2], [x1, y1, z1], len / WINDOW_BAY, 0.3, 0.45, wall.clone().multiplyScalar(0.66));
-    const report = facing && !party && !ownFront && b.kind === 'house' && toRoad < 24 && len > 4 && b.h > 2.3;
+    const report = facing && !party && !ownFront && b.blank !== 'all' && b.kind === 'house' && toRoad < 24 && len > 4 && b.h > 2.3;
     if (open) {
       const bays = (facing && b.bays) || Math.max(1, Math.round(len / WINDOW_BAY));
       const foot = b.base && storeys > 1 ? new THREE.Color(b.base) : wall;
@@ -711,7 +710,7 @@ function addDormer(b: BuildingData, w: number[], roof: THREE.Color, front: { x: 
 
 /** One or two small windows in a street gable: `m` is the foot of the ridge, d along the wall, n outwards. */
 function atticWindows(b: BuildingData, m: Pt, dx: number, dz: number, nx: number, nz: number, span: number, rise: number, front: { x: number; z: number } | null, out: BuildingBuckets): void {
-  if (b.kind !== 'house' || !front || rise <= 1.9) return;
+  if (b.kind !== 'house' || !front || rise <= 1.9 || b.blank) return;
   const d = Math.hypot(front.x - m[0], front.z - m[1]);
   if (d >= 24 || (nx * (front.x - m[0]) + nz * (front.z - m[1])) / Math.max(d, 0.1) <= 0.6) return;
   const v = (l: number, y: number, o: number) => [m[0] + dx * l + nx * o, b.h + y, m[1] + dz * l + nz * o];

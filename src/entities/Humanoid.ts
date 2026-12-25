@@ -25,7 +25,30 @@ export interface Look {
   glasses?: boolean;
 }
 
-export type Pose = 'stand' | 'moto' | 'bicycle';
+/** Two-wheeler a figure is put on: how, where, and the object it moves with. */
+export interface Seat {
+  pose: 'moto' | 'bicycle' | 'scooter';
+  saddle: number;
+  seatZ: number;
+  /** Left end of the handlebar, see `BikeModel.grip`; the right one mirrors it. */
+  grip: { x: number; y: number; ahead: number };
+  crank: number;
+  steer: number;
+  /** Angle of the handlebar. */
+  turn: number;
+  frame: THREE.Object3D;
+}
+
+/** Two bones reaching for a point `z` ahead and `y` up: angle of the first from hanging straight down, and the bend of the second. */
+function reach(a: number, b: number, z: number, y: number): [number, number] {
+  const d = Math.min(a + b - 0.004, Math.hypot(z, y));
+  const at = Math.acos(THREE.MathUtils.clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1));
+  return [Math.atan2(z, -y), at];
+}
+const bend = (a: number, b: number, z: number, y: number): number => {
+  const d = Math.min(a + b - 0.004, Math.hypot(z, y));
+  return Math.PI - Math.acos(THREE.MathUtils.clamp((a * a + b * b - d * d) / (2 * a * b), -1, 1));
+};
 
 const BONES = ['hips', 'spine', 'head', 'armL', 'foreL', 'armR', 'foreR', 'thighL', 'shinL', 'thighR', 'shinR'] as const;
 type BoneName = (typeof BONES)[number];
@@ -327,12 +350,24 @@ function buildGeometry(l: Look): THREE.BufferGeometry {
 
   // Lips, eyelids, zips: nobody sees them from across the street
   const flat = (coarse ? parts.filter((p) => { p.computeBoundingSphere(); return p.boundingSphere!.radius > 0.03; }) : parts).map((p) => (p.index ? p.toNonIndexed() : p));
-  const merged = mergeGeometries(flat, false)!;
+  const merged = mergeGeometries(flat, false);
   parts.forEach((p) => p.dispose());
   return merged;
 }
 
 const sharedMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0, side: THREE.DoubleSide });
+
+let headlessMaterial: THREE.Material | null = null;
+
+/** The same material, with everything that hangs on the head bone cut away. */
+function withoutHead(): THREE.Material {
+  const m = sharedMaterial.clone();
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = `varying float vHead;\n${s.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>\nvHead = (skinIndex.x == ${B.head}.0 ? skinWeight.x : 0.0) + (skinIndex.y == ${B.head}.0 ? skinWeight.y : 0.0);`)}`;
+    s.fragmentShader = `varying float vHead;\n${s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vHead > 0.3) discard;')}`;
+  };
+  return m;
+}
 
 export class Humanoid {
   public readonly root = new THREE.Group();
@@ -341,6 +376,7 @@ export class Humanoid {
   private readonly simple: THREE.BufferGeometry;
   private full: THREE.BufferGeometry | null = null;
   private blend = 0;
+  private headless = false;
 
   constructor(private readonly look: Look) {
     this.bones = BONES.map((n) => {
@@ -372,6 +408,19 @@ export class Humanoid {
   setDetail(near: boolean): void {
     if (near) this.full ??= buildGeometry(this.look);
     this.mesh.geometry = near ? this.full! : this.simple;
+  }
+
+  /** Leave the head out of the picture, for looking through these eyes. The shadow keeps it. */
+  hideHead(on: boolean): void {
+    if (on === this.headless) return;
+    this.headless = on;
+    this.mesh.material = on ? (headlessMaterial ??= withoutHead()) : sharedMaterial;
+  }
+
+  /** Where the eyes are right now, in the world. */
+  eyes(out: THREE.Vector3): THREE.Vector3 {
+    this.root.updateWorldMatrix(true, true);
+    return this.bones[B.head].localToWorld(out.set(0, 0.165, 0.02));
   }
 
   dispose(): void {
@@ -420,12 +469,142 @@ export class Humanoid {
     this.rot('armR', -0.3, 0, -0.5);
   }
 
+  /** Fists up. Laid over the walking pose, so call it after `walk`. */
+  guard(): void {
+    this.rot('armL', -0.75, 0.25, 0.12);
+    this.rot('foreL', -1.85);
+    this.rot('armR', -0.6, -0.25, -0.12);
+    this.rot('foreR', -1.95);
+  }
+
+  /** A punch; `t` runs from 0 to 1, the fist lands at about 0.4. */
+  punch(t: number, right: boolean): void {
+    this.guard();
+    const out = Math.sin(Math.min(1, t * 1.25) * Math.PI);
+    const [arm, fore, sign] = right ? (['armR', 'foreR', -1] as const) : (['armL', 'foreL', 1] as const);
+    this.rot(arm, -0.6 - out * 0.95, sign * (0.25 - out * 0.45), sign * 0.1);
+    this.rot(fore, -1.9 + out * 1.75);
+    this.rot('spine', 0.1 + out * 0.08, -sign * out * 0.5);
+  }
+
+  /** Bent over for a moment after taking a hit. */
+  hurt(k: number): void {
+    this.rot('spine', 0.55 * k);
+    this.rot('head', 0.35 * k, 0.3 * k);
+    this.rot('armL', -0.5 * k, 0, 0.25);
+    this.rot('foreL', -1.4 * k);
+    this.rot('armR', -0.5 * k, 0, -0.25);
+    this.rot('foreR', -1.4 * k);
+  }
+
+  /** Asleep on the back: root is tipped over by the caller. One hand on the belly, one knee up, slow breath. */
+  sleep(time: number): void {
+    const breath = Math.sin(time * 1.5) * 0.02;
+    this.blend = 0;
+    this.rot('hips', 0);
+    this.rot('spine', 0.02 + breath);
+    this.rot('head', 0.12 - breath, 0.5);
+    this.rot('thighL', -0.75, 0, 0.08);
+    this.rot('shinL', 1.3);
+    this.rot('thighR', -0.04, 0, -0.03);
+    this.rot('shinR', 0.06);
+    this.rot('armL', -0.42 + breath, 0, 0.16);
+    this.rot('foreL', -1.3, 0, -0.5);
+    this.rot('armR', 0.35, 0, -0.32);
+    this.rot('foreR', -0.12);
+  }
+
+  /**
+   * In deep water. `flat` 0 treads water upright, 1 is the crawl; the root is tipped by the caller. `phase` turns the arms, one full circle
+   * per stroke: forward through the water, back over it.
+   */
+  swim(phase: number, flat: number): void {
+    this.blend = 0;
+    const s = Math.sin(phase), up = 1 - flat;
+    this.rot('hips', 0, s * 0.2 * flat);
+    this.rot('spine', 0.02, s * 0.12 * flat);
+    this.rot('head', -0.75 * flat, 0);
+    for (const [side, sign, ph] of [['L', 1, 0], ['R', -1, Math.PI]] as const) {
+      const turn = ((phase + ph) % (Math.PI * 2)) - Math.PI;
+      const above = Math.max(0, Math.sin(phase + ph + Math.PI));
+      this.rot(`arm${side}`, turn * flat - up * 0.75, 0, sign * (0.12 + up * (0.55 + Math.sin(phase * 1.1) * 0.3)));
+      this.rot(`fore${side}`, -(0.15 + above * 0.9) * flat - up * 0.5);
+      const kick = Math.sin(phase * 3 + ph);
+      this.rot(`thigh${side}`, kick * 0.2 * flat - up * (0.5 + Math.sin(phase + ph) * 0.35), 0, sign * 0.05);
+      this.rot(`shin${side}`, 0.2 + Math.max(0, -kick) * 0.3 * flat + up * (0.7 + Math.cos(phase + ph) * 0.35));
+    }
+  }
+
+  /** Both hands on a rod held out in front. Laid over the walking pose. */
+  angle(strain: number): void {
+    this.rot('armR', -0.75 - strain * 0.25, -0.15, -0.05);
+    this.rot('foreR', -0.95);
+    this.rot('armL', -0.95 - strain * 0.2, 0.45, 0.05);
+    this.rot('foreL', -0.85);
+    this.rot('spine', 0.02 - strain * 0.14);
+  }
+
+  /** Put something into the right hand. */
+  hold(thing: THREE.Object3D): void {
+    this.bones[B.foreR].add(thing);
+  }
+
+  /** Kick; `t` from 0 to 1. Laid over the walking pose. */
+  kick(t: number): void {
+    const out = Math.sin(t * Math.PI);
+    this.rot('thighR', 0.5 - out * 1.7, 0, -0.04);
+    this.rot('shinR', 0.9 * (1 - out));
+    this.rot('armL', -0.7 * out, 0, 0.3);
+    this.rot('armR', 0.5 * out, 0, -0.3);
+  }
+
+  /** Sit or stand on a two-wheeler and move with it. */
+  mount(seat: Seat): void {
+    if (seat.pose === 'scooter') this.scoot(seat.saddle, seat.steer);
+    else this.ride(seat.pose, seat.saddle, seat.crank, seat.steer);
+    this.holdOn(seat);
+    this.root.position.set(0, 0, seat.seatZ).applyEuler(seat.frame.rotation).add(seat.frame.position);
+    this.root.rotation.copy(seat.frame.rotation);
+  }
+
+  /** Both hands on the bar, wherever it is turned; call once hips and spine are in place. */
+  private holdOn({ grip, turn }: Seat): void {
+    const s = this.root.scale.y, lean = this.bones[B.spine].rotation.x, up = JOINT.armL[1] - JOINT.spine[1];
+    const y = grip.y / s + 0.02 - (this.bones[B.hips].position.y + JOINT.spine[1] - JOINT.hips[1] + Math.cos(lean) * up);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      const z = (grip.ahead - sign * grip.x * Math.sin(turn)) / s - Math.sin(lean) * up;
+      const [line, fold] = reach(0.287, 0.3, z, y), elbow = bend(0.287, 0.3, z, y);
+      // The hand hangs 24 cm from the middle by itself; the rest is spread or drawn in
+      const out = Math.asin(THREE.MathUtils.clamp(((grip.x * Math.cos(turn)) / s - 0.236) / (0.287 + 0.3 * Math.cos(elbow)), -0.5, 0.5));
+      this.rot(`arm${side}`, fold - line - lean, 0, sign * out);
+      this.rot(`fore${side}`, -elbow);
+    }
+  }
+
+  /** Standing on a deck, one foot ahead of the other, hands on the bar. */
+  private scoot(deck: number, steer: number): void {
+    const s = this.root.scale.y, lean = 0.05;
+    const hip = deck / s + JOINT.thighL[1] - 0.02;
+    this.bones[B.hips].position.y = hip + JOINT.hips[1] - JOINT.thighL[1];
+    this.rot('hips', 0);
+    this.rot('spine', lean);
+    this.rot('head', -lean, steer * 0.3);
+    for (const [side, sign, z] of [['L', 1, 0.15], ['R', -1, -0.15]] as const) {
+      // Legs down to the ankles, 5 cm above the soles
+      const y = deck / s + 0.05 - hip;
+      const [line, up] = reach(0.42, 0.45, z, y);
+      // Feet stand behind one another on a narrow deck
+      this.rot(`thigh${side}`, -(line + up), 0, -sign * 0.06);
+      this.rot(`shin${side}`, bend(0.42, 0.45, z, y));
+    }
+  }
+
   /** Seated on a two-wheeler; root origin stays on the ground below the saddle. */
-  ride(pose: 'moto' | 'bicycle', saddle: number, crank: number, steer: number): void {
+  private ride(pose: 'moto' | 'bicycle', saddle: number, crank: number, steer: number): void {
     const s = this.root.scale.y;
     this.bones[B.hips].position.y = saddle / s + 0.1;
     const moto = pose === 'moto';
-    const lean = moto ? 0.22 : 0.42;
+    const lean = moto ? 0.27 : 0.42;
     this.rot('hips', 0);
     this.rot('spine', lean);
     this.rot('head', -lean * 0.85, steer * 0.3);
@@ -433,20 +612,14 @@ export class Humanoid {
       if (moto) {
         this.rot(`thigh${side}`, -1.28, 0, sign * 0.24);
         this.rot(`shin${side}`, 1.42);
-        this.rot(`arm${side}`, -1.05 - lean, 0, sign * 0.2);
-        this.rot(`fore${side}`, -0.38);
       } else {
         // Two-bone leg solved against the pedal circle
         const px = 0.12 + Math.sin(crank + ph) * 0.17;
         const py = -(saddle + 0.07 - 0.36) + Math.cos(crank + ph) * 0.17;
         const a = 0.42 * s, b = 0.45 * s;
-        const d = Math.min(a + b - 0.01, Math.hypot(px, py));
-        const hip = Math.acos(THREE.MathUtils.clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1));
-        const knee = Math.acos(THREE.MathUtils.clamp((a * a + b * b - d * d) / (2 * a * b), -1, 1));
-        this.rot(`thigh${side}`, -(Math.atan2(px, -py) + hip), 0, sign * 0.02);
-        this.rot(`shin${side}`, Math.PI - knee);
-        this.rot(`arm${side}`, -0.98 - lean * 0.6, 0, sign * 0.12);
-        this.rot(`fore${side}`, -0.25);
+        const [line, hip] = reach(a, b, px, py);
+        this.rot(`thigh${side}`, -(line + hip), 0, sign * 0.02);
+        this.rot(`shin${side}`, bend(a, b, px, py));
       }
     }
   }
