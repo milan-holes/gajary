@@ -2,7 +2,7 @@
 title: "World building"
 type: architecture
 summary: "How map data becomes roads, houses, fences, signs and colliders; which file draws what; how collisions and floors work."
-updated: 2026-12-25
+updated: 2026-12-26
 tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, src/world/HeroLandmarks.ts, src/world/StreetDetails.ts, src/world/Fences.ts, src/world/PlotFences.ts, src/world/Hedge.ts, src/world/RoadSigns.ts, src/world/Kit.ts, src/world/Decorations.ts, src/world/HouseDetails.ts, src/world/Ponds.ts, src/world/SeenPlaces.ts, src/textures.ts, src/world/RoadBlocks.ts, src/world/SeenHouses.ts, src/world/Water.ts, src/world/Church.ts, src/world/TownHall.ts]
 ---
 
@@ -84,3 +84,5 @@ floors were pulled over 7 to 8 m, which made most tall houses look wrong. The he
 - Flat roofs of houses reach 0.3 m past the walls, as the survey sees their edge; the second chimney is a **guess**.
 - Balconies on the first floor stand on about four in ten tall houses, fixed per house id: a **guess** (`HouseDetails.ts`).
 - Clipped hedges are uneven leafy bodies (`Hedge.ts`), in the plots as well as in the parks.
+
+Roads, paths, crowns and hedges say how much snow they take, and crowns change colour with the season: see [weather](weather.md#how-it-is-drawn).

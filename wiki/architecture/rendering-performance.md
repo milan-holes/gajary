@@ -2,7 +2,7 @@
 title: "Rendering and performance"
 type: architecture
 summary: "Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls."
-updated: 2026-12-25
+updated: 2026-12-26
 tracks: [src/world/StaticScene.ts, src/world/SatelliteGround.ts, src/world/DayNight.ts, src/settings.ts]
 ---
 
@@ -15,6 +15,7 @@ the cells near enough. A group says what it is through `userData`:
 
 - `level = 0` skyline: walls, roofs, roads, trees. `1` fences, poles, signs. `2` small things on the ground.
 - `live = true` keeps a group out of the merging. Needed for anything that moves or changes.
+- `bare` belongs to a material, not a group: how much [snow](weather.md#how-it-is-drawn) it takes. Materials that differ in it are not merged.
 
 Trees stay instanced with a full and a simple crown. Attribute arrays are freed after upload (`dropAfterUpload`) to save
 memory; as a result geometry can no longer be read back.

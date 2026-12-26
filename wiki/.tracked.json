@@ -72,10 +72,10 @@
   "src/ui/Speech.ts": "a4a6f294fcd4974c"
  },
  "wiki/architecture/rendering-performance.md": {
-  "src/settings.ts": "ce42e3fe3d999f78",
-  "src/world/DayNight.ts": "94d7dc3555ea4965",
-  "src/world/SatelliteGround.ts": "a400bd612ddf2f87",
-  "src/world/StaticScene.ts": "88db946a1517270d"
+  "src/settings.ts": "7c92c3fe81a83378",
+  "src/world/DayNight.ts": "826ea59b5eba4c21",
+  "src/world/SatelliteGround.ts": "c864685b4868df1e",
+  "src/world/StaticScene.ts": "d7d0476909819120"
  },
  "wiki/architecture/runtime.md": {
   "src/config/mapsKey.ts": "bd0ab616410b646a",
@@ -100,12 +100,12 @@
  "wiki/architecture/world-building.md": {
   "src/textures.ts": "503ee6ba72ff758d",
   "src/world/Church.ts": "22ffc5daedfd97de",
-  "src/world/Decorations.ts": "c05109b87006263c",
-  "src/world/Fences.ts": "c54262db4ab1b955",
-  "src/world/Footprint.ts": "d2ccf4d3af2ecae3",
-  "src/world/GajaryWorld.ts": "8084e6b6ce47a656",
+  "src/world/Decorations.ts": "9f0e7c9906f7acc1",
+  "src/world/Fences.ts": "50acaadfcd54eabf",
+  "src/world/Footprint.ts": "e405e23788f3d787",
+  "src/world/GajaryWorld.ts": "477910217ad6433f",
   "src/world/Hedge.ts": "fd6cf8f634b21963",
-  "src/world/HeroLandmarks.ts": "ae50995dd48e6d5a",
+  "src/world/HeroLandmarks.ts": "95d207a972646f43",
   "src/world/HouseDetails.ts": "58056b6b1320b98e",
   "src/world/Kit.ts": "19ed2551eb9baca7",
   "src/world/Paving.ts": "a2b709019f02d963",
