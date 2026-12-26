@@ -17,8 +17,8 @@
   "src/ui/TouchControls.ts": "b8ae8fed67aefb62"
  },
  "wiki/architecture/minigames.md": {
-  "src/entities/Gossips.ts": "720a553766d1b4a7",
-  "src/gameplay/Activities.ts": "8fde28dec7c431db",
+  "src/entities/Gossips.ts": "9c3683c556019f2d",
+  "src/gameplay/Activities.ts": "8a675412ac5fdf29",
   "src/gameplay/Beer.ts": "bcf27d9f5b96c8dc",
   "src/gameplay/BeerRules.ts": "2473c173903fbdaf",
   "src/gameplay/Doorbells.ts": "ca077432fab2d798",

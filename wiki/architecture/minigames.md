@@ -2,14 +2,14 @@
 title: "Minigames, beer, gates and gossipers"
 type: architecture
 summary: "Last beer standing, Need for Tractor, drinking and blurred vision, gates that open, doorbells, and the old ladies on the benches."
-updated: 2026-12-25
+updated: 2026-12-26
 tracks: [src/gameplay/Activities.ts, src/gameplay/Beer.ts, src/gameplay/BeerRules.ts, src/gameplay/Drinking.ts, src/gameplay/Doorbells.ts, src/gameplay/Race.ts, src/gameplay/RaceRules.ts, src/entities/Gossips.ts, src/world/Gates.ts, src/ui/GamePanel.ts]
 ---
 
 # Minigames, beer, gates and gossipers
 
 `Activities` holds all of it and decides what F does; the rest of the game is reached through the interface `Host`. The files ending in `Rules` draw nothing, so that
-[tests](../guides/testing.md) can play them. Everything here is a wish of the user of 2026-12-25; what people say, the prizes and the rivals are invented.
+[tests](../guides/testing.md) can play them. It also passes on the [rides](../places/traditions.md#rides-on-templ) and the [traditions](../places/traditions.md). Everything here is a wish of the user of 2026-12-25; what people say, the prizes and the rivals are invented.
 
 ## Last beer standing
 
@@ -45,5 +45,5 @@ always the same for the same house.
 
 ## Gossipers
 
-Groups of two or three old ladies on house benches from 7:00 to 20:30: at most ten groups, 120 m apart (`pickBenches`). They talk about what the player has done (`remark`): stars, beer, fights, races. Hitting
+Groups of two or three old ladies on house benches from 7:00 to 20:30: at most ten groups, 120 m apart (`pickBenches`). They talk about what the player has done (`remark`): stars, beer, fights, races, and the [tank](vehicles.md#the-tank) once the police have given up. Hitting
 one of them is not possible, they only scold. The benches are a **guess**.
