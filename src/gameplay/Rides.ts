@@ -2,10 +2,11 @@ import * as THREE from 'three';
 import { tr } from '../i18n';
 import { settings, touchOn } from '../settings';
 import { Humanoid, villagerLook } from '../entities/Humanoid';
-import { bulbs, calypsoCross, calypsoPlate, chainSeat, crown, dodgem, mast, swan, swanArm, swanHub } from '../entities/RideModels';
-import { RIDES, TRACK, type RideId, type RidePlan } from '../world/Fair';
+import { bulbs, calypsoCross, calypsoPlate, chainSeat, coasterCar, crown, dodgem, mast, swan, swanArm, swanHub } from '../entities/RideModels';
+import { COASTER, RIDES, TRACK, type RideId, type RidePlan } from '../world/Fair';
 import type { PanelState } from '../ui/GamePanel';
 import { Bumpers, SWING, tilt } from './RideRules';
+import { TRAIN, Train, rail } from './CoasterRules';
 
 /** Price of a ticket in euros, seconds of one ride, and of the wait between two. */
 export const TICKET = 2;
@@ -28,13 +29,14 @@ interface Ride {
   speed: number;
   left: number;
   resting: number;
-  move: (dt: number, speed: number, me: Steering | null) => void;
+  /** `true` ends the ride before its time is up. */
+  move: (dt: number, speed: number, me: Steering | null) => boolean | void;
 }
 
 const COLOURS = [0xd6402f, 0x2f6fc0, 0xe9b32a, 0x3c9a55, 0x8a4aa8, 0xe5782a, 0x2aa3a8, 0xc83a78];
 const EMPTY = new THREE.Vector3();
 
-/** The four rides on Templ: villagers ride them all day, and the player can too. */
+/** The rides on Templ: villagers ride them all day, and the player can too. */
 export class Rides {
   public readonly group = new THREE.Group();
   public readonly list: Ride[];
@@ -50,12 +52,12 @@ export class Rides {
   private readonly swing = { out: 0, v: 0 };
   private pushed = 0;
 
-  constructor(private readonly sound: { thud: (force: number) => void; note: (n: number, distance: number) => void }) {
+  constructor(private readonly sound: { thud: (force: number) => void; note: (n: number, distance: number) => void; clack: (distance: number) => void; scream: () => void }) {
     this.list = RIDES.map((plan) => {
       const group = new THREE.Group(), places: Place[] = [];
       group.position.set(plan.x, 0, plan.z);
       this.group.add(group);
-      const build = { chains: () => this.chains(group, places), calypso: () => this.calypso(group, places), swans: () => this.swans(group, places), cars: () => this.cars(group, places) }[plan.id];
+      const build = { chains: () => this.chains(group, places), calypso: () => this.calypso(group, places), swans: () => this.swans(group, places), cars: () => this.cars(group, places), coaster: () => this.coaster(group, places) }[plan.id];
       return { plan, group, places, speed: 0, left: 20 + Math.random() * 20, resting: 0, move: build() };
     });
   }
@@ -205,9 +207,48 @@ export class Rides {
     };
   }
 
+  /** The train of the roller coaster: see `CoasterRules`. */
+  public readonly train = new Train();
+  private clacked = 0;
+
+  private coaster(group: THREE.Group, places: Place[]): Ride['move'] {
+    group.rotation.y = COASTER.yaw;
+    const cars = Array.from({ length: TRAIN.cars }, (_, i) => {
+      const g = new THREE.Group();
+      this.mesh(coasterCar(i ? COLOURS[(i * 2 + 1) % COLOURS.length] : 0x3c9a55, i === 0), g);
+      for (const side of [0.25, -0.25]) this.seat(g, places, side, 0.06, -0.12);
+      group.add(g);
+      return g;
+    });
+    const at = rail(0), right = new THREE.Vector3(), m = new THREE.Matrix4();
+    return (dt, speed, me) => {
+      const before = this.train.climbing, over = this.train.update(dt, speed > 0.12);
+      cars.forEach((g, i) => {
+        rail(this.train.s - i * TRAIN.gap, at);
+        g.position.set(at.x, at.y + 0.04, at.z);
+        g.quaternion.setFromRotationMatrix(m.makeBasis(right.crossVectors(at.up, at.ahead), at.up, at.ahead));
+      });
+      if (this.away > 70) return over;
+      this.clacked += this.train.climbing ? this.train.v * dt : 0;
+      if (this.clacked > 0.55) {
+        this.clacked = 0;
+        this.sound.clack(me ? 4 : this.away);
+      }
+      if (before && !this.train.climbing && !this.train.home && (me || this.away < 40)) this.sound.scream();
+      return over;
+    };
+  }
+
+  private away = 999;
+
   /** The cash box somebody stands at. */
   public near(x: number, z: number): Ride | null {
     return this.list.find((r) => Math.hypot(r.plan.gate.x - x, r.plan.gate.z - z) < 2.6) ?? null;
+  }
+
+  /** Seconds of one ride. The train of the coaster ends its own when it is back at the platform. */
+  private lasts(r: Ride): number {
+    return r.plan.id === 'coaster' ? 120 : RIDE;
   }
 
   public board(r: Ride): void {
@@ -215,7 +256,8 @@ export class Rides {
     this.bumps = 0;
     this.lift = 0.5;
     // It stops for whoever wants to get on, and begins anew
-    Object.assign(r, { speed: 0, left: RIDE, resting: 0 });
+    Object.assign(r, { speed: 0, left: this.lasts(r), resting: 0 });
+    if (r.plan.id === 'coaster') this.train.reset();
   }
 
   /** Where the player stands after getting off. */
@@ -237,7 +279,7 @@ export class Rides {
     this.manned = on;
     let n = 0;
     for (const r of this.list) r.places.forEach((p, i) => {
-      const taken = i > 0 && (r.plan.id === 'cars' ? i !== 5 : (i * 7) % 5 < 2);
+      const taken = i > 0 && (r.plan.id === 'cars' ? i !== 5 : r.plan.id === 'coaster' ? i % 4 !== 3 : (i * 7) % 5 < 2);
       if (!taken) return;
       n++;
       if (on) {
@@ -256,6 +298,7 @@ export class Rides {
   public update(dt: number, me: { x: number; z: number }, hour: number, evening: number, steering: Steering): boolean {
     this.time += dt;
     const away = Math.hypot(me.x + 28, me.z + 178), open = fairOpen(hour);
+    this.away = Math.hypot(me.x - COASTER.x, me.z - COASTER.z);
     this.group.visible = away < Math.min(420, settings.view);
     if (!this.group.visible && !this.on) return false;
     this.man(open && away < 95);
@@ -270,13 +313,13 @@ export class Rides {
       else if (open || mine) {
         r.left -= dt;
         if (r.left <= 0 && r.speed < 0.03) {
-          Object.assign(r, { speed: 0, left: RIDE, resting: REST });
+          Object.assign(r, { speed: 0, left: this.lasts(r), resting: REST });
           over ||= mine;
         }
       }
       const run = r.resting <= 0 && r.left > 4 && (open || mine);
       r.speed = Math.max(0, Math.min(1, r.speed + (run ? dt / 5 : -dt / 4)));
-      r.move(dt, r.speed, mine ? steering : null);
+      if (r.move(dt, r.speed, mine ? steering : null) === true) Object.assign(r, { left: 0, speed: 0 });
       r.places.forEach((p, i) => p.body?.sit(this.time + i, 0.47, r.speed > 0.6 && (i + Math.floor(this.time / 3)) % 4 === 0 ? 1 : 0.1, Math.sin(this.time * 0.5 + i) * 0.4));
     }
     if (open) this.play(dt, away);
@@ -305,8 +348,9 @@ export class Rides {
       calypso: tr('Drž sa a nepozeraj na zem', 'Hold on and do not look at the ground'),
       swans: touch ? tr('Páčka hore / dolu = výška labute', 'Stick up / down = height of the swan') : tr('[W] vyššie, [S] nižšie', '[W] higher, [S] lower'),
       cars: touch ? tr('Páčka = plyn a volant', 'Stick = throttle and wheel') : tr('[W A S D] plyn a volant', '[W A S D] throttle and wheel'),
+      coaster: tr('Drž sa! Ruky hore len na vlastné nebezpečenstvo', 'Hold on! Hands up at your own risk'),
     }[r.plan.id satisfies RideId];
-    return { title: `🎡 ${tr(r.plan.sk, r.plan.en)}`, line: r.plan.id === 'cars' ? `${tr('Nárazy', 'Bumps')}: ${this.bumps} · ${Math.max(0, Math.ceil(r.left))} s` : `${Math.max(0, Math.ceil(r.left))} s`, note: `${how} · ${touch ? '🚪' : '[F]'} ${tr('vystúpiť', 'get off')}` };
+    return { title: `🎡 ${tr(r.plan.sk, r.plan.en)}`, line: r.plan.id === 'coaster' ? `${Math.round(this.train.v * 3.6)} km/h · ${tr('kolo', 'lap')} ${Math.max(1, this.train.lap)}/${TRAIN.laps}` : r.plan.id === 'cars' ? `${tr('Nárazy', 'Bumps')}: ${this.bumps} · ${Math.max(0, Math.ceil(r.left))} s` : `${Math.max(0, Math.ceil(r.left))} s`, note: `${how} · ${touch ? '🚪' : '[F]'} ${tr('vystúpiť', 'get off')}` };
   }
 
   /** For the picture: how fast the player's seat really moves. */

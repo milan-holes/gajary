@@ -42,3 +42,23 @@ Players see and fight each other through a small server (`npm start`) that write
 ## [2026-12-25] code | Sixteen corrections: church, office, stadium, windows, fences, police, riding, water
 
 Church, municipal office, post office, stand and court rebuilt after photos found on the web (new page web-pictures.md; the claim that Commons has nothing was wrong). Rules for windows and doors counted in the street pictures. Crossing and doubled fences removed (79 to 2, 187 to 8). Cars are solid, bus and traffic stop for people, vehicles sink in ponds and canals. Officers get out, run and use handcuffs (Police.ts). Fists arrive at the face, riders swing a leg over the saddle. Found by a test that failed now and then: after a knock-out the player still reeled at the health centre.
+
+## [2026-12-26] code | Fights at the traditions, real fishing, icons on the gamepad
+
+People at the five feasts can be hit; they scream, run or hit back, and return (Scene.ts, new page traditions.md). Fish have to be played on a bending rod, with shapes and lengths of their own (Fishing.ts, FishModels.ts). The use button and the hint show the icon of the action (Icons.ts). Found by a test: a catfish of 30 kg tore the line at its first run whatever the player did.
+
+## [2026-12-26] code | Tank, roller coaster, korbáč, windows
+
+A tank by the bunker LV/147 that can be stolen and fires (Tank.ts, Cannon.ts). A roller coaster on Templ, and every ride now costs €2, also at Hody (CoasterRules.ts). At the Šibačka the player holds a whip and can lash the girls. 66 houses and most halls had no windows, because the line between a house and its own garden counted as the boundary to a neighbour; plots are now joined to properties in the map builder. Found by a test: the message about the whip covered the one about a lost fight.
+
+## [2026-12-26] code | Halloween, New Year's Eve, weather
+
+Two more traditions (Halloween.ts, Silvester.ts, Masks.ts, Fireworks.ts); a feast can now last past midnight. Rain, snow, clouds and seasons (WeatherRules.ts, Weather.ts, new page weather.md): snow lies on every surface through the shared shader pieces of three.js, and the days of the cold half of the year are shorter.
+
+## [2026-12-26] code | River Morava, autocross, podium, gossip one can join
+
+The world got a second part west of the village (Morava.ts, morava.json from Overture Maps, new page morava.md) with boats, an embankment and a clay track; the ground is no longer flat everywhere (Relief.ts). The tractor race became a general one (RaceSetup). A podium with three acts at the Fičák and on New Year's Eve (Podium.ts), tunes of our own. Gossipers tell stories and send the player round with a rumour (GossipTales.ts). Found by looking: New Year's Eve told the band to clap like everybody else, so the music never began.
+
+## [2026-12-26] code | Online places by the river
+
+Found while checking the page on online play: the server cut places off at x = -3000, so players at the harbour (-4362) would have been shown a kilometre too far east. The limit now covers the land by the Morava (protocol.ts), with a test.

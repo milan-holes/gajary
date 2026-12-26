@@ -260,15 +260,17 @@ export class SoundEngine {
     else for (let i = 0; i < 3 + Math.random() * 3; i++) later(i * 95, () => this.blip('sine', 3100 * pitch, 4200 * pitch, 0.012 * v, 0.06));
   }
 
+  private makeNoise(ctx: AudioContext): AudioBuffer {
+    const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), data = noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    return noise;
+  }
+
   /** A burst of filtered noise. */
   private hiss(volume: number, seconds: number, from: number, to: number): void {
     if (!this.ctx || this.ctx.state !== 'running') return;
     const { ctx } = this, now = ctx.currentTime;
-    if (!this.noise) {
-      this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-      const data = this.noise.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    }
+    this.noise ??= this.makeNoise(ctx);
     const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     s.buffer = this.noise;
     f.type = 'bandpass';
@@ -281,6 +283,50 @@ export class SoundEngine {
     s.stop(now + seconds + 0.02);
   }
 
+  private falling: GainNode | null = null;
+
+  /** Rain, 0 … 1; softer under a roof. */
+  public setRain(level: number): void {
+    if (!this.ctx || this.ctx.state !== 'running' || (!this.falling && level <= 0)) return;
+    const { ctx } = this;
+    if (!this.falling) {
+      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter();
+      s.buffer = this.noise ??= this.makeNoise(ctx);
+      s.loop = true;
+      f.type = 'highpass';
+      f.frequency.value = 1100;
+      this.falling = ctx.createGain();
+      this.falling.gain.value = 0;
+      s.connect(f).connect(this.falling).connect(ctx.destination);
+      s.start();
+    }
+    this.falling.gain.setTargetAtTime(level * 0.028, ctx.currentTime, 0.4);
+  }
+
+  /** A rocket goes up `distance` metres away. */
+  public playWhizz(distance: number): void {
+    const near = Math.max(0, 1 - distance / 160);
+    if (near > 0) this.hiss(0.05 * near, 0.7, 900, 3200);
+  }
+
+  /** It bursts: the bang comes later than the light. */
+  public playBang(distance: number, size: number): void {
+    const near = Math.max(0.05, 1 - distance / 650) * size;
+    window.setTimeout(() => {
+      this.hiss(0.2 * near, 0.5, 900, 90);
+      this.blip('sine', 110, 38, 0.2 * near, 0.35);
+      if (Math.random() < 0.4) for (let i = 0; i < 9; i++) window.setTimeout(() => this.hiss(0.04 * near, 0.04, 3600, 1800), 350 + Math.random() * 700);
+    }, (distance / 340) * 1000);
+  }
+
+  /** Bells of the church at midnight. */
+  public playBells(): void {
+    for (let i = 0; i < 12; i++) window.setTimeout(() => {
+      const f = [196, 233, 262][i % 3];
+      for (const [k, v] of [[1, 0.05], [2.02, 0.03], [2.76, 0.018], [5.4, 0.008]]) this.blip('sine', f * k, f * k * 0.998, v, 1.9 / Math.sqrt(k));
+    }, i * 720);
+  }
+
   /** Two-tone chime before a stop is announced. */
   public playChime(): void {
     this.blip('sine', 740, 740, 0.05, 0.35);
@@ -289,8 +335,28 @@ export class SoundEngine {
 
   /** Bell of a bicycle or a scooter. */
   /** Willow whip through the air. */
+  /** One swish of the willow whip. */
+  public playLash(): void {
+    this.hiss(0.1, 0.13, 3600, 1100);
+  }
+
+  /** A girl squeals and laughs. */
+  public playSqueal(): void {
+    for (const [at, from, to] of [[90, 900, 1500], [260, 1250, 1020], [360, 1180, 960], [450, 1120, 900]]) window.setTimeout(() => this.blip('triangle', from, to, 0.03, 0.1), at);
+  }
+
   public playSwish(): void {
     for (const at of [0, 380, 760]) window.setTimeout(() => this.hiss(0.07, 0.16, 3200, 900), at);
+  }
+
+  /** Several people cry out at once. */
+  public playScream(): void {
+    for (const [at, f] of [[0, 760], [140, 980], [330, 640], [620, 880]]) window.setTimeout(() => {
+      const pitch = f * (0.92 + Math.random() * 0.16);
+      this.blip('sawtooth', pitch * 0.8, pitch * 1.35, 0.022, 0.16);
+      window.setTimeout(() => this.blip('sawtooth', pitch * 1.35, pitch * 0.85, 0.026, 0.5), 130);
+      this.hiss(0.012, 0.45, 2600, 1500);
+    }, at);
   }
 
   /** Many men groan at once. */
@@ -306,6 +372,55 @@ export class SoundEngine {
     if (volume < 0.0008) return;
     this.blip('triangle', f, f * 0.999, volume, 0.32);
     this.blip('square', f * 2, f * 2, volume * 0.16, 0.2);
+  }
+
+  /** One note of a band on the podium, generated like everything here: no recording, no real song. */
+  public playBand(part: 'kick' | 'snare' | 'hat' | 'bass' | 'keys' | 'guitar' | 'lead' | 'voice', semitone: number, distance: number): void {
+    const near = Math.max(0, 1 - distance / 95) ** 1.7, low = 130.8 * 2 ** (semitone / 12), high = low * 2;
+    if (near < 0.01) return;
+    if (part === 'kick') this.blip('sine', 130, 42, 0.13 * near, 0.16);
+    else if (part === 'snare') this.hiss(0.055 * near, 0.13, 1900, 900);
+    else if (part === 'hat') this.hiss(0.016 * near, 0.04, 8200, 7600);
+    else if (part === 'bass') this.blip('triangle', low, low, 0.1 * near, 0.24);
+    else if (part === 'keys') this.blip('square', high, high, 0.011 * near, 0.17);
+    else if (part === 'guitar') this.blip('sawtooth', high, high * 0.998, 0.015 * near, 0.3);
+    else if (part === 'lead') {
+      this.blip('square', high, high, 0.026 * near, 0.24);
+      this.blip('sine', high * 2, high * 2, 0.02 * near, 0.2);
+    } else this.voice(high, 0.16 * near);
+  }
+
+  /** A sung "la": a buzzing tone with vibrato through the two resonances of an open mouth. */
+  private voice(f: number, volume: number): void {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const { ctx } = this, now = ctx.currentTime, long = 0.42, o = ctx.createOscillator(), wave = ctx.createOscillator(), deep = ctx.createGain(), g = ctx.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(f * 0.97, now);
+    o.frequency.linearRampToValueAtTime(f, now + 0.05);
+    wave.frequency.value = 5.6;
+    deep.gain.value = f * 0.011;
+    wave.connect(deep).connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(volume, now + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0005, now + long);
+    for (const [at, q] of [[780, 6], [1250, 8]]) {
+      const b = ctx.createBiquadFilter();
+      b.type = 'bandpass';
+      b.frequency.value = at;
+      b.Q.value = q;
+      o.connect(b).connect(g);
+    }
+    g.connect(ctx.destination);
+    for (const s of [o, wave]) {
+      s.start(now);
+      s.stop(now + long + 0.02);
+    }
+  }
+
+  /** The chain of the roller coaster catching the train, link by link. */
+  public playClack(distance: number): void {
+    const volume = 0.05 * Math.max(0, 1 - distance / 70) ** 1.6;
+    if (volume > 0.001) this.blip('square', 210, 90, volume, 0.035);
   }
 
   public playBell(): void {
@@ -342,6 +457,16 @@ export class SoundEngine {
     g.connect(this.ctx.destination);
     o.start(now);
     o.stop(now + 0.24);
+  }
+
+  /** The gun of the tank, or its shell going off `distance` metres away: a crack, then a long low rumble. */
+  public playCannon(distance: number, shell = false): void {
+    const near = Math.max(0.12, 1 - distance / 220);
+    window.setTimeout(() => {
+      this.hiss(0.34 * near, 0.09, 2600, 500);
+      this.hiss(0.42 * near, shell ? 1.1 : 0.6, 420, 60);
+      this.blip('sine', shell ? 92 : 128, 27, 0.4 * near, shell ? 0.75 : 0.4);
+    }, (distance / 340) * 1000);
   }
 
   public playPickup(): void {

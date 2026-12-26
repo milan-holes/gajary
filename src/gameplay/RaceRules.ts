@@ -82,10 +82,10 @@ export class Course {
   }
 
   /** How far along the course somebody is, looked for only near where they were before: the lap ends where it starts. */
-  public progress(p: P2, before: number): { s: number; off: number } {
+  public progress(p: P2, before: number, ahead = 90): { s: number; off: number } {
     let best = { s: before, off: Infinity };
     for (let i = 1; i < this.pts.length; i++) {
-      if (this.at[i] < before - 40 || this.at[i - 1] > before + 90) continue;
+      if (this.at[i] < before - 40 || this.at[i - 1] > before + ahead) continue;
       const [a, b] = [this.pts[i - 1], this.pts[i]], l = this.at[i] - this.at[i - 1] || 1;
       const t = Math.max(0, Math.min(1, ((p.x - a.x) * (b.x - a.x) + (p.z - a.z) * (b.z - a.z)) / (l * l)));
       const off = Math.hypot(a.x + (b.x - a.x) * t - p.x, a.z + (b.z - a.z) * t - p.z);

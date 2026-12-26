@@ -2,13 +2,13 @@
 title: "Map file format"
 type: data
 summary: "What is in public/data/gajary-map.json: lists, counts, special values, and id ranges of buildings."
-updated: 2026-12-25
+updated: 2026-12-26
 tracks: [src/types.ts, public/data/gajary-map.json]
 ---
 
 # Map file format
 
-`public/data/gajary-map.json` (2.3 MB) is the only map file the game loads. It is made by [the pipeline](pipeline.md); never edit it by
+`public/data/gajary-map.json` (2.3 MB) is the map of the village. The river west of it has a file of its own, `morava.json`, see [Morava](../places/morava.md#data). It is made by [the pipeline](pipeline.md); never edit it by
 hand. The exact fields are in `src/types.ts` (`GajaryMapData`). Points are `[x, z]` in metres, see
 [Coordinates](../architecture/runtime.md#coordinates). Playable area: x from -1340 to 1120, z from -1050 to 800.
 
@@ -31,7 +31,7 @@ hand. The exact fields are in `src/types.ts` (`GajaryMapData`). Points are `[x, 
   changes, so prefer matching by a point (`OBSERVED_AT`) for those.
 - `h` is the wall (eave) height; roofs come on top as `wings`: four corners, ridge height above the eave, flags.
 - `bays`, `base`, `balcony`, `skylight` are set only where a picture shows them: number of window bays, colour of the ground floor, balcony, roof window.
-- `front` and `cold` list sides of the outline, by number: those with a named street straight ahead, and those within 0.8 m of a neighbour's plot. They decide
+- `front` and `cold` list sides of the outline, by number: those with a named street straight ahead, and those with a neighbour's property within 0.9 m. They decide
   [where windows and doors go](../architecture/world-building.md#windows-and-doors). `door` is 0 or 1 where a picture shows the street side.
 - `blank` (`sides` or `all`) marks walls whose windows are drawn by hand after a picture.
 - `source` and `heightSource` say where outline and height come from.

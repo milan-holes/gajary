@@ -1,3 +1,4 @@
+import { CHOICES, type WeatherChoice } from './gameplay/WeatherRules';
 import { tidyName } from './names';
 
 /** Everything the player can configure, kept in the browser. */
@@ -51,6 +52,8 @@ export interface Settings extends Detail {
   radio: number;
   /** Game days played so far: decides what the village celebrates. */
   day: number;
+  /** Rain, snow, sunshine, or what suits the day. */
+  weather: WeatherChoice;
   /** Aerial photograph on the ground. */
   satellite: boolean;
   /** Distance of the camera, 1 is normal. */
@@ -65,6 +68,8 @@ export interface Settings extends Detail {
   seenNews: string;
   /** Best time in the tractor race in seconds, and most glasses emptied in the pub contest; 0 is none. */
   bestRace: number;
+  /** Best time for three laps of autocross, in seconds. */
+  bestAutocross: number;
   bestBeer: number;
 }
 
@@ -93,8 +98,8 @@ function load(): Settings {
   const base: Settings = {
     ...PRESETS[autoPreset()], quality: 'auto', lang: 'zah', langPicked: false, adaptive: true, touch: 'auto', sensitivity: 1, fps: false,
     missionBox: true, nightDrunks: false, camera: 'classic',
-    hero: 'driver', name: '', spawn: 'church', radio: 0, day: 0, satellite: true, zoom: 1,
-    online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestBeer: 0,
+    hero: 'driver', name: '', spawn: 'church', radio: 0, day: 0, weather: 'auto', satellite: true, zoom: 1,
+    online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestAutocross: 0, bestBeer: 0,
   };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Settings>;
@@ -108,6 +113,7 @@ function load(): Settings {
   // Earlier versions chose by the browser and wrote that down: not a choice of the player
   if (!base.langPicked || !['zah', 'sk', 'en'].includes(base.lang)) base.lang = 'zah';
   if (!VIEWS.includes(base.camera)) base.camera = 'classic';
+  if (!CHOICES.includes(base.weather)) base.weather = 'auto';
   base.name = tidyName(base.name);
   if (!['ask', 'yes', 'no'].includes(base.analytics)) base.analytics = 'ask';
   base.zoom = Math.max(0.55, Math.min(2, base.zoom));

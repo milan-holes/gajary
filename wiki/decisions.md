@@ -2,7 +2,7 @@
 title: "Decisions"
 type: overview
 summary: "What the user asked for or ruled out, and technical choices with their reasons. Read before proposing something new."
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # Decisions
@@ -11,6 +11,19 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-26, Morava:** the river with boathouses and motorboats one can drive. See [Morava](places/morava.md).
+- **2026-12-26, autocross:** a track whose vehicles can be driven. See [Autocross](places/morava.md#autocross).
+- **2026-12-26, podium:** at events like the Fičák, near the community hall, with Duo Yamaha, Tip Top Band and Ilona Csáková. See [Podium](places/traditions.md#the-podium).
+- **2026-12-26, gossipers:** more gossip, and the player can take part. See [Gossipers](architecture/minigames.md#gossipers).
+- **2026-12-26, more traditions:** Halloween with children in masks in the village, and New Year's Eve with fireworks at night. See [Traditions](places/traditions.md#halloween).
+- **2026-12-26, weather:** it changes, with snow and rain. See [Weather](architecture/weather.md).
+- **2026-12-26, roller coaster:** one can ride on it, and every ride has to be paid for, on every attraction. See [Rides](places/traditions.md#rides-on-templ).
+- **2026-12-26, tank:** one by the military bunker that can be stolen and can fire. See [Tank](architecture/vehicles.md#the-tank).
+- **2026-12-26, Šibačka:** the player has a korbáč and can lash the girls. See [Korbáč](places/traditions.md#the-korbáč).
+- **2026-12-26, windows:** no building without windows where reality has them. See [Windows and doors](architecture/world-building.md#windows-and-doors).
+- **2026-12-26, traditions:** people at the feasts are not just scenery: they can be fought with, and scream and run when hit. See [Traditions](places/traditions.md#fights-there).
+- **2026-12-26, fishing:** has to look real. See [Fishing](architecture/nature.md#fishing).
+- **2026-12-26, gamepad:** every button shows the icon of what it does, not a door for everything. See [Touch](architecture/interface.md#touch-and-phones).
 - **2026-12-25, buildings and fences, third time:** nothing invented where reality is known: no doors, signs or fences that do not exist, no fences through each other, windows as many as in reality. See
   [Windows and doors](architecture/world-building.md#windows-and-doors) and [Plot fences](data/plot-fences.md).
 - **2026-12-25, landmarks:** church, municipal office, post office, stand and small pitch as in reality. See [Landmarks](places/landmarks.md) and [Stadium](places/stadium.md).

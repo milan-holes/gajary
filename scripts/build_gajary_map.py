@@ -1104,20 +1104,62 @@ def clear_barriers(barriers, buildings):
     return out
 
 
+def properties(plots, buildings, shapes, streets):
+    """Which plots belong together, one number per plot; `None` for streets and other common land.
+
+    In the cadastre a house usually stands on a plot of its own, cut out of its yard, so the outline of the house is a plot boundary although nobody
+    else lives behind it. Owners are not in the data. A plot with a numbered house is the core of a property; every other one joins the property it
+    has the longest border with, step by step from the house to the garden. The borders are measured, that they tell the owner is estimated."""
+    import heapq
+    from shapely.strtree import STRtree
+    tree, bt, st = STRtree(plots), STRtree(shapes), STRtree(streets)
+    owner = [None] * len(plots)
+    common = [p.area > 6000 or sum(p.intersection(streets[k]).length for k in st.query(p, predicate="intersects")) > 12 for p in plots]
+    for n, p in enumerate(plots):
+        homes = [int(k) for k in bt.query(p, predicate="intersects") if buildings[k]["num"] and p.intersection(shapes[k]).area > 0.4 * shapes[k].area]
+        if homes:
+            owner[n], common[n] = homes[0], False
+    # One house over two plots, or two numbers on one: the bigger share decided above
+    queue, shared = [], {}
+
+    def border(n):
+        for k in tree.query(plots[n], predicate="dwithin", distance=0.05):
+            k = int(k)
+            if k == n or owner[k] is not None or common[k]:
+                continue
+            gain = shared.setdefault(k, {})
+            gain[owner[n]] = gain.get(owner[n], 0) + plots[n].boundary.intersection(plots[k].boundary.buffer(0.05)).length
+            heapq.heappush(queue, (-gain[owner[n]], k, owner[n]))
+
+    for n in [n for n, o in enumerate(owner) if o is not None]:
+        border(n)
+    while queue:
+        long, k, o = heapq.heappop(queue)
+        if owner[k] is not None or -long < shared[k][o] or -long < 1.5:
+            continue
+        owner[k] = o
+        border(k)
+    return owner, common
+
+
 def wall_sides(buildings, roads):
     """Which walls look on a street and which stand on the boundary to a neighbour, as numbers of the outline's sides.
 
-    `front`: a named street lies straight ahead within 26 m with nothing built between. `cold`: the wall stands within 0.8 m of a plot
-    boundary; such walls have no windows (building rules, and so in the photos of Mládežnícka 23, Gagarinova 38 and Štefánikova 12)."""
+    `front`: a named street lies straight ahead within 26 m with nothing built between. `cold`: less than 0.8 m
+    in front of the wall somebody else's property begins (see `properties`); such walls have no windows (building rules, and so in the photos of
+    Mládežnícka 23, Gagarinova 38 and Štefánikova 12)."""
     from shapely.geometry import LineString, Point, Polygon
     from shapely.strtree import STRtree
     with open(PARCELS_PATH, "r", encoding="utf-8") as f:
-        plots = [LineString(r["rings"][0]) for r in json.load(f) if len(r["rings"][0]) > 3]
+        plots = [Polygon(r["rings"][0], [h for h in r["rings"][1:] if len(h) > 3]).buffer(0) for r in json.load(f) if len(r["rings"][0]) > 3]
     streets = [LineString(r["pts"]) for r in roads if r["drivable"] and r["name"] and len(r["pts"]) > 1]
     shapes = [Polygon(b["pts"]).buffer(0) for b in buildings]
     st, pt, bt = STRtree(streets), STRtree(plots), STRtree(shapes)
-    fronts = colds = 0
+    owner, common = properties(plots, buildings, shapes, streets)
+    fronts = colds = lit = 0
     for b, p in zip(buildings, shapes):
+        under = max(pt.query(p, predicate="intersects"), key=lambda k: plots[k].intersection(p).area, default=None)
+        mine = owner[under] if under is not None else None
         pts = b["pts"]
         turn = 1 if sum(a[0] * q[1] - q[0] * a[1] for a, q in zip(pts, pts[1:] + pts[:1])) > 0 else -1
         front, cold = [], []
@@ -1134,15 +1176,33 @@ def wall_sides(buildings, roads):
                 if not any(shapes[k] is not p for k in bt.query(way, predicate="intersects")):
                     front.append(i)
                     continue
-            out_there = Point(mx + nx * 0.2, mz + nz * 0.2)
-            if len(pt.query(out_there, predicate="dwithin", distance=0.8)):
+            # Survey and cadastre differ by some decimetres, so look a little past the line
+            beyond = [int(k) for k in pt.query(Point(mx + nx * 0.9, mz + nz * 0.9), predicate="intersects")]
+            if beyond and not any(k == under or common[k] or (mine is not None and owner[k] == mine) for k in beyond):
                 cold.append(i)
+        # Nobody lives in a house without a window: where every wall came out cold, the one with the most free ground before it has them
+        if b["kind"] not in ("shed", "industrial", "bastion"):
+            free, foot = {}, {}
+            for i, (a, q) in enumerate(zip(pts, pts[1:] + pts[:1])):
+                ln = math.dist(a, q)
+                if ln < 2.6:
+                    continue
+                nx, nz = (q[1] - a[1]) / ln * turn, -(q[0] - a[0]) / ln * turn
+                mx, mz = (a[0] + q[0]) / 2, (a[1] + q[1]) / 2
+                foot[i] = Point(mx + nx * 0.45, mz + nz * 0.45)
+                look = LineString([(mx + nx * 0.3, mz + nz * 0.3), (mx + nx * 15, mz + nz * 15)])
+                free[i] = min((Point(look.coords[0]).distance(shapes[k].intersection(look)) for k in bt.query(look, predicate="intersects") if shapes[k] is not p), default=15)
+            # The outlines of annexes may overlap their house, and then stand nought metres away
+            seen = [i for i in free if free[i] > 0.4 and not any(shapes[k] is not p for k in bt.query(foot[i], predicate="intersects"))]
+            if seen and all(i in cold for i in seen):
+                cold.remove(max(seen, key=lambda i: free[i] * min(math.dist(pts[i], pts[(i + 1) % len(pts)]), 9)))
+                lit += 1
         if front:
             b["front"] = front
         if cold:
             b["cold"] = cold
         fronts, colds = fronts + len(front), colds + len(cold)
-    print(f"  {fronts} walls on a street, {colds} on the boundary to a neighbour")
+    print(f"  {fronts} walls on a street, {colds} on the boundary to a neighbour, {lit} houses got windows on their most open wall")
 
 
 def main():

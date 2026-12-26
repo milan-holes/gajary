@@ -169,7 +169,8 @@ export class Damage {
    * `along`: metres from the middle, where the contact is known better than that.
    */
   public strike(v: Vehicle, nx: number, nz: number, force: number, along?: number): void {
-    if (v.spec.bike || force < 0.08) return;
+    // Armour does not give way
+    if (v.spec.bike || v.spec.tracks || v.spec.open || force < 0.08) return;
     const s = Math.sin(v.yaw), c = Math.cos(v.yaw);
     const lx = nx * c - nz * s, lz = nx * s + nz * c, hw = v.spec.width / 2, hl = v.spec.length / 2;
     const k = Math.min(hw / Math.max(0.001, Math.abs(lx)), hl / Math.max(0.001, Math.abs(lz)));

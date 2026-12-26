@@ -1,32 +1,58 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { FEASTS, daysUntil, feastNow, feastOn } from '../../src/gameplay/Calendar';
+import { FEASTS, daysUntil, feastAt, feastNow, feastOn, hours } from '../../src/gameplay/Calendar';
 import { TICKET, fairOpen } from '../../src/gameplay/Rides';
 import { Bumpers, RUBBER, SWING, tilt } from '../../src/gameplay/RideRules';
 import { pickHouses } from '../../src/gameplay/feasts/Easter';
 import { parade } from '../../src/gameplay/feasts/Ficak';
+import { onWalk, walks } from '../../src/gameplay/feasts/Halloween';
 import { HOLE, START, raised } from '../../src/gameplay/feasts/Maypole';
-import { RIDES } from '../../src/world/Fair';
+import { countdown, rate } from '../../src/gameplay/feasts/Silvester';
+import { COASTER, RIDES } from '../../src/world/Fair';
 import { pointInPolygon } from '../../src/world/Footprint';
 import type { GajaryWorld } from '../../src/world/GajaryWorld';
 import { village } from './map';
 
 describe('calendar', () => {
   it('has the customs the village is known for, and never two on one day', () => {
-    expect(FEASTS.map((f) => f.id).sort()).toEqual(['basa', 'ficak', 'hody', 'maj', 'sibacka']);
-    for (let day = 0; day < 15; day++) for (let h = 0; h < 24; h += 0.5) {
+    expect(FEASTS.map((f) => f.id).sort()).toEqual(['basa', 'ficak', 'halloween', 'hody', 'maj', 'sibacka', 'silvester']);
+    for (let day = 0; day < 21; day++) for (let h = 0; h < 24; h += 0.5) {
       const on = FEASTS.filter((f) => feastNow(day, h) === f);
       expect(on.length).toBeLessThanOrEqual(1);
-      if (on.length) expect(on[0]).toBe(feastOn(day));
+      if (on.length) expect(on[0]).toBe(feastOn(on[0].to > 24 && h < on[0].to - 24 ? day - 1 : day));
     }
   });
 
   it('counts the days to the next one, also when today\'s is over', () => {
     for (const f of FEASTS) for (let day = 0; day < 7; day++) for (const h of [0, 8, 12, 18, 23.5]) {
       const n = daysUntil(f, day, h);
-      expect(feastOn(day + n)).toBe(f);
+      // New Year's Eve is still going on in the first hours of the next day
+      if (feastNow(day, h) === f) expect(n).toBe(0);
+      else expect(feastOn(day + n)).toBe(f);
       expect(n > 0 || h < f.to).toBe(true);
       expect(n).toBeLessThanOrEqual(FEASTS.length);
     }
+  });
+
+  it('New Year\'s Eve goes on past midnight, and its hours read like those of a clock', () => {
+    const eve = FEASTS.find((f) => f.id === 'silvester')!, day = FEASTS.indexOf(eve);
+    expect(feastAt(day, 23.9)).toEqual({ feast: eve, day, hour: 23.9 });
+    expect(feastAt(day + 1, 0.5)).toEqual({ feast: eve, day, hour: 24.5 });
+    expect(feastNow(day + 1, 1.6)).toBeNull();
+    expect(hours(eve)).toBe('20:00 – 1:30');
+  });
+
+  it('the sky is full of rockets at midnight, and people count the last ten seconds', () => {
+    expect(rate(24.1)).toBeGreaterThan(10 * rate(21));
+    expect(rate(25.4)).toBeLessThan(1);
+    expect([countdown(23), countdown(23.999), countdown(24 - 9.5 / 60), countdown(24)]).toEqual([null, 1, 10, null]);
+  });
+
+  it('children keep to the edge of the street on Halloween', () => {
+    const [w] = walks([{ id: 1, name: 'Hlavná', type: 'residential', drivable: true, width: 6, surface: 'asphalt', pts: [[0, 0], [0, 50], [50, 50]] }]);
+    expect(w.length).toBe(100);
+    const [a, b] = [onWalk(w, 25, w.side), onWalk(w, 75, w.side)];
+    expect([a.x, a.z, b.x, b.z - 50].map((v) => Math.abs(+v.toFixed(6)))).toEqual([3.9, 25, 25, 3.9]);
+    expect(b.yaw).toBeCloseTo(Math.PI / 2);
   });
 
   it('the maypole goes up by itself, faster with help, and stays up', () => {
@@ -91,10 +117,22 @@ describe('in the village', () => {
   beforeAll(async () => void ({ world } = await village()), 90_000);
   const road = (x: number, z: number, margin: number) => world.index.nearestRoad(x, z, 14, () => true, margin);
 
-  it('the four rides stand apart from each other, from houses and from the streets', () => {
-    expect(RIDES.map((r) => r.id).sort()).toEqual(['calypso', 'cars', 'chains', 'swans']);
+  it('the rides stand apart from each other, from houses and from the streets', () => {
+    expect(RIDES.map((r) => r.id).sort()).toEqual(['calypso', 'cars', 'chains', 'coaster', 'swans']);
+    // The fence of the coaster is long and narrow, the others are round
+    const c = Math.cos(COASTER.yaw), s = Math.sin(COASTER.yaw);
+    for (const o of RIDES.filter((r) => r.id !== 'coaster')) {
+      const dx = o.x - COASTER.x, dz = o.z - COASTER.z, out = [Math.abs(dx * c - dz * s) - COASTER.w / 2, Math.abs(dx * s + dz * c) - COASTER.l / 2].map((d) => Math.max(0, d));
+      expect(Math.hypot(...out), `coaster ${o.id}`).toBeGreaterThan(o.r + 1.5);
+    }
+    for (let a = -COASTER.w / 2; a <= COASTER.w / 2; a++) for (let b = -COASTER.l / 2; b <= COASTER.l / 2; b++) {
+      const x = COASTER.x + a * c + b * s, z = COASTER.z - a * s + b * c;
+      expect(world.index.nearestBuilding(x, z, 1), `coaster ${a} ${b}`).toBeNull();
+      expect(road(x, z, 0.3), `coaster ${a} ${b}`).toBeNull();
+    }
     RIDES.forEach((r, i) => {
-      for (const o of RIDES.slice(i + 1)) expect(Math.hypot(r.x - o.x, r.z - o.z), `${r.id} ${o.id}`).toBeGreaterThan(r.r + o.r);
+      if (r.id === 'coaster') return void expect(world.resolveCircleCollision(r.gate.x, r.gate.z, 0.38).hit, 'coaster: gate').toBe(false);
+      for (const o of RIDES.slice(i + 1).filter((q) => q.id !== 'coaster')) expect(Math.hypot(r.x - o.x, r.z - o.z), `${r.id} ${o.id}`).toBeGreaterThan(r.r + o.r);
       expect(world.index.nearestBuilding(r.x, r.z, r.r), r.id).toBeNull();
       expect(world.index.nearestRoad(r.x, r.z, 30, (q) => q.name !== '', r.r), r.id).toBeNull();
       expect(world.resolveCircleCollision(r.gate.x, r.gate.z, 0.38).hit, `${r.id}: gate`).toBe(false);

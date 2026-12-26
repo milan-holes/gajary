@@ -79,7 +79,7 @@ describe('what stands in the village stands on the drawn ground', () => {
   });
 
   it('cars too', () => {
-    for (const v of fleet.vehicles.filter((q) => !q.spec.bike && q.parked)) {
+    for (const v of fleet.vehicles.filter((q) => !q.spec.bike && !q.spec.boat && q.parked)) {
       const s = Math.sin(v.yaw), c = Math.cos(v.yaw), a = v.spec.length * 0.3, b = v.spec.width * 0.4;
       for (const [u, w] of [[a, b], [a, -b], [-a, b], [-a, -b]]) {
         const wheel = new THREE.Vector3(w, 0, u).applyEuler(v.mesh.rotation).add(v.mesh.position);

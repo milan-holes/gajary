@@ -115,7 +115,6 @@ describe('customs, rides and what else is new', () => {
   it('rides on everything there is on Templ, pays for it and gets off again', async () => {
     const r = await page.evaluate(() => {
       const g = window.game, s = g.playerPeds.state;
-      // Not on the day of the parish feast: then it costs nothing
       g.dayNight.day = 0;
       g.dayNight.set(15);
       g.cash = 50;
@@ -133,7 +132,7 @@ describe('customs, rides and what else is new', () => {
         return { id, on, paid, far, off: g.activities.rides.on === null, free: !g.world.resolveCircleCollision(s.x, s.z, 0.3).hit, near: Math.hypot(s.x - x, s.z - z) < 14, high: s.y };
       });
     });
-    expect(r).toHaveLength(4);
+    expect(r).toHaveLength(5);
     for (const q of r) {
       expect(q).toMatchObject({ on: q.id, paid: 2, off: true, free: true, near: true });
       expect(q.high, q.id).toBeLessThan(0.6);
@@ -143,7 +142,7 @@ describe('customs, rides and what else is new', () => {
 
   it('shows in the calendar what is on, and takes the player to every custom on a day of its own', async () => {
     const seen: { id: string; day: number; here: number }[] = [];
-    for (const id of ['sibacka', 'maj', 'hody', 'ficak', 'basa']) {
+    for (const id of ['sibacka', 'maj', 'hody', 'ficak', 'halloween', 'silvester', 'basa']) {
       seen.push(await page.evaluate((f) => {
         const g = window.game;
         g.command('KeyI');
@@ -152,29 +151,285 @@ describe('customs, rides and what else is new', () => {
         return { id: g.activities.feasts.now?.feast.id ?? 'none', day: g.dayNight.day, here: g.playerPeds.state.x };
       }, id));
     }
-    expect(seen.map((s) => s.id)).toEqual(['sibacka', 'maj', 'hody', 'ficak', 'basa']);
-    expect(new Set(seen.map((s) => s.day)).size).toBe(5);
+    expect(seen.map((s) => s.id)).toEqual(['sibacka', 'maj', 'hody', 'ficak', 'halloween', 'silvester', 'basa']);
+    expect(new Set(seen.map((s) => s.day)).size).toBe(7);
     expect(await text('btn-calendar')).toMatch(/fčil|práve/);
   });
 
-  it('gives painted eggs and coins to whoever calls at all the houses at Easter', async () => {
+  it('gives painted eggs and coins to whoever lashes the girls at all the houses at Easter, and the police do not mind', async () => {
     const r = await page.evaluate(() => {
       const g = window.game;
       g.command('KeyI');
       document.querySelector<HTMLElement>('[data-feast="sibacka"]')!.click();
       window.pass(1);
       const before = g.cash, calls = g.activities.feasts.now!.calls!;
+      document.getElementById('btn-gamepad')!.click();
+      Object.assign(g.playerPeds.state, { x: calls[0].x, z: calls[0].z });
+      window.pass(0.3);
+      const fist = document.querySelector<HTMLElement>('.pad-fist')!.dataset.icon;
+      document.getElementById('btn-gamepad')!.click();
+      g.wantedLevel = 0;
       for (const c of calls) {
         Object.assign(g.playerPeds.state, { x: c.x, z: c.z });
         window.pass(0.3);
-        g.command('KeyF');
-        window.pass(0.2);
+        // The whip lies on the button that strikes; the one for everything does the same
+        g.command(c === calls[0] ? 'KeyQ' : 'KeyF');
+        window.pass(0.6);
       }
-      return { houses: calls.length, done: calls.filter((c) => c.done).length, earned: g.cash - before };
+      return { fist, stars: g.wantedLevel, houses: calls.length, done: calls.filter((c) => c.done).length, earned: g.cash - before };
     });
     expect(r.houses).toBeGreaterThanOrEqual(4);
     expect(r.done).toBe(r.houses);
     expect(r.earned).toBe(r.houses * 5 + 60);
+    expect([r.fist, r.stars]).toEqual(['whip', 0]);
+  });
+
+  it('lets the player steal the tank by the bunker, drive it and shoot a car to pieces', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, tank = g.vehicleSystem.vehicles.find((v) => v.spec.kind === 'tank')!;
+      g.wantedLevel = 0;
+      document.getElementById('btn-gamepad')!.click();
+      g.fastTravel(tank.x + 2.6, tank.z, 'bunker');
+      window.pass(0.3);
+      const hint = document.getElementById('interaction-icon')!.dataset.icon;
+      g.command('KeyF');
+      const mine = g.activeVehicle === tank, theft = g.wantedLevel;
+      window.pass(0.2);
+      const button = !document.querySelector('.pad-fire')!.classList.contains('hidden');
+      document.getElementById('btn-gamepad')!.click();
+      // A car 22 m ahead on the open field
+      const s = Math.sin(tank.yaw), c = Math.cos(tank.yaw), car = g.vehicleSystem.spawnVehicle('octavia', tank.x + s * 22, tank.z + c * 22, tank.yaw + 1.57, 0x3060a0, 'MA 123 AB');
+      Object.assign(g, { cameraYaw: tank.yaw, cameraPitch: 0.28 });
+      window.pass(0.6);
+      Object.assign(g, { cameraYaw: tank.yaw, cameraPitch: 0.28 });
+      g.command('KeyQ');
+      window.pass(1);
+      const out = { hint, mine, theft, button, burnt: car.wreck !== undefined, stars: g.wantedLevel, whole: tank.hp > 800 };
+      g.command('KeyF');
+      g.wantedLevel = 0;
+      return { ...out, out: g.activeVehicle === null };
+    });
+    expect(r).toEqual({ hint: 'tank', mine: true, theft: 1, button: true, burnt: true, stars: 3, whole: true, out: true });
+  });
+
+  it('sends children in masks through the streets on Halloween, and gives sweets to whoever rings where a pumpkin glows', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, s = g.playerPeds.state;
+      g.command('KeyI');
+      document.querySelector<HTMLElement>('[data-feast="halloween"]')!.click();
+      window.pass(1);
+      const now = g.activities.feasts.now!, kids = now.cast.filter((a) => a.child), from = kids.map((k) => [k.x, k.z]);
+      window.pass(6);
+      const walked = Math.max(...kids.map((k, i) => Math.hypot(k.x - from[i][0], k.z - from[i][1])));
+      Object.assign(s, { x: kids[0].x + 0.6, z: kids[0].z });
+      g.cash = 10;
+      window.pass(0.1);
+      g.command('KeyF');
+      const given = 10 - g.cash, doors = now.doors!, d = doors[0];
+      document.getElementById('btn-gamepad')!.click();
+      g.fastTravel(d.x, d.z, 'door');
+      window.pass(0.4);
+      const hint = document.getElementById('interaction-icon')!.dataset.icon;
+      document.getElementById('btn-gamepad')!.click();
+      g.command('KeyF');
+      // The children are where the player is, however far that is
+      return { kids: kids.length, walked, given, doors: doors.length, hint, rung: d.done, around: now.cast.every((a) => Math.hypot(a.x - s.x, a.z - s.z) < 135) };
+    });
+    expect(r).toMatchObject({ given: 1, hint: 'pumpkin', rung: true, around: true });
+    expect(r.kids).toBeGreaterThanOrEqual(3);
+    expect(r.doors).toBeGreaterThan(40);
+    expect(r.walked).toBeGreaterThan(1.5);
+  });
+
+  it('counts down to midnight on New Year\'s Eve and fills the sky with rockets, on into the new day', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game;
+      g.command('KeyI');
+      document.querySelector<HTMLElement>('[data-feast="silvester"]')!.click();
+      window.pass(1);
+      const now = g.activities.feasts.now!, eve = g.dayNight.day, banner = () => document.body.textContent;
+      Object.assign(g.playerPeds.state, { x: now.battery!.x + 1.2, z: now.battery!.z });
+      document.getElementById('btn-gamepad')!.click();
+      window.pass(0.2);
+      const hint = document.getElementById('interaction-icon')!.dataset.icon, before = g.cash;
+      document.getElementById('btn-gamepad')!.click();
+      g.command('KeyF');
+      window.pass(3);
+      const paid = before - g.cash, own = now.works!.flying;
+      // Stars left over from the customs before would bring officers, whose shouting covers the wishes
+      g.wantedLevel = 0;
+      g.dayNight.set(23.95);
+      window.pass(6);
+      return { hint, paid, own, later: g.dayNight.day - eve, still: g.activities.feasts.now === now, flying: now.works!.flying, banner: /NOVÝ ROK/i.test(banner() ?? '') };
+    });
+    expect(r).toMatchObject({ hint: 'rocket', paid: 5, later: 1, still: true, banner: true });
+    expect(r.own).toBeGreaterThanOrEqual(4);
+    expect(r.flying).toBeGreaterThan(6);
+  });
+
+  it('changes the weather with a key: rain, snow on the ground and roads that are slippery', async () => {
+    const seen = await page.evaluate(() => {
+      const g = window.game, out: string[] = [];
+      for (let i = 0; i < 5; i++) {
+        g.command('KeyM');
+        for (let k = 0; k < 30; k++) g.weatherNow(2, k);
+        out.push(`${g.weather.sky} ${g.weather.cover > 0.9 ? 'white' : ''} ${g.vehicleSystem.grip < 1 ? 'slippery' : 'dry'}`);
+      }
+      return out;
+    });
+    expect(seen.slice(0, 4)).toEqual(['clear  dry', 'clouds  dry', 'rain  slippery', 'snow white slippery']);
+    expect(await text('btn-weather')).not.toMatch(/📌/);
+  });
+
+  it('drives a boat on the Morava, climbs out onto dry land, and the map shows the river', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, s = g.playerPeds.state;
+      g.dayNight.set(11);
+      g.fastTravel(-4362, 176, 'Morava', 0);
+      window.pass(0.4);
+      const boat = g.vehicleSystem.vehicles.filter((v) => v.spec.kind === 'motorboat').sort((a, b) => Math.hypot(a.x - s.x, a.z - s.z) - Math.hypot(b.x - s.x, b.z - s.z))[0];
+      Object.assign(s, { x: boat.x, z: boat.z });
+      window.pass(0.1);
+      g.command('KeyF');
+      const mine = g.activeVehicle === boat, from = { x: boat.x, z: boat.z };
+      g.keys.add('KeyW');
+      window.pass(4);
+      g.keys.clear();
+      const out = { mine, far: Math.hypot(boat.x - from.x, boat.z - from.z), afloat: !g.world.resolveCircleCollision(boat.x, boat.z, 0.1).hit };
+      window.pass(8);
+      g.command('KeyF');
+      window.pass(0.5);
+      return { ...out, ashore: g.activeVehicle === null, where: Number.isFinite(s.x + s.y + s.z) };
+    });
+    expect(r).toMatchObject({ mine: true, afloat: true, ashore: true, where: true });
+    expect(r.far).toBeGreaterThan(20);
+  });
+
+  it('starts the autocross at the office and puts the player into a buggy', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, { x, z } = { x: -1702, z: 514.5 };
+      g.fastTravel(x, z, 'Autokros', 0);
+      window.pass(0.4);
+      const hint = g.activities.prompt(x, z)?.use;
+      g.command('KeyF');
+      window.pass(6);
+      const out = { hint, on: g.activities.race.running, kind: g.activeVehicle?.spec.kind, goal: g.activities.goal !== null };
+      g.command('KeyX');
+      window.pass(0.3);
+      const over = !g.activities.race.running;
+      if (g.activeVehicle) {
+        g.activeVehicle.speed = 0;
+        g.command('KeyF');
+        window.pass(0.3);
+      }
+      return { ...out, over, out: g.activeVehicle === null };
+    });
+    expect(r).toEqual({ hint: 'flag', on: true, kind: 'buggy', goal: true, over: true, out: true });
+  });
+
+  it('has bands on the podium at the Fičák, and one can dance to them', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game;
+      g.command('KeyI');
+      document.querySelector<HTMLElement>('[data-feast="ficak"]')!.click();
+      g.dayNight.set(18);
+      Object.assign(g.playerPeds.state, { x: 56.9, z: 6.3 });
+      window.pass(1);
+      const stage = g.activities.feasts.now!.podium!, hint = g.activities.prompt(56.9, 6.3)?.use;
+      g.command('KeyF');
+      window.pass(2);
+      const out = { hint, plays: stage.playing, dancing: stage.dancing };
+      g.command('KeyF');
+      window.pass(0.5);
+      return { ...out, still: stage.dancing, foot: g.playerPeds.perch === null };
+    });
+    expect(r).toEqual({ hint: 'dance', plays: 'csakova', dancing: true, still: false, foot: true });
+  });
+
+  it('listens to the ladies on a bench and carries a rumour to the next one', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, s = g.playerPeds.state;
+      g.dayNight.set(11);
+      const { circles } = g.activities.gossips, sit = (c: typeof circles[number]) => {
+        const l = c.ladies[0];
+        const p = [1.2, 1.8, 2.4].flatMap((d) => [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ x: l.x + Math.sin(i * 0.785) * d, z: l.z + Math.cos(i * 0.785) * d }))).find((q) => !g.world.resolveCircleCollision(q.x, q.z, 0.45).hit)!;
+        g.fastTravel(p.x, p.z, '', 0);
+        window.pass(0.5);
+        return g.activities.prompt(s.x, s.z)?.use;
+      };
+      const hint = sit(circles[0]);
+      for (let i = 0; i < 4; i++) { g.command('KeyF'); window.pass(0.3); }
+      const first = g.activities.goal, hints: (string | undefined)[] = [];
+      const cash = g.cash;
+      for (let i = 0; i < 3; i++) {
+        const at = g.activities.goal!;
+        hints.push(sit(circles.find((c) => c.x === at.x && c.z === at.z)!));
+        g.command('KeyF');
+        window.pass(0.3);
+      }
+      return { hint, sent: first !== null, hints, paid: g.cash - cash, done: g.activities.goal === null };
+    });
+    expect(r).toEqual({ hint: 'talk', sent: true, hints: ['talk', 'talk', 'talk'], paid: 60, done: true });
+  });
+
+  it('lets the player pick a fight at every custom: people scream and run, a few hit back, no child is hit, and all come back', async () => {
+    for (const id of ['sibacka', 'maj', 'hody', 'ficak', 'halloween', 'silvester', 'basa']) {
+      const r = await page.evaluate((f) => {
+        const g = window.game, s = g.playerPeds.state;
+        g.command('KeyI');
+        document.querySelector<HTMLElement>(`[data-feast="${f}"]`)!.click();
+        window.pass(1);
+        const { cast } = g.activities.feasts.now!;
+        // Somebody one can stand in front of
+        const free = (a: typeof cast[number]) => !a.child && a.y < 0.3 && [0, 1.57, 3.14, -1.57].map((t) => ({ x: a.x + Math.sin(t) * 1.1, z: a.z + Math.cos(t) * 1.1, yaw: t + Math.PI })).find((p) => !g.world.resolveCircleCollision(p.x, p.z, 0.45).hit);
+        const who = cast.find(free)!, at = free(who) as { x: number; z: number; yaw: number };
+        Object.assign(s, { x: at.x, z: at.z, yaw: at.yaw, hp: 100 });
+        g.cameraYaw = at.yaw;
+        g.wantedLevel = 0;
+        g.command('KeyQ');
+        window.pass(0.5);
+        const away = cast.filter((a) => a.away);
+        const out = { stars: g.wantedLevel, away: away.length, running: away.filter((a) => a.away!.fleeing > 0).length, angry: away.filter((a) => a.away!.mood === 'angry').length, children: away.filter((a) => a.child && (a.away!.knockedDown > 0 || a.away!.mood === 'angry')).length };
+        // Walk off, and look again later
+        s.x += 70;
+        for (let i = 0; i < 40 && cast.some((a) => a.away); i++) { s.hp = 100; g.wantedLevel = 0; window.pass(2); }
+        return { ...out, back: cast.length > 0 && cast.every((a) => !a.away) };
+      }, id);
+      expect(r, id).toMatchObject({ stars: 1, children: 0, back: true });
+      expect(r.running, id).toBeGreaterThan(0);
+      expect(r.angry, id).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('shows on the button of the gamepad what it does here, and the same in the hint', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, s = g.playerPeds.state, button = document.querySelector<HTMLElement>('.pad-use')!, icon = () => button.dataset.icon;
+      document.getElementById('btn-gamepad')!.click();
+      g.dayNight.day = 0;
+      g.dayNight.set(5);
+      const put = (x: number, z: number) => { Object.assign(s, { x, z, y: 0 }); window.pass(0.2); };
+      g.fastTravel(24, 38, 'park');
+      put(24, 44);
+      const nothing = [icon(), button.classList.contains('idle')];
+      const car = g.vehicleSystem.spawnVehicle('octavia', 24, 48, 0, 0x3060a0, 'MA 123 AB');
+      put(car.x + 1.7, car.z);
+      const beside = icon(), hint = document.getElementById('interaction-icon')!.dataset.icon;
+      g.command('KeyF');
+      window.pass(0.2);
+      const inside = icon();
+      g.command('KeyF');
+      const w = g.world.lakes.waters.find((q) => q.name === 'Habán')!;
+      let x = w.cx;
+      while (g.world.lakes.under(x, w.cz)) x += 0.2;
+      g.cameraYaw = -Math.PI / 2;
+      put(x + 1, w.cz);
+      const bank = icon();
+      put(g.world.pub.bar.x, g.world.pub.bar.z);
+      const pub = icon();
+      document.getElementById('btn-gamepad')!.click();
+      return { nothing, beside, hint, inside, bank, pub };
+    });
+    expect(r).toEqual({ nothing: ['', true], beside: 'car', hint: 'car', inside: 'exit', bank: 'rod', pub: 'beer' });
   });
 
   it('did all this without an error', () => expect(faults).toEqual([]));

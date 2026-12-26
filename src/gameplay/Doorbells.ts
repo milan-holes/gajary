@@ -8,6 +8,8 @@ export interface Bell {
   /** Height of the answer. */
   y: number;
   gate: boolean;
+  /** From the bell away from its door: 1 to the right as seen by a caller, -1 to the left. */
+  away?: 1 | -1;
 }
 
 /** Nobody is at home, a dog, somebody friendly or not, or the police after too much of it. */

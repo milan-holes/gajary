@@ -2,7 +2,7 @@
 title: "Testing"
 type: guide
 summary: "Lint, unit tests and the browser tests: what each one checks, how to run them, how to add one, and their traps."
-updated: 2026-12-25
+updated: 2026-12-26
 tracks: [tests/**/*.ts, eslint.config.js, vitest.config.ts, vitest.browser.config.ts]
 ---
 
@@ -13,7 +13,7 @@ tracks: [tests/**/*.ts, eslint.config.js, vitest.config.ts, vitest.browser.confi
 | `npm run typecheck` | TypeScript for the game, the tests and the offline worker | 10 s |
 | `npm run lint` | ESLint with the recommended typed rules plus a few of our own; no rules on layout | 15 s |
 | `npm test` | Unit tests without a browser (`tests/unit`) | 30 to 80 s, by load |
-| `npm run test:browser` | Plays the real game in headless Chromium (`tests/browser`), two files side by side | 60 s |
+| `npm run test:browser` | Plays the real game in headless Chromium (`tests/browser`), three files side by side | 60 s |
 | `npm run check` | All of it | 2 to 3 min |
 
 The browser test needs Chromium once: `npx playwright install chromium`.
@@ -25,15 +25,19 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `driving`: the same by car for streets and missions; [roadblocks](../architecture/world-building.md#roadblocks) close every road out of the map from side to side.
 - `ground`: wheels of every parked vehicle touch the drawn surface, and no bicycle stands in anything. It reads the finished scenery, not the lookup under test.
 - `riders`: 90 seconds of traffic in which bicycles and scooters keep to their streets and every car gets on; theft and accident; hands on the bar of all four two-wheelers for three body heights.
-- `nature`: in and out of three ponds, dry over and wet under the bridges, animals stay where they belong, drunks come only when switched on. `fishing`: the rules.
+- `nature`: in and out of three ponds, dry over and wet under the bridges, animals stay where they belong, drunks come only when switched on. `fishing`: the rules, and that every fish can be landed by giving way.
 - `climbing`: which walls are climbed and which not, never through the wall, and most garden fences of the village in both directions. `floors`: storeys as high as real rooms, and split roofs that stay one house.
 - `match`, `fight`: the rules, that each fist arrives at the face, and eight whole matches with fixed dice in which both sides score.
 - `street`: cars are solid, bus and cars stop for people, canals and sinking, the whole arrest. `corrections`: what the user found wrong on 2026-12-25 and must not come back: crossing fences, windows, court, office.
 - `gates`: gates, doorbells, gossipers, falling beside a wall. `minigames`: drinking, the contest and a whole race. `online`: two players and a real server, kick, ban, delete, what is stored. `release`: versions and changelog.
+- `morava`: the river can be reached by road, boats stay on it and people get ashore, vehicles over the embankment, and a whole autocross race. `podium`: the programme fits the feasts, the ground is free, the bands take turns, dancing pays once.
+- `weather`: snow only in winter, rain only outside it, no feast is rained off, and roads stay drivable.
+- `damage`: bodywork is dented where it was hit, and a repair makes it whole. `dialect`: every Slovak word of the game that sounds different in Záhoráčtina is in the dictionary of `src/zahoractina.ts`; new texts often need new words there. `feasts`: the calendar, the rides and the places of the traditions. `coaster`: it gets round, how fast, how long and at how many g. `tank`: its place, turning, aim, reloading and what a shell does. `windows`: no inhabited building without any.
 - `texts`: both languages, the start screen, settings, names, and that a report never holds the name of the character.
 - `browser/game`: start at a chosen place, walk, drive, wake a drunk, lose a fight, hit a villager, play a match, meet a roadblock, start and stop a mission,
   swim, catch a fish, climb the wall of the football ground, steal a scooter from its rider, see through the character's eyes, hide the mission box, meet the drunks of the night,
   open the report form, switch to English, be arrested, ride into a canal; no error may appear.
+- `browser/feasts`: the seven [traditions](../places/traditions.md), a fight at each (people run, no child is hit, all come back), the whip at Easter, sweets at Halloween, midnight on New Year's Eve, the weather key, a boat on the Morava, the autocross, the podium, a rumour from bench to bench, stealing and firing the tank, and the icon on the use button in six situations.
 - `browser/village`: a second player on a real connection, a gate, doorbells, gossipers, a fight to the ground, beer and blur, both minigames, news, remembered settings.
 
 On the first run they found four fast-travel points inside walls.
@@ -44,7 +48,7 @@ On the first run they found four fast-travel points inside walls.
   village from the church.
 - The browser test refuses the game's wish to catch the mouse. Headless Chromium with a caught mouse keeps its compositor thread at 100 % and grows without end; key presses then take up to a minute (measured 2026-12-25, not a fault of the game).
   A run cut off half-way leaves a `node (vitest` process that keeps a core busy; stop it.
-- `tests/browser/open.ts` opens the game for both files. It replaces two exact strings in `src/main.ts` to hold the clock, and lets time pass with `window.pass(seconds)`. It starts its own web server and
+- `tests/browser/open.ts` opens the game for all three files. It replaces two exact strings in `src/main.ts` to hold the clock, and lets time pass with `window.pass(seconds)`. It starts its own web server and
   loads nothing from the internet.
 
 ## Checks by hand

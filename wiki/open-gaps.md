@@ -15,6 +15,8 @@ was made by searching the code for each item on 2026-12-25; "no trace" means the
 | Thing | Where | Known from |
 |---|---|---|
 | Signs of small firms, some with family names (those stay out) | Záhorácka, Štefánikova, Štúrova | Audit; the exact houses are not known |
+| Real look of the harbour and boathouse at the Morava | About (-4362, 176) | Web search; no picture found |
+| Where the autocross was held | Not known to us | Gajarské noviny 1-2/2015 |
 | Wall painting | Pivovar, near (-1091, 287) | OSM; no picture of it |
 | Grass-block parking and hardened verge by the school pavement (2026) | School | Municipality |
 | Bicycle shelters with planted roofs at the school (2023, 2025) | School | Municipality |

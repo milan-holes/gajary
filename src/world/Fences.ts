@@ -3,7 +3,7 @@ import type { BarrierData, ColliderBox } from '../types';
 import { MeshBucket } from './Footprint';
 import { addHedge, leafTexture } from './Hedge';
 
-export type AddWall = (x1: number, z1: number, x2: number, z2: number, thick: number, top: number, wet?: 'shore' | 'rail') => ColliderBox;
+export type AddWall = (x1: number, z1: number, x2: number, z2: number, thick: number, top: number, wet?: ColliderBox['wet']) => ColliderBox;
 
 /** Welded-mesh panel: 2.5 m wide, alpha-cut wires between flat steel posts. */
 export function meshPanelTexture(): THREE.CanvasTexture {
@@ -133,7 +133,9 @@ export function buildBarriers(barriers: BarrierData[], addWall: AddWall): THREE.
     }
   }
 
-  const leaves = hedges.build(new THREE.MeshLambertMaterial({ map: leafTexture(), vertexColors: true, side: THREE.DoubleSide }));
+  const leafy = new THREE.MeshLambertMaterial({ map: leafTexture(), vertexColors: true, side: THREE.DoubleSide });
+  leafy.userData.bare = -0.1;
+  const leaves = hedges.build(leafy);
   if (leaves) group.add(leaves);
   for (const key of ['wall', 'coping', 'post', 'base'] as const) {
     if (!inst[key].length) continue;

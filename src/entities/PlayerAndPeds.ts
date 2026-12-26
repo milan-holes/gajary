@@ -3,7 +3,7 @@ import type { GajaryWorld } from '../world/GajaryWorld';
 import { onGround } from '../world/Stadium';
 import { settings } from '../settings';
 import { hero } from './Characters';
-import { Humanoid, villagerLook, type Look, type Seat } from './Humanoid';
+import { Humanoid, villagerLook, type Look, type RodPose, type Seat } from './Humanoid';
 import { LINES, lateHour, roamer, type Bed } from './Drunks';
 import { stick } from './Shapes';
 import { SWIM_DEPTH, WATER_LEVEL } from '../world/Lakes';
@@ -81,6 +81,10 @@ export interface Pedestrian extends Fighter {
   passer: boolean;
   /** Officers on duty: where they run to and how close they want to get. See gameplay/Police.ts. */
   chase: { x: number; z: number; stop: number; pace: number } | null;
+  /** Came from a feast: panics more loudly, and the feast decides where they go afterwards. */
+  guest: boolean;
+  /** Nobody can hit a child; it only runs away. */
+  child: boolean;
   /** Seconds they have not got ahead, seconds left of going round something, and of the jump over a fence. */
   held: number;
   trail: [number, number];
@@ -101,6 +105,18 @@ export interface Rival {
   x: number;
   z: number;
   knockedDown?: number;
+}
+
+/** Somebody at a feast, see gameplay/feasts/Scene.ts. Stands where the scene wants, until the player starts a fight. */
+export interface Guest {
+  body: Humanoid;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  /** Hits back, or comes to help. */
+  brave: boolean;
+  child: boolean;
 }
 
 /** What a blow of the player did. */
@@ -146,6 +162,10 @@ export class PlayerAndPeds {
   private captive: { by: Pedestrian; t: number; yaw: number; car: { x: number; z: number } | null; at: [number, number]; told: boolean } | null = null;
   /** Fist or foot has arrived; also told when it hit nobody. */
   public onBlow: ((blow: Blow) => void) | null = null;
+  /** People at a feast who have not been drawn into a fight. */
+  public guests: () => Iterable<Guest> = () => [];
+  /** The player strikes one of them: they become a pedestrian like all others. */
+  public onStir: ((who: Guest) => Pedestrian) | null = null;
   /** Other players within sight. */
   public rivals: Rival[] = [];
   private hitBy: Move = 'cross';
@@ -174,8 +194,8 @@ export class PlayerAndPeds {
   private flat = 0;
   /** The player goes into the water, or makes a stroke. */
   public onWater: ((what: 'in' | 'stroke', x: number, z: number) => void) | null = null;
-  /** Holds a fishing rod; 0 … 1 is how hard it pulls. */
-  public rod: number | null = null;
+  /** Holds a fishing rod, or the fish. */
+  public rod: RodPose | null = null;
   private fists = 0;
   /** First-person view: the body looks where the camera looks. */
   public faceCamera = false;
@@ -260,6 +280,36 @@ export class PlayerAndPeds {
     this.say(p, robbed ? LINES.robbed() : LINES.hurt());
   }
 
+  /** A guest of a feast leaves the scene: same body, same place, but from now on with a will of their own. */
+  public enlist(g: Guest): Pedestrian {
+    const p = this.person('villager', g.body, g.x, g.z, g.yaw);
+    p.mesh.position.y = g.y;
+    Object.assign(p, { guest: true, child: g.child, brave: g.brave && !g.child, idle: 0 });
+    this.others.push(p);
+    return p;
+  }
+
+  /** The scene takes them back; the body stays in one piece. */
+  public discharge(p: Pedestrian): void {
+    const i = this.others.indexOf(p);
+    if (i >= 0) this.others.splice(i, 1);
+    this.group.remove(p.mesh);
+  }
+
+  /** A fight has broken out next to them: into it, or away from it. */
+  public alarm(p: Pedestrian, join: boolean): void {
+    if (p.mood !== 'calm' || p.knockedDown > 0) return;
+    if (join && p.brave) {
+      p.cooldown = 0.8 + Math.random();
+      anger(p, 16);
+      this.say(p, LINES.help());
+      return;
+    }
+    p.fleeing = Math.max(p.fleeing, 6 + Math.random() * 3);
+    p.yaw = Math.atan2(p.x - this.state.x, p.z - this.state.z) + (Math.random() - 0.5) * 0.9;
+    this.say(p, LINES.panic(), 1.8);
+  }
+
   private person(role: Role, look: Look | Humanoid, x: number, z: number, yaw: number): Pedestrian {
     const h = look instanceof Humanoid ? look : new Humanoid(look);
     h.root.position.set(x, 0, z);
@@ -270,7 +320,7 @@ export class PlayerAndPeds {
       phase: Math.random() * 6, idle: Math.random() < 0.4 ? Math.random() * 8 : 0, speed: 1.1 + Math.random() * 0.5, turnTimer: 1 + Math.random() * 4,
       fleeing: 0, knockedDown: 0, hp: 100, mood: 'calm', temper: 0, cooldown: 0, stagger: 0, guard: 0, move: null, wind: 0, retreat: 0, side: Math.random() < 0.5 ? -1 : 1,
       brave: role !== 'villager', swing: 9, striking: 'jab', hitBy: 'jab', px: 0, pz: 0, fallen: 9, rising: 0,
-      bed: null, post: null, says: '', saying: 0, roamer: false, gone: false, company: 0, robbed: 0, passer: false,
+      bed: null, post: null, says: '', saying: 0, roamer: false, gone: false, company: 0, robbed: 0, passer: false, guest: false, child: false,
       chase: null, held: 0, trail: [x, z], detour: 0, hop: 0,
     };
   }
@@ -515,9 +565,10 @@ export class PlayerAndPeds {
     return true;
   }
 
-  /** Someone in front of the player's fists: a villager, or another player. */
-  private foe(reach: number): Pedestrian | Rival | null {
-    return target<Pedestrian | Rival>(this.state, [...this.everybody(), ...this.rivals], reach);
+  /** Someone in front of the player's fists: a villager, somebody at a feast, or another player. Never a child. */
+  private foe(reach: number): Pedestrian | Guest | Rival | null {
+    const guests = [...this.guests()].filter((g) => !g.child && Math.abs(g.y - this.state.y) < 0.6);
+    return target<Pedestrian | Guest | Rival>(this.state, [...[...this.everybody()].filter((p) => !p.child), ...guests, ...this.rivals], reach);
   }
 
   private *everybody(): Iterable<Pedestrian> {
@@ -528,7 +579,9 @@ export class PlayerAndPeds {
   /** The fist or the foot is out: whom does it meet? */
   private arrive(): Blow {
     const { arms, state } = this, move = arms.move!, spec = MOVES[move];
-    const p = this.foe(spec.reach);
+    const met = this.foe(spec.reach);
+    // Somebody at a feast steps out of the scene in this moment
+    const p = met && 'body' in met && !('role' in met) ? this.onStir?.(met) ?? null : met;
     if (!p) {
       arms.missed();
       return { move, who: null, rival: null, result: 'miss', unprovoked: false, damage: 0 };
@@ -558,7 +611,7 @@ export class PlayerAndPeds {
     } else {
       p.fleeing = 7;
       p.yaw = yaw;
-      this.say(p, LINES.hurt());
+      this.say(p, p.guest ? LINES.panic() : LINES.hurt());
     }
     return { move, who: p, rival: null, result, unprovoked, damage };
   }
@@ -615,6 +668,10 @@ export class PlayerAndPeds {
   ): void {
     this.playerMesh.visible = bike !== null;
     if (bike) this.body.mount(bike);
+  }
+
+  public hand(side: 'L' | 'R', out: THREE.Vector3): THREE.Vector3 {
+    return this.body.hand(side, out);
   }
 
   public hideHead(on: boolean): void {
@@ -766,7 +823,8 @@ export class PlayerAndPeds {
     // Down a step or a kerb nobody jumps
     if (state.y > groundY + (this.inAir ? 0.02 : 0.35)) this.body.airborne(THREE.MathUtils.clamp(state.vy / TAKE_OFF, -1, 1));
     else if (this.landed > 0) this.body.crouch(Math.sin(Math.min(1, this.landed) * Math.PI * 0.75) * (len > 0.05 ? 0.45 : 1));
-    if (this.rod !== null) this.body.angle(this.rod);
+    if (this.rod?.present) this.body.present();
+    else if (this.rod) this.body.angle(this.rod);
     else if (this.arms.move) this.body.blow(this.arms.t / this.arms.time, this.arms.move);
     else if (this.staggered > 0) this.body.hurt(this.staggered / this.reeling, this.hitBy);
     else if (this.kicking > 0) this.body.kick(1 - this.kicking / 0.32);
@@ -929,7 +987,7 @@ export class PlayerAndPeds {
       if (p.knockedDown <= 0) {
         p.fallen = 9;
         p.mesh.rotation.set(0, p.yaw, 0);
-        if (p.role === 'villager' && !p.robbed) p.fleeing = 4;
+        if (p.role === 'villager' && !p.robbed) p.fleeing = p.guest ? 7 : 4;
       }
       return;
     }
@@ -962,7 +1020,7 @@ export class PlayerAndPeds {
       const dist = Math.hypot(dx, dz);
       // Whoever runs after the thief from behind does not get run over by them
       const behind = p.robbed > 0 && dx * Math.sin(this.state.yaw) + dz * Math.cos(this.state.yaw) < 0.8;
-      if (car?.v.isPlayer && Math.abs(playerCar.speed) > 4.5 && !behind) {
+      if (car?.v.isPlayer && Math.abs(playerCar.speed) > 4.5 && !behind && !p.child) {
         onPedestrianHit();
         return this.runOver(p, car);
       } else if (dist < 11 && Math.abs(playerCar.speed) > 8 && p.role === 'villager' && !p.robbed) {
@@ -1008,6 +1066,12 @@ export class PlayerAndPeds {
     } else if (p.fleeing > 0) {
       p.fleeing -= dt;
       spd = 5.2;
+      if (p.guest) {
+        // Out of a crowd: always away from the player, even after a turn at a wall, and shouting
+        if (away < 9 && p.detour <= 0) p.yaw += turnTo(p.yaw, Math.atan2(p.x - this.state.x, p.z - this.state.z)) * Math.min(1, dt * 2);
+        p.detour = Math.max(0, p.detour - dt);
+        if (p.saying <= 0 && away < 30 && Math.random() < dt * 0.5) this.say(p, LINES.panic(), 1.6);
+      }
     } else if (p.bed || p.post) {
       // Back to the bench, or to the post
       const home = p.bed ?? p.post!;
@@ -1080,7 +1144,10 @@ export class PlayerAndPeds {
       }
       p.x = col.x;
       p.z = col.z;
-      if (col.hit && p.mood !== 'angry' && !p.chase) p.yaw += p.bed || p.post ? 0.9 : Math.PI * 0.7;
+      if (col.hit && p.mood !== 'angry' && !p.chase) {
+        p.yaw += p.bed || p.post ? 0.9 : Math.PI * 0.7;
+        if (p.guest) p.detour = 0.7;
+      }
       p.phase += dt * (spd > 3 ? 10.5 : (1.6 + Math.hypot(spd, aside) * 3.4) * (spd < 0 ? -1 : 1));
     }
     p.swing += dt;
@@ -1102,8 +1169,29 @@ export class PlayerAndPeds {
     p.mesh.rotation.set(0, p.yaw, sway);
   }
 
+  /**
+   * A shell has gone off near them. Grown-ups within `r` metres are thrown off their feet, everybody within earshot runs. Nobody dies in this village, and children only
+   * run. Returns how many it knocked down.
+   */
+  public blast(x: number, z: number, r: number, earshot: number): number {
+    let down = 0;
+    // People of a feast become villagers first, as after a blow
+    const inScene = () => [...(this.guests?.() ?? [])].find((g) => Math.hypot(g.x - x, g.z - z) < r + 3);
+    for (let g = inScene(); g && this.onStir; g = inScene()) this.onStir(g);
+    for (const p of this.everybody()) {
+      const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz) || 0.01;
+      if (d < r && !p.child && p.knockedDown <= 0) {
+        const push = 3 + 6 * (1 - d / r);
+        Object.assign(p, { knockedDown: 6.5, px: (dx / d) * push, pz: (dz / d) * push, move: null, wind: 0 });
+        down++;
+      } else if (d < earshot && p.mood !== 'asleep' && p.role !== 'officer') this.alarm(p, false);
+    }
+    return down;
+  }
+
   /** Thrown aside by a car. */
   private runOver(p: Pedestrian, by: Contact): void {
+    if (p.child) return;
     const push = Math.min(9, 2 + Math.abs(by.v.speed) * 0.45);
     Object.assign(p, { knockedDown: 5.5, px: by.nx * push, pz: by.nz * push, move: null, wind: 0 });
   }

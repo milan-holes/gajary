@@ -1,6 +1,7 @@
 import { accordion, bass, inKroj } from '../../entities/Kroj';
 import { Humanoid, villagerLook } from '../../entities/Humanoid';
 import { tr } from '../../i18n';
+import type { Hint } from '../../ui/Icons';
 import { TEMPL } from '../../world/Fair';
 import { Kit } from '../../world/Kit';
 import { FEASTS } from '../Calendar';
@@ -50,9 +51,7 @@ export class Hody extends Scene {
     const box = inKroj(81, false), low = inKroj(82, false), b = bass();
     box.attach('spine', accordion());
     this.actor(box, -34.6, -174.2, -1, 'play');
-    this.actor(low, -33.4, -172.9, -1, 'bass');
-    b.position.set(-0.42, 0, 0.28);
-    low.root.add(b);
+    this.instrument(this.actor(low, -33.4, -172.9, -1, 'bass'), b);
     this.pair = [0, 1, 2, 3].map((i) => this.actor(inKroj(84 + i, i % 2 === 1), -39, -174, 0, 'dance'));
   }
 
@@ -68,11 +67,12 @@ export class Hody extends Scene {
   }
 
   private at(x: number, z: number): boolean {
-    return Math.hypot(STALL.x + Math.sin(0.5) * 2 - x, STALL.z + Math.cos(0.5) * 2 - z) < 2.4;
+    // Nobody sells anything while the seller is running for dear life
+    return !this.cast[0]?.away && Math.hypot(STALL.x + Math.sin(0.5) * 2 - x, STALL.z + Math.cos(0.5) * 2 - z) < 2.4;
   }
 
-  public prompt(x: number, z: number): string | null {
-    return this.at(x, z) ? tr(`Kúpiť medovníkové srdce (€${HEART})`, `Buy a gingerbread heart (€${HEART})`) : null;
+  public prompt(x: number, z: number): Hint | null {
+    return this.at(x, z) ? { use: 'heart', text: tr(`Kúpiť medovníkové srdce (€${HEART})`, `Buy a gingerbread heart (€${HEART})`) } : null;
   }
 
   public use(x: number, z: number): boolean {

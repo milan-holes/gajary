@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import type { Humanoid } from '../../entities/Humanoid';
-import type { PlayerAndPeds, Speech } from '../../entities/PlayerAndPeds';
+import type { Guest, Pedestrian, PlayerAndPeds, Speech } from '../../entities/PlayerAndPeds';
 import type { VehicleSystem } from '../../entities/VehicleSystem';
 import type { ColliderBox } from '../../types';
+import type { Hint } from '../../ui/Icons';
 import type { PanelState } from '../../ui/GamePanel';
 import type { GajaryWorld } from '../../world/GajaryWorld';
 import type { Feast } from '../Calendar';
+import { Podium, type Part } from './Podium';
 
 /** What the feasts need from the game around them. */
 export interface FeastHost {
@@ -18,24 +20,36 @@ export interface FeastHost {
   heal(hp: number): void;
   banner(title: string, text: string, ms: number): void;
   place(x: number, z: number, yaw?: number): void;
-  sound(what: 'swish' | 'splash' | 'heave' | 'done' | 'chime' | 'horn' | 'drink'): void;
+  sound(what: 'scream' | 'swish' | 'lash' | 'squeal' | 'splash' | 'heave' | 'done' | 'chime' | 'horn' | 'drink' | 'doorbell' | 'beep' | 'bells'): void;
+  /** A rocket goes up or bursts there. */
+  bang(what: 'whizz' | 'bang', x: number, z: number, size: number): void;
+  /** One note of a band, `semitone` above C (C3 for bass and chords, C4 for the tune). */
+  music(part: Part, semitone: number, away: number): void;
 }
 
-export type Act = 'stand' | 'chat' | 'clap' | 'dance' | 'cheer' | 'play' | 'bass' | 'lift' | 'swish' | 'weep' | 'sit' | 'walk';
+export type Act = 'stand' | 'chat' | 'clap' | 'dance' | 'cheer' | 'play' | 'bass' | 'lift' | 'swish' | 'weep' | 'sit' | 'walk' | 'sing' | 'strum' | 'keys' | 'drum';
 
-/** Somebody taking part. Moves only as its scene says. */
-export interface Actor {
-  body: Humanoid;
-  x: number;
-  z: number;
-  /** Floor under the feet. */
-  y: number;
-  yaw: number;
+/** Metres around a blow within which people run or step in, and how many of them step in. */
+const PANIC = 16, HELPERS = 2;
+/** Seconds of peace after which they come back, and after which they are simply there again. */
+const PEACE = 9, PATIENCE = 45;
+
+/** Somebody taking part. Moves only as its scene says, until a fight breaks out. `y` is the floor under the feet. */
+export interface Actor extends Guest {
   act: Act;
+  /** Instrument that stands beside them; it stays behind when they run. */
+  thing: THREE.Object3D | null;
+  /** Fighting, running or on the way back: the scene goes on moving their place, but not them. */
+  away: Pedestrian | null;
+  /** Seconds of peace since. */
+  calm: number;
   /** Walking speed for the picture. */
   pace: number;
   phase: number;
 }
+
+/** Where the bass stands, seen from its player. */
+const BESIDE = new THREE.Vector3(-0.42, 0, 0.28);
 
 const near = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -52,11 +66,31 @@ export abstract class Scene {
   /** `middle`: where it happens; people appear when the player comes within `reach` of it. */
   constructor(protected readonly host: FeastHost, public readonly feast: Feast, protected readonly middle: { x: number; z: number }, private readonly reach = 125) {}
 
+  /** Stage by the community hall, at the feasts that are held there. */
+  public podium: Podium | null = null;
+
+  protected raisePodium(): void {
+    this.podium = new Podium(this.host, this.feast.id, {
+      actor: (...a) => this.actor(...a), dismiss: (a) => this.dismiss(a), wall: (...a) => this.wall(...a),
+    });
+    this.group.add(this.podium.group);
+  }
+
   protected abstract people(): void;
   protected abstract step(dt: number, hour: number, me: { x: number; z: number }): void;
-  public abstract prompt(x: number, z: number): string | null;
+  public abstract prompt(x: number, z: number): Hint | null;
   /** True if there was something to do here. */
   public abstract use(x: number, z: number): boolean;
+  /** What the button for blows does here instead of a blow: look first, then do it. */
+  public swinging(_x: number, _z: number, _yaw: number): Hint | null {
+    return null;
+  }
+
+  /** True if the blow was something else here. */
+  public swing(_x: number, _z: number, _yaw: number): boolean {
+    return false;
+  }
+
   /** What people there say, one after the other. */
   protected abstract lines(hour: number): { who: Actor; text: string }[];
 
@@ -76,14 +110,93 @@ export abstract class Scene {
   }
 
   protected actor(body: Humanoid, x: number, z: number, yaw: number, act: Act = 'stand', y?: number): Actor {
-    const a: Actor = { body, x, z, y: y ?? this.host.world.floorHeight(x, z), yaw, act, pace: 0, phase: this.cast.length * 1.37 };
+    const n = this.cast.length, child = body.root.scale.y < 0.85;
+    const a: Actor = { body, x, z, y: y ?? this.host.world.floorHeight(x, z), yaw, act, pace: 0, phase: n * 1.37, brave: !child && n % 5 < 2, child, thing: null, away: null, calm: 0 };
     this.cast.push(a);
     this.group.add(body.root);
     return a;
   }
 
-  private empty(): void {
+  /** Somebody goes home before the feast is over. */
+  protected dismiss(a: Actor): void {
+    const i = this.cast.indexOf(a);
+    if (i < 0) return;
+    this.cast.splice(i, 1);
+    if (this.said?.who === a) this.said = null;
+    this.group.remove(a.body.root);
+    a.body.dispose();
+  }
+
+  /** The double bass beside its player. */
+  protected instrument(a: Actor, thing: THREE.Object3D): void {
+    a.thing = thing;
+    thing.position.copy(BESIDE);
+    a.body.root.add(thing);
+  }
+
+  /** Those the player could pick a fight with. */
+  public *guests(): Iterable<Guest> {
+    if (this.group.visible) for (const a of this.cast) if (!a.away) yield a;
+  }
+
+  /** The player has struck one of them: that one leaves the scene, and everybody around runs or steps in. */
+  public stir(who: Guest): Pedestrian {
+    const hit = this.release(who as Actor);
+    this.host.sound('scream');
+    let helpers = 0;
     for (const a of this.cast) {
+      if (a.away || Math.hypot(a.x - who.x, a.z - who.z) > PANIC) continue;
+      const p = this.release(a), join = p.brave && helpers < HELPERS;
+      if (join) helpers++;
+      this.host.peds.alarm(p, join);
+    }
+    return hit;
+  }
+
+  private release(a: Actor): Pedestrian {
+    if (a.thing) this.group.attach(a.thing);
+    a.calm = 0;
+    if (this.said?.who === a) this.said = null;
+    return (a.away = this.host.peds.enlist(a));
+  }
+
+  /** Back in their place, wherever the scene has moved it meanwhile. */
+  private rejoin(a: Actor): void {
+    this.host.peds.discharge(a.away!);
+    a.away = null;
+    this.group.add(a.body.root);
+    if (!a.thing) return;
+    // Exactly as `instrument` had it
+    a.body.root.position.set(a.x, a.y, a.z);
+    a.body.root.rotation.set(0, a.yaw, 0);
+    a.body.root.add(a.thing);
+    a.thing.position.copy(BESIDE);
+    a.thing.rotation.set(0, 0, 0);
+    a.thing.scale.setScalar(1);
+  }
+
+  /** Once it is quiet again they walk back; whoever cannot find the way is there again when nobody looks, or at the latest after a while. */
+  private comeBack(a: Actor, dt: number, me: { x: number; z: number }): void {
+    const p = a.away!;
+    a.calm = p.mood === 'calm' && p.fleeing <= 0 && p.knockedDown <= 0 && !p.robbed ? a.calm + dt : 0;
+    if (a.calm < PEACE) {
+      p.post = null;
+      return;
+    }
+    p.post = { x: a.x, z: a.z, yaw: a.yaw };
+    const unseen = Math.min(Math.hypot(p.x - me.x, p.z - me.z), Math.hypot(a.x - me.x, a.z - me.z)) > 45;
+    if (unseen || Math.hypot(p.x - a.x, p.z - a.z) < 1.4 || a.calm > PATIENCE) this.rejoin(a);
+  }
+
+  private empty(): void {
+    this.podium?.empty();
+    for (const a of this.cast) {
+      if (a.away) {
+        // The feast is over for them: they go home like anybody else and are gone once out of sight
+        Object.assign(a.away, { post: null, passer: true, homeX: a.away.x, homeZ: a.away.z });
+        if (a.thing) this.group.remove(a.thing);
+        continue;
+      }
       this.group.remove(a.body.root);
       a.body.dispose();
     }
@@ -95,6 +208,7 @@ export abstract class Scene {
   /** The day is over, or has not begun. */
   public close(): void {
     this.leave();
+    this.podium?.close();
     this.empty();
     this.group.visible = false;
     for (const w of this.walls) w.off = true;
@@ -108,22 +222,27 @@ export abstract class Scene {
     if (!this.peopled && away < this.reach) {
       this.peopled = true;
       this.people();
+      this.podium?.gather();
     } else if (this.peopled && away > this.reach + 30) this.empty();
     this.step(dt, hour, me);
+    this.podium?.update(dt, hour, me, this.peopled);
     if (this.peopled) this.animate(dt, me);
     if (this.said && (this.said.left -= dt) <= 0) this.said = null;
     if (!this.said && this.peopled && away < 40) {
-      const all = this.lines(hour);
+      const all = this.lines(hour).filter((l) => !l.who.away);
       if (all.length) this.said = { ...all[this.line++ % all.length], left: 4.2 };
     }
   }
 
   protected say(who: Actor, text: string, left = 3.4): void {
+    if (who.away) return;
     this.said = { who, text, left };
   }
 
   private animate(dt: number, me: { x: number; z: number }): void {
     for (const a of this.cast) {
+      if (a.away) this.comeBack(a, dt, me);
+      if (a.away) continue;
       const { body } = a, d = Math.hypot(a.x - me.x, a.z - me.z), t = this.time + a.phase;
       body.setDetail(d < 14);
       if (a.act === 'walk') a.phase += dt * (4 + a.pace);
@@ -138,6 +257,10 @@ export abstract class Scene {
       else if (a.act === 'lift') body.lift(1, this.time);
       else if (a.act === 'swish') body.swish((this.time * 1.4 + a.phase * 0.3) % 1.6);
       else if (a.act === 'weep') body.weep(t);
+      else if (a.act === 'sing') body.sing(t);
+      else if (a.act === 'strum') body.strum(t);
+      else if (a.act === 'keys') body.keys(t);
+      else if (a.act === 'drum') body.drum(t);
       body.root.position.set(a.x, a.y, a.z);
       body.root.rotation.set(0, a.yaw, 0);
     }

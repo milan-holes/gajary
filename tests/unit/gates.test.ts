@@ -1,6 +1,7 @@
 import { Texture, type InstancedMesh } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { Gossips, outside, pickBenches, remark, GOSSIP } from '../../src/entities/Gossips';
+import { Gossips, outside, pickBenches, remark, GOSSIP, WAGES } from '../../src/entities/Gossips';
+import { CHAINS, STORIES } from '../../src/entities/GossipTales';
 import { PlayerAndPeds } from '../../src/entities/PlayerAndPeds';
 import { Doorbells, reply, type Reply } from '../../src/gameplay/Doorbells';
 import type { GajaryWorld } from '../../src/world/GajaryWorld';
@@ -15,6 +16,8 @@ function before(g: GajaryWorld['gates']['list'][number], d: number) {
   const [dx, dz] = [g.b[0] - g.a[0], g.b[1] - g.a[1]], l = Math.hypot(dx, dz);
   return { x: (g.a[0] + g.b[0]) / 2 - (dz / l) * d, z: (g.a[1] + g.b[1]) / 2 + (dx / l) * d, yaw: Math.atan2(dz / l, -dx / l) };
 }
+
+const paid = { euros: 0, hp: 0 }, ear = { reward: (euros: number, hp: number) => { paid.euros += euros; paid.hp += hp; }, banner: () => undefined, sound: () => undefined };
 
 describe('gates', () => {
   it('there are many, wide ones for cars and narrow ones for people', () => {
@@ -90,7 +93,7 @@ describe('doorbells', () => {
 
 describe('gossipers', () => {
   it('sit in front of houses all over the village', () => {
-    const g = new Gossips(world);
+    const g = new Gossips(world, ear);
     expect(g.circles.length).toBeGreaterThanOrEqual(7);
     expect(g.circles.some((c) => c.ladies.length === 3)).toBe(true);
     expect(g.circles.every((c) => c.ladies.length >= 2)).toBe(true);
@@ -98,7 +101,7 @@ describe('gossipers', () => {
   });
 
   it('talk to each other, notice who comes by, scold, and go in at night', () => {
-    const g = new Gossips(world), c = g.circles[0], me = { x: c.x + 3, z: c.z + 3 }, deeds = { stars: 2, drunk: 0, vehicle: null, speed: 0, hour: 11 };
+    const g = new Gossips(world, ear), c = g.circles[0], me = { x: c.x + 3, z: c.z + 3 }, deeds = { stars: 2, drunk: 0, vehicle: null, speed: 0, hour: 11 };
     g.update(0.1, me, deeds);
     expect(g.speeches(me)).toHaveLength(1);
     expect(g.scold(c.ladies[0].x, c.ladies[0].z)).toBe(true);
@@ -111,6 +114,41 @@ describe('gossipers', () => {
     expect([outside(6), outside(12), outside(21)]).toEqual([false, true, false]);
   });
 
+  it('tell a story to the end, hand out a bun, and send the player round with a rumour', () => {
+    const g = new Gossips(world, ear), c = g.circles[0], at = { x: c.ladies[0].x + 1, z: c.ladies[0].z + 1 }, deeds = { stars: 0, drunk: 0, vehicle: null, speed: 0, hour: 11 };
+    Object.assign(paid, { euros: 0, hp: 0 });
+    const go = (p: { x: number; z: number }) => { for (let i = 0; i < 5; i++) g.update(0.1, p, deeds); };
+    go(at);
+    for (let i = 0; i < 3; i++) {
+      expect(g.prompt(at.x, at.z)?.use).toBe('talk');
+      expect(g.use(at.x, at.z)).toBe(true);
+    }
+    expect(paid.hp).toBe(30);
+    // Now the rumour
+    expect(g.goal).toBeNull();
+    g.use(at.x, at.z);
+    const heard: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const next = g.goal!;
+      expect(g.panel()).not.toBeNull();
+      go(next);
+      const l = g.circles.find((q) => q.x === next.x && q.z === next.z)!.ladies[0];
+      expect(g.use(l.x, l.z)).toBe(true);
+      heard.push(...g.speeches(next).map((s) => s.text));
+    }
+    expect(new Set(heard).size).toBe(3);
+    expect(paid.euros).toBe(WAGES);
+    expect(g.goal).toBeNull();
+    // Nobody sits there at night
+    g.update(0.1, at, { ...deeds, hour: 23 });
+    expect(g.prompt(at.x, at.z)).toBeNull();
+  });
+
+  it('every story has an end, and every rumour three benches to go to', () => {
+    for (const s of STORIES) expect(s.lines.length).toBe(3);
+    for (const c of CHAINS) expect(c.length).toBe(4);
+  });
+
   it('know what the player has done', () => {
     const d = { stars: 0, drunk: 0, vehicle: null, speed: 0, hour: 12 };
     const all = (make: () => string) => new Set(Array.from({ length: 300 }, make));
@@ -118,6 +156,9 @@ describe('gossipers', () => {
     expect(all(GOSSIP.drunk)).toContain(remark({ ...d, drunk: 3 }));
     expect(all(GOSSIP.tractor)).toContain(remark({ ...d, vehicle: 'tractor' }));
     expect(all(GOSSIP.greet)).toContain(remark(d));
+    expect(all(GOSSIP.boat)).toContain(remark({ ...d, vehicle: 'motorboat' }));
+    expect(all(GOSSIP.wet)).toContain(remark({ ...d, wet: true }));
+    expect(all(GOSSIP.snow)).toContain(remark({ ...d, sky: 'snow' }));
   });
 });
 

@@ -2,7 +2,7 @@
 title: "Data pipeline"
 type: data
 summary: "Which script makes which file, in which order to run them, what they need, and which inputs are hand-made."
-updated: 2026-12-25
+updated: 2026-12-26
 tracks: [scripts/extend_west.py, scripts/check_buildings.py, scripts/build_gajary_map.py, scripts/derive_aerial_attributes.py, scripts/derive_graves.py]
 ---
 
@@ -46,6 +46,11 @@ Without shapely the builder uses the stored result in `gajary_lidar_buildings.js
 **Order matters for fences:** they depend on the finished map and the map contains them. After adding an `open` area run the builder,
 `derive_plot_fences.py fences`, and the builder again.
 
+## The river
+
+`uv run --with shapely scripts/build_morava.py` makes `public/data/morava.json` from the stored extract `gajary_overture_morava.json` and the village map, whose roads it continues; run it again after a road at the western edge
+has changed. `--extract` fetches the area anew. What is measured in it: [Morava](../places/morava.md#data).
+
 ## The west quarter
 
 The first extracts ended at x = -860, so the western part of Pivovar and the ponds Habán were missing. On 2026-12-25 they were added from an own
@@ -61,7 +66,7 @@ x = -818 fence gates were decided on the Esri picture, because the state orthoph
 - `close_yards` closes yards behind an open front lawn: a fence at the house line, from the house corner to the neighbour. **Estimated**, see [Plot fences](plot-fences.md).
 - `tidy_fences` removes fences inside houses, doubles and stubs. See [Plot fences](plot-fences.md).
 - `clear_barriers` ends hand-placed fences and hedges at the walls of buildings.
-- `wall_sides` marks which walls look on a street and which on a neighbour (`front`, `cold`). See [Windows and doors](../architecture/world-building.md#windows-and-doors).
+- `wall_sides` marks which walls look on a street and which on a neighbour (`front`, `cold`); `properties` finds out which plots belong to the same house. See [Windows and doors](../architecture/world-building.md#windows-and-doors).
 - `paint_annexes` colours the walls of annexes. See [Buildings](buildings.md).
 
 ## Hand-made knowledge inside the builder

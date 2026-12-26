@@ -2,7 +2,7 @@
 title: "Špek"
 type: place
 summary: "The waters in the north of the village: fire-water basin, overgrown pond, channel, dam with footbridges; what is measured and what is guessed."
-updated: 2026-12-25
+updated: 2026-12-26
 tracks: [src/world/Ponds.ts, src/world/Water.ts, scripts/gajary_osm_water.json]
 ---
 

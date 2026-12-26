@@ -4,6 +4,8 @@ import { pointInPolygon } from './Footprint';
 import type { Platform } from './Interiors';
 import type { Kit, Place } from './Kit';
 import { hash } from './Decorations';
+import { RIVER } from './Lakes';
+import { HARBOUR } from './Morava';
 
 type Pt = [number, number];
 
@@ -72,7 +74,7 @@ export function buildPonds(map: GajaryMapData, kit: Kit, small: Kit, addWall: Ad
       // Muddy bank
       const e = 0.9;
       kit.quad([a[0], 0.1, a[1]], [b[0], 0.1, b[1]], [b[0] + nx * e, 0.085, b[1] + nz * e], [a[0] + nx * e, 0.085, a[1] + nz * e], 0x5c6240);
-      for (let t = 0.5; t < len; t += 0.9) {
+      for (let t = 0.5; t < len; t += pond.name === RIVER ? 2.2 : 0.9) {
         const k = Math.round(a[0] * 7 + a[1] * 3 + t * 10);
         const x = a[0] + ((b[0] - a[0]) * t) / len, z = a[1] + ((b[1] - a[1]) * t) / len;
         if (joined(x, z) || bridges.some(([x1, z1, x2, z2]) => Math.abs((x - x1) * (z2 - z1) - (z - z1) * (x2 - x1)) / Math.hypot(x2 - x1, z2 - z1) < 2.2 && Math.hypot(x - (x1 + x2) / 2, z - (z1 + z2) / 2) < 10)) continue;
@@ -81,13 +83,15 @@ export function buildPonds(map: GajaryMapData, kit: Kit, small: Kit, addWall: Ad
         // Reeds in stretches, with open shore between them
         if (Math.sin((a[0] + t) * 0.13 + n) + Math.cos((a[1] - t) * 0.11) < -0.35) continue;
         const o = (hash(k, 1) - 0.65) * 1.4;
+        // Open bank at the harbour
+        if (pond.name === RIVER && Math.hypot(x - HARBOUR.x, z - HARBOUR.z) < 66) continue;
         g.plant('grass', x + nx * o, 0.06, z + nz * o, 1.1 + hash(k, 2) * 0.5, 1.2 + hash(k, 3) * 0.9, hash(k, 4) * 3, 0.72 + hash(k, 5) * 0.2);
       }
     });
     // Floating leaves: a few on the ponds, whole patches on Špek
     const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
     const [x0, z0] = [Math.min(...xs), Math.min(...zs)], [w, h] = [Math.max(...xs) - x0, Math.max(...zs) - z0];
-    const patches = pond.name === 'Špek' ? 110 : pond.name === 'Požiarna nádrž' || channel || overgrown ? 0 : 7;
+    const patches = pond.name === RIVER ? 0 : pond.name === 'Špek' ? 110 : pond.name === 'Požiarna nádrž' || channel || overgrown ? 0 : 7;
     for (let i = 0; i < patches; i++) {
       const x = x0 + hash(i, n + 50) * w, z = z0 + hash(i, n + 60) * h;
       if (!pointInPolygon(x, z, pts)) continue;

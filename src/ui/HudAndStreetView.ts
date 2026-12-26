@@ -1,13 +1,17 @@
-import type { GajaryMapData, MissionDef, MissionStep } from '../types';
+import type { GajaryMapData, MissionDef, MissionStep, MapBounds } from '../types';
+import { LAP, TRACK_WIDTH } from '../world/Autocross';
+import { within } from '../world/Bounds';
 import { vehicleName, type Vehicle } from '../entities/VehicleSystem';
 import { heroName } from '../entities/Characters';
 import { tr } from '../i18n';
+import { ICONS, type Icon } from './Icons';
 import { TRAVEL } from '../places';
 import { setSettings, settings, touchOn } from '../settings';
 import { getEnvGoogleMapsApiKey, getGoogleMapsApiKey, setStoredGoogleMapsApiKey } from '../config/mapsKey';
 
 /** Map pixels per metre on the radar, before the sharpness of the screen. */
 const RADAR = 0.56;
+const CLAY = '#a2622f';
 
 /** ` [F]` behind a label, unless the player has no keyboard at hand. */
 const key = (k: string): string => (touchOn() ? '' : ` [${k}]`);
@@ -18,6 +22,7 @@ export interface HudCallbacks {
   onStopMission: () => void;
   onToggleSatellite: () => boolean;
   onCycleTime: () => void;
+  onCycleWeather: () => void;
   onFastTravel: (x: number, z: number, label: string, yaw?: number) => void;
   onSetWaypoint: (x: number, z: number) => void;
 }
@@ -41,6 +46,8 @@ export class HudAndStreetView {
 
   /** The whole village drawn once; the radar only copies the part around the player. */
   private radarMap: HTMLCanvasElement | null = null;
+  /** Which part of the world it shows. */
+  private radarOf: MapBounds | null = null;
   private radarScale = RADAR;
   private radarAt = 0;
   private readonly els = new Map<string, HTMLElement>();
@@ -157,6 +164,7 @@ export class HudAndStreetView {
       this.cb.onCycleTime();
     });
 
+    document.getElementById('btn-weather')!.addEventListener('click', () => this.cb.onCycleWeather());
     document.getElementById('btn-streetview')!.addEventListener('click', () => {
       this.toggleStreetView();
     });
@@ -227,6 +235,15 @@ export class HudAndStreetView {
     if (text === this.clockText) return;
     this.clockText = text;
     document.getElementById('btn-time')!.textContent = text;
+  }
+
+  private weatherText = '';
+
+  public updateWeather(icon: string, auto: boolean): void {
+    const text = `${icon}${auto ? '' : '📌'}${key('M')}`;
+    if (text === this.weatherText) return;
+    this.weatherText = text;
+    document.getElementById('btn-weather')!.textContent = text;
   }
 
   /** Shown while the browser has not handed the mouse to the game. */
@@ -322,6 +339,8 @@ export class HudAndStreetView {
     missionStep: MissionStep | null;
     missionTimeLeft: number;
     interactionPrompt: string | null;
+    /** Picture of the button that does it, on the screen gamepad. */
+    interactionIcon: Icon | null;
     /** Breath for fighting, 0 … 100. */
     breath: number;
     /** Goal of a running minigame. */
@@ -393,7 +412,15 @@ export class HudAndStreetView {
     }
 
     this.toggle('interaction-prompt', !opts.interactionPrompt);
-    if (opts.interactionPrompt) this.text('interaction-prompt', opts.interactionPrompt);
+    if (opts.interactionPrompt) {
+      this.text('interaction-text', opts.interactionPrompt);
+      this.toggle('interaction-icon', !opts.interactionIcon);
+      const icon = document.getElementById('interaction-icon')!;
+      if (opts.interactionIcon && icon.dataset.icon !== opts.interactionIcon) {
+        icon.dataset.icon = opts.interactionIcon;
+        icon.innerHTML = ICONS[opts.interactionIcon].draw;
+      }
+    }
 
     // The radar does not need sixty pictures a second
     const now = performance.now();
@@ -409,12 +436,16 @@ export class HudAndStreetView {
     this.el(id).style.width = v;
   }
 
-  private drawRadarMap(): HTMLCanvasElement {
-    const b = this.mapData.meta.bounds;
+  /** The part of the world a place lies in: the village, or the land down to the river. */
+  private part(x: number): MapBounds {
+    const { bounds, river } = this.mapData.meta;
+    return river && x < bounds.minX ? river : bounds;
+  }
+
+  private drawRadarMap(b: MapBounds): HTMLCanvasElement {
     const sharp = Math.min(2, Math.max(1, window.devicePixelRatio || 1), Math.max(1, settings.pixels));
     this.minimapCanvas.width = this.minimapCanvas.height = Math.round(210 * sharp);
-    this.radarScale = Math.min(RADAR * sharp, 4000 / Math.max(b.maxX - b.minX, b.maxZ - b.minZ));
-    const s = this.radarScale;
+    const s = (this.radarScale = Math.min(RADAR * sharp, 4000 / Math.max(b.maxX - b.minX, b.maxZ - b.minZ)));
     const c = document.createElement('canvas');
     c.width = Math.ceil((b.maxX - b.minX) * s);
     c.height = Math.ceil((b.maxZ - b.minZ) * s);
@@ -444,6 +475,10 @@ export class HudAndStreetView {
       line(r.pts);
       ctx.stroke();
     }
+    ctx.strokeStyle = CLAY;
+    ctx.lineWidth = Math.max(2, TRACK_WIDTH * s);
+    line(LAP.map((p) => [p.x, p.z]));
+    ctx.stroke();
     for (const p of this.mapData.busStops) {
       ctx.fillStyle = '#0b57a4';
       ctx.fillRect((p.x - b.minX) * s - 2.5 * sharp, (p.z - b.minZ) * s - 2.5 * sharp, 5 * sharp, 5 * sharp);
@@ -459,9 +494,12 @@ export class HudAndStreetView {
     step: { x: number; z: number } | null,
     wantedLevel: number
   ): void {
-    this.radarMap ??= this.drawRadarMap();
+    const b = this.part(px);
+    if (!this.radarMap || this.radarOf !== b) {
+      this.radarMap = this.drawRadarMap(b);
+      this.radarOf = b;
+    }
     const ctx = this.minimapCtx;
-    const b = this.mapData.meta.bounds;
     const scale = this.radarScale;
     const k = this.minimapCanvas.width / 210;
     const w = 210, h = 210;
@@ -574,7 +612,7 @@ export class HudAndStreetView {
   }
 
   private getFullMapTransform() {
-    const b = this.mapData.meta.bounds;
+    const b = this.part(this.lastPlayerState.x);
     const pad = 24;
     const w = this.fullmapCanvas.width - pad * 2;
     const h = this.fullmapCanvas.height - pad * 2;
@@ -638,6 +676,13 @@ export class HudAndStreetView {
       ctx.stroke();
     }
 
+    // Autocross
+    ctx.strokeStyle = CLAY;
+    ctx.lineWidth = Math.max(2, TRACK_WIDTH * s);
+    ctx.beginPath();
+    LAP.forEach((p, i) => (i ? ctx.lineTo(mx(p.x), mz(p.z)) : ctx.moveTo(mx(p.x), mz(p.z))));
+    ctx.stroke();
+
     // One label per named street, following the longest in-map stretch.
     const streetLabels = new Map<string, { length: number; x: number; z: number; angle: number }>();
     for (const r of this.mapData.roads) {
@@ -675,10 +720,10 @@ export class HudAndStreetView {
 
     // Key POIs with clean non-overlapping labels
     ctx.font = 'bold 11px Inter, sans-serif';
-    const keyKinds = new Set(['church', 'restaurant', 'pub', 'car_repair', 'stadium', 'bunker', 'post_office', 'fire_station']);
+    const keyKinds = new Set(['harbour', 'autocross', 'church', 'restaurant', 'pub', 'car_repair', 'stadium', 'bunker', 'post_office', 'fire_station']);
     const placedLabels: { x: number; y: number; w: number; h: number }[] = [];
     for (const p of this.mapData.pois) {
-      if (!keyKinds.has(p.kind)) continue;
+      if (!keyKinds.has(p.kind) || !within(b, p.x, p.z)) continue;
       const px = mx(p.x);
       const pz = mz(p.z);
       ctx.fillStyle = p.kind === 'car_repair' ? '#38bdf8' : p.kind === 'bunker' ? '#a1a1aa' : '#fbbf24';
@@ -701,7 +746,7 @@ export class HudAndStreetView {
       ctx.fillText(p.name, lx + 1, ly);
     }
 
-    if (this.feast) {
+    if (this.feast && within(b, this.feast.x, this.feast.z)) {
       const [fx, fz] = [mx(this.feast.x), mz(this.feast.z)];
       ctx.fillStyle = '#f59e0b';
       ctx.beginPath();
@@ -733,6 +778,7 @@ export class HudAndStreetView {
     // Other players
     ctx.font = 'bold 11px Inter, sans-serif';
     for (const o of this.others) {
+      if (!within(b, o.x, o.z)) continue;
       const [ox, oz] = [mx(o.x), mz(o.z)];
       ctx.fillStyle = '#e879f9';
       ctx.strokeStyle = '#ffffff';

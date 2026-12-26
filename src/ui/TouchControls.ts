@@ -1,4 +1,5 @@
 import { tr } from '../i18n';
+import { ICONS, type Hint } from './Icons';
 
 export type TouchMode = 'foot' | 'car' | 'bus';
 
@@ -24,18 +25,21 @@ interface Button {
 }
 
 const BUTTONS: Button[] = [
-  { id: 'use', icon: '<path d="M5 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17M3 21h18M12.5 12v1.6"/>', sk: 'Nastúpiť / vystúpiť', en: 'Get in / out', kind: 'tap', code: 'KeyF', modes: ['foot', 'car', 'bus'] },
+  { id: 'use', icon: ICONS.hand.draw, sk: 'Použiť', en: 'Use', kind: 'tap', code: 'KeyF', modes: ['foot', 'car', 'bus'] },
   { id: 'jump', icon: '<path d="M12 20V6M6 11l6-6 6 6"/>', sk: 'Skok / preliezť / strela', en: 'Jump / climb / shoot', kind: 'hold', modes: ['foot'] },
   { id: 'fist', icon: '<path d="M6 12V8.5a1.5 1.5 0 0 1 3 0V7a1.5 1.5 0 0 1 3 0v.5a1.5 1.5 0 0 1 3 0V9a1.5 1.5 0 0 1 3 0v5a6 6 0 0 1-6 6h-1a5 5 0 0 1-5-5zM9 8.5V12M12 7.5V12M15 9v3"/>', sk: 'Úder / prihrávka', en: 'Punch / pass', kind: 'tap', code: 'KeyQ', modes: ['foot'] },
   { id: 'kick', icon: '<path d="M8 3v8l-2 4v2h4l3-1h7a1 1 0 0 0 1-1c0-2-2-3-4-3l-4-2V3M6 20h15"/>', sk: 'Kopnúť', en: 'Kick', kind: 'tap', code: 'KeyL', modes: ['foot'] },
   { id: 'bell', icon: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0M12 3v2"/>', sk: 'Zazvoniť', en: 'Ring the bell', kind: 'tap', code: 'KeyU', modes: ['foot'], extra: true },
   { id: 'turbo', icon: '<path d="M13 2 5 13h6l-1 9 8-12h-6z"/>', sk: 'Turbo', en: 'Turbo', kind: 'hold', modes: ['car'], extra: true },
+  { id: 'fire', icon: ICONS.shell.draw, sk: 'Výstrel', en: 'Fire', kind: 'tap', code: 'KeyQ', modes: ['car'], extra: true },
   { id: 'brake', icon: '<circle cx="12" cy="12" r="9"/><path d="M9.5 17V7h3.2a2.9 2.9 0 0 1 0 5.8H9.5"/>', sk: 'Ručná brzda', en: 'Handbrake', kind: 'hold', modes: ['car'] },
   { id: 'run', icon: '<circle cx="15" cy="4" r="1.7"/><path d="M7 9.5 11 7l3 2-2.5 5 3 2.5-1 5M11.5 14 9 17H4.5M14 9l2 2.5h3.5"/>', sk: 'Beh', en: 'Run', kind: 'switch', modes: ['foot'] },
   { id: 'horn', icon: '<path d="M4 10v4h3l7 5V5L7 10zM17.5 9a4 4 0 0 1 0 6M20 6.5a8 8 0 0 1 0 11"/>', sk: 'Klaksón', en: 'Horn', kind: 'tap', code: 'KeyH', modes: ['car'] },
   { id: 'radio', icon: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="m7 8 10-5M14 12h4M14 16h4"/><circle cx="8" cy="14" r="2.6"/>', sk: 'Rádio', en: 'Radio', kind: 'tap', code: 'KeyR', modes: ['car'] },
   { id: 'view', icon: '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 11 6-3.5v9L15 13"/>', sk: 'Pohľad kamery', en: 'Camera view', kind: 'tap', code: 'KeyC', modes: ['foot', 'car', 'bus'] },
 ];
+
+const svg = (draw: string): string => `<svg viewBox="0 0 24 24" aria-hidden="true">${draw}</svg>`;
 
 /** On-screen gamepad: a stick under the left thumb, buttons under the right one, the rest of the screen turns the camera. */
 export class TouchControls {
@@ -57,7 +61,7 @@ export class TouchControls {
       const e = document.createElement('button');
       e.type = 'button';
       e.className = `pad-btn pad-${b.id}`;
-      e.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${b.icon}</svg>`;
+      e.innerHTML = svg(b.icon);
       const off = () => {
         this.down.delete(b.id);
         e.classList.remove('on');
@@ -107,8 +111,30 @@ export class TouchControls {
     this.arrange();
   }
 
+  /** Is the button under a finger right now? */
+  public held(id: 'use' | 'fist'): boolean {
+    return this.down.has(id);
+  }
+
+  /** The button shows what it does here: a car, a fishing rod, a beer. `null`: what it always shows, and for "use" that there is nothing to do. */
+  public face(id: 'use' | 'jump' | 'fist', hint: Hint | null, urgent = false): void {
+    const e = this.buttons.get(id)!, now = hint?.use ?? '';
+    e.classList.toggle('idle', id === 'use' && !hint);
+    e.classList.toggle('urgent', urgent);
+    const label = hint?.text ?? '';
+    if (e.dataset.icon === now && e.dataset.label === label) return;
+    if (e.dataset.icon !== now) e.innerHTML = svg(hint ? ICONS[hint.use].draw : BUTTONS.find((b) => b.id === id)!.icon);
+    Object.assign(e.dataset, { icon: now, label });
+    this.name(e, id);
+  }
+
+  private name(e: HTMLButtonElement, id: string): void {
+    const b = BUTTONS.find((q) => q.id === id)!;
+    e.title = e.ariaLabel = e.dataset.label || tr(b.sk, b.en);
+  }
+
   /** Show or hide a button that is not always of use. */
-  public offer(id: 'bell' | 'turbo', on: boolean): void {
+  public offer(id: 'bell' | 'turbo' | 'fire', on: boolean): void {
     if (this.offered.has(id) === on) return;
     if (on) this.offered.add(id);
     else {
@@ -121,14 +147,14 @@ export class TouchControls {
   public translate(): void {
     for (const b of BUTTONS) {
       const e = this.buttons.get(b.id);
-      if (e) e.title = e.ariaLabel = tr(b.sk, b.en);
+      if (e) this.name(e, b.id);
     }
   }
 
   /** Let go of everything, for instance when a menu opens. */
   public release(): void {
     this.x = this.y = 0;
-    for (const id of ['jump', 'brake', 'use', 'turbo']) {
+    for (const id of ['jump', 'brake', 'use', 'fist', 'turbo']) {
       this.down.delete(id);
       this.buttons.get(id)?.classList.remove('on');
     }

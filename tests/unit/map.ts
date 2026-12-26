@@ -3,10 +3,14 @@ import type * as THREE from 'three';
 import type { GajaryMapData } from '../../src/types';
 import { createTextureBundle } from '../../src/textures';
 import { GajaryWorld } from '../../src/world/GajaryWorld';
+import { joinMorava, type MoravaData } from '../../src/world/Morava';
 import { StaticScene } from '../../src/world/StaticScene';
 
 /** The map the game ships. */
-export const map = JSON.parse(fs.readFileSync(new URL('../../public/data/gajary-map.json', import.meta.url), 'utf8')) as GajaryMapData;
+const data = (name: string): unknown => JSON.parse(fs.readFileSync(new URL(`../../public/data/${name}.json`, import.meta.url), 'utf8'));
+export const map = data('gajary-map') as GajaryMapData;
+/** The river, which the game adds to it. */
+export const morava = data('morava') as MoravaData;
 
 let shared: Promise<{ world: GajaryWorld; built: THREE.Object3D }> | null = null;
 
@@ -18,7 +22,7 @@ export function village(): Promise<{ world: GajaryWorld; built: THREE.Object3D }
       built = source;
       return Promise.resolve();
     };
-    const world = new GajaryWorld(structuredClone(map), createTextureBundle());
+    const world = new GajaryWorld(joinMorava(structuredClone(map), structuredClone(morava)), createTextureBundle());
     await world.build(() => undefined);
     return { world, built };
   })());

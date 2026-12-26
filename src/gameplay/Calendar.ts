@@ -1,5 +1,5 @@
 /** The traditions of the village, one on each game day, so that two never fall on the same day. Free of drawing, so that it can be tested. */
-export type FeastId = 'sibacka' | 'maj' | 'hody' | 'ficak' | 'basa';
+export type FeastId = 'sibacka' | 'maj' | 'hody' | 'ficak' | 'halloween' | 'silvester' | 'basa';
 
 export interface Feast {
   id: FeastId;
@@ -11,7 +11,11 @@ export interface Feast {
   dateEn: string;
   /** Hours of the game day it lasts from and to. The dates are real, the hours are shortened to fit a game day. */
   from: number;
+  /** Above 24 it goes on past midnight. */
   to: number;
+  season: 'spring' | 'summer' | 'autumn' | 'winter';
+  /** Sunrise and sunset on that date in Gajary, rounded; without it the long day of summer. */
+  sun?: [number, number];
   placeSk: string;
   placeEn: string;
   x: number;
@@ -27,31 +31,43 @@ export interface Feast {
  */
 export const FEASTS: Feast[] = [
   {
-    id: 'sibacka', icon: '🥚', sk: 'Šibačka (šlahačka)', en: 'Šibačka (Easter whipping)', dateSk: 'Veľkonočný pondelok', dateEn: 'Easter Monday', from: 7, to: 13,
+    id: 'sibacka', icon: '🥚', sk: 'Šibačka (šlahačka)', en: 'Šibačka (Easter whipping)', dateSk: 'Veľkonočný pondelok', dateEn: 'Easter Monday', from: 7, to: 13, season: 'spring',
     placeSk: 'domy na Skuteckého pri spoločenskom dome', placeEn: 'houses on Skuteckého near the community hall', x: 60, z: -44, yaw: -2.4,
     whatSk: 'Šohaji v kroji chodia s korbáčmi z vŕbového prútia od domu k domu, povedia vinš a dostanú maľované vajcia a koláče. Pridaj sa k nim a obíď všetky domy.',
     whatEn: 'Boys in folk dress go from house to house with whips plaited from willow, say a rhyme and are given painted eggs and cakes. Join them and call at every house.',
   },
   {
-    id: 'maj', icon: '🌲', sk: 'Stavanie mája', en: 'Raising the maypole', dateSk: '30. apríla', dateEn: '30 April', from: 15, to: 21,
+    id: 'maj', icon: '🌲', sk: 'Stavanie mája', en: 'Raising the maypole', dateSk: '30. apríla', dateEn: '30 April', from: 15, to: 21, season: 'spring',
     placeSk: 'park pri spoločenskom dome', placeEn: 'park by the community hall', x: 59, z: 0.5, yaw: -1.6,
     whatSk: 'Dievčatá ozdobia vrchovec stuhami a chlapi máj zdvihnú žrďami. Hrá sa, tancuje a pečie sa mäso. Podopri máj aj ty!',
     whatEn: 'Girls tie ribbons to the top and the men raise the maypole with poles. There is music, dancing and roast meat. Lend a hand!',
   },
   {
-    id: 'hody', icon: '🎡', sk: 'Hody', en: 'Parish feast', dateSk: 'posledná augustová nedeľa', dateEn: 'last Sunday in August', from: 12, to: 22,
+    id: 'hody', icon: '🎡', sk: 'Hody', en: 'Parish feast', dateSk: 'posledná augustová nedeľa', dateEn: 'last Sunday in August', from: 12, to: 22, season: 'summer',
     placeSk: 'Templ', placeEn: 'Templ', x: -33, z: -181, yaw: 1.2,
-    whatSk: 'Na Templ prídu kolotočári a s nimi celá dedina. Na hody sa vozíš zadarmo.',
-    whatEn: 'The fair comes to Templ, and the whole village with it. On this day all rides are free.',
+    whatSk: 'Na Templ prídu kolotočári a s nimi celá dedina. Kolotoče, horská dráha aj autodróm: jazda za €2.',
+    whatEn: 'The fair comes to Templ, and the whole village with it. Carousels, a roller coaster and dodgems: €2 a ride.',
   },
   {
-    id: 'ficak', icon: '🏁', sk: 'Gajarský Fičák', en: 'Gajarský Fičák', dateSk: 'sobota v septembri', dateEn: 'a Saturday in September', from: 9, to: 19,
+    id: 'ficak', icon: '🏁', sk: 'Gajarský Fičák', en: 'Gajarský Fičák', dateSk: 'sobota v septembri', dateEn: 'a Saturday in September', from: 9, to: 19, season: 'autumn',
     placeSk: 'pred spoločenským domom', placeEn: 'in front of the community hall', x: 69, z: -13, yaw: -1.2,
-    whatSk: 'Zraz veteránov, o 11:00 spanilá jazda obcou, popoludní Gajarský silák ťahá nákladiak. Nasadni do veterána alebo si zmeraj sily.',
-    whatEn: 'A meeting of vintage cars, a parade through the village at 11:00, and in the afternoon the strongman of Gajary pulls a lorry. Take a seat in a vintage car, or try your strength.',
+    whatSk: 'Zraz veteránov, o 11:00 spanilá jazda obcou, popoludní Gajarský silák ťahá nákladiak a na pódiu hrajú Duo Yamaha, Tip Top Band a Ilona Csáková. Nasadni do veterána alebo si zmeraj sily.',
+    whatEn: 'A meeting of vintage cars, a parade through the village at 11:00, and in the afternoon the strongman of Gajary pulls a lorry while Duo Yamaha, Tip Top Band and Ilona Csáková play on the podium. Take a seat in a vintage car, or try your strength.',
   },
   {
-    id: 'basa', icon: '🎻', sk: 'Pochovávanie basy', en: 'Burial of the double bass', dateSk: 'fašiangový utorok', dateEn: 'Shrove Tuesday', from: 17, to: 23,
+    id: 'halloween', icon: '🎃', sk: 'Halloween', en: 'Halloween', dateSk: '31. októbra', dateEn: '31 October', from: 17, to: 22, season: 'autumn', sun: [6.6, 16.6],
+    placeSk: 'ulice celej obce', placeEn: 'streets all over the village', x: 60, z: -44, yaw: -2.4,
+    whatSk: 'Deti v maskách chodia po uliciach s vyrezávanými tekvicami. Zazvoň pri dverách, kde svieti tekvica: „Sladkosť, alebo psota!“ A malým strašidlám daj cukrík.',
+    whatEn: 'Children in masks walk the streets with carved pumpkins. Ring at the doors where a pumpkin glows: “Trick or treat!” And give the little ghosts a sweet.',
+  },
+  {
+    id: 'silvester', icon: '🎆', sk: 'Silvester', en: 'New Year\'s Eve', dateSk: '31. decembra', dateEn: '31 December', from: 20, to: 25.5, season: 'winter', sun: [7.7, 16.1],
+    placeSk: 'pred spoločenským domom', placeEn: 'in front of the community hall', x: 69, z: -13, yaw: -1.2,
+    whatSk: 'Celý večer nad obcou praskajú rakety na pódiu sa striedajú kapely a o polnoci príde veľký ohňostroj. Zohrej sa vareným vínom, odpáľ vlastné rakety a odpočítaj s dedinou posledné sekundy roka.',
+    whatEn: 'Rockets burst over the village all evening, bands take turns on the podium, and at midnight come the big fireworks. Warm up with mulled wine, light rockets of your own and count down the last seconds of the year with everybody.',
+  },
+  {
+    id: 'basa', icon: '🎻', sk: 'Pochovávanie basy', en: 'Burial of the double bass', dateSk: 'fašiangový utorok', dateEn: 'Shrove Tuesday', from: 17, to: 23, season: 'winter', sun: [6.9, 17.3],
     placeSk: 'sála spoločenského domu', placeEn: 'in the community hall', x: 94, z: -15.6, yaw: 1.35,
     whatSk: 'Koniec fašiangov: „farár“, „kostelník“ a plačky pochovajú basu, až do Veľkej noci sa nebude hrať. Poplač si s nimi, dostaneš šišku.',
     whatEn: 'The end of carnival: a mock priest, a sexton and wailing women bury the double bass; no music until Easter. Weep with them and you get a doughnut.',
@@ -63,16 +79,23 @@ const wrap = (day: number): number => ((Math.floor(day) % FEASTS.length) + FEAST
 /** What the village celebrates on that game day: exactly one thing. */
 export const feastOn = (day: number): Feast => FEASTS[wrap(day)];
 
-/** The feast going on now, if any. */
-export const feastNow = (day: number, hour: number): Feast | null => {
-  const f = feastOn(day);
-  return hour >= f.from && hour < f.to ? f : null;
+/** The feast going on now, if any, with the day it began on and the hour counted from there: after midnight more than 24. */
+export const feastAt = (day: number, hour: number): { feast: Feast; day: number; hour: number } | null => {
+  for (const [d, h] of [[day, hour], [day - 1, hour + 24]]) {
+    const f = feastOn(d);
+    if (h >= f.from && h < f.to) return { feast: f, day: d, hour: h };
+  }
+  return null;
 };
+
+export const feastNow = (day: number, hour: number): Feast | null => feastAt(day, hour)?.feast ?? null;
 
 /** Days until the next time; 0 if it is still to come or going on today. */
 export const daysUntil = (f: Feast, day: number, hour: number): number => {
+  if (feastNow(day, hour) === f) return 0;
   const n = (FEASTS.indexOf(f) - wrap(day) + FEASTS.length) % FEASTS.length;
   return n === 0 && hour >= f.to ? FEASTS.length : n;
 };
 
-export const hours = (f: Feast): string => `${f.from}:00 – ${f.to}:00`;
+const clock = (h: number): string => `${Math.floor(h) % 24}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
+export const hours = (f: Feast): string => `${clock(f.from)} – ${clock(f.to)}`;

@@ -2,7 +2,7 @@
 title: "World building"
 type: architecture
 summary: "How map data becomes roads, houses, fences, signs and colliders; which file draws what; how collisions and floors work."
-updated: 2026-12-25
+updated: 2026-12-26
 tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, src/world/HeroLandmarks.ts, src/world/StreetDetails.ts, src/world/Fences.ts, src/world/PlotFences.ts, src/world/Hedge.ts, src/world/RoadSigns.ts, src/world/Kit.ts, src/world/Decorations.ts, src/world/HouseDetails.ts, src/world/Ponds.ts, src/world/SeenPlaces.ts, src/textures.ts, src/world/RoadBlocks.ts, src/world/SeenHouses.ts, src/world/Water.ts, src/world/Church.ts, src/world/TownHall.ts]
 ---
 
@@ -44,14 +44,17 @@ bins. What a house gets depends only on its id, so it never changes between visi
 Only 16 street pictures exist, so most windows stay a **guess**. The rules below are counted in those pictures; the user had found houses without windows, with too many, and with doors on the street that do not exist.
 
 - `frontBays`: street fronts of 9 to 12.4 m have two windows, one of 13.7 m has three. Other lengths follow from that (estimated).
-- `wallSide`: walls on the boundary to a neighbour have no windows, street and yard walls do. Every gable has a small window, as in all four pictures that show one.
+- `wallSide`: walls on the boundary to a neighbour have no windows (`cold`), street and yard walls do. Since 2026-12-26 a wall is `cold` only where the property of **somebody else** begins within 0.9 m. Cadastre plots are joined to the numbered house
+  they share the longest border with (borders measured, ownership estimated). Before, the line between a house and its own garden counted too, and 66 houses had no window at all. A house with nothing but cold walls keeps windows in its most open one.
+- A building with a front modelled by hand (`ownFrontOf`) gets generated windows on its other walls.
+- Every gable has a small window, as in all four pictures that show one.
 - The door is in the longest yard wall, near the street. It stands on the street only when a house has no free yard wall or a picture shows it (`door: 1`).
-- Sheds get a plank door and a small window towards the yard, halls a band of windows: which wall has them is a **guess**.
+- Sheds get a plank door and a small window towards the yard, long ones a window every 5 m, halls bands of windows: which wall has them is a **guess**. `tests/unit/windows.test.ts` finds every inhabited building without a window.
 
 ## Roadblocks
 
 `planRoadBlocks` finds every place where a drivable road leaves the map and puts a police roadblock 13 m before it: 25 on 2026-12-25. Named streets get two cars and two officers, paved
-lanes one of each, field tracks only a barrier. They are invented. The [bus](bus-line-260.md) turns before them.
+lanes one of each, field tracks only a barrier. They are invented. Roads that go on into the land by the [Morava](../places/morava.md) have none; those at its far edge do. The [bus](bus-line-260.md) turns before them.
 
 ## Helpers
 
@@ -67,6 +70,7 @@ lanes one of each, field tracks only a barrier. They are invented. The [bus](bus
 - A jump clears what it really gets over: things up to 0.3 m above the soles, in practice low garden fences (1.25 m). Higher ones are
   [climbed](people-and-play.md#climbing). Things lower than 0.4 m stop wheels but not feet.
 - `Paving` reads every flat surface up to 32 cm from the finished scenery before it is baked. `pavingHeight(x, z)` is what vehicles stand on, 5 cm (the aerial photo) where nothing is paved.
+- `Relief` adds everything that rises from the flat ground, see [Morava](../places/morava.md#autocross).
 - `floorHeight(x, z)` adds ramps, stage, steps and stand rows; people and animals stand on it.
 - Colliders with `wet` belong to ponds, see [Swimming](nature.md). `roomAt(x, z)` tells in which room a point lies.
 - `addWall` makes a thin solid strip; it is passed to every builder that needs one.
@@ -81,3 +85,5 @@ floors were pulled over 7 to 8 m, which made most tall houses look wrong. The he
 - Flat roofs of houses reach 0.3 m past the walls, as the survey sees their edge; the second chimney is a **guess**.
 - Balconies on the first floor stand on about four in ten tall houses, fixed per house id: a **guess** (`HouseDetails.ts`).
 - Clipped hedges are uneven leafy bodies (`Hedge.ts`), in the plots as well as in the parks.
+
+Roads, paths, crowns and hedges say how much snow they take, and crowns change colour with the season: see [weather](weather.md#how-it-is-drawn).

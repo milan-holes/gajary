@@ -8,10 +8,12 @@ import { veteran, type Veteran, type VeteranKind } from '../../entities/Veterans
 import { tr } from '../../i18n';
 import { touchOn } from '../../settings';
 import type { PanelState } from '../../ui/GamePanel';
+import type { Hint } from '../../ui/Icons';
 import { Kit } from '../../world/Kit';
 import { FEASTS } from '../Calendar';
 import { Course, routeAlong, type P2 } from '../RaceRules';
-import { bunting, grill, stage, tent } from './Props';
+import { bunting, grill, tent } from './Props';
+import { fromStage } from './Podium';
 import { Scene, type Actor, type FeastHost } from './Scene';
 
 /** The lane between the church park and the community hall, where the vehicles stand, from Hlavná to Skuteckého. */
@@ -44,6 +46,8 @@ export class Ficak extends Scene {
   /** Metres pulled and seconds needed by the player, or by the strongman when nobody is at it. */
   private pull: { far: number; time: number; v: number } | null = null;
   private strong: Actor | null = null;
+  /** Clock of his show. */
+  private shown = 0;
 
   constructor(host: FeastHost) {
     super(host, FEASTS.find((f) => f.id === 'ficak')!, { x: 66, z: -10 }, 140);
@@ -86,8 +90,6 @@ export class Ficak extends Scene {
     this.wall(at.x - s * 3, at.z - c * 3, at.x + s * 3.2, at.z + c * 3.2, 2, 2.4);
 
     const kit = new Kit();
-    stage(kit, 51.5, 5.5, 1.4);
-    this.wall(50.2, 1.6, 51.4, 9.4, 5, 2);
     [[60.9, -26.8, 0x2c7a44, [0xc9302c, 0xc9302c, 0xe5782a, 0x3c9a55, 0xf0c23a, 0x3c9a55]], [59.7, -21.6, 0xf0b92c, [0xe8b0c4, 0x8a4a26, 0xf4f1e8, 0x8a4a26]]].forEach(([x, z, col, goods]) => {
       tent(kit, x as number, z as number, 1.35, col as number, goods as number[]);
       this.wall((x as number) - 1.2, z as number, (x as number) + 1.2, z as number, 2.6, 2);
@@ -100,6 +102,7 @@ export class Ficak extends Scene {
       if (i) bunting(kit, [poles[i - 1][0], 4.3, poles[i - 1][1]], [x, 4.3, z]);
     });
     this.group.add(kit.build(1, true));
+    this.raisePodium();
   }
 
   /** Where the first car comes to rest again: the same spot, one lap later. */
@@ -118,26 +121,24 @@ export class Ficak extends Scene {
 
   protected people(): void {
     const v = (i: number, x: number, z: number, yaw: number, act: Actor['act'], more = {}) => this.actor(new Humanoid({ ...villagerLook(600 + i), ...more }), x, z, yaw, act);
-    // Band and dancers on the stage
-    const box = inKroj(101, false), low = inKroj(102, false), b = bass(), P = (across: number, back: number) => ({ x: 51.5 + Math.sin(1.4) * back + Math.cos(1.4) * across, z: 5.5 + Math.cos(1.4) * back - Math.sin(1.4) * across });
+    // Accordion, bass and dancers on the grass beside the podium; in the morning they have it to themselves
+    const box = inKroj(101, false), low = inKroj(102, false), b = bass(), P = (across: number, back: number) => fromStage(across + 8.6, back + 1.2);
     box.attach('spine', accordion());
-    b.position.set(-0.42, 0, 0.28);
-    low.root.add(b);
     const [p, q] = [P(1.8, -1.2), P(-1.8, -1.2)];
-    this.actor(box, p.x, p.z, 1.4, 'play', 0.95);
-    this.actor(low, q.x, q.z, 1.4, 'bass', 0.95);
+    this.actor(box, p.x, p.z, 1.4, 'play');
+    this.instrument(this.actor(low, q.x, q.z, 1.4, 'bass'), b);
     [-1.6, -0.5, 0.6, 1.7].forEach((a, i) => {
       const d = P(a, 1);
-      this.actor(inKroj(110 + i, i % 2 === 0), d.x, d.z, 1.4, i % 2 ? 'cheer' : 'dance', 0.95);
+      this.actor(inKroj(110 + i, i % 2 === 0), d.x, d.z, 1.4, i % 2 ? 'cheer' : 'dance');
     });
     v(0, 60.6, -26.8, 1.35, 'chat');
     v(1, 59.4, -21.6, 1.35, 'chat');
     v(2, 58.2, -16.4, 1.35, 'chat', { top: 0xf4f3ee });
     v(3, 63.4, -25.6, -1.7, 'chat');
     v(4, 62.2, -20.4, -1.9, 'stand');
-    v(5, 58.2, 3.2, -1.7, 'clap');
-    v(6, 58.8, 5, -1.6, 'clap');
-    v(7, 58, 7, -1.5, 'chat');
+    v(5, 57.6, -1.6, -2.4, 'clap');
+    v(6, 58.3, -2.6, -2.2, 'clap');
+    v(7, 58.6, -3.6, -2.2, 'chat');
     v(8, 63.2, -10.6, 0.6, 'chat');
     v(9, 73.2, -20.2, -1.4, 'clap');
     v(10, 72.8, -22, -1.6, 'chat');
@@ -229,7 +230,10 @@ export class Ficak extends Scene {
 
   /** The lorry. When the player is not at it, the strongman pulls it out and it is rolled back again. */
   private haul(dt: number, hour: number): void {
-    const show = this.time % 40, mine = this.pull;
+    // Nobody pulls while he is in a fight: the lorry stays where it is
+    const idle = this.strong?.away != null, mine = this.pull;
+    if (!idle) this.shown += dt;
+    const show = this.shown % 40;
     let far = 0, v = 0;
     if (mine) {
       if (mine.far < PULL.far) mine.time += dt;
@@ -240,7 +244,7 @@ export class Ficak extends Scene {
       else if (mine.time > 75) this.finish(null);
     } else if (hour >= PULL.from && hour < PULL.to) {
       far = show < 22 ? (show / 22) * PULL.far : show < 30 ? PULL.far : Math.max(0, 1 - (show - 30) / 8) * PULL.far;
-      v = show < 22 ? 0.45 : show < 30 ? 0 : -1.2;
+      v = idle ? 0 : show < 22 ? 0.45 : show < 30 ? 0 : -1.2;
     }
     const s = Math.sin(this.start.yaw), c = Math.cos(this.start.yaw);
     this.lorry.position.set(this.start.x + s * far, this.host.world.floorHeight(this.start.x, this.start.z), this.start.z + c * far);
@@ -275,9 +279,9 @@ export class Ficak extends Scene {
     return !this.driven && Math.hypot(p.x - x, p.z - z) < 3.6;
   }
 
-  public prompt(x: number, z: number): string | null {
-    if (this.atRope(x, z)) return `💪 ${tr('Gajarský silák — potiahnuť nákladiak', 'Strongman of Gajary — pull the lorry')}`;
-    return this.atCar(x, z) ? `🚗 ${tr('Nasadnúť a ísť na spanilú jazdu', 'Get in and join the parade')}` : null;
+  public prompt(x: number, z: number): Hint | null {
+    if (this.atRope(x, z)) return { use: 'muscle', text: tr('Gajarský silák — potiahnuť nákladiak', 'Strongman of Gajary — pull the lorry') };
+    return this.atCar(x, z) ? { use: 'car', text: tr('Nasadnúť a ísť na spanilú jazdu', 'Get in and join the parade') } : null;
   }
 
   public use(x: number, z: number): boolean {
@@ -313,6 +317,10 @@ export class Ficak extends Scene {
     if (!this.pull) return;
     this.pull.v = Math.min(1.1, this.pull.v + 0.17);
     if (Math.random() < 0.25) this.host.sound('heave');
+  }
+
+  public get pulling(): boolean {
+    return this.pull !== null;
   }
 
   public get busy(): boolean {

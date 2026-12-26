@@ -2,7 +2,7 @@
 title: "Online play"
 type: architecture
 summary: "How players see, meet and hit each other, the counter, what the server stores about them, kick and ban, hosting, limits, and Google Analytics."
-updated: 2026-12-25
+updated: 2026-12-26
 tracks: [src/online/*.ts, src/names.ts, src/analytics.ts, server/*.ts]
 ---
 
@@ -10,6 +10,8 @@ tracks: [src/online/*.ts, src/names.ts, src/analytics.ts, server/*.ts]
 
 A wish of the user of 2026-12-25: whoever logs in is documented, a counter shows how many are online, players see each other on the map and play together,
 and somebody can be thrown out.
+
+**Switched off since 2026-12-25** by the user's wish: `src/online/offered.ts`. `VITE_ONLINE=on` brings it back for the dev server and for a build; the browser tests swap the module and go on testing it.
 
 ## Parts
 
@@ -21,6 +23,7 @@ and somebody can be thrown out.
 ## What is shared and what is not
 
 Shared: place, pose, vehicle, blows, knock-outs, six fixed phrases (keys 1 to 6). There is no free chat, so nobody has to moderate one.
+Whoever rides a two-wheeler or sits in an open vehicle (boat, buggy) is drawn in it, in closed ones nobody is. `readPlayer` cuts places off at fixed limits: raise them whenever the world grows, as for the [Morava](../places/morava.md).
 **Each player's own:** traffic, villagers, parked cars, gates, police, money, missions and [minigames](minigames.md). Making them common would need a server that runs the village.
 
 Fights between players need the switch `pvp` on both sides. The server passes a blow on only between neighbours, but believes the browsers about their own place: somebody

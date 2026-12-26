@@ -1,5 +1,22 @@
 {
-  "next": [],
+  "next": [
+    { "type": "feat", "sk": "Na zvykoch a slávnostiach sa dá aj pobiť: ľudia kričia a utekajú, niektorí ti to vrátia a neskôr sa všetci vrátia.", "en": "You can pick a fight at the customs and feasts: people scream and run, some hit back, and later everybody returns." },
+    { "type": "feat", "sk": "Rybačka ako naozaj: nahodenie, plavák, ktorý sa pred záberom chveje, ohnutý prút a ryba, ktorú treba zdolať, inak vlasec praskne.", "en": "Fishing like the real thing: a proper cast, a float that trembles before the bite, a bending rod and a fish you have to play, or the line snaps." },
+    { "type": "feat", "sk": "Ryby majú svoj skutočný tvar, farbu aj dĺžku podľa váhy.", "en": "Fish have their real shape and colours, and a length that fits their weight." },
+    { "type": "fix", "sk": "Tlačidlo gamepadu ukazuje, čo práve robí: auto, bicykel, autobus, udicu, pivo, bránu alebo psa, nie stále dvere.", "en": "The gamepad button shows what it does at the moment: car, bicycle, bus, fishing rod, beer, gate or dog, not always a door." },
+    { "type": "feat", "sk": "Pri vojenskom bunkri stojí tank: dá sa ukradnúť, otáča vežou za pohľadom a strieľa.", "en": "A tank stands by the military bunker: you can steal it, its turret follows your look, and it fires." },
+    { "type": "feat", "sk": "Na Templi pribudla horská dráha. Každá jazda na každej atrakcii stojí 2 €.", "en": "A roller coaster has come to Templ. Every ride on every attraction costs €2." },
+    { "type": "feat", "sk": "Na Šibačku máš v ruke korbáč a dievčatá môžeš vyšibať.", "en": "On Easter Monday you carry a braided whip and can give the girls their traditional lashes." },
+    { "type": "fix", "sk": "Domy, obchody a haly, ktorým chýbali okná, ich už majú.", "en": "Houses, shops and halls that had no windows now have them." },
+    { "type": "feat", "sk": "Halloween: deti v maskách chodia celou obcou s tekvicami, a kde svieti tekvica, tam si aj ty vypýtaš sladkosť, alebo psotu.", "en": "Halloween: children in masks walk through the whole village with pumpkins, and where one glows you can trick or treat yourself." },
+    { "type": "feat", "sk": "Silvester pred spoločenským domom: varené víno, vlastné rakety, odpočítavanie a o polnoci veľký ohňostroj nad obcou.", "en": "New Year's Eve in front of the community hall: mulled wine, rockets of your own, a countdown and big fireworks over the village at midnight." },
+    { "type": "feat", "sk": "Počasie: dážď, sneh, oblačno aj jasno podľa ročného obdobia, alebo aké chceš (kláves M). Na mokrej a zasneženej ceste sa šmýka.", "en": "Weather: rain, snow, clouds and sunshine to suit the season, or whatever you like (key M). Wet and snowy roads are slippery." },
+    { "type": "feat", "sk": "Na jeseň stromy zožltnú, v zime leží sneh a skôr sa stmieva.", "en": "Trees turn yellow in autumn, and in winter snow lies on the ground and it gets dark earlier." },
+    { "type": "feat", "sk": "Rieka Morava: prístav s lodenicami, chaty, hrádza a motorové člny, ktoré môžeš šoférovať, plávať a loviť ryby.", "en": "The river Morava: a harbour with boathouses, cabins, an embankment and motorboats you can drive; swim and fish there too." },
+    { "type": "feat", "sk": "Autokros za dedinou: hlinená trať so skokmi, buginy a upravené Felicie na voľnú jazdu aj preteky na tri kolá.", "en": "Autocross outside the village: a clay track with jumps, buggies and stripped Felicias for free driving or a race over three laps." },
+    { "type": "feat", "sk": "Pódium pri spoločenskom dome: na Fičáku a na Silvestra hrajú Duo Yamaha, Tip Top Band a Ilona Csáková. Pridaj sa a tancuj.", "en": "A podium by the community hall: Duo Yamaha, Tip Top Band and Ilona Csáková play at the Fičák and on New Year's Eve. Join in and dance." },
+    { "type": "feat", "sk": "Klebetnice majú kopu nových klebiet, všímajú si viac a dá sa k nim pridať: vypočuj si príbeh, dostaň buchtu a roznes klebetu po dedine.", "en": "The gossipers have plenty of new gossip, notice more, and you can join them: hear a story, get a bun and spread a rumour round the village." }
+  ],
   "releases": [
     {
       "version": "1.1.0",

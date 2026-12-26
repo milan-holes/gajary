@@ -2,6 +2,30 @@
 
 Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 
+## Unreleased
+
+### New
+
+- You can pick a fight at the customs and feasts: people scream and run, some hit back, and later everybody returns.
+- Fishing like the real thing: a proper cast, a float that trembles before the bite, a bending rod and a fish you have to play, or the line snaps.
+- Fish have their real shape and colours, and a length that fits their weight.
+- A tank stands by the military bunker: you can steal it, its turret follows your look, and it fires.
+- A roller coaster has come to Templ. Every ride on every attraction costs €2.
+- On Easter Monday you carry a braided whip and can give the girls their traditional lashes.
+- Halloween: children in masks walk through the whole village with pumpkins, and where one glows you can trick or treat yourself.
+- New Year's Eve in front of the community hall: mulled wine, rockets of your own, a countdown and big fireworks over the village at midnight.
+- Weather: rain, snow, clouds and sunshine to suit the season, or whatever you like (key M). Wet and snowy roads are slippery.
+- Trees turn yellow in autumn, and in winter snow lies on the ground and it gets dark earlier.
+- The river Morava: a harbour with boathouses, cabins, an embankment and motorboats you can drive; swim and fish there too.
+- Autocross outside the village: a clay track with jumps, buggies and stripped Felicias for free driving or a race over three laps.
+- A podium by the community hall: Duo Yamaha, Tip Top Band and Ilona Csáková play at the Fičák and on New Year's Eve. Join in and dance.
+- The gossipers have plenty of new gossip, notice more, and you can join them: hear a story, get a bun and spread a rumour round the village.
+
+### Fixed and improved
+
+- The gamepad button shows what it does at the moment: car, bicycle, bus, fishing rod, beer, gate or dog, not always a door.
+- Houses, shops and halls that had no windows now have them.
+
 ## 1.1.0 (2026-12-25)
 
 ### New

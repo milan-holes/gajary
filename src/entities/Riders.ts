@@ -79,6 +79,13 @@ export class Riders {
   }
 
   /** Pull the rider off; the machine now belongs to whoever did it. */
+  /** Those on two wheels within the blast of a shell get off, the hard way. */
+  public scare(x: number, z: number, r: number): number {
+    const hit = this.list.map((q) => q.v).filter((v) => v.ridden && Math.hypot(v.x - x, v.z - z) < r);
+    for (const v of hit) this.rob(v);
+    return hit.length;
+  }
+
   public rob(v: Vehicle): void {
     const r = this.list.find((q) => q.v === v);
     v.ridden = false;
