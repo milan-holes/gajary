@@ -374,6 +374,49 @@ export class SoundEngine {
     this.blip('square', f * 2, f * 2, volume * 0.16, 0.2);
   }
 
+  /** One note of a band on the podium, generated like everything here: no recording, no real song. */
+  public playBand(part: 'kick' | 'snare' | 'hat' | 'bass' | 'keys' | 'guitar' | 'lead' | 'voice', semitone: number, distance: number): void {
+    const near = Math.max(0, 1 - distance / 95) ** 1.7, low = 130.8 * 2 ** (semitone / 12), high = low * 2;
+    if (near < 0.01) return;
+    if (part === 'kick') this.blip('sine', 130, 42, 0.13 * near, 0.16);
+    else if (part === 'snare') this.hiss(0.055 * near, 0.13, 1900, 900);
+    else if (part === 'hat') this.hiss(0.016 * near, 0.04, 8200, 7600);
+    else if (part === 'bass') this.blip('triangle', low, low, 0.1 * near, 0.24);
+    else if (part === 'keys') this.blip('square', high, high, 0.011 * near, 0.17);
+    else if (part === 'guitar') this.blip('sawtooth', high, high * 0.998, 0.015 * near, 0.3);
+    else if (part === 'lead') {
+      this.blip('square', high, high, 0.026 * near, 0.24);
+      this.blip('sine', high * 2, high * 2, 0.02 * near, 0.2);
+    } else this.voice(high, 0.16 * near);
+  }
+
+  /** A sung "la": a buzzing tone with vibrato through the two resonances of an open mouth. */
+  private voice(f: number, volume: number): void {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const { ctx } = this, now = ctx.currentTime, long = 0.42, o = ctx.createOscillator(), wave = ctx.createOscillator(), deep = ctx.createGain(), g = ctx.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(f * 0.97, now);
+    o.frequency.linearRampToValueAtTime(f, now + 0.05);
+    wave.frequency.value = 5.6;
+    deep.gain.value = f * 0.011;
+    wave.connect(deep).connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(volume, now + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0005, now + long);
+    for (const [at, q] of [[780, 6], [1250, 8]]) {
+      const b = ctx.createBiquadFilter();
+      b.type = 'bandpass';
+      b.frequency.value = at;
+      b.Q.value = q;
+      o.connect(b).connect(g);
+    }
+    g.connect(ctx.destination);
+    for (const s of [o, wave]) {
+      s.start(now);
+      s.stop(now + long + 0.02);
+    }
+  }
+
   /** The chain of the roller coaster catching the train, link by link. */
   public playClack(distance: number): void {
     const volume = 0.05 * Math.max(0, 1 - distance / 70) ** 1.6;

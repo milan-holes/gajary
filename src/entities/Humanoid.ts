@@ -927,6 +927,47 @@ export class Humanoid {
     }
   }
 
+  /** Microphone at the mouth, the other arm out to the people. Laid over standing. */
+  sing(time: number): void {
+    const sway = Math.sin(time * 1.9);
+    this.rot('hips', 0, sway * 0.12, sway * 0.04);
+    this.rot('spine', -0.04, 0, -sway * 0.05);
+    this.rot('head', -0.12 + Math.sin(time * 3.8) * 0.05, sway * 0.2);
+    this.rot('armR', -1.0, 0, -0.16);
+    this.rot('foreR', -2.05, 0, 0.5);
+    this.rot('armL', -0.7 - Math.sin(time * 0.8) * 0.55, 0, 0.55);
+    this.rot('foreL', -0.5);
+  }
+
+  /** Guitar: left hand up on the neck, right hand over the strings. Laid over standing. */
+  strum(time: number): void {
+    const down = Math.sin(time * 12.5);
+    this.rot('head', 0.16 + Math.abs(Math.sin(time * 6.2)) * 0.1, 0.25);
+    this.rot('armL', -0.62, 0, 0.5);
+    this.rot('foreL', -1.45, 0, 0.1 + Math.sin(time * 1.6) * 0.06);
+    this.rot('armR', -0.12, 0, -0.34);
+    this.rot('foreR', -1.35 + down * 0.1, 0, 0.72);
+  }
+
+  /** Standing at a keyboard. Laid over standing. */
+  keys(time: number): void {
+    this.rot('head', 0.2 + Math.abs(Math.sin(time * 3.4)) * 0.08, Math.sin(time * 0.7) * 0.3);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, -0.45, 0, sign * (0.12 + Math.sin(time * 1.7 + sign) * 0.1));
+      this.rot(`fore${side}`, -1.08 + Math.sin(time * 9 + sign * 1.6) * 0.08);
+    }
+  }
+
+  /** At the drums. Laid over standing; the stool is out of sight behind them. */
+  drum(time: number): void {
+    this.rot('head', Math.abs(Math.sin(time * 6.3)) * 0.16);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      const hit = Math.max(0, Math.sin(time * 12.5 + (side === 'L' ? 0 : 2.2)));
+      this.rot(`arm${side}`, -0.6 - hit * 0.35, 0, sign * 0.3);
+      this.rot(`fore${side}`, -0.95 - hit * 0.5, 0, -sign * 0.2);
+    }
+  }
+
   /** One soft swing of the willow whip at the skirt or the legs, `t` 0 … 1. Laid over standing. */
   swish(t: number): void {
     const out = Math.sin(Math.min(1, t) * Math.PI);

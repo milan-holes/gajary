@@ -7,6 +7,7 @@ import type { Hint } from '../../ui/Icons';
 import type { PanelState } from '../../ui/GamePanel';
 import type { GajaryWorld } from '../../world/GajaryWorld';
 import type { Feast } from '../Calendar';
+import { Podium, type Part } from './Podium';
 
 /** What the feasts need from the game around them. */
 export interface FeastHost {
@@ -22,9 +23,11 @@ export interface FeastHost {
   sound(what: 'scream' | 'swish' | 'lash' | 'squeal' | 'splash' | 'heave' | 'done' | 'chime' | 'horn' | 'drink' | 'doorbell' | 'beep' | 'bells'): void;
   /** A rocket goes up or bursts there. */
   bang(what: 'whizz' | 'bang', x: number, z: number, size: number): void;
+  /** One note of a band, `semitone` above C (C3 for bass and chords, C4 for the tune). */
+  music(part: Part, semitone: number, away: number): void;
 }
 
-export type Act = 'stand' | 'chat' | 'clap' | 'dance' | 'cheer' | 'play' | 'bass' | 'lift' | 'swish' | 'weep' | 'sit' | 'walk';
+export type Act = 'stand' | 'chat' | 'clap' | 'dance' | 'cheer' | 'play' | 'bass' | 'lift' | 'swish' | 'weep' | 'sit' | 'walk' | 'sing' | 'strum' | 'keys' | 'drum';
 
 /** Metres around a blow within which people run or step in, and how many of them step in. */
 const PANIC = 16, HELPERS = 2;
@@ -62,6 +65,16 @@ export abstract class Scene {
 
   /** `middle`: where it happens; people appear when the player comes within `reach` of it. */
   constructor(protected readonly host: FeastHost, public readonly feast: Feast, protected readonly middle: { x: number; z: number }, private readonly reach = 125) {}
+
+  /** Stage by the community hall, at the feasts that are held there. */
+  public podium: Podium | null = null;
+
+  protected raisePodium(): void {
+    this.podium = new Podium(this.host, this.feast.id, {
+      actor: (...a) => this.actor(...a), dismiss: (a) => this.dismiss(a), wall: (...a) => this.wall(...a),
+    });
+    this.group.add(this.podium.group);
+  }
 
   protected abstract people(): void;
   protected abstract step(dt: number, hour: number, me: { x: number; z: number }): void;
@@ -176,6 +189,7 @@ export abstract class Scene {
   }
 
   private empty(): void {
+    this.podium?.empty();
     for (const a of this.cast) {
       if (a.away) {
         // The feast is over for them: they go home like anybody else and are gone once out of sight
@@ -194,6 +208,7 @@ export abstract class Scene {
   /** The day is over, or has not begun. */
   public close(): void {
     this.leave();
+    this.podium?.close();
     this.empty();
     this.group.visible = false;
     for (const w of this.walls) w.off = true;
@@ -207,8 +222,10 @@ export abstract class Scene {
     if (!this.peopled && away < this.reach) {
       this.peopled = true;
       this.people();
+      this.podium?.gather();
     } else if (this.peopled && away > this.reach + 30) this.empty();
     this.step(dt, hour, me);
+    this.podium?.update(dt, hour, me, this.peopled);
     if (this.peopled) this.animate(dt, me);
     if (this.said && (this.said.left -= dt) <= 0) this.said = null;
     if (!this.said && this.peopled && away < 40) {
@@ -240,6 +257,10 @@ export abstract class Scene {
       else if (a.act === 'lift') body.lift(1, this.time);
       else if (a.act === 'swish') body.swish((this.time * 1.4 + a.phase * 0.3) % 1.6);
       else if (a.act === 'weep') body.weep(t);
+      else if (a.act === 'sing') body.sing(t);
+      else if (a.act === 'strum') body.strum(t);
+      else if (a.act === 'keys') body.keys(t);
+      else if (a.act === 'drum') body.drum(t);
       body.root.position.set(a.x, a.y, a.z);
       body.root.rotation.set(0, a.yaw, 0);
     }

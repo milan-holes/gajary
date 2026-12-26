@@ -58,6 +58,7 @@ export class Silvester extends Scene {
     const a = [this.wine, pot].map((p) => [p.x, 3.05, p.z] as [number, number, number]);
     bunting(kit, a[0], a[1]);
     this.group.add(kit.build(1, true), this.works.group);
+    this.raisePodium();
     for (const p of [this.wine, pot]) {
       const s = Math.sin(y(p)), c = Math.cos(y(p));
       this.wall(p.x - c * 1.3 + s * 0.9, p.z + s * 1.3 + c * 0.9, p.x + c * 1.3 + s * 0.9, p.z - s * 1.3 + c * 0.9, 0.8, 1);

@@ -94,6 +94,8 @@ class GtaGajaryGame {
   private calm = matchMedia('(prefers-reduced-motion: reduce)');
   /** Seconds since the player was last hit; wounds close slowly after a while. */
   private sinceHurt = 99;
+  /** Seconds since the player was in the water. */
+  private sinceSwim = 99;
   /** Seconds left on the ground after a lost fight. */
   private knockedOut = 0;
   private touch!: TouchControls;
@@ -878,6 +880,7 @@ class GtaGajaryGame {
       if (this.match.running) this.abandonMatch();
       else if (this.fishing.active) this.fishing.stop();
       else if (this.activities.busy) this.activities.giveUp();
+      else if (this.activities.forget()) return;
       else this.stopMission();
     } else if (code === 'KeyU') {
       if (!this.activeVehicle && !this.riding) this.activities.ring(this.playerPeds.state.x, this.playerPeds.state.z);
@@ -1138,6 +1141,8 @@ class GtaGajaryGame {
       get wantedLevel() { return game.wantedLevel; },
       get hour() { return game.dayNight.hour; },
       get day() { return game.dayNight.day; },
+      get wet() { return game.sinceSwim < 25; },
+      get sky() { return game.weather.snow > 0.2 ? 'snow' : game.weather.rain > 0.2 ? 'rain' : 'dry'; },
       setHour: (h) => this.dayNight.set(h),
       banner: (title, text, ms) => this.hud.showBanner(title, text, ms),
       addWanted: (stars) => this.addWanted(Math.max(stars, this.wantedLevel)),
@@ -1405,6 +1410,7 @@ class GtaGajaryGame {
 
     // Wounds close once nobody hits you any more
     this.sinceHurt += dt;
+    this.sinceSwim = this.playerPeds.depth > 0.8 ? 0 : this.sinceSwim + dt;
     if (this.sinceHurt > 9 && this.playerPeds.state.hp < 100) this.playerPeds.state.hp = Math.min(100, this.playerPeds.state.hp + dt * 2.5);
 
     // Pedestrians
@@ -1629,7 +1635,7 @@ class GtaGajaryGame {
       interactionPrompt: prompt,
       interactionIcon: touchOn() && done && prompt?.includes(done.text) ? done.use : null,
       breath: this.playerPeds.breath,
-      goal: this.activities.race.next,
+      goal: this.activities.goal,
       others: this.online.everybody(),
       feast: going || this.dayNight.hour < today.to ? { x: today.x, z: today.z, icon: today.icon, name: tr(today.sk, today.en), on: going !== null } : null,
     });

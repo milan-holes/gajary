@@ -311,7 +311,7 @@ describe('customs, rides and what else is new', () => {
       const hint = g.activities.prompt(x, z)?.use;
       g.command('KeyF');
       window.pass(6);
-      const out = { hint, on: g.activities.race.running, kind: g.activeVehicle?.spec.kind };
+      const out = { hint, on: g.activities.race.running, kind: g.activeVehicle?.spec.kind, goal: g.activities.goal !== null };
       g.command('KeyX');
       window.pass(0.3);
       const over = !g.activities.race.running;
@@ -322,7 +322,52 @@ describe('customs, rides and what else is new', () => {
       }
       return { ...out, over, out: g.activeVehicle === null };
     });
-    expect(r).toEqual({ hint: 'flag', on: true, kind: 'buggy', over: true, out: true });
+    expect(r).toEqual({ hint: 'flag', on: true, kind: 'buggy', goal: true, over: true, out: true });
+  });
+
+  it('has bands on the podium at the Fičák, and one can dance to them', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game;
+      g.command('KeyI');
+      document.querySelector<HTMLElement>('[data-feast="ficak"]')!.click();
+      g.dayNight.set(18);
+      Object.assign(g.playerPeds.state, { x: 56.9, z: 6.3 });
+      window.pass(1);
+      const stage = g.activities.feasts.now!.podium!, hint = g.activities.prompt(56.9, 6.3)?.use;
+      g.command('KeyF');
+      window.pass(2);
+      const out = { hint, plays: stage.playing, dancing: stage.dancing };
+      g.command('KeyF');
+      window.pass(0.5);
+      return { ...out, still: stage.dancing, foot: g.playerPeds.perch === null };
+    });
+    expect(r).toEqual({ hint: 'dance', plays: 'csakova', dancing: true, still: false, foot: true });
+  });
+
+  it('listens to the ladies on a bench and carries a rumour to the next one', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, s = g.playerPeds.state;
+      g.dayNight.set(11);
+      const { circles } = g.activities.gossips, sit = (c: typeof circles[number]) => {
+        const l = c.ladies[0];
+        const p = [1.2, 1.8, 2.4].flatMap((d) => [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ x: l.x + Math.sin(i * 0.785) * d, z: l.z + Math.cos(i * 0.785) * d }))).find((q) => !g.world.resolveCircleCollision(q.x, q.z, 0.45).hit)!;
+        g.fastTravel(p.x, p.z, '', 0);
+        window.pass(0.5);
+        return g.activities.prompt(s.x, s.z)?.use;
+      };
+      const hint = sit(circles[0]);
+      for (let i = 0; i < 4; i++) { g.command('KeyF'); window.pass(0.3); }
+      const first = g.activities.goal, hints: (string | undefined)[] = [];
+      const cash = g.cash;
+      for (let i = 0; i < 3; i++) {
+        const at = g.activities.goal!;
+        hints.push(sit(circles.find((c) => c.x === at.x && c.z === at.z)!));
+        g.command('KeyF');
+        window.pass(0.3);
+      }
+      return { hint, sent: first !== null, hints, paid: g.cash - cash, done: g.activities.goal === null };
+    });
+    expect(r).toEqual({ hint: 'talk', sent: true, hints: ['talk', 'talk', 'talk'], paid: 60, done: true });
   });
 
   it('lets the player pick a fight at every custom: people scream and run, a few hit back, no child is hit, and all come back', async () => {

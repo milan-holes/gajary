@@ -1,6 +1,6 @@
 import type { Kit } from '../../world/Kit';
 
-const WOOD = 0xb98a52, STEEL = 0xb4bac0, WHITE = 0xf4f1e8;
+const STEEL = 0xb4bac0, WHITE = 0xf4f1e8;
 
 /** Folding table with two benches and a green parasol, as in the pictures of the feasts. */
 export function beerTable(kit: Kit, x: number, z: number, yaw: number): void {
@@ -41,20 +41,4 @@ export function bunting(kit: Kit, a: [number, number, number], b: [number, numbe
     kit.quad(p, q, m, m, c);
     g.bar(p, at((i + 1) / n), 0.008, 0x55595d, 3);
   }
-}
-
-/** Open-air stage with steps, loudspeakers and a green and orange canopy. The front looks along +Z. */
-export function stage(kit: Kit, x: number, z: number, yaw: number): void {
-  const g = kit.at(x, z, yaw), w = 7.4, d = 5;
-  g.box(w, 0.9, d, 0, 0, 0, 0x3a3d41).box(w, 0.04, d, 0, 0.9, 0, WOOD);
-  for (const a of [-w / 2 + 0.1, w / 2 - 0.1]) for (const b of [-d / 2 + 0.1, d / 2 - 0.1]) g.cyl(0.07, 0.07, 3.4, a, 0.9, b, STEEL, 8);
-  const F = 4.3, B = 3.6;
-  for (let i = 0; i < 6; i++) {
-    const l = -w / 2 - 0.2 + (i * (w + 0.4)) / 6, r = l + (w + 0.4) / 6;
-    kit.quad(g.p(l, F, d / 2 + 0.5), g.p(r, F, d / 2 + 0.5), g.p(r, F + 0.35, 0), g.p(l, F + 0.35, 0), i % 2 ? 0xe5782a : 0x2c7a44);
-    kit.quad(g.p(l, F + 0.35, 0), g.p(r, F + 0.35, 0), g.p(r, B, -d / 2 - 0.2), g.p(l, B, -d / 2 - 0.2), i % 2 ? 0xe5782a : 0x2c7a44);
-  }
-  g.box(w, 2.7, 0.03, 0, 0.94, -d / 2, 0x2b3a30);
-  for (const s of [-1, 1]) g.box(0.6, 1.5, 0.55, s * (w / 2 - 0.45), 0.94, d / 2 - 0.4, 0x1b1c1f).box(0.6, 0.6, 0.55, s * (w / 2 - 0.45), 2.46, d / 2 - 0.4, 0x24262a);
-  for (let i = 0; i < 3; i++) g.box(1, 0.3 * (3 - i), 0.32, w / 2 + 0.18 + 0, 0, -0.6 + i * 0.32, 0x5b6066);
 }

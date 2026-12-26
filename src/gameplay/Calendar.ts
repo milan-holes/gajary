@@ -51,8 +51,8 @@ export const FEASTS: Feast[] = [
   {
     id: 'ficak', icon: '🏁', sk: 'Gajarský Fičák', en: 'Gajarský Fičák', dateSk: 'sobota v septembri', dateEn: 'a Saturday in September', from: 9, to: 19, season: 'autumn',
     placeSk: 'pred spoločenským domom', placeEn: 'in front of the community hall', x: 69, z: -13, yaw: -1.2,
-    whatSk: 'Zraz veteránov, o 11:00 spanilá jazda obcou, popoludní Gajarský silák ťahá nákladiak. Nasadni do veterána alebo si zmeraj sily.',
-    whatEn: 'A meeting of vintage cars, a parade through the village at 11:00, and in the afternoon the strongman of Gajary pulls a lorry. Take a seat in a vintage car, or try your strength.',
+    whatSk: 'Zraz veteránov, o 11:00 spanilá jazda obcou, popoludní Gajarský silák ťahá nákladiak a na pódiu hrajú Duo Yamaha, Tip Top Band a Ilona Csáková. Nasadni do veterána alebo si zmeraj sily.',
+    whatEn: 'A meeting of vintage cars, a parade through the village at 11:00, and in the afternoon the strongman of Gajary pulls a lorry while Duo Yamaha, Tip Top Band and Ilona Csáková play on the podium. Take a seat in a vintage car, or try your strength.',
   },
   {
     id: 'halloween', icon: '🎃', sk: 'Halloween', en: 'Halloween', dateSk: '31. októbra', dateEn: '31 October', from: 17, to: 22, season: 'autumn', sun: [6.6, 16.6],
@@ -63,8 +63,8 @@ export const FEASTS: Feast[] = [
   {
     id: 'silvester', icon: '🎆', sk: 'Silvester', en: 'New Year\'s Eve', dateSk: '31. decembra', dateEn: '31 December', from: 20, to: 25.5, season: 'winter', sun: [7.7, 16.1],
     placeSk: 'pred spoločenským domom', placeEn: 'in front of the community hall', x: 69, z: -13, yaw: -1.2,
-    whatSk: 'Celý večer nad obcou praskajú rakety a o polnoci príde veľký ohňostroj. Zohrej sa vareným vínom, odpáľ vlastné rakety a odpočítaj s dedinou posledné sekundy roka.',
-    whatEn: 'Rockets burst over the village all evening, and at midnight come the big fireworks. Warm up with mulled wine, light rockets of your own and count down the last seconds of the year with everybody.',
+    whatSk: 'Celý večer nad obcou praskajú rakety na pódiu sa striedajú kapely a o polnoci príde veľký ohňostroj. Zohrej sa vareným vínom, odpáľ vlastné rakety a odpočítaj s dedinou posledné sekundy roka.',
+    whatEn: 'Rockets burst over the village all evening, bands take turns on the podium, and at midnight come the big fireworks. Warm up with mulled wine, light rockets of your own and count down the last seconds of the year with everybody.',
   },
   {
     id: 'basa', icon: '🎻', sk: 'Pochovávanie basy', en: 'Burial of the double bass', dateSk: 'fašiangový utorok', dateEn: 'Shrove Tuesday', from: 17, to: 23, season: 'winter', sun: [6.9, 17.3],

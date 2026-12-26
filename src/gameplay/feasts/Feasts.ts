@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Guest, Pedestrian, Speech } from '../../entities/PlayerAndPeds';
+import type { Hint } from '../../ui/Icons';
 import type { PanelState } from '../../ui/GamePanel';
 import { feastAt, type Feast, type FeastId } from '../Calendar';
 import { Basa } from './Basa';
@@ -50,9 +51,9 @@ export class Feasts {
     return begun;
   }
 
-  /** Where children carry lanterns. */
+  /** Where children carry lanterns, and the lamps over the podium. */
   public get lanterns(): { x: number; y: number; z: number }[] {
-    return this.now instanceof Halloween ? this.now.lights : NONE;
+    return this.now instanceof Halloween ? this.now.lights : this.now?.podium?.playing ? this.now.podium.lights : NONE;
   }
 
   /** Light of fireworks, 0 … 1. */
@@ -61,7 +62,22 @@ export class Feasts {
   }
 
   public get busy(): boolean {
-    return this.now?.busy ?? false;
+    return (this.now?.busy || this.now?.podium?.dancing) ?? false;
+  }
+
+  /** What there is to do here: the feast itself first, then the dance floor. */
+  public prompt(x: number, z: number): Hint | null {
+    return this.now?.prompt(x, z) ?? this.now?.podium?.prompt(x, z) ?? null;
+  }
+
+  public use(x: number, z: number): boolean {
+    if (this.now?.podium?.dancing) return this.now.podium.use(x, z);
+    return (this.now?.use(x, z) || this.now?.podium?.use(x, z)) ?? false;
+  }
+
+  public leave(): void {
+    this.now?.podium?.leave();
+    this.now?.leave();
   }
 
   /** Space or the jump button. */

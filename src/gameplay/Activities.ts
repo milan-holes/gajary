@@ -23,6 +23,9 @@ export interface Host {
   cash: number;
   readonly wantedLevel: number;
   readonly hour: number;
+  /** Just out of the water, and what falls from the sky. */
+  readonly wet: boolean;
+  readonly sky: 'dry' | 'rain' | 'snow';
   /** Game day, see Calendar.ts. */
   readonly day: number;
   setHour(hour: number): void;
@@ -60,7 +63,14 @@ export class Activities {
     this.beer = new Beer(world.pub, peds);
     this.races = [new Race(world, vehicles), ...(world.mapData.morava ? [new Race(world, vehicles, AUTOCROSS)] : [])];
     this.bells = new Doorbells(world.bells);
-    this.gossips = new Gossips(world);
+    this.gossips = new Gossips(world, {
+      reward: (euros, hp) => {
+        host.cash += euros;
+        peds.state.hp = Math.min(100, peds.state.hp + hp);
+      },
+      banner: (title, text, ms) => host.banner(title, text, ms),
+      sound: (what) => (what === 'done' ? sound.playMissionComplete() : sound.playChime()),
+    });
     this.rides = new Rides({ thud: (force) => this.sound.playCrash(force * 0.4), note: (n, away) => this.sound.playOrgan(n, away), clack: (away) => this.sound.playClack(away), scream: () => this.sound.playScream() });
     this.feasts = new Feasts({
       world, vehicles, peds,
@@ -74,6 +84,7 @@ export class Activities {
         scream: () => sound.playScream(), swish: () => sound.playSwish(), lash: () => sound.playLash(), squeal: () => sound.playSqueal(), splash: () => sound.playSplash(0.5), heave: () => sound.playHeave(), done: () => sound.playMissionComplete(), chime: () => sound.playChime(), horn: () => sound.playHorn(), drink: () => sound.playDrink(),
         doorbell: () => sound.playDoorbell(), beep: () => sound.playBeep(false), bells: () => sound.playBells(),
       })[what](),
+      music: (part, semitone, away) => sound.playBand(part, semitone, away),
       bang: (what, x, z, size) => {
         const away = Math.hypot(x - peds.state.x, z - peds.state.z);
         if (what === 'whizz') sound.playWhizz(away);
@@ -100,11 +111,12 @@ export class Activities {
   public use(x: number, z: number, yaw: number, vehicleNear: boolean): boolean {
     if (this.beer.contest) return true;
     if (this.rides.on) return this.getOff();
-    if (this.feasts.now?.use(x, z)) return true;
+    if (this.feasts.use(x, z)) return true;
     const ride = this.rides.near(x, z);
     if (ride) return this.getOn(ride);
     const race = this.races.find((r) => r.near(x, z));
     if (race) return this.startRace(race);
+    if (this.gossips.use(x, z)) return true;
     if (this.beer.near(x, z)) return this.startContest();
     if (this.bar(x, z)) return this.buyBeer();
     const gate = this.world.gates.near(x, z, yaw);
@@ -186,6 +198,11 @@ export class Activities {
     return true;
   }
 
+  /** Where to go next, for the radar: along the course, or to the bench that has not heard the news yet. */
+  public get goal(): { x: number; z: number } | null {
+    return this.race.next ?? this.gossips.goal;
+  }
+
   /** The race that is on, or else the one through the streets. */
   public get race(): Race {
     return this.races.find((r) => r.running) ?? this.races[0];
@@ -234,12 +251,17 @@ export class Activities {
     this.host.place(free.x, free.z);
   }
 
+  /** X with nothing else going on: the player no longer feels like spreading rumours. */
+  public forget(): boolean {
+    return this.gossips.forget();
+  }
+
   /** X, or something else has carried the player away. */
   public giveUp(quiet = false): void {
     if (this.race.running) this.race.stop();
     else if (this.beer.contest) this.leaveTable();
     else if (this.rides.on) return void this.getOff();
-    else if (this.feasts.busy) return this.feasts.now!.leave();
+    else if (this.feasts.busy) return this.feasts.leave();
     else return;
     if (!quiet) this.host.banner(tr('HRA UKONČENÁ', 'GAME ABANDONED'), tr('Skúsiť to môžeš kedykoľvek znova', 'You can try again any time'), 2000);
   }
@@ -257,7 +279,7 @@ export class Activities {
       void bell;
       host.banner(tr('NIEKTO VOLÁ POLÍCIU!', 'SOMEBODY IS CALLING THE POLICE!'), tr('Toľko sa nezvoní', 'One does not ring that often'), 2200);
     });
-    this.gossips.update(dt, me, { stars: host.wantedLevel, drunk: this.drinking.level, vehicle: vehicle?.spec.kind ?? null, speed: vehicle?.speed ?? 0, hour: host.hour });
+    this.gossips.update(dt, me, { stars: host.wantedLevel, drunk: this.drinking.level, vehicle: vehicle?.spec.kind ?? null, speed: vehicle?.speed ?? 0, hour: host.hour, wet: host.wet, sky: host.sky, feast: this.feasts.now?.feast.id ?? null, cash: host.cash });
 
     // Police nearby notice who drives in curves
     this.lenient = Math.max(0, this.lenient - dt);
@@ -309,13 +331,15 @@ export class Activities {
     if (this.beer.contest || this.rides.on || this.feasts.busy) return null;
     const ring = this.bells.near(x, z);
     if (last) return ring ? { use: 'bell', text: tr('Zazvoniť', 'Ring the bell') } : null;
-    const feast = this.feasts.now?.prompt(x, z);
+    const feast = this.feasts.prompt(x, z);
     if (feast) return feast;
     const ride = this.rides.near(x, z);
     if (ride) return { use: ride.plan.id === 'coaster' ? 'coaster' : 'ride', text: `${tr(ride.plan.sk, ride.plan.en)} — ${fairOpen(this.host.hour) ? tr('odviezť sa (€2)', 'have a ride (€2)') : tr('otvorené 10:00 – 22:00', 'open 10:00 – 22:00')}` };
     const race = this.races.find((r) => r.near(x, z));
     if (race && !race.setup.streets) return { use: 'flag', text: `${tr('Autokros — preteky na 3 kolá', 'Autocross — race over 3 laps')}${settings.bestAutocross ? ` (${tr('rekord', 'best')} ${clock(settings.bestAutocross)})` : ''}` };
     if (race) return { use: 'tractor', text: `${tr('Need for Tractor — preteky traktorov', 'Need for Tractor — tractor race')}${settings.bestRace ? ` (${tr('rekord', 'best')} ${clock(settings.bestRace)})` : ''}` };
+    const chat = this.gossips.prompt(x, z);
+    if (chat) return chat;
     if (this.beer.near(x, z)) return { use: 'beer', text: tr('Posledný pri pive — pivný súboj (€10)', 'Last beer standing — drinking contest (€10)') };
     if (this.bar(x, z)) return { use: 'beer', text: `${tr('Objednať pivo', 'Order a beer')} (€${PRICE})` };
     const gate = this.world.gates.near(x, z, yaw);
@@ -348,7 +372,7 @@ export class Activities {
   }
 
   public panel(): PanelState | null {
-    return this.beer.panel(touchOn()) ?? this.race.panel(touchOn()) ?? this.rides.panel() ?? this.feasts.panel();
+    return this.beer.panel(touchOn()) ?? this.race.panel(touchOn()) ?? this.gossips.panel() ?? this.rides.panel() ?? this.feasts.panel();
   }
 
   /** Tables, benches and tractors in the list of places to travel to. */
