@@ -102,7 +102,8 @@ export function readPlayer(raw: string): FromPlayer | null {
     case 'me': {
       const { at, car } = m;
       if (!Array.isArray(at) || at.length !== 7 || typeof car !== 'string' || !/^[a-z]{0,12}$/.test(car)) return null;
-      const limits = [[-3000, 3000], [-5, 60], [-3000, 3000], [-1000, 1000], [-20, 90], [0, 5], [0, 0xffffff]];
+      // Wide enough for the land down to the Morava, which ends at x = -4960
+      const limits = [[-5200, 3000], [-5, 60], [-3000, 3000], [-1000, 1000], [-20, 90], [0, 5], [0, 0xffffff]];
       const list = at.map((v, i) => num(v, limits[i][0], limits[i][1]));
       return list.includes(null) ? null : { t: 'me', at: list as number[], car };
     }

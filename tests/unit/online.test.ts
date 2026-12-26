@@ -1,3 +1,4 @@
+import { HARBOUR } from '../../src/world/Morava';
 import fs from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -61,6 +62,15 @@ const admin = (query = '', method = 'GET', key = KEY) => fetch(`http://127.0.0.1
 const stats = async () => (await fetch(`http://127.0.0.1:${port}/online/stats`)).json() as Promise<{ online: number; players: number; peak: number }>;
 
 describe('online play', () => {
+  it('takes places at both ends of the world as they are', async () => {
+    await begin();
+    for (const { x, z } of [HARBOUR, { x: -4950, z: -1950 }, { x: 1110, z: 790 }]) {
+      const m = readPlayer(JSON.stringify(packPlace({ x, y: 0, z, yaw: 0, speed: 5, mode: Mode.vehicle, car: 'motorboat', colour: 0 })));
+      expect(m).toMatchObject({ t: 'me', car: 'motorboat' });
+      expect((m as { at: number[] }).at.slice(0, 3)).toEqual([x, 0, z]);
+    }
+  });
+
   it('counts players and tells them about each other', async () => {
     await begin();
     const a = new Bot('Jano', secret('a')), hello = await a.wait('welcome');
