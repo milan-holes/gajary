@@ -58,3 +58,7 @@ Two more traditions (Halloween.ts, Silvester.ts, Masks.ts, Fireworks.ts); a feas
 ## [2026-12-26] code | River Morava, autocross, podium, gossip one can join
 
 The world got a second part west of the village (Morava.ts, morava.json from Overture Maps, new page morava.md) with boats, an embankment and a clay track; the ground is no longer flat everywhere (Relief.ts). The tractor race became a general one (RaceSetup). A podium with three acts at the Fičák and on New Year's Eve (Podium.ts), tunes of our own. Gossipers tell stories and send the player round with a rumour (GossipTales.ts). Found by looking: New Year's Eve told the band to clap like everybody else, so the music never began.
+
+## [2026-12-26] code | Online places by the river
+
+Found while checking the page on online play: the server cut places off at x = -3000, so players at the harbour (-4362) would have been shown a kilometre too far east. The limit now covers the land by the Morava (protocol.ts), with a test.

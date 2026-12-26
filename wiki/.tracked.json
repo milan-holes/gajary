@@ -51,10 +51,11 @@
   "server/vite.ts": "da92796011c971e9",
   "src/analytics.ts": "17b262c1b1288bee",
   "src/names.ts": "8aee7fc2a4cd2955",
-  "src/online/Client.ts": "e5875c58c63b4848",
+  "src/online/Client.ts": "4ccf941aecc4d06e",
   "src/online/OnlinePlay.ts": "06d7419d0961257b",
-  "src/online/Others.ts": "ad69ad93661fe57e",
-  "src/online/protocol.ts": "7e9c1c113252e822"
+  "src/online/Others.ts": "aa270f97904df7e1",
+  "src/online/offered.ts": "e7d71acc3be8082b",
+  "src/online/protocol.ts": "83fb30e824f90fa5"
  },
  "wiki/architecture/people-and-play.md": {
   "src/audio/SoundEngine.ts": "d6509ce12c00e576",
@@ -151,7 +152,7 @@
  },
  "wiki/guides/testing.md": {
   "eslint.config.js": "5519bc85fe16225d",
-  "tests/browser/feasts.test.ts": "523ce2cfcd62ea18",
+  "tests/browser/feasts.test.ts": "0e8b182557865481",
   "tests/browser/game.test.ts": "d091ac5e8117c86a",
   "tests/browser/open.ts": "5f9861cb76c00f20",
   "tests/browser/server.ts": "c86f72e9799fdcf0",
@@ -174,7 +175,7 @@
   "tests/unit/minigames.test.ts": "29db0df94889b780",
   "tests/unit/morava.test.ts": "a8c51101593db59f",
   "tests/unit/nature.test.ts": "250db8613dde5620",
-  "tests/unit/online.test.ts": "c5382933b1044895",
+  "tests/unit/online.test.ts": "20cac6cadb2a89d5",
   "tests/unit/podium.test.ts": "2e8e1c9b22dba318",
   "tests/unit/release.test.ts": "d041ac103f62857b",
   "tests/unit/riders.test.ts": "f8856f0c6e4c24f4",
@@ -213,7 +214,7 @@
  },
  "wiki/places/spek.md": {
   "scripts/gajary_osm_water.json": "bbcdacb059519572",
-  "src/world/Ponds.ts": "58e3781743c66f05",
+  "src/world/Ponds.ts": "09efd1592a6dab69",
   "src/world/Water.ts": "cda581a72d70f704"
  },
  "wiki/places/stadium.md": {
