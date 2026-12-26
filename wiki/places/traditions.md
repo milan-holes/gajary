@@ -3,7 +3,7 @@ title: "Traditions of the village"
 type: place
 summary: "The five customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented."
 updated: 2026-12-26
-tracks: [src/gameplay/Calendar.ts, src/gameplay/feasts/*.ts]
+tracks: [src/gameplay/Calendar.ts, src/gameplay/feasts/*.ts, src/gameplay/Rides.ts, src/gameplay/CoasterRules.ts, src/entities/RideModels.ts, src/world/Fair.ts]
 ---
 
 # Traditions of the village
@@ -13,13 +13,25 @@ the code on 2026-12-26 and those sources were not read again. Hours are shortene
 
 | Feast | Real day | Hours in the game | Where | What one does |
 |---|---|---|---|---|
-| Šibačka | Easter Monday | 7 to 13 | Houses near the community hall | Calls at every house with the boys |
+| Šibačka | Easter Monday | 7 to 13 | Houses near the community hall | Calls at every house with the boys, [korbáč](#the-korbáč) in hand |
 | Stavanie mája | 30 April | 15 to 21 | Lawn between church and community hall | Helps to raise the maypole |
-| Hody | Last Sunday in August | 12 to 22 | Templ | Rides for nothing |
+| Hody | Last Sunday in August | 12 to 22 | Templ | [Rides](#rides-on-templ), €2 each |
 | Gajarský Fičák | A Saturday in September | 9 to 19 | In front of the community hall | Rides in a vintage car, pulls the lorry |
 | Pochovávanie basy | Shrove Tuesday | 17 to 23 | [Hall of the culture house](enterable-buildings.md) | Weeps, gets a doughnut |
 
 `Feasts` keeps the one that is on; each is a `Scene` with its cast (`Actor`), built the first time it is needed.
+
+## The korbáč
+
+Since 2026-12-26, a wish of the user. Near the houses of the Šibačka the player holds a plaited whip. Q (or the use button) lashes the nearest girl in front, before anybody else who stands there, so it never turns into a fight by mistake: no star,
+she squeals and laughs. Two girls stand at each house. Each house gives eggs and €5 once, all of them together €60. A female hero is doused with water as before, but can use the whip too. Lashing is the real custom; numbers and words are **invented**.
+
+## Rides on Templ
+
+Every ride costs €2 every time, also at Hody (wish of the user, 2026-12-26; before, Hody was free). The rides stand there all year.
+
+The roller coaster is **invented**, and so are all its measures. `CoasterRules.ts` holds the line of the rail and real mechanics: a chain up to the top, then only gravity, friction and air. Three laps take about a minute; a unit test keeps it below 3.5 g.
+It stands on the only free ground of Templ that is long enough.
 
 ## Fights there
 

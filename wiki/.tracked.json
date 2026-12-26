@@ -6,15 +6,15 @@
  "wiki/architecture/interface.md": {
   "index.html": "18057c0606c64f64",
   "src/i18n.ts": "06f5bac31124ecda",
-  "src/style.css": "4dbda093b620572f",
+  "src/style.css": "fe22bed57a90cbf4",
   "src/ui/HeroPicker.ts": "661966988f50c69c",
   "src/ui/HudAndStreetView.ts": "05f3e87988977c48",
-  "src/ui/Icons.ts": "1f6de0faaedd10b5",
+  "src/ui/Icons.ts": "b525fa3c2d8b427c",
   "src/ui/News.ts": "1c250df5c33d5832",
   "src/ui/RealityCheckOverlay.ts": "22c35360cec306d2",
   "src/ui/Report.ts": "1e619c3bd2661740",
   "src/ui/SettingsPanel.ts": "1e5fda1f2256db76",
-  "src/ui/TouchControls.ts": "9b2cb468d5270789"
+  "src/ui/TouchControls.ts": "b8ae8fed67aefb62"
  },
  "wiki/architecture/minigames.md": {
   "src/entities/Gossips.ts": "720a553766d1b4a7",
@@ -85,11 +85,13 @@
   "vite.config.ts": "1e83191a0a40bd2a"
  },
  "wiki/architecture/vehicles.md": {
-  "src/entities/Cockpit.ts": "cdb67d91e0ba5f2e",
+  "src/entities/Cockpit.ts": "101860bc1a010724",
   "src/entities/ParkedFleet.ts": "2cc81f8ca2c1f4e5",
-  "src/entities/Riders.ts": "05f78dd2607269e2",
+  "src/entities/Riders.ts": "a59eb0e4b0fad7fd",
+  "src/entities/Tank.ts": "17271239ec3a44a4",
   "src/entities/VehicleModels.ts": "bb95c8605d864624",
-  "src/entities/VehicleSystem.ts": "e500e5422b4a53fb"
+  "src/entities/VehicleSystem.ts": "5bb32f71767ccc39",
+  "src/gameplay/Cannon.ts": "08bf3689368952f7"
  },
  "wiki/architecture/world-building.md": {
   "src/textures.ts": "503ee6ba72ff758d",
@@ -143,17 +145,18 @@
  },
  "wiki/guides/testing.md": {
   "eslint.config.js": "5519bc85fe16225d",
-  "tests/browser/feasts.test.ts": "4e7495a0f7649b24",
+  "tests/browser/feasts.test.ts": "865dc1541dd4497a",
   "tests/browser/game.test.ts": "d091ac5e8117c86a",
-  "tests/browser/open.ts": "19f9551cdc9c9ef4",
+  "tests/browser/open.ts": "67f457bbbbd3bab4",
   "tests/browser/server.ts": "c86f72e9799fdcf0",
   "tests/browser/village.test.ts": "dfd461d4ee71d6bd",
   "tests/unit/climbing.test.ts": "83d50cd3475772c2",
+  "tests/unit/coaster.test.ts": "90a6449c2d01128a",
   "tests/unit/corrections.test.ts": "262dc13d66989b12",
   "tests/unit/damage.test.ts": "59215b4024fcc098",
   "tests/unit/dialect.test.ts": "6f967e76adc4f04e",
   "tests/unit/driving.test.ts": "392cafc48510d2a8",
-  "tests/unit/feasts.test.ts": "8562bc8c079d2b7c",
+  "tests/unit/feasts.test.ts": "fb22b75c5e4b70ab",
   "tests/unit/fight.test.ts": "2f014086ea2096db",
   "tests/unit/fishing.test.ts": "0ab043378d4a1e7c",
   "tests/unit/floors.test.ts": "edabfa76d4e75fac",
@@ -169,8 +172,10 @@
   "tests/unit/riders.test.ts": "f8856f0c6e4c24f4",
   "tests/unit/setup.ts": "2d09eeb1928a57a0",
   "tests/unit/street.test.ts": "66540d014da60b26",
+  "tests/unit/tank.test.ts": "5c5c0b4895c5f00f",
   "tests/unit/texts.test.ts": "0d69873817e08d28",
   "tests/unit/walking.test.ts": "0b0f6f178967c26f",
+  "tests/unit/windows.test.ts": "7f5c280ff93e8659",
   "vitest.browser.config.ts": "2401bae13dfcbffc",
   "vitest.config.ts": "016accd681b45f71"
  },
@@ -197,15 +202,19 @@
  },
  "wiki/places/streets.md": {},
  "wiki/places/traditions.md": {
-  "src/gameplay/Calendar.ts": "9cbd4515d41a0e15",
+  "src/entities/RideModels.ts": "2b6779c62d215315",
+  "src/gameplay/Calendar.ts": "cd3d59cd0ab993ab",
+  "src/gameplay/CoasterRules.ts": "a716dfe38458929f",
+  "src/gameplay/Rides.ts": "ebac82fc6e685528",
   "src/gameplay/feasts/Basa.ts": "f99f04c4eb2c8c03",
-  "src/gameplay/feasts/Easter.ts": "7ef71aebce753700",
+  "src/gameplay/feasts/Easter.ts": "b83204b63b106978",
   "src/gameplay/feasts/Feasts.ts": "de05dd23995a38c8",
   "src/gameplay/feasts/Ficak.ts": "52f93391dd0be17b",
   "src/gameplay/feasts/Hody.ts": "7ffb22c3112be46c",
   "src/gameplay/feasts/Maypole.ts": "f9c2fc35cd2a4931",
   "src/gameplay/feasts/Props.ts": "bd1c8a59ddb27c5e",
-  "src/gameplay/feasts/Scene.ts": "02d69aca4d04cc63"
+  "src/gameplay/feasts/Scene.ts": "0095492b10a2c74d",
+  "src/world/Fair.ts": "2ab82d61cd1dd6f2"
  },
  "wiki/places/village.md": {},
  "wiki/reality-status.md": {},

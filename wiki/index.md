@@ -21,7 +21,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [People, missions, football, sound](architecture/people-and-play.md): Player's character and name, villagers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and generated sound.
 - [Rendering and performance](architecture/rendering-performance.md): Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls.
 - [Runtime and main loop](architecture/runtime.md): How the page starts, what main.ts owns, the frame loop, keys, saving of settings, and names the test harness relies on.
-- [Vehicles](architecture/vehicles.md): Vehicle kinds, models near and far, traffic, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the view from the driver's seat, and how parked vehicles are placed.
+- [Vehicles](architecture/vehicles.md): Vehicle kinds, models near and far, traffic, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the tank, the view from the driver's seat, and how parked vehicles are placed.
 - [World building](architecture/world-building.md): How map data becomes roads, houses, fences, signs and colliders; which file draws what; how collisions and floors work.
 
 ## Map data

@@ -21,7 +21,7 @@ on touch devices and can be switched with 🎮 (setting `touch`: auto, on, off).
 `style.css`. Upright, sideways and narrow windows have rules of their own. The game can be [installed and played offline](offline-app.md).
 
 **The use button shows what it does here** (since 2026-12-26; before, it was a door for everything): car, bicycle, bus, rod, beer, gate, bell, dog and so on, a pale hand where there is nothing to do, red when a fish bites.
-Every offer in the game is a `Hint` (`{ use, text }`, `Icons.ts`): the same icon stands on the button and in the hint. A new thing to do needs an `Icon` there. Physical gamepads are not supported.
+Every offer in the game is a `Hint` (`{ use, text }`, `Icons.ts`): the same icon stands on the button and in the hint. A new thing to do needs an `Icon` there. The strike button shows the [korbáč](../places/traditions.md#the-korbáč) while one holds it, and in the [tank](vehicles.md#the-tank) there is one more button to fire. Physical gamepads are not supported.
 
 ## Parts
 
@@ -42,5 +42,5 @@ Every offer in the game is a `Hint` (`{ use, text }`, `Icons.ts`): the same icon
 
 ## Keys
 
-W A S D or arrows move, Space jumps and [climbs over walls](people-and-play.md#climbing), F or E gets in and out, N starts the mission on offer, K skips a mission, X stops it or a match, J hides the mission box, F by a pond [fishes](nature.md) and, held, winds the fish in, Q or the left mouse button strikes or passes, C goes through the four [views](runtime.md#views) (first person is the second), I the calendar of [traditions](../places/traditions.md), H the horn or bell, T time of day, V Street View, B comparison,
+W A S D or arrows move, Space jumps and [climbs over walls](people-and-play.md#climbing), F or E gets in and out, N starts the mission on offer, K skips a mission, X stops it or a match, J hides the mission box, F by a pond [fishes](nature.md) and, held, winds the fish in, Q or the left mouse button strikes, passes or fires the [tank](vehicles.md#the-tank), C goes through the four [views](runtime.md#views) (first person is the second), I the calendar of [traditions](../places/traditions.md), H the horn or bell, T time of day, V Street View, B comparison,
 L or the right mouse button kicks, U rings a [doorbell](minigames.md#doorbells), P lists the players [online](online.md), 1 to 6 say a phrase to them, G aerial photo, O settings, R radio, Tab map.

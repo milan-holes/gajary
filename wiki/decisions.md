@@ -11,6 +11,10 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-26, roller coaster:** one can ride on it, and every ride has to be paid for, on every attraction. See [Rides](places/traditions.md#rides-on-templ).
+- **2026-12-26, tank:** one by the military bunker that can be stolen and can fire. See [Tank](architecture/vehicles.md#the-tank).
+- **2026-12-26, Šibačka:** the player has a korbáč and can lash the girls. See [Korbáč](places/traditions.md#the-korbáč).
+- **2026-12-26, windows:** no building without windows where reality has them. See [Windows and doors](architecture/world-building.md#windows-and-doors).
 - **2026-12-26, traditions:** people at the feasts are not just scenery: they can be fought with, and scream and run when hit. See [Traditions](places/traditions.md#fights-there).
 - **2026-12-26, fishing:** has to look real. See [Fishing](architecture/nature.md#fishing).
 - **2026-12-26, gamepad:** every button shows the icon of what it does, not a door for everything. See [Touch](architecture/interface.md#touch-and-phones).

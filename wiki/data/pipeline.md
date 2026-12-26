@@ -61,7 +61,7 @@ x = -818 fence gates were decided on the Esri picture, because the state orthoph
 - `close_yards` closes yards behind an open front lawn: a fence at the house line, from the house corner to the neighbour. **Estimated**, see [Plot fences](plot-fences.md).
 - `tidy_fences` removes fences inside houses, doubles and stubs. See [Plot fences](plot-fences.md).
 - `clear_barriers` ends hand-placed fences and hedges at the walls of buildings.
-- `wall_sides` marks which walls look on a street and which on a neighbour (`front`, `cold`). See [Windows and doors](../architecture/world-building.md#windows-and-doors).
+- `wall_sides` marks which walls look on a street and which on a neighbour (`front`, `cold`); `properties` finds out which plots belong to the same house. See [Windows and doors](../architecture/world-building.md#windows-and-doors).
 - `paint_annexes` colours the walls of annexes. See [Buildings](buildings.md).
 
 ## Hand-made knowledge inside the builder

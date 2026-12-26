@@ -1,9 +1,9 @@
 ---
 title: "Vehicles"
 type: architecture
-summary: "Vehicle kinds, models near and far, traffic, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the view from the driver's seat, and how parked vehicles are placed."
-updated: 2026-12-25
-tracks: [src/entities/VehicleSystem.ts, src/entities/VehicleModels.ts, src/entities/ParkedFleet.ts, src/entities/Riders.ts, src/entities/Cockpit.ts]
+summary: "Vehicle kinds, models near and far, traffic, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the tank, the view from the driver's seat, and how parked vehicles are placed."
+updated: 2026-12-26
+tracks: [src/entities/VehicleSystem.ts, src/entities/VehicleModels.ts, src/entities/ParkedFleet.ts, src/entities/Riders.ts, src/entities/Cockpit.ts, src/entities/Tank.ts, src/gameplay/Cannon.ts]
 ---
 
 # Vehicles
@@ -57,6 +57,17 @@ appears in another street, at least 95 m away, where nobody sees it. How many ri
 - **Knocking one down** with a vehicle does give a star, and the bicycle stays lying there, free to take.
 - `BikeModel.grip` says where the hands belong. `Humanoid.holdOn` bends the arms until they are there, for any body height.
 - The scooter goes 43 km/h although the law allows 25, or running would be faster. Its measures are those of a common model (1.1 m long, 8.5-inch tyres): estimated, not measured.
+
+## The tank
+
+One stands by the bunker LV/147, a wish of the user of 2026-12-26; that there is one is **invented**. It is modelled on the Czechoslovak LT vz. 35, of the same army and time as the bunker. Its outer size follows the real one from general knowledge, not measured; it goes 45 km/h
+instead of 34. Range, blast and loading time are a **guess**.
+
+- `spec.tracks`: it turns on the spot, pushes cars aside and hardly gets damaged. `TankBody` moves links, wheels, turret and gun; the turret follows the look with a delay.
+- `Cannon` flies the shell in small steps, so it cannot pass a wall; the red sight shows where it will land. Q or the left mouse button fires, on touch the 💥 button.
+- **Hit:** `explode` in `main.ts`. `VehicleSystem.blast` throws vehicles aside and burns out those hit well (`wreck`); a wreck is replaced after a minute, out of sight. People within 5.5 m fall and get up again, others run; children only run. Buildings, the bus and other players stay whole.
+- **Police:** one star for taking it, two for a shot, three for a hit, four for a police car.
+- Online the others see the tank, but not its turret or its shells.
 
 ## The driver's seat
 

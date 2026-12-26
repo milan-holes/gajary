@@ -46,3 +46,7 @@ Church, municipal office, post office, stand and court rebuilt after photos foun
 ## [2026-12-26] code | Fights at the traditions, real fishing, icons on the gamepad
 
 People at the five feasts can be hit; they scream, run or hit back, and return (Scene.ts, new page traditions.md). Fish have to be played on a bending rod, with shapes and lengths of their own (Fishing.ts, FishModels.ts). The use button and the hint show the icon of the action (Icons.ts). Found by a test: a catfish of 30 kg tore the line at its first run whatever the player did.
+
+## [2026-12-26] code | Tank, roller coaster, korbáč, windows
+
+A tank by the bunker LV/147 that can be stolen and fires (Tank.ts, Cannon.ts). A roller coaster on Templ, and every ride now costs €2, also at Hody (CoasterRules.ts). At the Šibačka the player holds a whip and can lash the girls. 66 houses and most halls had no windows, because the line between a house and its own garden counted as the boundary to a neighbour; plots are now joined to properties in the map builder. Found by a test: the message about the whip covered the one about a lost fight.

@@ -44,9 +44,12 @@ bins. What a house gets depends only on its id, so it never changes between visi
 Only 16 street pictures exist, so most windows stay a **guess**. The rules below are counted in those pictures; the user had found houses without windows, with too many, and with doors on the street that do not exist.
 
 - `frontBays`: street fronts of 9 to 12.4 m have two windows, one of 13.7 m has three. Other lengths follow from that (estimated).
-- `wallSide`: walls on the boundary to a neighbour have no windows, street and yard walls do. Every gable has a small window, as in all four pictures that show one.
+- `wallSide`: walls on the boundary to a neighbour have no windows (`cold`), street and yard walls do. Since 2026-12-26 a wall is `cold` only where the property of **somebody else** begins within 0.9 m. Cadastre plots are joined to the numbered house
+  they share the longest border with (borders measured, ownership estimated). Before, the line between a house and its own garden counted too, and 66 houses had no window at all. A house with nothing but cold walls keeps windows in its most open one.
+- A building with a front modelled by hand (`ownFrontOf`) gets generated windows on its other walls.
+- Every gable has a small window, as in all four pictures that show one.
 - The door is in the longest yard wall, near the street. It stands on the street only when a house has no free yard wall or a picture shows it (`door: 1`).
-- Sheds get a plank door and a small window towards the yard, halls a band of windows: which wall has them is a **guess**.
+- Sheds get a plank door and a small window towards the yard, long ones a window every 5 m, halls bands of windows: which wall has them is a **guess**. `tests/unit/windows.test.ts` finds every inhabited building without a window.
 
 ## Roadblocks
 
