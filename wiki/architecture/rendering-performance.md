@@ -55,4 +55,5 @@ High at the church: 844 / 785 (four directions). Memory of the page fell from 22
 
 - `SatelliteGround` loads Esri World Imagery tiles in the browser at zoom 17, or 18 with "fine ground" (four times the memory). Blocks that got no tile at all are hidden and tried again when the internet returns, see [offline play](offline-app.md).
 - `DayNight`: one day lasts 24 minutes. The light follows key colours by hour; `night` (0 to 1) drives lamps and lit windows.
+  Clouds, snow and shorter winter days are laid over it, see [weather](weather.md).
   `indoors` switches to warm, brighter light, because rooms were too dark at night.

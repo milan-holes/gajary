@@ -22,6 +22,8 @@ drawn, and nothing beyond 260 m. All plates share one texture, so hundreds of ca
 `pose` asks `world.pavingHeight` under each wheel and lifts and tilts the vehicle, softly while it moves. Until 2026-12-25 everything stood at height 0 while pavements are drawn at 10 to 17 cm, so
 bicycles were buried up to a third of the wheel. See [Paving](world-building.md#collisions-and-floors).
 
+Rain and snow take grip from the player's car: it starts, brakes and turns more slowly, and slides on snow when it is fast. See [weather](weather.md).
+
 ## Traffic
 
 `updateTrafficAI` leads cars and riders to and fro along named streets. They aim at a point a few metres ahead in their lane, so they hold it on long straight pieces: cars in the middle of

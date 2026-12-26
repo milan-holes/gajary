@@ -1,15 +1,15 @@
 ---
 title: "Traditions of the village"
 type: place
-summary: "The five customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented."
+summary: "The seven customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented."
 updated: 2026-12-26
-tracks: [src/gameplay/Calendar.ts, src/gameplay/feasts/*.ts, src/gameplay/Rides.ts, src/gameplay/CoasterRules.ts, src/entities/RideModels.ts, src/world/Fair.ts]
+tracks: [src/gameplay/Calendar.ts, src/gameplay/feasts/*.ts, src/gameplay/Rides.ts, src/gameplay/CoasterRules.ts, src/entities/RideModels.ts, src/world/Fair.ts, src/entities/Masks.ts, src/entities/Fireworks.ts]
 ---
 
 # Traditions of the village
 
 One feast on each game day, in the order of the year, beginning with Easter Monday (`FEASTS` in `Calendar.ts`). According to the comment there, customs and dates come from Gajarské noviny and gajary.sk; this page was written from
-the code on 2026-12-26 and those sources were not read again. Hours are shortened to fit a game day. People, words and exact spots are **invented**.
+the code on 2026-12-26 and those sources were not read again. Halloween and New Year's Eve were added on 2026-12-26 because the user asked for them; no source tells how Gajary keeps them, so their programme is **invented**. Hours are shortened to fit a game day. People, words and exact spots are **invented**.
 
 | Feast | Real day | Hours in the game | Where | What one does |
 |---|---|---|---|---|
@@ -17,6 +17,8 @@ the code on 2026-12-26 and those sources were not read again. Hours are shortene
 | Stavanie mája | 30 April | 15 to 21 | Lawn between church and community hall | Helps to raise the maypole |
 | Hody | Last Sunday in August | 12 to 22 | Templ | [Rides](#rides-on-templ), €2 each |
 | Gajarský Fičák | A Saturday in September | 9 to 19 | In front of the community hall | Rides in a vintage car, pulls the lorry |
+| Halloween | 31 October | 17 to 22 | Streets all over the village | [Trick or treat](#halloween) |
+| Silvester | 31 December | 20 to 1:30 | In front of the community hall | [Mulled wine, rockets, countdown](#new-years-eve) |
 | Pochovávanie basy | Shrove Tuesday | 17 to 23 | [Hall of the culture house](enterable-buildings.md) | Weeps, gets a doughnut |
 
 `Feasts` keeps the one that is on; each is a `Scene` with its cast (`Actor`), built the first time it is needed.
@@ -25,6 +27,18 @@ the code on 2026-12-26 and those sources were not read again. Hours are shortene
 
 Since 2026-12-26, a wish of the user. Near the houses of the Šibačka the player holds a plaited whip. Q (or the use button) lashes the nearest girl in front, before anybody else who stands there, so it never turns into a fight by mistake: no star,
 she squeals and laughs. Two girls stand at each house. Each house gives eggs and €5 once, all of them together €60. A female hero is doused with water as before, but can use the whip too. Lashing is the real custom; numbers and words are **invented**.
+
+## Halloween
+
+`Halloween.ts`. Groups of three to five children, each with a grown-up, go up and down the longer named streets. At most five groups exist at once, those nearest to the player: they appear within 95 m and go home beyond 125 m, so the
+village seems full without the cost. Seven costumes (`Masks.ts`). Pumpkins glow by about a hundred doors, at least 34 m apart; ringing there gives a sweet and some health, every fifth door a fright, ten sweets €50. Giving a group sweets costs €1.
+The lanterns take their turn among the lights of the street lamps, so no light is added to the scene.
+
+## New Year's Eve
+
+`Silvester.ts`. The only feast that goes on past midnight: `to` is 25.5, and `feastAt` counts its hours on from 24. Rockets go up all evening over gardens around the hall, people count the last ten seconds, and from 0:00 to about 0:50 the sky
+is full. The player can light six rockets for €5. `Fireworks.ts` draws each rocket in one draw call, at most 26 at once; bangs come later than the light, by the speed of sound. Whoever has asked the system for less motion gets
+a fifth of the flashes on the village.
 
 ## Rides on Templ
 

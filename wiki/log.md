@@ -50,3 +50,7 @@ People at the five feasts can be hit; they scream, run or hit back, and return (
 ## [2026-12-26] code | Tank, roller coaster, korbáč, windows
 
 A tank by the bunker LV/147 that can be stolen and fires (Tank.ts, Cannon.ts). A roller coaster on Templ, and every ride now costs €2, also at Hody (CoasterRules.ts). At the Šibačka the player holds a whip and can lash the girls. 66 houses and most halls had no windows, because the line between a house and its own garden counted as the boundary to a neighbour; plots are now joined to properties in the map builder. Found by a test: the message about the whip covered the one about a lost fight.
+
+## [2026-12-26] code | Halloween, New Year's Eve, weather
+
+Two more traditions (Halloween.ts, Silvester.ts, Masks.ts, Fireworks.ts); a feast can now last past midnight. Rain, snow, clouds and seasons (WeatherRules.ts, Weather.ts, new page weather.md): snow lies on every surface through the shared shader pieces of three.js, and the days of the cold half of the year are shorter.

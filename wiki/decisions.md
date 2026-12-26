@@ -11,6 +11,8 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-26, more traditions:** Halloween with children in masks in the village, and New Year's Eve with fireworks at night. See [Traditions](places/traditions.md#halloween).
+- **2026-12-26, weather:** it changes, with snow and rain. See [Weather](architecture/weather.md).
 - **2026-12-26, roller coaster:** one can ride on it, and every ride has to be paid for, on every attraction. See [Rides](places/traditions.md#rides-on-templ).
 - **2026-12-26, tank:** one by the military bunker that can be stolen and can fire. See [Tank](architecture/vehicles.md#the-tank).
 - **2026-12-26, Šibačka:** the player has a korbáč and can lash the girls. See [Korbáč](places/traditions.md#the-korbáč).

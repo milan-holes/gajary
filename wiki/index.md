@@ -22,6 +22,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Rendering and performance](architecture/rendering-performance.md): Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls.
 - [Runtime and main loop](architecture/runtime.md): How the page starts, what main.ts owns, the frame loop, keys, saving of settings, and names the test harness relies on.
 - [Vehicles](architecture/vehicles.md): Vehicle kinds, models near and far, traffic, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the tank, the view from the driver's seat, and how parked vehicles are placed.
+- [Weather and seasons](architecture/weather.md): Rain, snow, clouds and the seasons: when each comes, how snow is laid over every surface, which material flag keeps it off, and what is guessed.
 - [World building](architecture/world-building.md): How map data becomes roads, houses, fences, signs and colliders; which file draws what; how collisions and floors work.
 
 ## Map data
@@ -39,7 +40,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Špek](places/spek.md): The waters in the north of the village: fire-water basin, overgrown pond, channel, dam with footbridges; what is measured and what is guessed.
 - [Football ground ŠK Gajary](places/stadium.md): Pitch, court, stand and club building on Na Riadku and Športová, with exact pitch data, and what was read from which picture.
 - [Streets](places/streets.md): All 15 named streets: length, look, landmarks, stored street picture, and what is still missing on each.
-- [Traditions of the village](places/traditions.md): The five customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented.
+- [Traditions of the village](places/traditions.md): The seven customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented.
 - [Gajary, the village](places/village.md): Location, history in short, recent public works that change how the village looks, and useful Slovak terms.
 
 ## How to

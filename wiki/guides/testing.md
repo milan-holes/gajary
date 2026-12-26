@@ -30,12 +30,13 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `match`, `fight`: the rules, that each fist arrives at the face, and eight whole matches with fixed dice in which both sides score.
 - `street`: cars are solid, bus and cars stop for people, canals and sinking, the whole arrest. `corrections`: what the user found wrong on 2026-12-25 and must not come back: crossing fences, windows, court, office.
 - `gates`: gates, doorbells, gossipers, falling beside a wall. `minigames`: drinking, the contest and a whole race. `online`: two players and a real server, kick, ban, delete, what is stored. `release`: versions and changelog.
+- `weather`: snow only in winter, rain only outside it, no feast is rained off, and roads stay drivable.
 - `damage`: bodywork is dented where it was hit, and a repair makes it whole. `dialect`: every Slovak word of the game that sounds different in Záhoráčtina is in the dictionary of `src/zahoractina.ts`; new texts often need new words there. `feasts`: the calendar, the rides and the places of the traditions. `coaster`: it gets round, how fast, how long and at how many g. `tank`: its place, turning, aim, reloading and what a shell does. `windows`: no inhabited building without any.
 - `texts`: both languages, the start screen, settings, names, and that a report never holds the name of the character.
 - `browser/game`: start at a chosen place, walk, drive, wake a drunk, lose a fight, hit a villager, play a match, meet a roadblock, start and stop a mission,
   swim, catch a fish, climb the wall of the football ground, steal a scooter from its rider, see through the character's eyes, hide the mission box, meet the drunks of the night,
   open the report form, switch to English, be arrested, ride into a canal; no error may appear.
-- `browser/feasts`: the five [traditions](../places/traditions.md), a fight at each (people run, no child is hit, all come back), the whip at Easter, stealing and firing the tank, and the icon on the use button in six situations.
+- `browser/feasts`: the seven [traditions](../places/traditions.md), a fight at each (people run, no child is hit, all come back), the whip at Easter, sweets at Halloween, midnight on New Year's Eve, the weather key, stealing and firing the tank, and the icon on the use button in six situations.
 - `browser/village`: a second player on a real connection, a gate, doorbells, gossipers, a fight to the ground, beer and blur, both minigames, news, remembered settings.
 
 On the first run they found four fast-travel points inside walls.
