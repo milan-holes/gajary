@@ -22,6 +22,10 @@ export interface Look {
   bottoms: number;
   lower: 'trousers' | 'shorts' | 'skirt';
   shoes: number;
+  /** Hem of sleeves and shorts, for a football kit. */
+  trim?: number;
+  /** Knee-high socks, with shorts. */
+  socks?: number;
   beard?: boolean;
   glasses?: boolean;
   /** Skirt that follows the thighs, for somebody who sits. */
@@ -191,6 +195,7 @@ function buildGeometry(l: Look): THREE.BufferGeometry {
   const top = new THREE.Color(l.top);
   const accent = new THREE.Color(l.accent);
   const bottoms = new THREE.Color(l.bottoms);
+  const trim = new THREE.Color(l.trim ?? l.top);
   const shoes = new THREE.Color(l.shoes);
   const belt = new THREE.Color(0x2a211b);
   const f = l.build === 'f';
@@ -303,7 +308,8 @@ function buildGeometry(l: Look): THREE.BufferGeometry {
       A(1.442, 0.178, 0.04, top, up, B.spine, 0.5),
       A(1.41, 0.194, 0.052, top, up, B.spine, 0.2),
       A(1.35, 0.206, 0.053, top, up, lo, 0),
-      A(1.27, 0.217, 0.05, top, up, lo, 0),
+      ...(l.trim === undefined ? [] : [A(1.302, 0.212, 0.051, top, up, lo, 0), A(1.3, 0.212, 0.052, trim, up, lo, 0)]),
+      A(1.27, 0.217, 0.05, l.trim === undefined ? top : trim, up, lo, 0),
       A(1.262, 0.22, l.sleeves === 'long' ? 0.051 : 0.045, sleeve, up, lo, 0),
       A(1.19, 0.227, 0.045, sleeve, up, lo, 0.12),
       A(1.135, 0.232, 0.043, sleeve, up, lo, 0.5),
@@ -323,7 +329,8 @@ function buildGeometry(l: Look): THREE.BufferGeometry {
     // Legs
     const th = s > 0 ? B.thighL : B.thighR;
     const sh = s > 0 ? B.shinL : B.shinR;
-    const lowerCol = l.lower === 'trousers' ? bottoms : skin;
+    const knee = l.lower === 'trousers' ? bottoms : skin;
+    const lowerCol = l.socks === undefined ? knee : new THREE.Color(l.socks);
     const loose = l.lower === 'trousers' ? 1 : 0.82;
     const L = (y: number, x: number, r: number, color: THREE.Color, a: number, b: number, w: number, z = 0): Ring => ({
       x: s * x, y, z, rx: r * (y > 0.6 ? g : 1), rz: r * 1.1 * (y > 0.6 ? g : 1), color, skin: [a, b, w],
@@ -333,10 +340,12 @@ function buildGeometry(l: Look): THREE.BufferGeometry {
       L(0.88, 0.09, 0.087, bottoms, th, B.hips, 0.4),
       L(0.8, 0.093, 0.085, bottoms, th, sh, 0),
       L(0.68, 0.094, 0.075, bottoms, th, sh, 0),
-      L(0.58, 0.095, l.lower === 'shorts' ? 0.074 : 0.064, bottoms, th, sh, 0.1),
+      ...(l.trim === undefined ? [] : [L(0.627, 0.0945, 0.0745, bottoms, th, sh, 0.05), L(0.625, 0.0945, 0.0755, trim, th, sh, 0.05)]),
+      L(0.58, 0.095, l.lower === 'shorts' ? 0.074 : 0.064, l.trim === undefined ? bottoms : trim, th, sh, 0.1),
       L(0.572, 0.095, 0.062 * loose, l.lower === 'shorts' ? skin : bottoms, th, sh, 0.12),
-      L(0.5, 0.095, 0.058 * loose, lowerCol, th, sh, 0.5, 0.004),
-      L(0.43, 0.095, 0.056 * loose, lowerCol, th, sh, 0.9, -0.004),
+      L(0.5, 0.095, 0.058 * loose, knee, th, sh, 0.5, 0.004),
+      L(0.43, 0.095, 0.056 * loose, knee, th, sh, 0.9, -0.004),
+      ...(l.socks === undefined ? [] : [L(0.402, 0.095, 0.0562 * loose, knee, th, sh, 0.95, -0.007), L(0.4, 0.095, 0.061 * loose, lowerCol, th, sh, 0.95, -0.007)]),
       L(0.35, 0.095, 0.057 * loose, lowerCol, th, sh, 1, -0.012),
       L(0.22, 0.095, 0.05 * loose, lowerCol, th, sh, 1, -0.008),
       L(0.1, 0.095, 0.05 * (l.lower === 'trousers' ? 1.04 : 0.7), lowerCol, th, sh, 1, -0.004),

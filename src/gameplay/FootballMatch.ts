@@ -5,9 +5,12 @@ import { type Football, fromPitch, onPitch } from './Football';
 import { turnTo } from './Fight';
 import { FORMATION, MATCH_SECONDS, bestPass, dir, restart, reward, station, type Side, type Spot } from './MatchRules';
 
-/** Kits. The real colours of the club are not known here: a guess. */
-export const HOME_KIT: Partial<Look> = { top: 0x1f56a8, accent: 0xf2f2ee, sleeves: 'short', bottoms: 0xf0efe9, lower: 'shorts', shoes: 0x1b1b1d };
-const GUEST_KIT: Partial<Look> = { top: 0xb3282d, accent: 0x1b1b1d, sleeves: 'short', bottoms: 0x1d1e22, lower: 'shorts', shoes: 0xe8e6e0 };
+/**
+ * Our kit in the colours of the club, blue and red: the royal blue shirt with red trim and the blue socks are read from photographs of 2019. The shorts
+ * were black there; blue with a red hem is the wish of the user. The guests wear the grey and orange of the team in the same photographs.
+ */
+export const HOME_KIT: Partial<Look> = { top: 0x1c45b4, accent: 0xd0242b, trim: 0xd0242b, sleeves: 'short', bottoms: 0x1c45b4, lower: 'shorts', socks: 0x1f55c4, shoes: 0x1b1b1d };
+export const GUEST_KIT: Partial<Look> = { top: 0x858a91, accent: 0xe07a2c, trim: 0xe07a2c, sleeves: 'short', bottoms: 0x74797f, lower: 'shorts', socks: 0x1d1e22, shoes: 0xc9482c };
 const KEEPERS: Partial<Look>[] = [{ top: 0xe0b31f, bottoms: 0x1b1b1d }, { top: 0x3f9a4d, bottoms: 0x1b1b1d }];
 
 interface Footballer extends Spot {

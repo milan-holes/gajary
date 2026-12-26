@@ -2,11 +2,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GajaryWorld } from '../../src/world/GajaryWorld';
 import { PITCH } from '../../src/world/Stadium';
 import { Football, fromPitch } from '../../src/gameplay/Football';
-import { FootballMatch } from '../../src/gameplay/FootballMatch';
+import { FootballMatch, GUEST_KIT, HOME_KIT } from '../../src/gameplay/FootballMatch';
 import { FORMATION, MATCH_SECONDS, bestPass, restart, reward, station } from '../../src/gameplay/MatchRules';
 
 /** The pitch alone: nothing to bump into. */
 const field = { resolveCircleCollision: (x: number, z: number) => ({ x, z, hit: false, nx: 0, nz: 0 }) } as unknown as GajaryWorld;
+
+describe('kits', () => {
+  const is = (c: number | undefined) => { const [r, g, b] = [c! >> 16, (c! >> 8) & 255, c! & 255]; return b > 2 * r && b > g ? 'blue' : r > 2 * g && r > 2 * b ? 'red' : 'other'; };
+  it('ours is blue and red, and the guests cannot be mistaken for it', () => {
+    expect([HOME_KIT.top, HOME_KIT.bottoms, HOME_KIT.socks, HOME_KIT.trim].map(is)).toEqual(['blue', 'blue', 'blue', 'red']);
+    expect([GUEST_KIT.top, GUEST_KIT.bottoms].map(is)).toEqual(['other', 'other']);
+  });
+});
 
 function playMatch() {
   const ball = new Football(field);
