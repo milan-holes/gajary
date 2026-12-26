@@ -40,7 +40,7 @@ export class CalendarPanel {
 
   /** What is on today, for the button. */
   public update(): void {
-    const { day, hour } = this.now(), f = feastOn(day), on = feastNow(day, hour) === f, over = hour >= f.to;
+    const { day, hour } = this.now(), now = feastNow(day, hour), f = now ?? feastOn(day), on = now !== null, over = !on && hour >= f.to;
     const next = over ? feastOn(day + 1) : f;
     const text = ` ${tr(next.sk, next.en)} · ${on ? tr('práve teraz', 'right now') : over ? tr('zajtra', 'tomorrow') : `${f.from}:00`}${touchOn() ? '' : ' [I]'}`;
     if (text === this.shown) return;

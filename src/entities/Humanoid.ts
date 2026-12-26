@@ -386,6 +386,9 @@ function buildGeometry(l: Look): THREE.BufferGeometry {
 
 const sharedMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0, side: THREE.DoubleSide });
 
+// People brush the snow off
+sharedMaterial.userData.bare = 1;
+
 let headlessMaterial: THREE.Material | null = null;
 
 /** The same material, with everything that hangs on the head bone cut away. */

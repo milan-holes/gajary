@@ -19,7 +19,9 @@ export interface FeastHost {
   heal(hp: number): void;
   banner(title: string, text: string, ms: number): void;
   place(x: number, z: number, yaw?: number): void;
-  sound(what: 'scream' | 'swish' | 'lash' | 'squeal' | 'splash' | 'heave' | 'done' | 'chime' | 'horn' | 'drink'): void;
+  sound(what: 'scream' | 'swish' | 'lash' | 'squeal' | 'splash' | 'heave' | 'done' | 'chime' | 'horn' | 'drink' | 'doorbell' | 'beep' | 'bells'): void;
+  /** A rocket goes up or bursts there. */
+  bang(what: 'whizz' | 'bang', x: number, z: number, size: number): void;
 }
 
 export type Act = 'stand' | 'chat' | 'clap' | 'dance' | 'cheer' | 'play' | 'bass' | 'lift' | 'swish' | 'weep' | 'sit' | 'walk';
@@ -100,6 +102,16 @@ export abstract class Scene {
     this.cast.push(a);
     this.group.add(body.root);
     return a;
+  }
+
+  /** Somebody goes home before the feast is over. */
+  protected dismiss(a: Actor): void {
+    const i = this.cast.indexOf(a);
+    if (i < 0) return;
+    this.cast.splice(i, 1);
+    if (this.said?.who === a) this.said = null;
+    this.group.remove(a.body.root);
+    a.body.dispose();
   }
 
   /** The double bass beside its player. */

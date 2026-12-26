@@ -19,6 +19,7 @@ export interface HudCallbacks {
   onStopMission: () => void;
   onToggleSatellite: () => boolean;
   onCycleTime: () => void;
+  onCycleWeather: () => void;
   onFastTravel: (x: number, z: number, label: string, yaw?: number) => void;
   onSetWaypoint: (x: number, z: number) => void;
 }
@@ -158,6 +159,7 @@ export class HudAndStreetView {
       this.cb.onCycleTime();
     });
 
+    document.getElementById('btn-weather')!.addEventListener('click', () => this.cb.onCycleWeather());
     document.getElementById('btn-streetview')!.addEventListener('click', () => {
       this.toggleStreetView();
     });
@@ -228,6 +230,15 @@ export class HudAndStreetView {
     if (text === this.clockText) return;
     this.clockText = text;
     document.getElementById('btn-time')!.textContent = text;
+  }
+
+  private weatherText = '';
+
+  public updateWeather(icon: string, auto: boolean): void {
+    const text = `${icon}${auto ? '' : '📌'}${key('M')}`;
+    if (text === this.weatherText) return;
+    this.weatherText = text;
+    document.getElementById('btn-weather')!.textContent = text;
   }
 
   /** Shown while the browser has not handed the mouse to the game. */

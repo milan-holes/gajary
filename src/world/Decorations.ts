@@ -119,7 +119,7 @@ export function hangBells(fronts: HouseFront[], kit: Kit): Bell[] {
     const g = kit.at(x, z, Math.atan2(nx, nz));
     g.box(0.09, 0.14, 0.03, at, doorY + 1.2, 0.015, 0xe8e4d8).box(0.04, 0.04, 0.02, at, doorY + 1.25, 0.035, 0x8a2f2a);
     const p = g.p(at, 0, 0.35);
-    out.push({ x: p[0], z: p[2], y: doorY + 1.9, gate: false });
+    out.push({ x: p[0], z: p[2], y: doorY + 1.9, gate: false, away: id % 2 ? -1 : 1 });
   }
   return out;
 }

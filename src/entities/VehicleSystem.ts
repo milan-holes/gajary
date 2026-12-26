@@ -283,6 +283,8 @@ export class VehicleSystem {
   private textures: TextureBundle;
   private smokeParticles: { mesh: THREE.Mesh; life: number; vx: number; vy: number; vz: number }[] = [];
   private smokeGeo = new THREE.SphereGeometry(0.35, 6, 6);
+  /** What tyres hold on to: 1 on a dry road, less in rain and snow. */
+  public grip = 1;
   private smokeMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.55 });
   private nightLightsOn = false;
   /** Everything that is not parked, renewed every frame. */
@@ -1178,13 +1180,16 @@ export class VehicleSystem {
     const spec = v.spec;
     const grounded = v.y <= this.world.getRampHeight(v.x, v.z) + 0.15;
 
+    // Tracks bite into anything
+    const hold = spec.tracks ? 1 : this.grip;
+
     // Acceleration / Braking / Reverse
     if (grounded) {
       if (ctrl.throttle > 0.01) {
-        v.speed += spec.accel * ctrl.throttle * dt;
+        v.speed += spec.accel * ctrl.throttle * (0.35 + 0.65 * hold) * dt;
       } else if (ctrl.throttle < -0.01) {
         if (v.speed > 1.5) {
-          v.speed -= spec.accel * 1.9 * dt; // Brake strongly
+          v.speed -= spec.accel * 1.9 * hold * dt; // Brake strongly
         } else {
           v.speed += spec.accel * 0.65 * ctrl.throttle * dt; // Reverse
         }
@@ -1195,7 +1200,7 @@ export class VehicleSystem {
       }
 
       if (ctrl.handbrake) {
-        v.speed *= Math.max(0, 1 - dt * 2.2);
+        v.speed *= Math.max(0, 1 - dt * 2.2 * hold);
       }
     }
 
@@ -1208,7 +1213,7 @@ export class VehicleSystem {
     const speedFactor = spec.tracks ? 0.85 : THREE.MathUtils.clamp(Math.abs(v.speed) / 7.5, 0, 1);
     const reverseSign = v.speed >= -0.1 ? 1 : -1;
     const targetSteer = ctrl.steer;
-    v.steerAngle = THREE.MathUtils.lerp(v.steerAngle, targetSteer, Math.min(1, dt * 11));
+    v.steerAngle = THREE.MathUtils.lerp(v.steerAngle, targetSteer, Math.min(1, dt * 11 * hold * hold));
 
     const driftBoost = !spec.bike && !spec.tracks && ctrl.handbrake && Math.abs(v.speed) > 8 ? 1.48 : 1.0;
     if (grounded) {
@@ -1216,7 +1221,7 @@ export class VehicleSystem {
     }
 
     // Lateral drift slip
-    const drifting = grounded && !spec.bike && !spec.tracks && ctrl.handbrake && Math.abs(v.speed) > 9 && Math.abs(ctrl.steer) > 0.15;
+    const drifting = grounded && !spec.bike && !spec.tracks && (ctrl.handbrake || (hold < 0.75 && Math.abs(v.speed) > 14)) && Math.abs(v.speed) > 9 && Math.abs(ctrl.steer) > 0.15;
     if (drifting) {
       v.lateralSpeed = THREE.MathUtils.lerp(v.lateralSpeed, -ctrl.steer * v.speed * 0.34, dt * 6);
       if (Math.random() < 0.55) {

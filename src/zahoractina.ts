@@ -74,6 +74,9 @@ zobudiť=zbudzit zostaňte=zostante zostavení=zestavení zrazil=zraziu zrazila=
 žlté=žuté žltých=žutých žrďami=žrdzama
 kaziť=kazit navíjať=navíjat nebudeš=nebudeš nesmie=nesmí voľný=volný
 výstrel=výstrel vlastné=vuastní dievčatám=dzífčatom korbáčom=kocarem stačilo=stačiuo susedom=súsedom nechytíš=nechycíš
+uliciach=ulicách vyrezávanými=vyrezávanýma tekvicami=tykvama tekvica=tykva svieti=svící strašidlám=strašidlom príde=prinde vínom=vínem odpáľ=odpál
+sladkosti=sladkosci poriadne=porádne cukríkov=cukríkú zdravia=zdraví šťastia=šťascí knôt=knot najlepšie=najlepší polnoc=púnoc ubehol=ubjehel
+počasie=počasí dážď=déšč obdobia=období
 `;
 
 /** Words the sound rules would spoil: names, loan words and everyday words people say the Slovak way. */
@@ -82,6 +85,7 @@ analytics apríla autíčka bude budeš budov build calypso classic close contro
 ide ideme ideš jeden každej kde kolotočári kolotoče kostelník labute lak lásky lls low mail malacky matelko matelku medium nebude neprejdeš obnov
 pizzeria pizzerie plyn profil reklamy reťazák reťazáku šlahačka študentka štýl telocvičňa templ trať ťukaj ťukni úder view vklad vkladu volant
 zvestovania
+malým decembra zvonil plachte vystrašil strašidlo
 `;
 
 /** Two or three words that become something else together. */

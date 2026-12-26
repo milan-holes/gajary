@@ -15,12 +15,14 @@ interface Game {
   missions: { activeMission: { title: string } | null };
   startMission(): void;
   stopMission(): void;
-  vehicleSystem: { damage: { has(v: Machine): boolean }; vehicles: Machine[]; spawnVehicle(kind: string, x: number, z: number, yaw: number, colour: number, plate: string): Machine };
+  weather: { sky: string; cover: number };
+  weatherNow(dt: number, elapsed: number): void;
+  vehicleSystem: { grip: number; damage: { has(v: Machine): boolean }; vehicles: Machine[]; spawnVehicle(kind: string, x: number, z: number, yaw: number, colour: number, plate: string): Machine };
   riders: { list: { v: Machine; body: { root: { visible: boolean } } }[] };
   activeVehicle: Machine | null;
   activities: {
     rides: { on: { left: number; plan: { id: string } } | null; list: { plan: { id: string; x: number; z: number; gate: { x: number; z: number } } }[] };
-    feasts: { now: { feast: { id: string }; cast: Actor[]; calls?: { x: number; z: number; done: boolean }[]; use(x: number, z: number): boolean } | null };
+    feasts: { now: { feast: { id: string }; cast: Actor[]; calls?: { x: number; z: number; done: boolean }[]; doors?: { x: number; z: number; done: boolean }[]; battery?: { x: number; z: number }; works?: { flying: number }; use(x: number, z: number): boolean } | null };
     drinking: { level: number };
     race: { running: boolean; signUp: { x: number; z: number }; drivers: { me: boolean; s: number; v: Machine }[]; course: { length: number; point(s: number): { x: number; z: number; yaw: number } } };
     beer: { contest: { round: number; pause: number; mark: number; zone: number; lives: number; over: string | null } | null; place: { x: number; z: number } };

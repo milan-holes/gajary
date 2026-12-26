@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { ColliderBox, GajaryMapData, PoiData, RoadData } from '../types';
 import type { TextureBundle, WallStyle } from '../textures';
+import type { Feast } from '../gameplay/Calendar';
 import { SatelliteGround } from './SatelliteGround';
 import { HERO_BUILDING_IDS, OWN_FRONT_IDS, ownFrontOf, buildPhase2HeroLandmarks } from './HeroLandmarks';
 import { MapIndex, MeshBucket, addBuilding, closestOnSegment, pointInPolygon, type HouseFront } from './Footprint';
@@ -491,6 +492,7 @@ export class GajaryWorld {
       const uv = geo.attributes.uv;
       for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * look.scale, uv.getY(i) * look.scale);
       const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: look.map, color: look.color, side: THREE.DoubleSide }));
+      mesh.material.userData.bare = 0.4;
       mesh.position.y = look.y;
       mesh.receiveShadow = true;
       this.group.add(mesh);
@@ -673,12 +675,14 @@ export class GajaryWorld {
       }
     });
 
-    const addMerged = (geos: THREE.BufferGeometry[], map: THREE.Texture) => {
+    // Snow is driven and trodden to slush: `bare` says how much of the road still shows
+    const addMerged = (geos: THREE.BufferGeometry[], map: THREE.Texture, bare = 0.5) => {
       if (!geos.length) return;
       const mesh = new THREE.Mesh(
         mergeGeometries(geos, false),
         new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide })
       );
+      (mesh.material as THREE.Material).userData.bare = bare;
       mesh.receiveShadow = true;
       this.group.add(mesh);
       geos.forEach((g) => g.dispose());
@@ -686,8 +690,8 @@ export class GajaryWorld {
     addMerged(paverGeos, this.textures.paverGrey);
     addMerged(gravelGeos, this.textures.gravel);
     addMerged(concreteGeos, this.textures.concretePlates);
-    addMerged(grassGeos, this.textures.grassBase);
-    addMerged(asphaltGeos, this.textures.asphaltSide);
+    addMerged(grassGeos, this.textures.grassBase, 0.1);
+    addMerged(asphaltGeos, this.textures.asphaltSide, 0.66);
   }
 
   private buildBuildings(): void {
@@ -1110,6 +1114,14 @@ export class GajaryWorld {
     });
   }
 
+  private readonly crownMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+
+  /** Leaves turn in autumn and are gone in winter: the colour multiplies the green of each crown. */
+  public setSeason(season: Feast['season']): void {
+    const [r, g, b] = ({ spring: [1, 1.08, 0.95], summer: [1, 1, 1], autumn: [2.3, 1.02, 0.45], winter: [1.15, 0.7, 0.95] } as const)[season];
+    this.crownMat.color.setRGB(r, g, b);
+  }
+
   private buildStreetFurnitureAndTrees(): void {
     this.buildProps();
     // 1. Real benches around church park & Spoločenský dom
@@ -1178,7 +1190,8 @@ export class GajaryWorld {
       const v = new THREE.Vector3().fromBufferAttribute(fp, i).normalize();
       farCrown.attributes.normal.setXYZ(i, v.x, v.y, v.z);
     }
-    const crownMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    const crownMat = this.crownMat;
+    crownMat.userData.bare = -0.8;
     const leaf = new THREE.Color();
     const dummy = new THREE.Object3D();
     for (const spots of cells.values()) {

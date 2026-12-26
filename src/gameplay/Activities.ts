@@ -71,7 +71,13 @@ export class Activities {
       place: (x, z, yaw) => host.place(x, z, yaw),
       sound: (what) => ({
         scream: () => sound.playScream(), swish: () => sound.playSwish(), lash: () => sound.playLash(), squeal: () => sound.playSqueal(), splash: () => sound.playSplash(0.5), heave: () => sound.playHeave(), done: () => sound.playMissionComplete(), chime: () => sound.playChime(), horn: () => sound.playHorn(), drink: () => sound.playDrink(),
+        doorbell: () => sound.playDoorbell(), beep: () => sound.playBeep(false), bells: () => sound.playBells(),
       })[what](),
+      bang: (what, x, z, size) => {
+        const away = Math.hypot(x - peds.state.x, z - peds.state.z);
+        if (what === 'whizz') sound.playWhizz(away);
+        else sound.playBang(away, size);
+      },
     });
     this.group.add(this.beer.group, this.race.group, this.gossips.group, this.rides.group, this.feasts.group);
     this.vehicles = vehicles;

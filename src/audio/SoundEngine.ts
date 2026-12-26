@@ -260,15 +260,17 @@ export class SoundEngine {
     else for (let i = 0; i < 3 + Math.random() * 3; i++) later(i * 95, () => this.blip('sine', 3100 * pitch, 4200 * pitch, 0.012 * v, 0.06));
   }
 
+  private makeNoise(ctx: AudioContext): AudioBuffer {
+    const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), data = noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    return noise;
+  }
+
   /** A burst of filtered noise. */
   private hiss(volume: number, seconds: number, from: number, to: number): void {
     if (!this.ctx || this.ctx.state !== 'running') return;
     const { ctx } = this, now = ctx.currentTime;
-    if (!this.noise) {
-      this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-      const data = this.noise.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    }
+    this.noise ??= this.makeNoise(ctx);
     const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     s.buffer = this.noise;
     f.type = 'bandpass';
@@ -279,6 +281,50 @@ export class SoundEngine {
     s.connect(f).connect(g).connect(ctx.destination);
     s.start(now, Math.random() * 0.3);
     s.stop(now + seconds + 0.02);
+  }
+
+  private falling: GainNode | null = null;
+
+  /** Rain, 0 … 1; softer under a roof. */
+  public setRain(level: number): void {
+    if (!this.ctx || this.ctx.state !== 'running' || (!this.falling && level <= 0)) return;
+    const { ctx } = this;
+    if (!this.falling) {
+      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter();
+      s.buffer = this.noise ??= this.makeNoise(ctx);
+      s.loop = true;
+      f.type = 'highpass';
+      f.frequency.value = 1100;
+      this.falling = ctx.createGain();
+      this.falling.gain.value = 0;
+      s.connect(f).connect(this.falling).connect(ctx.destination);
+      s.start();
+    }
+    this.falling.gain.setTargetAtTime(level * 0.028, ctx.currentTime, 0.4);
+  }
+
+  /** A rocket goes up `distance` metres away. */
+  public playWhizz(distance: number): void {
+    const near = Math.max(0, 1 - distance / 160);
+    if (near > 0) this.hiss(0.05 * near, 0.7, 900, 3200);
+  }
+
+  /** It bursts: the bang comes later than the light. */
+  public playBang(distance: number, size: number): void {
+    const near = Math.max(0.05, 1 - distance / 650) * size;
+    window.setTimeout(() => {
+      this.hiss(0.2 * near, 0.5, 900, 90);
+      this.blip('sine', 110, 38, 0.2 * near, 0.35);
+      if (Math.random() < 0.4) for (let i = 0; i < 9; i++) window.setTimeout(() => this.hiss(0.04 * near, 0.04, 3600, 1800), 350 + Math.random() * 700);
+    }, (distance / 340) * 1000);
+  }
+
+  /** Bells of the church at midnight. */
+  public playBells(): void {
+    for (let i = 0; i < 12; i++) window.setTimeout(() => {
+      const f = [196, 233, 262][i % 3];
+      for (const [k, v] of [[1, 0.05], [2.02, 0.03], [2.76, 0.018], [5.4, 0.008]]) this.blip('sine', f * k, f * k * 0.998, v, 1.9 / Math.sqrt(k));
+    }, i * 720);
   }
 
   /** Two-tone chime before a stop is announced. */

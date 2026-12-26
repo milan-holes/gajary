@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { MapMeta } from '../types';
+import { weathered } from './Weather';
 import { settings } from '../settings';
 
 function lonToTileX(lon: number, z: number): number {
@@ -87,6 +88,7 @@ export class SatelliteGround {
         const mat = new THREE.MeshLambertMaterial({ map: tex });
         // Seen from eye height the raw orthophoto is far too dark and contrasty: lift the shadows.
         mat.onBeforeCompile = (shader) => {
+          weathered(shader, mat);
           shader.fragmentShader = shader.fragmentShader.replace(
             '#include <map_fragment>',
             '#include <map_fragment>\n diffuseColor.rgb = pow(diffuseColor.rgb, vec3(0.72)) * 0.86 + vec3(0.035, 0.036, 0.02);'

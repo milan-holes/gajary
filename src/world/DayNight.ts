@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { feastOn } from '../gameplay/Calendar';
+import { SIGN, type Sky } from '../gameplay/WeatherRules';
 import { settings } from '../settings';
 
 /** One game day lasts this many real seconds. */
@@ -39,6 +41,21 @@ const STOPS = [6.8, 12, 19.4, 23];
 const SUNRISE = 5.6;
 const SUNSET = 20.3;
 
+/**
+ * The hours above are those of a summer day. On days of other seasons the sun rises and sets when it does in Gajary (48.5° N) then: the hour is stretched to the one of
+ * the summer day with the same light.
+ */
+const stretch = (h: number, from: number[], to: number[]): number => {
+  let i = 1;
+  while (i < from.length - 1 && h > from[i]) i++;
+  return to[i - 1] + ((h - from[i - 1]) / (from[i] - from[i - 1])) * (to[i] - to[i - 1]);
+};
+const SUMMER = [0, SUNRISE, 13, SUNSET, 24];
+const daylight = (day: number): number[] => {
+  const { sun } = feastOn(day);
+  return sun ? [0, sun[0], (sun[0] + sun[1]) / 2, sun[1], 24] : SUMMER;
+};
+
 export interface DayNightTargets {
   scene: THREE.Scene;
   sun: THREE.DirectionalLight;
@@ -63,6 +80,12 @@ export class DayNight {
   private readonly lightDir = new THREE.Vector3(0.4, 0.8, 0.4);
   private target: number | null = null;
   private lampTimer = 0;
+  /** What the weather adds: clouds 0 … 1, falling rain or snow 0 … 1, white ground 0 … 1. */
+  public readonly weather = { sky: 'clear' as Sky, cloud: 0, falling: 0, cover: 0 };
+  /** Lights that move about, such as children with lanterns: they take their turn among the lamps. */
+  public lanterns: { x: number; y: number; z: number }[] = [];
+  /** Light of fireworks on the village, 0 … 1. */
+  public flash = 0;
   /** The player stands in a lit room. */
   public indoors = false;
 
@@ -85,6 +108,7 @@ export class DayNight {
         moonDir: { value: new THREE.Vector3() },
         night: { value: 0 },
         time: { value: 0 },
+        cloud: { value: 0 },
       },
       vertexShader: `
         varying vec3 vDir;
@@ -95,7 +119,7 @@ export class DayNight {
       fragmentShader: `
         varying vec3 vDir;
         uniform vec3 top, horizon, sunCol, sunDir, moonDir;
-        uniform float night, time;
+        uniform float night, time, cloud;
         float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float noise(vec2 p) {
           vec2 i = floor(p), f = fract(p);
@@ -108,24 +132,25 @@ export class DayNight {
           float h = max(d.y, 0.0);
           vec3 c = mix(horizon, top, pow(smoothstep(0.0, 0.62, h), 0.62));
           float s = max(dot(d, sunDir), 0.0);
-          float up = smoothstep(-0.12, 0.03, sunDir.y);
+          float up = smoothstep(-0.12, 0.03, sunDir.y) * (1.0 - cloud) * (1.0 - cloud);
           c += sunCol * (pow(s, 7.0) * 0.16 + pow(s, 90.0) * 0.35) * up;
           c += vec3(1.0, 0.95, 0.85) * smoothstep(0.99965, 0.9998, s) * 5.0 * up;
           float m = dot(d, moonDir);
-          float disc = smoothstep(0.99972, 0.99982, m);
+          float disc = smoothstep(0.99972, 0.99982, m) * (1.0 - cloud);
           c = mix(c, vec3(0.86, 0.88, 0.92), disc * night);
-          c += vec3(0.35, 0.42, 0.6) * pow(max(m, 0.0), 240.0) * 0.35 * night;
+          c += vec3(0.35, 0.42, 0.6) * pow(max(m, 0.0), 240.0) * 0.35 * night * (1.0 - 0.7 * cloud);
           if (d.y > 0.02) {
             vec2 g = d.xz / (d.y + 0.35) * 110.0;
             vec2 cell = floor(g);
             float r = hash(cell);
             vec2 o = fract(g) - 0.5 - (vec2(hash(cell + 3.0), hash(cell + 9.0)) - 0.5) * 0.7;
             float star = step(0.93, r) * smoothstep(0.13, 0.0, length(o)) * (0.4 + 0.6 * hash(cell + 5.0));
-            c += vec3(star) * night * smoothstep(0.02, 0.25, d.y) * (0.8 + 0.2 * sin(time * 2.0 + r * 90.0)) * (1.0 - disc);
+            c += vec3(star) * night * (1.0 - cloud) * smoothstep(0.02, 0.25, d.y) * (0.8 + 0.2 * sin(time * 2.0 + r * 90.0)) * (1.0 - disc);
             vec2 q = d.xz / (d.y + 0.16) * 0.9 + time * 0.0022;
-            float cl = smoothstep(0.52, 0.8, fbm(q * 1.7)) * smoothstep(0.03, 0.22, d.y);
+            float cl = smoothstep(0.52 - 0.5 * cloud, 0.8 - 0.2 * cloud, fbm(q * 1.7)) * smoothstep(0.03, 0.22, d.y);
             vec3 lit = mix(mix(horizon, vec3(1.0), 0.75), horizon * 1.25 + 0.02, max(night, 1.0 - smoothstep(-0.02, 0.28, sunDir.y)));
-            c = mix(c, lit, cl * 0.62 * (1.0 - night * 0.6));
+            lit = mix(lit, horizon * (0.72 + 0.4 * fbm(q * 3.1 + 5.0)), cloud);
+            c = mix(c, lit, cl * (0.62 + 0.3 * cloud) * (1.0 - night * 0.6));
           }
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
@@ -173,7 +198,7 @@ export class DayNight {
 
   /** Jump forward to the next of morning, noon, sunset, night, and past midnight when there is something to see then. */
   public skip(): void {
-    const next = [...STOPS, ...(settings.nightDrunks ? [24.2] : [])].find((s) => s > this.hour + 0.4) ?? STOPS[0] + 24;
+    const next = [...STOPS, ...(settings.nightDrunks ? [24.2] : [])].map((s) => (s > 24 ? s : stretch(s, SUMMER, daylight(this.day)))).find((s) => s > this.hour + 0.4) ?? stretch(STOPS[0], SUMMER, daylight(this.day + 1)) + 24;
     this.target = next;
   }
 
@@ -197,8 +222,15 @@ export class DayNight {
   }
 
   public icon(): string {
-    if (this.hour < SUNRISE || this.hour > SUNSET + 0.6) return '🌙';
-    return this.hour < 7.5 || this.hour > 18.6 ? '🌅' : '☀️';
+    const h = this.sunHour, { sky } = this.weather;
+    if (sky === 'rain' || sky === 'snow') return SIGN[sky];
+    if (h < SUNRISE || h > SUNSET + 0.6) return '🌙';
+    return h < 7.5 || h > 18.6 ? '🌅' : SIGN[sky];
+  }
+
+  /** The hour of a summer day with the light of now. */
+  private get sunHour(): number {
+    return stretch(this.hour, daylight(this.day), SUMMER);
   }
 
   public update(dt: number, elapsed: number, focus: { x: number; z: number }, car: { x: number; y: number; z: number; yaw: number; height: number } | null): void {
@@ -225,7 +257,7 @@ export class DayNight {
     this.lampTimer -= dt;
     if (this.lampTimer <= 0) {
       this.lampTimer = 0.4;
-      const near = this.t.lamps
+      const near = (this.lanterns.length ? [...this.lanterns, ...this.t.lamps] : this.t.lamps)
         .map((l) => ({ l, d: (l.x - focus.x) ** 2 + (l.z - focus.z) ** 2 }))
         .sort((a, b) => a.d - b.d)
         .slice(0, this.pool.length);
@@ -243,30 +275,37 @@ export class DayNight {
   }
 
   private apply(): void {
-    let i = KEYS.findIndex((k) => k.h > this.hour);
+    const hour = this.sunHour, { cloud, falling, cover } = this.weather;
+    let i = KEYS.findIndex((k) => k.h > hour);
     if (i < 1) i = KEYS.length - 1;
     const a = KEYS[i - 1], b = KEYS[i];
-    const k = THREE.MathUtils.smoothstep(this.hour, a.h, b.h);
+    const k = THREE.MathUtils.smoothstep(hour, a.h, b.h);
     const col = (p: 'top' | 'horizon' | 'sun' | 'hemi' | 'ground', out: THREE.Color) => out.setHex(a[p]).lerp(scratch.setHex(b[p]), k);
     const num = (p: 'sunI' | 'hemiI' | 'amb' | 'fog' | 'night') => a[p] + (b[p] - a[p]) * k;
 
-    const u = this.dome.material.uniforms as Record<'top' | 'horizon' | 'sunCol', THREE.IUniform<THREE.Color>> & Record<'sunDir' | 'moonDir', THREE.IUniform<THREE.Vector3>> & Record<'night', THREE.IUniform<number>>;
+    const u = this.dome.material.uniforms as Record<'top' | 'horizon' | 'sunCol', THREE.IUniform<THREE.Color>> & Record<'sunDir' | 'moonDir', THREE.IUniform<THREE.Vector3>> & Record<'night' | 'cloud', THREE.IUniform<number>>;
     col('top', u.top.value);
     col('horizon', u.horizon.value);
     col('sun', u.sunCol.value);
+    u.cloud.value = cloud;
+    // Under clouds the sky is one grey, as bright as the hour allows
+    for (const c of [u.top.value, u.horizon.value]) {
+      const l = (c.r + c.g + c.b) / 3;
+      c.lerp(scratch.setRGB(l * 0.86, l * 0.9, l * 0.97), cloud * 0.85);
+    }
     this.fog.color.copy(u.horizon.value);
     // Haze hides the edge of what is drawn
-    this.fog.density = Math.max(num('fog'), 1.7 / settings.view);
+    this.fog.density = Math.max(num('fog') * (1 + cloud * 0.35 + falling * 1.9), 1.7 / settings.view);
     this.night = num('night');
     u.night.value = this.night * this.night;
 
     // Summer sun over 48.5°N: up in the east (+X), highest in the south (+Z), down in the west
-    const day = (this.hour - SUNRISE) / (SUNSET - SUNRISE);
+    const day = (hour - SUNRISE) / (SUNSET - SUNRISE);
     const arc = day * Math.PI;
     const sunDir = u.sunDir.value;
     sunDir.set(Math.cos(arc) * 0.92, Math.sin(arc) * 0.86 - 0.02, 0.28 + Math.sin(arc) * 0.3).normalize();
     if (day < 0 || day > 1) sunDir.set(day < 0 ? 0.9 : -0.9, -0.4, 0.2).normalize();
-    const nightArc = (((this.hour - SUNSET + 24) % 24) / (24 - SUNSET + SUNRISE)) * Math.PI;
+    const nightArc = (((hour - SUNSET + 24) % 24) / (24 - SUNSET + SUNRISE)) * Math.PI;
     const moonDir = u.moonDir.value;
     moonDir.set(Math.cos(nightArc) * 0.8, 0.28 + Math.sin(nightArc) * 0.45, 0.5).normalize();
 
@@ -277,17 +316,19 @@ export class DayNight {
     col('sun', this.t.sun.color);
     // Fade across the hand-over so the light source never jumps visibly
     const edge = useSun ? Math.min(day, 1 - day) * 22 : Math.min(1, Math.min(nightArc, Math.PI - nightArc) * 6);
-    this.t.sun.intensity = num('sunI') * THREE.MathUtils.clamp(edge, 0, 1);
+    this.t.sun.intensity = num('sunI') * THREE.MathUtils.clamp(edge, 0, 1) * (1 - cloud * 0.78);
     col('hemi', this.t.hemi.color);
     col('ground', this.t.hemi.groundColor);
-    this.t.hemi.intensity = num('hemiI');
+    this.t.hemi.intensity = num('hemiI') * (1 - cloud * 0.08);
+    // Snow throws the light back up
+    this.t.hemi.groundColor.lerp(scratch.copy(this.t.hemi.color), cover * 0.35);
     if (this.indoors) {
       // The lamps of the room: warm and bright also when it is night outside
       this.t.hemi.color.lerp(scratch.setHex(0xfff1dc), this.night);
       this.t.hemi.groundColor.lerp(scratch.setHex(0x9a8468), this.night);
       this.t.hemi.intensity = Math.max(1.7, num('hemiI'));
     }
-    this.t.ambient.intensity = num('amb');
+    this.t.ambient.intensity = num('amb') + this.flash * 0.9;
 
     this.t.lampGlow.color.setHex(0xb9c0c4).lerp(scratch.setHex(0xffd48a), this.night).multiplyScalar(1 + this.night * 1.4);
     this.t.windowGlow.value = THREE.MathUtils.smoothstep(this.night, 0.25, 1);

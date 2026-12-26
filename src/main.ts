@@ -43,10 +43,15 @@ import { bindReports } from './ui/Report';
 import { tr, translatePage, type Lang } from './i18n';
 import { CLINIC, SPAWNS } from './places';
 import { app, install, onApp, restart, startOffline } from './offline';
+import { CHOICES, SIGN } from './gameplay/WeatherRules';
+import { Weather, letItSnow } from './world/Weather';
 import { isTouchDevice, onSettings, setSettings, settings, touchOn, VIEWS, type Settings } from './settings';
 
 /** Sign of a vehicle on the button that takes it. */
 const vehicleIcon = (v: Vehicle): Icon => (v.spec.bike === 'bicycle' || v.spec.bike === 'scooter' ? v.spec.bike : v.spec.bike ? 'motorbike' : v.spec.kind === 'bus' || v.spec.kind === 'tractor' || v.spec.kind === 'tank' ? v.spec.kind : 'car');
+
+// Before the first material is compiled
+letItSnow();
 
 class GtaGajaryGame {
   private renderer!: THREE.WebGLRenderer;
@@ -128,6 +133,7 @@ class GtaGajaryGame {
   private missionStars = 0;
   private packagesFound = 0;
   private dayNight!: DayNight;
+  private readonly weather = new Weather();
   private started = false;
   private clock = new THREE.Clock();
   private serviceCooldown = 0;
@@ -335,6 +341,7 @@ class GtaGajaryGame {
           return settings.satellite;
         },
         onCycleTime: () => this.dayNight.skip(),
+        onCycleWeather: () => this.nextWeather(),
         onFastTravel: (x, z, label, yaw) => this.fastTravel(x, z, label, yaw),
         onSetWaypoint: () => {
           this.hud.showBanner(tr('GPS BOD NASTAVENÝ', 'GPS POINT SET'), tr('Sleduj ružový bod na radare', 'Follow the pink dot on the radar'), 1800);
@@ -365,6 +372,7 @@ class GtaGajaryGame {
         windowGlow: this.world.windowGlow,
       });
       this.dayNight.day = Math.max(0, Math.floor(settings.day));
+      this.scene.add(this.weather.group);
       this.activities = new Activities(this.world, this.playerPeds, this.vehicleSystem, this.sound, this.host());
       this.scene.add(this.activities.group, this.online.enter(this.world, this.vehicleSystem, {
         place: () => this.whereabouts(),
@@ -380,6 +388,7 @@ class GtaGajaryGame {
       // Prepare the shaders now; otherwise the first steps in the village would stutter
       this.dayNight.update(0, 0, { x: 0, z: 0 }, null);
       this.world.cull(0, 0);
+      this.weather.group.children.forEach((o) => (o.visible = true));
       await this.renderer.compileAsync(this.scene, this.camera);
       this.ready = true;
       playBtn.disabled = false;
@@ -842,6 +851,8 @@ class GtaGajaryGame {
       else this.calendar.open();
     } else if (code === 'KeyT') {
       this.dayNight.skip();
+    } else if (code === 'KeyM') {
+      this.nextWeather();
     } else if (code === 'KeyC') {
       const camera = VIEWS[(VIEWS.indexOf(settings.camera) + 1) % VIEWS.length];
       setSettings({ camera });
@@ -881,6 +892,13 @@ class GtaGajaryGame {
     } else if (code === 'BracketRight') {
       this.realityCheck.step(1);
     }
+  }
+
+  private nextWeather(): void {
+    const weather = CHOICES[(CHOICES.indexOf(settings.weather) + 1) % CHOICES.length];
+    setSettings({ weather });
+    const [sk, en] = { auto: ['Podľa ročného obdobia', 'By season'], clear: ['Jasno', 'Clear'], clouds: ['Oblačno', 'Cloudy'], rain: ['Dážď', 'Rain'], snow: ['Sneh', 'Snow'] }[weather];
+    this.hud.showBanner(tr('POČASIE', 'WEATHER'), tr(sk, en), 1300);
   }
 
   private look(dx: number, dy: number): void {
@@ -1150,6 +1168,7 @@ class GtaGajaryGame {
       this.world.updateVisuals(elapsed);
       this.world.cull(0, 0);
       this.dayNight.update(dt * 0.2, elapsed, { x: 0, z: 0 }, null);
+      this.weatherNow(dt, elapsed);
       this.draw();
       return;
     }
@@ -1166,10 +1185,25 @@ class GtaGajaryGame {
     this.shake(real);
     this.swim();
     this.camera.updateMatrixWorld();
+    if (!this.paused()) this.weatherNow(dt, elapsed);
     this.bubbles.update(this.cameraSnapTarget ? [] : [...this.playerPeds.speeches(), ...this.riders.speeches(this.playerPeds.state), ...this.animals.speeches(), ...this.activities.speeches(this.playerPeds.state), ...this.online.speeches(this.playerPeds.state)], this.camera);
     this.world.cull(this.camera.position.x, this.camera.position.z);
     this.draw();
   };
+
+  /** The weather, around wherever the camera is now. */
+  private weatherNow(dt: number, elapsed: number): void {
+    const { weather: w, dayNight: d } = this, room = d.indoors, wheel = (this.activeVehicle !== null && !this.activeVehicle.spec.bike) || this.riding !== null;
+    w.update(dt, elapsed, d.day, d.hour, this.camera.position, 1 - d.night, room, wheel && settings.camera === 'first');
+    Object.assign(d.weather, { sky: w.sky, cloud: w.cloud, falling: Math.max(w.rain * 0.7, w.snow), cover: w.cover });
+    d.lanterns = this.activities.feasts.lanterns;
+    // No flashing for whoever has asked the system for a calm picture
+    d.flash = this.activities.feasts.flash * (this.calm.matches ? 0.2 : 1);
+    this.world.setSeason(w.cover > 0.5 ? 'winter' : feastOn(d.day).season);
+    this.vehicleSystem.grip = w.grip;
+    this.sound.setRain(w.rain * (room || wheel ? 0.4 : 1));
+    this.hud.updateWeather(SIGN[w.sky], settings.weather === 'auto');
+  }
 
   private draw(): void {
     // The near, soft shadows are renewed every other frame, the wide ones always
@@ -1543,7 +1577,7 @@ class GtaGajaryGame {
     this.hud.updateClock(this.dayNight.clock(), this.dayNight.icon());
     this.calendar.update();
     if (settings.day !== this.dayNight.day) setSettings({ day: this.dayNight.day });
-    const today = feastOn(this.dayNight.day);
+    const going = feastNow(this.dayNight.day, this.dayNight.hour), today = going ?? feastOn(this.dayNight.day);
 
     // Update HUD, Minimap, GPS & Real Street Name
     const { lat, lon } = this.world.toLatLon(playerX, playerZ);
@@ -1574,7 +1608,7 @@ class GtaGajaryGame {
       breath: this.playerPeds.breath,
       goal: this.activities.race.next,
       others: this.online.everybody(),
-      feast: this.dayNight.hour < today.to ? { x: today.x, z: today.z, icon: today.icon, name: tr(today.sk, today.en), on: feastNow(this.dayNight.day, this.dayNight.hour) !== null } : null,
+      feast: going || this.dayNight.hour < today.to ? { x: today.x, z: today.z, icon: today.icon, name: tr(today.sk, today.en), on: going !== null } : null,
     });
   }
 

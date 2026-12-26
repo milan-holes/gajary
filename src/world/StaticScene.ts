@@ -166,7 +166,7 @@ export class StaticScene {
     // Matt or barely metallic things do not need the costly physical shader
     const shiny = S && a.metalness > 0.4;
     const glow = a.emissive.getHex() !== 0 ? `${a.emissive.getHex()}/${a.emissiveMap?.uuid ?? ''}/${a.emissiveIntensity}` : '';
-    const key = [shiny ? `S${a.metalness}/${a.roughness}` : 'L', a.map?.uuid ?? '', a.side, a.transparent, a.opacity, a.alphaTest, a.depthWrite, glow].join('|');
+    const key = [shiny ? `S${a.metalness}/${a.roughness}` : 'L', a.map?.uuid ?? '', a.side, a.transparent, a.opacity, a.alphaTest, a.depthWrite, glow, (a.userData.bare as number | undefined) ?? ''].join('|');
     return {
       key,
       tint: a.color,
@@ -175,7 +175,9 @@ export class StaticScene {
           map: a.map, side: a.side, transparent: a.transparent, opacity: a.opacity, alphaTest: a.alphaTest, depthWrite: a.depthWrite,
           emissive: a.emissive, emissiveMap: a.emissiveMap, emissiveIntensity: a.emissiveIntensity, vertexColors: true,
         };
-        return shiny ? new THREE.MeshStandardMaterial({ ...o, metalness: a.metalness, roughness: a.roughness }) : new THREE.MeshLambertMaterial(o);
+        const made = shiny ? new THREE.MeshStandardMaterial({ ...o, metalness: a.metalness, roughness: a.roughness }) : new THREE.MeshLambertMaterial(o);
+        made.userData.bare = a.userData.bare as unknown;
+        return made;
       },
     };
   }

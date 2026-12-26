@@ -101,6 +101,7 @@ export class SettingsPanel {
   private game(): void {
     this.pills('lang', tr('Jazyk', 'Language'), [['zah', 'Záhoráčtina', 'Záhoráčtina'], ['sk', 'Slovenčina', 'Slovenčina'], ['en', 'English', 'English']]);
     this.pills('camera', tr('Pohľad (kláves C)', 'View (key C)'), [['classic', 'Spoza postavy', 'From behind'], ['first', 'Z vlastných očí', 'First person'], ['close', 'Zblízka', 'Close'], ['high', 'Zhora', 'From above']]);
+    this.pills('weather', tr('Počasie (kláves M)', 'Weather (key M)'), [['auto', 'Podľa ročného obdobia', 'By season'], ['clear', '☀️ Jasno', '☀️ Clear'], ['clouds', '☁️ Oblačno', '☁️ Cloudy'], ['rain', '🌧️ Dážď', '🌧️ Rain'], ['snow', '🌨️ Sneh', '🌨️ Snow']]);
     this.check('missionBox', tr('Ukázať okno s misiou', 'Show the mission card'));
     this.check('nightDrunks', tr('Po polnoci chodia po obci opití', 'Drunks roam the village after midnight'));
     this.check('satellite', tr('Letecká snímka na zemi (kláves G)', 'Aerial photo on the ground (key G)'));
@@ -236,7 +237,7 @@ export class SettingsPanel {
     return r;
   }
 
-  private pills(key: 'lang' | 'quality' | 'shadows' | 'touch' | 'camera', label: string, choices: Choice[]): void {
+  private pills(key: 'lang' | 'quality' | 'shadows' | 'touch' | 'camera' | 'weather', label: string, choices: Choice[]): void {
     const box = document.createElement('div');
     box.className = 'set-pills';
     box.setAttribute('role', 'group');

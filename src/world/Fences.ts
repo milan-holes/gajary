@@ -133,7 +133,9 @@ export function buildBarriers(barriers: BarrierData[], addWall: AddWall): THREE.
     }
   }
 
-  const leaves = hedges.build(new THREE.MeshLambertMaterial({ map: leafTexture(), vertexColors: true, side: THREE.DoubleSide }));
+  const leafy = new THREE.MeshLambertMaterial({ map: leafTexture(), vertexColors: true, side: THREE.DoubleSide });
+  leafy.userData.bare = -0.1;
+  const leaves = hedges.build(leafy);
   if (leaves) group.add(leaves);
   for (const key of ['wall', 'coping', 'post', 'base'] as const) {
     if (!inst[key].length) continue;

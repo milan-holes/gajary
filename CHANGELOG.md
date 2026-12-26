@@ -12,6 +12,10 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - A tank stands by the military bunker: you can steal it, its turret follows your look, and it fires.
 - A roller coaster has come to Templ. Every ride on every attraction costs €2.
 - On Easter Monday you carry a braided whip and can give the girls their traditional lashes.
+- Halloween: children in masks walk through the whole village with pumpkins, and where one glows you can trick or treat yourself.
+- New Year's Eve in front of the community hall: mulled wine, rockets of your own, a countdown and big fireworks over the village at midnight.
+- Weather: rain, snow, clouds and sunshine to suit the season, or whatever you like (key M). Wet and snowy roads are slippery.
+- Trees turn yellow in autumn, and in winter snow lies on the ground and it gets dark earlier.
 
 ### Fixed and improved
 
