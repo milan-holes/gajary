@@ -289,6 +289,16 @@ export class SoundEngine {
 
   /** Bell of a bicycle or a scooter. */
   /** Willow whip through the air. */
+  /** One swish of the willow whip. */
+  public playLash(): void {
+    this.hiss(0.1, 0.13, 3600, 1100);
+  }
+
+  /** A girl squeals and laughs. */
+  public playSqueal(): void {
+    for (const [at, from, to] of [[90, 900, 1500], [260, 1250, 1020], [360, 1180, 960], [450, 1120, 900]]) window.setTimeout(() => this.blip('triangle', from, to, 0.03, 0.1), at);
+  }
+
   public playSwish(): void {
     for (const at of [0, 380, 760]) window.setTimeout(() => this.hiss(0.07, 0.16, 3200, 900), at);
   }
@@ -316,6 +326,12 @@ export class SoundEngine {
     if (volume < 0.0008) return;
     this.blip('triangle', f, f * 0.999, volume, 0.32);
     this.blip('square', f * 2, f * 2, volume * 0.16, 0.2);
+  }
+
+  /** The chain of the roller coaster catching the train, link by link. */
+  public playClack(distance: number): void {
+    const volume = 0.05 * Math.max(0, 1 - distance / 70) ** 1.6;
+    if (volume > 0.001) this.blip('square', 210, 90, volume, 0.035);
   }
 
   public playBell(): void {

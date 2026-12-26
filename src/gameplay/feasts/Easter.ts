@@ -2,14 +2,17 @@ import { gendered } from '../../entities/Characters';
 import { basket, inKroj, whip } from '../../entities/Kroj';
 import { Humanoid, villagerLook } from '../../entities/Humanoid';
 import { tr } from '../../i18n';
+import { touchOn } from '../../settings';
 import type { Hint } from '../../ui/Icons';
 import { FEASTS } from '../Calendar';
 import { Scene, type Actor, type FeastHost } from './Scene';
 
 /** Euros in small coins per house, and for having called at all of them. */
 const COINS = 5, ALL = 60;
+/** Swishes at one house before the mother says that it is enough, and seconds from one to the next. */
+export const ENOUGH = 8, PAUSE = 0.55;
 
-export interface Call { x: number; z: number; yaw: number; done: boolean; fun: number; boys: Actor[]; girl: Actor | null; mother: Actor | null }
+export interface Call { x: number; z: number; yaw: number; done: boolean; fun: number; /** Swishes of the player here. */ lashes: number; boys: Actor[]; girl: Actor | null; sister: Actor | null; mother: Actor | null }
 
 /** Houses with a front door on the street, not further than this from the community hall and not next to each other. */
 export function pickHouses(doors: { x: number; z: number; gate: boolean }[], from: { x: number; z: number }, n = 5, apart = 26, reach = 190): { x: number; z: number }[] {
@@ -24,6 +27,11 @@ export function pickHouses(doors: { x: number; z: number; gate: boolean }[], fro
 /** Easter Monday: boys with willow whips go from house to house. Everything is done gently and ends with painted eggs. */
 export class Easter extends Scene {
   public readonly calls: Call[];
+  /** The player's own whip, plaited of willow, in the hand as long as there are houses to call at. */
+  private armed = false;
+  /** Seconds by the houses until the player is told about the whip, once. */
+  private tell = 4;
+  private wait = 0;
 
   constructor(host: FeastHost) {
     super(host, FEASTS.find((f) => f.id === 'sibacka')!, { x: 40, z: -60 }, 200);
@@ -32,7 +40,7 @@ export class Easter extends Scene {
       const road = world.index.nearestRoad(d.x, d.z, 40, (r) => Boolean(r.name));
       if (!road) return [];
       const yaw = Math.atan2(road.x - d.x, road.z - d.z), at = { x: d.x + Math.sin(yaw) * 1.9, z: d.z + Math.cos(yaw) * 1.9 };
-      return world.resolveCircleCollision(at.x, at.z, 0.5).hit ? [] : [{ ...at, yaw, done: false, fun: 0, boys: [], girl: null, mother: null }];
+      return world.resolveCircleCollision(at.x, at.z, 0.5).hit ? [] : [{ ...at, yaw, done: false, fun: 0, lashes: 0, boys: [], girl: null, sister: null, mother: null }];
     });
   }
 
@@ -45,6 +53,8 @@ export class Easter extends Scene {
       const s = Math.sin(c.yaw), k = Math.cos(c.yaw), at = (left: number, on: number) => ({ x: c.x + k * left + s * on, z: c.z - s * left + k * on });
       const g = at(0.45, -0.1), m = at(-0.75, -0.35), eggs = basket();
       c.girl = this.actor(inKroj(i * 3 + 1, true), g.x, g.z, c.yaw);
+      const s2 = at(1.35, -0.3);
+      c.sister = this.actor(inKroj(i * 3 + 2, true), s2.x, s2.z, c.yaw);
       const mother = new Humanoid({ ...villagerLook(i * 2 + 41), hairStyle: 'scarf', accent: 0xb23a3a, lower: 'skirt', girth: 1.15 });
       mother.attach('foreL', eggs);
       c.mother = this.actor(mother, m.x, m.z, c.yaw, 'chat');
@@ -56,13 +66,74 @@ export class Easter extends Scene {
     });
   }
 
-  protected step(dt: number): void {
+  protected step(dt: number, _hour: number, me: { x: number; z: number }): void {
+    this.wait = Math.max(0, this.wait - dt);
+    const { peds } = this.host, close = this.calls.some((c) => c.girl && Math.hypot(c.x - me.x, c.z - me.z) < (this.armed ? 60 : 32)) && !peds.state.inVehicle;
+    if (close !== this.armed) this.arm(close);
+    // Only once one has been there a moment: arriving, or waking at the health centre, has a message of its own
+    if (close && this.tell > 0 && !this.visited && (this.tell -= dt) <= 0) this.host.banner(tr('MÁŠ KORBÁČ!', 'YOU HAVE A KORBÁČ!'), tr('Upletený z vŕbového prútia. Choď k dievčatám pred domom a šibaj!', 'Plaited of willow twigs. Go to the girls at the door and swish!'), 3600);
     for (const c of this.calls) {
       c.fun = Math.max(0, c.fun - dt);
       if (!c.girl) continue;
-      c.girl.act = c.fun > 0 ? 'cheer' : 'clap';
-      if (!this.cast.includes(c.girl)) Object.assign(c, { girl: null, mother: null, boys: [] });
+      for (const g of [c.girl, c.sister]) if (g) g.act = c.fun > 0 ? 'cheer' : 'clap';
+      if (!this.cast.includes(c.girl)) Object.assign(c, { girl: null, sister: null, mother: null, boys: [] });
     }
+  }
+
+  private arm(on: boolean): void {
+    this.armed = on;
+    this.host.peds.hold(on ? whip() : null);
+  }
+
+  /** The nearest girl in front of the player. With the whip in hand she comes before anybody else there: a fist is not what one came for. */
+  private inReach(x: number, z: number, yaw: number): { call: Call; girl: Actor } | null {
+    if (!this.armed) return null;
+    let best = 2.9, found: { call: Call; girl: Actor } | null = null;
+    for (const call of this.calls) for (const girl of [call.girl, call.sister]) {
+      if (!girl || girl.away) continue;
+      const dx = girl.x - x, dz = girl.z - z, d = Math.hypot(dx, dz);
+      if (d >= best || (d > 0.6 && (dx * Math.sin(yaw) + dz * Math.cos(yaw)) / d < 0.4)) continue;
+      [best, found] = [d, { call, girl }];
+    }
+    return found;
+  }
+
+  public swinging(x: number, z: number, yaw: number): Hint | null {
+    return this.inReach(x, z, yaw) ? { use: 'whip', text: tr('Šibať korbáčom', 'Swish the korbáč') } : null;
+  }
+
+  public swing(x: number, z: number, yaw: number): boolean {
+    const hit = this.inReach(x, z, yaw);
+    if (!hit) return false;
+    if (this.wait <= 0) this.lash(hit.call, hit.girl);
+    return true;
+  }
+
+  /** One swish at the skirt. Nobody is hurt, and nobody calls the police for it. */
+  private lash(c: Call, girl: Actor): void {
+    const { peds } = this.host, { x, z } = peds.state;
+    this.wait = PAUSE;
+    let t = 0, last = -1;
+    peds.state.yaw = Math.atan2(girl.x - x, girl.z - z);
+    peds.act = { left: PAUSE, pose: (body, time) => {
+      t += last < 0 ? 0 : (time - last) / PAUSE;
+      last = time;
+      body.swish(t);
+    } };
+    if (c.lashes >= ENOUGH) {
+      if (c.mother) this.say(c.mother, tr('No, už stačilo! Choďte aj k susedom!', 'Now, that is enough! Go and see the neighbours too!'));
+      return;
+    }
+    c.lashes++;
+    c.fun = 2.4;
+    this.host.sound('lash');
+    this.host.sound('squeal');
+    const cries = [
+      tr('Jáj! Ešte raz, nech som celý rok zdravá!', 'Ow! Once more, so that I stay healthy all year!'), tr('Ihíí! Veď ma nechytíš!', 'Eek! You will not catch me!'),
+      tr('Au, to štípe! Hanbi sa!', 'Ouch, that stings! Shame on you!'), tr('Chachá, šibeš ako moja babka!', 'Haha, you swish like my grandma!'),
+    ];
+    this.say(girl, cries[(c.lashes + this.calls.indexOf(c)) % cries.length], 2.4);
+    if (!c.done) this.reward(c);
   }
 
   private at(x: number, z: number): Call | null {
@@ -73,22 +144,33 @@ export class Easter extends Scene {
   public prompt(x: number, z: number): Hint | null {
     const c = this.at(x, z);
     if (!c) return null;
-    return { use: 'egg', text: c.done ? `${tr('Tu si už bol', 'You have been here')} (${this.visited}/${this.calls.length})` : gendered(tr('Povedať vinš a šibať', 'Say the rhyme and whip'), tr('Nechať sa vyšibať', 'Let them whip you')) };
+    return { use: 'egg', text: c.done ? `${tr('Tu si už bol', 'You have been here')} (${this.visited}/${this.calls.length}) · ${touchOn() ? '🎋' : '[Q] 🎋'} ${tr('Šibať', 'Swish')}` : gendered(tr('Povedať vinš a šibať', 'Say the rhyme and whip'), tr('Nechať sa vyšibať', 'Let them whip you')) };
   }
 
   public use(x: number, z: number): boolean {
     const c = this.at(x, z);
     if (!c) return false;
     if (c.done) return true;
-    c.done = true;
     c.fun = 4;
     this.host.sound('swish');
-    const boy = c.boys[0], girl = c.girl;
+    const boy = c.boys[0], girl = c.girl, male = gendered('m', 'f') === 'm';
+    if (male && girl && this.wait <= 0) {
+      this.lash(c, girl);
+      if (boy) this.say(boy, tr('Šibi-ryby, mastné ryby, kus koláča od korbáča!', 'Whip, whip, greasy fish, a piece of cake from the whip!'));
+      return true;
+    }
     // An old rhyme known all over Slovakia
     if (boy) this.say(boy, tr('Šibi-ryby, mastné ryby, kus koláča od korbáča!', 'Whip, whip, greasy fish, a piece of cake from the whip!'));
-    const n = this.visited, of = this.calls.length;
+    this.reward(c, !male);
+    return true;
+  }
+
+  /** Eggs and coins for the first swish at a house, by the player or, for a heroine who asked for it, at her. */
+  private reward(c: Call, doused = false): void {
+    c.done = true;
+    const { girl } = c, n = this.visited, of = this.calls.length;
     this.host.earn(COINS);
-    if (gendered('m', 'f') === 'f') {
+    if (doused) {
       this.host.sound('splash');
       this.host.heal(100);
       this.host.banner(tr('OBLIATA A VYŠIBANÁ!', 'DOUSED AND WHIPPED!'), tr(`Budeš zdravá celý rok • + €${COINS} • ${n}/${of}`, `You will be healthy all year • + €${COINS} • ${n}/${of}`), 2800);
@@ -101,7 +183,6 @@ export class Easter extends Scene {
       this.host.sound('done');
       this.host.banner(tr('PLNÝ KOŠÍK VAJEC!', 'A BASKET FULL OF EGGS!'), tr(`Všetky domy obídené • + €${ALL}`, `You have called at every house • + €${ALL}`), 4200);
     }
-    return true;
   }
 
   protected lines(): { who: Actor; text: string }[] {
@@ -112,7 +193,8 @@ export class Easter extends Scene {
   }
 
   public close(): void {
+    if (this.armed) this.arm(false);
     super.close();
-    for (const c of this.calls) Object.assign(c, { done: false, fun: 0, boys: [], girl: null, mother: null });
+    for (const c of this.calls) Object.assign(c, { done: false, fun: 0, lashes: 0, boys: [], girl: null, sister: null, mother: null });
   }
 }

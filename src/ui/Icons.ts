@@ -1,7 +1,7 @@
 /** What the button for "use" does at the moment, and what the others change to. */
 export type Icon =
   | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'dog' | 'wake'
-  | 'heart' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb';
+  | 'heart' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell';
 
 /**
  * Button of the on-screen gamepad, drawn on a 24 × 24 grid in the style of the others, which the hint repeats in front of its words; `sign` stands in the hint for whoever plays
@@ -32,6 +32,10 @@ export const ICONS: Record<Icon, { sign: string; draw: string }> = {
   maypole: { sign: '🌲', draw: '<path d="M12 21V10M12 2 7.5 10h9zM12 12c-3 1-4 3-5 6M12 12c3 1 4 3 5 6M8 21h8"/>' },
   tear: { sign: '😢', draw: '<circle cx="12" cy="12" r="9"/><path d="M8.5 9.500h.010M15.5 9.500h.010M8.5 17a4.5 4.5 0 0 1 7 0M16 12c1 1.5 1.5 2 1.5 2.800a1.4 1.4 0 0 1-2.8 0c0-.800.5-1.3 1.3-2.800z"/>' },
   muscle: { sign: '💪', draw: '<path d="M4 19c0-6 1-11 3-15l4 1-.500 3-2-.500V12c2-2 5-2.5 7-1 3 .500 5 3 5 5.5 0 3-3 4-6 4-4 0-7-.500-10.5-1.500z"/>' },
+  whip: { sign: '🎋', draw: '<path d="M4 21 10 13M10 13c1-4 4-7 9-9M10 13c4-1 7-4 9-9M12 9.500l2.500 2M15 6.500l2 2M19 4l2-1M19 4l1 2.500"/>' },
+  coaster: { sign: '🎢', draw: '<path d="M2 19c3 0 3-12 7-12s3 9 7 9 3-6 6-6M5 21v-6M9 21V7M13 21v-7M18 21v-5M22 21V10"/><path d="M7 4.500h4"/>' },
+  tank: { sign: '🪖', draw: '<path d="M5 14h14l2 2.500L19 20H5l-2-3.500zM7 14v-4h8v4M15 11.500h7M9 10V8h3v2"/><path d="M7.500 17h.010M12 17h.010M16.500 17h.010"/>' },
+  shell: { sign: '💥', draw: '<path d="M4 16 13 7c2-2 5-2.500 7-2.500 0 2-.5 5-2.500 7l-9 9zM7.500 12.500l4.500 4.500M3 21l2.500-2.500"/>' },
   climb: { sign: '🧗', draw: '<path d="M3 21v-9h9v9M3 16.500h9M7.5 12v4.500M6 21v-4.500M12 21h9M8 8c1-4 8-5 10 1v6M15.5 12.5 18 15l2.5-2.5"/>' },
 };
 

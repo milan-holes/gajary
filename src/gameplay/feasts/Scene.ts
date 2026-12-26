@@ -19,7 +19,7 @@ export interface FeastHost {
   heal(hp: number): void;
   banner(title: string, text: string, ms: number): void;
   place(x: number, z: number, yaw?: number): void;
-  sound(what: 'scream' | 'swish' | 'splash' | 'heave' | 'done' | 'chime' | 'horn' | 'drink'): void;
+  sound(what: 'scream' | 'swish' | 'lash' | 'squeal' | 'splash' | 'heave' | 'done' | 'chime' | 'horn' | 'drink'): void;
 }
 
 export type Act = 'stand' | 'chat' | 'clap' | 'dance' | 'cheer' | 'play' | 'bass' | 'lift' | 'swish' | 'weep' | 'sit' | 'walk';
@@ -66,6 +66,16 @@ export abstract class Scene {
   public abstract prompt(x: number, z: number): Hint | null;
   /** True if there was something to do here. */
   public abstract use(x: number, z: number): boolean;
+  /** What the button for blows does here instead of a blow: look first, then do it. */
+  public swinging(_x: number, _z: number, _yaw: number): Hint | null {
+    return null;
+  }
+
+  /** True if the blow was something else here. */
+  public swing(_x: number, _z: number, _yaw: number): boolean {
+    return false;
+  }
+
   /** What people there say, one after the other. */
   protected abstract lines(hour: number): { who: Actor; text: string }[];
 

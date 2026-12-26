@@ -3,6 +3,7 @@ import type { TextureBundle } from '../textures';
 import type { Kit, Place } from './Kit';
 import type { Platform } from './Interiors';
 import type { AddWall } from './Fences';
+import { LAP, TOP, posts, rail } from '../gameplay/CoasterRules';
 
 /**
  * The rides on Templ, the green between Skuteckého and Štúrova where the travelling fair stands at the parish feast (Gajarské noviny). The green,
@@ -11,7 +12,7 @@ import type { AddWall } from './Fences';
  */
 export const TEMPL = { x: -28, z: -176 };
 
-export type RideId = 'chains' | 'calypso' | 'swans' | 'cars';
+export type RideId = 'chains' | 'calypso' | 'swans' | 'cars' | 'coaster';
 export interface RidePlan {
   id: RideId;
   sk: string;
@@ -19,7 +20,7 @@ export interface RidePlan {
   sign: string;
   x: number;
   z: number;
-  /** Radius of the railing; for the dodgems half the length. */
+  /** Radius of the railing; for the dodgems and the coaster half the length. */
   r: number;
   /** Where one pays and gets on, just outside the railing. */
   gate: { x: number; z: number };
@@ -35,7 +36,11 @@ export const RIDES: RidePlan[] = [
   plan('calypso', 'Calypso', 'Calypso', 'CALYPSO', -20, -164, 5.3, [-27, -172]),
   plan('swans', 'Labute', 'Swans', 'LABUTE', -46, -161, 5.3, [-37, -171]),
   { id: 'cars', sk: 'Autodróm', en: 'Dodgems', sign: 'AUTODRÓM', x: -14.1, z: -179.2, r: 8, gate: { x: -14.1 - 0.906 * 6.2, z: -179.2 - 0.42 * 6.2 } },
+  { id: 'coaster', sk: 'Horská dráha', en: 'Roller coaster', sign: 'HORSKÁ DRÁHA', x: -35, z: -152, r: 11, gate: { x: -36.5, z: -160.6 } },
 ];
+
+/** Ground of the roller coaster: the only free piece of the green that is long enough, 22 by 12 metres behind the swans. Its platform side looks at the fair. */
+export const COASTER = { x: -35, z: -152, yaw: -0.75 * Math.PI, w: 22, l: 12 };
 
 /** The floor of the dodgems: its long side runs along the worn track beside it. */
 export const TRACK = { x: -14.1, z: -179.2, yaw: Math.atan2(0.42, -0.906), w: 10, l: 16, floor: 0.3 };
@@ -55,6 +60,52 @@ function railing(kit: Kit, addWall: AddWall, p: RidePlan): void {
     } else for (const [y, col] of [[0.95, i % 2 ? RED : WHITE], [0.55, STEEL]] as const) g.bar([a[0], y, a[1]], [b[0], y, b[1]], y > 0.9 ? 0.035 : 0.018, col);
     addWall(p.x + a[0], p.z + a[1], p.x + b[0], p.z + b[1], 0.1, 1);
   }
+}
+
+/** Track, posts, platform and fence of the roller coaster. The train is drawn by gameplay/Rides.ts. */
+function coaster(kit: Kit, addWall: AddWall, lamps: { x: number; y: number; z: number }[]): void {
+  const { x, z, yaw, w, l } = COASTER, g = kit.at(x, z, yaw), n = Math.round(LAP / 0.55);
+  type P3 = [number, number, number];
+  // `side` metres to the right of the middle, `deep` metres under the wheels
+  const at = (s: number, side: number, deep: number): P3 => {
+    const r = rail(s), right = new THREE.Vector3().crossVectors(r.ahead, r.up);
+    return [r.x + right.x * side - r.up.x * deep, r.y + right.y * side - r.up.y * deep, r.z + right.z * side - r.up.z * deep];
+  };
+  for (let i = 0; i < n; i++) {
+    const [a, b] = [(i / n) * LAP, ((i + 1) / n) * LAP];
+    for (const side of [-0.36, 0.36]) g.bar(at(a, side, 0), at(b, side, 0), 0.04, RED, 5);
+    g.bar(at(a, 0, 0.3), at(b, 0, 0.3), 0.075, RED, 6);
+    if (i % 2 === 0) g.bar(at(a, -0.36, 0), at(a, 0, 0.3), 0.022, YELLOW, 4).bar(at(a, 0.36, 0), at(a, 0, 0.3), 0.022, YELLOW, 4);
+    // The chain runs in the middle, up to the top
+    if (a < TOP) g.bar(at(a, 0, 0.1), at(b, 0, 0.1), 0.02, 0x3a3d42, 4);
+  }
+  for (const p of posts()) {
+    const top = p.y - 0.36;
+    if (top < 0.35) continue;
+    g.bar([p.x, 0, p.z], [p.x, top, p.z], 0.07, WHITE, 7).box(0.42, 0.06, 0.42, p.x, 0, p.z, 0x6d7379);
+    if (top > 2.6) for (const e of [-1, 1]) g.bar([p.x + e * 0.75, 0, p.z], [p.x, top * 0.62, p.z], 0.035, WHITE, 5);
+  }
+  // Platform with a striped roof, where one gets on
+  g.box(9.6, 0.86, 0.72, -1, 0, 5.52, 0x7b5a3a).box(9.6, 0.05, 0.1, -1, 0.86, 5.2, YELLOW);
+  for (const a of [-5.4, -1, 3.4]) for (const b of [3.55, 5.8]) g.cyl(0.05, 0.05, 3.3, a, 0, b, BLUE, 7);
+  for (let i = 0; i < 12; i++) g.box(0.84, 0.07, 2.9, -5.62 + i * 0.84, 3.3, 4.65, i % 2 ? RED : WHITE);
+  // Box of whoever runs it
+  g.box(0.9, 1.1, 0.5, 4.6, 0, 5.4, BLUE).box(0.7, 0.04, 0.42, 4.6, 1.1, 5.4, STEEL).ball(0.06, 4.45, 1.18, 5.4, RED, 1, 7).ball(0.06, 4.75, 1.18, 5.4, 0x3c9a55, 1, 7);
+  // Fence all round: a train passes at the height of a head
+  const P = (a: number, b: number): [number, number] => { const q = g.p(a, 0, b); return [q[0], q[2]]; };
+  const corners: [number, number][] = [[-w / 2, -l / 2], [w / 2, -l / 2], [w / 2, l / 2], [-w / 2, l / 2]];
+  corners.forEach((p, k) => {
+    const q = corners[(k + 1) % 4], m = Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 2);
+    for (let i = 0; i < m; i++) {
+      const [a, b] = [i / m, (i + 1) / m].map((t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+      g.cyl(0.035, 0.035, 1.12, a[0], 0, a[1], STEEL, 6);
+      const gate = k === 2 && (a[0] + b[0]) / 2 < -4 && (a[0] + b[0]) / 2 > -6;
+      if (gate) g.bar([a[0], 0.85, a[1]], [b[0], 0.85, b[1]], 0.012, 0x7d848a, 4);
+      else for (const [y, col] of [[1.08, i % 2 ? RED : WHITE], [0.72, STEEL], [0.36, STEEL]] as const) g.bar([a[0], y, a[1]], [b[0], y, b[1]], y > 1 ? 0.035 : 0.018, col);
+    }
+    addWall(...P(...p), ...P(...q), 0.1, 1.1);
+  });
+  lamps.push({ x: P(-1, 4.6)[0], y: 3.1, z: P(-1, 4.6)[1] });
 }
 
 /** Trailer with a counter, open shutter and striped awning. */
@@ -86,7 +137,7 @@ export function buildFair(kit: Kit, addWall: AddWall, platforms: Platform[], lam
   };
 
   for (const p of RIDES) {
-    if (p.id === 'cars') continue;
+    if (p.id === 'cars' || p.id === 'coaster') continue;
     railing(kit, addWall, p);
     // Arch with the name over the way in
     const g = kit.at(p.x, p.z, Math.atan2(p.gate.x - p.x, p.gate.z - p.z)), side = Math.sin(Math.PI / 20) * p.r;
@@ -95,6 +146,12 @@ export function buildFair(kit: Kit, addWall: AddWall, platforms: Platform[], lam
     sign(p.sign, at[0], 3.15, at[2], Math.atan2(p.gate.x - p.x, p.gate.z - p.z), side * 2 + 0.5, p.id === 'swans' ? '#24528f' : '#b3202c');
     lamps.push({ x: p.x, y: 4.2, z: p.z });
   }
+
+  coaster(kit, addWall, lamps);
+  const mast = kit.at(COASTER.x, COASTER.z, COASTER.yaw);
+  for (const a of [-7.1, -2.9]) mast.box(0.1, 3.9, 0.1, a, 0, 6.05, YELLOW);
+  const name = mast.p(-5, 0, 6.05);
+  sign('HORSKÁ DRÁHA', name[0], 4.2, name[2], COASTER.yaw, 4.4);
 
   const c = kit.at(RIDES[0].x, RIDES[0].z, 0);
   c.cyl(1.5, 1.4, 0.35, 0, 0, 0, 0x565c62, 16);

@@ -60,7 +60,7 @@ export class Activities {
     this.race = new Race(world, vehicles);
     this.bells = new Doorbells(world.bells);
     this.gossips = new Gossips(world);
-    this.rides = new Rides({ thud: (force) => this.sound.playCrash(force * 0.4), note: (n, away) => this.sound.playOrgan(n, away) });
+    this.rides = new Rides({ thud: (force) => this.sound.playCrash(force * 0.4), note: (n, away) => this.sound.playOrgan(n, away), clack: (away) => this.sound.playClack(away), scream: () => this.sound.playScream() });
     this.feasts = new Feasts({
       world, vehicles, peds,
       get hour() { return host.hour; },
@@ -70,7 +70,7 @@ export class Activities {
       banner: (title, text, ms) => host.banner(title, text, ms),
       place: (x, z, yaw) => host.place(x, z, yaw),
       sound: (what) => ({
-        scream: () => sound.playScream(), swish: () => sound.playSwish(), splash: () => sound.playSplash(0.5), heave: () => sound.playHeave(), done: () => sound.playMissionComplete(), chime: () => sound.playChime(), horn: () => sound.playHorn(), drink: () => sound.playDrink(),
+        scream: () => sound.playScream(), swish: () => sound.playSwish(), lash: () => sound.playLash(), squeal: () => sound.playSqueal(), splash: () => sound.playSplash(0.5), heave: () => sound.playHeave(), done: () => sound.playMissionComplete(), chime: () => sound.playChime(), horn: () => sound.playHorn(), drink: () => sound.playDrink(),
       })[what](),
     });
     this.group.add(this.beer.group, this.race.group, this.gossips.group, this.rides.group, this.feasts.group);
@@ -123,21 +123,16 @@ export class Activities {
   private getOn(ride: NonNullable<ReturnType<Rides['near']>>): boolean {
     const { host } = this;
     if (!fairOpen(host.hour)) host.banner(tr('ZATVORENÉ', 'CLOSED'), tr('Kolotoče sa točia od 10:00 do 22:00', 'The rides turn from 10:00 to 22:00'), 2200);
-    else if (host.cash < this.ticket) host.banner(tr('LÍSTOK €2', 'A TICKET IS €2'), tr('Bez lístka sa nevozí', 'No ticket, no ride'), 1800);
+    else if (host.cash < TICKET) host.banner(tr('LÍSTOK €2', 'A TICKET IS €2'), tr('Bez lístka sa nevozí', 'No ticket, no ride'), 1800);
     else {
-      host.cash -= this.ticket;
+      host.cash -= TICKET;
       this.rides.board(ride);
       this.peds.perch = this.rides.mount;
       this.sound.playChime();
       host.track('ride', { ride: ride.plan.id });
-      host.banner(tr(ride.plan.sk, ride.plan.en).toUpperCase(), tr('Drž sa, ideme!', 'Hold on, here we go!'), 1800);
+      host.banner(tr(ride.plan.sk, ride.plan.en).toUpperCase(), `- €${TICKET} • ${tr('Drž sa, ideme!', 'Hold on, here we go!')}`, 1800);
     }
     return true;
-  }
-
-  /** Free on the day of the parish feast. */
-  private get ticket(): number {
-    return this.feasts.now?.feast.id === 'hody' ? 0 : TICKET;
   }
 
   private getOff(): boolean {
@@ -271,7 +266,7 @@ export class Activities {
     if (this.rides.update(dt, me, host.hour, evening, steering)) {
       this.getOff();
       this.sound.playChime();
-      host.banner(tr('KONIEC JAZDY', 'END OF THE RIDE'), this.ticket ? tr('Ešte raz? Lístok stojí €2', 'Once more? A ticket is €2') : tr('Ešte raz? Na hody zadarmo!', 'Once more? Free on the feast day!'), 2200);
+      host.banner(tr('KONIEC JAZDY', 'END OF THE RIDE'), tr('Ešte raz? Lístok stojí €2', 'Once more? A ticket is €2'), 2200);
     }
 
     if (this.beer.contest) {
@@ -301,7 +296,7 @@ export class Activities {
     const feast = this.feasts.now?.prompt(x, z);
     if (feast) return feast;
     const ride = this.rides.near(x, z);
-    if (ride) return { use: 'ride', text: `${tr(ride.plan.sk, ride.plan.en)} — ${fairOpen(this.host.hour) ? this.ticket ? tr('odviezť sa (€2)', 'have a ride (€2)') : tr('odviezť sa zadarmo', 'have a free ride') : tr('otvorené 10:00 – 22:00', 'open 10:00 – 22:00')}` };
+    if (ride) return { use: ride.plan.id === 'coaster' ? 'coaster' : 'ride', text: `${tr(ride.plan.sk, ride.plan.en)} — ${fairOpen(this.host.hour) ? tr('odviezť sa (€2)', 'have a ride (€2)') : tr('otvorené 10:00 – 22:00', 'open 10:00 – 22:00')}` };
     if (this.race.near(x, z)) return { use: 'tractor', text: `${tr('Need for Tractor — preteky traktorov', 'Need for Tractor — tractor race')}${settings.bestRace ? ` (${tr('rekord', 'best')} ${clock(settings.bestRace)})` : ''}` };
     if (this.beer.near(x, z)) return { use: 'beer', text: tr('Posledný pri pive — pivný súboj (€10)', 'Last beer standing — drinking contest (€10)') };
     if (this.bar(x, z)) return { use: 'beer', text: `${tr('Objednať pivo', 'Order a beer')} (€${PRICE})` };
@@ -314,6 +309,15 @@ export class Activities {
   /** What the button does in the middle of an activity: out of the ride, off the car of the parade. */
   public get leaving(): Hint | null {
     return this.rides.on || this.feasts.busy ? { use: 'exit', text: tr('Vystúpiť', 'Get off') } : null;
+  }
+
+  /** Q, the left mouse button or the fist on the gamepad where it is no blow: the whip at Easter. */
+  public swinging(x: number, z: number, yaw: number): Hint | null {
+    return this.busy ? null : this.feasts.now?.swinging(x, z, yaw) ?? null;
+  }
+
+  public swing(x: number, z: number, yaw: number): boolean {
+    return !this.busy && (this.feasts.now?.swing(x, z, yaw) ?? false);
   }
 
   /** The player's fists were out here. */

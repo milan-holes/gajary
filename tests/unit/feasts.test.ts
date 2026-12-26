@@ -5,7 +5,7 @@ import { Bumpers, RUBBER, SWING, tilt } from '../../src/gameplay/RideRules';
 import { pickHouses } from '../../src/gameplay/feasts/Easter';
 import { parade } from '../../src/gameplay/feasts/Ficak';
 import { HOLE, START, raised } from '../../src/gameplay/feasts/Maypole';
-import { RIDES } from '../../src/world/Fair';
+import { COASTER, RIDES } from '../../src/world/Fair';
 import { pointInPolygon } from '../../src/world/Footprint';
 import type { GajaryWorld } from '../../src/world/GajaryWorld';
 import { village } from './map';
@@ -91,10 +91,22 @@ describe('in the village', () => {
   beforeAll(async () => void ({ world } = await village()), 90_000);
   const road = (x: number, z: number, margin: number) => world.index.nearestRoad(x, z, 14, () => true, margin);
 
-  it('the four rides stand apart from each other, from houses and from the streets', () => {
-    expect(RIDES.map((r) => r.id).sort()).toEqual(['calypso', 'cars', 'chains', 'swans']);
+  it('the rides stand apart from each other, from houses and from the streets', () => {
+    expect(RIDES.map((r) => r.id).sort()).toEqual(['calypso', 'cars', 'chains', 'coaster', 'swans']);
+    // The fence of the coaster is long and narrow, the others are round
+    const c = Math.cos(COASTER.yaw), s = Math.sin(COASTER.yaw);
+    for (const o of RIDES.filter((r) => r.id !== 'coaster')) {
+      const dx = o.x - COASTER.x, dz = o.z - COASTER.z, out = [Math.abs(dx * c - dz * s) - COASTER.w / 2, Math.abs(dx * s + dz * c) - COASTER.l / 2].map((d) => Math.max(0, d));
+      expect(Math.hypot(...out), `coaster ${o.id}`).toBeGreaterThan(o.r + 1.5);
+    }
+    for (let a = -COASTER.w / 2; a <= COASTER.w / 2; a++) for (let b = -COASTER.l / 2; b <= COASTER.l / 2; b++) {
+      const x = COASTER.x + a * c + b * s, z = COASTER.z - a * s + b * c;
+      expect(world.index.nearestBuilding(x, z, 1), `coaster ${a} ${b}`).toBeNull();
+      expect(road(x, z, 0.3), `coaster ${a} ${b}`).toBeNull();
+    }
     RIDES.forEach((r, i) => {
-      for (const o of RIDES.slice(i + 1)) expect(Math.hypot(r.x - o.x, r.z - o.z), `${r.id} ${o.id}`).toBeGreaterThan(r.r + o.r);
+      if (r.id === 'coaster') return void expect(world.resolveCircleCollision(r.gate.x, r.gate.z, 0.38).hit, 'coaster: gate').toBe(false);
+      for (const o of RIDES.slice(i + 1).filter((q) => q.id !== 'coaster')) expect(Math.hypot(r.x - o.x, r.z - o.z), `${r.id} ${o.id}`).toBeGreaterThan(r.r + o.r);
       expect(world.index.nearestBuilding(r.x, r.z, r.r), r.id).toBeNull();
       expect(world.index.nearestRoad(r.x, r.z, 30, (q) => q.name !== '', r.r), r.id).toBeNull();
       expect(world.resolveCircleCollision(r.gate.x, r.gate.z, 0.38).hit, `${r.id}: gate`).toBe(false);

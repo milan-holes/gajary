@@ -591,6 +591,7 @@ class GtaGajaryGame {
       return;
     }
     if (this.activities.busy) return;
+    if (what === 'punch' && this.activities.swing(x, z, this.cameraYaw)) return;
     if (this.playerPeds.strike(what, this.cameraYaw)) this.sound.playPunch(false);
   }
 
@@ -1454,7 +1455,7 @@ class GtaGajaryGame {
     const done = this.action ?? jump;
     stick.face('use', this.action, this.fishing.phase === 'bite');
     stick.face('jump', jump);
-    stick.face('fist', this.match.running ? { use: 'pass', text: tr('Prihrávka', 'Pass') } : null);
+    stick.face('fist', this.match.running ? { use: 'pass', text: tr('Prihrávka', 'Pass') } : onFoot ? this.activities.swinging(playerX, playerZ, this.cameraYaw) : null);
     // Not two bells side by side
     stick.offer('bell', this.action?.use !== 'bell' && !this.activeVehicle && !this.riding && this.activities.bellAt(playerX, playerZ));
     this.gamePanel.show(this.fishPanel() ?? this.activities.panel());

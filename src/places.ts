@@ -42,7 +42,7 @@ export const TRAVEL: TravelPlace[] = [
   { id: 'canteen', icon: '🍽️', sk: 'Školská jedáleň', en: 'School canteen', x: 131, z: 24, yaw: 1.3 },
   { id: 'park', icon: '🌳', sk: 'Park pri kostole', en: 'Park by the church', x: 24, z: 38, yaw: 1 },
   { id: 'hall', icon: '🎭', sk: 'Spoločenský dom (dnu)', en: 'Community hall (inside)', x: 77.6, z: -31.3, yaw: 1.33 },
-  { id: 'templ', icon: '🎡', sk: 'Templ — labute, autodróm, reťazák, Calypso', en: 'Templ — swans, dodgems, chain carousel, Calypso', x: -33, z: -181, yaw: 1.2 },
+  { id: 'templ', icon: '🎡', sk: 'Templ — horská dráha, autodróm, reťazák, labute, Calypso', en: 'Templ — roller coaster, dodgems, chain carousel, swans, Calypso', x: -33, z: -181, yaw: 1.2 },
   { id: 'cemetery', icon: '🕯️', sk: 'Cintorín a Dom smútku', en: 'Cemetery and funeral hall', x: 254, z: -333 },
   { id: 'bus', icon: '🚌', sk: 'Autobus Garáže (konečná)', en: 'Garáže bus terminus', x: -826, z: 16 },
   { id: 'busNaRiadku', icon: '🚌', sk: 'Autobus Na Riadku', en: 'Na Riadku bus stop', x: -613, z: -207 },

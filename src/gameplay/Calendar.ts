@@ -41,8 +41,8 @@ export const FEASTS: Feast[] = [
   {
     id: 'hody', icon: '🎡', sk: 'Hody', en: 'Parish feast', dateSk: 'posledná augustová nedeľa', dateEn: 'last Sunday in August', from: 12, to: 22,
     placeSk: 'Templ', placeEn: 'Templ', x: -33, z: -181, yaw: 1.2,
-    whatSk: 'Na Templ prídu kolotočári a s nimi celá dedina. Na hody sa vozíš zadarmo.',
-    whatEn: 'The fair comes to Templ, and the whole village with it. On this day all rides are free.',
+    whatSk: 'Na Templ prídu kolotočári a s nimi celá dedina. Kolotoče, horská dráha aj autodróm: jazda za €2.',
+    whatEn: 'The fair comes to Templ, and the whole village with it. Carousels, a roller coaster and dodgems: €2 a ride.',
   },
   {
     id: 'ficak', icon: '🏁', sk: 'Gajarský Fičák', en: 'Gajarský Fičák', dateSk: 'sobota v septembri', dateEn: 'a Saturday in September', from: 9, to: 19,
