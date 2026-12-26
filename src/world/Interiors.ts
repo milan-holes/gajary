@@ -29,7 +29,7 @@ export interface Room {
 
 /** Buildings whose walls are drawn here, with real openings, instead of by the map builder. */
 export const ENTERABLE = {
-  hall: 69871494, farewell: 7000002366, pub: 7000001441, stand: 69872391,
+  hall: 69871494, farewell: 7000002366, pub: 7000001441, stand: 69872391, shed: 69872333,
   school: 69871633, schoolLobby: 7000001888, schoolLink: 7000001890, gymChanging: 7000001887, gym: 69871189,
 } as const;
 export const ENTERABLE_IDS = new Set<number>(Object.values(ENTERABLE));
@@ -195,6 +195,8 @@ export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x:
   }
   const stand = outline(ENTERABLE.stand);
   if (stand) rooms.push({ id: 'stand', sk: 'Tribúna ŠK Gajary', en: 'ŠK Gajary grandstand', pts: stand, top: 4.95 });
+  const shed = outline(ENTERABLE.shed);
+  if (shed) rooms.push({ id: 'shed', sk: 'Prístrešok ŠK Gajary', en: 'ŠK Gajary shed', pts: shed, top: 3.9 });
   rooms.push(...buildSchool(out, inn, addWall, lamps, outline));
   return { kits: [{ kit: out, near: false }, { kit: inn, near: true }], rooms, platforms, pub: plan };
 }
@@ -512,8 +514,8 @@ function buildPub(out: Kit, inn: Kit, addWall: AddWall, lamps: { x: number; y: n
     const c = g.p(x, 0, z);
     lamps.push({ x: c[0], y: 2.4, z: c[2] });
   }
-  // Terrace towards the pitch
-  o.box(len, 0.14, 1.6, len / 2, 0, 0.8, 0xa9a69e).box(3.2, 0.5, 0.08, len / 2 + 0.6, 2.55, 0.06, 0x1f3f2c);
+  // Floor of the terrace towards the pitch; its awning and rail are in Stadium.ts
+  o.box(len, 0.14, 2.6, len / 2, 0, 1.3, 0xa9a69e);
   const at = (x: number, z: number) => { const p = g.p(x, 0, z); return { x: p[0], z: p[2] }; };
   const [tx, tz] = [4.8, -2.1];
   return {

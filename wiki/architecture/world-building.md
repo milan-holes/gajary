@@ -29,7 +29,7 @@ tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, 
 
 Every building gets walls and roof from the map data. `HERO_BUILDING_IDS` are drawn entirely by
 hand; `OWN_FRONT_IDS` (both COOP shops, Pizzeria Kino, the fire station) get a front of their own on the measured walls;
-`ENTERABLE_IDS` have their walls drawn with real openings in `Interiors.ts`.
+`ENTERABLE_IDS` have their walls drawn with real openings in `Interiors.ts`; the stand and the open shed among them are left out of `addBuilding` altogether and built in [`Stadium.ts`](../places/stadium.md).
 
 Roofs come as `wings`, fitted by [the pipeline](../data/buildings.md). `addCutRoof` cuts a roof piece to the outline and carries the
 wall up to it. Before that, gable walls were missing on 389 buildings.

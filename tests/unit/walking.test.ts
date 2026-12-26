@@ -5,7 +5,7 @@ import { SIGN_UP } from '../../src/gameplay/FootballMatch';
 import type { GajaryWorld } from '../../src/world/GajaryWorld';
 import { CHURCH } from '../../src/world/Church';
 import { ENTERABLE } from '../../src/world/Interiors';
-import { COURT, STAND } from '../../src/world/Stadium';
+import { COURT, SHED, STAND } from '../../src/world/Stadium';
 import { reachable, village } from './map';
 
 let world: GajaryWorld, onFoot: (x: number, z: number) => boolean;
@@ -62,6 +62,20 @@ describe('on foot from the church', () => {
     let top = 0;
     for (let x = -110; x < -50; x += 0.5) for (let z = -640; z < -585; z += 0.5) if (onFoot(x, z)) top = Math.max(top, world.floorHeight(x, z));
     expect(top).toBeGreaterThan(STAND.floor - 0.1);
+  });
+
+  it('the long shed at the pitch is open, and one gets to every table in it', () => {
+    const s = Math.sin(SHED.yaw), c = Math.cos(SHED.yaw), at = (x: number, z: number): [number, number] => [SHED.x + x * c + z * s, SHED.z - x * s + z * c];
+    expect(SHED.tables.length).toBeGreaterThan(12);
+    for (const { x, z } of SHED.tables) {
+      expect(world.resolveCircleCollision(...at(x, z), 0.3, SHED.floor).hit, `table at ${x}, ${z}`).toBe(true);
+      expect(near(...at(x, z + 1.45), 0.5), `way to the table at ${x}, ${z}`).toBe(true);
+    }
+    for (const x of SHED.gaps) for (const z of [2.5, 1, 0, -1, -2]) expect(near(...at(x, z), 0.4), `entrance at ${x}, ${z}`).toBe(true);
+    expect(world.floorHeight(...at(20, -2))).toBeCloseTo(SHED.floor);
+    // Its corners are those of the building in the map
+    const b = world.mapData.buildings.find((q) => q.id === ENTERABLE.shed)!;
+    for (const p of [at(0, 0), at(SHED.length, 0), at(SHED.length, -SHED.depth), at(0, -SHED.depth)]) expect(Math.min(...b.pts.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1])))).toBeLessThan(0.3);
   });
 
   it('one gets up the steps and through the gate of the churchyard', () => {

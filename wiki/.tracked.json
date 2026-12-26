@@ -81,7 +81,7 @@
  },
  "wiki/architecture/runtime.md": {
   "src/config/mapsKey.ts": "bd0ab616410b646a",
-  "src/main.ts": "07730dbcefd8c073",
+  "src/main.ts": "21673f7c845bd4dd",
   "src/places.ts": "8baee5e462801e48",
   "src/vite-env.d.ts": "23648902a77cd453",
   "vite.config.ts": "1e83191a0a40bd2a"
@@ -106,7 +106,7 @@
   "src/world/Decorations.ts": "9f0e7c9906f7acc1",
   "src/world/Fences.ts": "c35870f1971f4e39",
   "src/world/Footprint.ts": "e405e23788f3d787",
-  "src/world/GajaryWorld.ts": "868a01c074e95785",
+  "src/world/GajaryWorld.ts": "0d239e2082f401e6",
   "src/world/Hedge.ts": "fd6cf8f634b21963",
   "src/world/HeroLandmarks.ts": "95d207a972646f43",
   "src/world/HouseDetails.ts": "58056b6b1320b98e",
@@ -169,9 +169,9 @@
   "tests/unit/floors.test.ts": "edabfa76d4e75fac",
   "tests/unit/gates.test.ts": "95e921db2903202c",
   "tests/unit/ground.test.ts": "56def0837b7f6bd2",
-  "tests/unit/map-data.test.ts": "33a61ee3dd7af4c8",
+  "tests/unit/map-data.test.ts": "167baff3bf12d144",
   "tests/unit/map.ts": "18ccb03df16df3b1",
-  "tests/unit/match.test.ts": "43c080cc97f9b3a6",
+  "tests/unit/match.test.ts": "7d859e6322c374e3",
   "tests/unit/minigames.test.ts": "29db0df94889b780",
   "tests/unit/morava.test.ts": "a8c51101593db59f",
   "tests/unit/nature.test.ts": "250db8613dde5620",
@@ -183,7 +183,7 @@
   "tests/unit/street.test.ts": "66540d014da60b26",
   "tests/unit/tank.test.ts": "5c5c0b4895c5f00f",
   "tests/unit/texts.test.ts": "0d69873817e08d28",
-  "tests/unit/walking.test.ts": "83a94b4a4b2ffa7f",
+  "tests/unit/walking.test.ts": "ad3a026c4336ead4",
   "tests/unit/weather.test.ts": "9dc39eb1931dd2c9",
   "tests/unit/windows.test.ts": "7f5c280ff93e8659",
   "vitest.browser.config.ts": "2401bae13dfcbffc",
@@ -218,7 +218,7 @@
   "src/world/Water.ts": "cda581a72d70f704"
  },
  "wiki/places/stadium.md": {
-  "src/world/Stadium.ts": "3b0493392074120e"
+  "src/world/Stadium.ts": "19170fc895e832bb"
  },
  "wiki/places/streets.md": {},
  "wiki/places/traditions.md": {

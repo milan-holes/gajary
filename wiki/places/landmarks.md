@@ -26,7 +26,7 @@ updated: 2026-12-25
 | School, two wings; canteen; gym | Skuteckého | 69870351, 69871633; 1459934438; 69871189 | data; north wing, lobby and gym: rooms |
 | Kindergarten | Hlavná 147 | 69872187 | data |
 | Dom smútku, funeral hall | Levárska 19A | 7000002366 | rooms |
-| Stand; Matelko pub | [Stadium](stadium.md) | 69872391; 7000001441 | rooms |
+| Stand; shed with tables; Matelko pub | [Stadium](stadium.md) | 69872391; 69872333; 7000001441 | rooms |
 | KOVIAN, s.r.o. | North end of Športová | 69872363, 69871286 | front, red and white totem at Športová 18 |
 | Transformer tower Ts-1, red-brown | Záhradná, near 75 | 69871518, estimated | data and `SeenPlaces.ts` |
 | Company yard: gabions, digger, solar panels | Továrenská 15 | | `SeenPlaces.ts`, layout estimated |

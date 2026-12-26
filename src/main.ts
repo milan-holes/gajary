@@ -1595,7 +1595,7 @@ class GtaGajaryGame {
 
     const car = this.activeVehicle;
     const room = car || this.riding ? null : this.world.roomAt(playerX, playerZ);
-    this.dayNight.indoors = room !== null && room.id !== 'stand';
+    this.dayNight.indoors = room !== null && room.id !== 'stand' && room.id !== 'shed';
     this.dayNight.update(
       dt,
       elapsed,

@@ -62,3 +62,7 @@ The world got a second part west of the village (Morava.ts, morava.json from Ove
 ## [2026-12-26] code | Online places by the river
 
 Found while checking the page on online play: the server cut places off at x = -3000, so players at the harbour (-4362) would have been shown a kilometre too far east. The limit now covers the land by the Morava (protocol.ts), with a test.
+
+## [2026-12-26] code | Football ground after photographs of the club
+
+The user showed eight photographs: the closed house beside the stand (69872333) is really an open shed with tables. Built as such (Stadium.ts, SHED), with the fans' stand, the terrace of the pub and the boarded window. Kits: ours blue and red, the guests grey and orange. Lesson: a large building with a one-sided roof next to a sports ground or yard may be an open shed; lidar and orthophoto cannot tell.

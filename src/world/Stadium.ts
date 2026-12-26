@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { AddWall } from './Fences';
-import type { Kit, Place } from './Kit';
+import { Kit, type Place } from './Kit';
 import type { Platform } from './Interiors';
 
 /** Pitch of ŠK Gajary, from the orthophoto: middle, direction of play and half sizes in metres. */
@@ -138,11 +138,13 @@ function ballNetMaterial(): THREE.MeshLambertMaterial {
 }
 
 /**
- * Football ground, court and stand. Where things stand is measured in the orthophoto; how they look was observed in the pictures the
- * football school publishes from its camps in Gajary (looked at, not shipped).
+ * Football ground, court, stand and shed. Where things stand is measured in the orthophoto; how they look was observed in the pictures the
+ * football school publishes from its camps in Gajary and in photographs of the club of 2019 (looked at, not shipped).
  */
-export function buildStadium(kit: Kit, addWall: AddWall, platforms: Platform[]): THREE.Group {
+export function buildStadium(kit: Kit, addWall: AddWall, platforms: Platform[], lamps: { x: number; y: number; z: number }[]): THREE.Group {
   const group = new THREE.Group();
+  /** What stands under a roof: no snow lies on it and no rain darkens it. */
+  const dry = new Kit();
   const flat = (tex: THREE.Texture, w: number, l: number, x: number, z: number, yaw: number, y: number) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, l), new THREE.MeshLambertMaterial({ map: tex }));
     m.rotation.set(-Math.PI / 2, 0, yaw, 'XYZ');
@@ -191,7 +193,7 @@ export function buildStadium(kit: Kit, addWall: AddWall, platforms: Platform[]):
 
   // Team shelters along the south-west side
   const side = PITCH.yaw + Math.PI / 2;
-  for (const [x, z, w, open] of [[-146.4, -567.6, 4.6, 0], [-137.6, -565.6, 4.4, 1], [-127.6, -553.6, 9, 0], [-113.8, -543.4, 4.4, 0]]) {
+  for (const [x, z, w, open] of [[-146.4, -567.6, 4.6, 0], [-137.6, -565.6, 4.4, 1], [-113.8, -543.4, 4.4, 0]]) {
     const g = kit.at(x, z, side);
     for (const e of [-w / 2, w / 2]) g.box(0.06, 2, 0.06, e, 0, -0.7, 0x8d9296).box(0.06, 2.1, 0.06, e, 0, 0.7, 0x8d9296);
     if (!open) g.box(w + 0.2, 0.06, 1.8, 0, 2.05, 0, w > 8 ? 0x8fa6b5 : 0xeef0ef, 0.06).box(w, 1.6, 0.05, 0, 0.3, -0.72, 0xb9c6cc);
@@ -200,6 +202,7 @@ export function buildStadium(kit: Kit, addWall: AddWall, platforms: Platform[]):
     const [a, b] = [g.p(-w / 2, 0, -0.7), g.p(w / 2, 0, -0.7)];
     addWall(a[0], a[2], b[0], b[2], 0.12, 2);
   }
+  buildFans(kit.at(-127.6, -553.6, side), addWall, group);
   const rail = kit.at(PITCH.x, PITCH.z, PITCH.yaw);
   // Corner flags
   for (const u of [-31, 31]) for (const v of [-50.7, 50.7]) rail.cyl(0.02, 0.02, 1.5, u, 0, v, 0xf2e24a, 5).box(0.4, 0.28, 0.02, u + 0.2, 1.2, v, 0xd8232a);
@@ -234,7 +237,12 @@ export function buildStadium(kit: Kit, addWall: AddWall, platforms: Platform[]):
   }
 
   buildCourt(kit, addWall, flat, goal, ballNet);
-  buildStand(kit, addWall, platforms);
+  buildStand(kit, dry, addWall, platforms);
+  buildShed(kit, dry, addWall, platforms, lamps);
+  buildTerrace(kit, addWall, group);
+  const under = dry.build(1, true);
+  under.traverse((o) => { if (o instanceof THREE.Mesh) (o.material as THREE.Material).userData.bare = 1; });
+  group.add(under);
   return group;
 }
 
@@ -301,12 +309,12 @@ export const STAND = { left: -26.4, right: 16, rows: 4, tread: 0.8, floor: 1.5, 
  * Stand of ŠK Gajary (building 69872391): a covered terrace before the changing rooms. Four rows of red benches lead up to a walkway, a
  * roof on red steel girders hangs over it with a blue edge, and the last ten metres are a closed white building with five windows.
  */
-function buildStand(kit: Kit, addWall: AddWall, platforms: Platform[]): void {
+function buildStand(kit: Kit, dry: Kit, addWall: AddWall, platforms: Platform[]): void {
   // Local frame: X along the pitch side, Z towards the pitch; origin in the middle of the front edge
   const a = [-102.63, -628.2], b = [-60.79, -595.02];
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const dx = (b[0] - a[0]) / len, dz = (b[1] - a[1]) / len;
-  const g = kit.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(-dz, dx));
+  const g = dry.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(-dz, dx));
   const { left, right, rows, tread, floor, wall: back, stairs } = STAND;
   const deep = 13.2, half = len / 2, rise = floor / rows, edge = -rows * tread, H = 4.9;
   const RED = 0xb8322a, BENCH = 0xc23a30, WHITE = 0xe4e2db, CONCRETE = 0xaaa79f, BLUE = 0x24479a;
@@ -370,7 +378,9 @@ function buildStand(kit: Kit, addWall: AddWall, platforms: Platform[]): void {
   for (let i = 0; i < 5; i++) {
     const x = from + (w1 * (i + 0.7)) / 5.4;
     pane(x, 1.9, 0.13, 0.95, 1.25, i === 2 ? 0x7a4a30 : 0xcfd3d2);
-    for (let k = -2; k <= 2; k++) g.box(0.02, 1.25, 0.02, x + k * 0.19, 1.9, 0.18, 0x8d9296);
+    // The middle one is boarded up, with a grille of the ventilation above it
+    if (i === 2) g.box(0.95, 1.25, 0.05, x, 1.9, 0.16, 0xa07a50).box(0.5, 0.4, 0.05, x, 3.75, 0.12, 0xb4b8b6);
+    else for (let k = -2; k <= 2; k++) g.box(0.02, 1.25, 0.02, x + k * 0.19, 1.9, 0.18, 0x8d9296);
   }
   wall(from, 0, to, 0, H);
   // Its side closes the terrace and carries the boards of the sponsors
@@ -400,6 +410,192 @@ function buildStand(kit: Kit, addWall: AddWall, platforms: Platform[]): void {
   }
   for (const z of [-5, -3.4, -1.8]) g.bar([left, under(z) - 0.04, z], [right, under(z) - 0.04, z], 0.03, RED, 4);
   for (let x = left + 0.5; x < right; x += 1) if (isStair(x, -0.5)) g.box(1.5, 0.02, 0.05, x, floor + 0.01, edge + 0.05, 0xf2e24a);
+}
+
+/** Lettering on a board of its own, `w` by `h` metres, facing +Z of the frame. Signs in the village stay Slovak. */
+function lettering(group: THREE.Group, g: Place, text: string[], w: number, h: number, x: number, y: number, z: number, paper: string, ink: string): void {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = Math.round((1024 * h) / w);
+  const t = c.getContext('2d')!;
+  t.fillStyle = paper;
+  t.fillRect(0, 0, c.width, c.height);
+  t.fillStyle = ink;
+  t.textAlign = 'center';
+  t.textBaseline = 'middle';
+  const cell = c.width / text.length;
+  t.font = `900 ${Math.round(c.height * 0.74)}px Arial, sans-serif`;
+  text.forEach((s, i) => t.fillText(s, (i + 0.5) * cell, c.height * 0.54, cell * 0.92));
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map }));
+  const [p, q] = [g.p(x, y + h / 2, z), g.p(x, 0, z + 1)];
+  m.position.set(p[0], p[1], p[2]);
+  m.rotation.y = Math.atan2(q[0] - p[0], q[2] - p[2]);
+  m.userData.level = 1;
+  group.add(m);
+}
+
+/** Small covered stand of the fans across the pitch: three rows of light blue benches under a flat dark roof, their banners before it (observed, 2019). */
+function buildFans(g: Place, addWall: AddWall, group: THREE.Group): void {
+  const w = 9, BLUE = 0x6d9fc4, DARK = 0x3b3f44;
+  for (let r = 0; r < 3; r++) {
+    const z = 0.6 - r * 0.62, y = r * 0.34;
+    if (r) g.box(w, y, 0.62, 0, 0, z, 0x6a5444);
+    for (const o of [-0.1, 0.08]) g.box(w - 0.3, 0.04, 0.15, 0, y + 0.42, z + o, BLUE);
+    g.box(w - 0.3, 0.16, 0.03, 0, y + 0.66, z - 0.24, BLUE);
+    for (let i = 0; i <= 4; i++) g.box(0.05, 0.8, 0.05, (i - 2) * (w / 4 - 0.12), y, z - 0.21, 0x4d5358);
+  }
+  for (const x of [-w / 2, 0, w / 2]) for (const z of [-1, 1.05]) g.cyl(0.05, 0.05, 2.75, x, 0, z, DARK, 6);
+  g.box(w + 0.6, 0.12, 2.9, 0, 2.75, 0.1, DARK, 0.04);
+  for (const s of [-1, 1]) g.bar([s * (w / 2 + 0.3), 0, -1.1], [s * (w / 2 + 0.3), 4.6, -1.1], 0.03, 0xd5d7d8, 5).box(1.1, 0.35, 0.02, s * (w / 2 + 0.3) + 0.56, 4.2, -1.1, 0x24479a).box(1.1, 0.35, 0.02, s * (w / 2 + 0.3) + 0.56, 3.85, -1.1, 0xc8262c);
+  g.bar([-w / 2, 0.95, 1.2], [w / 2, 0.95, 1.2], 0.03, 0x2f5d9a);
+  for (let i = 0; i <= 4; i++) g.bar([(i - 2) * (w / 4), 0, 1.2], [(i - 2) * (w / 4), 0.95, 1.2], 0.025, 0x2f5d9a);
+  lettering(group, g, ['SLOBODA FANÚŠIKOM'], 4.9, 0.6, -1.9, 0.12, 1.25, '#eeece4', '#1b1b1d');
+  lettering(group, g, ['GAJARANE'], 3, 0.6, 2.75, 0.12, 1.25, '#eeece4', '#1b1b1d');
+  const [p, q] = [g.p(-w / 2, 0, 0.1), g.p(w / 2, 0, 0.1)];
+  addWall(p[0], p[2], q[0], q[2], 2.3, 2.7);
+}
+
+/**
+ * The long shed left of the stand (building 69872333), in metres from its far front corner: X along the pitch towards the stand, Z towards the pitch.
+ * Outline and heights of the roof from lidar; the height of the floor and where the tables stand are estimated from photographs.
+ */
+export const SHED = {
+  x: -135.42, z: -654.05, yaw: Math.atan2(-24.94, 32.76), length: 41.17, depth: 12.9, floor: 0.5, front: 5.6, back: 2.56,
+  /** Middles of the tables: three rows along the pitch, with a free way before them. */
+  tables: [-4.1, -7.9, -10.9].flatMap((z) => [7.2, 12.4, 17.6, 22.8, 28, 33.2].map((x) => ({ x, z }))),
+  table: 4,
+  /** Where the bench at the front edge and the blue rail are open. */
+  gaps: [2.5, 20.6, 38.7],
+};
+
+/** Open shed with long tables, where the village sits at tournaments and after matches. Built after photographs of the club of 2019. */
+function buildShed(kit: Kit, dry: Kit, addWall: AddWall, platforms: Platform[], lamps: { x: number; y: number; z: number }[]): void {
+  const { length: L, depth: D, floor: F, front, back, gaps } = SHED;
+  const g = dry.at(SHED.x, SHED.z, SHED.yaw), o = kit.at(SHED.x, SHED.z, SHED.yaw);
+  const STEEL = 0x5f3a30, WOOD = 0x65483a, PLASTER = 0xdeddd6, SHEET = 0xc9cdcb, CONCRETE = 0xa5a39c, BLUE = 0x2f5d9a;
+  const wall = (x0: number, z0: number, x1: number, z1: number, h: number, thick = 0.2) => {
+    const [p, q] = [g.p(x0, 0, z0), g.p(x1, 0, z1)];
+    addWall(p[0], p[2], q[0], q[2], thick, h);
+  };
+  /** Underside of the roof: it falls away from the pitch. */
+  const under = (z: number) => back + ((z + D) / D) * (front - back);
+
+  // Slab of old concrete with cracks, and the grass bank down to the pitch
+  g.box(L, F, D, L / 2, 0, -D / 2, CONCRETE);
+  for (const [x0, z0, x1, z1] of [[3, -0.3, 4.2, -5], [4.2, -5, 3.4, -12], [4.2, -5, 9.8, -3], [15, -0.2, 15.3, -3.1], [25.5, -0.2, 25, -6], [36, -0.4, 36.4, -12.5], [31, -2.8, 36.1, -3.4]]) g.bar([x0, F, z0], [x1, F, z1], 0.012, 0x6f6d67, 3);
+  const BANK = 1.6;
+  kit.quad(o.p(0, 0.02, BANK), o.p(L, 0.02, BANK), o.p(L, F - 0.03, 0.02), o.p(0, F - 0.03, 0.02), 0x5d7d3c);
+  platforms.push({ ...frame(g, L / 2, -D / 2), hw: L / 2, hd: D / 2, y0: F, y1: F });
+  platforms.push({ ...frame(g, L / 2, BANK / 2), hw: L / 2, hd: BANK / 2, y0: 0, y1: F });
+
+  // Blue pipe rail at the foot of the bank and a low bench along the edge of the floor, both open where one walks in
+  const cuts = [0.1, ...gaps.flatMap((x) => [x - 1, x + 1]), L - 0.1];
+  for (let k = 0; k < cuts.length; k += 2) {
+    const [a, b] = [cuts[k], cuts[k + 1]], n = Math.max(1, Math.round((b - a) / 2.4));
+    for (const y of [0.95, 0.5]) o.bar([a, y, BANK + 0.15], [b, y, BANK + 0.15], 0.028, BLUE, 5);
+    for (let i = 0; i <= n; i++) o.bar([a + ((b - a) * i) / n, 0, BANK + 0.15], [a + ((b - a) * i) / n, 0.95, BANK + 0.15], 0.028, BLUE, 5);
+    wall(a, BANK + 0.15, b, BANK + 0.15, 0.95, 0.1);
+    if (b - a < 3) continue;
+    g.box(b - a, 0.05, 0.32, (a + b) / 2, F + 0.42, -0.6, WOOD).bar([a, F + 0.95, -0.2], [b, F + 0.95, -0.2], 0.022, 0x8d9296, 5);
+    for (let i = 0; i <= n; i++) g.box(0.06, 0.42, 0.28, a + 0.1 + ((b - a - 0.2) * i) / n, F, -0.6, STEEL).bar([a + ((b - a) * i) / n, F, -0.2], [a + ((b - a) * i) / n, F + 0.95, -0.2], 0.02, 0x8d9296, 4);
+    wall(a, -0.45, b, -0.45, F + 0.95, 0.6);
+  }
+
+  // Low plastered wall with upright sheet above it at the back and at the far end
+  const low = 1.35;
+  g.box(L, F + low, 0.2, L / 2, 0, -D + 0.1, PLASTER).box(0.2, F + low, D, 0.1, 0, -D / 2, PLASTER);
+  g.box(L, under(-D) - F - low, 0.05, L / 2, F + low, -D + 0.1, SHEET);
+  for (let x = 0.2; x < L; x += 0.5) g.box(0.12, under(-D) - F - low, 0.03, x, F + low, -D + 0.14, 0xb3b8b6);
+  const gable = (x: number, y0: number, z0: number, z1: number, col: number) => kit.quad(g.p(x, y0, z0), g.p(x, y0, z1), g.p(x, under(z1), z1), g.p(x, under(z0), z0), col);
+  gable(0.1, F + low, -D, 0, SHEET);
+  for (let z = -D + 0.4; z < -0.1; z += 0.5) g.box(0.03, under(z) - F - low - 0.02, 0.12, 0.14, F + low, z, 0xb3b8b6);
+  wall(0, -D + 0.1, L, -D + 0.1, front);
+  wall(0.1, -D, 0.1, 0, front);
+  // End at the stand: a wall painted in green, orange and white
+  gable(L - 0.05, F, -D, 0, PLASTER);
+  for (const [k, z] of [-1.2, -2.6, -4].entries()) g.box(0.04, 2.1, 1.4, L - 0.1, F + 0.1, z, [0x3f7d49, 0xd9772e, 0xf0efe9][k]);
+  wall(L - 0.05, -D, L - 0.05, 0, front);
+
+  // Steel frame: posts at the front, in the middle and at the back, girders across with small openings, one lattice along the middle
+  const bays = 10, step = (L - 0.4) / bays, MID = -6.1;
+  for (let i = 0; i <= bays; i++) {
+    const x = 0.2 + i * step;
+    for (const z of [-0.08, MID, -D + 0.3]) g.box(0.13, under(z) - F * (z < -0.1 ? 1 : 0), 0.13, x, z < -0.1 ? F : 0, z, STEEL);
+    if (i && i < bays) wall(x - 0.07, MID, x + 0.07, MID, front, 0.14);
+    for (const d of [0.06, 0.34]) g.bar([x, under(0) - d, 0], [x, under(-D) - d, -D + 0.2], 0.03, STEEL, 4);
+    for (let z = -0.6; z > -D + 0.3; z -= 0.8) g.bar([x, under(z) - 0.06, z], [x, under(z) - 0.34, z], 0.028, STEEL, 4);
+  }
+  for (const d of [0.45, 1]) g.bar([0.2, under(MID) - d, MID], [L - 0.2, under(MID) - d, MID], 0.032, STEEL, 4);
+  for (let i = 0; i < bays * 4; i++) {
+    const x = 0.2 + (i * step) / 4;
+    g.bar([x, under(MID) - (i % 2 ? 0.45 : 1), MID], [x + step / 4, under(MID) - (i % 2 ? 1 : 0.45), MID], 0.02, STEEL, 3);
+  }
+  for (let z = -1.6; z > -D; z -= 1.9) g.bar([0, under(z) - 0.03, z], [L, under(z) - 0.03, z], 0.03, STEEL, 4);
+  // Bracing in the second bay
+  g.bar([0.2 + step, F, -0.08], [0.2 + step * 2, front - 1, -0.08], 0.03, STEEL, 4).bar([0.2 + step, front - 1, -0.08], [0.2 + step * 2, F, -0.08], 0.03, STEEL, 4);
+
+  // Roof of pale sheet, and the tall band of upright sheet along its front
+  const top = 0.09;
+  kit.quad(o.p(-0.15, front + top, 0.25), o.p(L, front + top, 0.25), o.p(L, back + top, -D - 0.25), o.p(-0.15, back + top, -D - 0.25), 0xb9bdbd);
+  dry.quad(g.p(0, front, 0.2), g.p(L, front, 0.2), g.p(L, back, -D), g.p(0, back, -D), 0xa9b0ab);
+  const BAND = 0.95;
+  o.box(L + 0.2, BAND, 0.05, L / 2 - 0.05, front + top - BAND, 0.25, 0xd9dcdb);
+  for (let x = 0; x < L; x += 0.42) o.box(0.16, BAND, 0.05, x, front + top - BAND, 0.29, 0xc3c8c8);
+
+  // Tables of dark planks with fixed benches on steel legs
+  for (const { x, z } of SHED.tables) {
+    const w = SHED.table;
+    for (const e of [-0.25, 0, 0.25]) g.box(w, 0.05, 0.23, x, F + 0.72, z + e, e ? WOOD : 0x6f5040);
+    for (const s of [-1, 1]) for (const e of [-0.08, 0.08]) g.box(w, 0.045, 0.14, x, F + 0.42, z + s * 0.66 + e, WOOD);
+    for (const e of [-w / 2 + 0.45, w / 2 - 0.45]) {
+      g.box(0.07, 0.72, 0.07, x + e, F, z, 0x3a2d29).box(0.05, 0.05, 1.5, x + e, F + 0.36, z, 0x3a2d29);
+      for (const s of [-1, 1]) g.box(0.05, 0.4, 0.05, x + e, F, z + s * 0.66, 0x3a2d29);
+    }
+    wall(x - w / 2, z, x + w / 2, z, F + 0.77, 1.5);
+  }
+  // Low wooden stage in the far corner
+  g.box(3.4, 0.35, 6, 2, F, -9.2, 0x6d5038);
+  platforms.push({ ...frame(g, 2, -9.2), hw: 1.7, hd: 3, y0: F + 0.35, y1: F + 0.35 });
+  // Counter with fridges at the end by the stand
+  g.box(0.7, 1.05, 4.6, L - 2.7, F, -9.4, 0x6f4c34).box(0.85, 0.05, 4.8, L - 2.7, F + 1.05, -9.4, 0xb9b3a6);
+  wall(L - 2.7, -11.7, L - 2.7, -7.1, F + 1.1, 0.8);
+  for (const z of [-11.8, -10.9]) g.box(0.7, 1.75, 0.75, L - 0.55, F, z, 0xe9ebea).box(0.02, 1.4, 0.6, L - 0.92, F + 0.2, z, 0x3d5a72);
+  for (let i = 0; i < 6; i++) g.cyl(0.035, 0.04, 0.14, L - 2.8, F + 1.1, -8 - i * 0.24, 0xe2b04a, 7);
+  g.cyl(0.24, 0.28, 0.85, L - 0.8, F, -5.6, 0x3f7d49, 9);
+
+  // Round lamps under the girders
+  for (let i = 1; i < bays; i += 2) for (const z of [-3.2, -9]) {
+    const x = 0.2 + i * step;
+    g.cyl(0.05, 0.16, 0.08, x, under(z) - 0.47, z, 0x55534e, 8).ball(0.12, x, under(z) - 0.52, z, 0xfff0c8);
+  }
+  for (const x of [7, 20, 33]) { const p = g.p(x, 0, -5); lamps.push({ x: p[0], y: F + 2.9, z: p[2] }); }
+}
+
+/** Terrace of the Matelko pub towards the pitch: white wall with a grey rail, and a red awning lettered CORGOŇ on thin posts (observed, 2019). */
+function buildTerrace(kit: Kit, addWall: AddWall, group: THREE.Group): void {
+  // The front of building 7000001441; the door is at 6.6 m, see buildPub()
+  const g = kit.at(-60.79, -595.02, Math.atan2(-7.27, 9.54)), L = 11.99, D = 2.6, door = 6.6, GREY = 0x7f868a;
+  const roof = (z: number) => 3.5 - z * 0.14;
+  kit.quad(g.p(0, roof(0), 0.05), g.p(L, roof(0), 0.05), g.p(L, roof(D), D), g.p(0, roof(D), D), 0xc3272d);
+  g.box(L, 0.52, 0.04, L / 2, roof(D) - 0.5, D, 0xc3272d);
+  lettering(group, g, ['CORGOŇ', 'CORGOŇ', 'CORGOŇ', 'CORGOŇ'], L - 0.1, 0.5, L / 2, roof(D) - 0.49, D + 0.03, '#c3272d', '#ffffff');
+  for (const x of [0.08, 2.9, door - 1.1, door + 1.1, 9.6, L - 0.08]) g.bar([x, 0, D - 0.06], [x, roof(D), D - 0.06], 0.03, GREY, 6);
+  for (const [a, b] of [[0, door - 1.1], [door + 1.1, L]]) {
+    g.box(b - a, 0.55, 0.16, (a + b) / 2, 0, D - 0.06, 0xe4e2db);
+    for (const y of [0.78, 1.02]) g.bar([a, y, D - 0.06], [b, y, D - 0.06], 0.02, GREY, 4);
+    for (let i = 0, n = Math.round((b - a) / 0.5); i <= n; i++) g.bar([a + ((b - a) * i) / n, 0.55, D - 0.06], [a + ((b - a) * i) / n, 1.02, D - 0.06], 0.012, GREY, 3);
+    const [p, q] = [g.p(a, 0, D - 0.06), g.p(b, 0, D - 0.06)];
+    addWall(p[0], p[2], q[0], q[2], 0.16, 1.02);
+  }
+  for (const x of [1.6, 4, 9.9]) {
+    g.box(1.2, 0.05, 0.7, x, 0.72, 1.55, 0x8a5d3a).box(0.1, 0.58, 0.4, x, 0.14, 1.55, 0x4d5358);
+    for (const s of [-1, 1]) g.box(1.1, 0.05, 0.26, x, 0.44, 1.55 + s * 0.58, 0x8a5d3a).box(0.9, 0.3, 0.05, x, 0.14, 1.55 + s * 0.58, 0x4d5358);
+    const [p, q] = [g.p(x - 0.6, 0, 1.55), g.p(x + 0.6, 0, 1.55)];
+    addWall(p[0], p[2], q[0], q[2], 1.3, 0.77);
+  }
 }
 
 const frame = (g: ReturnType<Kit['at']>, x: number, z: number) => {
