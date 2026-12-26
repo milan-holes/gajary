@@ -21,6 +21,8 @@ banks carry the same colliders as a pond (`closeCanals` in `GajaryWorld.ts`).
 - From 1.05 m the player swims (`Humanoid.swim`): crawl when moving, treading water otherwise. Shift or the run button is faster.
 - Whoever comes from land onto a bridge stays dry; whoever is in the water already swims below it (`PlayerAndPeds.depth`).
 
+- The [Morava](../places/morava.md) (`RIVER`) is deeper, up to 3.2 m, and has a `current` that carries swimmers and boats; both a **guess**. Boats use the water mode `boat` of `resolveCircleCollision`: banks stop them, water does not.
+
 ## Fishing
 
 Near a bank F casts up to 12 m out (`Lakes.cast`). `Fishing.ts` holds the rules, free of drawing:

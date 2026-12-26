@@ -2,7 +2,7 @@
 title: "Data pipeline"
 type: data
 summary: "Which script makes which file, in which order to run them, what they need, and which inputs are hand-made."
-updated: 2026-12-25
+updated: 2026-12-26
 tracks: [scripts/extend_west.py, scripts/check_buildings.py, scripts/build_gajary_map.py, scripts/derive_aerial_attributes.py, scripts/derive_graves.py]
 ---
 
@@ -45,6 +45,11 @@ Without shapely the builder uses the stored result in `gajary_lidar_buildings.js
 
 **Order matters for fences:** they depend on the finished map and the map contains them. After adding an `open` area run the builder,
 `derive_plot_fences.py fences`, and the builder again.
+
+## The river
+
+`uv run --with shapely scripts/build_morava.py` makes `public/data/morava.json` from the stored extract `gajary_overture_morava.json` and the village map, whose roads it continues; run it again after a road at the western edge
+has changed. `--extract` fetches the area anew. What is measured in it: [Morava](../places/morava.md#data).
 
 ## The west quarter
 

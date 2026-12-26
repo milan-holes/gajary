@@ -54,7 +54,7 @@ Only 16 street pictures exist, so most windows stay a **guess**. The rules below
 ## Roadblocks
 
 `planRoadBlocks` finds every place where a drivable road leaves the map and puts a police roadblock 13 m before it: 25 on 2026-12-25. Named streets get two cars and two officers, paved
-lanes one of each, field tracks only a barrier. They are invented. The [bus](bus-line-260.md) turns before them.
+lanes one of each, field tracks only a barrier. They are invented. Roads that go on into the land by the [Morava](../places/morava.md) have none; those at its far edge do. The [bus](bus-line-260.md) turns before them.
 
 ## Helpers
 
@@ -70,6 +70,7 @@ lanes one of each, field tracks only a barrier. They are invented. The [bus](bus
 - A jump clears what it really gets over: things up to 0.3 m above the soles, in practice low garden fences (1.25 m). Higher ones are
   [climbed](people-and-play.md#climbing). Things lower than 0.4 m stop wheels but not feet.
 - `Paving` reads every flat surface up to 32 cm from the finished scenery before it is baked. `pavingHeight(x, z)` is what vehicles stand on, 5 cm (the aerial photo) where nothing is paved.
+- `Relief` adds everything that rises from the flat ground, see [Morava](../places/morava.md#autocross).
 - `floorHeight(x, z)` adds ramps, stage, steps and stand rows; people and animals stand on it.
 - Colliders with `wet` belong to ponds, see [Swimming](nature.md). `roomAt(x, z)` tells in which room a point lies.
 - `addWall` makes a thin solid strip; it is passed to every builder that needs one.

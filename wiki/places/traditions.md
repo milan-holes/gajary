@@ -16,12 +16,26 @@ the code on 2026-12-26 and those sources were not read again. Halloween and New 
 | Šibačka | Easter Monday | 7 to 13 | Houses near the community hall | Calls at every house with the boys, [korbáč](#the-korbáč) in hand |
 | Stavanie mája | 30 April | 15 to 21 | Lawn between church and community hall | Helps to raise the maypole |
 | Hody | Last Sunday in August | 12 to 22 | Templ | [Rides](#rides-on-templ), €2 each |
-| Gajarský Fičák | A Saturday in September | 9 to 19 | In front of the community hall | Rides in a vintage car, pulls the lorry |
+| Gajarský Fičák | A Saturday in September | 9 to 19 | In front of the community hall | Rides in a vintage car, pulls the lorry, dances at the [podium](#the-podium) |
 | Halloween | 31 October | 17 to 22 | Streets all over the village | [Trick or treat](#halloween) |
-| Silvester | 31 December | 20 to 1:30 | In front of the community hall | [Mulled wine, rockets, countdown](#new-years-eve) |
+| Silvester | 31 December | 20 to 1:30 | In front of the community hall | [Mulled wine, rockets, countdown](#new-years-eve), [podium](#the-podium) |
 | Pochovávanie basy | Shrove Tuesday | 17 to 23 | [Hall of the culture house](enterable-buildings.md) | Weeps, gets a doughnut |
 
 `Feasts` keeps the one that is on; each is a `Scene` with its cast (`Actor`), built the first time it is needed.
+
+## The podium
+
+A wish of the user of 2026-12-26. At the Fičák and on New Year's Eve bands play on a podium in the park across the lane from the community hall, where the pictures of the Fičák show a stage. `Podium` belongs to a `Scene` (`raisePodium`).
+
+| Feast | Programme (**invented**) |
+|---|---|
+| Fičák | Duo Yamaha 12:00, Tip Top Band 14:24, Ilona Csáková 17:00 to 19:00 |
+| Silvester | Duo Yamaha 20:00, Ilona Csáková 21:36, Tip Top Band 23:24, with a break for the countdown |
+
+- The user named all three acts. How they look, how many they are and what they play is **invented**: figures like all others, no portrait, no quotes. The tunes (`BANDS`) are our own, made by `SoundEngine.playBand`, and no real song; recordings or real songs would need a licence.
+- F in front of the podium dances: health comes back slowly, and after 14 s there is €25, once for each act.
+- At night two of the lamps over the stage take real lights from the pool of [street lamps](../architecture/rendering-performance.md). The folk group now stands on the grass beside the podium.
+- In a fight the band stops playing and runs; no musician hits back.
 
 ## The korbáč
 

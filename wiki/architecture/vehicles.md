@@ -1,9 +1,9 @@
 ---
 title: "Vehicles"
 type: architecture
-summary: "Vehicle kinds, models near and far, traffic, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the tank, the view from the driver's seat, and how parked vehicles are placed."
+summary: "Vehicle kinds, models near and far, traffic, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the tank, boats, autocross cars, the view from the driver's seat, and how parked vehicles are placed."
 updated: 2026-12-26
-tracks: [src/entities/VehicleSystem.ts, src/entities/VehicleModels.ts, src/entities/ParkedFleet.ts, src/entities/Riders.ts, src/entities/Cockpit.ts, src/entities/Tank.ts, src/gameplay/Cannon.ts]
+tracks: [src/entities/VehicleSystem.ts, src/entities/VehicleModels.ts, src/entities/ParkedFleet.ts, src/entities/Riders.ts, src/entities/Cockpit.ts, src/entities/Tank.ts, src/gameplay/Cannon.ts, src/entities/Damage.ts]
 ---
 
 # Vehicles
@@ -70,6 +70,18 @@ instead of 34. Range, blast and loading time are a **guess**.
 - **Hit:** `explode` in `main.ts`. `VehicleSystem.blast` throws vehicles aside and burns out those hit well (`wreck`); a wreck is replaced after a minute, out of sight. People within 5.5 m fall and get up again, others run; children only run. Buildings, the bus and other players stay whole.
 - **Police:** one star for taking it, two for a shot, three for a hit, four for a police car.
 - Online the others see the tank, but not its turret or its shells.
+
+## Boats
+
+Motorboat (52 km/h) and fishing boat (22 km/h) on the [Morava](../places/morava.md); speeds and handling are a **guess**.
+
+- `spec.boat`: steered by `steerBoat`. No brakes, it slides on, turns only while the screw pushes or it moves, and drifts with the current. The bank stops it; ordinary vehicles still [sink](#water).
+- From the water one can climb into a boat and into nothing else. Getting out looks for a jetty first, then the bank, else one swims (`ashore` in `main.ts`).
+- `float` lifts bow and stern; `Wake` leaves foam. The player sits at the wheel or the tiller (`riderSeat`).
+
+## Autocross cars
+
+`Racers` builds the buggy and strips a Felicia of its glass and lamps. `spec.dirt` gives grip on clay, where everything else slides, and dust. On humps and the embankment `hop` lets any vehicle leave the ground, and it lies along the slope when it is down.
 
 ## The driver's seat
 

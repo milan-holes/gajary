@@ -1,9 +1,9 @@
 ---
 title: "Minigames, beer, gates and gossipers"
 type: architecture
-summary: "Last beer standing, Need for Tractor, drinking and blurred vision, gates that open, doorbells, and the old ladies on the benches."
+summary: "Last beer standing, Need for Tractor, autocross, drinking and blurred vision, gates that open, doorbells, and the old ladies on the benches."
 updated: 2026-12-26
-tracks: [src/gameplay/Activities.ts, src/gameplay/Beer.ts, src/gameplay/BeerRules.ts, src/gameplay/Drinking.ts, src/gameplay/Doorbells.ts, src/gameplay/Race.ts, src/gameplay/RaceRules.ts, src/entities/Gossips.ts, src/world/Gates.ts, src/ui/GamePanel.ts]
+tracks: [src/gameplay/Activities.ts, src/gameplay/Beer.ts, src/gameplay/BeerRules.ts, src/gameplay/Drinking.ts, src/gameplay/Doorbells.ts, src/gameplay/Race.ts, src/gameplay/RaceRules.ts, src/entities/Gossips.ts, src/entities/GossipTales.ts, src/world/Gates.ts, src/ui/GamePanel.ts]
 ---
 
 # Minigames, beer, gates and gossipers
@@ -25,6 +25,11 @@ turbo, three times a race. `routeAlong` finds the way on named streets of the [m
 - Arrows show only the next 110 m, because the lap uses some streets twice and arrows of both directions would lie on top of each other.
 - More than nine seconds off the course puts the player back onto it. X, or getting out, gives up. The best time is remembered.
 
+## Autocross
+
+The same `Race` with another `RaceSetup` (`AUTOCROSS`): three laps on the [clay track](../places/morava.md#autocross), four rivals, no turbo, the streets stay open. `progress` takes the point of the course nearest to where the car was
+last, because a lap comes close to itself. A player driven by the test needs about 165 s and wins; the best time is remembered (`bestAutocross`).
+
 ## Drinking
 
 Beer costs €2 at the bar of Matelko and at the doors of the two other pubs. `Drinking.level` rises by 0.4 a beer and falls by the same in 55 seconds. From 0.7 the picture blurs (a CSS filter on the canvas) and
@@ -45,5 +50,12 @@ always the same for the same house.
 
 ## Gossipers
 
-Groups of two or three old ladies on house benches from 7:00 to 20:30: at most ten groups, 120 m apart (`pickBenches`). They talk about what the player has done (`remark`): stars, beer, fights, races, and the [tank](vehicles.md#the-tank) once the police have given up. Hitting
-one of them is not possible, they only scold. The benches are a **guess**.
+Groups of two or three old ladies on house benches from 7:00 to 20:30: at most ten groups, 120 m apart (`pickBenches`). They talk among themselves and remark on what the player does (`remark`): stars, beer, speed, tractor, [tank](vehicles.md#the-tank), boat, buggy, police car, wet clothes, rain and snow, money, and the
+[feast](../places/traditions.md) of the day. Hitting one of them is not possible, they only scold. The benches are a **guess**.
+
+Since 2026-12-26, a wish of the user, one can join in with F beside a bench:
+
+- **Story:** ten of them, three lines each, one line per F. Whoever listens to the end gets a poppy seed bun (30 health, every 90 s).
+- **Village whispers:** after a story they offer a rumour to carry to three more benches, the nearest first, marked on the radar. It changes at every stop, and the last bench pays €60. X forgets it.
+
+All stories and rumours are in `GossipTales.ts`. They are **invented**, name nobody and leave out politics; keep it so.

@@ -2,13 +2,13 @@
 title: "Map file format"
 type: data
 summary: "What is in public/data/gajary-map.json: lists, counts, special values, and id ranges of buildings."
-updated: 2026-12-25
+updated: 2026-12-26
 tracks: [src/types.ts, public/data/gajary-map.json]
 ---
 
 # Map file format
 
-`public/data/gajary-map.json` (2.3 MB) is the only map file the game loads. It is made by [the pipeline](pipeline.md); never edit it by
+`public/data/gajary-map.json` (2.3 MB) is the map of the village. The river west of it has a file of its own, `morava.json`, see [Morava](../places/morava.md#data). It is made by [the pipeline](pipeline.md); never edit it by
 hand. The exact fields are in `src/types.ts` (`GajaryMapData`). Points are `[x, z]` in metres, see
 [Coordinates](../architecture/runtime.md#coordinates). Playable area: x from -1340 to 1120, z from -1050 to 800.
 

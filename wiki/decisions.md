@@ -11,6 +11,10 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-26, Morava:** the river with boathouses and motorboats one can drive. See [Morava](places/morava.md).
+- **2026-12-26, autocross:** a track whose vehicles can be driven. See [Autocross](places/morava.md#autocross).
+- **2026-12-26, podium:** at events like the Fičák, near the community hall, with Duo Yamaha, Tip Top Band and Ilona Csáková. See [Podium](places/traditions.md#the-podium).
+- **2026-12-26, gossipers:** more gossip, and the player can take part. See [Gossipers](architecture/minigames.md#gossipers).
 - **2026-12-26, more traditions:** Halloween with children in masks in the village, and New Year's Eve with fireworks at night. See [Traditions](places/traditions.md#halloween).
 - **2026-12-26, weather:** it changes, with snow and rain. See [Weather](architecture/weather.md).
 - **2026-12-26, roller coaster:** one can ride on it, and every ride has to be paid for, on every attraction. See [Rides](places/traditions.md#rides-on-templ).

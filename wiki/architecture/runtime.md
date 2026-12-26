@@ -2,7 +2,7 @@
 title: "Runtime and main loop"
 type: architecture
 summary: "How the page starts, what main.ts owns, the frame loop, keys, saving of settings, and names the test harness relies on."
-updated: 2026-12-25
+updated: 2026-12-26
 tracks: [src/main.ts, src/vite-env.d.ts, vite.config.ts, src/config/mapsKey.ts, src/places.ts]
 ---
 
@@ -14,7 +14,7 @@ Everything else is a system it creates and calls.
 ## Start
 
 1. The start screen works at once: character and name, starting place, language, settings. The portraits appear once the renderer exists.
-2. `boot()` fetches [`gajary-map.json`](../data/map-format.md) and creates `GajaryWorld`. Its constructor only prepares;
+2. `boot()` fetches [`gajary-map.json`](../data/map-format.md) and [`morava.json`](../places/morava.md#data), joins them and creates `GajaryWorld`. Its constructor only prepares;
    `await world.build(progress)` builds the village in steps with pauses, so the page stays alive and shows a percentage.
 3. Then vehicles, bus, people, football, missions, HUD, comparison view and day/night, in that order.
 4. `renderer.compileAsync` prepares the shaders before the play button is enabled. Without it the first steps stutter.

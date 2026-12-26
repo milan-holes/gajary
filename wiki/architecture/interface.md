@@ -37,6 +37,7 @@ Every offer in the game is a `Hint` (`{ use, text }`, `Icons.ts`): the same icon
 - `GamePanel` shows the running [minigame](minigames.md); `News` the [list of changes](../guides/releasing.md), with a red dot until it has been opened.
 - The start screen offers playing alone or online with the number of players, and asks about analytics if the build has an id.
 - Today's tradition has a sign on the radar and the full map; 📅 opens the calendar.
+- Radar and full map show the part of the world the player is in: the village, or the land down to the [Morava](../places/morava.md) with the autocross track. The place to go next, on a race or with a [rumour](minigames.md#gossipers), is a yellow dot.
 - The match panel takes the place of the mission box while a match runs.
 - The start screen carries the credits of the map data. They are a licence condition and must stay.
 
