@@ -412,10 +412,12 @@ export function addBuilding(
   out: BuildingBuckets,
   /** Another building stands at this point, so a wall facing it is a party wall. */
   occupied: (x: number, z: number) => boolean = () => false,
-  /** Its front is modelled elsewhere: plain walls only. */
+  /** Its front is modelled elsewhere: plain walls there, and no door. */
   ownFront = false,
   /** Walls with real openings are built elsewhere (Interiors.ts): only number and roof here. */
-  noWalls = false
+  noWalls = false,
+  /** Where a front modelled elsewhere looks: the walls that look another way get windows. `null` with `ownFront`: every wall is modelled. */
+  modelled: readonly [number, number] | null = null
 ): void {
   const pts = b.pts;
   let signed = 0;
@@ -429,7 +431,7 @@ export function addBuilding(
 
   const wall = new THREE.Color(b.wall);
   const roof = new THREE.Color(b.roofColor);
-  const hasWindows = !ownFront && b.kind !== 'shed' && b.kind !== 'bastion' && b.kind !== 'industrial';
+  const hasWindows = (!ownFront || modelled !== null) && b.kind !== 'shed' && b.kind !== 'bastion' && b.kind !== 'industrial';
   const { storeys, foot: sill, tile, head } = floorPlan(b);
   const windowed = out.walls[wallStyle(b)];
   let door = ownFront || b.door === 0 || b.blank === 'all' || b.kind === 'shed' || b.kind === 'industrial' || b.kind === 'bastion';
@@ -450,11 +452,16 @@ export function addBuilding(
     });
     if (yardDoor >= 0) door = true;
   }
-  /** Longest wall of a shed that is free and looks on the yard. */
-  const longest = b.kind !== 'shed' ? 0 : Math.max(0, ...ring.map(([x1, z1], i) => {
-    const [x2, z2] = ring[(i + 1) % ring.length];
-    return free[i] && sideOf(i) === 'yard' ? Math.hypot(x2 - x1, z2 - z1) : 0;
-  }));
+  /** The wall of a shed with its door: the longest free one that looks on the yard, else the longest free one a garage gate does not fill. */
+  let entry = -1;
+  if (b.kind === 'shed') for (const pick of [(i: number) => sideOf(i) === 'yard', (i: number) => sideOf(i) !== 'cold']) {
+    let best = 3;
+    ring.forEach(([x1, z1], i) => {
+      const [x2, z2] = ring[(i + 1) % ring.length], l = Math.hypot(x2 - x1, z2 - z1);
+      if (entry < 0 || pick(entry)) if (free[i] && pick(i) && l > best) [best, entry] = [l, i];
+    });
+    if (entry >= 0) break;
+  }
   let addressWall: { x: number; z: number; dx: number; dz: number; nx: number; nz: number; distance: number } | null = null;
 
   for (let i = 0; i < ring.length; i++) {
@@ -475,7 +482,8 @@ export function addBuilding(
     }
     if (noWalls) continue;
     const party = !free[i], side = sideOf(i);
-    const open = hasWindows && !party && len > 2.2 && !(b.blank === 'all' || (b.blank && !facing)) && (b.kind !== 'house' || side !== 'cold');
+    const open = hasWindows && !party && len > 2.2 && !(b.blank === 'all' || (b.blank && !facing)) && (b.kind !== 'house' && !ownFront || side !== 'cold')
+      && !(modelled && nx * modelled[0] + nz * modelled[1] > 0.5);
     const quad = (y0: number, y1: number, bucket: MeshBucket, u: number, v0: number, u0 = 0, colour = wall) =>
       bucket.quad([x1, y0, z1], [x2, y0, z2], [x2, y1, z2], [x1, y1, z1], u, v0, 1, colour, u0);
     const cellar = (y1: number) => out.plain.quad([x1, 0, z1], [x2, 0, z2], [x2, y1, z2], [x1, y1, z1], len / WINDOW_BAY, 0.3, 0.45, wall.clone().multiplyScalar(0.66));
@@ -547,14 +555,21 @@ export function addBuilding(
       const at = (l: number, y: number, o: number) => [mx + ((x2 - x1) / len) * l + nx * o, y, mz + ((z2 - z1) / len) * l + nz * o];
       const panel = (l0: number, l1: number, y0: number, y1: number, o: number, colour: THREE.Color) => out.dark.quad(at(l0, y0, o), at(l1, y0, o), at(l1, y1, o), at(l0, y1, o), 1, 0, 1, colour);
       // Sheds and halls: plank door and a small window towards the yard, a band of windows in halls. Which wall has them is a guess.
-      if (!party && !facing && side !== 'cold' && b.kind === 'shed' && b.h > 2.1 && len > 3 && len === longest) {
+      const garage = b.kind === 'shed' && facing && !party && toRoad < 14 && len > 2.6 && len < 8 && b.h > 2;
+      if (i === entry && !garage && b.h > 2.1) {
         const wood = DOORS[(b.id + 1) % DOORS.length], l = len * (b.id % 2 ? 0.22 : -0.22);
         panel(l - 0.52, l + 0.52, 0.04, Math.min(2.05, b.h - 0.12), 0.03, wood.clone().multiplyScalar(0.7));
         panel(l - 0.45, l + 0.45, 0.06, Math.min(1.98, b.h - 0.16), 0.045, wood);
-        if (len > 4.4) for (const [w, o, colour] of [[0.42, 0.03, CAP], [0.34, 0.045, GLASS]] as const) panel(-l - w, -l + w, 1.24 - w * 0.2, 1.24 + w * 1.5, o, colour);
+        // One small window on the other side of the door; long barns and stables have one every five metres
+        const more = Math.floor((len / 2 + Math.abs(l) - 1.4) / 5), away = Math.sign(-l);
+        for (let k = 0; k <= more; k++) {
+          const c = len > 4.4 ? (more ? l + away * (3 + k * 5) : -l) : NaN;
+          if (!(Math.abs(c) < len / 2 - 0.5)) continue;
+          for (const [w, o, colour] of [[0.42, 0.03, CAP], [0.34, 0.045, GLASS]] as const) panel(c - w, c + w, 1.24 - w * 0.2, 1.24 + w * 1.5, o, colour);
+        }
       }
-      if (!party && b.kind === 'industrial' && len > 5 && b.h > 3) {
-        const n = Math.max(1, Math.round(len / 5.2)), top = b.h - 0.7;
+      if (!party && b.kind === 'industrial' && len > 3.4 && b.h > 2.2) {
+        const n = Math.max(1, Math.round(len / 5.2)), top = b.h - Math.min(0.7, (b.h - 1.8) * 0.5);
         for (let k = 0; k < n; k++) {
           const l = ((k + 0.5) / n - 0.5) * len;
           panel(l - 1.35, l + 1.35, top - 1.05, top + 0.05, 0.03, CAP);
@@ -563,7 +578,7 @@ export function addBuilding(
         if (facing && len > 9) panel(-1.7, 1.7, 0.04, Math.min(3.4, top - 1.3), 0.04, GARAGES[b.id % GARAGES.length]);
       }
       // Garages open onto the street
-      if (b.kind === 'shed' && facing && !party && toRoad < 14 && len > 2.6 && len < 8 && b.h > 2) {
+      if (garage) {
         const w = Math.min(1.35, len / 2 - 0.25), top = Math.min(2.25, b.h - 0.2);
         const colour = b.garage ? new THREE.Color(b.garage) : GARAGES[b.id % GARAGES.length];
         for (const [l0, l1] of [[-w, -0.02], [0.02, w]]) panel(l0, l1, 0.06, top, 0.04, colour);

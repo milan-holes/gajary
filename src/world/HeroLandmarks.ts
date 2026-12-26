@@ -17,6 +17,18 @@ export const OWN_FRONT_IDS = new Set<number>([
   7000000532, // Pošta (TownHall.ts)
 ]);
 
+/** Which way the modelled front of such a building looks. Its other walls get ordinary windows; `null`: all walls are modelled. */
+export function ownFrontOf(mapData: GajaryMapData, b: BuildingData): [number, number] | null {
+  if (b.id === 69871598) return null;
+  if (b.id === 7000000532) return [0.93, 0.37]; // the side on the lane, see `buildPost`
+  const at = b.id === 69871937 ? COOP_EAST_LOOKS_AT : findNearestRoadPoint(mapData, b.cx, b.cz, b.id === 69871708 ? 'Hlavná' : undefined);
+  const { roadDirX, roadDirZ } = computeMinOBB(b.pts, b.area, at);
+  return [roadDirX, roadDirZ];
+}
+
+/** The shop front looks south over its lawn to the Záhradná fork, not at the nearer back lane. */
+const COOP_EAST_LOOKS_AT = { x: 444, z: -150 };
+
 export interface MinOBB {
   cx: number;
   cz: number;
@@ -296,9 +308,7 @@ export function buildPhase2HeroLandmarks(
   // 3. COOP Jednota East (Záhradná 47 — exact OSM polygon + red band + textile bins)
   const coopE = byId.get(69871937);
   if (coopE) {
-    // The shop front looks south over its lawn to the Záhradná fork, not at the nearer back lane.
-    const roadPt = { x: 444, z: -150 };
-    const obb = computeMinOBB(coopE.pts, coopE.area, roadPt);
+    const obb = computeMinOBB(coopE.pts, coopE.area, COOP_EAST_LOOKS_AT);
     const h = coopE.h;
 
     const g = new THREE.Group();

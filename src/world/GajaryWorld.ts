@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { ColliderBox, GajaryMapData, PoiData, RoadData } from '../types';
 import type { TextureBundle, WallStyle } from '../textures';
 import { SatelliteGround } from './SatelliteGround';
-import { HERO_BUILDING_IDS, OWN_FRONT_IDS, buildPhase2HeroLandmarks } from './HeroLandmarks';
+import { HERO_BUILDING_IDS, OWN_FRONT_IDS, ownFrontOf, buildPhase2HeroLandmarks } from './HeroLandmarks';
 import { MapIndex, MeshBucket, addBuilding, closestOnSegment, pointInPolygon, type HouseFront } from './Footprint';
 import { buildBarriers, type AddWall } from './Fences';
 import { StaticScene } from './StaticScene';
@@ -756,7 +756,8 @@ export class GajaryWorld {
       // On corner plots the recorded address identifies the street-facing facade.
       const front = (b.street ? this.index.nearestRoad(b.cx, b.cz, 60, (r) => r.drivable && r.name === b.street) : null)
         ?? this.index.nearestRoad(b.cx, b.cz, 60, (r) => r.drivable && r.name !== '');
-      addBuilding(b, front, buckets, (x, z) => { const o = this.index.buildingAt(x, z); return o !== null && o !== b; }, OWN_FRONT_IDS.has(b.id), ENTERABLE_IDS.has(b.id));
+      addBuilding(b, front, buckets, (x, z) => { const o = this.index.buildingAt(x, z); return o !== null && o !== b; }, OWN_FRONT_IDS.has(b.id), ENTERABLE_IDS.has(b.id),
+        OWN_FRONT_IDS.has(b.id) ? ownFrontOf(this.mapData, b) : null);
     }
 
     const t = this.textures;
