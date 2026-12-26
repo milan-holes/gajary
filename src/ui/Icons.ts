@@ -1,7 +1,7 @@
 /** What the button for "use" does at the moment, and what the others change to. */
 export type Icon =
   | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'dog' | 'wake'
-  | 'heart' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell' | 'pumpkin' | 'sweet' | 'rocket';
+  | 'heart' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag';
 
 /**
  * Button of the on-screen gamepad, drawn on a 24 × 24 grid in the style of the others, which the hint repeats in front of its words; `sign` stands in the hint for whoever plays
@@ -39,6 +39,8 @@ export const ICONS: Record<Icon, { sign: string; draw: string }> = {
   pumpkin: { sign: '🎃', draw: '<path d="M12 7c-3-2-8-.5-8 5.500S8 20.500 12 19.500c4 1 8-1 8-7S15 5 12 7zM12 7c0-2 .5-3 2-4M7.500 12h2.500l-1.200-2zM14 12h2.500l-1.200-2zM8 15.500l1.500 1 1.500-1 1 1 1-1 1.500 1 1.500-1"/>' },
   sweet: { sign: '🍬', draw: '<circle cx="12" cy="12" r="4.500"/><path d="M8.500 9 4 7l.5 4L8 13.500M15.500 15l4.500 2-.5-4L16 10.500M10 9.500c2 1 3 3 3.500 6"/>' },
   rocket: { sign: '🎆', draw: '<path d="M12 13v8M12 3v3M5 6l2 2M19 6l-2 2M3 12h3M18 12h3M6.500 17 8 15.500M17.500 17 16 15.500"/><circle cx="12" cy="10" r="2"/>' },
+  boat: { sign: '🚤', draw: '<path d="M3 13h18l-3 5H6zM7 13l2-4h5l2 4M4 21c1.500 0 1.500-1 3-1s1.500 1 3 1 1.500-1 3-1 1.500 1 3 1 1.500-1 3-1"/>' },
+  flag: { sign: '🏁', draw: '<path d="M5 21V4h14v9H5M5 8.500h14M9.700 4v9M14.300 4v9"/>' },
   climb: { sign: '🧗', draw: '<path d="M3 21v-9h9v9M3 16.500h9M7.5 12v4.500M6 21v-4.500M12 21h9M8 8c1-4 8-5 10 1v6M15.5 12.5 18 15l2.5-2.5"/>' },
 };
 

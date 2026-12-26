@@ -279,6 +279,52 @@ describe('customs, rides and what else is new', () => {
     expect(await text('btn-weather')).not.toMatch(/📌/);
   });
 
+  it('drives a boat on the Morava, climbs out onto dry land, and the map shows the river', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, s = g.playerPeds.state;
+      g.dayNight.set(11);
+      g.fastTravel(-4362, 176, 'Morava', 0);
+      window.pass(0.4);
+      const boat = g.vehicleSystem.vehicles.filter((v) => v.spec.kind === 'motorboat').sort((a, b) => Math.hypot(a.x - s.x, a.z - s.z) - Math.hypot(b.x - s.x, b.z - s.z))[0];
+      Object.assign(s, { x: boat.x, z: boat.z });
+      window.pass(0.1);
+      g.command('KeyF');
+      const mine = g.activeVehicle === boat, from = { x: boat.x, z: boat.z };
+      g.keys.add('KeyW');
+      window.pass(4);
+      g.keys.clear();
+      const out = { mine, far: Math.hypot(boat.x - from.x, boat.z - from.z), afloat: !g.world.resolveCircleCollision(boat.x, boat.z, 0.1).hit };
+      window.pass(8);
+      g.command('KeyF');
+      window.pass(0.5);
+      return { ...out, ashore: g.activeVehicle === null, where: Number.isFinite(s.x + s.y + s.z) };
+    });
+    expect(r).toMatchObject({ mine: true, afloat: true, ashore: true, where: true });
+    expect(r.far).toBeGreaterThan(20);
+  });
+
+  it('starts the autocross at the office and puts the player into a buggy', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, { x, z } = { x: -1702, z: 514.5 };
+      g.fastTravel(x, z, 'Autokros', 0);
+      window.pass(0.4);
+      const hint = g.activities.prompt(x, z)?.use;
+      g.command('KeyF');
+      window.pass(6);
+      const out = { hint, on: g.activities.race.running, kind: g.activeVehicle?.spec.kind };
+      g.command('KeyX');
+      window.pass(0.3);
+      const over = !g.activities.race.running;
+      if (g.activeVehicle) {
+        g.activeVehicle.speed = 0;
+        g.command('KeyF');
+        window.pass(0.3);
+      }
+      return { ...out, over, out: g.activeVehicle === null };
+    });
+    expect(r).toEqual({ hint: 'flag', on: true, kind: 'buggy', over: true, out: true });
+  });
+
   it('lets the player pick a fight at every custom: people scream and run, a few hit back, no child is hit, and all come back', async () => {
     for (const id of ['sibacka', 'maj', 'hody', 'ficak', 'halloween', 'silvester', 'basa']) {
       const r = await page.evaluate((f) => {

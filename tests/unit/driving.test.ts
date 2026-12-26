@@ -2,7 +2,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { GAJARY_MISSIONS } from '../../src/gameplay/MissionSystem';
 import type { GajaryWorld } from '../../src/world/GajaryWorld';
 import { SETBACK, planRoadBlocks } from '../../src/world/RoadBlocks';
-import { map, reachable, village } from './map';
+import { insideWorld } from '../../src/world/Bounds';
+import { joinMorava } from '../../src/world/Morava';
+import { map, reachable, village, morava } from './map';
 
 let world: GajaryWorld, byCar: (x: number, z: number) => boolean;
 beforeAll(async () => {
@@ -31,24 +33,25 @@ describe('by car from the church', () => {
 });
 
 describe('police roadblocks', () => {
-  const blocks = planRoadBlocks(map), b = map.meta.bounds;
+  // The road to the river is open since one can go there
+  const whole = joinMorava(map, morava), blocks = planRoadBlocks(whole), { bounds: b, river } = whole.meta;
 
   it('stand on every road that leaves the map', () => {
-    const inside = ([x, z]: [number, number]) => x > b.minX && x < b.maxX && z > b.minZ && z < b.maxZ;
+    const inside = ([x, z]: [number, number]) => insideWorld(whole.meta, x, z);
     let crossings = 0;
-    for (const r of map.roads.filter((q) => q.drivable)) for (let i = 1; i < r.pts.length; i++) {
+    for (const r of whole.roads.filter((q) => q.drivable)) for (let i = 1; i < r.pts.length; i++) {
       if (inside(r.pts[i - 1]) === inside(r.pts[i])) continue;
       crossings++;
       const out = inside(r.pts[i]) ? r.pts[i] : r.pts[i - 1];
       expect(Math.min(...blocks.map((q) => Math.hypot(q.x - out[0], q.z - out[1]))), `${r.name || r.id}`).toBeLessThan(400);
     }
     expect(crossings).toBeGreaterThan(10);
-    expect(blocks.filter((q) => q.size === 2).length).toBeGreaterThanOrEqual(3);
+    expect(blocks.filter((q) => q.size === 2).length).toBeGreaterThanOrEqual(2);
   });
 
   it('close the road from side to side, inside the map', () => {
     for (const q of blocks) {
-      expect(Math.min(q.x - b.minX, b.maxX - q.x, q.z - b.minZ, b.maxZ - q.z)).toBeLessThan(SETBACK + 1);
+      expect(Math.min(...[b, river!].map((e) => Math.min(...[q.x - e.minX, e.maxX - q.x, q.z - e.minZ, e.maxZ - q.z].map(Math.abs))))).toBeLessThan(SETBACK + 1);
       for (let u = -q.width / 2; u <= q.width / 2; u += 0.5) {
         expect(world.resolveCircleCollision(q.x + Math.cos(q.yaw) * u, q.z - Math.sin(q.yaw) * u, 0.6).hit, `${q.x.toFixed(0)}, ${q.z.toFixed(0)}`).toBe(true);
       }

@@ -25,6 +25,8 @@ export const SPAWNS: TravelPlace[] = [
   { id: 'bus', icon: '🚌', x: -824, z: 15.5, yaw: -1.2, sk: 'Garáže — konečná autobusu 260', en: 'Garáže — terminus of bus 260' },
   { id: 'haban', icon: '🎣', x: -985, z: 135, yaw: 1.6, sk: 'Rybníky Habán', en: 'Habán ponds' },
   { id: 'templ', icon: '🎡', x: -33, z: -181, yaw: 1.2, sk: 'Templ — kolotoče', en: 'Templ — the fair' },
+  { id: 'morava', icon: '🚤', x: -4364, z: 178, yaw: -2.2, sk: 'Rieka Morava — prístav a lodenica', en: 'River Morava — harbour and boathouses' },
+  { id: 'autocross', icon: '🏁', x: -1700, z: 515, yaw: -0.5, sk: 'Autokros — trať', en: 'Autocross track' },
   { id: 'bunker', icon: '🪖', x: -385, z: -632, yaw: 1.5, sk: 'WWII Bunker LV/147', en: 'WWII bunker LV/147' },
 ];
 
@@ -54,6 +56,8 @@ export const TRAVEL: TravelPlace[] = [
   { id: 'fabis', icon: '🍺', sk: 'Pohostinstvo Fabiš', en: 'Fabiš Pub', x: -385.8, z: -373.2 },
   { id: 'matelko', icon: '🍺', sk: 'Pohostinstvo Matelko (dnu)', en: 'Matelko Pub (inside)', x: -57.5, z: -589 },
   { id: 'race', icon: '🚜', sk: 'Need for Tractor — preteky traktorov', en: 'Need for Tractor — tractor race', x: -175.6, z: -19 },
+  { id: 'autocross', icon: '🏁', sk: 'Autokros — preteky a voľná jazda', en: 'Autocross — race and free driving', x: -1700, z: 515, yaw: -0.5 },
+  { id: 'morava', icon: '🚤', sk: 'Rieka Morava — prístav, lodenica, člny', en: 'River Morava — harbour, boathouses, boats', x: -4364, z: 178, yaw: -2.2 },
   { id: 'contest', icon: '🍻', sk: 'Posledný pri pive — súboj v Matelku', en: 'Last beer standing — contest in Matelko', x: -57.5, z: -589 },
   { id: 'bunker147', icon: '🪖', sk: 'WWII Bunker LV/147', en: 'WWII Bunker LV/147', x: -395, z: -644 },
   { id: 'bunker238', icon: '🪖', sk: 'WWII Bunker LV/238', en: 'WWII Bunker LV/238', x: 184, z: -992 },

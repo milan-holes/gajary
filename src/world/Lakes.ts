@@ -1,5 +1,6 @@
 import type { AreaData, GajaryMapData } from '../types';
 import { closestOnSegment, pointInPolygon } from './Footprint';
+import { insideWorld } from './Bounds';
 
 type Pt = [number, number];
 
@@ -7,30 +8,35 @@ type Pt = [number, number];
 export const WATER_LEVEL = 0.095;
 /** Half the width of a canal as drawn. */
 export const CANAL_HALF = 1.6;
+/** Name of the areas that make up the river, cut into pieces of 320 m. */
+export const RIVER = 'Morava';
 /** From this depth on the feet leave the ground. */
 export const SWIM_DEPTH = 1.05;
 
 /**
- * Where the ponds are and how deep. Outlines are from OpenStreetMap; the depth is a guess: a bank that falls by 60 cm per metre down to 1.6 m.
+ * Where the ponds are and how deep. Outlines are from OpenStreetMap; the depth is a guess: a bank that falls by 60 cm per metre down to 1.6 m,
+ * in the river 3.2 m.
  * Canals are ditches one can wade through: drawn 3.2 m wide, and knee to hip deep (both guessed). Under roads and paths they run in a pipe.
  */
 export class Lakes {
   public readonly waters: AreaData[];
   /** Edges with land on the other side; where two pieces of water meet there is none. */
   private readonly shore: [Pt, Pt][] = [];
+  /** Middle of the river, in the direction it flows. */
+  private readonly flow: Pt[];
   /** Middle lines of the canals where they lie open. */
   public readonly canals: [Pt, Pt][] = [];
 
   /** `road`: is there a road or a path within this many metres of its edge? */
   constructor(map: GajaryMapData, road: (x: number, z: number, beside: number) => boolean = () => false) {
-    const { bounds } = map.meta;
+    this.flow = map.morava?.flow ?? [];
     for (const w of map.waterways) for (let i = 1; i < w.pts.length; i++) {
       const [a, b] = [w.pts[i - 1], w.pts[i]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1])));
       const at = (k: number): Pt => [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n];
       let from: number | null = null;
       for (let k = 0; k <= n; k++) {
         const [x, z] = at(Math.min(n, k + 0.5));
-        const open = k < n && x > bounds.minX && x < bounds.maxX && z > bounds.minZ && z < bounds.maxZ && !road(x, z, 0.3);
+        const open = k < n && insideWorld(map.meta, x, z) && !road(x, z, 0.3);
         if (open) from ??= k;
         else if (from !== null) {
           this.canals.push([at(from), at(k)]);
@@ -61,7 +67,46 @@ export class Lakes {
 
   /** 0 on land. */
   public depth(x: number, z: number): number {
-    return this.under(x, z) ? Math.min(1.6, 0.12 + this.toShore(x, z) * 0.6) : this.inCanal(x, z);
+    const water = this.under(x, z);
+    return water ? Math.min(water.name === RIVER ? 3.2 : 1.6, 0.12 + this.toShore(x, z) * 0.6) : this.inCanal(x, z);
+  }
+
+  /** The nearest point on a bank, and the way from there out over the water. */
+  public bank(x: number, z: number): { x: number; z: number; nx: number; nz: number; d: number } | null {
+    let best: { x: number; z: number; d: number; a: Pt; b: Pt } | null = null;
+    for (const [a, b] of this.shore) {
+      const p = closestOnSegment(x, z, a, b);
+      if (!best || p.d < best.d) best = { x: p.x, z: p.z, d: p.d, a, b };
+    }
+    if (!best) return null;
+    const { a, b } = best, l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l;
+    const side = this.under(best.x + nx * 0.4, best.z + nz * 0.4) ? 1 : -1;
+    return { x: best.x, z: best.z, nx: nx * side, nz: nz * side, d: best.d };
+  }
+
+  /** Keeps a hull of radius `r` afloat: it is pushed off the bank. */
+  public afloat(x: number, z: number, r: number): { x: number; z: number; hit: boolean } {
+    const wet = this.under(x, z) !== null;
+    if (wet && this.toShore(x, z) >= r) return { x, z, hit: false };
+    const p = this.bank(x, z);
+    if (!p) return { x, z, hit: false };
+    // Away from the point of the bank, which also works round a headland; from dry land simply out over the water
+    const [ux, uz] = wet && p.d > 0.01 ? [(x - p.x) / p.d, (z - p.z) / p.d] : [p.nx, p.nz];
+    return { x: p.x + ux * r, z: p.z + uz * r, hit: true };
+  }
+
+  /** What the current does to anything that floats here, in m/s. Half a metre a second in the middle, less at the banks: a guess. */
+  public current(x: number, z: number): { x: number; z: number } {
+    if (this.under(x, z)?.name !== RIVER) return { x: 0, z: 0 };
+    let best = Infinity, ux = 0, uz = 0;
+    for (let i = 1; i < this.flow.length; i++) {
+      const [a, b] = [this.flow[i - 1], this.flow[i]], d = closestOnSegment(x, z, a, b).d;
+      if (d >= best) continue;
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      [best, ux, uz] = [d, (b[0] - a[0]) / l, (b[1] - a[1]) / l];
+    }
+    const v = 0.55 * Math.max(0.15, 1 - (best / 36) ** 2);
+    return { x: ux * v, z: uz * v };
   }
 
   private inCanal(x: number, z: number): number {

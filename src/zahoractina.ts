@@ -77,6 +77,11 @@ výstrel=výstrel vlastné=vuastní dievčatám=dzífčatom korbáčom=kocarem s
 uliciach=ulicách vyrezávanými=vyrezávanýma tekvicami=tykvama tekvica=tykva svieti=svící strašidlám=strašidlom príde=prinde vínom=vínem odpáľ=odpál
 sladkosti=sladkosci poriadne=porádne cukríkov=cukríkú zdravia=zdraví šťastia=šťascí knôt=knot najlepšie=najlepší polnoc=púnoc ubehol=ubjehel
 počasie=počasí dážď=déšč obdobia=období
+spiatočka=spátečka kĺže=kúže plávať=puávat lodenica=lodzenica člny=čuny chodilo=chodziuo prať=prat člnoch=čunoch nedeľu=nedzelu hučalo=hučauo
+dôchodok=dúchodek nikde=nihde spieva=zpívá nejde=nejde našiel=našeu vestou=vestú polície=policije bielizeň=prádlo mala=mjeua videl=vidzeu
+prechladneš=nastydneš daždi=déšči neklame=neuže čiapku=čepicu berie=bere zaujímalo=zajímauo nepostavia=nepostaví napiekla=napékua pôst=púst
+dedine=dzedzine počúval=posúchau počúvala=posúchaua ďalších=dalších lavičkách=uavičkách nevadí=nevadzí zabudnúť=zapomnít kolá=koua pódiu=pódzijum
+kapely=kapeue tlieskajú=tleskajú
 `;
 
 /** Words the sound rules would spoil: names, loan words and everyday words people say the Slovak way. */

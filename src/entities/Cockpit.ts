@@ -62,7 +62,7 @@ export class Cockpit {
     this.hidden = [];
     this.group.removeFromParent();
     this.inside = v;
-    if (!v || v.spec.bike || v.tank) return;
+    if (!v || v.spec.bike || v.spec.open || v.tank) return;
     const p = placeOf(v, passenger), [half, top, front, rear] = p.dash;
     this.dash.scale.set(half * 2, 0.16, front - rear);
     this.dash.position.set(0, top - 0.08, (front + rear) / 2);

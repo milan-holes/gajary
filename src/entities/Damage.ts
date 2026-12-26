@@ -170,7 +170,7 @@ export class Damage {
    */
   public strike(v: Vehicle, nx: number, nz: number, force: number, along?: number): void {
     // Armour does not give way
-    if (v.spec.bike || v.spec.tracks || force < 0.08) return;
+    if (v.spec.bike || v.spec.tracks || v.spec.open || force < 0.08) return;
     const s = Math.sin(v.yaw), c = Math.cos(v.yaw);
     const lx = nx * c - nz * s, lz = nx * s + nz * c, hw = v.spec.width / 2, hl = v.spec.length / 2;
     const k = Math.min(hw / Math.max(0.001, Math.abs(lx)), hl / Math.max(0.001, Math.abs(lz)));

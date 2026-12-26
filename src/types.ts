@@ -1,3 +1,12 @@
+import type { MoravaData } from './world/Morava';
+
+export interface MapBounds {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
 export interface MapMeta {
   village: string;
   district: string;
@@ -6,12 +15,10 @@ export interface MapMeta {
   lon0: number;
   cosLat: number;
   metersPerDeg: number;
-  bounds: {
-    minX: number;
-    maxX: number;
-    minZ: number;
-    maxZ: number;
-  };
+  /** The village. */
+  bounds: MapBounds;
+  /** Second part of the playable world, beside the village: the fields and the river in the west. */
+  river?: MapBounds;
 }
 
 export interface RoadData {
@@ -192,6 +199,8 @@ export interface GajaryMapData {
   /** Bus waiting at the terminus in the orthophoto: x, z, yaw. */
   parkedBus?: [number, number, number];
   spek?: SpekData;
+  /** The river and what stands there (world/Morava.ts). */
+  morava?: MoravaData;
   /** Children's traffic ground: middle lines of its streets, and the roundabout as x, z, radius. */
   trafficGround?: { roads: [number, number][][]; ring: [number, number, number] };
 }
@@ -219,8 +228,8 @@ export interface ColliderBox {
   pts?: [number, number][];
   /** Height of a fence or wall; a jumping person clears it. */
   top?: number;
-  /** The bank of a pond, or the railing of a bridge over it: neither stops a swimmer. */
-  wet?: 'shore' | 'rail';
+  /** The bank of a pond, or the railing of a bridge over it: neither stops a swimmer. `boat`: edge of a jetty, which stops nothing but boats. */
+  wet?: 'shore' | 'rail' | 'boat';
   /** An open gate stops nobody. */
   off?: boolean;
   /** Number of the last lookup that saw it (GajaryWorld.resolveCircleCollision). */

@@ -3,7 +3,7 @@ import type { BarrierData, ColliderBox } from '../types';
 import { MeshBucket } from './Footprint';
 import { addHedge, leafTexture } from './Hedge';
 
-export type AddWall = (x1: number, z1: number, x2: number, z2: number, thick: number, top: number, wet?: 'shore' | 'rail') => ColliderBox;
+export type AddWall = (x1: number, z1: number, x2: number, z2: number, thick: number, top: number, wet?: ColliderBox['wet']) => ColliderBox;
 
 /** Welded-mesh panel: 2.5 m wide, alpha-cut wires between flat steel posts. */
 export function meshPanelTexture(): THREE.CanvasTexture {

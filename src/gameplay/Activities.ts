@@ -13,7 +13,7 @@ import { Beer } from './Beer';
 import { ENTRY } from './BeerRules';
 import { Doorbells } from './Doorbells';
 import { BEER, Drinking, LIMIT, PRICE, WINE } from './Drinking';
-import { Race, clock } from './Race';
+import { AUTOCROSS, Race, clock } from './Race';
 import { hours, type Feast } from './Calendar';
 import { Feasts } from './feasts/Feasts';
 import { Rides, TICKET, fairOpen, type Steering } from './Rides';
@@ -44,7 +44,8 @@ export class Activities {
   public readonly group = new THREE.Group();
   public readonly drinking = new Drinking();
   public readonly beer: Beer;
-  public readonly race: Race;
+  /** Need for Tractor, and autocross. */
+  private readonly races: Race[];
   public readonly rides: Rides;
   public readonly feasts: Feasts;
   private readonly bells: Doorbells;
@@ -57,7 +58,7 @@ export class Activities {
 
   constructor(private readonly world: GajaryWorld, private readonly peds: PlayerAndPeds, vehicles: VehicleSystem, private readonly sound: SoundEngine, private readonly host: Host) {
     this.beer = new Beer(world.pub, peds);
-    this.race = new Race(world, vehicles);
+    this.races = [new Race(world, vehicles), ...(world.mapData.morava ? [new Race(world, vehicles, AUTOCROSS)] : [])];
     this.bells = new Doorbells(world.bells);
     this.gossips = new Gossips(world);
     this.rides = new Rides({ thud: (force) => this.sound.playCrash(force * 0.4), note: (n, away) => this.sound.playOrgan(n, away), clack: (away) => this.sound.playClack(away), scream: () => this.sound.playScream() });
@@ -79,7 +80,7 @@ export class Activities {
         else sound.playBang(away, size);
       },
     });
-    this.group.add(this.beer.group, this.race.group, this.gossips.group, this.rides.group, this.feasts.group);
+    this.group.add(this.beer.group, ...this.races.map((r) => r.group), this.gossips.group, this.rides.group, this.feasts.group);
     this.vehicles = vehicles;
   }
 
@@ -102,7 +103,8 @@ export class Activities {
     if (this.feasts.now?.use(x, z)) return true;
     const ride = this.rides.near(x, z);
     if (ride) return this.getOn(ride);
-    if (this.race.near(x, z)) return this.startRace();
+    const race = this.races.find((r) => r.near(x, z));
+    if (race) return this.startRace(race);
     if (this.beer.near(x, z)) return this.startContest();
     if (this.bar(x, z)) return this.buyBeer();
     const gate = this.world.gates.near(x, z, yaw);
@@ -184,14 +186,20 @@ export class Activities {
     return true;
   }
 
-  private startRace(): boolean {
-    if (this.feasts.driving) {
+  /** The race that is on, or else the one through the streets. */
+  public get race(): Race {
+    return this.races.find((r) => r.running) ?? this.races[0];
+  }
+
+  private startRace(race: Race): boolean {
+    if (this.feasts.driving && race.setup.streets) {
       this.host.banner('NEED FOR TRACTOR', tr('Cez obec práve ide spanilá jazda, počkaj chvíľu', 'The parade is on its way through the village, wait a moment'), 2400);
       return true;
     }
     this.host.track('race_start');
-    this.host.board(this.race.start(heroName()));
-    this.host.banner('NEED FOR TRACTOR', touchOn() ? tr('Jedno kolo po Gajaroch. ⚡ = turbo.', 'One lap through Gajary. ⚡ = turbo.') : tr('Jedno kolo po Gajaroch. [Shift] turbo, [X] vzdať.', 'One lap through Gajary. [Shift] turbo, [X] give up.'), 3200);
+    this.host.board(race.start(heroName()));
+    if (!race.setup.streets) this.host.banner('AUTOKROS GAJARY', touchOn() ? tr('Tri kolá po hline.', 'Three laps on clay.') : tr('Tri kolá po hline. [Space] ručná brzda, [X] vzdať.', 'Three laps on clay. [Space] handbrake, [X] give up.'), 3000);
+    else this.host.banner('NEED FOR TRACTOR', touchOn() ? tr('Jedno kolo po Gajaroch. ⚡ = turbo.', 'One lap through Gajary. ⚡ = turbo.') : tr('Jedno kolo po Gajaroch. [Shift] turbo, [X] vzdať.', 'One lap through Gajary. [Shift] turbo, [X] give up.'), 3200);
     return true;
   }
 
@@ -281,16 +289,18 @@ export class Activities {
       else this.settle(this.beer.update(dt));
     }
     if (this.race.running && !vehicle) return this.giveUp();
-    const e = this.race.update(dt, this.elapsed, boost);
+    const { race } = this, { setup } = race;
+    for (const r of this.races) if (r !== race) r.update(dt, this.elapsed, false);
+    const e = race.update(dt, this.elapsed, boost);
     if (!e) return;
     if (e.kind === 'beep' || e.kind === 'go') this.sound.playBeep(e.kind === 'go');
     else if (e.kind === 'turbo') this.sound.playHorn();
     else if (e.kind === 'end') {
       host.cash += e.prize;
-      if (e.record) setSettings({ bestRace: Math.round(e.time * 10) / 10 });
+      if (e.record) setSettings({ [setup.best]: Math.round(e.time * 10) / 10 });
       host.track('race_end', { place: e.place, seconds: Math.round(e.time) });
       if (e.place <= 3) this.sound.playMissionComplete();
-      host.banner(e.place === 1 ? tr('KRÁĽ TRAKTOROV!', 'KING OF TRACTORS!') : `${e.place}. ${tr('MIESTO', 'PLACE')}`, `${clock(e.time)}${e.record ? ` • ${tr('REKORD!', 'YOUR BEST!')}` : ` • ${tr('rekord', 'best')} ${clock(settings.bestRace)}`}${e.prize ? ` • + €${e.prize}` : ''}`, 4800);
+      host.banner(e.place === 1 ? (setup.streets ? tr('KRÁĽ TRAKTOROV!', 'KING OF TRACTORS!') : tr('KRÁĽ HLINY!', 'KING OF CLAY!')) : `${e.place}. ${tr('MIESTO', 'PLACE')}`, `${clock(e.time)}${e.record ? ` • ${tr('REKORD!', 'YOUR BEST!')}` : ` • ${tr('rekord', 'best')} ${clock(settings[setup.best])}`}${e.prize ? ` • + €${e.prize}` : ''}`, 4800);
     }
   }
 
@@ -303,7 +313,9 @@ export class Activities {
     if (feast) return feast;
     const ride = this.rides.near(x, z);
     if (ride) return { use: ride.plan.id === 'coaster' ? 'coaster' : 'ride', text: `${tr(ride.plan.sk, ride.plan.en)} — ${fairOpen(this.host.hour) ? tr('odviezť sa (€2)', 'have a ride (€2)') : tr('otvorené 10:00 – 22:00', 'open 10:00 – 22:00')}` };
-    if (this.race.near(x, z)) return { use: 'tractor', text: `${tr('Need for Tractor — preteky traktorov', 'Need for Tractor — tractor race')}${settings.bestRace ? ` (${tr('rekord', 'best')} ${clock(settings.bestRace)})` : ''}` };
+    const race = this.races.find((r) => r.near(x, z));
+    if (race && !race.setup.streets) return { use: 'flag', text: `${tr('Autokros — preteky na 3 kolá', 'Autocross — race over 3 laps')}${settings.bestAutocross ? ` (${tr('rekord', 'best')} ${clock(settings.bestAutocross)})` : ''}` };
+    if (race) return { use: 'tractor', text: `${tr('Need for Tractor — preteky traktorov', 'Need for Tractor — tractor race')}${settings.bestRace ? ` (${tr('rekord', 'best')} ${clock(settings.bestRace)})` : ''}` };
     if (this.beer.near(x, z)) return { use: 'beer', text: tr('Posledný pri pive — pivný súboj (€10)', 'Last beer standing — drinking contest (€10)') };
     if (this.bar(x, z)) return { use: 'beer', text: `${tr('Objednať pivo', 'Order a beer')} (€${PRICE})` };
     const gate = this.world.gates.near(x, z, yaw);

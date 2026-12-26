@@ -21,7 +21,8 @@ beforeAll(async () => {
 describe('on foot from the church', () => {
   it.each([...SPAWNS, ...TRAVEL, { id: 'clinic', ...CLINIC }].map((p) => [p.id, p.x, p.z]))('one arrives on free ground: %s', (_, x, z) => {
     expect(world.resolveCircleCollision(Number(x), Number(z), 0.38).hit).toBe(false);
-    expect(near(Number(x), Number(z), 0.5)).toBe(true);
+    // The way to the river is walked in morava.test.ts
+    if (Number(x) > world.mapData.meta.bounds.minX) expect(near(Number(x), Number(z), 0.5)).toBe(true);
   });
 
   it('one gets into every room', () => {

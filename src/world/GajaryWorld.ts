@@ -23,6 +23,10 @@ import { buildPonds } from './Ponds';
 import { beds, bottles, type Bed } from '../entities/Drunks';
 import { buildRoadBlocks, planRoadBlocks, type RoadBlock } from './RoadBlocks';
 import { CANAL_HALF, Lakes, WATER_LEVEL } from './Lakes';
+import { buildAutocross, LAP, TRACK_WIDTH, trackRidges } from './Autocross';
+import { holdInside } from './Bounds';
+import { buildMorava, leveeRidges, leveeSkin, type Mooring } from './Morava';
+import { Relief } from './Relief';
 import { Paving } from './Paving';
 import { waterMaterial, waterSheet } from './Water';
 import { detailHouses } from './HouseDetails';
@@ -102,6 +106,10 @@ export class GajaryWorld {
   /** Raised floors: the stage, its steps, the rows of the grandstand. */
   private readonly platforms: Platform[] = [];
   private readonly paving = new Paving();
+  /** Embankment and humps of the race track; everything else is flat. */
+  private readonly hills: Relief;
+  /** Where boats lie on the river. */
+  public moorings: Mooring[] = [];
   /** Ponds one can swim and fish in. */
   public readonly lakes: Lakes;
   private readonly water = waterMaterial();
@@ -123,6 +131,7 @@ export class GajaryWorld {
     this.mapData = mapData;
     this.textures = textures;
     this.index = new MapIndex(mapData);
+    this.hills = new Relief(mapData.morava ? [...leveeRidges(mapData.morava), ...trackRidges()] : []);
     this.lakes = new Lakes(mapData, (x, z, beside) => this.index.nearestRoad(x, z, 12, () => true, beside) !== null);
     this.drivableRoads = mapData.roads.filter((r) => r.drivable && r.pts.length >= 2);
     this.streetLampLights = new THREE.MeshBasicMaterial({ color: 0xffe49e });
@@ -131,6 +140,15 @@ export class GajaryWorld {
     // Base procedural Záhorie ground plane (always present beneath satellite)
     // (subdivided and sunk a little: one huge quad loses depth precision and covers the thin layers above)
     const groundGeo = new THREE.PlaneGeometry(3400, 3400, 34, 34);
+    const { river } = mapData.meta;
+    if (river) {
+      // One more to the west; the seam lies between two rows of points
+      const wide = 150 - 1700 - (river.minX - 600), far = river.maxZ - river.minZ + 1200;
+      const west = new THREE.PlaneGeometry(wide, far, Math.round(wide / 100), Math.round(far / 100)).translate(-1700 - wide / 2, -((river.minZ + river.maxZ) / 2 + 150), 0);
+      const uv = west.attributes.uv, k = [wide / 3400, far / 3400];
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * k[0], uv.getY(i) * k[1]);
+      groundGeo.copy(mergeGeometries([groundGeo, west], false));
+    }
     const groundMat = new THREE.MeshLambertMaterial({ map: textures.grassBase });
     const ground = new THREE.Mesh(groundGeo, groundMat);
     ground.rotation.x = -Math.PI / 2;
@@ -177,6 +195,7 @@ export class GajaryWorld {
       },
       () => this.buildStreetFurnitureAndTrees(),
       () => this.buildPlaces(walks),
+      () => this.buildRiver(),
       () => {
         this.buildServiceZones();
         this.buildStuntRamps();
@@ -198,6 +217,50 @@ export class GajaryWorld {
       await breathe();
     });
     this.group.add(this.scenery.group, this.gates.group);
+  }
+
+  /** Harbour, cabins and embankment of the Morava, and the race track on the way there. */
+  private buildRiver(): void {
+    const { morava } = this.mapData;
+    if (!morava) return;
+    const kit = new Kit(), small = new Kit();
+    this.moorings = buildMorava(morava, this.lakes, this.hills, kit, small, this.addWall, this.platforms, this.textures, this.group);
+    buildAutocross(kit, small, this.addWall, this.textures, this.group);
+    this.group.add(kit.build(1, true), small.build(2, true));
+    const grass = new THREE.MeshLambertMaterial({ map: this.textures.grassBase, side: THREE.DoubleSide });
+    this.group.add(...leveeSkin(this.hills.ridges.filter((r) => r.height > 1.2), grass));
+    const clay = new THREE.MeshLambertMaterial({ map: this.textures.gravel, color: 0xb98a5e, side: THREE.DoubleSide });
+    clay.userData.bare = 0.6;
+    for (const [i, w] of [TRACK_WIDTH + 4, TRACK_WIDTH].entries()) {
+      const geo = this.drape(LAP.map((p) => [p.x, p.z]), w, 0.07 + i * 0.035);
+      const mesh = new THREE.Mesh(geo, i ? clay : new THREE.MeshLambertMaterial({ map: this.textures.gravel, color: 0x8f8a5c, side: THREE.DoubleSide }));
+      mesh.receiveShadow = true;
+      this.group.add(mesh);
+    }
+  }
+
+  /** A road that follows the ground over embankment and humps. */
+  private drape(pts: [number, number][], width: number, y: number): THREE.BufferGeometry {
+    const fine: [number, number][] = [];
+    pts.forEach((p, i) => {
+      if (!i) return void fine.push(p);
+      const q = pts[i - 1], n = Math.max(1, Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / 1.6));
+      for (let k = 1; k <= n; k++) fine.push([q[0] + ((p[0] - q[0]) * k) / n, q[1] + ((p[1] - q[1]) * k) / n]);
+    });
+    // Three strips side by side, so that the middle does not sag over a crest
+    const strips = [-1, 0, 1].map((s) => {
+      const line = fine.map(([x, z], i): [number, number] => {
+        const a = fine[Math.max(0, i - 1)], b = fine[Math.min(fine.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        return [x - ((b[1] - a[1]) / l) * s * (width / 3), z + ((b[0] - a[0]) / l) * s * (width / 3)];
+      });
+      return this.buildRibbonGeometry(line, width / 3 + 0.02, y)!;
+    });
+    const geo = mergeGeometries(strips, false), pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) pos.setY(i, y + this.hills.at(pos.getX(i), pos.getZ(i)));
+    geo.computeVertexNormals();
+    const n = geo.attributes.normal;
+    for (let i = 0; i < n.count; i++) if (n.getY(i) < 0) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i));
+    return geo;
   }
 
   private gridKey(cx: number, cz: number): string {
@@ -254,13 +317,13 @@ export class GajaryWorld {
 
   private lookups = 0;
 
-  /** `height` is how far off the ground the mover is: a jump clears garden fences. `water`: may walk into it, or is in it already. */
+  /** `height` is how far off the ground the mover is: a jump clears garden fences. `water`: may walk into it, is in it already, or is a boat, which jetties stop. */
   public resolveCircleCollision(
     x: number,
     z: number,
     radius: number,
     height = 0,
-    water: 'no' | 'enter' | 'in' = 'no'
+    water: 'no' | 'enter' | 'in' | 'boat' = 'no'
   ): { x: number; z: number; hit: boolean; nx: number; nz: number } {
     let rx = x;
     let rz = z;
@@ -284,7 +347,7 @@ export class GajaryWorld {
           if (box.maxX < x - reach || box.minX > x + reach || box.maxZ < z - reach || box.minZ > z + reach || box.mark === mark) continue;
           box.mark = mark;
           if (box.off) continue;
-          if (box.wet && water !== 'no' && (box.wet === 'shore' || water === 'in')) continue;
+          if (box.wet && (box.wet === 'boat' ? water !== 'boat' : water !== 'no' && (box.wet === 'shore' || water === 'in'))) continue;
           // The feet need not be above the top: the knees are drawn up
           if (box.top !== undefined && height > 0.5 && box.top <= height + 0.3) continue;
           // Kerbs and low steps stop wheels, not feet
@@ -356,11 +419,14 @@ export class GajaryWorld {
     }
 
     // World bounds soft fence
-    const b = this.mapData.meta.bounds;
-    if (rx < b.minX) { rx = b.minX; hit = true; hitNx = 1; }
-    if (rx > b.maxX) { rx = b.maxX; hit = true; hitNx = -1; }
-    if (rz < b.minZ) { rz = b.minZ; hit = true; hitNz = 1; }
-    if (rz > b.maxZ) { rz = b.maxZ; hit = true; hitNz = -1; }
+    const held = holdInside(this.mapData.meta, rx, rz);
+    if (held.x !== rx || held.z !== rz) {
+      hit = true;
+      if (held.x !== rx) hitNx = Math.sign(held.x - rx);
+      if (held.z !== rz) hitNz = Math.sign(held.z - rz);
+      rx = held.x;
+      rz = held.z;
+    }
 
     return { x: rx, z: rz, hit, nx: hitNx, nz: hitNz };
   }
@@ -375,7 +441,24 @@ export class GajaryWorld {
 
   /** Top of the road, pavement or yard drawn here, or of the grass beside it. */
   public pavingHeight(x: number, z: number): number {
-    return this.paving.at(x, z);
+    const up = this.hills.at(x, z), paved = this.paving.at(x, z);
+    return up > 0 ? Math.max(paved, up + 0.08) : paved;
+  }
+
+  /** What carries wheels: the ground itself or the stunt ramp on it. */
+  public groundUnder(x: number, z: number): number {
+    return Math.max(this.getRampHeight(x, z), this.hills.at(x, z));
+  }
+
+  /** Where a boat with a hull of radius `r` ends up: off the banks, jetties and the ropes across the river. */
+  public keepAfloat(x: number, z: number, r: number): { x: number; z: number; hit: boolean } {
+    const a = this.lakes.afloat(x, z, r), b = this.resolveCircleCollision(a.x, a.z, r, 0, 'boat');
+    return { x: b.x, z: b.z, hit: a.hit || b.hit };
+  }
+
+  /** Metres the ground itself rises above the plain: embankment, humps of the race track. */
+  public hill(x: number, z: number): number {
+    return this.hills.at(x, z);
   }
 
   public getRampHeight(x: number, z: number): number {
@@ -396,7 +479,7 @@ export class GajaryWorld {
 
   /** Height of the floor under someone's feet: ramps, steps, the stage, the rows of the stand. */
   public floorHeight(x: number, z: number): number {
-    let y = Math.max(this.getRampHeight(x, z), this.paving.at(x, z));
+    let y = Math.max(this.getRampHeight(x, z), this.pavingHeight(x, z));
     for (const p of this.platforms) {
       const dx = x - p.x, dz = z - p.z;
       const s = Math.sin(p.yaw), c = Math.cos(p.yaw);
@@ -667,9 +750,10 @@ export class GajaryWorld {
         : walk ? paverGeos : asphaltGeos;
       // Streets lie over service lanes over footpaths; the tiny per-way step prevents z-fighting.
       const y = (walk ? 0.1 : r.name ? 0.14 : 0.12) + (i % 9) * 0.0018;
-      const geo = this.buildRibbonGeometry(r.pts, r.width, y);
+      const hilly = this.hills.under(r.pts), geo = hilly ? this.drape(r.pts, r.width, y) : this.buildRibbonGeometry(r.pts, r.width, y);
       if (!geo) return;
       bucket.push(geo);
+      if (hilly) return;
       if (r.drivable) {
         for (const [x, z] of [r.pts[0], r.pts[r.pts.length - 1]]) bucket.push(this.buildDisc(x, z, r.width / 2, y));
       }
@@ -996,7 +1080,7 @@ export class GajaryWorld {
       m.rotation.y = yaw;
       m.userData.level = 1;
       this.group.add(m);
-    });
+    }, (x, z) => this.hills.at(x, z));
     buildSeenHouses(map, places, small, index, addWall);
     buildSeenPlaces(map, places, small, this.textures, index, addWall, this.group);
     this.group.add(places.build(1), small.build(2, true));
@@ -1365,6 +1449,7 @@ export class GajaryWorld {
   /** Hide what is too far from the eye to matter. */
   public cull(x: number, z: number): void {
     this.scenery.update(x, z, settings.view, settings.detail);
+    this.satellite.near(x, z);
   }
 
   public updateVisuals(time: number): void {

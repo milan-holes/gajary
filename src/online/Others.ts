@@ -112,7 +112,7 @@ export class Others {
       const { now } = o, away = Math.hypot(now.x - me.x, now.z - me.z);
       o.saying = Math.max(0, o.saying - dt);
       this.drive(o, dt);
-      const inside = now.mode === Mode.bus || (o.vehicle !== null && !o.vehicle.spec.bike);
+      const inside = now.mode === Mode.bus || (o.vehicle !== null && !o.vehicle.spec.bike && !o.vehicle.spec.open);
       const shown = !inside && away < reach;
       o.body.root.visible = shown;
       if (!shown) continue;
