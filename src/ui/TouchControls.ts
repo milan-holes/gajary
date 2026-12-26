@@ -31,6 +31,7 @@ const BUTTONS: Button[] = [
   { id: 'kick', icon: '<path d="M8 3v8l-2 4v2h4l3-1h7a1 1 0 0 0 1-1c0-2-2-3-4-3l-4-2V3M6 20h15"/>', sk: 'Kopnúť', en: 'Kick', kind: 'tap', code: 'KeyL', modes: ['foot'] },
   { id: 'bell', icon: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0M12 3v2"/>', sk: 'Zazvoniť', en: 'Ring the bell', kind: 'tap', code: 'KeyU', modes: ['foot'], extra: true },
   { id: 'turbo', icon: '<path d="M13 2 5 13h6l-1 9 8-12h-6z"/>', sk: 'Turbo', en: 'Turbo', kind: 'hold', modes: ['car'], extra: true },
+  { id: 'fire', icon: ICONS.shell.draw, sk: 'Výstrel', en: 'Fire', kind: 'tap', code: 'KeyQ', modes: ['car'], extra: true },
   { id: 'brake', icon: '<circle cx="12" cy="12" r="9"/><path d="M9.5 17V7h3.2a2.9 2.9 0 0 1 0 5.8H9.5"/>', sk: 'Ručná brzda', en: 'Handbrake', kind: 'hold', modes: ['car'] },
   { id: 'run', icon: '<circle cx="15" cy="4" r="1.7"/><path d="M7 9.5 11 7l3 2-2.5 5 3 2.5-1 5M11.5 14 9 17H4.5M14 9l2 2.5h3.5"/>', sk: 'Beh', en: 'Run', kind: 'switch', modes: ['foot'] },
   { id: 'horn', icon: '<path d="M4 10v4h3l7 5V5L7 10zM17.5 9a4 4 0 0 1 0 6M20 6.5a8 8 0 0 1 0 11"/>', sk: 'Klaksón', en: 'Horn', kind: 'tap', code: 'KeyH', modes: ['car'] },
@@ -133,7 +134,7 @@ export class TouchControls {
   }
 
   /** Show or hide a button that is not always of use. */
-  public offer(id: 'bell' | 'turbo', on: boolean): void {
+  public offer(id: 'bell' | 'turbo' | 'fire', on: boolean): void {
     if (this.offered.has(id) === on) return;
     if (on) this.offered.add(id);
     else {

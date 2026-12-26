@@ -1,7 +1,7 @@
 import { chromium, type Browser, type Page } from 'playwright';
 
 export interface Person { x: number; z: number; role: string; mood: string; brave?: boolean; knockedDown: number }
-export interface Machine { x: number; z: number; yaw: number; speed: number; ridden?: boolean; parked: boolean; isPolice: boolean; isPlayer: boolean; guard?: boolean; sink: number; hp: number; spec: { kind: string; height: number } }
+export interface Machine { x: number; z: number; yaw: number; speed: number; ridden?: boolean; parked: boolean; isPolice: boolean; isPlayer: boolean; guard?: boolean; sink: number; hp: number; wreck?: number; spec: { kind: string; height: number } }
 /** Somebody at a feast. */
 export interface Actor { x: number; y: number; z: number; yaw: number; child: boolean; brave: boolean; away: { mood: string; fleeing: number; knockedDown: number } | null }
 /** Private parts of the game the tests look at. */
@@ -34,6 +34,7 @@ interface Game {
   cash: number;
   wantedLevel: number;
   cameraYaw: number;
+  cameraPitch: number;
   command(code: string): void;
   fastTravel(x: number, z: number, label: string, yaw?: number): void;
   updateSimulation(dt: number, time: number): void;

@@ -115,7 +115,6 @@ describe('customs, rides and what else is new', () => {
   it('rides on everything there is on Templ, pays for it and gets off again', async () => {
     const r = await page.evaluate(() => {
       const g = window.game, s = g.playerPeds.state;
-      // Not on the day of the parish feast: then it costs nothing
       g.dayNight.day = 0;
       g.dayNight.set(15);
       g.cash = 50;
@@ -133,7 +132,7 @@ describe('customs, rides and what else is new', () => {
         return { id, on, paid, far, off: g.activities.rides.on === null, free: !g.world.resolveCircleCollision(s.x, s.z, 0.3).hit, near: Math.hypot(s.x - x, s.z - z) < 14, high: s.y };
       });
     });
-    expect(r).toHaveLength(4);
+    expect(r).toHaveLength(5);
     for (const q of r) {
       expect(q).toMatchObject({ on: q.id, paid: 2, off: true, free: true, near: true });
       expect(q.high, q.id).toBeLessThan(0.6);
@@ -157,24 +156,60 @@ describe('customs, rides and what else is new', () => {
     expect(await text('btn-calendar')).toMatch(/fčil|práve/);
   });
 
-  it('gives painted eggs and coins to whoever calls at all the houses at Easter', async () => {
+  it('gives painted eggs and coins to whoever lashes the girls at all the houses at Easter, and the police do not mind', async () => {
     const r = await page.evaluate(() => {
       const g = window.game;
       g.command('KeyI');
       document.querySelector<HTMLElement>('[data-feast="sibacka"]')!.click();
       window.pass(1);
       const before = g.cash, calls = g.activities.feasts.now!.calls!;
+      document.getElementById('btn-gamepad')!.click();
+      Object.assign(g.playerPeds.state, { x: calls[0].x, z: calls[0].z });
+      window.pass(0.3);
+      const fist = document.querySelector<HTMLElement>('.pad-fist')!.dataset.icon;
+      document.getElementById('btn-gamepad')!.click();
+      g.wantedLevel = 0;
       for (const c of calls) {
         Object.assign(g.playerPeds.state, { x: c.x, z: c.z });
         window.pass(0.3);
-        g.command('KeyF');
-        window.pass(0.2);
+        // The whip lies on the button that strikes; the one for everything does the same
+        g.command(c === calls[0] ? 'KeyQ' : 'KeyF');
+        window.pass(0.6);
       }
-      return { houses: calls.length, done: calls.filter((c) => c.done).length, earned: g.cash - before };
+      return { fist, stars: g.wantedLevel, houses: calls.length, done: calls.filter((c) => c.done).length, earned: g.cash - before };
     });
     expect(r.houses).toBeGreaterThanOrEqual(4);
     expect(r.done).toBe(r.houses);
     expect(r.earned).toBe(r.houses * 5 + 60);
+    expect([r.fist, r.stars]).toEqual(['whip', 0]);
+  });
+
+  it('lets the player steal the tank by the bunker, drive it and shoot a car to pieces', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, tank = g.vehicleSystem.vehicles.find((v) => v.spec.kind === 'tank')!;
+      g.wantedLevel = 0;
+      document.getElementById('btn-gamepad')!.click();
+      g.fastTravel(tank.x + 2.6, tank.z, 'bunker');
+      window.pass(0.3);
+      const hint = document.getElementById('interaction-icon')!.dataset.icon;
+      g.command('KeyF');
+      const mine = g.activeVehicle === tank, theft = g.wantedLevel;
+      window.pass(0.2);
+      const button = !document.querySelector('.pad-fire')!.classList.contains('hidden');
+      document.getElementById('btn-gamepad')!.click();
+      // A car 22 m ahead on the open field
+      const s = Math.sin(tank.yaw), c = Math.cos(tank.yaw), car = g.vehicleSystem.spawnVehicle('octavia', tank.x + s * 22, tank.z + c * 22, tank.yaw + 1.57, 0x3060a0, 'MA 123 AB');
+      Object.assign(g, { cameraYaw: tank.yaw, cameraPitch: 0.28 });
+      window.pass(0.6);
+      Object.assign(g, { cameraYaw: tank.yaw, cameraPitch: 0.28 });
+      g.command('KeyQ');
+      window.pass(1);
+      const out = { hint, mine, theft, button, burnt: car.wreck !== undefined, stars: g.wantedLevel, whole: tank.hp > 800 };
+      g.command('KeyF');
+      g.wantedLevel = 0;
+      return { ...out, out: g.activeVehicle === null };
+    });
+    expect(r).toEqual({ hint: 'tank', mine: true, theft: 1, button: true, burnt: true, stars: 3, whole: true, out: true });
   });
 
   it('lets the player pick a fight at every custom: people scream and run, a few hit back, no child is hit, and all come back', async () => {

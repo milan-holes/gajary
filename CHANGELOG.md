@@ -9,10 +9,14 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - You can pick a fight at the customs and feasts: people scream and run, some hit back, and later everybody returns.
 - Fishing like the real thing: a proper cast, a float that trembles before the bite, a bending rod and a fish you have to play, or the line snaps.
 - Fish have their real shape and colours, and a length that fits their weight.
+- A tank stands by the military bunker: you can steal it, its turret follows your look, and it fires.
+- A roller coaster has come to Templ. Every ride on every attraction costs €2.
+- On Easter Monday you carry a braided whip and can give the girls their traditional lashes.
 
 ### Fixed and improved
 
 - The gamepad button shows what it does at the moment: car, bicycle, bus, fishing rod, beer, gate or dog, not always a door.
+- Houses, shops and halls that had no windows now have them.
 
 ## 1.1.0 (2026-12-25)
 

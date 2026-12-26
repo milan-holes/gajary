@@ -370,6 +370,16 @@ export class SoundEngine {
     o.stop(now + 0.24);
   }
 
+  /** The gun of the tank, or its shell going off `distance` metres away: a crack, then a long low rumble. */
+  public playCannon(distance: number, shell = false): void {
+    const near = Math.max(0.12, 1 - distance / 220);
+    window.setTimeout(() => {
+      this.hiss(0.34 * near, 0.09, 2600, 500);
+      this.hiss(0.42 * near, shell ? 1.1 : 0.6, 420, 60);
+      this.blip('sine', shell ? 92 : 128, 27, 0.4 * near, shell ? 0.75 : 0.4);
+    }, (distance / 340) * 1000);
+  }
+
   public playPickup(): void {
     this.init();
     if (!this.ctx) return;

@@ -73,6 +73,7 @@ zízaš=čumíš zlodej=zuodzej zlodeja=zuodzeja znížiť=znížit znova=zas zo
 zobudiť=zbudzit zostaňte=zostante zostavení=zestavení zrazil=zraziu zrazila=zraziua zrušiť=zrušit zvoniť=zvonit žblnk=žbunk žiadne=žádné žiadny=žádný
 žlté=žuté žltých=žutých žrďami=žrdzama
 kaziť=kazit navíjať=navíjat nebudeš=nebudeš nesmie=nesmí voľný=volný
+výstrel=výstrel vlastné=vuastní dievčatám=dzífčatom korbáčom=kocarem stačilo=stačiuo susedom=súsedom nechytíš=nechycíš
 `;
 
 /** Words the sound rules would spoil: names, loan words and everyday words people say the Slovak way. */

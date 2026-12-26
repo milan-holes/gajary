@@ -43,6 +43,7 @@ export const GOSSIP = {
   stars: (): string => one([tr('Toho hľadá polícia!', 'The police are after that one!'), tr('To je hanba pre celú dedinu!', 'A disgrace for the whole village!'), tr('Volaj na obec, nech to vyhlásia!', 'Call the municipality, let them announce it!')]),
   drunk: (): string => one([tr('Pozri, zase je pod parou!', 'Look, drunk again!'), tr('Už od rána v krčme!', 'In the pub since morning!'), tr('Chudák matka…', 'The poor mother…')]),
   tractor: (): string => one([tr('A komu patrí ten traktor?', 'And whose tractor is that?'), tr('Na traktore, ako na svadbe!', 'On a tractor, like at a wedding!')]),
+  tank: (): string => one([tr('Ježišmária, už sú tu zas!', 'Good heavens, they are back again!'), tr('Tank! Volajte starostu!', 'A tank! Call the mayor!'), tr('S tým mi po záhradke jazdiť nebudeš!', 'You will not drive that thing over my garden!')]),
   fast: (): string => one([tr('Spomaľ, blázon!', 'Slow down, you fool!'), tr('Tu sa chodí na omšu, nie preteky!', 'People walk to mass here, this is no racetrack!')]),
   scold: (): string => one([tr('Hanbi sa!', 'Shame on you!'), tr('Na staré ženy?!', 'Hitting old women?!'), tr('Ja ti dám takou palicou!', 'I will give you one with my stick!'), tr('Poviem to tvojej mame!', 'I will tell your mother!')]),
 };
@@ -50,6 +51,7 @@ export const GOSSIP = {
 /** What is worth talking about when the player comes by. */
 export function remark(d: Deeds): string {
   if (d.stars > 0) return GOSSIP.stars();
+  if (d.vehicle === 'tank') return GOSSIP.tank();
   if (d.vehicle === 'tractor') return GOSSIP.tractor();
   if (d.vehicle && Math.abs(d.speed) > 14) return GOSSIP.fast();
   if (d.drunk > 1.5) return GOSSIP.drunk();

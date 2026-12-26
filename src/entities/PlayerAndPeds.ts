@@ -1169,6 +1169,26 @@ export class PlayerAndPeds {
     p.mesh.rotation.set(0, p.yaw, sway);
   }
 
+  /**
+   * A shell has gone off near them. Grown-ups within `r` metres are thrown off their feet, everybody within earshot runs. Nobody dies in this village, and children only
+   * run. Returns how many it knocked down.
+   */
+  public blast(x: number, z: number, r: number, earshot: number): number {
+    let down = 0;
+    // People of a feast become villagers first, as after a blow
+    const inScene = () => [...(this.guests?.() ?? [])].find((g) => Math.hypot(g.x - x, g.z - z) < r + 3);
+    for (let g = inScene(); g && this.onStir; g = inScene()) this.onStir(g);
+    for (const p of this.everybody()) {
+      const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz) || 0.01;
+      if (d < r && !p.child && p.knockedDown <= 0) {
+        const push = 3 + 6 * (1 - d / r);
+        Object.assign(p, { knockedDown: 6.5, px: (dx / d) * push, pz: (dz / d) * push, move: null, wind: 0 });
+        down++;
+      } else if (d < earshot && p.mood !== 'asleep' && p.role !== 'officer') this.alarm(p, false);
+    }
+    return down;
+  }
+
   /** Thrown aside by a car. */
   private runOver(p: Pedestrian, by: Contact): void {
     if (p.child) return;

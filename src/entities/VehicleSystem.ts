@@ -8,10 +8,11 @@ import { tr } from '../i18n';
 import { planParkedFleet } from './ParkedFleet';
 import type { Seat } from './Humanoid';
 import { Damage } from './Damage';
+import { TANK, TANK_PAINT, TankBody } from './Tank';
 
 export type VehicleKind =
   | 'octavia' | 'felicia' | 'sport' | 'tractor' | 'police' | 'firetruck'
-  | 'fabia' | 'golf' | 'suv' | 'van' | 'bus'
+  | 'fabia' | 'golf' | 'suv' | 'van' | 'bus' | 'tank'
   | BikeKind;
 
 export const CAR_BODY: Partial<Record<VehicleKind, CarBody>> = {
@@ -30,6 +31,8 @@ export interface VehicleSpec {
   maxHp: number;
   /** Two-wheelers: the rider stays visible, the machine leans, no roof over your head. */
   bike?: Seat['pose'];
+  /** Runs on tracks: turns on the spot, pushes cars aside, and hardly feels it. */
+  tracks?: boolean;
   /** How fast villagers drive it, m/s. */
   cruise?: number;
 }
@@ -107,6 +110,8 @@ const SPECS: Record<VehicleKind, VehicleSpec> = {
   suv: { kind: 'suv', name: 'Nissan X-Trail', maxSpeed: 32, accel: 15, turnSpeed: 2.2, width: 1.88, length: 4.55, height: 1.7, maxHp: 140 },
   van: { kind: 'van', name: 'Peugeot Rifter', maxSpeed: 28, accel: 13, turnSpeed: 2.2, width: 1.88, length: 4.45, height: 1.85, maxHp: 130 },
   bus: { kind: 'bus', name: 'ARRIVA — linka 260', maxSpeed: 24, accel: 7, turnSpeed: 0.95, width: BUS.wid, length: BUS.len, height: BUS.high, maxHp: 320 },
+  // The real one did 34 km/h; here 45, or the way from the bunker to the church would be long (guess)
+  tank: { kind: 'tank', name: 'Tank LT vz. 35', maxSpeed: 12.5, accel: 6.5, turnSpeed: 1.15, width: TANK.width, length: TANK.length, height: TANK.height, maxHp: 900, tracks: true },
   jawa: { kind: 'jawa', name: 'Jawa 350', maxSpeed: 35, accel: 19, turnSpeed: 2.7, width: 0.75, length: 2.1, height: 1.1, maxHp: 60, bike: 'moto' },
   babetta: { kind: 'babetta', name: 'Moped Babetta 210', maxSpeed: 13, accel: 7, turnSpeed: 2.9, width: 0.65, length: 1.75, height: 1.05, maxHp: 45, bike: 'moto' },
   bicycle: { kind: 'bicycle', name: 'Bicykel', maxSpeed: 9.5, accel: 4.5, turnSpeed: 2.9, width: 0.6, length: 1.8, height: 1.05, maxHp: 30, bike: 'bicycle', cruise: 4.6 },
@@ -171,6 +176,12 @@ export interface Vehicle {
   shaken?: number;
   /** Its officers have got out and run after the player (gameplay/Police.ts). */
   crewOut?: boolean;
+  /** Turret, gun and tracks. */
+  tank?: TankBody;
+  /** Burnt out by a shell: seconds since. Nobody drives it until it has been towed away. */
+  wreck?: number;
+  /** Its colour before it burnt. */
+  paint?: number;
 }
 
 /** Where a body has to stand so that it is not inside a vehicle, and which vehicle that is. */
@@ -194,7 +205,7 @@ const DROWNS = 0.55;
 export function vehicleName(v: Vehicle): string {
   const en: Partial<Record<VehicleKind, string>> = {
     tractor: 'Zetor 7211 Tractor', police: 'SLOVAK POLICE — Škoda Patrol', firetruck: 'DHZO Gajary — Tatra Fire Engine',
-    babetta: 'Babetta 210 Moped', bicycle: 'Bicycle', scooter: 'Electric scooter', bus: 'ARRIVA — line 260',
+    babetta: 'Babetta 210 Moped', bicycle: 'Bicycle', scooter: 'Electric scooter', bus: 'ARRIVA — line 260', tank: 'LT vz. 35 Tank',
   };
   return tr(v.spec.name, en[v.spec.kind] ?? v.spec.name);
 }
@@ -304,7 +315,7 @@ export class VehicleSystem {
     for (const v of this.vehicles) {
       const kind = v.spec.kind;
       const d = Math.hypot(v.x - eye.x, v.z - eye.z);
-      const big = kind === 'tractor' || kind === 'firetruck' || kind === 'bus' || kind === 'police';
+      const big = kind === 'tractor' || kind === 'firetruck' || kind === 'bus' || kind === 'police' || kind === 'tank';
       const full = v.isPlayer || d < (big ? Math.max(near * 2, 70) : v.spec.bike ? near * 0.8 : near) || (kind === 'bus' && d < 260);
       if (full) {
         if (!v.mesh.parent) this.group.add(v.mesh);
@@ -357,6 +368,8 @@ export class VehicleSystem {
     this.spawnVehicle('sport', 176, -214, 0.3, 0xf97316, 'MA-999GJ'); // By RAJA PNEU
     this.spawnVehicle('felicia', 368, 178, 1.4, 0x16a34a, 'MA-214GA'); // By Pohostinstvo Čermák
     this.spawnVehicle('tractor', -385, -628, 0.9, 0xdc2626, 'MA-037ZT'); // Near WWII Bunker
+    // The tank by the bunker: a wish of the user, there is none in the village
+    this.spawnVehicle('tank', -393, -634, 0.785, TANK_PAINT);
 
     // Police at the roadblocks
     this.world.roadBlocks.flatMap((b) => b.cars).forEach((c, i) => {
@@ -464,6 +477,16 @@ export class VehicleSystem {
     let beaconRed: THREE.MeshBasicMaterial | undefined;
     let beaconBlue: THREE.MeshBasicMaterial | undefined;
 
+    if (kind === 'tank') {
+      Object.assign(bodyMat, { vertexColors: true, roughness: 0.85, metalness: 0.05 });
+      const tank = new TankBody(root, bodyMat, SHARED.trim, yaw);
+      for (const [mat, side, z] of [[headlights, 0.62, 2.02], [headlights, -0.62, 2.02], [taillights, 0.7, -2.27]] as const) {
+        const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.06, 12).rotateX(Math.PI / 2), mat);
+        lamp.position.set(side, z > 0 ? 1.2 : 1.12, z);
+        root.add(lamp);
+      }
+      return this.register({ spec, mesh: root, bodyMat, wheels: [], frontWheels: [], headlights, taillights, x, z, yaw, wheelR: 0.3, tank });
+    }
     if (kind === 'tractor') {
       // Classic Red Zetor 7211 Tractor!
       const hood = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.05, 2.2), bodyMat);
@@ -801,6 +824,15 @@ export class VehicleSystem {
     return hit;
   }
 
+  /** The vehicle this point is inside of, `own` left out. */
+  public hitAt(x: number, y: number, z: number, own: Vehicle): Vehicle | null {
+    return this.vehicles.find((v) => {
+      if (v === own || v.sunk !== undefined || Math.abs(v.x - x) > 7 || Math.abs(v.z - z) > 7 || y > v.y + v.spec.height || y < v.y - 0.2) return false;
+      const dx = x - v.x, dz = z - v.z, s = Math.sin(v.yaw), c = Math.cos(v.yaw);
+      return Math.abs(dx * s + dz * c) < v.spec.length / 2 && Math.abs(dx * c - dz * s) < v.spec.width / 2;
+    }) ?? null;
+  }
+
   /** The player has driven into deep water. */
   public onSink: ((v: Vehicle) => void) | null = null;
 
@@ -861,10 +893,53 @@ export class VehicleSystem {
     this.nightLightsOn = isNight;
   }
 
+  /**
+   * A shell has gone off: everything within `r` metres is thrown aside and dented, and what was hit well burns out. Returns the vehicles it reached. `own` is the tank
+   * that fired; armour, bus line and other players are left alone.
+   */
+  public blast(x: number, z: number, r: number, own: Vehicle): Vehicle[] {
+    const met: Vehicle[] = [];
+    for (const v of this.vehicles) {
+      if (v === own || v.puppet || v.sunk !== undefined) continue;
+      const dx = v.x - x, dz = v.z - z, d = Math.hypot(dx, dz) || 0.01, gap = Math.max(0, d - v.spec.length * 0.4);
+      if (gap > r) continue;
+      const force = 1 - gap / r, [nx, nz] = [dx / d, dz / d];
+      met.push(v);
+      if (v.onLine || v.spec.tracks) continue;
+      const to = this.world.resolveCircleCollision(v.x + nx * force * 1.6, v.z + nz * force * 1.6, v.spec.width * 0.6);
+      Object.assign(v, { x: to.x, z: to.z, yaw: v.yaw + (nx * Math.cos(v.yaw) - nz * Math.sin(v.yaw)) * force * 0.3 });
+      this.damage.strike(v, -nx, -nz, Math.min(1, force * 1.3));
+      v.hp = Math.max(1, v.hp - 190 * force);
+      if (v.hp <= v.spec.maxHp * 0.12 && v.wreck === undefined && !v.isPlayer) this.burnOut(v);
+      this.pose(v);
+    }
+    return met;
+  }
+
+  private burnOut(v: Vehicle): void {
+    v.paint ??= v.bodyMat.color.getHex();
+    v.bodyMat.color.setHex(0x1b1a19);
+    v.wreck = 0;
+    v.guard = false;
+    this.park(v, true);
+    v.beaconRed?.color.setHex(0x551111);
+    v.beaconBlue?.color.setHex(0x112255);
+  }
+
+  /** It smokes for a while; once nobody looks it has been towed away, and one like it stands there. */
+  private smoulder(v: Vehicle, dt: number, away: number): void {
+    v.wreck! += dt;
+    if (away < 90 && Math.random() < dt * (v.wreck! < 25 ? 9 : 2)) this.emitSmoke(v.x + (Math.random() - 0.5), v.y + 0.9, v.z + (Math.random() - 0.5), 0x2c2a28);
+    if (v.wreck! < 60 || away < 110) return;
+    v.bodyMat.color.setHex(v.paint!);
+    this.damage.repair(v);
+    Object.assign(v, { wreck: undefined, paint: undefined, hp: v.spec.maxHp });
+  }
+
   public repairAndRepaint(v: Vehicle): void {
     v.hp = v.spec.maxHp;
     this.damage.repair(v);
-    if (!v.isPolice && v.spec.kind !== 'firetruck') {
+    if (!v.isPolice && v.spec.kind !== 'firetruck' && !v.tank) {
       const palette = [0xef4444, 0x3b82f6, 0x22c55e, 0xf59e0b, 0xec4899, 0xf8fafc, 0x8b5cf6];
       const next = palette[Math.floor(Math.random() * palette.length)];
       v.bodyMat.color.setHex(next);
@@ -878,7 +953,7 @@ export class VehicleSystem {
       // Measured from the bodywork, so a bicycle beside a car can still be picked
       const d = Math.max(0, Math.hypot(v.x - x, v.z - z) - v.spec.length * 0.35) ** 2;
       // Other players and rivals in a race keep their seats
-      if (v.puppet || v.sunk !== undefined) continue;
+      if (v.puppet || v.sunk !== undefined || v.wreck !== undefined) continue;
       // A rider has to be caught by the sleeve
       if (v.ridden && d > 9) continue;
       if (d < bestD) {
@@ -940,6 +1015,7 @@ export class VehicleSystem {
         continue;
       }
       if (v.parked && !v.isPlayer) {
+        if (v.wreck !== undefined) this.smoulder(v, dt, Math.hypot(v.x - playerPos.x, v.z - playerPos.z));
         // Nudged cars settle; everything else about a parked car is static.
         if (Math.abs(v.x - playerPos.x) < 60 && Math.abs(v.z - playerPos.z) < 60) this.pose(v);
         if (v.guard && Math.hypot(v.x - playerPos.x, v.z - playerPos.z) < 400) {
@@ -985,6 +1061,7 @@ export class VehicleSystem {
         }
       }
       this.pose(v, dt);
+      v.tank?.update(dt, v.yaw, v.speed, v.steerAngle * v.spec.turnSpeed * (v.speed >= -0.1 ? 1 : -1));
       const spin = (v.speed * dt) / v.wheelR;
       for (const w of v.wheels) w.rotation.x += spin;
       for (const fw of v.frontWheels) fw.rotation.y = v.steerAngle * (v.spec.bike ? 0.5 / (1 + Math.abs(v.speed) * 0.12) : 0.45);
@@ -1045,7 +1122,7 @@ export class VehicleSystem {
     }
     if (!deep) return;
     // Square metres stand in for tonnes. A parked car has its handbrake on, but traffic must not get stuck behind one
-    const mass = (v: Vehicle, other: Vehicle) => (v.onLine ? 1e6 : v.spec.bike ? 1 : v.spec.width * v.spec.length * (v.parked && !other.aiRoad ? 5 : 1));
+    const mass = (v: Vehicle, other: Vehicle) => (v.onLine ? 1e6 : v.spec.bike ? 1 : v.spec.width * v.spec.length * (v.spec.tracks ? 25 : v.parked && !other.aiRoad ? 5 : 1));
     const ma = mass(a, b), mb = mass(b, a);
     let share = mb / (ma + mb);
     const to = { x: b.x + nx * deep * (1 - share), z: b.z + nz * deep * (1 - share) };
@@ -1067,8 +1144,8 @@ export class VehicleSystem {
       for (const [v, s] of [[a, 1], [b, -1]] as const) {
         // A bicycle hardly scratches a car
         const other = v === a ? b : a;
-        this.dentAt(v, nx * s, nz * s, other.spec.bike ? force * 0.4 : force, other);
-        if (!v.onLine) v.hp = Math.max(v === p ? 0 : 1, v.hp - wear(closing) * (other.spec.bike ? 0.3 : 0.8));
+        this.dentAt(v, nx * s, nz * s, other.spec.bike ? force * 0.4 : other.spec.tracks ? Math.min(1, force * 2.4) : force, other);
+        if (!v.onLine) v.hp = Math.max(v === p ? 0 : 1, v.hp - wear(closing) * (other.spec.bike || v.spec.tracks ? 0.3 : other.spec.tracks ? 3 : 0.8));
       }
     }
   }
@@ -1127,18 +1204,19 @@ export class VehicleSystem {
     v.speed = THREE.MathUtils.clamp(v.speed, spec.bike ? -1.6 : -spec.maxSpeed * 0.4, top);
 
     // Steering & GTA Handbrake Drift physics
-    const speedFactor = THREE.MathUtils.clamp(Math.abs(v.speed) / 7.5, 0, 1);
+    // Tracks turn the tank even where it stands
+    const speedFactor = spec.tracks ? 0.85 : THREE.MathUtils.clamp(Math.abs(v.speed) / 7.5, 0, 1);
     const reverseSign = v.speed >= -0.1 ? 1 : -1;
     const targetSteer = ctrl.steer;
     v.steerAngle = THREE.MathUtils.lerp(v.steerAngle, targetSteer, Math.min(1, dt * 11));
 
-    const driftBoost = !spec.bike && ctrl.handbrake && Math.abs(v.speed) > 8 ? 1.48 : 1.0;
+    const driftBoost = !spec.bike && !spec.tracks && ctrl.handbrake && Math.abs(v.speed) > 8 ? 1.48 : 1.0;
     if (grounded) {
       v.yaw += v.steerAngle * spec.turnSpeed * driftBoost * speedFactor * reverseSign * dt;
     }
 
     // Lateral drift slip
-    const drifting = grounded && !spec.bike && ctrl.handbrake && Math.abs(v.speed) > 9 && Math.abs(ctrl.steer) > 0.15;
+    const drifting = grounded && !spec.bike && !spec.tracks && ctrl.handbrake && Math.abs(v.speed) > 9 && Math.abs(ctrl.steer) > 0.15;
     if (drifting) {
       v.lateralSpeed = THREE.MathUtils.lerp(v.lateralSpeed, -ctrl.steer * v.speed * 0.34, dt * 6);
       if (Math.random() < 0.55) {

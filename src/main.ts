@@ -9,6 +9,7 @@ import { VehicleSystem, vehicleName, type Vehicle } from './entities/VehicleSyst
 import { drawPortraits, gendered, heroName } from './entities/Characters';
 import { ARREST, PlayerAndPeds, type Blow } from './entities/PlayerAndPeds';
 import { Impacts } from './entities/Impact';
+import { Cannon, SHELL, aim } from './gameplay/Cannon';
 import { Animals } from './entities/Animals';
 import { Cockpit } from './entities/Cockpit';
 import { Riders } from './entities/Riders';
@@ -45,7 +46,7 @@ import { app, install, onApp, restart, startOffline } from './offline';
 import { isTouchDevice, onSettings, setSettings, settings, touchOn, VIEWS, type Settings } from './settings';
 
 /** Sign of a vehicle on the button that takes it. */
-const vehicleIcon = (v: Vehicle): Icon => (v.spec.bike === 'bicycle' || v.spec.bike === 'scooter' ? v.spec.bike : v.spec.bike ? 'motorbike' : v.spec.kind === 'bus' || v.spec.kind === 'tractor' ? v.spec.kind : 'car');
+const vehicleIcon = (v: Vehicle): Icon => (v.spec.bike === 'bicycle' || v.spec.bike === 'scooter' ? v.spec.bike : v.spec.bike ? 'motorbike' : v.spec.kind === 'bus' || v.spec.kind === 'tractor' || v.spec.kind === 'tank' ? v.spec.kind : 'car');
 
 class GtaGajaryGame {
   private renderer!: THREE.WebGLRenderer;
@@ -62,6 +63,7 @@ class GtaGajaryGame {
   private riders!: Riders;
   private police!: Police;
   private impacts = new Impacts();
+  private cannon!: Cannon;
   /** Seconds the world holds its breath after a hit, and how much the camera still shakes. */
   private hitStop = 0;
   private jolt = 0;
@@ -288,7 +290,8 @@ class GtaGajaryGame {
       this.playerPeds.solid = (x, z, r) => this.vehicleSystem.keepOff(x, z, r);
       this.police = new Police(this.vehicleSystem, this.playerPeds);
       this.vehicleSystem.onSink = (v) => this.capsize(v);
-      this.scene.add(this.impacts.group);
+      this.cannon = new Cannon({ solid: (x, y, z, own) => this.stopsShell(x, y, z, own) }, (at, by) => this.explode(at, by));
+      this.scene.add(this.impacts.group, this.cannon.group);
       this.playerPeds.addDrunks(this.world.beds);
       this.playerPeds.addOfficers(this.world.roadBlocks.flatMap((b) => b.officers));
       this.riders = new Riders(this.world, this.vehicleSystem, (...who) => this.playerPeds.addRider(...who));
@@ -580,6 +583,7 @@ class GtaGajaryGame {
 
   /** Q, left mouse button or the fist on the gamepad: a pass during a match, a punch otherwise. L or the right button: a kick. */
   private strike(what: 'punch' | 'kick' = 'punch'): void {
+    if (this.activeVehicle?.tank && what === 'punch') return this.fire(this.activeVehicle);
     if (this.activeVehicle || this.riding) return;
     const { x, z } = this.playerPeds.state;
     if (this.fishing.active) return this.pullRod();
@@ -593,6 +597,37 @@ class GtaGajaryGame {
     if (this.activities.busy) return;
     if (what === 'punch' && this.activities.swing(x, z, this.cameraYaw)) return;
     if (this.playerPeds.strike(what, this.cameraYaw)) this.sound.playPunch(false);
+  }
+
+  /** The gun of the tank. Whoever shoots in a village has the police after them. */
+  private fire(tank: Vehicle): void {
+    if (!this.cannon.fire(tank)) return;
+    this.sound.playCannon(0);
+    this.jolt = Math.max(this.jolt, 0.8);
+    navigator.vibrate?.(60);
+    this.animals.startle(tank.x, tank.z, 45);
+    if (this.wantedLevel < 2) this.hud.showBanner(tr('STREĽBA V DEDINE!', 'SHOTS IN THE VILLAGE!'), tr('Polícia SR už vie o tanku', 'The Slovak police know about the tank now'), 2200);
+    this.addWanted(2);
+  }
+
+  private stopsShell(x: number, y: number, z: number, own: Vehicle): boolean {
+    if (y <= this.world.floorHeight(x, z) + 0.02) return true;
+    const house = this.world.index.buildingAt(x, z);
+    // Over the roofs it flies on; halfway up the slope of a roof is near enough
+    if (house) return y < house.h + (house.roof === 'flat' ? 0.1 : 1.2);
+    return this.vehicleSystem.hitAt(x, y, z, own) !== null || (y < 4 && this.world.resolveCircleCollision(x, z, 0.06, y, 'in').hit);
+  }
+
+  /** A shell has gone off. Houses stand it, cars and people are thrown aside. */
+  private explode(at: THREE.Vector3, by: Vehicle): void {
+    const { x, z } = this.playerPeds.state, away = Math.hypot(at.x - x, at.z - z);
+    this.sound.playCannon(away, true);
+    this.jolt = Math.max(this.jolt, 1.5 * Math.max(0, 1 - away / 70));
+    this.animals.startle(at.x, at.z, 40);
+    const riders = this.riders.scare(at.x, at.z, SHELL.reach), cars = this.vehicleSystem.blast(at.x, at.z, SHELL.reach, by), down = this.playerPeds.blast(at.x, at.z, SHELL.reach, 38);
+    // Who has just jumped out does not stand it either
+    if (!this.activeVehicle && !this.riding && away < SHELL.reach) this.hurt(55 * (1 - away / SHELL.reach), at, 'kick');
+    if (cars.length || down || riders) this.addWanted(cars.some((v) => v.isPolice) ? 4 : 3);
   }
 
   /** Fist or foot has arrived somewhere. */
@@ -1045,9 +1080,11 @@ class GtaGajaryGame {
         const tip = nearest.spec.bike === 'bicycle' ? tr('Šliapeš po Gajaroch', 'Pedalling through Gajary') + (keys ? tr(' — W = pedále', ' — W = pedals') : '')
           : nearest.spec.bike === 'scooter' ? tr('Ticho a rýchlo', 'Quick and quiet') + (keys ? tr(' — W = plyn, Space = brzda', ' — W = throttle, Space = brake') : '')
           : nearest.spec.bike ? tr('Drž sa!', 'Hold on!') + (keys ? tr(' W = plyn, Space = brzda', ' W = throttle, Space = brake') : '')
+          : nearest.tank ? tr('Pohľad = veža.', 'Look = turret.') + (keys ? tr(' [Q] alebo ľavé tlačidlo = výstrel', ' [Q] or left button = fire') : tr(' 💥 = výstrel', ' 💥 = fire'))
           : nearest.spec.kind === 'bus' ? tr('Dvanásť metrov — pozor v zákrutách', 'Twelve metres long — mind the corners')
           : tr('Plný plyn po Gajaroch!', 'Full throttle through Gajary!') + (keys ? ' [Space = Drift]' : '');
-        this.hud.showBanner(vehicleName(nearest), stolen ? `${tr('Ukradnuté!', 'Stolen!')} ${tip}` : tip, 1900);
+        this.hud.showBanner(vehicleName(nearest), stolen ? `${tr('Ukradnuté!', 'Stolen!')} ${tip}` : tip, nearest.tank ? 4200 : 1900);
+        if (nearest.tank) this.addWanted(1);
       }
     }
   }
@@ -1157,6 +1194,7 @@ class GtaGajaryGame {
     const shift = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || stick.run;
     stick.setMode(this.riding ? 'bus' : this.activeVehicle ? 'car' : 'foot');
     stick.offer('turbo', this.activities.race.running);
+    stick.offer('fire', Boolean(this.activeVehicle?.tank));
     if (space && !this.jumpHeld && this.activities.beer.contest) this.activities.gulp();
     if (space && !this.jumpHeld) this.activities.feasts.heave();
     if (this.playerPeds.perch) this.followRide(dt);
@@ -1217,6 +1255,8 @@ class GtaGajaryGame {
       playerYaw = v.yaw;
     }
 
+    // The turret follows the look; from behind the tank one looks down at it, so level is a little below the horizon
+    if (this.activeVehicle?.tank) aim(this.activeVehicle.tank, this.cameraYaw, (settings.camera === 'first' ? 0.02 : 0.27) - this.cameraPitch, dt);
     this.vehicleSystem.update(
       dt,
       elapsed,
@@ -1234,6 +1274,7 @@ class GtaGajaryGame {
     );
     if (onFoot) this.runDown(dt);
     this.impacts.update(dt);
+    this.cannon.update(dt, this.activeVehicle);
 
     if (this.activeVehicle) {
       this.playerPeds.state.x = this.activeVehicle.x;
@@ -1373,7 +1414,10 @@ class GtaGajaryGame {
       prompt = this.bus.stoppedAt(this.riding) ? `${off}: ${next}`
         : this.wantsOff ? `🔔 ${tr('Vystupuješ na zastávke', 'Getting off at')} ${next}`
         : `🚌 ${tr('Ďalšia zastávka', 'Next stop')}: ${next} · ${off}`;
-    } else if (this.activeVehicle) this.action = { use: 'exit', text: tr('Vystúpiť', 'Get out') };
+    } else if (this.activeVehicle) {
+      this.action = { use: 'exit', text: tr('Vystúpiť', 'Get out') };
+      if (this.activeVehicle.tank) prompt = this.cannon.loading > 0 ? tr('Nabíjam…', 'Loading…') : `${touchOn() ? '' : '[Q] '}${ICONS.shell.sign} ${tr('Výstrel do červeného kruhu', 'Fire at the red ring')}`;
+    }
     else {
       const coach = this.vehicleSystem.busBeside(playerX, playerZ, 2.6);
       const standing = coach && this.bus.stoppedAt(coach);
