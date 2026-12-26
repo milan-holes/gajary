@@ -43,7 +43,7 @@ was made by searching the code for each item on 2026-12-25; "no trace" means the
 
 - Which houses on 1. mája and Mládežnícka still look wrong, and how? Only [two corners](places/streets.md#the-two-photographed-corners) are on a picture. The report button in the game writes down the place.
 - Which fish are caught in Špek and Habán, and are there storks, geese or other animals one should meet?
-- How does the school look inside, and which colours do the kits of ŠK Gajary have?
+- How does the school look inside?
 - Is there a footbridge at the eastern end of the dam at [Špek](places/spek.md)?
 - How do the culture house, Dom smútku and the Matelko pub look inside? The [layouts](places/enterable-buildings.md) are invented.
 - Is "Habán" the two ponds in Pivovar (OSM calls them so), or did you mean another place?

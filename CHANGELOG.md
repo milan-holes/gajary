@@ -25,6 +25,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 
 - The gamepad button shows what it does at the moment: car, bicycle, bus, fishing rod, beer, gate or dog, not always a door.
 - Houses, shops and halls that had no windows now have them.
+- Beside the ŠK Gajary stand there is no closed building any more but the open shed with long tables and benches, as in reality. The Matelko terrace and the fans' small stand are there too.
+- The ŠK Gajary footballers play in the colours of the club, blue and red.
 
 ## 1.1.0 (2026-12-25)
 

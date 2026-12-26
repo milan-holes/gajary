@@ -15,7 +15,9 @@
     { "type": "feat", "sk": "Rieka Morava: prístav s lodenicami, chaty, hrádza a motorové člny, ktoré môžeš šoférovať, plávať a loviť ryby.", "en": "The river Morava: a harbour with boathouses, cabins, an embankment and motorboats you can drive; swim and fish there too." },
     { "type": "feat", "sk": "Autokros za dedinou: hlinená trať so skokmi, buginy a upravené Felicie na voľnú jazdu aj preteky na tri kolá.", "en": "Autocross outside the village: a clay track with jumps, buggies and stripped Felicias for free driving or a race over three laps." },
     { "type": "feat", "sk": "Pódium pri spoločenskom dome: na Fičáku a na Silvestra hrajú Duo Yamaha, Tip Top Band a Ilona Csáková. Pridaj sa a tancuj.", "en": "A podium by the community hall: Duo Yamaha, Tip Top Band and Ilona Csáková play at the Fičák and on New Year's Eve. Join in and dance." },
-    { "type": "feat", "sk": "Klebetnice majú kopu nových klebiet, všímajú si viac a dá sa k nim pridať: vypočuj si príbeh, dostaň buchtu a roznes klebetu po dedine.", "en": "The gossipers have plenty of new gossip, notice more, and you can join them: hear a story, get a bun and spread a rumour round the village." }
+    { "type": "feat", "sk": "Klebetnice majú kopu nových klebiet, všímajú si viac a dá sa k nim pridať: vypočuj si príbeh, dostaň buchtu a roznes klebetu po dedine.", "en": "The gossipers have plenty of new gossip, notice more, and you can join them: hear a story, get a bun and spread a rumour round the village." },
+    { "type": "fix", "sk": "Vedľa tribúny ŠK Gajary už nestojí uzavretá budova, ale otvorený prístrešok s dlhými stolmi a lavicami, ako v skutočnosti. Pribudla aj terasa Matelka a tribúnka fanúšikov.", "en": "Beside the ŠK Gajary stand there is no closed building any more but the open shed with long tables and benches, as in reality. The Matelko terrace and the fans' small stand are there too." },
+    { "type": "fix", "sk": "Futbalisti ŠK Gajary hrajú v klubových farbách, v modrej a červenej.", "en": "The ŠK Gajary footballers play in the colours of the club, blue and red." }
   ],
   "releases": [
     {

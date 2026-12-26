@@ -16,6 +16,7 @@ Found and looked at on 2026-12-25. Nothing of them is in the repository or in th
 | [gajary.sk, municipal buildings](https://www.gajary.sk/obecne-budovy-foto-kat/mid/255742/.html) | Office from two sides; the post office is on another photo of the same site | None stated: look only | `TownHall.ts` |
 | [gajary.sk, realised projects](https://www.gajary.sk/zrealizovane-projekty-v-obci.html) | Forecourt, bus stops | None stated: look only | `TownHall.ts` |
 | [Football school, page Gajary](https://skolafutbalu.sk/lokalita/gajary) | Court with boards and goals, stand, shelters, fences | None stated, and children are in them: look only | `Stadium.ts` |
+| Page of ŠK Gajary on Facebook, eight photos of 20 May and 1 July 2019, shown by the user on 2026-12-26 | Shed with tables, fans' stand, terrace of the pub, kits | None stated, and private people and children are in them: look only | `Stadium.ts`, `FootballMatch.ts` |
 
 ## How lengths were read
 

@@ -839,7 +839,7 @@ export class GajaryWorld {
         this.group.add(buildChurch(b, this.mapData.buildings.filter((q) => q.kind === 'bastion'), this.textures, this.index, this.addWall, this.platforms));
         continue;
       }
-      if (b.kind === 'bastion' || HERO_BUILDING_IDS.has(b.id) || b.id === ENTERABLE.stand) continue;
+      if (b.kind === 'bastion' || HERO_BUILDING_IDS.has(b.id) || b.id === ENTERABLE.stand || b.id === ENTERABLE.shed) continue;
 
       // On corner plots the recorded address identifies the street-facing facade.
       const front = (b.street ? this.index.nearestRoad(b.cx, b.cz, 60, (r) => r.drivable && r.name === b.street) : null)
@@ -1037,7 +1037,7 @@ export class GajaryWorld {
     for (const { kit, near } of inside.kits) this.group.add(kit.build(near ? 1 : 0, !near));
 
     const ground = new Kit();
-    this.group.add(buildStadium(ground, addWall, this.platforms));
+    this.group.add(buildStadium(ground, addWall, this.platforms, this.lamps));
     this.group.add(ground.build(1, true));
 
     const fair = new Kit();

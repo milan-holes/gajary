@@ -24,7 +24,7 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | Windows and doors: form and colour; chimneys | **Guess** | Style by age and house id | |
 | [Church](places/landmarks.md): front, tower, gate, chapels | Observed | Open photos, lidar outline | About 5 %; choir estimated |
 | Municipal office and post office: front | Observed | Photos on gajary.sk | About 0.2 m; short sides estimated |
-| Stand, court, fences of [ŠK Gajary](places/stadium.md): look | Observed | Pictures of the football school | Heights about 0.3 m |
+| Stand, shed with tables, court, fences of [ŠK Gajary](places/stadium.md): look | Observed | Pictures of the football school and of the club | Heights about 0.3 m |
 | [River Morava](places/morava.md): river, roads, woods, cabin outlines, embankment line | Measured | OSM | Heights and depth are a **guess**, single trees scattered |
 | Boathouses, boats, autocross track | **Invented** | Wish of the user; harbour and motor club are real | Look and place of the track unknown |
 | Podium at the feasts | Observed place, **invented** look and programme | Pictures of the Fičák; the user named the acts | |
@@ -50,7 +50,8 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | [Špek](places/spek.md): waters, dam, two footbridges | Measured | OSM, orthophoto 2020 | Third bridge, plants and depth are a guess |
 | Houses at two corners of 1. mája and Mládežnícka | Observed | [One picture each](places/streets.md#the-two-photographed-corners) | About 0.5 m along the wall |
 | [Gossipers, doorbells, minigames](architecture/minigames.md), what people say | Invented | Wishes of the user | The course of the race runs on real streets |
-| Police roadblocks, drunks, match, kits | Invented | Part of the game | |
+| Police roadblocks, drunks, match | Invented | Part of the game | |
+| Kits of the footballers | Observed, shorts by wish | Photographs of the club, 2019 | Real shorts were black |
 | Openings in fences so that houses can be reached | Estimated | Shortest way through | 73 places |
 | Transformer tower Ts-1 | Observed | Audit note, OSM outline | Which building it is and its height are estimated |
 | Solar panels on the gym and municipal office | Real | Municipality | Number and layout **guessed** |

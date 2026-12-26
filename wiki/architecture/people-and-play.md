@@ -82,8 +82,8 @@ health centre restore health. Ten packages are hidden in the village.
 `Football` is a ball on the real [pitch](../places/stadium.md): walk into it to dribble, run or jump into it to shoot; goals are counted.
 
 **The match** (`FootballMatch.ts`, tactics in `MatchRules.ts`): stand in the green ring by the touchline and press F, or travel to "ŠK Gajary, play a match". Six against six, three
-minutes, throw-ins, corners and goal kicks. Space or running shoots, Q passes to the mate in front, X gives up. A win pays €300, a draw €100. Opponents are called "guests"; the kits are
-a **guess**. A tackle succeeds three times in ten (`TACKLE`), without which the ball never left midfield.
+minutes, throw-ins, corners and goal kicks. Space or running shoots, Q passes to the mate in front, X gives up. A win pays €300, a draw €100. Opponents are called "guests". Our kit is blue and red after photographs of
+the club, with the shorts [as the user wished](../decisions.md); the guests wear grey and orange. A tackle succeeds three times in ten (`TACKLE`), without which the ball never left midfield.
 
 ## Sound
 

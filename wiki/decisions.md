@@ -11,6 +11,8 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-26, football ground:** open shed with tables instead of the closed building, as in the user's photographs; our kit blue and red. The photographs show black shorts; the user asked for
+  blue and red ones. See [Stadium](places/stadium.md).
 - **2026-12-26, Morava:** the river with boathouses and motorboats one can drive. See [Morava](places/morava.md).
 - **2026-12-26, autocross:** a track whose vehicles can be driven. See [Autocross](places/morava.md#autocross).
 - **2026-12-26, podium:** at events like the Fičák, near the community hall, with Duo Yamaha, Tip Top Band and Ilona Csáková. See [Podium](places/traditions.md#the-podium).

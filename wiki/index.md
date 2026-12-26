@@ -39,7 +39,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Landmarks](places/landmarks.md): Public buildings, shops and pubs: address, map id, what is special about them and how the game draws them.
 - [River Morava and the autocross](places/morava.md): The land west of the village: river, embankment, harbour with boathouses and boats, cabins, and the autocross track; what is measured and what is invented.
 - [Špek](places/spek.md): The waters in the north of the village: fire-water basin, overgrown pond, channel, dam with footbridges; what is measured and what is guessed.
-- [Football ground ŠK Gajary](places/stadium.md): Pitch, court, stand and club building on Na Riadku and Športová, with exact pitch data, and what was read from which picture.
+- [Football ground ŠK Gajary](places/stadium.md): Pitch, court, stand, open shed with tables and club building on Na Riadku and Športová, with exact pitch data, and what was read from which picture.
 - [Streets](places/streets.md): All 15 named streets: length, look, landmarks, stored street picture, and what is still missing on each.
 - [Traditions of the village](places/traditions.md): The seven customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented.
 - [Gajary, the village](places/village.md): Location, history in short, recent public works that change how the village looks, and useful Slovak terms.

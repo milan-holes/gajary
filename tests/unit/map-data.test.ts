@@ -40,7 +40,7 @@ describe('map', () => {
   it('still has every building that can be entered, where the rooms are', () => {
     // Ids above 7 000 000 000 are given out by the builder and could move when the map is rebuilt
     const at: Record<keyof typeof ENTERABLE, [number, number]> = {
-      hall: [86.5, -20], farewell: [262, -345], pub: [-48, -590], stand: [-100, -600],
+      hall: [86.5, -20], farewell: [262, -345], pub: [-48, -590], stand: [-100, -600], shed: [-115, -647],
       school: [180, 0], schoolLobby: [208, 0], schoolLink: [205, 5], gymChanging: [215, 15], gym: [235, 15],
     };
     for (const [name, id] of Object.entries(ENTERABLE)) {
