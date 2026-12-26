@@ -256,6 +256,8 @@ describe('customs, rides and what else is new', () => {
       g.command('KeyF');
       window.pass(3);
       const paid = before - g.cash, own = now.works!.flying;
+      // Stars left over from the customs before would bring officers, whose shouting covers the wishes
+      g.wantedLevel = 0;
       g.dayNight.set(23.95);
       window.pass(6);
       return { hint, paid, own, later: g.dayNight.day - eve, still: g.activities.feasts.now === now, flying: now.works!.flying, banner: /NOVÝ ROK/i.test(banner() ?? '') };
