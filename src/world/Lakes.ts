@@ -76,9 +76,10 @@ export class Lakes {
   /** Where a float would land when cast from here, as close to the wanted direction as possible. `null` when there is no water within reach. */
   public cast(x: number, z: number, yaw: number): { x: number; z: number } | null {
     if (this.toShore(x, z) > 4.5) return null;
-    for (const turn of [0, 0.3, -0.3, 0.6, -0.6, 1, -1, 1.5, -1.5, 2.1, -2.1, 2.7, -2.7]) for (const far of [7.5, 6, 4.5, 3]) {
-      const p = { x: x + Math.sin(yaw + turn) * far, z: z + Math.cos(yaw + turn) * far };
-      if (this.under(p.x, p.z) && this.toShore(p.x, p.z) > 1.2) return p;
+    for (const turn of [0, 0.3, -0.3, 0.6, -0.6, 1, -1, 1.5, -1.5, 2.1, -2.1, 2.7, -2.7]) for (const far of [12, 10, 8, 6, 4.5, 3]) {
+      const at = (d: number) => ({ x: x + Math.sin(yaw + turn) * d, z: z + Math.cos(yaw + turn) * d }), p = at(far);
+      // Not over a strip of land into the next pond
+      if (this.under(p.x, p.z) && this.toShore(p.x, p.z) > 1.2 && [0.85, 0.7, 0.55].every((k) => far * k < 4.6 || this.under(at(far * k).x, at(far * k).z))) return p;
     }
     return null;
   }

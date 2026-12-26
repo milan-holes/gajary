@@ -3,6 +3,7 @@ import { accordion, bass, inKroj } from '../../entities/Kroj';
 import { Humanoid, villagerLook } from '../../entities/Humanoid';
 import { blob, join, paint, stick } from '../../entities/Shapes';
 import { tr } from '../../i18n';
+import type { Hint } from '../../ui/Icons';
 import { Kit } from '../../world/Kit';
 import { FEASTS } from '../Calendar';
 import { Scene, type Actor, type FeastHost } from './Scene';
@@ -93,7 +94,8 @@ export class Maypole extends Scene {
   private fiddle: THREE.Object3D | null = null;
 
   protected step(dt: number, hour: number, me: { x: number; z: number }): void {
-    const goal = raised(hour, this.heaves);
+    // Nobody holds it, nobody lifts it: after a brawl it stays as it is until the men are back
+    const goal = this.men.length && this.men.every((m) => m.away) ? this.up : raised(hour, this.heaves);
     // Not in one jump after the clock was moved on, but only if somebody watches
     this.up = Math.hypot(me.x - HOLE.x, me.z - HOLE.z) > 150 ? goal : this.up + Math.min(goal - this.up, dt * 0.045 * (goal - this.up > 0.3 ? 4 : 1));
     if (this.fiddle) this.fiddle.visible = this.cast.length > 0;
@@ -113,7 +115,7 @@ export class Maypole extends Scene {
     const s = Math.sin(LIES), c = Math.cos(LIES), at = (left: number, on: number) => ({ x: HOLE.x + c * left + s * on, z: HOLE.z - s * left + c * on });
     this.men.forEach((m, i) => {
       const prop = this.props[i];
-      prop.visible = this.up > 0.02 && !this.stands;
+      prop.visible = this.up > 0.02 && !this.stands && !m.away;
       if (this.stands) return this.circle(m, i * 2 + 1, dt);
       const d = 4.5 + Math.floor(i / 2) * 2.6, touch = Math.min(d, 4.7 / Math.max(0.05, Math.sin(angle)));
       const high = Math.max(1.15, touch * Math.sin(angle)), ground = touch * Math.cos(angle) + (high > 2 ? (high - 1.4) * 0.45 : 0), side = (i % 2 ? 1 : -1) * (0.45 + Math.max(0, high - 1.9) * 0.1);
@@ -150,10 +152,10 @@ export class Maypole extends Scene {
     return this.within && (this.stands ? Math.hypot(x - HOLE.x, z - HOLE.z) < 6 : off < 3 && on > -2 && on < TALL + 1);
   }
 
-  public prompt(x: number, z: number): string | null {
+  public prompt(x: number, z: number): Hint | null {
     if (!this.reachable(x, z)) return null;
-    if (this.stands) return tr('Zatancovať si pod májom', 'Dance under the maypole');
-    return this.host.hour < START ? tr('Priviazať stuhu (máj sa dvíha o 17:00)', 'Tie a ribbon (it goes up at 17:00)') : tr('Hej-rup! Podoprieť máj', 'Heave-ho! Push the maypole');
+    if (this.stands) return { use: 'maypole', text: tr('Zatancovať si pod májom', 'Dance under the maypole') };
+    return this.host.hour < START ? { use: 'maypole', text: tr('Priviazať stuhu (máj sa dvíha o 17:00)', 'Tie a ribbon (it goes up at 17:00)') } : { use: 'muscle', text: tr('Hej-rup! Podoprieť máj', 'Heave-ho! Push the maypole') };
   }
 
   public use(x: number, z: number): boolean {

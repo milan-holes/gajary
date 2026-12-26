@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import type { Humanoid } from '../../entities/Humanoid';
-import type { PlayerAndPeds, Speech } from '../../entities/PlayerAndPeds';
+import type { Guest, Pedestrian, PlayerAndPeds, Speech } from '../../entities/PlayerAndPeds';
 import type { VehicleSystem } from '../../entities/VehicleSystem';
 import type { ColliderBox } from '../../types';
+import type { Hint } from '../../ui/Icons';
 import type { PanelState } from '../../ui/GamePanel';
 import type { GajaryWorld } from '../../world/GajaryWorld';
 import type { Feast } from '../Calendar';
@@ -18,24 +19,32 @@ export interface FeastHost {
   heal(hp: number): void;
   banner(title: string, text: string, ms: number): void;
   place(x: number, z: number, yaw?: number): void;
-  sound(what: 'swish' | 'splash' | 'heave' | 'done' | 'chime' | 'horn' | 'drink'): void;
+  sound(what: 'scream' | 'swish' | 'splash' | 'heave' | 'done' | 'chime' | 'horn' | 'drink'): void;
 }
 
 export type Act = 'stand' | 'chat' | 'clap' | 'dance' | 'cheer' | 'play' | 'bass' | 'lift' | 'swish' | 'weep' | 'sit' | 'walk';
 
-/** Somebody taking part. Moves only as its scene says. */
-export interface Actor {
-  body: Humanoid;
-  x: number;
-  z: number;
-  /** Floor under the feet. */
-  y: number;
-  yaw: number;
+/** Metres around a blow within which people run or step in, and how many of them step in. */
+const PANIC = 16, HELPERS = 2;
+/** Seconds of peace after which they come back, and after which they are simply there again. */
+const PEACE = 9, PATIENCE = 45;
+
+/** Somebody taking part. Moves only as its scene says, until a fight breaks out. `y` is the floor under the feet. */
+export interface Actor extends Guest {
   act: Act;
+  /** Instrument that stands beside them; it stays behind when they run. */
+  thing: THREE.Object3D | null;
+  /** Fighting, running or on the way back: the scene goes on moving their place, but not them. */
+  away: Pedestrian | null;
+  /** Seconds of peace since. */
+  calm: number;
   /** Walking speed for the picture. */
   pace: number;
   phase: number;
 }
+
+/** Where the bass stands, seen from its player. */
+const BESIDE = new THREE.Vector3(-0.42, 0, 0.28);
 
 const near = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -54,7 +63,7 @@ export abstract class Scene {
 
   protected abstract people(): void;
   protected abstract step(dt: number, hour: number, me: { x: number; z: number }): void;
-  public abstract prompt(x: number, z: number): string | null;
+  public abstract prompt(x: number, z: number): Hint | null;
   /** True if there was something to do here. */
   public abstract use(x: number, z: number): boolean;
   /** What people there say, one after the other. */
@@ -76,14 +85,82 @@ export abstract class Scene {
   }
 
   protected actor(body: Humanoid, x: number, z: number, yaw: number, act: Act = 'stand', y?: number): Actor {
-    const a: Actor = { body, x, z, y: y ?? this.host.world.floorHeight(x, z), yaw, act, pace: 0, phase: this.cast.length * 1.37 };
+    const n = this.cast.length, child = body.root.scale.y < 0.85;
+    const a: Actor = { body, x, z, y: y ?? this.host.world.floorHeight(x, z), yaw, act, pace: 0, phase: n * 1.37, brave: !child && n % 5 < 2, child, thing: null, away: null, calm: 0 };
     this.cast.push(a);
     this.group.add(body.root);
     return a;
   }
 
+  /** The double bass beside its player. */
+  protected instrument(a: Actor, thing: THREE.Object3D): void {
+    a.thing = thing;
+    thing.position.copy(BESIDE);
+    a.body.root.add(thing);
+  }
+
+  /** Those the player could pick a fight with. */
+  public *guests(): Iterable<Guest> {
+    if (this.group.visible) for (const a of this.cast) if (!a.away) yield a;
+  }
+
+  /** The player has struck one of them: that one leaves the scene, and everybody around runs or steps in. */
+  public stir(who: Guest): Pedestrian {
+    const hit = this.release(who as Actor);
+    this.host.sound('scream');
+    let helpers = 0;
+    for (const a of this.cast) {
+      if (a.away || Math.hypot(a.x - who.x, a.z - who.z) > PANIC) continue;
+      const p = this.release(a), join = p.brave && helpers < HELPERS;
+      if (join) helpers++;
+      this.host.peds.alarm(p, join);
+    }
+    return hit;
+  }
+
+  private release(a: Actor): Pedestrian {
+    if (a.thing) this.group.attach(a.thing);
+    a.calm = 0;
+    if (this.said?.who === a) this.said = null;
+    return (a.away = this.host.peds.enlist(a));
+  }
+
+  /** Back in their place, wherever the scene has moved it meanwhile. */
+  private rejoin(a: Actor): void {
+    this.host.peds.discharge(a.away!);
+    a.away = null;
+    this.group.add(a.body.root);
+    if (!a.thing) return;
+    // Exactly as `instrument` had it
+    a.body.root.position.set(a.x, a.y, a.z);
+    a.body.root.rotation.set(0, a.yaw, 0);
+    a.body.root.add(a.thing);
+    a.thing.position.copy(BESIDE);
+    a.thing.rotation.set(0, 0, 0);
+    a.thing.scale.setScalar(1);
+  }
+
+  /** Once it is quiet again they walk back; whoever cannot find the way is there again when nobody looks, or at the latest after a while. */
+  private comeBack(a: Actor, dt: number, me: { x: number; z: number }): void {
+    const p = a.away!;
+    a.calm = p.mood === 'calm' && p.fleeing <= 0 && p.knockedDown <= 0 && !p.robbed ? a.calm + dt : 0;
+    if (a.calm < PEACE) {
+      p.post = null;
+      return;
+    }
+    p.post = { x: a.x, z: a.z, yaw: a.yaw };
+    const unseen = Math.min(Math.hypot(p.x - me.x, p.z - me.z), Math.hypot(a.x - me.x, a.z - me.z)) > 45;
+    if (unseen || Math.hypot(p.x - a.x, p.z - a.z) < 1.4 || a.calm > PATIENCE) this.rejoin(a);
+  }
+
   private empty(): void {
     for (const a of this.cast) {
+      if (a.away) {
+        // The feast is over for them: they go home like anybody else and are gone once out of sight
+        Object.assign(a.away, { post: null, passer: true, homeX: a.away.x, homeZ: a.away.z });
+        if (a.thing) this.group.remove(a.thing);
+        continue;
+      }
       this.group.remove(a.body.root);
       a.body.dispose();
     }
@@ -113,17 +190,20 @@ export abstract class Scene {
     if (this.peopled) this.animate(dt, me);
     if (this.said && (this.said.left -= dt) <= 0) this.said = null;
     if (!this.said && this.peopled && away < 40) {
-      const all = this.lines(hour);
+      const all = this.lines(hour).filter((l) => !l.who.away);
       if (all.length) this.said = { ...all[this.line++ % all.length], left: 4.2 };
     }
   }
 
   protected say(who: Actor, text: string, left = 3.4): void {
+    if (who.away) return;
     this.said = { who, text, left };
   }
 
   private animate(dt: number, me: { x: number; z: number }): void {
     for (const a of this.cast) {
+      if (a.away) this.comeBack(a, dt, me);
+      if (a.away) continue;
       const { body } = a, d = Math.hypot(a.x - me.x, a.z - me.z), t = this.time + a.phase;
       body.setDetail(d < 14);
       if (a.act === 'walk') a.phase += dt * (4 + a.pace);

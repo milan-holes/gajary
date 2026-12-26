@@ -293,6 +293,16 @@ export class SoundEngine {
     for (const at of [0, 380, 760]) window.setTimeout(() => this.hiss(0.07, 0.16, 3200, 900), at);
   }
 
+  /** Several people cry out at once. */
+  public playScream(): void {
+    for (const [at, f] of [[0, 760], [140, 980], [330, 640], [620, 880]]) window.setTimeout(() => {
+      const pitch = f * (0.92 + Math.random() * 0.16);
+      this.blip('sawtooth', pitch * 0.8, pitch * 1.35, 0.022, 0.16);
+      window.setTimeout(() => this.blip('sawtooth', pitch * 1.35, pitch * 0.85, 0.026, 0.5), 130);
+      this.hiss(0.012, 0.45, 2600, 1500);
+    }, at);
+  }
+
   /** Many men groan at once. */
   public playHeave(): void {
     this.blip('sawtooth', 118, 96, 0.05, 0.42);

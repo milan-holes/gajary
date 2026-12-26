@@ -2,6 +2,18 @@
 
 Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 
+## Unreleased
+
+### New
+
+- You can pick a fight at the customs and feasts: people scream and run, some hit back, and later everybody returns.
+- Fishing like the real thing: a proper cast, a float that trembles before the bite, a bending rod and a fish you have to play, or the line snaps.
+- Fish have their real shape and colours, and a length that fits their weight.
+
+### Fixed and improved
+
+- The gamepad button shows what it does at the moment: car, bicycle, bus, fishing rod, beer, gate or dog, not always a door.
+
 ## 1.1.0 (2026-12-25)
 
 ### New

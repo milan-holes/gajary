@@ -4,16 +4,17 @@
   "src/world/BusStops.ts": "70633ad979c4b626"
  },
  "wiki/architecture/interface.md": {
-  "index.html": "f29633dc4c228f5f",
-  "src/i18n.ts": "0c74cf0e6b121957",
-  "src/style.css": "5eecf7240bddae02",
+  "index.html": "18057c0606c64f64",
+  "src/i18n.ts": "06f5bac31124ecda",
+  "src/style.css": "4dbda093b620572f",
   "src/ui/HeroPicker.ts": "661966988f50c69c",
-  "src/ui/HudAndStreetView.ts": "73eb8a9af3c056fc",
-  "src/ui/News.ts": "b78d73c453457cf0",
+  "src/ui/HudAndStreetView.ts": "05f3e87988977c48",
+  "src/ui/Icons.ts": "1f6de0faaedd10b5",
+  "src/ui/News.ts": "1c250df5c33d5832",
   "src/ui/RealityCheckOverlay.ts": "22c35360cec306d2",
   "src/ui/Report.ts": "1e619c3bd2661740",
-  "src/ui/SettingsPanel.ts": "85f8c026377e9dc3",
-  "src/ui/TouchControls.ts": "c84ae0d247f5c203"
+  "src/ui/SettingsPanel.ts": "1e5fda1f2256db76",
+  "src/ui/TouchControls.ts": "9b2cb468d5270789"
  },
  "wiki/architecture/minigames.md": {
   "src/entities/Gossips.ts": "720a553766d1b4a7",
@@ -28,11 +29,12 @@
   "src/world/Gates.ts": "6ae17409fbd37254"
  },
  "wiki/architecture/nature.md": {
-  "src/entities/Animals.ts": "e81aa952b5e989b8",
-  "src/entities/Shapes.ts": "070d9c8871a4af66",
-  "src/entities/WaterLife.ts": "0b439c788bfdf93f",
-  "src/gameplay/Fishing.ts": "12d02a14e6f22440",
-  "src/world/Lakes.ts": "40154e12cf17cf5d"
+  "src/entities/Animals.ts": "3c24abb817fcb3dc",
+  "src/entities/FishModels.ts": "0781a017dc303852",
+  "src/entities/Shapes.ts": "5dcfd6c29ac86284",
+  "src/entities/WaterLife.ts": "a37c205ff3ff626e",
+  "src/gameplay/Fishing.ts": "e870a475596ef4f8",
+  "src/world/Lakes.ts": "7f6c733cd59f1b3a"
  },
  "wiki/architecture/offline-app.md": {
   "public/manifest.webmanifest": "7403c88d9305cfc6",
@@ -141,21 +143,25 @@
  },
  "wiki/guides/testing.md": {
   "eslint.config.js": "5519bc85fe16225d",
-  "tests/browser/game.test.ts": "7a4e8ea0e6fccf80",
-  "tests/browser/open.ts": "fb9a1ecebc00c3d8",
+  "tests/browser/feasts.test.ts": "4e7495a0f7649b24",
+  "tests/browser/game.test.ts": "d091ac5e8117c86a",
+  "tests/browser/open.ts": "19f9551cdc9c9ef4",
   "tests/browser/server.ts": "c86f72e9799fdcf0",
   "tests/browser/village.test.ts": "dfd461d4ee71d6bd",
   "tests/unit/climbing.test.ts": "83d50cd3475772c2",
   "tests/unit/corrections.test.ts": "262dc13d66989b12",
+  "tests/unit/damage.test.ts": "59215b4024fcc098",
+  "tests/unit/dialect.test.ts": "6f967e76adc4f04e",
   "tests/unit/driving.test.ts": "392cafc48510d2a8",
+  "tests/unit/feasts.test.ts": "8562bc8c079d2b7c",
   "tests/unit/fight.test.ts": "2f014086ea2096db",
-  "tests/unit/fishing.test.ts": "fcd7b8e452c2c820",
+  "tests/unit/fishing.test.ts": "0ab043378d4a1e7c",
   "tests/unit/floors.test.ts": "edabfa76d4e75fac",
   "tests/unit/gates.test.ts": "0b9d2745a1bac33d",
   "tests/unit/ground.test.ts": "44b6cbe5c9acfcc3",
-  "tests/unit/map-data.test.ts": "5c58407e31e04d0f",
-  "tests/unit/map.ts": "b467a24b09c67edd",
-  "tests/unit/match.test.ts": "abfff940adf6ca68",
+  "tests/unit/map-data.test.ts": "33a61ee3dd7af4c8",
+  "tests/unit/map.ts": "41232a50150771fc",
+  "tests/unit/match.test.ts": "43c080cc97f9b3a6",
   "tests/unit/minigames.test.ts": "29db0df94889b780",
   "tests/unit/nature.test.ts": "250db8613dde5620",
   "tests/unit/online.test.ts": "c5382933b1044895",
@@ -164,7 +170,7 @@
   "tests/unit/setup.ts": "2d09eeb1928a57a0",
   "tests/unit/street.test.ts": "66540d014da60b26",
   "tests/unit/texts.test.ts": "0d69873817e08d28",
-  "tests/unit/walking.test.ts": "c4f9c074153fa4d3",
+  "tests/unit/walking.test.ts": "0b0f6f178967c26f",
   "vitest.browser.config.ts": "2401bae13dfcbffc",
   "vitest.config.ts": "016accd681b45f71"
  },
@@ -190,6 +196,17 @@
   "src/world/Stadium.ts": "3b0493392074120e"
  },
  "wiki/places/streets.md": {},
+ "wiki/places/traditions.md": {
+  "src/gameplay/Calendar.ts": "9cbd4515d41a0e15",
+  "src/gameplay/feasts/Basa.ts": "f99f04c4eb2c8c03",
+  "src/gameplay/feasts/Easter.ts": "7ef71aebce753700",
+  "src/gameplay/feasts/Feasts.ts": "de05dd23995a38c8",
+  "src/gameplay/feasts/Ficak.ts": "52f93391dd0be17b",
+  "src/gameplay/feasts/Hody.ts": "7ffb22c3112be46c",
+  "src/gameplay/feasts/Maypole.ts": "f9c2fc35cd2a4931",
+  "src/gameplay/feasts/Props.ts": "bd1c8a59ddb27c5e",
+  "src/gameplay/feasts/Scene.ts": "02d69aca4d04cc63"
+ },
  "wiki/places/village.md": {},
  "wiki/reality-status.md": {},
  "wiki/sources/bus-line-260.md": {},

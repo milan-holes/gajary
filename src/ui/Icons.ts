@@ -1,0 +1,42 @@
+/** What the button for "use" does at the moment, and what the others change to. */
+export type Icon =
+  | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'dog' | 'wake'
+  | 'heart' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb';
+
+/**
+ * Button of the on-screen gamepad, drawn on a 24 × 24 grid in the style of the others, which the hint repeats in front of its words; `sign` stands in the hint for whoever plays
+ * with the keyboard. Kept side by side so that button and hint always show the same thing.
+ */
+export const ICONS: Record<Icon, { sign: string; draw: string }> = {
+  hand: { sign: '✋', draw: '<path d="M7 12V6.5a1.5 1.5 0 0 1 3 0V5a1.5 1.5 0 0 1 3 0v1.5a1.5 1.5 0 0 1 3 0V9a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7c-3 0-4.5-1.5-6-4l-2-3.500a1.5 1.5 0 0 1 2.5-1.500zM10 6.500V11M13 6.500V11M16 8V11"/>' },
+  car: { sign: '🚗', draw: '<path d="M3 16v-3.500l2.5-1 2-4.500h8.500l3 4.5 2 1V16h-2.500M8.5 16h7M3 16h1.500M8 11.500h9"/><circle cx="6.5" cy="16.5" r="2"/><circle cx="17.5" cy="16.5" r="2"/>' },
+  motorbike: { sign: '🏍️', draw: '<circle cx="5.5" cy="16" r="3"/><circle cx="18.5" cy="16" r="3"/><path d="M5.5 16 9 11h6l3.5 5M15 11l-1.5-4H16M9 11 6 9.500M10 16h4l1-5"/>' },
+  bicycle: { sign: '🚲', draw: '<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 9 9h6l3.5 7M9 9l3 7h-6.500M12 16l3-7-1-2.500h2.500M7.5 7.500h3"/>' },
+  scooter: { sign: '🛴', draw: '<circle cx="5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/><path d="M7 18.500h7.500c0-2.5 1-3.5 2.5-4L15 4h-3"/>' },
+  bus: { sign: '🚌', draw: '<rect x="4" y="4" width="16" height="13.5" rx="2"/><path d="M4 12h16M12 4v8M7.5 15h.010M16.5 15h.010M6.5 17.500V20M17.5 17.500V20"/>' },
+  tractor: { sign: '🚜', draw: '<circle cx="7.5" cy="15.5" r="4.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M6 11V4.500h6.500L14 11h6v4M12 16.500h4M17 11V6.5"/>' },
+  exit: { sign: '🚪', draw: '<path d="M13 21H5V3h8v4M13 17v4M9.5 12H21M17.5 8.5 21 12l-3.5 3.5"/>' },
+  rod: { sign: '🎣', draw: '<path d="M3 21 17 4c2-1.5 3.5 0 3.5 2v8"/><path d="M20.5 14v2.500a2 2 0 0 1-4 0"/><circle cx="8" cy="17.5" r="2"/>' },
+  hook: { sign: '❗', draw: '<path d="M14 3v12a4 4 0 0 1-8 0v-2.500L8.5 15"/><circle cx="14" cy="3.5" r="1"/><path d="M19 6v7M19 16.500v.010"/>' },
+  reel: { sign: '🎣', draw: '<circle cx="11" cy="12" r="6.5"/><circle cx="11" cy="12" r="2"/><path d="M11 12l6.5 5.500h3M4.5 3h13"/>' },
+  gate: { sign: '🔓', draw: '<path d="M3 21V6M21 21V6M3 9l8 2v7l-8 1M21 9l-8 2v7l8 1M7 10v8.500M17 10v8.5"/>' },
+  bell: { sign: '🔔', draw: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0M12 3v2"/>' },
+  beer: { sign: '🍺', draw: '<path d="M6 9v11h9V9M15 11h2.500a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H15M9 12v5M12 12v5M5.5 9a2.5 2.5 0 0 1 2-4 3.5 3.5 0 0 1 6-.500A2.5 2.5 0 0 1 15.5 9z"/>' },
+  ride: { sign: '🎡', draw: '<path d="M3 9 12 3l9 6zM12 9v11M7 20h10M5 9v5M19 9v5M8.5 9v3M15.5 9v3"/><circle cx="5" cy="15" r="1"/><circle cx="19" cy="15" r="1"/>' },
+  ball: { sign: '⚽', draw: '<circle cx="12" cy="12" r="9"/><path d="m12 8 3.8 2.8-1.5 4.400H9.700l-1.5-4.400zM12 8V3.500M15.8 10.800l4.5-1.500M14.3 15.200l2.8 4M9.7 15.200l-2.8 4M8.2 10.8 3.7 9.3"/>' },
+  pass: { sign: '⚽', draw: '<circle cx="6.5" cy="16" r="3.5"/><path d="M11 13 20 5M14 5h6v6"/>' },
+  dog: { sign: '🐕', draw: '<ellipse cx="6" cy="11" rx="1.6" ry="2.2"/><ellipse cx="10" cy="6.5" rx="1.6" ry="2.3"/><ellipse cx="14.5" cy="6.5" rx="1.6" ry="2.3"/><ellipse cx="18.5" cy="11" rx="1.6" ry="2.2"/><path d="M12.2 11.500c-2.5 0-5 3.3-5 5.7 0 3 3 2 5 2s5 1 5-2c0-2.4-2.5-5.7-5-5.700z"/>' },
+  wake: { sign: '😴', draw: '<path d="M4 13h6l-6 7h6M13 4h7l-7 8h7"/>' },
+  heart: { sign: '❤️', draw: '<path d="M12 20.5 4 12.500a5 5 0 0 1 8-6 5 5 0 0 1 8 6z"/>' },
+  egg: { sign: '🥚', draw: '<path d="M12 3c3.5 0 7 6 7 10.500a7 7 0 0 1-14 0C5 9 8.5 3 12 3zM5.5 11l3 2 3.5-2 3.5 2 3-2M6 16.500h12"/>' },
+  maypole: { sign: '🌲', draw: '<path d="M12 21V10M12 2 7.5 10h9zM12 12c-3 1-4 3-5 6M12 12c3 1 4 3 5 6M8 21h8"/>' },
+  tear: { sign: '😢', draw: '<circle cx="12" cy="12" r="9"/><path d="M8.5 9.500h.010M15.5 9.500h.010M8.5 17a4.5 4.5 0 0 1 7 0M16 12c1 1.5 1.5 2 1.5 2.800a1.4 1.4 0 0 1-2.8 0c0-.800.5-1.3 1.3-2.800z"/>' },
+  muscle: { sign: '💪', draw: '<path d="M4 19c0-6 1-11 3-15l4 1-.500 3-2-.500V12c2-2 5-2.5 7-1 3 .500 5 3 5 5.5 0 3-3 4-6 4-4 0-7-.500-10.5-1.500z"/>' },
+  climb: { sign: '🧗', draw: '<path d="M3 21v-9h9v9M3 16.500h9M7.5 12v4.500M6 21v-4.500M12 21h9M8 8c1-4 8-5 10 1v6M15.5 12.5 18 15l2.5-2.5"/>' },
+};
+
+/** The hint and the button for the same thing: sign and picture come from `use`, the words from `text`. */
+export interface Hint {
+  use: Icon;
+  text: string;
+}

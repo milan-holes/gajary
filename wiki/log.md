@@ -42,3 +42,7 @@ Players see and fight each other through a small server (`npm start`) that write
 ## [2026-12-25] code | Sixteen corrections: church, office, stadium, windows, fences, police, riding, water
 
 Church, municipal office, post office, stand and court rebuilt after photos found on the web (new page web-pictures.md; the claim that Commons has nothing was wrong). Rules for windows and doors counted in the street pictures. Crossing and doubled fences removed (79 to 2, 187 to 8). Cars are solid, bus and traffic stop for people, vehicles sink in ponds and canals. Officers get out, run and use handcuffs (Police.ts). Fists arrive at the face, riders swing a leg over the saddle. Found by a test that failed now and then: after a knock-out the player still reeled at the health centre.
+
+## [2026-12-26] code | Fights at the traditions, real fishing, icons on the gamepad
+
+People at the five feasts can be hit; they scream, run or hit back, and return (Scene.ts, new page traditions.md). Fish have to be played on a bending rod, with shapes and lengths of their own (Fishing.ts, FishModels.ts). The use button and the hint show the icon of the action (Icons.ts). Found by a test: a catfish of 30 kg tore the line at its first run whatever the player did.

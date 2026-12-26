@@ -177,5 +177,65 @@ describe('customs, rides and what else is new', () => {
     expect(r.earned).toBe(r.houses * 5 + 60);
   });
 
+  it('lets the player pick a fight at every custom: people scream and run, a few hit back, no child is hit, and all come back', async () => {
+    for (const id of ['sibacka', 'maj', 'hody', 'ficak', 'basa']) {
+      const r = await page.evaluate((f) => {
+        const g = window.game, s = g.playerPeds.state;
+        g.command('KeyI');
+        document.querySelector<HTMLElement>(`[data-feast="${f}"]`)!.click();
+        window.pass(1);
+        const { cast } = g.activities.feasts.now!;
+        // Somebody one can stand in front of
+        const free = (a: typeof cast[number]) => !a.child && a.y < 0.3 && [0, 1.57, 3.14, -1.57].map((t) => ({ x: a.x + Math.sin(t) * 1.1, z: a.z + Math.cos(t) * 1.1, yaw: t + Math.PI })).find((p) => !g.world.resolveCircleCollision(p.x, p.z, 0.45).hit);
+        const who = cast.find(free)!, at = free(who) as { x: number; z: number; yaw: number };
+        Object.assign(s, { x: at.x, z: at.z, yaw: at.yaw, hp: 100 });
+        g.cameraYaw = at.yaw;
+        g.wantedLevel = 0;
+        g.command('KeyQ');
+        window.pass(0.5);
+        const away = cast.filter((a) => a.away);
+        const out = { stars: g.wantedLevel, away: away.length, running: away.filter((a) => a.away!.fleeing > 0).length, angry: away.filter((a) => a.away!.mood === 'angry').length, children: away.filter((a) => a.child && (a.away!.knockedDown > 0 || a.away!.mood === 'angry')).length };
+        // Walk off, and look again later
+        s.x += 70;
+        for (let i = 0; i < 40 && cast.some((a) => a.away); i++) { s.hp = 100; g.wantedLevel = 0; window.pass(2); }
+        return { ...out, back: cast.length > 0 && cast.every((a) => !a.away) };
+      }, id);
+      expect(r, id).toMatchObject({ stars: 1, children: 0, back: true });
+      expect(r.running, id).toBeGreaterThan(0);
+      expect(r.angry, id).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('shows on the button of the gamepad what it does here, and the same in the hint', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, s = g.playerPeds.state, button = document.querySelector<HTMLElement>('.pad-use')!, icon = () => button.dataset.icon;
+      document.getElementById('btn-gamepad')!.click();
+      g.dayNight.day = 0;
+      g.dayNight.set(5);
+      const put = (x: number, z: number) => { Object.assign(s, { x, z, y: 0 }); window.pass(0.2); };
+      g.fastTravel(24, 38, 'park');
+      put(24, 44);
+      const nothing = [icon(), button.classList.contains('idle')];
+      const car = g.vehicleSystem.spawnVehicle('octavia', 24, 48, 0, 0x3060a0, 'MA 123 AB');
+      put(car.x + 1.7, car.z);
+      const beside = icon(), hint = document.getElementById('interaction-icon')!.dataset.icon;
+      g.command('KeyF');
+      window.pass(0.2);
+      const inside = icon();
+      g.command('KeyF');
+      const w = g.world.lakes.waters.find((q) => q.name === 'Habán')!;
+      let x = w.cx;
+      while (g.world.lakes.under(x, w.cz)) x += 0.2;
+      g.cameraYaw = -Math.PI / 2;
+      put(x + 1, w.cz);
+      const bank = icon();
+      put(g.world.pub.bar.x, g.world.pub.bar.z);
+      const pub = icon();
+      document.getElementById('btn-gamepad')!.click();
+      return { nothing, beside, hint, inside, bank, pub };
+    });
+    expect(r).toEqual({ nothing: ['', true], beside: 'car', hint: 'car', inside: 'exit', bank: 'rod', pub: 'beer' });
+  });
+
   it('did all this without an error', () => expect(faults).toEqual([]));
 });

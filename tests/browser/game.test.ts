@@ -153,14 +153,23 @@ describe('the game', () => {
       window.pass(0.1);
       const bite = [g.fishing.phase, prompt()];
       g.command('KeyF');
-      const landing = g.fishing.phase;
+      const fight = g.fishing.phase;
+      window.pass(0.1);
+      const panel = !document.getElementById('game-panel')!.classList.contains('hidden');
+      // Wind in, and let go while it runs
+      for (let t = 0; t < 900 && g.fishing.phase === 'fight'; t++) {
+        g.keys[g.fishing.running ? 'delete' : 'add']('KeyF');
+        window.pass(0.1);
+      }
+      g.keys.clear();
+      const landing = g.fishing.phase, caught = g.fishing.caught;
       window.pass(4);
-      return { swam, shore, waiting, bite, landing, end: g.fishing.phase };
+      return { swam, shore, waiting, bite, fight, panel, landing, caught, end: g.fishing.phase };
     });
     expect(r.swam).toEqual([true, expect.stringMatching(/plávaš/i)]);
     expect(r.shore).toEqual([false, expect.stringMatching(/loviť ryby/i)]);
     expect(r.bite).toEqual(['bite', expect.stringMatching(/zaber/i)]);
-    expect(r).toMatchObject({ waiting: 'wait', landing: 'landing', end: 'idle' });
+    expect(r).toMatchObject({ waiting: 'wait', fight: 'fight', panel: true, landing: 'landing', end: 'idle' });
   });
 
   it('pulls a rider off a scooter, who runs after the thief', async () => {

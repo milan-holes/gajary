@@ -2,10 +2,13 @@ import { chromium, type Browser, type Page } from 'playwright';
 
 export interface Person { x: number; z: number; role: string; mood: string; brave?: boolean; knockedDown: number }
 export interface Machine { x: number; z: number; yaw: number; speed: number; ridden?: boolean; parked: boolean; isPolice: boolean; isPlayer: boolean; guard?: boolean; sink: number; hp: number; spec: { kind: string; height: number } }
+/** Somebody at a feast. */
+export interface Actor { x: number; y: number; z: number; yaw: number; child: boolean; brave: boolean; away: { mood: string; fleeing: number; knockedDown: number } | null }
 /** Private parts of the game the tests look at. */
 interface Game {
   playerPeds: { state: { x: number; y: number; z: number; yaw: number; hp: number }; others: (Person & { roamer: boolean; gone: boolean; robbed: number })[]; peds: Person[]; swimming: boolean; depth: number; arrested: number | null };
-  fishing: { phase: string; left: number; caught: number };
+  fishing: { phase: string; left: number; caught: number; running: boolean };
+  keys: Set<string>;
   dayNight: { hour: number; day: number; set(hour: number): void };
   match: { running: boolean; friendly: boolean; left: number; score: [number, number] };
   world: { roadBlocks: { x: number; z: number; yaw: number }[]; resolveCircleCollision(x: number, z: number, r: number): { hit: boolean }; roomAt(x: number, z: number): { id: string } | null; gates: { list: { a: [number, number]; b: [number, number]; swing: number }[] }; bells: { x: number; z: number; gate: boolean }[]; pub: { bar: { x: number; z: number } }; lakes: { canals: [[number, number], [number, number]][]; waters: { name: string; cx: number; cz: number }[]; under(x: number, z: number): object | null } };
@@ -17,7 +20,7 @@ interface Game {
   activeVehicle: Machine | null;
   activities: {
     rides: { on: { left: number; plan: { id: string } } | null; list: { plan: { id: string; x: number; z: number; gate: { x: number; z: number } } }[] };
-    feasts: { now: { feast: { id: string }; calls?: { x: number; z: number; done: boolean }[]; use(x: number, z: number): boolean } | null };
+    feasts: { now: { feast: { id: string }; cast: Actor[]; calls?: { x: number; z: number; done: boolean }[]; use(x: number, z: number): boolean } | null };
     drinking: { level: number };
     race: { running: boolean; signUp: { x: number; z: number }; drivers: { me: boolean; s: number; v: Machine }[]; course: { length: number; point(s: number): { x: number; z: number; yaw: number } } };
     beer: { contest: { round: number; pause: number; mark: number; zone: number; lives: number; over: string | null } | null; place: { x: number; z: number } };

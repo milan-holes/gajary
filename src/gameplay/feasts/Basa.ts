@@ -3,6 +3,7 @@ import { bass, inKroj } from '../../entities/Kroj';
 import { Humanoid, villagerLook } from '../../entities/Humanoid';
 import { blob, join, paint, stick } from '../../entities/Shapes';
 import { tr } from '../../i18n';
+import type { Hint } from '../../ui/Icons';
 import { ENTERABLE } from '../../world/Interiors';
 import { FEASTS } from '../Calendar';
 import { Scene, type Actor, type FeastHost } from './Scene';
@@ -68,8 +69,8 @@ export class Basa extends Scene {
     return Math.hypot(this.bier.x - x, this.bier.z - z) < 3.6 && this.host.world.roomAt(x, z)?.id === 'hall';
   }
 
-  public prompt(x: number, z: number): string | null {
-    return this.near(x, z) ? tr('Zaplakať za basou', 'Weep for the double bass') : null;
+  public prompt(x: number, z: number): Hint | null {
+    return this.near(x, z) ? { use: 'tear', text: tr('Zaplakať za basou', 'Weep for the double bass') } : null;
   }
 
   public use(x: number, z: number): boolean {

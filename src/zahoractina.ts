@@ -72,6 +72,7 @@ zavrieť=zavrít zazvoniť=zazvonit zbaliť=sbalit zbohom=zbohem zdieľať=zdzí
 zízaš=čumíš zlodej=zuodzej zlodeja=zuodzeja znížiť=znížit znova=zas zobrazenie=zobrazení zobraziť=zobrazit zobudil=zbudziu zobudila=zbudziua
 zobudiť=zbudzit zostaňte=zostante zostavení=zestavení zrazil=zraziu zrazila=zraziua zrušiť=zrušit zvoniť=zvonit žblnk=žbunk žiadne=žádné žiadny=žádný
 žlté=žuté žltých=žutých žrďami=žrdzama
+kaziť=kazit navíjať=navíjat nebudeš=nebudeš nesmie=nesmí voľný=volný
 `;
 
 /** Words the sound rules would spoil: names, loan words and everyday words people say the Slovak way. */

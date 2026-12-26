@@ -6,6 +6,7 @@ import { Gossips } from '../entities/Gossips';
 import type { PlayerAndPeds, Speech } from '../entities/PlayerAndPeds';
 import type { Vehicle, VehicleSystem } from '../entities/VehicleSystem';
 import type { SoundEngine } from '../audio/SoundEngine';
+import type { Hint } from '../ui/Icons';
 import type { PanelState } from '../ui/GamePanel';
 import type { GajaryWorld } from '../world/GajaryWorld';
 import { Beer } from './Beer';
@@ -69,7 +70,7 @@ export class Activities {
       banner: (title, text, ms) => host.banner(title, text, ms),
       place: (x, z, yaw) => host.place(x, z, yaw),
       sound: (what) => ({
-        swish: () => sound.playSwish(), splash: () => sound.playSplash(0.5), heave: () => sound.playHeave(), done: () => sound.playMissionComplete(), chime: () => sound.playChime(), horn: () => sound.playHorn(), drink: () => sound.playDrink(),
+        scream: () => sound.playScream(), swish: () => sound.playSwish(), splash: () => sound.playSplash(0.5), heave: () => sound.playHeave(), done: () => sound.playMissionComplete(), chime: () => sound.playChime(), horn: () => sound.playHorn(), drink: () => sound.playDrink(),
       })[what](),
     });
     this.group.add(this.beer.group, this.race.group, this.gossips.group, this.rides.group, this.feasts.group);
@@ -292,24 +293,27 @@ export class Activities {
     }
   }
 
-  /** Hint for whoever stands here on foot, most important first. `last`: things that only count when nothing else is at hand. */
-  public prompt(x: number, z: number, yaw: number, last: boolean): string | null {
-    const key = touchOn() ? '🚪 ' : '[F] ';
+  /** What F or the button does for whoever stands here on foot, most important first. `last`: things that only count when nothing else is at hand. */
+  public prompt(x: number, z: number, yaw: number, last: boolean): Hint | null {
     if (this.beer.contest || this.rides.on || this.feasts.busy) return null;
-    if (!last) {
-      const feast = this.feasts.now?.prompt(x, z);
-      if (feast) return `${key}${feast}`;
-      const ride = this.rides.near(x, z);
-      if (ride) return `${key}🎡 ${tr(ride.plan.sk, ride.plan.en)} — ${fairOpen(this.host.hour) ? this.ticket ? tr('odviezť sa (€2)', 'have a ride (€2)') : tr('odviezť sa zadarmo', 'have a free ride') : tr('otvorené 10:00 – 22:00', 'open 10:00 – 22:00')}`;
-      if (this.race.near(x, z)) return `${key}🚜 ${tr('Need for Tractor — preteky traktorov', 'Need for Tractor — tractor race')}${settings.bestRace ? ` (${tr('rekord', 'best')} ${clock(settings.bestRace)})` : ''}`;
-      if (this.beer.near(x, z)) return `${key}🍺 ${tr('Posledný pri pive — pivný súboj (€10)', 'Last beer standing — drinking contest (€10)')}`;
-      if (this.bar(x, z)) return `${key}🍺 ${tr('Objednať pivo', 'Order a beer')} (€${PRICE})`;
-      const gate = this.world.gates.near(x, z, yaw), ring = this.bells.near(x, z);
-      const bell = ring ? `${touchOn() ? '🔔' : '[U] 🔔'} ${tr('Zazvoniť', 'Ring the bell')}` : '';
-      if (gate) return `${key}${gate.wanted ? tr('Zavrieť bránu', 'Close the gate') : gate.leaves === 1 ? tr('Otvoriť bránku', 'Open the garden gate') : tr('Otvoriť bránu', 'Open the gate')}${bell && ` · ${bell}`}`;
-      return null;
-    }
-    return this.bells.near(x, z) ? `${touchOn() ? '🔔 ' : '[F / U] 🔔 '}${tr('Zazvoniť', 'Ring the bell')}` : null;
+    const ring = this.bells.near(x, z);
+    if (last) return ring ? { use: 'bell', text: tr('Zazvoniť', 'Ring the bell') } : null;
+    const feast = this.feasts.now?.prompt(x, z);
+    if (feast) return feast;
+    const ride = this.rides.near(x, z);
+    if (ride) return { use: 'ride', text: `${tr(ride.plan.sk, ride.plan.en)} — ${fairOpen(this.host.hour) ? this.ticket ? tr('odviezť sa (€2)', 'have a ride (€2)') : tr('odviezť sa zadarmo', 'have a free ride') : tr('otvorené 10:00 – 22:00', 'open 10:00 – 22:00')}` };
+    if (this.race.near(x, z)) return { use: 'tractor', text: `${tr('Need for Tractor — preteky traktorov', 'Need for Tractor — tractor race')}${settings.bestRace ? ` (${tr('rekord', 'best')} ${clock(settings.bestRace)})` : ''}` };
+    if (this.beer.near(x, z)) return { use: 'beer', text: tr('Posledný pri pive — pivný súboj (€10)', 'Last beer standing — drinking contest (€10)') };
+    if (this.bar(x, z)) return { use: 'beer', text: `${tr('Objednať pivo', 'Order a beer')} (€${PRICE})` };
+    const gate = this.world.gates.near(x, z, yaw);
+    if (!gate) return null;
+    const bell = ring ? ` · ${touchOn() ? '🔔' : '[U] 🔔'} ${tr('Zazvoniť', 'Ring the bell')}` : '';
+    return { use: 'gate', text: `${gate.wanted ? tr('Zavrieť bránu', 'Close the gate') : gate.leaves === 1 ? tr('Otvoriť bránku', 'Open the garden gate') : tr('Otvoriť bránu', 'Open the gate')}${bell}` };
+  }
+
+  /** What the button does in the middle of an activity: out of the ride, off the car of the parade. */
+  public get leaving(): Hint | null {
+    return this.rides.on || this.feasts.busy ? { use: 'exit', text: tr('Vystúpiť', 'Get off') } : null;
   }
 
   /** The player's fists were out here. */

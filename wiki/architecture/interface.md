@@ -2,15 +2,15 @@
 title: "Interface, touch and languages"
 type: architecture
 summary: "HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys."
-updated: 2026-12-25
-tracks: [src/ui/HeroPicker.ts, src/ui/HudAndStreetView.ts, src/ui/SettingsPanel.ts, src/ui/TouchControls.ts, src/ui/RealityCheckOverlay.ts, src/i18n.ts, src/style.css, index.html, src/ui/Report.ts, src/ui/News.ts]
+updated: 2026-12-26
+tracks: [src/ui/HeroPicker.ts, src/ui/HudAndStreetView.ts, src/ui/SettingsPanel.ts, src/ui/TouchControls.ts, src/ui/Icons.ts, src/ui/RealityCheckOverlay.ts, src/i18n.ts, src/style.css, index.html, src/ui/Report.ts, src/ui/News.ts]
 ---
 
 # Interface, touch and languages
 
 ## Languages
 
-Slovak is the original, English the translation. In code: `tr('Mapa', 'Map')`. In `index.html`: Slovak text plus `data-en`
+Slovak is the original, English the translation. Záhoráčtina, the local dialect (`zah`), is made from the Slovak text by the dictionary and sound rules in `src/zahoractina.ts`. In code: `tr('Mapa', 'Map')`. In `index.html`: Slovak text plus `data-en`
 (`data-en-title` for tooltips), applied by `translatePage()`. Texts are read again on a change through `refreshTexts`. The first
 language follows the browser: Slovak for `sk` and `cs`, else English. Signs in the village are not translated.
 
@@ -20,10 +20,13 @@ language follows the browser: Slovak for `sk` and `cs`, else English. Signs in t
 on touch devices and can be switched with 🎮 (setting `touch`: auto, on, off). `body.touch` and `body.touch-device` select the layout in
 `style.css`. Upright, sideways and narrow windows have rules of their own. The game can be [installed and played offline](offline-app.md).
 
+**The use button shows what it does here** (since 2026-12-26; before, it was a door for everything): car, bicycle, bus, rod, beer, gate, bell, dog and so on, a pale hand where there is nothing to do, red when a fish bites.
+Every offer in the game is a `Hint` (`{ use, text }`, `Icons.ts`): the same icon stands on the button and in the hint. A new thing to do needs an `Icon` there. Physical gamepads are not supported.
+
 ## Parts
 
 - `HudAndStreetView`: radar and full map (drawn once, then reused), money, health, banners, fast travel, live Street View panel.
-- `SettingsPanel`: everything in [`settings.ts`](rendering-performance.md).
+- `SettingsPanel`: everything in [`settings.ts`](rendering-performance.md), in tabs by purpose (game, character, graphics, controls, online, app, help); online only when the build offers it.
   Its last lines name the author with a link to LinkedIn.
 - `HeroPicker`: portraits and name of [the player's character](people-and-play.md#the-players-character), on the start screen and in the settings.
 - `RealityCheckOverlay` (key B): puts the camera where a stored [street picture](../sources/street-view.md) was taken and lays the
@@ -33,10 +36,11 @@ on touch devices and can be switched with 🎮 (setting `touch`: auto, on, off).
 - A computer window lower than 620 px gets a smaller radar, which used to cover the mission box.
 - `GamePanel` shows the running [minigame](minigames.md); `News` the [list of changes](../guides/releasing.md), with a red dot until it has been opened.
 - The start screen offers playing alone or online with the number of players, and asks about analytics if the build has an id.
+- Today's tradition has a sign on the radar and the full map; 📅 opens the calendar.
 - The match panel takes the place of the mission box while a match runs.
 - The start screen carries the credits of the map data. They are a licence condition and must stay.
 
 ## Keys
 
-W A S D or arrows move, Space jumps and [climbs over walls](people-and-play.md#climbing), F or E gets in and out, N starts the mission on offer, K skips a mission, X stops it or a match, J hides the mission box, F by a pond [fishes](nature.md), Q or the left mouse button strikes or passes, C goes through the four [views](runtime.md#views) (first person is the second), H the horn or bell, T time of day, V Street View, B comparison,
+W A S D or arrows move, Space jumps and [climbs over walls](people-and-play.md#climbing), F or E gets in and out, N starts the mission on offer, K skips a mission, X stops it or a match, J hides the mission box, F by a pond [fishes](nature.md) and, held, winds the fish in, Q or the left mouse button strikes or passes, C goes through the four [views](runtime.md#views) (first person is the second), I the calendar of [traditions](../places/traditions.md), H the horn or bell, T time of day, V Street View, B comparison,
 L or the right mouse button kicks, U rings a [doorbell](minigames.md#doorbells), P lists the players [online](online.md), 1 to 6 say a phrase to them, G aerial photo, O settings, R radio, Tab map.

@@ -2,7 +2,7 @@
 title: "Decisions"
 type: overview
 summary: "What the user asked for or ruled out, and technical choices with their reasons. Read before proposing something new."
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # Decisions
@@ -11,6 +11,9 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-26, traditions:** people at the feasts are not just scenery: they can be fought with, and scream and run when hit. See [Traditions](places/traditions.md#fights-there).
+- **2026-12-26, fishing:** has to look real. See [Fishing](architecture/nature.md#fishing).
+- **2026-12-26, gamepad:** every button shows the icon of what it does, not a door for everything. See [Touch](architecture/interface.md#touch-and-phones).
 - **2026-12-25, buildings and fences, third time:** nothing invented where reality is known: no doors, signs or fences that do not exist, no fences through each other, windows as many as in reality. See
   [Windows and doors](architecture/world-building.md#windows-and-doors) and [Plot fences](data/plot-fences.md).
 - **2026-12-25, landmarks:** church, municipal office, post office, stand and small pitch as in reality. See [Landmarks](places/landmarks.md) and [Stadium](places/stadium.md).

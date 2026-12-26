@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Speech } from '../../entities/PlayerAndPeds';
+import type { Guest, Pedestrian, Speech } from '../../entities/PlayerAndPeds';
 import type { PanelState } from '../../ui/GamePanel';
 import { feastNow, type Feast, type FeastId } from '../Calendar';
 import { Basa } from './Basa';
@@ -19,7 +19,10 @@ export class Feasts {
   /** The day the current one belongs to: a feast of the next round begins anew. */
   private day = -1;
 
-  constructor(private readonly host: FeastHost) {}
+  constructor(private readonly host: FeastHost) {
+    host.peds.guests = () => this.now?.guests() ?? [];
+    host.peds.onStir = (who: Guest): Pedestrian => this.now!.stir(who);
+  }
 
   /** Returns the feast that has just begun. */
   public update(dt: number, day: number, hour: number, me: { x: number; z: number }): Feast | null {
@@ -50,6 +53,11 @@ export class Feasts {
   /** Space or the jump button. */
   public heave(): void {
     if (this.now instanceof Ficak) this.now.heave();
+  }
+
+  /** The player pulls the lorry. */
+  public get pulling(): boolean {
+    return this.now instanceof Ficak && this.now.pulling;
   }
 
   /** The cars of the parade are on the streets, and traffic is not. */

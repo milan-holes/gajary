@@ -28,6 +28,7 @@ or the fist button strikes, L, the right button or the boot kicks. The rules are
 - Every blow costs breath (bar `DYCH`); out of breath one hits weakly. Standing still with the fists up blocks: 30 % of a punch gets through, a kick entirely.
 - Opponents circle, step back, raise their arms; at most two attack at a time, the others wait. Whoever is hit staggers and is pushed back.
 - People fall on their backs, away from the blow; `roomToFall` turns them so that they do not end up in a wall. After some seconds they are up and calm again. Some villagers hit back, others run.
+- People at the [traditions](../places/traditions.md#fights-there) can be fought with too.
 - Hitting a peaceful villager gives one star, an officer three, self-defence none.
 - Health comes back nine seconds after the last blow. At zero the player falls, and two seconds later wakes in front of the health centre and pays up to €100.
 - `Speech.ts` shows what people say as bubbles over their heads. It is mild and in both languages.

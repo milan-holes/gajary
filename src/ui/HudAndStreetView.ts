@@ -2,6 +2,7 @@ import type { GajaryMapData, MissionDef, MissionStep } from '../types';
 import { vehicleName, type Vehicle } from '../entities/VehicleSystem';
 import { heroName } from '../entities/Characters';
 import { tr } from '../i18n';
+import { ICONS, type Icon } from './Icons';
 import { TRAVEL } from '../places';
 import { setSettings, settings, touchOn } from '../settings';
 import { getEnvGoogleMapsApiKey, getGoogleMapsApiKey, setStoredGoogleMapsApiKey } from '../config/mapsKey';
@@ -322,6 +323,8 @@ export class HudAndStreetView {
     missionStep: MissionStep | null;
     missionTimeLeft: number;
     interactionPrompt: string | null;
+    /** Picture of the button that does it, on the screen gamepad. */
+    interactionIcon: Icon | null;
     /** Breath for fighting, 0 … 100. */
     breath: number;
     /** Goal of a running minigame. */
@@ -393,7 +396,15 @@ export class HudAndStreetView {
     }
 
     this.toggle('interaction-prompt', !opts.interactionPrompt);
-    if (opts.interactionPrompt) this.text('interaction-prompt', opts.interactionPrompt);
+    if (opts.interactionPrompt) {
+      this.text('interaction-text', opts.interactionPrompt);
+      this.toggle('interaction-icon', !opts.interactionIcon);
+      const icon = document.getElementById('interaction-icon')!;
+      if (opts.interactionIcon && icon.dataset.icon !== opts.interactionIcon) {
+        icon.dataset.icon = opts.interactionIcon;
+        icon.innerHTML = ICONS[opts.interactionIcon].draw;
+      }
+    }
 
     // The radar does not need sixty pictures a second
     const now = performance.now();

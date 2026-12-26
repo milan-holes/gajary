@@ -47,6 +47,18 @@ export interface Seat {
   frame: THREE.Object3D;
 }
 
+/** How somebody holds a fishing rod: `strain` 0 … 1 how hard it pulls, `swing` 0 … 1 how far it is drawn back. */
+export interface RodPose {
+  strain: number;
+  swing: number;
+  /** Where the left hand belongs: on the handle in front of the reel, or at its crank. In the world, one picture old. */
+  left: THREE.Vector3 | null;
+  /** The rod lies on the ground and the catch in both hands. */
+  present: boolean;
+}
+
+const REACH = new THREE.Vector3(), PALM = new THREE.Vector3(), ACROSS = new THREE.Vector3(1, 0, 0), TURN = new THREE.Quaternion();
+
 /** Two bones reaching for a point `z` ahead and `y` up: angle of the first from hanging straight down, and the bend of the second. */
 function reach(a: number, b: number, z: number, y: number): [number, number] {
   const d = Math.min(a + b - 0.004, Math.hypot(z, y));
@@ -759,13 +771,45 @@ export class Humanoid {
     }
   }
 
-  /** Both hands on a rod held out in front. Laid over the walking pose. */
-  angle(strain: number): void {
-    this.rot('armR', -0.75 - strain * 0.25, -0.15, -0.05);
-    this.rot('foreR', -0.95);
-    this.rot('armL', -0.95 - strain * 0.2, 0.45, 0.05);
-    this.rot('foreL', -0.85);
-    this.rot('spine', 0.02 - strain * 0.14);
+  /** The catch across both hands in front of the belly, eyes on it. Laid over standing. */
+  present(): void {
+    this.rot('armR', -0.5, 0, 0.12);
+    this.rot('foreR', -1.05, 0, 0.12);
+    this.rot('armL', -0.5, 0, -0.12);
+    this.rot('foreL', -1.05, 0, -0.12);
+    this.rot('spine', -0.04);
+    this.rot('head', 0.32);
+  }
+
+  /** The right hand holds the rod, the left one supports it or turns the crank of the reel. Laid over the walking pose. */
+  angle(rod: RodPose): void {
+    const { strain, swing } = rod;
+    // Over the shoulder and forward again; leaning back against a strong fish
+    this.rot('armR', -0.62 - strain * 0.3 - swing * 1.15, 0.05, 0.02 - swing * 0.2);
+    this.rot('foreR', -1 - swing * 0.75);
+    this.rot('spine', 0.03 - strain * 0.2 - swing * 0.12, 0);
+    this.rot('thighL', -0.2 - strain * 0.22, 0, 0.05);
+    this.rot('shinL', 0.2 + strain * 0.2);
+    this.rot('thighR', 0.12 + strain * 0.1, 0, -0.07);
+    this.rot('shinR', 0.1 + strain * 0.12);
+    this.rot('armL', -0.75 - strain * 0.3 - swing * 0.85, 0, -0.1);
+    if (rod.left) this.grasp(rod.left);
+  }
+
+  /** The left hand to a point in the world: the elbow bends as far as the distance asks for, and stays below. */
+  private grasp(at: THREE.Vector3): void {
+    this.root.updateWorldMatrix(true, true);
+    const arm = this.bones[B.armL], fore = this.bones[B.foreL], to = this.bones[B.spine].worldToLocal(REACH.copy(at)).sub(arm.position);
+    const fold = bend(fore.position.length(), 0.3, to.length(), 0), hand = PALM.set(0, -0.3, 0).applyAxisAngle(ACROSS, -fold).add(fore.position);
+    fore.rotation.set(-fold, 0, 0);
+    hand.applyQuaternion(arm.quaternion).normalize();
+    arm.quaternion.premultiply(TURN.setFromUnitVectors(hand, to.normalize()));
+  }
+
+  /** Where a hand is right now, in the world. */
+  hand(side: 'L' | 'R', out: THREE.Vector3): THREE.Vector3 {
+    this.root.updateWorldMatrix(true, true);
+    return this.bones[B[`fore${side}`]].localToWorld(out.set(0, -0.3, 0.02));
   }
 
   /**

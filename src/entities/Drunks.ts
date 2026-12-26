@@ -70,6 +70,9 @@ export const LINES = {
   gaveUp: () => one([tr('Kašlem na teba…', 'Forget it…'), tr('Idem spať.', 'Back to sleep.')]),
   hurt: () => one([tr('Au!', 'Ouch!'), tr('Čo robíš?!', 'What are you doing?!'), tr('Pomoc!', 'Help!'), tr('Zavolám políciu!', 'I am calling the police!')]),
   brave: () => one([tr('Toto ti nedarujem!', 'You will pay for this!'), tr('Tak ty takto?!', 'So that is how it is?!')]),
+  /** At a feast: those who run, and those who step in. */
+  panic: () => one([tr('Ááá! Pomoc!', 'Aaah! Help!'), tr('Bijú sa! Utekajte!', 'A fight! Run!'), tr('Ježišmária!', 'Good heavens!'), tr('Zavolajte políciu!', 'Call the police!'), tr('Au! Nechaj ma!', 'Ouch! Leave me alone!')]),
+  help: () => one([tr('Hej! Nechaj ich na pokoji!', 'Hey! Leave them alone!'), tr('Zábavu nám kaziť nebudeš!', 'You will not spoil our party!'), tr('Chlapi, poďte sem!', 'Lads, over here!')]),
   officer: () => one([tr('Útok na políciu?!', 'Attacking the police?!'), tr('Na zem!', 'Down on the ground!')]),
   stop: () => one([tr('Stoj! Polícia!', 'Stop! Police!'), tr('Zostaňte stáť!', 'Stay where you are!'), tr('Nemáte kam ujsť!', 'There is nowhere to run!')]),
   cuffs: () => one([tr('Ruky za chrbát!', 'Hands behind your back!'), tr('Ste zatknutý, poďte.', 'You are under arrest, come along.')]),

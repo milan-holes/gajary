@@ -2,6 +2,7 @@ import { gendered } from '../../entities/Characters';
 import { basket, inKroj, whip } from '../../entities/Kroj';
 import { Humanoid, villagerLook } from '../../entities/Humanoid';
 import { tr } from '../../i18n';
+import type { Hint } from '../../ui/Icons';
 import { FEASTS } from '../Calendar';
 import { Scene, type Actor, type FeastHost } from './Scene';
 
@@ -65,13 +66,14 @@ export class Easter extends Scene {
   }
 
   private at(x: number, z: number): Call | null {
-    return this.calls.find((c) => Math.hypot(c.x - x, c.z - z) < 3.6) ?? null;
+    // After a brawl there is nobody at the door until they dare to come out again
+    return this.calls.find((c) => Math.hypot(c.x - x, c.z - z) < 3.6 && !c.girl?.away) ?? null;
   }
 
-  public prompt(x: number, z: number): string | null {
+  public prompt(x: number, z: number): Hint | null {
     const c = this.at(x, z);
     if (!c) return null;
-    return c.done ? `🥚 ${tr('Tu si už bol', 'You have been here')} (${this.visited}/${this.calls.length})` : gendered(tr('Povedať vinš a šibať', 'Say the rhyme and whip'), tr('Nechať sa vyšibať', 'Let them whip you'));
+    return { use: 'egg', text: c.done ? `${tr('Tu si už bol', 'You have been here')} (${this.visited}/${this.calls.length})` : gendered(tr('Povedať vinš a šibať', 'Say the rhyme and whip'), tr('Nechať sa vyšibať', 'Let them whip you')) };
   }
 
   public use(x: number, z: number): boolean {

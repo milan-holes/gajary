@@ -362,6 +362,18 @@ html, body {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
 }
 
+#interaction-icon {
+  width: 22px;
+  height: 22px;
+  margin: -4px 7px -4px 0;
+  vertical-align: middle;
+  fill: none;
+  stroke: #f6c44e;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* Top Right */
 #hud-top-right {
   position: absolute;
@@ -1176,6 +1188,9 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   pointer-events: none;
 }
 .tool-btn svg { width: 22px; height: 18px; }
+/* Nothing to use here; and a bite that has to be answered at once */
+.pad-btn.idle { opacity: 0.45; }
+.pad-btn.urgent { background: rgba(220, 38, 38, 0.85); border-color: #fff; }
 .pad-btn.on { background: rgba(246, 196, 78, 0.75); border-color: #ffe28a; }
 .pad-jump, .pad-brake { right: 0; bottom: 0; width: 78px; height: 78px; font-size: 32px; }
 .pad-use { right: 92px; bottom: 4px; width: 66px; height: 66px; font-size: 27px; }

@@ -2,8 +2,8 @@
 title: "Swimming, fishing and animals"
 type: architecture
 summary: "Ponds one can swim and fish in, fish, stray dogs, chickens, pigeons, swallows and ducks: rules, places, drawing cost, and what is invented."
-updated: 2026-12-25
-tracks: [src/world/Lakes.ts, src/entities/WaterLife.ts, src/gameplay/Fishing.ts, src/entities/Animals.ts, src/entities/Shapes.ts]
+updated: 2026-12-26
+tracks: [src/world/Lakes.ts, src/entities/WaterLife.ts, src/entities/FishModels.ts, src/gameplay/Fishing.ts, src/entities/Animals.ts, src/entities/Shapes.ts]
 ---
 
 # Swimming, fishing and animals
@@ -23,10 +23,18 @@ banks carry the same colliders as a pond (`closeCanals` in `GajaryWorld.ts`).
 
 ## Fishing
 
-Near a bank F casts (`fishingSpot` in `main.ts`), F again within 1.6 s of the bite lands the fish, too early only winds the line in; walking away ends it. `Fishing.ts` holds the rules and
-`SPECIES`: seven kinds that live in Slovak ponds, and an old boot. Which fish really live there was not looked up: **guess**. Money is paid by weight.
+Near a bank F casts up to 12 m out (`Lakes.cast`). `Fishing.ts` holds the rules, free of drawing:
 
-`WaterLife` draws rod, line, float and catch, rings on the water, and up to 26 fish in the nearest pond as dark backs; now and then one leaps.
+1. **Wait.** In the last 2.2 s before the bite the float trembles (`nibbling`), then it goes under. F within 1.6 s hooks the fish; too early only winds the line in.
+2. **Fight** (since 2026-12-26; before, the fish was simply out). Holding F, E, Q, the left mouse button or the use button winds in. The panel shows the tension of the line. Winding while a strong fish runs tears the line
+   after 0.7 s above `LIMIT`, 3.5 s of slack lose it. With a free reel the line never tears, so that every fish can be landed: small ones by winding alone in about 8 s, a catfish of 30 kg by giving way in about 20 s.
+3. **Landing.** The catch is held up for 3.2 s. Money is paid by weight. X stops at any time; walking away ends it too, but during the fight the player stands still.
+
+`SPECIES`: seven kinds that live in Slovak ponds, and an old boot. Which fish really live there was not looked up: **guess**. Forces, speeds and times of the fight are a **guess** as well. The length of a fish follows
+from its weight by Fulton's condition factor with usual values (`lengthOf`): a carp of 5 kg is about 66 cm long.
+
+`FishModels.ts` has the shape and colours of each kind, the bending rod with guides, the reel and the float. `WaterLife` moves them: line through the guides, rod bent by the tension, shadow of the hooked fish; it returns the
+`RodPose` with which `Humanoid` holds the rod, winds and shows the catch. It also draws rings on the water and up to 26 fish in the nearest pond as dark backs; now and then one leaps.
 
 ## Animals
 
@@ -36,7 +44,7 @@ Kinds, numbers and places are **invented**; nobody counted them. They live only 
 |---|---|---|
 | 9 stray dogs | One by the church, the others spread over the streets | Walk along the verge, sniff, lie down, bark; F strokes one and it follows for a minute; every third follows by itself; run from cars and blows |
 | 62 flocks of chickens with a cock | Free ground beside or behind houses, at least 110 m apart | Peck by day, run from people, dogs and cars; cocks crow at dawn |
-| 8 flocks of pigeons | Squares, shops, school, stadium | Fly up and land elsewhere |
+| 7 flocks of pigeons | Squares, shops, school | Fly up and land elsewhere, never on the football ground |
 | 12 swallows | Above the player by day | Circle |
 | 18 ducks | Špek, fire-water basin, Habán | Swim away |
 
