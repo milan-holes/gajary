@@ -13,20 +13,18 @@ flood wall. Not in the data, and therefore a guess: which of the two tracks runs
 import json
 import math
 import os
-import random
 import sys
 
 import shapely
-from shapely.affinity import affine_transform
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box, shape
 from shapely.ops import nearest_points, split, unary_union
+
+from overture import extract, parts, ring, scatter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXTRACT = os.path.join(HERE, "gajary_overture_morava.json")
 MAP = os.path.join(HERE, "../public/data/gajary-map.json")
 OUT = os.path.join(HERE, "../public/data/morava.json")
-RELEASE = "2026-12-16.0"
-LAT0, LON0, COS, K = 48.46667, 16.92399, 0.66305562, 111320.0
 # Second part of the playable world, beside the village: from its western edge to the far bank
 BOUNDS = box(-4960, -1960, -1340, 1600)
 # Between the pier and the boathouses the game puts on the bank
@@ -35,47 +33,6 @@ HARBOUR = (-4378, 172)
 FAR_BANK = 45
 # Tracks beside each other on the embankment; the one nearer to the river is taken for the crest (guess)
 CREST = ["w825153115", "w150827724", "w438199370", "w84717818"]
-
-
-def extract():
-    import pyarrow.compute as pc
-    import pyarrow.dataset as ds
-    import pyarrow.fs as fs
-
-    s3 = fs.S3FileSystem(anonymous=True, region="us-west-2", proxy_options=os.environ.get("HTTPS_PROXY") or None, tls_ca_file_path=os.environ.get("SSL_CERT_FILE"))
-    lon = lambda x: LON0 + x / (K * COS)
-    lat = lambda z: LAT0 - z / K
-    w, n, e, s = BOUNDS.buffer(150).bounds
-    area, out = box(w, n, e, s), {"release": RELEASE}
-
-    def rows(theme, kind):
-        f = lambda k: pc.field("bbox", k)
-        data = ds.dataset(f"overturemaps-us-west-2/release/{RELEASE}/theme={theme}/type={kind}/", filesystem=s3)
-        for r in data.to_table(filter=(f("xmin") < lon(e)) & (f("xmax") > lon(w)) & (f("ymin") < lat(n)) & (f("ymax") > lat(s))).to_pylist():
-            g = affine_transform(shapely.from_wkb(r["geometry"]), [K * COS, 0, 0, -K, -LON0 * K * COS, LAT0 * K]).intersection(area)
-            if not g.is_empty:
-                yield r, g
-
-    def item(r, g, **more):
-        src = (r.get("sources") or [{}])[0].get("record_id") or ""
-        return {"id": src.split("@")[0], "class": r.get("class"), "name": (r.get("names") or {}).get("primary") or "", **more, "g": json.loads(shapely.to_geojson(shapely.set_precision(g, 0.1)))}
-
-    out["water"] = [item(r, g) for r, g in rows("base", "water")]
-    out["woods"] = [item(r, g) for r, g in rows("base", "land") if r["subtype"] == "forest"]
-    out["things"] = [item(r, g) for r, g in rows("base", "infrastructure") if r["class"] in ("wall", "pier", "swing_gate")]
-    out["buildings"] = [item(r, g) for r, g in rows("buildings", "building")]
-    out["roads"] = [item(r, g, surface=[s["value"] for s in r["road_surface"] or []]) for r, g in rows("transportation", "segment") if r["subtype"] == "road"]
-    with open(EXTRACT, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
-    print({k: len(v) for k, v in out.items() if k != "release"})
-
-
-def parts(g, kind):
-    return [p for p in (g.geoms if hasattr(g, "geoms") else [g]) if p.geom_type == kind and not p.is_empty]
-
-
-def ring(coords, digits=1):
-    return [[round(x, digits), round(z, digits)] for x, z, *_ in coords]
 
 
 def build():
@@ -191,21 +148,7 @@ def build():
     # Open ground at the harbour, so that one sees the water from the car park (guess)
     free = free.union(Point(HARBOUR).buffer(48))
     ways = unary_union([river] + [LineString(r["pts"]) for r in roads if r["surface"] != "ground"])
-    rand, trees, taken = random.Random(484), [], {}
-    for near, spots, reach in ((0, ways.buffer(26), 6.2), (1, ways.buffer(120), 13.5), (2, land, 21)):
-        ground = wood.intersection(spots).difference(free)
-        shapely.prepare(ground)
-        x0, z0, x1, z1 = ground.bounds
-        for _ in range(int((x1 - x0) * (z1 - z0) / (reach * reach) * 2.2)):
-            x, z = rand.uniform(x0, x1), rand.uniform(z0, z1)
-            cell = (int(x // reach), int(z // reach), near)
-            if any((cell[0] + i, cell[1] + j, near) in taken and math.hypot(taken[(cell[0] + i, cell[1] + j, near)][0] - x, taken[(cell[0] + i, cell[1] + j, near)][1] - z) < reach * 0.8 for i in (-1, 0, 1) for j in (-1, 0, 1)):
-                continue
-            if not ground.contains(Point(x, z)):
-                continue
-            taken[cell] = (x, z)
-            r = rand.uniform(2.4, 4.4)
-            trees.append([round(x, 1), round(z, 1), round(r, 1), 0, round(rand.uniform(9, 12) + r * 1.6, 1)])
+    trees = scatter(wood, free, ((ways.buffer(26), 6.2), (ways.buffer(120), 13.5), (land, 21)), 484)
 
     out = {
         "source": f"Overture Maps {src['release']} (OpenStreetMap, ODbL)",
@@ -225,5 +168,5 @@ def build():
 
 
 if "--extract" in sys.argv:
-    extract()
+    extract(BOUNDS, EXTRACT)
 build()
