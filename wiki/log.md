@@ -78,3 +78,7 @@ Real house numbers from the register, a big map one can zoom and search (FullMap
 ## [2026-12-27] code | Shooting range, directions, report mode, bench
 
 Third part of the world in the east with the real shooting range, measured on the orthophoto (ShootingRange.ts, Range.ts). MapMeta.river became a list, MapMeta.beyond. Directions along the streets (Routes.ts, Navigator.ts). Report mode with exact place and pictures (Survey.ts). Evaluation of the engine for other villages with a trial on Jakubov: it built without a change, but with our church. Lesson: a road test that measured from a far corner point hid nothing but looked like a missing roadblock; measure along the stretch itself.
+
+## [2026-12-27] ingest | Website of the club ŠSK Gajary
+
+The user allowed its two hosts. The range was rebuilt after the photographs: block walls, chipboard panels, ledges, numbered double frames, 30 booths instead of 10, higher mound. The target in the game was called C 200 but always had the rings of the C 50. Found on the way: boards of the nearer rows hid the farther targets; they are now taken away.

@@ -8,7 +8,7 @@ import type { PanelState } from '../ui/GamePanel';
 import type { Hint } from '../ui/Icons';
 import { Sights } from '../ui/Sights';
 import type { GajaryWorld } from '../world/GajaryWorld';
-import { CARD, LINE, RANGE, RING, ROWS, STANDS } from '../world/ShootingRange';
+import { CARD, LEDGE, LINE, RANGE, RING, ROWS, SIDE, STANDS } from '../world/ShootingRange';
 import { FEE, GUNS, points, prize, readBest, wander, writeBest, type Gun, type GunId } from './RangeRules';
 
 export interface RangeHost {
@@ -75,7 +75,7 @@ export class Range {
 
   public prompt(x: number, z: number): Hint | null {
     const i = this.near(x, z);
-    return i === null ? null : { use: 'target', text: `${tr('Stanovište', 'Stand')} ${i + 1} — ${tr('vybrať zbraň a strieľať', 'choose a gun and shoot')}` };
+    return i === null ? null : { use: 'target', text: `${tr('Stanovište', 'Stand')} ${this.world.range!.stands[i].no} — ${tr('vybrať zbraň a strieľať', 'choose a gun and shoot')}` };
   }
 
   /** F: take the stand; there: pay and begin; while shooting: put the gun down. */
@@ -91,6 +91,7 @@ export class Range {
     this.stand = i;
     this.phase = 'choose';
     this.holes = [];
+    plan.clear(i, this.gun.distance);
     this.host.place(s.x, s.z, plan.yaw);
     this.host.sound('pick');
     this.say(tr('Vyberte si zbraň. Hlaveň vždy smerom k terčom!', 'Choose your gun. Barrel towards the targets at all times!'));
@@ -101,6 +102,7 @@ export class Range {
   public choose(n?: number): void {
     if (!this.on || this.phase !== 'choose') return;
     this.pick = n === undefined ? (this.pick + 1) % GUNS.length : Math.max(0, Math.min(GUNS.length - 1, n));
+    this.world.range?.clear(this.stand, this.gun.distance);
     this.host.sound('click');
   }
 
@@ -126,6 +128,7 @@ export class Range {
 
   /** X, or something else has carried the player away. */
   public leave(): void {
+    this.world.range?.clear(null, 25);
     this.stand = null;
     this.back();
     for (const m of this.marks) m.visible = false;
@@ -190,7 +193,7 @@ export class Range {
       m = this.marks[i] = new THREE.Mesh(new THREE.CircleGeometry(0.0085, 10), new THREE.MeshBasicMaterial({ color: 0xf4f1e4 }));
       this.group.add(m);
     }
-    m.position.copy(this.world.range!.at(STANDS[this.stand] - h.x, CARD.y + h.y, ROWS[this.gun.distance] - 0.012));
+    m.position.copy(this.world.range!.at(STANDS[this.stand] - SIDE[this.gun.distance] - h.x, CARD.y + h.y, ROWS[this.gun.distance] - 0.012));
     m.rotation.y = RANGE.yaw + Math.PI;
     m.visible = true;
   }
@@ -205,9 +208,9 @@ export class Range {
     const plan = this.world.range;
     if (this.stand === null || !plan) return null;
     const x = STANDS[this.stand];
-    if (this.phase === 'choose') return { from: plan.at(x, 1.72, -1.62), to: plan.at(x, 0.88, -0.86), fov: 58 };
+    if (this.phase === 'choose') return { from: plan.at(x, 1.78, -1.1), to: plan.at(x, LEDGE, -0.33), fov: 58 };
     const p = this.point;
-    return { from: plan.at(x, EYE, LINE + 0.95), to: plan.at(x - p.x, CARD.y + p.y, ROWS[this.gun.distance]), fov: this.gun.fov };
+    return { from: plan.at(x, EYE, LINE + 0.95), to: plan.at(x - SIDE[this.gun.distance] - p.x, CARD.y + p.y, ROWS[this.gun.distance]), fov: this.gun.fov };
   }
 
   public update(dt: number, me: { x: number; z: number }, breathless: boolean): void {
@@ -250,7 +253,7 @@ export class Range {
     });
   }
 
-  /** The chosen gun on the table. */
+  /** The chosen gun on the ledge. */
   private lay(): void {
     const id = this.stand !== null && this.phase === 'choose' ? this.gun.id : null;
     if (id && !this.models.has(id)) {
@@ -262,7 +265,7 @@ export class Range {
       m.visible = k === id;
       if (!m.visible || this.stand === null) continue;
       const long = this.gun.distance !== 25;
-      m.position.copy(this.world.range!.at(STANDS[this.stand] + (long ? 0.02 : 0), 0.915, -0.84));
+      m.position.copy(this.world.range!.at(STANDS[this.stand] + (long ? 0.02 : 0), LEDGE + 0.02, -0.33));
       m.rotation.y = RANGE.yaw + 1.1;
       m.scale.setScalar(long ? 1 : 1.5);
     }

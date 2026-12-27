@@ -188,7 +188,7 @@
   "tests/unit/nature.test.ts": "250db8613dde5620",
   "tests/unit/online.test.ts": "20cac6cadb2a89d5",
   "tests/unit/podium.test.ts": "2e8e1c9b22dba318",
-  "tests/unit/range.test.ts": "1ed0d1e2365a3a70",
+  "tests/unit/range.test.ts": "f357929440121b22",
   "tests/unit/release.test.ts": "d041ac103f62857b",
   "tests/unit/riders.test.ts": "f8856f0c6e4c24f4",
   "tests/unit/routes.test.ts": "4aece34352294b7e",
@@ -250,10 +250,10 @@
   "scripts/gajary_overture_range.json": "89e6fec60593eca1",
   "scripts/overture.py": "18a6c207b97a616e",
   "src/entities/Guns.ts": "740544e2618bcd44",
-  "src/gameplay/Range.ts": "d0b02d4e1f9a02a0",
-  "src/gameplay/RangeRules.ts": "e2182649d95013b7",
+  "src/gameplay/Range.ts": "7d77573a58de101f",
+  "src/gameplay/RangeRules.ts": "57b93370324491d6",
   "src/ui/Sights.ts": "3419584ba723342b",
-  "src/world/ShootingRange.ts": "a3667d1ab0209f6b"
+  "src/world/ShootingRange.ts": "6569575f8f607ebc"
  },
  "wiki/places/spek.md": {
   "scripts/gajary_osm_water.json": "bbcdacb059519572",

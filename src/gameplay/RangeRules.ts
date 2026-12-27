@@ -2,7 +2,7 @@ import { CARD, RING, type Distance } from '../world/ShootingRange';
 
 /**
  * The guns of the shooting range. That the club shoots historical muzzle-loaders at 50 and 100 m and holds matches with service pistols is known from its notices;
- * which guns it lends, if any, is not. The choice, how they shake and kick, and the prizes are invented.
+ * its shooters bring their own, so that one can borrow a gun here is invented. So are the choice, how they shake and kick, and the prizes.
  */
 export type GunId = 'pistol' | 'revolver' | 'smallbore' | 'musket' | 'rifle';
 

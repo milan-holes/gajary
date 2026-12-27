@@ -43,7 +43,7 @@ was made by searching the code for each item on 2026-12-25; "no trace" means the
 
 - Which houses on 1. mája and Mládežnícka still look wrong, and how? Roofs of ten on Mládežnícka were corrected from the air on 2026-12-27; their fronts are still by rule, as only [two corners](places/streets.md#the-two-photographed-corners) are on a picture. The report button in the game writes down the place.
 - What does the [church](places/enterable-buildings.md#the-church) look like inside, and U Čermáka and Pizzeria Kino? On which days is the [market](places/home-market-fields.md#market), and what is sold?
-- What does the [shooting range](places/shooting-range.md) look like from the ground: number of stands, doors, signs, and which guns does one shoot there?
+- What does the [shooting range](places/shooting-range.md) look like today? The pictures end in 2016.
 - Do the words of [Záhoráčtina](sources/zahorie-dialect.md) sound right?
 - Which fish are caught in Špek and Habán, and are there storks, geese or other animals one should meet?
 - How do the school, the COOP shops and the culture house look inside?

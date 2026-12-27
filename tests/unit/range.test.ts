@@ -4,7 +4,8 @@ import { Range, type RangeHost } from '../../src/gameplay/Range';
 import type { PlayerAndPeds } from '../../src/entities/PlayerAndPeds';
 import type { GajaryWorld } from '../../src/world/GajaryWorld';
 import { insideWorld } from '../../src/world/Bounds';
-import { RANGE, RING, ROWS } from '../../src/world/ShootingRange';
+import * as THREE from 'three';
+import { CARD, LINE, RANGE, RING, ROWS, SIDE, STANDS } from '../../src/world/ShootingRange';
 import { setSettings, settings } from '../../src/settings';
 import { reachable, village } from './map';
 
@@ -53,6 +54,16 @@ describe('the range in the village', () => {
       const p = world.range!.at(x, 0, -0.3);
       expect(world.resolveCircleCollision(p.x, p.z, 0.3).hit, String(x)).toBe(true);
     }
+  });
+  it('leaves nothing standing between the gun and its target', () => {
+    const { range } = world;
+    for (const stand of [0, 13, range!.stands.length - 1]) for (const d of [25, 50, 100] as const) {
+      range!.clear(stand, d);
+      const from = range!.at(STANDS[stand], 1.5, LINE + 0.95), to = range!.at(STANDS[stand] - SIDE[d], CARD.y, ROWS[d]), way = to.clone().sub(from), far = way.length();
+      const hit = new THREE.Raycaster(from, way.normalize()).intersectObjects(range!.targets)[0];
+      expect(Math.abs(hit.distance - far), `${stand}, ${d} m`).toBeLessThan(0.05);
+    }
+    range!.clear(null, 25);
   });
   it('sells a series, counts the shots and gives the money for a good one', () => {
     setSettings({ bestShots: '' });
