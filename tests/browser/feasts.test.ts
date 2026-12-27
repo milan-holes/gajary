@@ -259,8 +259,10 @@ describe('customs, rides and what else is new', () => {
       // Stars left over from the customs before would bring officers, whose shouting covers the wishes
       g.wantedLevel = 0;
       g.dayNight.set(23.95);
-      window.pass(6);
-      return { hint, paid, own, later: g.dayNight.day - eve, still: g.activities.feasts.now === now, flying: now.works!.flying, banner: /NOVÝ ROK/i.test(banner() ?? '') };
+      // Any other message may follow the wishes, so look every second
+      let wished = false;
+      for (let k = 0; k < 6; k++) { window.pass(1); wished ||= /NOVÝ ROK/i.test(banner() ?? ''); }
+      return { hint, paid, own, later: g.dayNight.day - eve, still: g.activities.feasts.now === now, flying: now.works!.flying, banner: wished };
     });
     expect(r).toMatchObject({ hint: 'rocket', paid: 5, later: 1, still: true, banner: true });
     expect(r.own).toBeGreaterThanOrEqual(4);
@@ -604,6 +606,20 @@ describe('customs, rides and what else is new', () => {
       return out;
     });
     expect(r).toEqual([true, 'skate', true, 'puck', true, true, true, null, true, false, false, true]);
+  });
+
+  it('times a lap on the school track and lets one into the south wing and the canteen', async () => {
+    const r = await page.evaluate(() => {
+      const { game: g } = window, w = g as unknown as { world: { roomAt(x: number, z: number): { id: string } | null }; interact?: () => void };
+      Object.assign(g.dayNight, { day: 2 }).set(17);
+      const at = (x: number, z: number): [number, number] => [159.04 + x * 0.9595 - z * 0.2818, -12.48 + x * 0.2818 + z * 0.9595];
+      const rooms = [at(10, 41.5), at(-9, 25)].map((p) => { g.fastTravel(...p, ''); window.pass(0.4); const s = g.playerPeds.state; return w.world.roomAt(s.x, s.z)?.id; });
+      // The start line lies on the west side of the oval
+      const yaw = -0.4115, spot = (u: number, v: number): [number, number] => [276.8 + u * Math.cos(yaw) + v * Math.sin(yaw), 38 - u * Math.sin(yaw) + v * Math.cos(yaw)];
+      const flags = [-15.8, 15.8].flatMap((u) => [-7.05, 7.05].map((v) => g.activities.prompt(...spot(u, v))?.use)).filter((q) => q === 'flag').length;
+      return { rooms, flags };
+    });
+    expect(r).toEqual({ rooms: ['schoolSouth', 'canteen'], flags: 1 });
   });
 
   it('has children at school by day, and people with a bottle at the church by night who hit back or run', async () => {
