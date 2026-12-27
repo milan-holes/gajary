@@ -265,8 +265,11 @@ export class FootballMatch {
 
       const reach = m.index === 0 ? 1.1 : 0.95;
       if (dead || m.wait > 0 || toBall > reach || flying > (m.index === 0 ? 2.2 : 1.3) || (this.free && this.free.side !== m.side)) continue;
+      // Nobody takes the ball from the feet of a team mate
+      const { held } = this.ball;
+      if (held && this.running && m.side === 0) continue;
       // Taking the ball from an opponent works only now and then; who fails is left behind for a moment
-      if (this.lastTouch !== m.side && !this.free && m.index > 0 && Math.random() > TACKLE) {
+      if ((held || this.lastTouch !== m.side) && !this.free && m.index > 0 && Math.random() > TACKLE) {
         m.wait = 1.6;
         continue;
       }

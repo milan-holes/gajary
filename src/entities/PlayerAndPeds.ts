@@ -181,7 +181,9 @@ export class PlayerAndPeds {
   public perch: THREE.Object3D | null = null;
   /** Asleep on the back in a bed or on a table: where the feet are, how high it is, and which way they point. */
   public bed: { x: number; y: number; z: number; yaw: number } | null = null;
-  /** How they hold themselves there; sitting if nothing is said. */
+  /** Has a ball at the feet: nobody runs as fast with it as without. */
+  public dribbling = false;
+   /** How they hold themselves there; sitting if nothing is said. */
   public perched: ((body: Humanoid, time: number) => void) | null = null;
   /** Dances, pushes or weeps for so many seconds; the first step ends it. */
   public act: { pose: (body: Humanoid, time: number) => void; left: number } | null = null;
@@ -768,7 +770,7 @@ export class PlayerAndPeds {
     }
     const swimming = this.swimming;
     // A touch stick pushed half way means a stroll
-    const speed = (swimming ? (sprint ? 2.9 : 1.7) : this.depth > 0.3 ? (sprint ? 4 : 2.6) : sprint ? 10.5 : 5.6) * Math.min(1, len);
+    const speed = (swimming ? (sprint ? 2.9 : 1.7) : this.depth > 0.3 ? (sprint ? 4 : 2.6) : sprint ? (this.dribbling ? 8.6 : 10.5) : 5.6) * Math.min(1, len);
 
     if (len > 0.05) {
       // Camera-relative world movement

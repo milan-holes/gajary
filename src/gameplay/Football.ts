@@ -25,7 +25,35 @@ function ballTexture(): THREE.CanvasTexture {
   return t;
 }
 
-/** One ball on the pitch of ŠK Gajary: dribble by walking into it, shoot by running or jumping into it. */
+/** Whatever can meet the ball: the player on foot, or the vehicle they drive. */
+export interface Mover {
+  x: number;
+  z: number;
+  vx: number;
+  vz: number;
+  r: number;
+  y: number;
+  yaw: number;
+  /** On their own feet and able to play: takes the ball along instead of bumping into it. */
+  feet: boolean;
+}
+
+/** How close the ball has to come to be taken, m, and from where on it has got away. */
+const TAKE = 1.15, LOST = 2.3;
+/** Seconds of holding the button for the hardest shot, and the speeds of the softest and the hardest, m/s. */
+export const WINDUP = 0.85;
+const SOFT = 10, HARD = 27;
+
+/** Speed and rise of a shot after so many seconds with the button held. All of it a guess, tried out in the game. */
+export function shotAfter(seconds: number): { power: number; lift: number } {
+  const k = Math.min(1, Math.max(0, seconds / WINDUP));
+  return { power: SOFT + (HARD - SOFT) * k, lift: 0.1 + 0.16 * k };
+}
+
+/** How far ahead of the feet the ball rolls at this speed: close when walking, pushed ahead when running, and with every other step a little further. */
+export const ahead = (speed: number, step: number): number => 0.42 + Math.min(11, speed) * 0.05 + Math.max(0, Math.sin(step)) * Math.min(11, speed) * 0.022;
+
+/** One ball on the pitch of ŠK Gajary. Whoever comes to it on foot has it at their feet until they shoot, pass or lose it; vehicles just push it. */
 export class Football {
   public readonly mesh: THREE.Mesh;
   public goals = 0;
@@ -34,6 +62,9 @@ export class Football {
   private readonly axis = new THREE.Vector3();
   private rest = 0;
   private touched = 0;
+  /** The player has it at their feet. */
+  public held = false;
+  private step = 0;
 
   constructor(private readonly world: GajaryWorld) {
     this.mesh = new THREE.Mesh(new THREE.SphereGeometry(R, 16, 12), new THREE.MeshLambertMaterial({ map: ballTexture() }));
@@ -47,15 +78,17 @@ export class Football {
   }
 
   /** Hard shot along a direction. */
-  public shoot(yaw: number, power = 17): void {
-    this.vel.set(Math.sin(yaw) * power, power * 0.27, Math.cos(yaw) * power);
-    this.touched = 0.3;
+  public shoot(yaw: number, power = 17, lift = 0.27): void {
+    this.vel.set(Math.sin(yaw) * power, power * lift, Math.cos(yaw) * power);
+    this.touched = 0.45;
+    this.held = false;
   }
 
   /** A kick by somebody else than the player. */
   public kick(vx: number, vy: number, vz: number): void {
     this.vel.set(vx, vy, vz);
-    this.touched = 0.15;
+    this.touched = 0.3;
+    this.held = false;
   }
 
   /** Put the ball down somewhere on the pitch. */
@@ -63,6 +96,7 @@ export class Football {
     this.pos.set(x, R, z);
     this.vel.set(0, 0, 0);
     this.rest = 0;
+    this.held = false;
     this.mesh.position.set(this.pos.x, this.pos.y + GRASS, this.pos.z);
   }
 
@@ -74,10 +108,33 @@ export class Football {
   public kickOff(): void {
     this.pos.set(PITCH.x, R, PITCH.z);
     this.vel.set(0, 0, 0);
+    this.held = false;
     this.rest = 0;
   }
 
-  public update(dt: number, mover: { x: number; z: number; vx: number; vz: number; r: number; y: number }, onKick: () => void, onGoal: (goals: number, end: 1 | -1) => void): void {
+  /** At the feet: taken when it comes near, then rolled along in front, round the player and not through them when they turn. */
+  private carry(dt: number, m: Mover, far: number, onKick: () => void): void {
+    if (!m.feet || this.rest > 0 || m.y > 0.6 || this.pos.y > 0.7 || far > LOST) {
+      this.held = false;
+      return;
+    }
+    if (!this.held) {
+      if (this.touched > 0 || far > TAKE) return;
+      this.held = true;
+      onKick();
+    }
+    const speed = Math.hypot(m.vx, m.vz), want = speed > 0.6 ? Math.atan2(m.vx, m.vz) : m.yaw;
+    this.step += dt * (4 + speed);
+    const at = Math.atan2(this.pos.x - m.x, this.pos.z - m.z), turn = Math.atan2(Math.sin(want - at), Math.cos(want - at));
+    // A runner who turns on the spot has to wait for the ball
+    const yaw = at + turn * Math.min(1, dt * (speed > 7 ? 6 : 11)), reach = far + (ahead(speed, this.step) - far) * Math.min(1, dt * 9);
+    let vx = (m.x + m.vx * dt + Math.sin(yaw) * reach - this.pos.x) / dt, vz = (m.z + m.vz * dt + Math.cos(yaw) * reach - this.pos.z) / dt;
+    const v = Math.hypot(vx, vz), most = speed + 5;
+    if (v > most) [vx, vz] = [(vx / v) * most, (vz / v) * most];
+    this.vel.set(vx, Math.min(0, this.vel.y), vz);
+  }
+
+  public update(dt: number, mover: Mover, onKick: () => void, onGoal: (goals: number, end: 1 | -1) => void): void {
     const far = Math.hypot(this.pos.x - mover.x, this.pos.z - mover.z);
     this.mesh.visible = far < 160;
     if (far > 160 && !this.rest) return;
@@ -87,7 +144,8 @@ export class Football {
     }
     this.touched = Math.max(0, this.touched - dt);
     const speed = Math.hypot(mover.vx, mover.vz);
-    if (!this.touched && far < mover.r + R && this.pos.y < mover.y + 1.4 && speed > 0.4) {
+    this.carry(dt, mover, far, onKick);
+    if (!mover.feet && !this.touched && far < mover.r + R && this.pos.y < mover.y + 1.4 && speed > 0.4) {
       // Away from the body, mostly where the player is going
       const nx = (this.pos.x - mover.x) / (far || 1), nz = (this.pos.z - mover.z) / (far || 1);
       const dx = (mover.vx / speed) * 0.8 + nx * 0.2, dz = (mover.vz / speed) * 0.8 + nz * 0.2;
