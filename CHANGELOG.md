@@ -43,6 +43,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - The school grounds are like the real ones: a running track around a small football pitch, a long-jump pit, a schoolyard, an outdoor classroom and bicycle shelters.
 - Run a timed lap on the school track and do the long jump into the sand; the game remembers your records.
 - You can now enter the second school building and the canteen too: there are new classrooms, a library, a language room, a workshop and the school club.
+- In a football match you can slide tackle, play short and long passes, and celebrate a goal with your team mates.
+- Every hour the game looks for a new version and, in a quiet moment, asks whether to restart or keep playing.
 
 ### Fixed and improved
 

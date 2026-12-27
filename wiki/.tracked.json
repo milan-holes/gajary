@@ -4,16 +4,16 @@
   "src/world/BusStops.ts": "70633ad979c4b626"
  },
  "wiki/architecture/interface.md": {
-  "index.html": "59c8848656676a9a",
+  "index.html": "a4f428e01250ebaa",
   "src/gameplay/Navigator.ts": "b19b926ded383634",
   "src/gameplay/Routes.ts": "cbf96fcf84bd4a6f",
   "src/i18n.ts": "06f5bac31124ecda",
-  "src/style.css": "840df920b3e9dbe6",
+  "src/style.css": "15658d6ccd93ed47",
   "src/ui/CalendarPanel.ts": "2bb22dd9514ee375",
   "src/ui/FullMap.ts": "7d1bc4cb9b0fcaef",
   "src/ui/HeroPicker.ts": "661966988f50c69c",
   "src/ui/HudAndStreetView.ts": "6e9b46a4f18fdb70",
-  "src/ui/Icons.ts": "aa6ec80c96c5008b",
+  "src/ui/Icons.ts": "6ee82bc2fbcbc08b",
   "src/ui/MapView.ts": "6cd105037f15b607",
   "src/ui/News.ts": "1c250df5c33d5832",
   "src/ui/RealityCheckOverlay.ts": "22c35360cec306d2",
@@ -50,7 +50,8 @@
   "public/manifest.webmanifest": "7403c88d9305cfc6",
   "pwa/plugin.ts": "6463e940bf724f47",
   "pwa/service-worker.js": "e1a122ea6c4859e3",
-  "src/offline.ts": "2f55fdf7ba10f8f7"
+  "src/offline.ts": "e522e57f13a93ca4",
+  "src/ui/UpdateWindow.ts": "bcb44e4878a34dee"
  },
  "wiki/architecture/online.md": {
   "server/admin.ts": "8a7120ebcd6cb529",
@@ -71,13 +72,14 @@
   "src/entities/Characters.ts": "53fb0fed0a316af8",
   "src/entities/Climbing.ts": "d6d1fe0b4e5d97bb",
   "src/entities/Drunks.ts": "7020a8b7163dd5bf",
-  "src/entities/Humanoid.ts": "48492fdaedce7e5a",
+  "src/entities/Humanoid.ts": "bb95ac379de42790",
   "src/entities/Impact.ts": "fbf228ad69e09bf6",
-  "src/entities/PlayerAndPeds.ts": "f0f2d287097572b5",
+  "src/entities/PlayerAndPeds.ts": "611be33f40e9f694",
+  "src/entities/Stunts.ts": "d3d5cb7a04588555",
   "src/gameplay/Fight.ts": "2460a8abb96c2baa",
-  "src/gameplay/Football.ts": "c44fb28d6e864652",
-  "src/gameplay/FootballMatch.ts": "dc2a1248f145a793",
-  "src/gameplay/MatchRules.ts": "6e730538ad5b4e53",
+  "src/gameplay/Football.ts": "3336b2e351dd79dc",
+  "src/gameplay/FootballMatch.ts": "c569ec6c0fd72b7e",
+  "src/gameplay/MatchRules.ts": "bec6f88eecbcefad",
   "src/gameplay/MissionSystem.ts": "d623376c9ca86b5b",
   "src/gameplay/Police.ts": "56365f5ef5f0ef0c",
   "src/ui/Speech.ts": "a4a6f294fcd4974c"
@@ -90,7 +92,7 @@
  },
  "wiki/architecture/runtime.md": {
   "src/config/mapsKey.ts": "bd0ab616410b646a",
-  "src/main.ts": "f02bad1598a5e463",
+  "src/main.ts": "7c39abce2de014a8",
   "src/places.ts": "421bd2b9d80c414f",
   "src/vite-env.d.ts": "23648902a77cd453",
   "vite.config.ts": "1e83191a0a40bd2a"
@@ -179,7 +181,7 @@
  },
  "wiki/guides/testing.md": {
   "eslint.config.js": "5519bc85fe16225d",
-  "tests/browser/feasts.test.ts": "2a8d20a2cba2e8b2",
+  "tests/browser/feasts.test.ts": "e86ccbc56c4df6a1",
   "tests/browser/game.test.ts": "d41a03aa018df9c1",
   "tests/browser/open.ts": "a128ae061437d7c4",
   "tests/browser/server.ts": "c86f72e9799fdcf0",
@@ -201,7 +203,7 @@
   "tests/unit/map-data.test.ts": "a7413821c310cecd",
   "tests/unit/map-view.test.ts": "ef8e8b754d0315e5",
   "tests/unit/map.ts": "26f1aef1940c37c7",
-  "tests/unit/match.test.ts": "868c9a9ce5d6d01a",
+  "tests/unit/match.test.ts": "045ee36ff8f60efa",
   "tests/unit/minigames.test.ts": "29db0df94889b780",
   "tests/unit/morava.test.ts": "e17824f81702a0a9",
   "tests/unit/nature.test.ts": "250db8613dde5620",
@@ -217,6 +219,7 @@
   "tests/unit/street.test.ts": "66540d014da60b26",
   "tests/unit/tank.test.ts": "f61c2dc66bd103d1",
   "tests/unit/texts.test.ts": "0d69873817e08d28",
+  "tests/unit/updates.test.ts": "09bea6fe8351b828",
   "tests/unit/venues.test.ts": "58078caa757012d5",
   "tests/unit/walking.test.ts": "ff2d4e0e1ec8b93a",
   "tests/unit/weather.test.ts": "9dc39eb1931dd2c9",
@@ -345,6 +348,6 @@
   "src/world/TownHall.ts": "62753e5755f57819"
  },
  "wiki/sources/zahorie-dialect.md": {
-  "src/zahoractina.ts": "e67efa04249c48c3"
+  "src/zahoractina.ts": "fe394f3eec7c77c5"
  }
 }

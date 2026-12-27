@@ -94,3 +94,7 @@ derive_ways_in.py measures paved ground before 1,353 street walls; the builder t
 ## [2026-12-27] code | School grounds and rooms; doors, walls and fences of the whole village
 
 Track, pit, small pitch, yard, south wing and canteen (places/school.md). Village-wide check: 134 blocked shed doors down to 54, sheds without a door 82 to 3, 157 walls that had lost windows because a neighbour covers their middle, nine fences on lanes, six paved places missing from the map. Fences were wrong mostly because the cadastre knows no lanes.
+
+## [2026-12-27] code | Window for a new version; slide tackle, passes, celebration
+
+Hourly check by the clock, question in a quiet moment, tried with two real builds. Match: Q and F by who has the ball.
