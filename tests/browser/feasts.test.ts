@@ -49,7 +49,7 @@ describe('customs, rides and what else is new', () => {
       document.getElementById('btn-close-settings')!.click();
       return out;
     });
-    expect(seen.map((s) => s.id.replace('settings-tab-', ''))).toEqual(['game', 'hero', 'graphics', 'controls', 'app', 'help']);
+    expect(seen.map((s) => s.id.replace('settings-tab-', ''))).toEqual(['game', 'hero', 'music', 'graphics', 'controls', 'app', 'help']);
     for (const s of seen) expect([s.chosen, s.has], s.id).toEqual([1, true]);
   });
 
@@ -118,11 +118,15 @@ describe('customs, rides and what else is new', () => {
       g.dayNight.day = 0;
       g.dayNight.set(15);
       g.cash = 50;
+      g.wantedLevel = 0;
+      g.playerPeds.calmDown();
       return g.activities.rides.list.map((ride) => {
         const { gate, id, x, z } = ride.plan, before = g.cash;
         g.fastTravel(gate.x, gate.z, id);
         window.pass(0.2);
         g.command('KeyF');
+        // A stray dog at the gate is stroked first
+        for (let i = 0; i < 3 && !g.activities.rides.on; i++) { window.pass(2); g.command('KeyF'); }
         const on = g.activities.rides.on?.plan.id, paid = before - g.cash;
         let far = 0;
         const from = { x: s.x, y: s.y, z: s.z };
@@ -142,7 +146,7 @@ describe('customs, rides and what else is new', () => {
 
   it('shows in the calendar what is on, and takes the player to every custom on a day of its own', async () => {
     const seen: { id: string; day: number; here: number }[] = [];
-    for (const id of ['sibacka', 'maj', 'hody', 'ficak', 'halloween', 'silvester', 'basa']) {
+    for (const id of ['sibacka', 'maj', 'hasici', 'hody', 'ficak', 'svadba', 'halloween', 'zabijacka', 'silvester', 'basa']) {
       seen.push(await page.evaluate((f) => {
         const g = window.game;
         g.command('KeyI');
@@ -151,8 +155,8 @@ describe('customs, rides and what else is new', () => {
         return { id: g.activities.feasts.now?.feast.id ?? 'none', day: g.dayNight.day, here: g.playerPeds.state.x };
       }, id));
     }
-    expect(seen.map((s) => s.id)).toEqual(['sibacka', 'maj', 'hody', 'ficak', 'halloween', 'silvester', 'basa']);
-    expect(new Set(seen.map((s) => s.day)).size).toBe(7);
+    expect(seen.map((s) => s.id)).toEqual(['sibacka', 'maj', 'hasici', 'hody', 'ficak', 'svadba', 'halloween', 'zabijacka', 'silvester', 'basa']);
+    expect(new Set(seen.map((s) => s.day)).size).toBe(10);
     expect(await text('btn-calendar')).toMatch(/fčil|práve/);
   });
 
@@ -247,7 +251,7 @@ describe('customs, rides and what else is new', () => {
       g.command('KeyI');
       document.querySelector<HTMLElement>('[data-feast="silvester"]')!.click();
       window.pass(1);
-      const now = g.activities.feasts.now!, eve = g.dayNight.day, banner = () => document.body.textContent;
+      const now = g.activities.feasts.now!, eve = g.dayNight.day;
       Object.assign(g.playerPeds.state, { x: now.battery!.x + 1.2, z: now.battery!.z });
       document.getElementById('btn-gamepad')!.click();
       window.pass(0.2);
@@ -259,10 +263,16 @@ describe('customs, rides and what else is new', () => {
       // Stars left over from the customs before would bring officers, whose shouting covers the wishes
       g.wantedLevel = 0;
       g.dayNight.set(23.95);
-      // Any other message may follow the wishes, so look every second
-      let wished = false;
-      for (let k = 0; k < 6; k++) { window.pass(1); wished ||= /NOVÝ ROK/i.test(banner() ?? ''); }
-      return { hint, paid, own, later: g.dayNight.day - eve, still: g.activities.feasts.now === now, flying: now.works!.flying, banner: wished };
+      // Any other message may follow the wishes at once, so note down all of them
+      const said: string[] = [], { hud } = g, show = hud.showBanner.bind(hud);
+      hud.showBanner = (title, ...more) => {
+        said.push(title);
+        show(title, ...more);
+      };
+      window.pass(6);
+      hud.showBanner = show;
+      const wished = said.some((t) => /NOVÝ ROK/i.test(t));
+      return { hint, paid, own, later: g.dayNight.day - eve, still: g.activities.feasts.now === now, flying: now.works!.flying, banner: wished, said };
     });
     expect(r).toMatchObject({ hint: 'rocket', paid: 5, later: 1, still: true, banner: true });
     expect(r.own).toBeGreaterThanOrEqual(4);
@@ -375,7 +385,7 @@ describe('customs, rides and what else is new', () => {
   });
 
   it('lets the player pick a fight at every custom: people scream and run, a few hit back, no child is hit, and all come back', async () => {
-    for (const id of ['sibacka', 'maj', 'hody', 'ficak', 'halloween', 'silvester', 'basa']) {
+    for (const id of ['sibacka', 'maj', 'hasici', 'hody', 'ficak', 'svadba', 'halloween', 'zabijacka', 'silvester', 'basa']) {
       const r = await page.evaluate((f) => {
         const g = window.game, s = g.playerPeds.state;
         g.command('KeyI');
@@ -437,6 +447,8 @@ describe('customs, rides and what else is new', () => {
   });
 
   it('goes through the door of the COOP, fills a basket and pays; leaving without paying brings the police', async () => {
+    // Whoever has been fighting before pays more
+    await page.evaluate("import('/src/settings.ts').then((m) => m.setSettings({ respect: 0 }))");
     const r = await page.evaluate(() => {
       const g = window.game, s = g.playerPeds.state, { world } = g, shop = world.shops.find((q) => q.id === 'coop')!;
       const stand = (p: { x: number; z: number }) => { Object.assign(s, { x: p.x, z: p.z, y: 0.3 }); window.pass(0.2); };
@@ -552,7 +564,11 @@ describe('customs, rides and what else is new', () => {
   it('keeps the ball at the feet, shoots harder the longer the button is held', async () => {
     const r = await page.evaluate(() => {
       const { game: g } = window, b = g.football, s = g.playerPeds.state;
-      Object.assign(g.dayNight, { day: 0 }).set(12);
+      // In the evening: by day the two teams practise here and take the ball away now and then
+      Object.assign(g.dayNight, { day: 0 }).set(20.5);
+      // From the middle of the pitch: the tests before leave it anywhere, also at a fence
+      b.place(-109.1, -583.8);
+      g.playerPeds.calmDown();
       g.fastTravel(b.pos.x, b.pos.z - 0.9, '', 0);
       window.pass(0.2);
       Object.assign(s, { x: b.pos.x, z: b.pos.z - 0.9 });
@@ -579,7 +595,7 @@ describe('customs, rides and what else is new', () => {
   it('skates and plays hockey on the frozen Habán; in summer one swims there', async () => {
     const r = await page.evaluate(() => {
       const { game: g } = window, a = g.activities, s = g.playerPeds.state, out: unknown[] = [];
-      const winter = (on: boolean) => { g.weather.cover = on ? 1 : 0; Object.assign(g.dayNight, { day: on ? 5 : 2 }).set(12); for (let i = 0; i < 90; i++) g.weatherNow(0.1, i / 10); };
+      const winter = (on: boolean) => { g.weather.cover = on ? 1 : 0; Object.assign(g.dayNight, { day: on ? 8 : 3 }).set(12); for (let i = 0; i < 90; i++) g.weatherNow(0.1, i / 10); };
       winter(true);
       out.push(g.world.lakes.frozen);
       g.fastTravel(-926, 113, '', 0);
@@ -612,13 +628,16 @@ describe('customs, rides and what else is new', () => {
     const r = await page.evaluate(() => {
       type Man = { side: number; index: number; along: number; across: number; tumble: number; wait: number };
       const g = window.game as unknown as Record<string, never> & {
-        startMatch(): void; abandonMatch(): void; command(c: string): void; cash: number; dayNight: { set(h: number): void };
+        abandonMatch(): void; command(c: string): void; cash: number; dayNight: { set(h: number): void };
         match: { running: boolean; theirs: boolean; men: Man[]; score: number[]; player: { along: number; across: number }; free: null; lastTouch: number };
         football: { held: boolean; pos: { x: number; y: number; z: number }; place(x: number, z: number): void; kick(x: number, y: number, z: number): void };
-        playerPeds: { state: { x: number; z: number; yaw: number }; grounded: boolean };
+        playerPeds: { state: { x: number; z: number; yaw: number }; grounded: boolean; calmDown(): void }; wantedLevel: number;
       };
       g.dayNight.set(12);
-      g.startMatch();
+      g.wantedLevel = 0;
+      g.playerPeds.calmDown();
+      window.game.tables.open(window.game.friendsMatch);
+      document.getElementById('btn-match')!.click();
       window.pass(0.2);
       const s = g.playerPeds.state, prompt = () => document.getElementById('interaction-prompt')!.textContent, yaw = s.yaw;
       for (const m of g.match.men) m.wait = 60;

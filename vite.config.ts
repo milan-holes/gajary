@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     offlineGame(),
     remindOfRelease(),
-    onlinePlay({ ...loadEnv(mode, process.cwd(), 'ONLINE_'), ...process.env }),
+    onlinePlay({ ...loadEnv(mode, process.cwd(), ['ONLINE_', 'GITHUB_REPORT_']), ...process.env }),
     {
       name: 'serve-dev-streetview-references',
       configureServer(server) {

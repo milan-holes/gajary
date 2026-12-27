@@ -445,6 +445,10 @@ export class Humanoid {
     this.root.scale.setScalar(look.height / 1.78);
   }
 
+  get style(): Look {
+    return this.look;
+  }
+
   /** Face, fingers and round limbs only for those who stand close. */
   setDetail(near: boolean): void {
     if (near) this.full ??= buildGeometry(this.look);
@@ -1069,6 +1073,25 @@ export class Humanoid {
       this.rot(`shin${side}`, 1.62 * k + 0.05);
       this.rot(`arm${side}`, -2.5 * k, 0, sign * 0.55 * k);
       this.rot(`fore${side}`, -0.25);
+    }
+  }
+
+  /** Squatting over something on the ground, both hands busy: children in the sand. */
+  dig(time: number): void {
+    this.crouch(1);
+    this.rot('spine', 0.42);
+    this.rot('head', 0.2, Math.sin(time * 0.5) * 0.3);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, -0.75 + Math.sin(time * 4 + sign) * 0.22, 0, sign * 0.1);
+      this.rot(`fore${side}`, -0.35);
+    }
+  }
+
+  /** Both hands forward on a handlebar, laid over walking. */
+  steer(): void {
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, -0.62, 0, sign * 0.12);
+      this.rot(`fore${side}`, -0.55);
     }
   }
 

@@ -1,23 +1,26 @@
 ---
 title: "Traditions of the village"
 type: place
-summary: "The seven customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented."
+summary: "The ten customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented."
 updated: 2026-12-27
-tracks: [src/gameplay/Calendar.ts, src/gameplay/feasts/*.ts, src/gameplay/Rides.ts, src/gameplay/CoasterRules.ts, src/entities/RideModels.ts, src/world/Fair.ts, src/entities/Masks.ts, src/entities/Fireworks.ts, src/entities/Kroj.ts, src/entities/Veterans.ts, src/gameplay/RideRules.ts]
+tracks: [src/gameplay/Calendar.ts, src/gameplay/feasts/Feasts.ts, src/gameplay/feasts/Scene.ts, src/gameplay/feasts/Podium.ts, src/gameplay/feasts/Easter.ts, src/gameplay/feasts/Maypole.ts, src/gameplay/feasts/Hody.ts, src/gameplay/feasts/Ficak.ts, src/gameplay/feasts/Halloween.ts, src/gameplay/feasts/Silvester.ts, src/gameplay/feasts/Basa.ts, src/gameplay/feasts/Props.ts, src/gameplay/Rides.ts, src/gameplay/CoasterRules.ts, src/entities/RideModels.ts, src/world/Fair.ts, src/entities/Masks.ts, src/entities/Fireworks.ts, src/entities/Kroj.ts, src/entities/Veterans.ts, src/gameplay/RideRules.ts]
 ---
 
 # Traditions of the village
 
-One feast on each game day, in the order of the year, beginning with Easter Monday (`FEASTS` in `Calendar.ts`). According to the comment there, customs and dates come from Gajarské noviny and gajary.sk; this page was written from
+One feast on each game day, in the order of the year, beginning with Easter Monday (`FEASTS` in `Calendar.ts`); a [mayor](../architecture/reputation.md#election) can put another in its place. According to the comment there, customs and dates come from Gajarské noviny and gajary.sk; this page was written from
 the code on 2026-12-26 and those sources were not read again. Halloween and New Year's Eve were added on 2026-12-26 because the user asked for them; no source tells how Gajary keeps them, so their programme is **invented**. Hours are shortened to fit a game day. People, words and exact spots are **invented**.
 
 | Feast | Real day | Hours in the game | Where | What one does |
 |---|---|---|---|---|
 | Šibačka | Easter Monday | 7 to 13 | Houses near the community hall | Calls at every house with the boys, [korbáč](#the-korbáč) in hand |
 | Stavanie mája | 30 April | 15 to 21 | Lawn between church and community hall | Helps to raise the maypole |
+| [Hasičská súťaž](more-feasts.md#contest-of-the-firemen) | A Saturday in June | 9 to 18 | Green along Hlavná, west of the church | Fire attack against three teams or friends |
 | Hody | Last Sunday in August | 12 to 22 | Templ | [Rides](#rides-on-templ), €2 each |
 | Gajarský Fičák | A Saturday in September | 9 to 19 | In front of the community hall | Rides in a vintage car, pulls the lorry, dances at the [podium](#the-podium) |
+| [Svadba](more-feasts.md#wedding) | A Saturday in October | 13 to 24 | Lane before the community hall, and the hall | Ransom, guarding the bride, dance, uncle, brawl |
 | Halloween | 31 October | 17 to 22 | Streets all over the village | [Trick or treat](#halloween) |
+| [Zabíjačka](more-feasts.md#pig-feast) | The Saturday before Christmas | 9 to 16 | Park by the church | Catches the pig, cauldron, sausages, slivovica |
 | Silvester | 31 December | 20 to 1:30 | In front of the community hall | [Mulled wine, rockets, countdown](#new-years-eve), [podium](#the-podium) |
 | Pochovávanie basy | Shrove Tuesday | 17 to 23 | [Hall of the culture house](enterable-buildings.md) | Weeps, gets a doughnut |
 

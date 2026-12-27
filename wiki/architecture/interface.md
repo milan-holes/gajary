@@ -3,7 +3,7 @@ title: "Interface, touch and languages"
 type: architecture
 summary: "HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys."
 updated: 2026-12-27
-tracks: [src/ui/HeroPicker.ts, src/ui/HudAndStreetView.ts, src/ui/SettingsPanel.ts, src/ui/TouchControls.ts, src/ui/Icons.ts, src/ui/RealityCheckOverlay.ts, src/i18n.ts, src/style.css, index.html, src/ui/Report.ts, src/ui/News.ts, src/ui/FullMap.ts, src/ui/MapView.ts, src/ui/CalendarPanel.ts, src/gameplay/Navigator.ts, src/gameplay/Routes.ts, src/ui/Survey.ts, src/ui/SurveyStore.ts, src/world/Addresses.ts]
+tracks: [src/ui/HeroPicker.ts, src/ui/HudAndStreetView.ts, src/ui/SettingsPanel.ts, src/ui/TouchControls.ts, src/ui/Icons.ts, src/ui/RealityCheckOverlay.ts, src/i18n.ts, src/style.css, index.html, src/ui/Report.ts, src/ui/News.ts, src/ui/FullMap.ts, src/ui/MapView.ts, src/ui/CalendarPanel.ts, src/gameplay/Navigator.ts, src/gameplay/Routes.ts, src/ui/Survey.ts, src/ui/SurveyStore.ts, src/ui/ReportSender.ts, api/report.ts, server/report.ts, src/world/Addresses.ts]
 ---
 
 # Interface, touch and languages
@@ -42,15 +42,24 @@ the radar and the big map, the next turn in a box by the radar, a pink beam at t
 Wish of the user of 2026-12-27, for whoever knows the real village. Switched on by the setting `survey`; then 📐 or Y opens a form (`Survey`). The player taps on what is wrong **in the picture of the game**; `spotAt` follows that line of sight to the wall or the ground,
 so the place is exact: metres of the game, latitude and longitude, direction, address, id of the building. A kind, words and up to six pictures come with it.
 
-- Everything stays in this browser (IndexedDB, `SurveyStore`) until the player opens the form on GitHub, filled in by `findingUrl`, with the place once more as a block of JSON for whoever corrects the map.
-- GitHub takes no pictures by address. They are downloaded, the text lists their names, and the player drags them in. Doing it without that step needs an account or key on a server, and somebody to answer for what strangers upload; left out on purpose.
+- Everything stays in this browser (IndexedDB, `SurveyStore`) until the player sends it.
+- **Sending with pictures** (wish of the user, 2026-12-27): `ReportSender` posts text and pictures to `/api/report`, and `api/report.ts` makes the issue. It is a function on Vercel, where the game is hosted; `server/report.ts` offers the same in
+  `npm start` and `npm run dev`. It needs `GITHUB_REPORT_TOKEN` (`.env.example`), a fine-grained token for this one repository with Contents and Issues, which never reaches the browser.
+- GitHub lets no program attach files to an issue. The pictures become a commit of their own under `refs/reports/…`: no branch, so Vercel builds nothing and no clone gets them; `git push origin --delete refs/reports/<name>` removes them. The issue names that ref.
+- The endpoint is open to everybody who plays: only from the game's own address, JPEG only, seven pictures and 4.3 MB, 15 reports an hour and 60 a day all together (counted from the issues themselves), no @names. Somebody has to look at what strangers send, because it is public at once.
+- **Without the token, or if sending fails,** GitHub's form opens as before (`findingUrl`), the pictures are downloaded and the player drags them in. **Not checked:** the way through Vercel and GitHub with a real token; tests use a stand-in for GitHub.
 - Pictures are drawn anew and made smaller, which removes place and time the camera wrote into the file.
 - Labels are only set for people with rights in the repository; the label `reality` has to exist there.
 
+## Windows of games
+
+`TableWindow` (`#table-modal`) is one window for faraón, chess, the football lobby, the ladder of [na férovku](fair-fight.md), the [parents, the campaign and the reputation](reputation.md); each game draws only its contents. During a fair fight `body.dueling` hides the usual HUD and shows `#duel`.
+
 ## Parts
 
-- `HudAndStreetView`: radar and full map (drawn once, then reused), money, health, banners, fast travel, live Street View panel.
-- `SettingsPanel`: everything in [`settings.ts`](rendering-performance.md), in tabs by purpose (game, character, graphics, controls, online, app, help); online only when the build offers it.
+- `HudAndStreetView`: radar and full map (drawn once, then reused), money, health, alerts (`showBanner`: a small box in the left column since 2026-12-27, before that large in the middle, where it hid a chase on a phone), fast travel, live Street View panel.
+- The badge under the money shows what the village [thinks](reputation.md#reputation), with a short ▲ or ▼ after a deed; it opens "Ty a dedina".
+- `SettingsPanel`: everything in [`settings.ts`](rendering-performance.md), in tabs by purpose (game, character, music, graphics, controls, online, app, help); online only when the build offers it.
   Its last lines name the author with a link to LinkedIn.
 - `HeroPicker`: portraits and name of [the player's character](people-and-play.md#the-players-character), on the start screen and in the settings.
 - `RealityCheckOverlay` (key B): puts the camera where a stored [street picture](../sources/street-view.md) was taken and lays the
@@ -62,10 +71,11 @@ so the place is exact: metres of the game, latitude and longitude, direction, ad
 - The start screen offers playing alone or online with the number of players, and asks about analytics if the build has an id.
 - Today's tradition has a sign on the radar and the full map; 📅 opens the calendar.
 - Radar and full map show the part of the world the player is in: the village, the land down to the [Morava](../places/morava.md) with the autocross track, or the land by the [shooting range](../places/shooting-range.md). The place to go next, on a race or with a [rumour](minigames.md#gossipers), is a yellow dot.
+- On a phone held sideways `GamePanel` stands under the row of buttons (2026-12-27; before, they covered its numbers).
 - The match panel takes the place of the mission box while a match runs.
 - The start screen carries the credits of the map data. They are a licence condition and must stay.
 
 ## Keys
 
 W A S D or arrows move, Space jumps and [climbs over walls](people-and-play.md#climbing) or, held, winds up a [shot](people-and-play.md#football), F or E gets in and out, N starts the mission on offer, K skips a mission, X stops it or a match, J hides the mission box, F by a pond [fishes](nature.md) and, held, winds the fish in, or puts on [skates](winter-and-night.md#ice) when it is frozen, Q or the left mouse button strikes, passes or fires the [tank](vehicles.md#the-tank), C goes through the four [views](runtime.md#views) (first person is the second), I the calendar of [traditions](../places/traditions.md), H the horn or bell, T time of day, M the [weather](weather.md), V Street View, B comparison,
-L or the right mouse button kicks, U rings a [doorbell](minigames.md#doorbells), P lists the players [online](online.md), 1 to 6 say a phrase to them, G aerial photo, Y [notes what differs from reality](#noting-what-differs-from-reality) if switched on, O settings, R radio, Tab map.
+L or the right mouse button kicks, U rings a [doorbell](minigames.md#doorbells), P lists the players [online](online.md), 1 to 6 say a phrase to them, G aerial photo, Z [the player and the village](reputation.md#what-is-kept), Y [notes what differs from reality](#noting-what-differs-from-reality) if switched on, O settings, R radio, Tab map.

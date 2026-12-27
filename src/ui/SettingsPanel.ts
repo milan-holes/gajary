@@ -4,6 +4,8 @@ import { analyticsOffered } from '../analytics';
 import { released } from '../changelog';
 import { heroPicker } from './HeroPicker';
 import { openReport } from './Report';
+import { STATIONS } from '../audio/SoundEngine';
+import type { Playlist } from './Playlist';
 import { ONLINE } from '../online/offered';
 import { autoPreset, onSettings, setSettings, settings, type Quality } from '../settings';
 
@@ -13,7 +15,7 @@ const AUTHOR = { name: 'Milan Holes', url: 'https://www.linkedin.com/in/milanhol
 type Choice = [value: string, sk: string, en: string];
 
 const TABS = [
-  ['game', '🎮', 'Hra', 'Game'], ['hero', '🧍', 'Postava', 'Character'], ['graphics', '🖥️', 'Grafika', 'Graphics'], ['controls', '🕹️', 'Ovládanie', 'Controls'],
+  ['game', '🎮', 'Hra', 'Game'], ['hero', '🧍', 'Postava', 'Character'], ['music', '🎵', 'Hudba', 'Music'], ['graphics', '🖥️', 'Grafika', 'Graphics'], ['controls', '🕹️', 'Ovládanie', 'Controls'],
   ['online', '👥', 'Online', 'Online'], ['app', '📲', 'Aplikácia', 'App'], ['help', '💬', 'Pomoc', 'Help'],
 ] as const;
 export type Tab = (typeof TABS)[number][0];
@@ -27,7 +29,7 @@ export class SettingsPanel {
 
   private appBox: HTMLElement | null = null;
 
-  constructor(private readonly onClose: () => void, private readonly forgetOnline: () => void) {
+  constructor(private readonly onClose: () => void, private readonly forgetOnline: () => void, private readonly playlist: Playlist) {
     document.getElementById('btn-close-settings')!.addEventListener('click', () => this.close());
     this.root.addEventListener('click', (e) => e.target === this.root && this.close());
     for (const b of document.querySelectorAll('.open-settings')) b.addEventListener('click', () => this.open());
@@ -60,7 +62,7 @@ export class SettingsPanel {
     const focus = document.activeElement?.id;
     this.drawTabs();
     this.body.replaceChildren();
-    ({ game: () => this.game(), hero: () => this.body.appendChild(heroPicker('set-hero')), graphics: () => this.graphics(), controls: () => this.controls(), online: () => this.onlinePlay(), app: () => this.application(), help: () => this.help() })[this.tab]();
+    ({ game: () => this.game(), hero: () => this.body.appendChild(heroPicker('set-hero')), music: () => this.music(), graphics: () => this.graphics(), controls: () => this.controls(), online: () => this.onlinePlay(), app: () => this.application(), help: () => this.help() })[this.tab]();
     this.body.scrollTop = scroll;
     if (focus) document.getElementById(focus)?.focus();
   }
@@ -107,6 +109,13 @@ export class SettingsPanel {
     this.check('satellite', tr('Letecká snímka na zemi (kláves G)', 'Aerial photo on the ground (key G)'));
     this.check('survey', tr('📐 Zapisovať, čo nesedí so skutočnosťou (kláves Y)', '📐 Note down what differs from reality (key Y)'));
     if (settings.survey) this.line(tr('V hre pribudlo tlačidlo 📐: ukáž na miesto, napíš, čo nesedí, pridaj obrázky a vytvor z toho GitHub issue.', 'There is a 📐 button in the game now: point at the place, write what is wrong, add pictures and make a GitHub issue of it.'));
+  }
+
+  private music(): void {
+    this.pills('radio', tr('Rádio (kláves R)', 'Radio (key R)'), STATIONS.map(([sk, en], i): Choice => [String(i), sk, en]));
+    this.slider('music', tr('Hlasitosť playlistu', 'Volume of the playlist'), 0, 1, 0.1, (v) => `${Math.round(v * 100)} %`);
+    this.head(tr('Môj playlist z YouTube', 'My playlist from YouTube'));
+    this.playlist.draw(this.body);
   }
 
   private onlinePlay(): void {
@@ -168,6 +177,12 @@ export class SettingsPanel {
     Object.assign(author, { id: 'author-link', href: AUTHOR.url, target: '_blank', rel: 'noopener', textContent: AUTHOR.name });
     about.append(tr('Hru vytvoril ', 'Developed by '), author, ' (LinkedIn).');
     this.body.appendChild(about);
+    this.line(tr('Zvuky: Oculus Audio Pack 1 (Meta, CC BY 4.0, upravené) a ďalšie voľné nahrávky.', 'Sounds: Oculus Audio Pack 1 (Meta, CC BY 4.0, edited) and other free recordings.'));
+    const all = document.createElement('a'), where = document.createElement('p');
+    Object.assign(all, { id: 'sound-credits', href: 'sounds/CREDITS.md', target: '_blank', rel: 'noopener', textContent: tr('Odkiaľ je ktorý zvuk', 'Where each sound comes from') });
+    where.className = 'app-line';
+    where.append(all);
+    this.body.appendChild(where);
   }
 
   /** Offline play, updates and installation. */
@@ -239,7 +254,7 @@ export class SettingsPanel {
     return r;
   }
 
-  private pills(key: 'lang' | 'quality' | 'shadows' | 'touch' | 'camera' | 'weather', label: string, choices: Choice[]): void {
+  private pills(key: 'lang' | 'quality' | 'shadows' | 'touch' | 'camera' | 'weather' | 'radio', label: string, choices: Choice[]): void {
     const box = document.createElement('div');
     box.className = 'set-pills';
     box.setAttribute('role', 'group');
@@ -253,6 +268,7 @@ export class SettingsPanel {
       b.textContent = tr(sk, en);
       b.addEventListener('click', () => {
         if (key === 'shadows') setSettings({ shadows: +value as 0 | 1 | 2 });
+        else if (key === 'radio') setSettings({ radio: +value });
         else if (key === 'quality') setSettings({ quality: value as Quality });
         else setSettings({ [key]: value });
       });
@@ -261,7 +277,7 @@ export class SettingsPanel {
     this.row(label).appendChild(box);
   }
 
-  private slider(key: 'view' | 'detail' | 'carDetail' | 'pixels' | 'people' | 'lights' | 'sensitivity', label: string, min: number, max: number, step: number, show: (v: number) => string): void {
+  private slider(key: 'view' | 'detail' | 'carDetail' | 'pixels' | 'people' | 'lights' | 'sensitivity' | 'music', label: string, min: number, max: number, step: number, show: (v: number) => string): void {
     const id = `set-${key}`;
     const r = this.row(label, id);
     const i = document.createElement('input');

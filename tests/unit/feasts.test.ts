@@ -15,8 +15,8 @@ import { village } from './map';
 
 describe('calendar', () => {
   it('has the customs the village is known for, and never two on one day', () => {
-    expect(FEASTS.map((f) => f.id).sort()).toEqual(['basa', 'ficak', 'halloween', 'hody', 'maj', 'sibacka', 'silvester']);
-    for (let day = 0; day < 21; day++) for (let h = 0; h < 24; h += 0.5) {
+    expect(FEASTS.map((f) => f.id).sort()).toEqual(['basa', 'ficak', 'halloween', 'hasici', 'hody', 'maj', 'sibacka', 'silvester', 'svadba', 'zabijacka']);
+    for (let day = 0; day < 30; day++) for (let h = 0; h < 24; h += 0.5) {
       const on = FEASTS.filter((f) => feastNow(day, h) === f);
       expect(on.length).toBeLessThanOrEqual(1);
       if (on.length) expect(on[0]).toBe(feastOn(on[0].to > 24 && h < on[0].to - 24 ? day - 1 : day));
@@ -24,7 +24,7 @@ describe('calendar', () => {
   });
 
   it('counts the days to the next one, also when today\'s is over', () => {
-    for (const f of FEASTS) for (let day = 0; day < 7; day++) for (const h of [0, 8, 12, 18, 23.5]) {
+    for (const f of FEASTS) for (let day = 0; day < 10; day++) for (const h of [0, 8, 12, 18, 23.5]) {
       const n = daysUntil(f, day, h);
       // New Year's Eve is still going on in the first hours of the next day
       if (feastNow(day, h) === f) expect(n).toBe(0);

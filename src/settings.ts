@@ -1,4 +1,5 @@
 import { CHOICES, type WeatherChoice } from './gameplay/WeatherRules';
+import { tidySongs, type Song } from './audio/YouTube';
 import { tidyName } from './names';
 
 /** Everything the player can configure, kept in the browser. */
@@ -50,6 +51,9 @@ export interface Settings extends Detail {
   spawn: string;
   /** Radio station, 0 is off. */
   radio: number;
+  /** Songs of the player's own station, and how loud they are, 0 … 1. */
+  playlist: Song[];
+  music: number;
   /** Game days played so far: decides what the village celebrates. */
   day: number;
   /** Rain, snow, sunshine, or what suits the day. */
@@ -78,8 +82,32 @@ export interface Settings extends Detail {
   bestShots: string;
   /** The mode for noting down what differs from the real village (ui/Survey.ts). */
   survey: boolean;
+  /** How many of the ladder "na férovku" have been beaten (gameplay/duel/Fighters.ts). */
+  duel: number;
   /** The player has bought the house in Pivovar. */
   house: boolean;
+  /** Euros in the pocket, what the village thinks of the player and the last thing it has seen (gameplay/Standing.ts). */
+  cash: number;
+  respect: number;
+  lastDeed: string;
+  /** Numbers of the crowns of Záhorie found, and of the mission on offer. */
+  crowns: string;
+  mission: number;
+  /** Who the player is courting, how well it goes, 0 … 100, whether they are a couple, and the day the parents expect the player from, or -1 (gameplay/dating). */
+  sweet: string;
+  love: number;
+  pair: boolean;
+  wooed: number;
+  /** Day on which the campaign for mayor began, support in per cent and the ids of what was promised; -1 is no campaign (gameplay/election). */
+  run: number;
+  support: number;
+  pledges: string;
+  /** Last day in office, the feast the mayor has set, as `day:feast`, and the last day the salary was fetched. */
+  mayor: number;
+  decree: string;
+  paid: number;
+  /** Best time in the contest of the firemen, seconds. */
+  bestFire: number;
 }
 
 export const VIEWS = ['classic', 'first', 'close', 'high'] as const;
@@ -107,8 +135,9 @@ function load(): Settings {
   const base: Settings = {
     ...PRESETS[autoPreset()], quality: 'auto', lang: 'zah', langPicked: false, adaptive: true, touch: 'auto', sensitivity: 1, fps: false,
     missionBox: true, nightDrunks: false, camera: 'classic',
-    hero: 'driver', name: '', spawn: 'church', radio: 0, day: 0, weather: 'auto', satellite: true, zoom: 1,
-    online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestAutocross: 0, bestLap: 0, bestJump: 0, bestBeer: 0, bestShots: '', house: false, survey: false,
+    hero: 'driver', name: '', spawn: 'church', radio: 0, playlist: [], music: 0.6, day: 0, weather: 'auto', satellite: true, zoom: 1,
+    online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestAutocross: 0, bestLap: 0, bestJump: 0, bestBeer: 0, bestShots: '', duel: 0, house: false, survey: false,
+    cash: 500, respect: 0, lastDeed: '', crowns: '', mission: 0, sweet: '', love: 0, pair: false, wooed: -1, run: -1, support: 0, pledges: '', mayor: -1, decree: '', paid: -1, bestFire: 0,
   };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Settings>;
@@ -124,7 +153,14 @@ function load(): Settings {
   if (!VIEWS.includes(base.camera)) base.camera = 'classic';
   if (!CHOICES.includes(base.weather)) base.weather = 'auto';
   base.name = tidyName(base.name);
+  base.playlist = tidySongs(base.playlist);
+  base.music = Math.max(0, Math.min(1, base.music));
   if (!['ask', 'yes', 'no'].includes(base.analytics)) base.analytics = 'ask';
+  // Numbers that would be nonsense in play: a file edited by hand, or an old version
+  base.cash = Number.isFinite(base.cash) ? Math.max(0, Math.round(base.cash)) : 500;
+  base.respect = Math.max(-100, Math.min(100, base.respect || 0));
+  base.love = Math.max(0, Math.min(100, base.love || 0));
+  base.support = Math.max(0, Math.min(100, base.support || 0));
   base.zoom = Math.max(0.55, Math.min(2, base.zoom));
   if (base.quality !== 'custom') Object.assign(base, PRESETS[base.quality === 'auto' ? autoPreset() : base.quality]);
   return base;

@@ -63,6 +63,7 @@ export const TRAVEL: TravelPlace[] = [
   { id: 'fields', icon: '🚜', sk: 'Polia za obcou — orba, sejba, žatva', en: 'Fields behind the village — plough, sow, harvest', x: -335, z: -779, yaw: -1.6 },
   { id: 'spek', icon: '🌉', sk: 'Špek — nádrž, hrádza a mostíky', en: 'Špek — basin, dam and footbridges', x: -188, z: -779, yaw: 2.3 },
   { id: 'haban', icon: '🎣', sk: 'Rybníky Habán', en: 'Habán ponds', x: -985, z: 135 },
+  { id: 'fireTrack', icon: '🚒', sk: 'Požiarny útok — trávnik pri Hlavnej', en: 'Fire attack — the green along Hlavná', x: -100.6, z: 24.6, yaw: 1.05 },
   { id: 'raja', icon: '🔧', sk: 'RAJA PNEU (Pay & Spray)', en: 'RAJA PNEU (Pay & Spray)', x: 185, z: -222 },
   { id: 'garage', icon: '🔧', sk: 'Autoservis Čermák', en: 'Čermák Garage', x: 365, z: 16 },
   { id: 'fabis', icon: '🍺', sk: 'Pohostinstvo Fabiš', en: 'Fabiš Pub', x: -385.8, z: -373.2 },

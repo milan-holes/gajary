@@ -1,3 +1,4 @@
+import { priced } from './Standing';
 import * as THREE from 'three';
 import { Humanoid, villagerLook } from '../entities/Humanoid';
 import type { Speech } from '../entities/PlayerAndPeds';
@@ -32,7 +33,7 @@ export class Bars {
     const dish = this.at(x, z);
     if (!dish) return null;
     const m = MENU[dish];
-    return { use: m.strong > 0 ? 'beer' : 'basket', text: `${m.icon} ${tr(m.sk, m.en)} (€${m.price})` };
+    return { use: m.strong > 0 ? 'beer' : 'basket', text: `${m.icon} ${tr(m.sk, m.en)} (€${priced(m.price)})` };
   }
 
   /** The landlord comments on what goes over the counter. */

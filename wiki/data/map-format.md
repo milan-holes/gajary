@@ -15,15 +15,15 @@ hand. The exact fields are in `src/types.ts` (`GajaryMapData`). Points are `[x, 
 | List | Count (2026-12-27) | Note |
 |---|---|---|
 | `roads` | 221 | 15 named streets; `widthSource` tells how the width is known |
-| `buildings` | 3,730 | 3,480 lidar, 144 OSM, 106 aerial; 2,206 sheds, 1,455 houses |
-| `plotFences` | 6,811 | [Cadastre lines](plot-fences.md); `front` low or high on the street side, `gate` in metres along the line |
-| `barriers` | 82 | Fences, walls, hedges from OSM, pictures or orthophoto |
+| `buildings` | 3,729 | 3,480 lidar, 144 OSM, 105 aerial; 2,206 sheds, 1,455 houses |
+| `plotFences` | 6,803 | [Cadastre lines](plot-fences.md); `front` low or high on the street side, `gate` in metres along the line |
+| `barriers` | 88 | Fences, walls, hedges from OSM, pictures or orthophoto |
 | `trees` | 8,609 | `[x, z, crown radius, kind?, height?]`; kind 0 broadleaf, 1 conifer, 2 thuja |
-| `surfaces` | 44 | Paved ground. Kind `open` draws nothing, it only keeps generated fences, poles and trees away |
+| `surfaces` | 48 | Paved ground. Kind `open` draws nothing, it only keeps generated fences, poles and trees away |
 | `spek` | 1 | Dam, gaps, footbridges and concrete panels of [Špek](../places/spek.md) |
 | `graves` | 1,186 slabs | [Cemetery](../places/cemetery.md) |
 | `busStops`, `parkedBus` | 8, 3 | [Line 260](../architecture/bus-line-260.md) |
-| `pois`, `beds`, `props`, `benches`, `crossings`, `powerPoles`, `streetPoles`, `parkings`, `areas`, `waterways` | 42, 20, 5, 16, 8, 85, 11, 9, 28, 10 | `areas` of kind `water` are ponds |
+| `pois`, `beds`, `props`, `benches`, `crossings`, `powerPoles`, `streetPoles`, `parkings`, `areas`, `waterways` | 42, 20, 5, 16, 8, 85, 13, 9, 28, 10 | `areas` of kind `water` are ponds |
 
 ## Buildings
 
@@ -31,7 +31,7 @@ hand. The exact fields are in `src/types.ts` (`GajaryMapData`). Points are `[x, 
   changes, so prefer matching by a point (`OBSERVED_AT`) for those.
 - `num` is the number in the street, `reg` the one in the register of the village (súpisné číslo).
 - `h` is the wall (eave) height; roofs come on top as `wings`: four corners, ridge height above the eave, flags.
-- `bays`, `base`, `balcony`, `skylight` are set only where a picture shows them: number of window bays, colour of the ground floor, balcony, roof window.
+- `bays`, `base`, `balcony`, `skylight`, `gable` (colour of the walls under the ridge ends), `chimney` (x, z, colour) are set only where a picture shows them: number of window bays, colour of the ground floor, balcony, roof window.
 - `ways` lists garages, gates and front doors as side, middle, width, kind; `seen` the street walls the photo shows clearly: [Garages, gates and paths](ways-in.md).
 - `front` and `cold` list sides of the outline, by number: those with a named street straight ahead, and those with a neighbour's property within 0.9 m. They decide
   [where windows and doors go](../architecture/world-building.md#windows-and-doors). `door` is 0 or 1 where a picture shows the street side.

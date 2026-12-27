@@ -100,6 +100,7 @@ describe('the game', () => {
       Object.assign(g.playerPeds.state, { x: -119.99, z: -556.4 });
       window.pass(0.1);
       g.command('KeyF');
+      document.getElementById('btn-match')!.click();
       const running = g.match.running;
       window.pass(6);
       const panel = getComputedStyle(document.getElementById('match-panel')!).display;
@@ -177,7 +178,11 @@ describe('the game', () => {
       const g = window.game;
       g.fastTravel(24, 32, 'park');
       window.pass(1);
-      const one = g.riders.list.find((q) => q.v.spec.kind === 'scooter')!, { v } = one, riders = g.riders.list.length;
+      // One with nothing else to get into beside it
+      const alone = (a: { x: number; z: number }) => g.vehicleSystem.vehicles.every((o) => o === a || Math.hypot(o.x - a.x, o.z - a.z) > 7);
+      const scooter = () => g.riders.list.find((q) => q.v.spec.kind === 'scooter' && alone(q.v));
+      for (let i = 0; i < 60 && !scooter(); i++) window.pass(0.5);
+      const one = scooter()!, { v } = one, riders = g.riders.list.length;
       // Straight in its way
       Object.assign(g.playerPeds.state, { x: v.x + Math.sin(v.yaw) * 2, z: v.z + Math.cos(v.yaw) * 2 });
       window.pass(0.1);
@@ -309,7 +314,7 @@ describe('the game', () => {
 
   it('meets drunks after midnight only when they are switched on in the settings', async () => {
     const drunks = () => page.evaluate(() => { window.game.dayNight.set(0.5); window.pass(6); return window.game.playerPeds.others.filter((p) => p.roamer && !p.gone).length; });
-    await page.evaluate(() => window.game.fastTravel(-16, 32, 'church'));
+    await page.evaluate(() => { window.game.wantedLevel = 0; window.game.playerPeds.calmDown(); window.game.fastTravel(-16, 32, 'church'); });
     expect(await drunks()).toBe(0);
     await page.evaluate(() => { window.game.command('KeyO'); document.getElementById('settings-tab-game')!.click(); document.getElementById('set-nightDrunks')!.click(); document.getElementById('btn-close-settings')!.click(); });
     expect(await drunks()).toBeGreaterThan(10);
@@ -369,6 +374,30 @@ describe('the game', () => {
     expect(exact).toMatchObject({ kind: 'look' });
     expect(Math.abs(Number(exact.lat) - 48.4664)).toBeLessThan(0.01);
     expect(Math.hypot(Number(exact.x) + 27, Number(exact.z) - 40)).toBeLessThan(270);
+    // Where the server can make the issue, the pictures go along and no form opens
+    let got = '';
+    await page.route('**/api/report', async (route) => {
+      if (route.request().method() === 'POST') got = route.request().postDataBuffer()?.toString('latin1') ?? '';
+      await route.fulfill({ status: got ? 201 : 200, json: got ? { url: 'https://github.com/milan-holes/gajary/issues/99', number: 99 } : { ready: true } });
+    });
+    await page.evaluate(() => {
+      window.opened.length = 0;
+      document.getElementById('btn-close-survey')!.click();
+      window.game.command('KeyY');
+    });
+    await page.waitForFunction(() => document.getElementById('survey-send')!.textContent.includes('📤'), null, { timeout: 5000 });
+    await page.setInputFiles('#survey-files', { name: 'dom.png', mimeType: 'image/png', buffer: Buffer.from(picture, 'base64') });
+    await page.waitForSelector('.survey-photos img', { timeout: 5000 });
+    await page.evaluate(() => document.getElementById('survey-send')!.click());
+    await page.waitForSelector('#survey-news a[href$="/issues/99"]', { timeout: 5000 });
+    expect(got.match(/name="picture"/g)).toHaveLength(2);
+    expect(got.match(/\xff\xd8\xff/g)!.length).toBeGreaterThanOrEqual(2);
+    expect(await page.evaluate(() => window.opened.length)).toBe(0);
+    await page.unroute('**/api/report');
+    await page.evaluate(async () => {
+      document.querySelector<HTMLElement>('.survey-row button:last-child')!.click();
+      await new Promise((ok) => setTimeout(ok, 400));
+    });
     const left = await page.evaluate(async () => {
       document.querySelector<HTMLElement>('.survey-row button:last-child')!.click();
       await new Promise((ok) => setTimeout(ok, 400));

@@ -67,8 +67,14 @@ export class Football {
   private readonly axis = new THREE.Vector3();
   private rest = 0;
   private touched = 0;
-  /** The player has it at their feet. */
-  public held = false;
+  /** Who has it at their feet: 0 the player, other numbers friends in the match, `null` nobody. */
+  public holder: number | null = null;
+  /** Friends in the match who can take it as the player can. */
+  public friends: (Mover & { id: number })[] = [];
+  /** In a match that runs in a friend's browser: this ball only shows what is reported, and what the player does to it is asked for there. */
+  public ask: ((vx: number, vy: number, vz: number) => void) | null = null;
+  /** Seconds a kick is shown at once, before the friend's browser has answered. */
+  private ghost = 0;
   private step = 0;
 
   constructor(private readonly world: GajaryWorld, private readonly pitch: Pitch = PITCH) {
@@ -78,6 +84,11 @@ export class Football {
     this.mesh.position.set(this.pos.x, this.pos.y + GRASS, this.pos.z);
   }
 
+  /** The player has it at their feet. */
+  public get held(): boolean {
+    return this.holder === 0;
+  }
+
   /** Is the ball at this player's feet? */
   public near(x: number, z: number, r: number): boolean {
     return Math.hypot(this.pos.x - x, this.pos.z - z) < r;
@@ -85,22 +96,51 @@ export class Football {
 
   /** Hard shot along a direction. */
   public shoot(yaw: number, power = 17, lift = 0.27): void {
-    this.vel.set(Math.sin(yaw) * power, power * lift, Math.cos(yaw) * power);
+    this.kick(Math.sin(yaw) * power, power * lift, Math.cos(yaw) * power);
     this.touched = 0.45;
-    this.held = false;
   }
 
   /** A kick by somebody else than the player. */
   public kick(vx: number, vy: number, vz: number): void {
     this.vel.set(vx, vy, vz);
     this.touched = 0.3;
-    this.held = false;
+    this.holder = null;
+    if (!this.ask) return;
+    this.ask(vx, vy, vz);
+    this.ghost = 0.35;
+  }
+
+  /** What the friend's browser says about the ball; `me` is where the player stands, for whoever has it at their own feet. */
+  public show(dt: number, at: { x: number; y: number; z: number }, v: { x: number; y: number; z: number }, holder: number | null, me: Mover): void {
+    const { pos } = this, x = pos.x, z = pos.z;
+    if ((this.ghost -= dt) > 0) {
+      this.vel.y -= 9.8 * dt;
+      pos.addScaledVector(this.vel, dt);
+      pos.y = Math.max(R, pos.y);
+    } else {
+      this.holder = holder;
+      this.vel.set(v.x, v.y, v.z);
+      const far = Math.hypot(at.x - x, at.z - z), k = far > 6 ? 1 : Math.min(1, dt * 14);
+      if (this.held) {
+        // At one's own feet without waiting for the answer from far away
+        const speed = Math.hypot(me.vx, me.vz), yaw = speed > 0.6 ? Math.atan2(me.vx, me.vz) : me.yaw, reach = ahead(speed, (this.step += dt * (4 + speed)));
+        pos.set(x + (me.x + Math.sin(yaw) * reach - x) * k, R, z + (me.z + Math.cos(yaw) * reach - z) * k);
+      } else pos.set(x + (at.x - x) * k, pos.y + (at.y - pos.y) * k, z + (at.z - z) * k);
+    }
+    this.mesh.visible = true;
+    this.turn(Math.hypot(pos.x - x, pos.z - z), pos.x - x, pos.z - z);
+  }
+
+  /** Put the picture where the ball is, rolled on by `d` metres. */
+  private turn(d: number, dx: number, dz: number): void {
+    this.mesh.position.set(this.pos.x, this.pos.y + GRASS, this.pos.z);
+    if (d > 0.0005) this.mesh.rotateOnWorldAxis(this.axis.set(dz / d, 0, -dx / d), d / R);
   }
 
   /** Nobody may take it for so many seconds: a free kick for the others. */
   public shy(seconds: number): void {
     this.touched = seconds;
-    this.held = false;
+    this.holder = null;
   }
 
   /** After a goal: how long until the ball lies on the centre spot again. */
@@ -113,7 +153,7 @@ export class Football {
     this.pos.set(x, R, z);
     this.vel.set(0, 0, 0);
     this.rest = 0;
-    this.held = false;
+    this.holder = null;
     this.mesh.position.set(this.pos.x, this.pos.y + GRASS, this.pos.z);
   }
 
@@ -125,20 +165,21 @@ export class Football {
   public kickOff(): void {
     this.pos.set(this.pitch.x, R, this.pitch.z);
     this.vel.set(0, 0, 0);
-    this.held = false;
+    this.holder = null;
     this.rest = 0;
   }
 
   /** At the feet: taken when it comes near, then rolled along in front, round the player and not through them when they turn. */
-  private carry(dt: number, m: Mover, far: number, onKick: () => void): void {
+  private carry(dt: number, m: Mover, id: number, onKick: (who: number) => void): void {
+    const far = Math.hypot(this.pos.x - m.x, this.pos.z - m.z);
     if (!m.feet || m.grounded || this.rest > 0 || m.y > 0.6 || this.pos.y > 0.7 || far > LOST) {
-      this.held = false;
+      if (this.holder === id) this.holder = null;
       return;
     }
-    if (!this.held) {
-      if (this.touched > 0 || far > TAKE) return;
-      this.held = true;
-      onKick();
+    if (this.holder !== id) {
+      if (this.holder !== null || this.touched > 0 || far > TAKE) return;
+      this.holder = id;
+      onKick(id);
     }
     const speed = Math.hypot(m.vx, m.vz), want = speed > 0.6 ? Math.atan2(m.vx, m.vz) : m.yaw;
     this.step += dt * (4 + speed);
@@ -151,7 +192,8 @@ export class Football {
     this.vel.set(vx, Math.min(0, this.vel.y), vz);
   }
 
-  public update(dt: number, mover: Mover, onKick: () => void, onGoal: (goals: number, end: 1 | -1) => void): void {
+  public update(dt: number, mover: Mover, onKick: (who: number) => void, onGoal: (goals: number, end: 1 | -1) => void): void {
+    if (this.ask) return;
     const far = Math.hypot(this.pos.x - mover.x, this.pos.z - mover.z);
     this.mesh.visible = far < 160;
     if (far > 160 && !this.rest) return;
@@ -161,7 +203,8 @@ export class Football {
     }
     this.touched = Math.max(0, this.touched - dt);
     const speed = Math.hypot(mover.vx, mover.vz);
-    this.carry(dt, mover, far, onKick);
+    this.carry(dt, mover, 0, onKick);
+    for (const f of this.friends) this.carry(dt, f, f.id, onKick);
     if (!mover.feet && !this.touched && far < mover.r + R && this.pos.y < mover.y + 1.4 && speed > 0.4) {
       // Away from the body, mostly where the player is going
       const nx = (this.pos.x - mover.x) / (far || 1), nz = (this.pos.z - mover.z) / (far || 1);
@@ -169,7 +212,7 @@ export class Football {
       const hard = speed > 8 ? 1.75 : 1.22;
       this.vel.set(dx * speed * hard, speed > 8 ? speed * 0.33 : 0.2, dz * speed * hard);
       this.touched = speed > 8 ? 0.3 : 0.12;
-      onKick();
+      onKick(0);
     }
     if (this.vel.lengthSq() < 0.0004 && this.pos.y <= R + 0.001) return;
 
@@ -212,9 +255,7 @@ export class Football {
     // Lost somewhere behind the fence: back to the centre spot
     const s = this.side(), { along, across } = this.pitch.lost ?? { along: 75, across: 58 };
     if (!this.rest && (Math.abs(s.along) > along || Math.abs(s.across) > across)) this.rest = 1.5;
-    this.mesh.position.set(this.pos.x, this.pos.y + GRASS, this.pos.z);
-    const v = Math.hypot(this.vel.x, this.vel.z);
-    if (v > 0.05) this.mesh.rotateOnWorldAxis(this.axis.set(this.vel.z / v, 0, -this.vel.x / v), (v * dt) / R);
+    this.turn(Math.hypot(this.vel.x, this.vel.z) * dt, this.vel.x * dt, this.vel.z * dt);
   }
 
   private side(): { along: number; across: number } {

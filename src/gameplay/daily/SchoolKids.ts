@@ -43,9 +43,9 @@ export function satchel(colour: number): THREE.Mesh {
   ]), CLOTH);
 }
 
-function child(i: number, bag: boolean): Humanoid {
+export function child(i: number, bag: boolean, height?: number): Humanoid {
   const look = villagerLook(1400 + i), girl = i % 2 === 0;
-  const body = new Humanoid({ ...look, build: girl ? 'f' : 'm', height: 1.16 + ((i * 7) % 6) * 0.06, girth: 0.9, hairStyle: girl ? 'long' : i % 3 === 0 ? 'cap' : 'short', hair: [0x5a3d26, 0xa9793f, 0x2f241c, 0xc79a57][i % 4], top: TOPS[(i * 3) % TOPS.length], accent: 0xf0ede2, lower: 'trousers', bottoms: [0x33486b, 0x4d5560, 0x6b4a3a][i % 3], sleeves: 'long' });
+  const body = new Humanoid({ ...look, build: girl ? 'f' : 'm', height: height ?? 1.16 + ((i * 7) % 6) * 0.06, girth: 0.9, hairStyle: girl ? 'long' : i % 3 === 0 ? 'cap' : 'short', hair: [0x5a3d26, 0xa9793f, 0x2f241c, 0xc79a57][i % 4], top: TOPS[(i * 3) % TOPS.length], accent: 0xf0ede2, lower: 'trousers', bottoms: [0x33486b, 0x4d5560, 0x6b4a3a][i % 3], sleeves: 'long' });
   if (bag) body.attach('spine', satchel(COLOURS[i % COLOURS.length]));
   return body;
 }
@@ -62,6 +62,24 @@ export function along(pts: readonly Pt[], s: number): { x: number; z: number; ya
     left -= l;
   }
   return { x: pts[0][0], z: pts[0][1], yaw: 0, done: true };
+}
+
+const SPEED = [2.6, 1, 1.8, 1.8, 0.8, 0.7, 0.8];
+
+/** Put a child where it is `t` seconds after it has started down the slide of this tower, on its way round and up again. Returns the time within the round. */
+export function down(a: Actor, slide: readonly [number, number, number][], tower: { x: number; z: number; yaw: number }, t: number): number {
+  const long = (k: number) => Math.hypot(...slide[k + 1].map((v, q) => v - slide[k][q])) / SPEED[k];
+  let i = 0, left = t;
+  while (left > long(i)) {
+    left -= long(i++);
+    if (i === SPEED.length) t = left = i = 0;
+  }
+  const k = left / long(i), [p, q] = [slide[i], slide[i + 1]], [x, y, z] = p.map((v, n) => v + (q[n] - v) * k), s = Math.sin(tower.yaw), c = Math.cos(tower.yaw);
+  // On the chute they sit: that pose needs the ground 47 cm below the seat
+  a.act = i === 0 ? 'seesaw' : 'walk';
+  Object.assign(a, { x: tower.x + x * c + z * s, z: tower.z - x * s + z * c, y: i === 0 ? y - 0.38 : y, pace: 1.6 });
+  a.yaw = i === 6 ? tower.yaw + Math.PI / 2 : Math.atan2(q[0] - p[0], q[2] - p[2]) + tower.yaw;
+  return t;
 }
 
 interface Class { way: readonly Pt[]; back: boolean; s: number; inside: number; kids: Actor[]; teacher: Actor | null; size: number }
@@ -166,21 +184,7 @@ export class SchoolKids extends DailyScene {
   }
 
   private slide(dt: number): void {
-    const a = this.slider;
-    if (!a) return;
-    const SPEED = [2.6, 1, 1.8, 1.8, 0.8, 0.7, 0.8];
-    let i = 0, left = this.down += dt;
-    const long = (k: number) => Math.hypot(...SLIDE[k + 1].map((v, q) => v - SLIDE[k][q])) / SPEED[k];
-    while (left > long(i)) {
-      left -= long(i++);
-      if (i === SPEED.length) this.down = left = i = 0;
-    }
-    const t = left / long(i), [p, q] = [SLIDE[i], SLIDE[i + 1]], [x, y, z] = p.map((v, k) => v + (q[k] - v) * t), s = Math.sin(TOWER.yaw), c = Math.cos(TOWER.yaw);
-    // On the chute they sit: that pose needs the ground 47 cm below the seat
-    a.act = i === 0 ? 'seesaw' : 'walk';
-    Object.assign(a, { x: TOWER.x + x * c + z * s, z: TOWER.z - x * s + z * c, y: i === 0 ? y - 0.38 : y, pace: 1.6 });
-    const yaw = Math.atan2(q[0] - p[0], q[2] - p[2]) + TOWER.yaw;
-    a.yaw = i === 6 ? TOWER.yaw + Math.PI / 2 : yaw;
+    if (this.slider) this.down = down(this.slider, SLIDE, TOWER, this.down + dt);
   }
 
   private talker(x: number, z: number): Actor | null {

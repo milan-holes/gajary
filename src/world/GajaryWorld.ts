@@ -39,7 +39,7 @@ import { waterMaterial, waterSheet } from './Water';
 import { detailHouses } from './HouseDetails';
 import { buildSeenHouses } from './SeenHouses';
 import { buildSeenPlaces } from './SeenPlaces';
-import { buildMonuments, buildPlayground, buildTrafficGround, decorateHouses, dressBenches, hangBells, plantBeds } from './Decorations';
+import { buildKindergarten, buildMonuments, buildPlayground, buildTrafficGround, decorateHouses, dressBenches, hangBells, plantBeds } from './Decorations';
 import type { Bell } from '../gameplay/Doorbells';
 import type { Gates } from './Gates';
 
@@ -87,6 +87,8 @@ export interface CollectibleItem {
 }
 
 export class GajaryWorld {
+  /** The children's streets in the garden of the kindergarten. */
+  public trafficGround: GajaryMapData['trafficGround'];
   public readonly group = new THREE.Group();
   public readonly mapData: GajaryMapData;
   public readonly satellite: SatelliteGround;
@@ -1103,7 +1105,9 @@ export class GajaryWorld {
     if (map.graves) buildCemetery(map.graves, small, addWall);
     buildMonuments(map, small, addWall);
     buildPlayground(small, addWall);
+    buildKindergarten(small, addWall);
     buildTrafficGround(map, small);
+    this.trafficGround = map.trafficGround;
     plantBeds(map, small);
 
     const paved = [...(map.surfaces ?? []), ...(map.parkings ?? []), ...(map.beds ?? [])];

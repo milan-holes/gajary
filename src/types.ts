@@ -74,6 +74,10 @@ export interface BuildingData {
   ways?: [side: number, at: number, width: number, kind: 'garage' | 'gate' | 'door'][];
   /** Street walls whose ground the aerial photo shows clearly: without an entry in `ways` nobody goes in there. */
   seen?: number[];
+  /** Colour of the walls under the ridge ends where a photo shows them unlike the street front. */
+  gable?: string;
+  /** Chimney where the aerial photo shows it: x, z, colour. */
+  chimney?: [number, number, string];
   /** Colour of the garage door, seen in a street photo. */
   garage?: string;
   /** Walls that get no generated windows, because a street photo shows them otherwise; SeenHouses.ts draws what is really there. */
@@ -160,7 +164,7 @@ export interface BarrierData {
   from?: number;
   ribs?: 1;
   /** Panel in a steel frame, or a block wall with pillars and coping. */
-  frame?: 'steel' | 'pillars';
+  frame?: 'steel' | 'pillars' | 'slabs';
   pts: [number, number][];
 }
 
@@ -171,6 +175,8 @@ export interface PlotFenceData {
   front?: 'low' | 'high';
   /** Middle of the driveway gate, in metres along the line. */
   gate?: number;
+  /** Colour of the gate, seen in a street photo. */
+  colour?: string;
   /** Street it looks on, for its usual kind of fence. */
   s?: string;
 }

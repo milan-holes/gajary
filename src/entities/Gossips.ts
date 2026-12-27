@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { tr } from '../i18n';
 import { settings } from '../settings';
+import { rumourOf } from '../gameplay/Standing';
 import { gendered } from './Characters';
 import type { PanelState } from '../ui/GamePanel';
 import type { Hint } from '../ui/Icons';
@@ -95,7 +96,8 @@ export function remark(d: Deeds): string {
   if (d.sky === 'snow') return GOSSIP.snow();
   if (d.feast && Math.random() < 0.6) return GOSSIP.feast(d.feast);
   if ((d.cash ?? 0) > 5000 && Math.random() < 0.4) return GOSSIP.rich();
-  return GOSSIP.greet();
+  // What the player did last is remembered longest
+  return (settings.lastDeed && Math.random() < 0.7 ? rumourOf(settings.lastDeed) : null) ?? GOSSIP.greet();
 }
 
 /** Old ladies sit outside in daylight, and go in for supper. */
@@ -108,6 +110,8 @@ export interface Ear {
   reward(euros: number, hp: number): void;
   banner(title: string, text: string, ms: number): void;
   sound(what: 'done' | 'chime'): void;
+  /** A rumour has gone round. */
+  spread(): void;
 }
 /** Metres from which one can join in, seconds between two buns, and money for spreading a rumour. */
 const JOIN = 3.4, BUN = 90;
@@ -244,6 +248,7 @@ export class Gossips {
     if (r.to.length) return this.ear.sound('chime');
     this.rumour = null;
     this.ear.reward(WAGES, 0);
+    this.ear.spread();
     this.ear.sound('done');
     this.ear.banner(tr('VIE TO CELÁ DEDINA!', 'THE WHOLE VILLAGE KNOWS!'), `${tr('Začalo to inak, ale to nevadí', 'It began differently, but never mind')} • + €${WAGES}`, 4200);
   }

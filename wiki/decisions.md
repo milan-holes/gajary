@@ -11,6 +11,13 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-27, six of the proposals:** [saved game and reputation](architecture/reputation.md); [zabíjačka, contest of the firemen, wedding](places/more-feasts.md); [courting](architecture/reputation.md#courting) and [election of the mayor](architecture/reputation.md#election).
+  The wish behind them: a funny, playable game like GTA, full of the stereotypes of a Slovak village but true to this one and its customs, inspired by Czechoslovak comedies. Only the kind of humour is taken from films, never names, quotes, music or faces.
+- **2026-12-27, games and friends:** faraón at U Čermáka, with one card fewer after each lost round, and chess; both and football [with friends](architecture/playing-with-friends.md); [supporters](places/stadium.md#supporters) at the football; sounds that
+  are not robotic ([recordings](sources/sounds.md)); an [own playlist](architecture/people-and-play.md#sound) of YouTube videos; small children at the [kindergarten](architecture/winter-and-night.md#kindergarten); and a fight one against one,
+  [na férovku](architecture/fair-fight.md).
+- **2026-12-27, alerts, siren, reports:** alerts small and not in the middle, so that a chase can be seen on a phone; no stuck siren behind the map; pictures of a [report](architecture/interface.md#noting-what-differs-from-reality) go into the GitHub issue by themselves;
+  open issues of the repository are to be fixed (number 5: the corner of [Skuteckého and Mládežnícka](places/streets.md#the-corner-of-skuteckého-and-mládežnícka)).
 - **2026-12-27, updates and football:** look for a [new version](architecture/offline-app.md#an-update) every hour while development is fast, and ask in a window: restart, or close it and keep playing. In the match slide tackle, short and long pass, and
   [celebrating a goal](architecture/people-and-play.md#football).
 - **2026-12-27, school and whole village:** doors, windows, walls, garages, fences and open spaces checked [in the whole village](log.md), not only where the user names a house; the [school](places/school.md) with schoolyard, small football pitch and running track, and its rooms.
@@ -93,10 +100,10 @@ Newest first inside each part. Add the date and the reason.
 - **Taking a bicycle or scooter from its rider gives no star (2026-12-25)**, as with cars; the rider runs after the thief instead. Police cars are far faster than a scooter, so a star would end every ride at once.
 - **No animal can be hurt (2026-12-25).** They run or fly away in time; nobody asked for more, and children may play.
 - **Everything stands on the drawn ground (2026-12-25).** Heights are read from the finished scenery instead of being kept a second time by hand.
-- **A report only opens GitHub's own form, filled in (2026-12-25).** Nothing is sent by the game, no key is needed, and the name of the character is never in it.
+- **A report of a bug or an idea only opens GitHub's own form, filled in (2026-12-25).** No key is needed, and the name of the character is never in it. Since 2026-12-27 places that differ from reality are the exception: the server sends them with their pictures, if it has a token.
 - **No rules on layout in ESLint (2026-12-25).** The rules look for mistakes; the compact style of the code stays.
 - **Rules of fight and match are free of drawing (2026-12-25)**, so tests run them in Node.
-- **An update never restarts the game by itself (2026-12-25).** Nothing of the play is saved, so the player decides when.
+- **An update never restarts the game by itself (2026-12-25).** A running mission is not saved, so the player decides when; money and progress are, since 2026-12-27.
 - **Aerial photo tiles are not stored for offline play (2026-12-25).** Esri's terms do not clearly allow it; the drawn ground takes over.
 - **Fonts lie in the project (2026-12-25)**, not at Google: offline play, and no request to a third party at start.
 - **Characters are invented types**, never people from the village.

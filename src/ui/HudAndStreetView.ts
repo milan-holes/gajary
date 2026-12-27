@@ -1,3 +1,4 @@
+import { rank, rankName } from '../gameplay/Standing';
 import type { GajaryMapData, MissionDef, MissionStep, MapBounds } from '../types';
 import type { Addresses } from '../world/Addresses';
 import { LAP, TRACK_WIDTH } from '../world/Autocross';
@@ -32,6 +33,7 @@ export interface HudCallbacks {
 }
 
 export class HudAndStreetView {
+  private respect = settings.respect;
   private mapData: GajaryMapData;
   private cb: HudCallbacks;
 
@@ -359,6 +361,17 @@ export class HudAndStreetView {
 
     this.text('player-name', heroName());
     this.text('cash-display', `€ ${String(Math.floor(opts.cash)).padStart(8, '0')}`);
+    const r = rankName(rank(settings.respect)), shift = settings.respect - this.respect;
+    this.text('btn-life', `${r.icon} ${r.text}`);
+    if (shift) {
+      // The village has changed its mind: show it for a moment
+      this.respect = settings.respect;
+      const b = document.getElementById('btn-life')!;
+      b.dataset.shift = `${shift > 0 ? '▲' : '▼'} ${Math.abs(Math.round(shift * 10) / 10)}`;
+      b.classList.remove('up', 'down');
+      void b.offsetWidth;
+      b.classList.add(shift > 0 ? 'up' : 'down');
+    }
     this.width('hp-fill', opts.hp);
     this.toggle('car-hp-row', !opts.vehicle);
     this.toggle('speedo-box', !opts.vehicle);

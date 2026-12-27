@@ -10,10 +10,13 @@ import { Halloween } from './Halloween';
 import { Hody } from './Hody';
 import { Maypole } from './Maypole';
 import type { FeastHost, Scene } from './Scene';
+import { Hasici } from './Hasici';
 import { Silvester } from './Silvester';
+import { Svadba } from './Svadba';
+import { Zabijacka } from './Zabijacka';
 
 const NONE: { x: number; y: number; z: number }[] = [];
-const SCENES: Record<FeastId, new (host: FeastHost) => Scene> = { sibacka: Easter, maj: Maypole, hody: Hody, ficak: Ficak, halloween: Halloween, silvester: Silvester, basa: Basa };
+const SCENES: Record<FeastId, new (host: FeastHost) => Scene> = { sibacka: Easter, maj: Maypole, hody: Hody, ficak: Ficak, halloween: Halloween, silvester: Silvester, basa: Basa, hasici: Hasici, svadba: Svadba, zabijacka: Zabijacka };
 
 /** The traditions of the village: at most one is going on, the one the calendar gives for this day. Each is built the first time it is needed. */
 export class Feasts {
@@ -79,12 +82,12 @@ export class Feasts {
 
   /** Space or the jump button. */
   public heave(): void {
-    if (this.now instanceof Ficak) this.now.heave();
+    this.now?.heave();
   }
 
-  /** The player pulls the lorry. */
-  public get pulling(): boolean {
-    return this.now instanceof Ficak && this.now.pulling;
+  /** What that button does at the moment. */
+  public get pressing(): Hint | null {
+    return this.now?.pressing ?? null;
   }
 
   /** The cars of the parade are on the streets, and traffic is not. */

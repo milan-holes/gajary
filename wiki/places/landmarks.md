@@ -24,7 +24,7 @@ updated: 2026-12-27
 | Zdravotné stredisko, health centre | Skuteckého | 308706278 | data and sign; ice-cream kiosk nearby |
 | Block of flats | Beside the culture house | 1463401347 | data |
 | School, two wings; canteen; gym | Skuteckého | 69870351, 69871633; 1459934438; 69871189 | [School page](school.md); all can be entered |
-| Kindergarten | Hlavná 147 | 69872187 | data |
+| Kindergarten ([garden](../architecture/winter-and-night.md#kindergarten)) | Hlavná 147 | 69872187 | data |
 | Dom smútku, funeral hall | Levárska 19A | 7000002366 | rooms |
 | Stand; shed with tables; Matelko pub | [Stadium](stadium.md) | 69872391; 69872333; 7000001441 | rooms |
 | KOVIAN, s.r.o. | North end of Športová | 69872363, 69871286 | front, red and white totem at Športová 18 |

@@ -507,7 +507,7 @@ export function addBuilding(
   const pieces = noWalls ? outline.map(([x, z], side): WallPiece => ({ x, z, side, from: 0 })) : splitWalls(outline, occupied);
   const ring: Pt[] = pieces.map((w) => [w.x, w.z]);
 
-  const wall = new THREE.Color(b.wall);
+  const plaster = new THREE.Color(b.wall);
   const roof = new THREE.Color(b.roofColor);
   const hasWindows = (!ownFront || modelled !== null) && b.kind !== 'shed' && b.kind !== 'bastion' && b.kind !== 'industrial';
   const { storeys, foot: sill, tile, head } = floorPlan(b);
@@ -585,6 +585,7 @@ export function addBuilding(
       addressWall = { x: x1 + dx * 0.65, z: z1 + dz * 0.65, dx, dz, nx, nz, distance: toRoad };
     }
     if (noWalls) continue;
+    const wall = gableTone(b, nx, nz) ?? plaster;
     const party = !free[i], side = sideOf(i);
     const open = hasWindows && !party && len > 2.2 && !(b.blank === 'all' || (b.blank && !facing)) && (b.kind !== 'house' && !ownFront || side !== 'cold' || (!b.front && facing))
       && !(modelled && nx * modelled[0] + nz * modelled[1] > 0.5);
@@ -759,7 +760,7 @@ export function addBuilding(
     const [p, q, r] = [at(i), at(j), at(k)];
     const up = (q[2] - p[2]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[2] - p[2]) > 0;
     cap.tri(p, up ? q : r, up ? r : q, [0.1, 0.1, 0.4, 0.1, 0.4, 0.4], roof);
-    if (ledge) out.plain.tri([p[0], b.h - 0.02, p[2]], [q[0], b.h - 0.02, q[2]], [r[0], b.h - 0.02, r[2]], [0.1, 0.5, 0.4, 0.5, 0.4, 0.6], wall);
+    if (ledge) out.plain.tri([p[0], b.h - 0.02, p[2]], [q[0], b.h - 0.02, q[2]], [r[0], b.h - 0.02, r[2]], [0.1, 0.5, 0.4, 0.5, 0.4, 0.6], plaster);
   }
   if (b.roof === 'flat') {
     // Metal edge strip, and a flue on houses
@@ -783,8 +784,8 @@ export function addBuilding(
   if (b.wings) {
     let edge: Pt[] | null = null;
     b.wings.forEach((w, n) => {
-      if (w[9] & CUT_TO_WALLS || sticksOut(w, outline)) addCutRoof(b, n, w, outline, (edge ??= overhang(outline, b.kind === 'shed' ? 0.14 : 0.32, occupied)), wall, roof, front, out);
-      else addFittedRoof(b, n, w, wall, roof, front, out);
+      if (w[9] & CUT_TO_WALLS || sticksOut(w, outline)) addCutRoof(b, n, w, outline, (edge ??= overhang(outline, b.kind === 'shed' ? 0.14 : 0.32, occupied)), plaster, roof, front, out);
+      else addFittedRoof(b, n, w, plaster, roof, front, out);
     });
     if (b.dormer && front) addDormer(b, b.wings[0], roof, front, out);
     return;
@@ -793,7 +794,7 @@ export function addBuilding(
   const wings = decomposeFootprint(pts);
   wings.forEach((w, n) => {
     const form = b.roof === 'hip' || wings.length === 1 ? b.roof : n === 0 && b.roof === 'cross' ? 'cross' : 'gable';
-    addWingRoof(b, n, n > 0 && form === 'gable' ? trimToMain(w, wings[0]) : w, form, wall, roof, front, out);
+    addWingRoof(b, n, n > 0 && form === 'gable' ? trimToMain(w, wings[0]) : w, form, plaster, roof, front, out);
   });
 }
 
@@ -1119,7 +1120,7 @@ function addFittedRoof(
   drain(0);
   drain(2);
   for (const [s, g0, g1, ridge] of [[1, 1, 2, r1], [3, 3, 0, r0]] as [number, number, number, Pt][]) {
-    const m = mid(q[g0], q[g1]);
+    const m = mid(q[g0], q[g1]), end = gableTone(b, sides[s].nx, sides[s].nz) ?? wall;
     if (inner(s)) {
       // Mostly inside the main roof; closes the part that is not
       out.plain.tri(at(q[g0], 0), at(q[g1], 0), at(m, rise - 0.03), [0, 0.4, 1, 0.4, 0.5, 0.9], wall);
@@ -1131,7 +1132,7 @@ function addFittedRoof(
       continue;
     }
     // Gable in the plane of the wall below, with its bargeboards
-    out.plain.tri(at(q[g0], 0), at(q[g1], 0), at(m, rise - 0.02), [0, 0.4, 1, 0.4, 0.5, 0.9], wall);
+    out.plain.tri(at(q[g0], 0), at(q[g1], 0), at(m, rise - 0.02), [0, 0.4, 1, 0.4, 0.5, 0.9], end);
     if (sides[s].o < 0.1) continue;
     for (const [p, y] of [[c[g0], low(0)], [c[g1], low(0)]] as [Pt, number][]) {
       out.dark.quad(at(p, y - 0.14), at(ridge, rise - 0.14), at(ridge, rise + 0.02), at(p, y + 0.02), 1, 0, 1, gutter);
@@ -1140,15 +1141,24 @@ function addFittedRoof(
   }
 
   if (n > 0) return;
-  if ((b.kind === 'house' && b.area > 45) || b.kind === 'school' || b.kind === 'municipal') {
+  if (b.chimney) addChimney(b.chimney[0], b.chimney[1], rx, rz, b.h + rise - 1.3, b.h + rise + 0.95, b.id, out.dark, tone(Number(b.chimney[2].replace('#', '0x'))));
+  else if ((b.kind === 'house' && b.area > 45) || b.kind === 'school' || b.kind === 'municipal') {
     const t = 0.5 + (b.id % 2 ? 1 : -1) * Math.max(0, 0.5 - pull / length) * (0.35 + (b.id % 5) * 0.1);
     const s = Math.min(0.45, span * 0.2);
     addChimney(e0[0] + (e1[0] - e0[0]) * t - rz * s, e0[1] + (e1[1] - e0[1]) * t + rx * s, rx, rz, b.h + rise - s * slope - 0.4, b.h + rise + 0.75, b.id, out.dark);
   }
 }
 
-function addChimney(x: number, z: number, dx: number, dz: number, y0: number, y1: number, id: number, out: MeshBucket): void {
-  out.box(x, z, dx, dz, 0.3, 0.23, y0, y1, CHIMNEYS[id % CHIMNEYS.length]);
+/** Colour of a wall under the end of the ridge, if a photo shows it unlike the rest. */
+function gableTone(b: BuildingData, nx: number, nz: number): THREE.Color | null {
+  const w = b.wings?.[0];
+  if (!b.gable || !w) return null;
+  const [rx, rz] = [w[2] - w[0], w[3] - w[1]];
+  return Math.abs(nx * rx + nz * rz) > 0.8 * Math.hypot(rx, rz) ? new THREE.Color(b.gable) : null;
+}
+
+function addChimney(x: number, z: number, dx: number, dz: number, y0: number, y1: number, id: number, out: MeshBucket, colour = CHIMNEYS[id % CHIMNEYS.length]): void {
+  out.box(x, z, dx, dz, 0.3, 0.23, y0, y1, colour);
   out.box(x, z, dx, dz, 0.36, 0.29, y1, y1 + 0.08, CAP);
   out.box(x, z, dx, dz, 0.1, 0.1, y1 + 0.08, y1 + 0.28, DARK);
 }

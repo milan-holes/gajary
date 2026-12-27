@@ -36,6 +36,8 @@ player unless the clock itself has jumped.
 - F has a drink with those at night (0.35, see [Drinking](minigames.md#drinking)) or a chat; anglers and children answer.
 - The lamp of each group is one of the lights of `DayNight.lanterns`.
 
+`FireTrack` ([firemen](../places/more-feasts.md)) and `Zabava` ([dance](reputation.md#courting)) are daily scenes too. A scene that keeps the player busy (`busy`) is never closed under their feet.
+
 ## The kľakanica
 
 A bogey of the region. The user pointed to Encyclopaedia Beliana; that entry **could not be read** (the site is not reachable from here). The one source found, the entry
@@ -47,3 +49,11 @@ evening bell and catches children who are still outside. It does not describe he
 - Whoever she catches wakes at dawn in bed or on the bench (`Home.blackout`), up to €30 poorer. Nobody is hurt.
 
 See also [Swimming, fishing and animals](nature.md) and [Testing](../guides/testing.md).
+
+## Kindergarten
+
+Wished by the user on 2026-12-27: small children around the kindergarten on Hlavná (`Kindergarten.ts`). From eight to five they ride balance bikes on the traffic ground, dig in the sand, go down the slide, play tag and walk along a rope; two grown-ups mind them.
+Nobody can hit or run over them. The hours are a **guess**, and they also play in rain and snow (simplified).
+
+The garden (`GARDEN`, `buildKindergarten` in `Decorations.ts`): places of the slide, the sand pit and the paved traffic ground are read off the orthophoto, within half a metre; which toys they are is a **guess**. The map had a shed across the paved way and seven
+cadastral lines through the garden; both were wrong by the same photo and are gone.

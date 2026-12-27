@@ -45,9 +45,9 @@ export class Silvester extends Scene {
     const f = FEASTS.find((q) => q.id === 'silvester')!;
     super(host, f, { x: f.x, z: f.z }, 140);
     this.works = new Fireworks((what, x, z, size) => host.bang(what, x, z, size));
-    this.wine = this.spot(7, 0.5);
-    this.battery = this.spot(9, -2.1);
-    const kit = new Kit(), pot = this.spot(8.5, 1.45), y = (p: { x: number; z: number }) => Math.atan2(f.x - p.x, f.z - p.z);
+    this.wine = this.ring(7, 0.5);
+    this.battery = this.ring(9, -2.1);
+    const kit = new Kit(), pot = this.ring(8.5, 1.45), y = (p: { x: number; z: number }) => Math.atan2(f.x - p.x, f.z - p.z);
     tent(kit, this.wine.x, this.wine.z, y(this.wine), 0x24406e, [0x8a1c2c, 0x8a1c2c, 0xd9a33a, 0x8a1c2c]);
     grill(kit, pot.x, pot.z, y(pot));
     // A battery of rockets, in a box and in bottles
@@ -67,7 +67,7 @@ export class Silvester extends Scene {
   }
 
   /** Free ground about `r` metres from the middle, as near to this direction as there is any. */
-  private spot(r: number, dir: number): { x: number; z: number } {
+  private ring(r: number, dir: number): { x: number; z: number } {
     const { world } = this.host, { x, z } = this.feast;
     for (let i = 0; i < 40; i++) {
       const a = dir + Math.ceil(i / 2) * 0.16 * (i % 2 ? 1 : -1), p = { x: x + Math.sin(a) * r, z: z + Math.cos(a) * r };

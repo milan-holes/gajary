@@ -13,7 +13,7 @@ tracks: [tests/**/*.ts, eslint.config.js, vitest.config.ts, vitest.browser.confi
 | `npm run typecheck` | TypeScript for the game, the tests and the offline worker | 10 s |
 | `npm run lint` | ESLint with the recommended typed rules plus a few of our own; no rules on layout | 15 s |
 | `npm test` | Unit tests without a browser (`tests/unit`) | 30 to 80 s, by load |
-| `npm run test:browser` | Plays the real game in headless Chromium (`tests/browser`), three files side by side | 60 s |
+| `npm run test:browser` | Plays the real game in headless Chromium (`tests/browser`), the files side by side | 60 s |
 | `npm run check` | All of it | 2 to 3 min |
 
 The browser test needs Chromium once: `npx playwright install chromium`.
@@ -36,6 +36,8 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `range`: the shooting range stands where the club says, lanes free, nobody gets into the line of fire, points and prizes. `routes`: directions to every address and travel place, turns, planning anew.
 - `daily`: the ice bears, the rinks fit on the ponds, a goal counts only from the front, both hockey teams get the puck; free ways for the school children, places of anglers and night groups; the kľakanica catches walkers and loses runners; animals stay in their woods.
 - `school`: every room of the school can be reached, the track is free and 120 m long, rules of the lap and the long jump, the small goal counts, free ways for the children. `windows` also holds the village-wide check: no window behind a neighbour, sheds with a door one can get to, no fence across a lane.
+- `report`: what the report function accepts and refuses, that pictures are shown in the issue and taken back if it fails, that the token stays out of the log. `sound`: the siren behind the map.
+- The browser tests of one file share a page. Clear what an earlier one may leave behind (`wantedLevel`, `calmDown()`, the place of the ball), or a test fails now and then.
 - `match` also holds the slide tackle (ball, foul, once per slide), where a long pass comes down and who gathers after a goal. `updates`: the hourly check and that one is asked once; `browser/feasts` opens the window.
 - `weather`: snow only in winter, rain only outside it, no feast is rained off, and roads stay drivable.
 - `damage`: bodywork is dented where it was hit, and a repair makes it whole. `dialect`: every Slovak word of the game that sounds different in Záhoráčtina is in the dictionary of `src/zahoractina.ts`; new texts often need new words there. `feasts`: the calendar, the rides and the places of the traditions. `coaster`: it gets round, how fast, how long and at how many g. `tank`: its place, turning, aim, reloading and what a shell does. `windows`: no inhabited building without any.
@@ -43,11 +45,16 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `browser/game`: start at a chosen place, walk, drive, wake a drunk, lose a fight, hit a villager, play a match, meet a roadblock, start and stop a mission,
   swim, catch a fish, climb the wall of the football ground, steal a scooter from its rider, see through the character's eyes, hide the mission box, meet the drunks of the night,
   open the report form, follow directions to an address, note down a place with a picture, shoot a series at the range, switch to English, be arrested, ride into a canal; no error may appear.
-- `browser/feasts`: the seven [traditions](../places/traditions.md), a fight at each (people run, no child is hit, all come back), the whip at Easter, sweets at Halloween, midnight on New Year's Eve, the weather key, a boat on the Morava, the autocross, the podium, a rumour from bench to bench, stealing and firing the tank, and the icon on the use button in six situations.
+- `browser/feasts`: the [traditions](../places/traditions.md), a fight at each (people run, no child is hit, all come back), the whip at Easter, sweets at Halloween, midnight on New Year's Eve, the weather key, a boat on the Morava, the autocross, the podium, a rumour from bench to bench, stealing and firing the tank, and the icon on the use button in six situations.
 - `browser/feasts` also drinks at U Čermáka until the lights go out, buys the house, sleeps and watches television, buys at the market and ploughs a field.
 - `browser/feasts` also goes shopping in the COOP: in through the door, pay, and walk out with an unpaid basket.
 - `browser/feasts` also keeps the ball at the feet, plays hockey on Habán, looks for the children at school, enters the south wing and the canteen, drinks with the group at the church, and is caught by the kľakanica.
 - `browser/village`: a second player on a real connection, a gate, doorbells, gossipers, a fight to the ground, beer and blur, both minigames, news, remembered settings.
+
+- `pub`: rules of faraón and chess, positions counted against published numbers, cards of others stay hidden. `friends`: who gets a seat, what a room refuses. `playlist`: which links are YouTube's. `duel`: blows, blocks, combos and the finish of [na férovku](../architecture/fair-fight.md).
+- `browser/friends`: two real browsers play cards, chess and football and run the fire attack with each other; the PeerJS service is a stand-in. `browser/fun`: the playlist with a stand-in for YouTube, supporters, the kindergarten, a fair fight won and one given up.
+
+- `life`: reputation, the shared knacks, fire attack, wedding, decree of the mayor, courting and election. `browser/life` plays the three new feasts, a courtship and a campaign from beginning to end, each with a hand that never misses: it shows that they can be finished, not how hard they are.
 
 On the first run they found four fast-travel points inside walls.
 
@@ -57,7 +64,7 @@ On the first run they found four fast-travel points inside walls.
   village from the church.
 - The browser test refuses the game's wish to catch the mouse. Headless Chromium with a caught mouse keeps its compositor thread at 100 % and grows without end; key presses then take up to a minute (measured 2026-12-25, not a fault of the game).
   A run cut off half-way leaves a `node (vitest` process that keeps a core busy; stop it.
-- `tests/browser/open.ts` opens the game for all three files. It replaces two exact strings in `src/main.ts` to hold the clock, and lets time pass with `window.pass(seconds)`. It starts its own web server and
+- `tests/browser/open.ts` opens the game for all files. It replaces two exact strings in `src/main.ts` to hold the clock, and lets time pass with `window.pass(seconds)`. It starts its own web server and
   loads nothing from the internet.
 
 ## Checks by hand
@@ -68,13 +75,17 @@ render, read the canvas. Not covered by tests: draw calls ([Performance](../arch
 
 ## Traps
 
+- Days in tests count feasts: with a new feast in `FEASTS` every fixed day number after it moves (`day: 8` is New Year's Eve since 2026-12-27).
+- Prices follow the reputation, which earlier tests of the same page have changed. Set `respect` before counting money.
 - Now and then a picture taken with `page.screenshot` never comes back although the page answers. Take it again, or read the page instead.
 - Without a graphics card blurred panels, animations and frames eat all time; the browser test switches them off. Remove `DISPLAY` and `WAYLAND_DISPLAY` under WSL.
 - A web server inside a test worker hangs. It runs in the global set-up instead.
 - A test run that is killed can leave a spinning `node (vitest)` or Chromium behind. That makes the next run look like a hang: `pgrep -af vitest`.
 - Do not run the unit tests and the browser tests at the same time: the walks across the village then run out of time.
 - The tests of `browser/game` build on each other. One that failed only now and then was a real fault: whoever was knocked out still reeled after waking up. Look for the cause before adding a wait.
-- `three` and the game share one page: at most three browser runs side by side.
+- `three` and the game share one page: at most three browser runs side by side (`maxWorkers`). With five on 2026-12-27 they starved each other and tests failed by chance.
+- Chance plays along in the browser tests: by day the two teams practise at the football ground and take the ball away, a stray dog or a parked car may come before what `F` was meant for. Clear the police and choose an hour or a place where nobody else is.
+- A friend was once in a while refused right after getting a seat (twice in some fifteen runs). Why the refusal came is **not known**; since then a guest ignores one that comes after the seat (`Room.ts`).
 - Let every unit test file keep its own process: with `isolate: false` the walks across the village did not finish in 100 s.
 - A door 1 m wide needs a grid finer than 0.5 m, else the room behind counts as closed.
 - Look at the time stamp of a picture before judging it; an old one was mistaken for a new one twice.

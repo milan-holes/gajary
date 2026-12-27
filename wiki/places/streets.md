@@ -40,6 +40,15 @@ Rebuilt on 2026-12-25 in `src/world/SeenHouses.ts` after the user said they diff
   dish on 17. The gables of the other pairs on the north side copy number 15: **estimated**, because the pairs are one series.
 - **Mládežnícka:** roofs of 7, 13, 14, 15 with its lean-to, 17, 32 and 34 (one roof), 40 and the sheds beside 37, and of Športová 33A, were read on 2026-12-27 from [Esri aerial photos](../sources/state-survey-data.md#esri-world-imagery-over-gajary) (`SEEN_ROOFS`). Garages beside 11, 29, 35 and 37 and at 28 and the gates of 1, 8 and 14 were [read there too](../data/ways-in.md). 21 has a blank cream wall, then coping, brown door, white pillar, orange and grey gate; 23 a weathered gable with one dark hatch and no flowers.
 
+## The corner of Skuteckého and Mládežnícka
+
+Rebuilt on 2026-12-27 after issue 5 with two street pictures of July 2026 from the user, compared by eye and not stored. **Observed:** Skuteckého 90 (white front with three windows, bare grey gable with two small holes, brick chimney, two roof windows),
+grey concrete wall with a hedge behind it, low brick fence with railing, orange pillars, brown gate, loudspeaker post, line pole and cabinet; walls and roofs of Mládežnícka 2 and 4 (red tiles on 4, which the aerial photo still shows darker).
+**Measured** on the orthophoto within about half a metre: the line of wall, fence and gate, chimneys, pole and the concrete path. **Estimated:** heights, damp patches, the place of the loudspeaker post along the wall.
+`gable`, `chimney` in `OBSERVED` and `SEEN_FENCES` were added for it.
+
+## Seen on other pictures
+
 Added on 2026-12-25 from the other pictures, also **observed**: Gagarinova 17 (one window and a small one in the gable), 36 (two windows, juniper), 38
 (weathered gable), grey gate between 36 and 38; Štefánikova 12 (gable with one window, framed brown gate, cellar windows); Hlavná 217 (flower garden instead
 of a fence); Pivovar 2 (caravan, which the survey took for a building); Levárska (sheet-metal fence without a gap); Továrenská 2 (hipped roof, low railing);
