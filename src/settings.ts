@@ -71,6 +71,8 @@ export interface Settings extends Detail {
   /** Best time for three laps of autocross, in seconds. */
   bestAutocross: number;
   bestBeer: number;
+  /** The player has bought the house in Pivovar. */
+  house: boolean;
 }
 
 export const VIEWS = ['classic', 'first', 'close', 'high'] as const;
@@ -99,7 +101,7 @@ function load(): Settings {
     ...PRESETS[autoPreset()], quality: 'auto', lang: 'zah', langPicked: false, adaptive: true, touch: 'auto', sensitivity: 1, fps: false,
     missionBox: true, nightDrunks: false, camera: 'classic',
     hero: 'driver', name: '', spawn: 'church', radio: 0, day: 0, weather: 'auto', satellite: true, zoom: 1,
-    online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestAutocross: 0, bestBeer: 0,
+    online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestAutocross: 0, bestBeer: 0, house: false,
   };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Settings>;

@@ -172,6 +172,8 @@ class GtaGajaryGame {
         setSettings({ spawn: (pill as HTMLElement).dataset.spawn! });
       });
     });
+    document.querySelector('[data-spawn="home"]')!.classList.toggle('hidden', !settings.house);
+    if (!settings.house && settings.spawn === 'home') settings.spawn = 'church';
     this.markSpawn();
     document.getElementById('game-quit')!.addEventListener('click', () => this.command('KeyX'));
     document.querySelectorAll<HTMLElement>('[data-lang]').forEach((b) => b.addEventListener('click', () => setSettings({ lang: b.dataset.lang as Lang })));
@@ -951,6 +953,7 @@ class GtaGajaryGame {
   /** F: whatever is at hand comes first, vehicles last. */
   private use(): void {
     const { x, z } = this.playerPeds.state;
+    if (this.activities.home.busy) return void this.activities.use(x, z, 0, false);
     if (this.playerPeds.lying || this.playerPeds.isClimbing) return;
     if (!this.activeVehicle && !this.riding) {
       if (this.playerPeds.perch) return void this.activities.use(x, z, 0, false);
@@ -1143,6 +1146,7 @@ class GtaGajaryGame {
       get day() { return game.dayNight.day; },
       get wet() { return game.sinceSwim < 25; },
       get sky() { return game.weather.snow > 0.2 ? 'snow' : game.weather.rain > 0.2 ? 'rain' : 'dry'; },
+      get clouds() { return game.weather.sky; },
       setHour: (h) => this.dayNight.set(h),
       banner: (title, text, ms) => this.hud.showBanner(title, text, ms),
       addWanted: (stars) => this.addWanted(Math.max(stars, this.wantedLevel)),
@@ -1256,6 +1260,7 @@ class GtaGajaryGame {
     stick.offer('turbo', this.activities.race.running && this.activities.race.boosts);
     stick.offer('fire', Boolean(this.activeVehicle?.tank));
     if (space && !this.jumpHeld && this.activities.beer.contest) this.activities.gulp();
+    if (space && !this.jumpHeld) this.activities.home.zap();
     if (space && !this.jumpHeld) this.activities.feasts.heave();
     if (this.playerPeds.perch) this.followRide(dt);
     else this.rideYaw = null;
@@ -1557,6 +1562,7 @@ class GtaGajaryGame {
       prompt = null;
       this.action = this.activities.leaving;
       if (this.activities.beer.contest) jump = { use: 'beer', text: tr('Dúšok', 'Gulp') };
+      else if (this.activities.home.watching) jump = { use: 'tv', text: tr('Iný program', 'Another channel') };
       else if (this.activities.feasts.pulling) jump = { use: 'muscle', text: tr('Ťahať', 'Pull') };
     }
     const done = this.action ?? jump;
@@ -1708,6 +1714,14 @@ class GtaGajaryGame {
       const dirZ = -Math.cos(rad);
       this.camera.position.set(t.x, t.y, t.z);
       this.camera.lookAt(t.x + dirX * 40, t.y, t.z + dirZ * 40);
+      return;
+    }
+
+    const { eye } = this.activities.home;
+    if (eye) {
+      this.playerPeds.hideHead(true);
+      this.camera.position.copy(eye.from);
+      this.camera.lookAt(eye.to.x, eye.to.y, eye.to.z);
       return;
     }
 

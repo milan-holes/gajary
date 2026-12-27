@@ -42,6 +42,7 @@ describe('map', () => {
     const at: Record<keyof typeof ENTERABLE, [number, number]> = {
       hall: [86.5, -20], farewell: [262, -345], pub: [-48, -590], stand: [-100, -600], shed: [-115, -647], coop: [88, 64], coopEast: [445, -190],
       school: [180, 0], schoolLobby: [208, 0], schoolLink: [205, 5], gymChanging: [215, 15], gym: [235, 15],
+      cermak: [385, 180], kino: [-68, -26], home: [-603, 19],
     };
     for (const [name, id] of Object.entries(ENTERABLE)) {
       const b = map.buildings.find((q) => q.id === id);

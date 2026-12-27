@@ -82,7 +82,8 @@ dôchodok=dúchodek nikde=nihde spieva=zpívá nejde=nejde našiel=našeu vestou
 prechladneš=nastydneš daždi=déšči neklame=neuže čiapku=čepicu berie=bere zaujímalo=zajímauo nepostavia=nepostaví napiekla=napékua pôst=púst
 dedine=dzedzine počúval=posúchau počúvala=posúchaua ďalších=dalších lavičkách=uavičkách nevadí=nevadzí zabudnúť=zapomnít kolá=koua pódiu=pódzijum
 kapely=kapeue tlieskajú=tleskajú
- dverami=dverama vrátil=vrácil regálov=regálú dovidenia=dovidzeňá
+dverami=dverama vrátil=vrácil regálov=regálú dovidenia=dovidzeňá
+priniesol=prinésu kostolom=kostelem dosť=dost chuť=chut tabuľa=tabua telku=telku plná=puná masťou=mascú cibuľou=cibulú placky=puacky horčicou=horčicú vstať=stat
 `;
 
 /** Words the sound rules would spoil: names, loan words and everyday words people say the Slovak way. */

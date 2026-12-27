@@ -1,5 +1,8 @@
 {
   "next": [
+    { "type": "feat", "sk": "Hostinec U Čermáka je otvorený: pivo, víno, borovička aj kofola. Kto to preženie, vidí rozmazane a zobudí sa doma, alebo na stole pred kostolom.", "en": "U Čermáka pub is open: beer, wine, borovička and Kofola. Whoever overdoes it sees a blurry world and wakes up at home, or on a table in front of the church." },
+    { "type": "feat", "sk": "Na Pivovare si môžeš kúpiť dom: vyspíš sa v ňom, najéš a pozrieš telku s RTVS, Markízou a JOJ-kou, aj Farmár hľadá ženu.", "en": "You can buy a house in Pivovar: sleep there, eat, and watch RTVS, Markíza and JOJ, even Farmer Wants a Wife." },
+    { "type": "feat", "sk": "Do Pizzerie Kino sa dá vojsť a dať si pizzu.", "en": "You can walk into Pizzeria Kino and have a pizza." },
     { "type": "feat", "sk": "Mapa sa dá približovať a posúvať, zblízka ukáže čísla domov a dá sa v nej hľadať ulica a číslo.", "en": "The map can be zoomed and dragged, shows house numbers close up, and finds a street and number." },
     { "type": "feat", "sk": "Každý dom s číslom má tabuľku so skutočným orientačným aj súpisným číslom.", "en": "Every numbered house has a plate with its real street and register numbers." },
     { "type": "fix", "sk": "Hostinec U Čermáka, COOP Jednota na Záhradnej a obecný úrad majú správne adresy.", "en": "U Čermáka pub, COOP Jednota on Záhradná and the municipal office have their correct addresses." },

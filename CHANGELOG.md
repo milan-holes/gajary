@@ -6,6 +6,9 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 
 ### New
 
+- U Čermáka pub is open: beer, wine, borovička and Kofola. Whoever overdoes it sees a blurry world and wakes up at home, or on a table in front of the church.
+- You can buy a house in Pivovar: sleep there, eat, and watch RTVS, Markíza and JOJ, even Farmer Wants a Wife.
+- You can walk into Pizzeria Kino and have a pizza.
 - The map can be zoomed and dragged, shows house numbers close up, and finds a street and number.
 - Every numbered house has a plate with its real street and register numbers.
 - You can pick a fight at the customs and feasts: people scream and run, some hit back, and later everybody returns.

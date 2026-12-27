@@ -464,5 +464,52 @@ describe('customs, rides and what else is new', () => {
     expect(r).toEqual({ outside: 'enter', inside: 'coop', floor: 0.3, taken: 4, till: 'basket', paid: { cash: 94, better: true, left: 0, stars: 0 }, way: 'exit', thief: { room: null, stars: 1 } });
   });
 
+  it('drinks at U Čermáka until the lights go out: on the table by the church, or at home for whoever has bought the house', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, s = g.playerPeds.state, { world, activities: a } = g;
+      const go = (p: { x: number; z: number }) => { g.fastTravel(p.x, p.z, ''); window.pass(0.4); }, F = (t = 0.3) => { g.command('KeyF'); window.pass(t); };
+      const round = () => {
+        g.dayNight.set(15);
+        a.drinking.level = 0;
+        go(world.bars[0].spots.find((q) => q.dish === 'spirit')!);
+        let glasses = 0, blurred = false;
+        while (!a.home.busy && glasses < 20) { F(); glasses++; blurred ||= g.renderer.domElement.style.filter.includes('blur'); g.swim(); }
+        window.pass(3);
+        const bed = g.playerPeds.bed, where = world.roomAt(s.x, s.z)?.id ?? null, hour = Math.round(g.dayNight.hour);
+        F();
+        return { glasses, blurred, asleep: bed !== null, where, hour, church: Math.hypot(s.x, s.z - 20) < 30, up: g.playerPeds.bed === null && !a.home.busy };
+      };
+      g.cash = 100;
+      go(world.home.board);
+      F();
+      const poor = g.cash;
+      const table = round();
+      g.cash = 1500;
+      go(world.home.board);
+      F();
+      const bought = g.cash;
+      s.hp = 40;
+      go(world.home.fridge);
+      F();
+      const fed = s.hp >= 75;
+      go(world.home.sofa.up);
+      F();
+      const tv = [a.home.watching, a.home.panel()!.line.split(' ')[0]];
+      a.home.zap();
+      tv.push(a.home.panel()!.line.split(' ')[0]);
+      F();
+      go(world.home.bed.up);
+      const day = g.dayNight.day;
+      F(3);
+      const morning = [g.dayNight.day - day, Math.round(g.dayNight.hour), Math.round(s.hp)];
+      F();
+      return { poor, table, bought, fed, tv, morning, home: round() };
+    });
+    expect(r).toEqual({
+      poor: 100, table: { glasses: 5, blurred: true, asleep: true, where: null, hour: 22, church: true, up: true }, bought: 300, fed: true,
+      tv: [true, 'RTVS', 'MARKÍZA'], morning: [1, 7, 100], home: { glasses: 5, blurred: true, asleep: true, where: 'home', hour: 22, church: false, up: true },
+    });
+  });
+
   it('did all this without an error', () => expect(faults).toEqual([]));
 });

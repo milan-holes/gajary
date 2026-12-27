@@ -5,6 +5,7 @@ import { pointInPolygon } from './Footprint';
 import { Kit, type Place } from './Kit';
 import { buildSchool } from './School';
 import { buildShops, type ShopPlan } from './Shops';
+import { buildVenues, type BarPlan, type HomePlan } from './Venues';
 
 type Pt = [number, number];
 
@@ -33,6 +34,7 @@ export interface Room {
 export const ENTERABLE = {
   hall: 69871494, farewell: 7000002366, pub: 7000001441, stand: 69872391, shed: 69872333, coop: 69871708, coopEast: 69871937,
   school: 69871633, schoolLobby: 7000001888, schoolLink: 7000001890, gymChanging: 7000001887, gym: 69871189,
+  cermak: 69871118, kino: 904706064, home: 771889647,
 } as const;
 export const ENTERABLE_IDS = new Set<number>(Object.values(ENTERABLE));
 
@@ -188,7 +190,7 @@ export function block(g: Place, addWall: AddWall, w: number, h: number, d: numbe
  * photographs where those show them. What is known from inside: the hall has a stage where balls are held, a kitchen
  * renovated in grey tiles and steel, and the village library; how they lie inside the walls is a reconstruction.
  */
-export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x: number; y: number; z: number }[]): { kits: { kit: Kit; near: boolean }[]; rooms: Room[]; platforms: Platform[]; pub: PubPlan | null; doors: Door[]; shops: ShopPlan[]; signs: THREE.Group } {
+export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x: number; y: number; z: number }[]): { kits: { kit: Kit; near: boolean }[]; rooms: Room[]; platforms: Platform[]; pub: PubPlan | null; doors: Door[]; shops: ShopPlan[]; bars: BarPlan[]; home: HomePlan | null; signs: THREE.Group } {
   doors = [];
   const signs = new THREE.Group();
   const out = new Kit(), inn = new Kit(true);
@@ -218,8 +220,9 @@ export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x:
   if (shed) rooms.push({ id: 'shed', sk: 'Prístrešok ŠK Gajary', en: 'ŠK Gajary shed', pts: shed, top: 3.9 });
   rooms.push(...buildSchool(out, inn, addWall, lamps, outline));
   const { rooms: shopRooms, shops } = buildShops(map, out, inn, addWall, lamps, signs);
-  rooms.push(...shopRooms);
-  return { kits: [{ kit: out, near: false }, { kit: inn, near: true }], rooms, platforms, pub: plan, doors, shops, signs };
+  const venues = buildVenues({ map, out, inn, addWall, signs }, lamps);
+  rooms.push(...shopRooms, ...venues.rooms);
+  return { kits: [{ kit: out, near: false }, { kit: inn, near: true }], rooms, platforms, pub: plan, doors, shops, bars: venues.bars, home: venues.home, signs };
 }
 
 /** Spoločenský dom, Skuteckého 59. Local frame: X from the west gable eastwards, Z from the north side southwards. */

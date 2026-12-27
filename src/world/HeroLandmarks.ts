@@ -413,21 +413,14 @@ export function buildPhase2HeroLandmarks(
       g.add(p);
     }
 
-    // Front as in the Gráfova 1 frame: brick plinth, dark windows, a glazed double door, log tables
+    // Front as in the Gráfova 1 frame: brick plinth and log tables; windows and door are in Venues.ts
     const part = (w: number, ph: number, d: number, x: number, y: number, z: number, color: number) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, ph, d), new THREE.MeshLambertMaterial({ color }));
       m.position.set(x, y, z);
       m.castShadow = true;
       g.add(m);
     };
-    part(obb.lenX * 0.96, 0.55, 0.06, 0, 0.28, frontZ + 0.02, 0x9a5b45);
-    for (const x of [-0.4, -0.26, -0.13, 0.13, 0.27, 0.41].map((k) => k * obb.lenX)) {
-      part(1.5, 1.35, 0.06, x, 1.65, frontZ + 0.03, 0xeceae4);
-      part(1.34, 1.19, 0.08, x, 1.65, frontZ + 0.04, 0x2b343b);
-      part(0.06, 1.19, 0.1, x, 1.65, frontZ + 0.04, 0xeceae4);
-    }
-    part(1.8, 2.3, 0.08, 0, 1.15, frontZ + 0.05, 0xeceae4);
-    for (const x of [-0.43, 0.43]) part(0.7, 2.05, 0.1, x, 1.12, frontZ + 0.06, 0x2b343b);
+    for (const s of [-1, 1]) part(obb.lenX * 0.43, 0.55, 0.06, s * obb.lenX * 0.265, 0.28, frontZ + 0.02, 0x9a5b45);
     for (let i = 0; i < 7; i++) {
       const x = (i - 3) * (pergW / 7.2);
       if (i === 3) continue;
@@ -442,7 +435,7 @@ export function buildPhase2HeroLandmarks(
     const sign = new THREE.Mesh(
       new THREE.BoxGeometry(3.6, 0.75, 0.12),
       new THREE.MeshLambertMaterial({
-        map: textures.createSignTexture('PIZZERIA KINO', 'GRÁFOVÁ 1A • PIZZA', '#1d1e20', '#ffffff', '#c82829'),
+        map: textures.createSignTexture('PIZZERIA KINO', 'GRÁFOVA 1A • PIZZA', '#1d1e20', '#ffffff', '#c82829'),
       })
     );
     sign.position.set(0, h + 1.1, frontZ - 0.5);

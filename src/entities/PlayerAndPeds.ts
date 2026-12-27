@@ -179,6 +179,8 @@ export class PlayerAndPeds {
   public chair: { x: number; z: number; y: number; yaw: number; sip: number } | null = null;
   /** Rides in something that moves, for instance a swan of the carousel: the feet are at the origin of this object. */
   public perch: THREE.Object3D | null = null;
+  /** Asleep on the back in a bed or on a table: where the feet are, how high it is, and which way they point. */
+  public bed: { x: number; y: number; z: number; yaw: number } | null = null;
   /** How they hold themselves there; sitting if nothing is said. */
   public perched: ((body: Humanoid, time: number) => void) | null = null;
   /** Dances, pushes or weeps for so many seconds; the first step ends it. */
@@ -654,7 +656,7 @@ export class PlayerAndPeds {
   }
 
   public get lying(): boolean {
-    return this.down > 0;
+    return this.down > 0 || this.bed !== null;
   }
 
   /** 0 … 100, shown while it is not full. */
@@ -718,6 +720,16 @@ export class PlayerAndPeds {
       else this.body.sit(this.clock, 0.47);
       return;
     }
+    if (this.bed) {
+      const b = this.bed;
+      Object.assign(state, { x: b.x, y: Math.max(0, b.y - 0.6), z: b.z, vy: 0 });
+      this.body.sleep(this.clock);
+      // The feet are the origin of the body; the middle of the sleeper lies over the place
+      this.playerMesh.position.set(b.x, b.y, b.z);
+      this.playerMesh.rotation.set(-Math.PI / 2, b.yaw, 0, 'YXZ');
+      return;
+    }
+    if (this.playerMesh.rotation.order !== 'XYZ') this.playerMesh.rotation.set(0, state.yaw, 0, 'XYZ');
     if (this.chair) {
       const c = this.chair;
       Object.assign(state, { x: c.x, y: c.y, z: c.z, vy: 0 });

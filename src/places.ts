@@ -13,6 +13,9 @@ export interface TravelPlace {
 /** Where the player wakes up after a lost fight: in front of the health centre on Skuteckého. */
 export const CLINIC = { x: 65, z: -60, yaw: 0.4 };
 
+/** Table on the square in front of the church, where whoever has no bed wakes up after far too much; `up`: where they get off it. */
+export const BLACKOUT_TABLE = { x: -9.2, z: 41.4, yaw: 1.97, up: { x: -9.4, z: 43 } };
+
 /** The buttons on the start screen; `id` is the `data-spawn` of the button in index.html. */
 export const SPAWNS: TravelPlace[] = [
   { id: 'church', icon: '⛪', x: -24, z: 38, yaw: 0.4, sk: 'Kostol Zvestovania Pána & Hlavná', en: 'Church of the Annunciation & Hlavná' },
@@ -27,13 +30,16 @@ export const SPAWNS: TravelPlace[] = [
   { id: 'templ', icon: '🎡', x: -33, z: -181, yaw: 1.2, sk: 'Templ — kolotoče', en: 'Templ — the fair' },
   { id: 'morava', icon: '🚤', x: -4364, z: 178, yaw: -2.2, sk: 'Rieka Morava — prístav a lodenica', en: 'River Morava — harbour and boathouses' },
   { id: 'autocross', icon: '🏁', x: -1700, z: 515, yaw: -0.5, sk: 'Autokros — trať', en: 'Autocross track' },
+  { id: 'home', icon: '🏠', x: -601.5, z: 27.5, yaw: 3.05, sk: 'Tvoj dom na Pivovare', en: 'Your house in Pivovar' },
   { id: 'bunker', icon: '🪖', x: -385, z: -632, yaw: 1.5, sk: 'WWII Bunker LV/147', en: 'WWII bunker LV/147' },
 ];
 
 /** Fast travel in the big map. */
 export const TRAVEL: TravelPlace[] = [
   { id: 'church', icon: '⛪', sk: 'Kostol Zvestovania Pána', en: 'Church of the Annunciation', x: -24, z: 38 },
-  { id: 'pizzeria', icon: '🍕', sk: 'Pizzeria Kino', en: 'Pizzeria Kino', x: -66, z: -12 },
+  { id: 'pizzeria', icon: '🍕', sk: 'Pizzeria Kino (dnu)', en: 'Pizzeria Kino (inside)', x: -66, z: -12 },
+  { id: 'home', icon: '🏠', sk: 'Dom na Pivovare — na predaj, alebo už tvoj', en: 'House in Pivovar — for sale, or already yours', x: -601.5, z: 27.5, yaw: 3.05 },
+  { id: 'cermak', icon: '🍺', sk: 'Hostinec U Čermáka (dnu)', en: 'U Čermáka pub (inside)', x: 374, z: 177, yaw: 1.3 },
   { id: 'fire', icon: '🚒', sk: 'DHZO Gajary (Hasiči)', en: 'DHZO Gajary (fire brigade)', x: 16.7, z: -39.8 },
   { id: 'office', icon: '🏛️', sk: 'Obecný úrad & Pošta', en: 'Municipal & post office', x: 81, z: 117.6 },
   { id: 'coop', icon: '🛒', sk: 'COOP Jednota Centrum', en: 'COOP Jednota Centre', x: 88, z: 92, yaw: 0.4 },

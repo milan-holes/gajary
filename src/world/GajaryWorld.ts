@@ -5,6 +5,7 @@ import type { TextureBundle, WallStyle } from '../textures';
 import type { Feast } from '../gameplay/Calendar';
 import { SatelliteGround } from './SatelliteGround';
 import { HERO_BUILDING_IDS, OWN_FRONT_IDS, ownFrontOf, buildPhase2HeroLandmarks } from './HeroLandmarks';
+import type { BarPlan, HomePlan } from './Venues';
 import { Addresses } from './Addresses';
 import { MapIndex, MeshBucket, addBuilding, closestOnSegment, plateOf, pointInPolygon, type HouseFront } from './Footprint';
 import { buildBarriers, type AddWall } from './Fences';
@@ -125,6 +126,9 @@ export class GajaryWorld {
   /** Counter and table of the pub that can be entered. */
   public pub: PubPlan | null = null;
   public addresses!: Addresses;
+  /** Counters where drinks are sold, and the house one can buy. */
+  public bars: BarPlan[] = [];
+  public home: HomePlan | null = null;
   /** Shops with shelves and a till. */
   public shops: ShopPlan[] = [];
   /** Doors of the houses one can enter. */
@@ -1046,6 +1050,8 @@ export class GajaryWorld {
     this.rooms.push(...inside.rooms);
     this.pub = inside.pub;
     this.shops = inside.shops;
+    this.bars = inside.bars;
+    this.home = inside.home;
     this.doors = inside.doors;
     this.group.add(inside.signs);
     this.platforms.push(...inside.platforms);

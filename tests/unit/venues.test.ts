@@ -1,0 +1,79 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import type { GajaryWorld } from '../../src/world/GajaryWorld';
+import { MENU, morning } from '../../src/gameplay/BarRules';
+import { Drinking, FLOORED, TIPSY } from '../../src/gameplay/Drinking';
+import { STATIONS, long, onAir } from '../../src/gameplay/Shows';
+import { BLACKOUT_TABLE } from '../../src/places';
+import { reachable, village } from './map';
+
+describe('pub, pizzeria and the house for sale', () => {
+  let world: GajaryWorld, near: (p: { x: number; z: number }) => boolean;
+  beforeAll(async () => {
+    ({ world } = await village());
+    const onFoot = reachable(world, 0.38, 0.3);
+    near = ({ x, z }) => [-0.4, 0, 0.4].some((a) => [-0.4, 0, 0.4].some((c) => onFoot(x + a, z + c)));
+  }, 180_000);
+
+  it('one walks in from the street and gets to everything the counters sell', () => {
+    expect(world.bars.map((b) => b.id)).toEqual(['cermak', 'kino']);
+    for (const b of world.bars) for (const s of b.spots) {
+      expect(world.roomAt(s.x, s.z)?.id, b.id).toBe(b.id);
+      expect(near(s), `${b.id}: ${s.dish}`).toBe(true);
+    }
+    expect(world.bars[0].spots.map((s) => s.dish)).toEqual(expect.arrayContaining(['beer', 'wine', 'spirit', 'kofola']));
+  });
+
+  it('bed, refrigerator, sofa and the board of the house can be reached', () => {
+    const h = world.home!;
+    for (const p of [h.board, h.door, h.bed.up, h.fridge, h.sofa.up]) expect(near(p)).toBe(true);
+    for (const p of [h.bed.up, h.fridge, h.sofa.up, h.tv]) expect(world.roomAt(p.x, p.z)?.id).toBe('home');
+    // From the sofa one looks at the screen, and the screen at the sofa
+    const dx = h.tv.x - h.sofa.x, dz = h.tv.z - h.sofa.z, d = Math.hypot(dx, dz);
+    expect((Math.sin(h.sofa.yaw) * dx + Math.cos(h.sofa.yaw) * dz) / d).toBeGreaterThan(0.98);
+    expect((Math.sin(h.tv.yaw) * dx + Math.cos(h.tv.yaw) * dz) / d).toBeLessThan(-0.98);
+  });
+
+  it('whoever gets off the table in front of the church stands on free ground', () => {
+    expect(near(BLACKOUT_TABLE.up)).toBe(true);
+    expect(world.resolveCircleCollision(BLACKOUT_TABLE.up.x, BLACKOUT_TABLE.up.z, 0.38).hit).toBe(false);
+  });
+});
+
+describe('the menu', () => {
+  it('beer blurs the picture first and knocks out later; a soft drink helps a little', () => {
+    const d = new Drinking();
+    let glasses = 0;
+    while (!d.drink(MENU.beer.strong)) {
+      glasses++;
+      if (glasses === 2) expect(d.level).toBeGreaterThan(TIPSY);
+    }
+    expect(glasses).toBeGreaterThan(5);
+    d.level = 1;
+    d.drink(MENU.kofola.strong);
+    expect(d.level).toBeLessThan(1);
+    d.level = 0.05;
+    expect(d.drink(MENU.pizza.strong)).toBe(false);
+    expect(d.level).toBe(0);
+    expect(FLOORED).toBeGreaterThan(TIPSY);
+  });
+
+  it('one gets up at seven, of the same day only after midnight', () => {
+    expect(morning(22)).toBe(31);
+    expect(morning(14)).toBe(31);
+    expect(morning(2)).toBe(7);
+  });
+});
+
+describe('television', () => {
+  it('has the three stations, and every picture and title comes round', () => {
+    expect(STATIONS.map((s) => s.name)).toEqual(['RTVS', 'MARKÍZA', 'JOJ']);
+    expect(STATIONS[1].shows.map((s) => s.title)).toContain('FARMÁR HĽADÁ ŽENU');
+    for (const s of STATIONS) {
+      const all = s.shows.reduce((sum, w) => sum + long(w), 0), seen = new Set<string>();
+      for (let t = 0; t < all; t += 0.5) { const a = onAir(s, t); seen.add(`${a.show.title} ${a.shot}`); }
+      expect(seen.size).toBe(s.shows.reduce((sum, w) => sum + w.shots.length + 1, 0));
+      expect(onAir(s, all + 1).show).toBe(s.shows[0]);
+      for (const w of s.shows) for (const shot of w.shots) if (shot.says !== undefined) expect(shot.who?.[shot.says]).toBeDefined();
+    }
+  });
+});
