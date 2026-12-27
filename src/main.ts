@@ -48,7 +48,8 @@ import { Navigator, type Goal } from './gameplay/Navigator';
 import { tr, translatePage, type Lang } from './i18n';
 import { CLINIC, SPAWNS } from './places';
 import { MARKET } from './gameplay/MarketRules';
-import { app, install, onApp, restart, startOffline } from './offline';
+import { app, install, later, onApp, restart, startOffline } from './offline';
+import { UpdateWindow } from './ui/UpdateWindow';
 import { CHOICES, SIGN } from './gameplay/WeatherRules';
 import { joinMorava, type MoravaData } from './world/Morava';
 import { joinRange, type RangeData } from './world/ShootingRange';
@@ -104,6 +105,7 @@ class GtaGajaryGame {
   private calendar!: CalendarPanel;
   private calm = matchMedia('(prefers-reduced-motion: reduce)');
   /** Seconds since the player was last hit; wounds close slowly after a while. */
+  private updates!: UpdateWindow;
   private sinceHurt = 99;
   /** Seconds since the player was in the water. */
   private sinceSwim = 99;
@@ -162,6 +164,7 @@ class GtaGajaryGame {
     this.calendar = new CalendarPanel(() => ({ day: this.dayNight.day, hour: this.dayNight.hour }), (f) => this.visit(f), () => this.started && this.captureMouse());
     bindAnalytics();
     this.sound.tune(settings.radio);
+    this.updates = new UpdateWindow(() => this.captureMouse());
     this.cameraZoom = settings.zoom;
     this.touch = new TouchControls({
       look: (dx, dy) => this.look(dx * 1.9, dy * 1.7),
@@ -199,22 +202,16 @@ class GtaGajaryGame {
     document.querySelectorAll<HTMLElement>('[data-spawn]').forEach((p) => p.classList.toggle('active', p.dataset.spawn === settings.spawn));
   }
 
-  /** Offer to install the game, and tell about a new version once it has been downloaded. */
+  /** Offer to install the game, and show that a new version waits. Asking about it in play is up to `updates`; it never starts by itself, because money and the running mission would be gone. */
   private followApp(): void {
     const button = document.getElementById('btn-install')!;
     button.addEventListener('click', () => void install());
     document.getElementById('btn-update')!.addEventListener('click', () => restart());
     document.getElementById('btn-update-hud')!.addEventListener('click', () => this.panel.open('app'));
     document.querySelectorAll('.for-online').forEach((e) => e.classList.toggle('hidden', !ONLINE));
-    let was = app.status;
     onApp(() => {
       button.classList.toggle('hidden', !app.installable);
       for (const id of ['update-note', 'btn-update-hud']) document.getElementById(id)!.classList.toggle('hidden', app.status !== 'update');
-      // Never restart by itself: money and the running mission would be gone
-      if (app.status === 'update' && was !== 'update' && this.started) {
-        this.hud.showBanner(tr('NOVÁ VERZIA HRY', 'NEW VERSION'), tr('Je stiahnutá — reštartuješ ju v nastaveniach ⚙️', 'Downloaded — restart it in the settings ⚙️'), 4000);
-      }
-      was = app.status;
     });
   }
 
@@ -276,8 +273,14 @@ class GtaGajaryGame {
   }
 
   private paused(): boolean {
-    return this.hud.isOverlayOpen() || this.panel.isOpen() || this.news.isOpen() || this.calendar.isOpen() || this.online.isOpen() || this.survey.isOpen();
+    return this.updates.isOpen() || this.hud.isOverlayOpen() || this.panel.isOpen() || this.news.isOpen() || this.calendar.isOpen() || this.online.isOpen() || this.survey.isOpen();
   }
+  /** Nothing is going on that a question would spoil. */
+  private get quiet(): boolean {
+    return !this.match.running && !this.missions.activeMission && !this.wantedLevel && !this.playerPeds.arrested && !this.playerPeds.lying && !this.playerPeds.underAttack && this.knockedOut <= 0
+      && !this.fishing.active && !this.activities.busy && this.shot === null && Math.abs(this.activeVehicle?.speed ?? 0) < 2;
+  }
+
 
   private showSatellite(): void {
     this.world.satellite.setVisible(settings.satellite);
@@ -537,6 +540,8 @@ class GtaGajaryGame {
     this.started = true;
     document.getElementById('splash-screen')!.classList.add('hidden');
     document.getElementById('hud')!.classList.remove('hidden');
+    // The start screen has offered the new version already
+    if (app.status === 'update') later();
 
     const preset = SPAWNS.find((p) => p.id === settings.spawn) ?? SPAWNS[0];
     this.playerPeds.state.x = preset.x;
@@ -894,8 +899,8 @@ class GtaGajaryGame {
   private bindControls(): void {
     window.addEventListener('keydown', (e) => {
       const code = e.code;
-      if (code === 'Escape') for (const w of [this.panel, this.news, this.calendar, this.online, this.survey]) if (w.isOpen()) w.close();
-      if (this.panel.isOpen() || this.news.isOpen() || this.survey.isOpen() || (this.calendar.isOpen() && code !== 'KeyI') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName ?? '')) return;
+      if (code === 'Escape') for (const w of [this.updates, this.panel, this.news, this.calendar, this.online, this.survey]) if (w.isOpen()) w.close();
+      if (this.updates.isOpen() || this.panel.isOpen() || this.news.isOpen() || this.survey.isOpen() || (this.calendar.isOpen() && code !== 'KeyI') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName ?? '')) return;
       this.keys.add(code);
 
       if (!this.started) {
@@ -1325,7 +1330,10 @@ class GtaGajaryGame {
       return;
     }
 
-    if (!this.paused()) this.updateSimulation(dt, elapsed);
+    if (!this.paused()) {
+      this.updateSimulation(dt, elapsed);
+      this.updates.update(dt, this.quiet);
+    }
     else {
       this.touch.release();
       this.stride = 0;
