@@ -109,6 +109,34 @@ OBSERVED_AT = [
     (435.1, -11.2, {"wall": "#aba196", "eave": 3.3, "roof": "mono"}),                   # bare concrete garage, Záhorácka 25
 ]
 
+# Roofs on Mládežnícka the survey cuts up wrongly, drawn after the aerial photos of 2020-08-22 (ridges, 0.25 m per pixel) and 2024-08-23 (colours). Corners are read
+# off the photo within about half a metre; heights of ridges stay close to the survey. A wing is four corners, ridge from the middle of the last and first corner to
+# the middle of the second and third (a lean-to is low along the first two), the height of the ridge over the eave, and 1 or 2 for an end inside the house.
+_REAR_13 = [-85.3, -495.0, -97.0, -506.3, -104.2, -498.8, -92.5, -487.5, 3.1, 1]
+_ROOF_32 = [84.5, -454.0, 99.5, -443.2, 93.4, -434.7, 78.4, -445.5, 2.9, 0]
+SEEN_ROOFS = {
+    69870540: {"roof": "gable", "wings": [[-137.2, -447.4, -128.0, -457.0, -120.7, -449.35, -130.4, -440.2, 2.9, 0]]},   # 7: one ridge along the street
+    7000001218: {"wings": [[-132.02, -450.32, -146.68, -463.16, -142.01, -468.49, -127.35, -455.65, 2.82, 1]]},         # its rear wing
+    69872105: {"wings": [[-98.0, -486.2, -88.0, -496.7, -82.2, -491.3, -92.3, -480.7, 3.3, 0], _REAR_13]},               # 13: wing along the street, wing into the yard
+    7000001300: {"roof": "gable", "h": 4.3, "roofColor": "#b3594a", "wings": [_REAR_13]},
+    7000001301: {"h": 4.3, "roofColor": "#b3594a", "wings": [_REAR_13]},
+    69872338: {"roofColor": "#a5685a"},                                                                                # 14: red-brown, not grey like 12
+    69870829: {"roofColor": "#bd7a55", "wings": [[-72.64, -504.97, -89.22, -516.3, -85.63, -521.57, -69.06, -510.24, 2.22, 0],   # 15: orange house ...
+                                                 [-81.16, -507.66, -77.91, -512.43, -70.84, -507.61, -74.09, -502.84, 2.22, 2]],
+               "pts": [[-89.22, -516.3], [-79.74, -509.9], [-80.62, -507.31], [-74.09, -502.84], [-69.06, -510.24], [-85.63, -521.57]],
+               "rest": {"kind": "shed", "roof": "mono", "h": 2.7, "roofColor": "#a4545b", "wings": [[-98.3, -514.7, -85.6, -505.7, -81.4, -511.7, -94.1, -520.7, 1.9, 0]]}},   # ... and its wide dark red lean-to
+    69870409: {"roof": "gable", "wings": [[-50.08, -517.89, -45.91, -504.63, -57.28, -501.06, -61.16, -514.09, 2.85, 0],   # 17: ridge towards the street, lower wing beside it
+                                          [-51.6, -509.1, -42.27, -511.97, -40.5, -506.33, -49.8, -503.4, 1.6, 1]],
+               "pts": [[-61.16, -514.09], [-50.08, -517.89], [-47.75, -510.29], [-42.27, -511.97], [-40.5, -506.33], [-57.28, -501.06]]},
+    771889844: {"wings": [_ROOF_32]}, 771889843: {"wings": [_ROOF_32]},                                                # 32 and 34 under one roof with what stands behind
+    7000002459: {"h": 4.13, "roofColor": "#555658", "wings": [_ROOF_32], "pts": [[84.5, -454.0], [99.5, -443.2], [93.4, -434.7], [78.4, -445.5]], "without": [771889844, 771889843]},
+    7000002460: None,
+    771889841: {"wings": [[58.0, -508.2, 65.18, -521.6, 77.07, -515.35, 69.9, -502.0, 3.0, 0]]},                         # Športová 33A: one hipped roof
+    69872313: {"roofColor": "#7c6158", "roof": "mono", "wings": [[104.9, -452.9, 116.2, -445.8, 119.2, -450.9, 107.9, -458.0, 0.9, 0]]},   # brown building beside 37
+    7000002474: {"roof": "mono", "wings": [[104.3, -483.1, 101.2, -478.5, 107.3, -474.6, 110.3, -479.2, 1.0, 0]]},
+    69871214: {"roofColor": "#ae7560"},                                                                                # 40
+}
+
 # The satellite looks slightly from the south, so south walls show as a bright strip whose width
 # grows with height (~0.33 m per metre; the 7.8 m school measures 2.5-3.0 m, bungalows ~1.0 m).
 # These houses measure 1.9-3.4 m and were confirmed by eye as two full storeys.
@@ -704,6 +732,43 @@ def apply_seen(buildings):
                     w[8] = round(w[8] * k, 2)
             b["h"] = seen["eave"]
             b["heightSource"] = "observed-estimate"
+
+
+def seen_roofs(buildings):
+    """Outlines and roofs drawn by hand (SEEN_ROOFS). What a new outline leaves of the old one can become a building of its own."""
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    at = {b["id"]: b for b in buildings}
+    for ident in SEEN_ROOFS:
+        if ident not in at:
+            print(f"  SEEN_ROOFS: no building {ident}")
+
+    def shape(b, p):
+        p = p.simplify(0.15)
+        b["pts"] = [[round(x, 2), round(z, 2)] for x, z in p.exterior.coords[:-1]]
+        b["cx"], b["cz"], b["area"] = round(p.centroid.x, 2), round(p.centroid.y, 2), round(p.area, 1)
+
+    largest = lambda g: max(getattr(g, "geoms", [g]), key=lambda q: q.area)
+    for ident, seen in SEEN_ROOFS.items():
+        b = at.get(ident)
+        if not b:
+            continue
+        if seen is None:
+            buildings.remove(b)
+            continue
+        if "pts" in seen:
+            old, new = Polygon(b["pts"]).buffer(0), Polygon(seen["pts"]).buffer(0)
+            if "without" in seen:
+                new = largest(new.difference(unary_union([Polygon(at[k]["pts"]).buffer(0.02) for k in seen["without"]])).buffer(-0.3).buffer(0.3, join_style="mitre"))
+            if "rest" in seen:
+                part = {**b, "id": max(x["id"] for x in buildings if 7000000000 <= x["id"] < 7100000000) + 1, "num": "", "reg": "", "name": "", **seen["rest"]}
+                part = {k: v for k, v in part.items() if v != "" or k in ("num", "name", "street") }
+                shape(part, largest(old.difference(new.buffer(0.02)).buffer(-0.2).buffer(0.2, join_style="mitre")))
+                buildings.append(part)
+            shape(b, new)
+        for key in ("roof", "h", "roofColor", "wings"):
+            if key in seen:
+                b[key] = seen[key]
 
 
 def paint_annexes(buildings):
@@ -1424,6 +1489,7 @@ def main():
     buildings = with_lidar(buildings, named)
     split_houses(buildings)
     apply_seen(buildings)
+    seen_roofs(buildings)
 
     buildings = newer_than_the_survey([b for b in buildings if b["id"] not in NOT_BUILDINGS])
     buildings = drop_doubles(buildings)
