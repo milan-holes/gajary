@@ -27,7 +27,7 @@
  "wiki/architecture/minigames.md": {
   "src/entities/GossipTales.ts": "96de607d99edb978",
   "src/entities/Gossips.ts": "e8c390d23f006675",
-  "src/gameplay/Activities.ts": "ac1f4b6487d35369",
+  "src/gameplay/Activities.ts": "629d8a73d3bbfe94",
   "src/gameplay/Beer.ts": "bcf27d9f5b96c8dc",
   "src/gameplay/BeerRules.ts": "2473c173903fbdaf",
   "src/gameplay/Doorbells.ts": "caeb27743763141f",
@@ -75,7 +75,7 @@
   "src/entities/Impact.ts": "fbf228ad69e09bf6",
   "src/entities/PlayerAndPeds.ts": "f0f2d287097572b5",
   "src/gameplay/Fight.ts": "2460a8abb96c2baa",
-  "src/gameplay/Football.ts": "a1b94b9b288f4451",
+  "src/gameplay/Football.ts": "c44fb28d6e864652",
   "src/gameplay/FootballMatch.ts": "dc2a1248f145a793",
   "src/gameplay/MatchRules.ts": "6e730538ad5b4e53",
   "src/gameplay/MissionSystem.ts": "d623376c9ca86b5b",
@@ -83,15 +83,15 @@
   "src/ui/Speech.ts": "a4a6f294fcd4974c"
  },
  "wiki/architecture/rendering-performance.md": {
-  "src/settings.ts": "1cce434fb18d1777",
+  "src/settings.ts": "febb7dcf736bc40e",
   "src/world/DayNight.ts": "108473494bec125d",
   "src/world/SatelliteGround.ts": "f0d7344c2554d224",
   "src/world/StaticScene.ts": "d7d0476909819120"
  },
  "wiki/architecture/runtime.md": {
   "src/config/mapsKey.ts": "bd0ab616410b646a",
-  "src/main.ts": "04c91ac31455ca57",
-  "src/places.ts": "90543aaacaec5236",
+  "src/main.ts": "f02bad1598a5e463",
+  "src/places.ts": "421bd2b9d80c414f",
   "src/vite-env.d.ts": "23648902a77cd453",
   "vite.config.ts": "1e83191a0a40bd2a"
  },
@@ -119,7 +119,7 @@
   "src/gameplay/daily/Daily.ts": "b9726987307ca366",
   "src/gameplay/daily/DailyScene.ts": "a65f4456816b3b6d",
   "src/gameplay/daily/NightOwls.ts": "fa446d305beb856b",
-  "src/gameplay/daily/SchoolKids.ts": "750c6bf0396cb604",
+  "src/gameplay/daily/SchoolKids.ts": "185fa2161778e6af",
   "src/world/Ice.ts": "e98e61adfe651b9e"
  },
  "wiki/architecture/world-building.md": {
@@ -127,8 +127,8 @@
   "src/world/Church.ts": "34aef05d7520a5ac",
   "src/world/Decorations.ts": "79e1f5013d2dbee6",
   "src/world/Fences.ts": "c35870f1971f4e39",
-  "src/world/Footprint.ts": "116f3ab8e94d9bbb",
-  "src/world/GajaryWorld.ts": "8fd232aa880d67d7",
+  "src/world/Footprint.ts": "81ae3108104c07bc",
+  "src/world/GajaryWorld.ts": "6a4179b92cb43c6a",
   "src/world/Hedge.ts": "fd6cf8f634b21963",
   "src/world/HeroLandmarks.ts": "a7d23fe058f2a112",
   "src/world/HouseDetails.ts": "067fd5af1e0ba616",
@@ -152,18 +152,18 @@
   "scripts/lidar_buildings.py": "e2ce5cdbd8477339"
  },
  "wiki/data/map-format.md": {
-  "public/data/gajary-map.json": "d466944bdbf6311a",
+  "public/data/gajary-map.json": "cec2380ad19388fa",
   "src/types.ts": "d258f9d8ec1b87ed"
  },
  "wiki/data/pipeline.md": {
-  "scripts/build_gajary_map.py": "e8da8f7c99d72ff7",
+  "scripts/build_gajary_map.py": "210a128acb339459",
   "scripts/check_buildings.py": "0f46c51c3e376f7c",
   "scripts/derive_aerial_attributes.py": "b418837fc04898b3",
   "scripts/derive_graves.py": "499e0b6270906fba",
   "scripts/extend_west.py": "d5f370ae45d28f09"
  },
  "wiki/data/plot-fences.md": {
-  "scripts/build_gajary_map.py": "e8da8f7c99d72ff7",
+  "scripts/build_gajary_map.py": "210a128acb339459",
   "scripts/derive_plot_fences.py": "5658c70145822d58"
  },
  "wiki/data/ways-in.md": {
@@ -179,7 +179,7 @@
  },
  "wiki/guides/testing.md": {
   "eslint.config.js": "5519bc85fe16225d",
-  "tests/browser/feasts.test.ts": "8ce91006ceb7cfee",
+  "tests/browser/feasts.test.ts": "2a8d20a2cba2e8b2",
   "tests/browser/game.test.ts": "d41a03aa018df9c1",
   "tests/browser/open.ts": "a128ae061437d7c4",
   "tests/browser/server.ts": "c86f72e9799fdcf0",
@@ -198,7 +198,7 @@
   "tests/unit/floors.test.ts": "edabfa76d4e75fac",
   "tests/unit/gates.test.ts": "b8c706bd34e89b11",
   "tests/unit/ground.test.ts": "56def0837b7f6bd2",
-  "tests/unit/map-data.test.ts": "34ead2c31f0e8bbe",
+  "tests/unit/map-data.test.ts": "a7413821c310cecd",
   "tests/unit/map-view.test.ts": "ef8e8b754d0315e5",
   "tests/unit/map.ts": "26f1aef1940c37c7",
   "tests/unit/match.test.ts": "868c9a9ce5d6d01a",
@@ -211,6 +211,7 @@
   "tests/unit/release.test.ts": "d041ac103f62857b",
   "tests/unit/riders.test.ts": "f8856f0c6e4c24f4",
   "tests/unit/routes.test.ts": "4aece34352294b7e",
+  "tests/unit/school.test.ts": "5ee58b9073f5e702",
   "tests/unit/setup.ts": "2d09eeb1928a57a0",
   "tests/unit/shops.test.ts": "ceed6545325f1766",
   "tests/unit/street.test.ts": "66540d014da60b26",
@@ -219,7 +220,7 @@
   "tests/unit/venues.test.ts": "58078caa757012d5",
   "tests/unit/walking.test.ts": "ff2d4e0e1ec8b93a",
   "tests/unit/weather.test.ts": "9dc39eb1931dd2c9",
-  "tests/unit/windows.test.ts": "e8bf1b0041a016da",
+  "tests/unit/windows.test.ts": "9cdcb6fdd78d8fc1",
   "vitest.browser.config.ts": "2401bae13dfcbffc",
   "vitest.config.ts": "016accd681b45f71"
  },
@@ -237,8 +238,7 @@
   "src/gameplay/ShopRules.ts": "0a0dc8badf11f736",
   "src/gameplay/Shopping.ts": "a6ef2b92b4fed1ba",
   "src/world/ChurchInterior.ts": "aac4743158f6b39a",
-  "src/world/Interiors.ts": "0556ee5106319aa4",
-  "src/world/School.ts": "1fc1d29197b1dbd8",
+  "src/world/Interiors.ts": "72ef0dad52a635f1",
   "src/world/Shell.ts": "83231e952acf401c",
   "src/world/Shops.ts": "c45f2af264087c82",
   "src/world/Venues.ts": "50d63f85bb36ee32"
@@ -263,6 +263,12 @@
   "src/world/Morava.ts": "e4b21edfc34a8f0a",
   "src/world/Relief.ts": "63fe391c1773d9a0"
  },
+ "wiki/places/school.md": {
+  "src/gameplay/SchoolSports.ts": "defb60eb792ad108",
+  "src/world/School.ts": "4275ebbd29f68012",
+  "src/world/SchoolGrounds.ts": "2db3ab3e647215b5",
+  "src/world/SchoolRooms.ts": "e3c03883e2296271"
+ },
  "wiki/places/shooting-range.md": {
   "public/data/range.json": "f1ef9e6192c4a41b",
   "scripts/build_range.py": "23e7b0530b1d59e1",
@@ -280,7 +286,7 @@
   "src/world/Water.ts": "cda581a72d70f704"
  },
  "wiki/places/stadium.md": {
-  "src/world/Stadium.ts": "b0ca05dc42f1aa7c"
+  "src/world/Stadium.ts": "d9576c452827c041"
  },
  "wiki/places/streets.md": {},
  "wiki/places/traditions.md": {
@@ -339,6 +345,6 @@
   "src/world/TownHall.ts": "62753e5755f57819"
  },
  "wiki/sources/zahorie-dialect.md": {
-  "src/zahoractina.ts": "673e78998296a2b5"
+  "src/zahoractina.ts": "e67efa04249c48c3"
  }
 }

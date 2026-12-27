@@ -90,3 +90,7 @@ Seven wishes of the user. The ball is carried at the feet instead of pushed. Pon
 ## [2026-12-27] code | Garages, gates and doors from the aerial photo; U Čermáka from Hlavná
 
 derive_ways_in.py measures paved ground before 1,353 street walls; the builder turns it into garages, gates and doors, clears fences along house fronts and gives every fenced yard a gate. U Čermáka is entered from Hlavná 54 through a covered terrace; the register's Záhorácka 54 is overruled.
+
+## [2026-12-27] code | School grounds and rooms; doors, walls and fences of the whole village
+
+Track, pit, small pitch, yard, south wing and canteen (places/school.md). Village-wide check: 134 blocked shed doors down to 54, sheds without a door 82 to 3, 157 walls that had lost windows because a neighbour covers their middle, nine fences on lanes, six paved places missing from the map. Fences were wrong mostly because the cadastre knows no lanes.

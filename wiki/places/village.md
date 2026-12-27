@@ -25,7 +25,7 @@ village and are part of a mission.
 |---|---|---|
 | 2026 | Grass-block parking beside the school | No. The grass-block strip in the game is another one, at Skuteckého 64 |
 | 2025 | Kitchen of the culture house renovated | Yes, layout guessed |
-| 2025, 2023 | School bicycle shelters with planted roofs | No |
+| 2025, 2023 | School bicycle shelters with planted roofs | Yes, places guessed: [School](school.md) |
 | 2025 | Outdoor classroom at the kindergarten; trail "Jantárová cesta" | No |
 | 2024 | Bus stops Gagarinova, Záhorácka, Kostol and Na Riadku rebuilt | [Yes](../architecture/bus-line-260.md) |
 | 2024 | Solar panels on the gym and the municipal office | Yes, layout guessed |

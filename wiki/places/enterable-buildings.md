@@ -3,7 +3,7 @@ title: "Buildings you can enter"
 type: place
 summary: "Church, U Čermáka, Pizzeria Kino, the house one can buy, COOP shops, school, culture house, Dom smútku, Matelko and the football ground: what is known about the inside, what is invented, how rooms are built."
 updated: 2026-12-27
-tracks: [src/world/Interiors.ts, src/world/Shell.ts, src/world/Venues.ts, src/world/ChurchInterior.ts, src/gameplay/Bars.ts, src/gameplay/BarRules.ts, src/world/School.ts, src/world/Shops.ts, src/gameplay/Shopping.ts, src/gameplay/ShopRules.ts]
+tracks: [src/world/Interiors.ts, src/world/Shell.ts, src/world/Venues.ts, src/world/ChurchInterior.ts, src/gameplay/Bars.ts, src/gameplay/BarRules.ts, src/world/Shops.ts, src/gameplay/Shopping.ts, src/gameplay/ShopRules.ts]
 ---
 
 # Buildings you can enter
@@ -13,7 +13,7 @@ tracks: [src/world/Interiors.ts, src/world/Shell.ts, src/world/Venues.ts, src/wo
 | Spoločenský dom (`hall`) | Foyer, library, kitchen, ballroom, stage 1.05 m high with steps | It has a hall with a stage used for balls, the village library (moved there) and a kitchen renovated in 2025 |
 | Dom smútku (`farewell`) | Hall with pews, lectern, bier, cross, wreaths | Its use |
 | Matelko (`pub`) | Bar, tables, scarves, window to the pitch | It is the pub in the football club's building; [beer and the contest](../architecture/minigames.md) are invented |
-| Základná škola (`schoolLobby`, `schoolLink`, `school`) | Lobby, corridor, three classrooms, computer room, cloakroom, staff room; ground floor of the north wing only | Outlines, heights and how the parts join |
+| [Základná škola](school.md) (`schoolLobby`, `schoolLink`, `school`, `schoolSouth`, `schoolSouthDoor`, `schoolWalk`, `canteen`) | Both wings, covered walk and canteen, ground floors: classrooms, library, language and computer rooms, club, workshop, special class, cloakrooms | Outlines, heights of the wings; which rooms exist was read |
 | Gym (`gymChanging`, `gym`) | Changing rooms, hall with baskets and wall bars | Its use and outline |
 | Stand (`stand`) | Four rows of benches and the walkway behind them can be climbed | Outline, roof, benches, colours ([pictures](../sources/web-pictures.md)); the changing rooms stay closed |
 | Shed (`shed`) | Open to the pitch, 18 long tables with benches, stage, counter | [Observed](stadium.md); places of the tables estimated |

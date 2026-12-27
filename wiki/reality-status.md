@@ -49,6 +49,8 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | Rooms: layout, furniture | **Guess** | Only their use is known | |
 | Downpipes, sills, meter boxes, canopies, aerials, balconies | **Guess** | Fixed per house id | Real only on the houses in the pictures |
 | Ponds Habán: outline, name | Real | OSM | Reeds and depth are a guess |
+| [School track, pit, paths, covered walk](places/school.md) | Measured | Orthophoto of 2020 | About 0.3 m |
+| [School rooms, small pitch, shelters, yard equipment](places/school.md) | **Guess** in place and look | That they exist: municipality, user | |
 | [Skating, hockey, anglers, school children, night groups, kľakanica](architecture/winter-and-night.md) | Invented | | Places named by the user; the ponds, school buildings and benches are the real ones |
 | [Animals and fish](architecture/nature.md) | Invented | | Kinds usual in Slovak villages and ponds; numbers and places are a **guess** |
 | [Špek](places/spek.md): waters, dam, two footbridges | Measured | OSM, orthophoto 2020 | Third bridge, plants and depth are a guess |

@@ -9,7 +9,7 @@ tracks: [src/gameplay/Activities.ts, src/gameplay/Beer.ts, src/gameplay/BeerRule
 # Minigames, beer, gates and gossipers
 
 `Activities` holds all of it and decides what F does; the rest of the game is reached through the interface `Host`. The files ending in `Rules` draw nothing, so that
-[tests](../guides/testing.md) can play them. It also passes on the [rides](../places/traditions.md#rides-on-templ) and the [traditions](../places/traditions.md), and holds [ice, daily life and the kľakanica](winter-and-night.md). Everything here is a wish of the user of 2026-12-25; what people say, the prizes and the rivals are invented.
+[tests](../guides/testing.md) can play them. It also passes on the [rides](../places/traditions.md#rides-on-templ) and the [traditions](../places/traditions.md), and holds [ice, daily life and the kľakanica](winter-and-night.md) and the [lap and long jump at the school](../places/school.md#sport). Everything here is a wish of the user of 2026-12-25; what people say, the prizes and the rivals are invented.
 
 ## Last beer standing
 

@@ -20,7 +20,7 @@ Dry grass, dark shade and parked cars look paved, crowns look green: single wall
 
 ## Estimated from it
 
-`ways_in` in `build_gajary_map.py` turns runs into `ways` (109 garages, 64 gates through houses, 80 front doors):
+`ways_in` in `build_gajary_map.py` turns runs into `ways` (108 garages, 64 gates through houses, 80 front doors):
 
 | Ground before the wall | What the wall gets |
 |---|---|
@@ -31,6 +31,7 @@ Dry grass, dark shade and parked cars look paved, crowns look green: single wall
 | Paved from end to end | Tells nothing. Flat annexes up to 75 m² get a garage; a house whose yard has no other way in gets a gate |
 
 Afterwards `clear_fronts` cuts street fences that ran within 1.9 m along a house front (195 fences; they hid doors and windows), `gates_before` puts a gate into the fence before each way,
+`keep_ways_free` drops a garage that opens into another building (one) and cuts closed fences that run along a lane or stand in a drive (nine),
 and `yards_reached` gives a gate to yards that had none (124). Colours and kind of the doors are a **guess**.
 
 ## By eye

@@ -12,18 +12,18 @@ tracks: [src/types.ts, public/data/gajary-map.json]
 hand. The exact fields are in `src/types.ts` (`GajaryMapData`). Points are `[x, z]` in metres, see
 [Coordinates](../architecture/runtime.md#coordinates). Playable area: x from -1340 to 1120, z from -1050 to 800.
 
-| List | Count (2026-12-25) | Note |
+| List | Count (2026-12-27) | Note |
 |---|---|---|
-| `roads` | 217 | 15 named streets; `widthSource` tells how the width is known |
+| `roads` | 221 | 15 named streets; `widthSource` tells how the width is known |
 | `buildings` | 3,730 | 3,480 lidar, 144 OSM, 106 aerial; 2,206 sheds, 1,455 houses |
-| `plotFences` | 6,896 | [Cadastre lines](plot-fences.md); `front` low or high on the street side, `gate` in metres along the line |
-| `barriers` | 72 | Fences, walls, hedges from OSM, pictures or orthophoto |
-| `trees` | 8,606 | `[x, z, crown radius, kind?, height?]`; kind 0 broadleaf, 1 conifer, 2 thuja |
-| `surfaces` | 32 | Paved ground. Kind `open` draws nothing, it only keeps generated fences, poles and trees away |
+| `plotFences` | 6,811 | [Cadastre lines](plot-fences.md); `front` low or high on the street side, `gate` in metres along the line |
+| `barriers` | 82 | Fences, walls, hedges from OSM, pictures or orthophoto |
+| `trees` | 8,609 | `[x, z, crown radius, kind?, height?]`; kind 0 broadleaf, 1 conifer, 2 thuja |
+| `surfaces` | 44 | Paved ground. Kind `open` draws nothing, it only keeps generated fences, poles and trees away |
 | `spek` | 1 | Dam, gaps, footbridges and concrete panels of [Špek](../places/spek.md) |
 | `graves` | 1,186 slabs | [Cemetery](../places/cemetery.md) |
-| `busStops`, `parkedBus` | 8, 1 | [Line 260](../architecture/bus-line-260.md) |
-| `pois`, `beds`, `props`, `benches`, `crossings`, `powerPoles`, `streetPoles`, `parkings`, `areas`, `waterways` | 42, 18, 5, 16, 8, 85, 11, 9, 28, 10 | `areas` of kind `water` are ponds |
+| `busStops`, `parkedBus` | 8, 3 | [Line 260](../architecture/bus-line-260.md) |
+| `pois`, `beds`, `props`, `benches`, `crossings`, `powerPoles`, `streetPoles`, `parkings`, `areas`, `waterways` | 42, 20, 5, 16, 8, 85, 11, 9, 28, 10 | `areas` of kind `water` are ponds |
 
 ## Buildings
 

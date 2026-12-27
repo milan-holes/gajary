@@ -69,7 +69,7 @@ x = -818 fence gates were decided on the Esri picture, because the state orthoph
 - `tidy_fences` removes fences inside houses, doubles and stubs. See [Plot fences](plot-fences.md).
 - `clear_barriers` ends hand-placed fences and hedges at the walls of buildings.
 - `wall_sides` marks which walls look on a street and which on a neighbour (`front`, `cold`); `properties` finds out which plots belong to the same house. See [Windows and doors](../architecture/world-building.md#windows-and-doors).
-- `ways_in`, `clear_fronts`, `gates_before`, `yards_reached`: garages and gates in walls and fences, see [Garages, gates and paths](ways-in.md).
+- `ways_in`, `clear_fronts`, `gates_before`, `keep_ways_free`, `yards_reached`: garages and gates in walls and fences, see [Garages, gates and paths](ways-in.md).
 - `paint_annexes` colours the walls of annexes. See [Buildings](buildings.md).
 
 ## Hand-made knowledge inside the builder
