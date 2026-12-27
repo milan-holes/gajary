@@ -33,6 +33,13 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - The gossipers have plenty of new gossip, notice more, and you can join them: hear a story, get a bun and spread a rumour round the village.
 - You can walk into the COOP Jednota shops on Hlavná and Záhradná and the butcher U Býka: fill a basket, pay at the till and get your strength back. Leave without paying and the police will be after you.
 - At the doors of the community hall, the school, the shops and other public buildings one press of F or the button takes you inside.
+- The ball stays at your feet while you run. Space shoots: the longer you hold it, the harder the shot. Q passes and L lobs the ball.
+- In winter Habán and Špek freeze over. Put your skates on at the bank, go skating, and play four against four hockey on the rink.
+- A few other anglers sit at Habán and Špek by day. In winter they fish through holes in the ice.
+- By day pupils with school bags walk between the buildings of the school, and other children play on the playground.
+- Roe deer, red deer, wild boar and foxes live in the woods by the Morava and by the shooting range, and hamsters on the banks of the ponds. Beware of a sow with her young!
+- On some nights the kľakanica walks through Gajary after midnight. She hunts whoever is still outside: run, or hide indoors or in a car.
+- In the evening and at night groups of people with a bottle sit in front of the church, the community hall and U Čermáka. You can join them for a drink.
 
 ### Fixed and improved
 

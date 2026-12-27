@@ -279,7 +279,8 @@ export class Animals {
       for (const [i, p] of this.pigeons.entries()) if (Math.hypot(p.x - a.x, p.z - a.z) < REACH) this.pigeon(p, i, dt, a, cars);
       this.swallows(dt, a);
     }
-    for (const [i, d] of this.ducks.entries()) if (Math.hypot(d.x - a.x, d.z - a.z) < REACH) this.duck(d, i, dt, a);
+    // On a frozen pond there is nothing to swim in: they have gone to the river
+    if (!this.world.lakes.frozen) for (const [i, d] of this.ducks.entries()) if (Math.hypot(d.x - a.x, d.z - a.z) < REACH) this.duck(d, i, dt, a);
     this.voices(dt, a, day);
     for (const p of Object.values(this.parts)) p.end();
   }

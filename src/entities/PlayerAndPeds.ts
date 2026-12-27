@@ -6,6 +6,8 @@ import { hero } from './Characters';
 import { Humanoid, villagerLook, type Look, type RodPose, type Seat } from './Humanoid';
 import { LINES, lateHour, roamer, type Bed } from './Drunks';
 import { stick } from './Shapes';
+import { SKATE, glide } from '../gameplay/HockeyRules';
+import { BLADE } from './Skaters';
 import { SWIM_DEPTH, WATER_LEVEL } from '../world/Lakes';
 import { VAULT_TOP, climbAt, wallAhead, type Climb } from './Climbing';
 import { Arms, BLOCKED, MOVES, anger, pursue, reel, stepIn, takeHit, target, turnTo, type Fighter, type Move } from '../gameplay/Fight';
@@ -181,9 +183,7 @@ export class PlayerAndPeds {
   public perch: THREE.Object3D | null = null;
   /** Asleep on the back in a bed or on a table: where the feet are, how high it is, and which way they point. */
   public bed: { x: number; y: number; z: number; yaw: number } | null = null;
-  /** Has a ball at the feet: nobody runs as fast with it as without. */
-  public dribbling = false;
-   /** How they hold themselves there; sitting if nothing is said. */
+  /** How they hold themselves there; sitting if nothing is said. */
   public perched: ((body: Humanoid, time: number) => void) | null = null;
   /** Dances, pushes or weeps for so many seconds; the first step ends it. */
   public act: { pose: (body: Humanoid, time: number) => void; left: number } | null = null;
@@ -198,6 +198,11 @@ export class PlayerAndPeds {
   private flat = 0;
   /** The player goes into the water, or makes a stroke. */
   public onWater: ((what: 'in' | 'stroke', x: number, z: number) => void) | null = null;
+  /** Wears skates: on the ice of a pond nobody walks any more. `armed`: with a hockey stick. */
+  public skates: { armed: boolean } | null = null;
+  private drift = { x: 0, z: 0 };
+  /** Has a ball at the feet: nobody runs as fast with it as without. */
+  public dribbling = false;
   /** Holds a fishing rod, or the fish. */
   public rod: RodPose | null = null;
   private fists = 0;
@@ -772,7 +777,10 @@ export class PlayerAndPeds {
     // A touch stick pushed half way means a stroll
     const speed = (swimming ? (sprint ? 2.9 : 1.7) : this.depth > 0.3 ? (sprint ? 4 : 2.6) : sprint ? (this.dribbling ? 8.6 : 10.5) : 5.6) * Math.min(1, len);
 
-    if (len > 0.05) {
+    const onIce = this.skates !== null && state.y < 0.6 && this.world.lakes.icy(state.x, state.z) !== null;
+    if (!onIce) this.drift = { x: 0, z: 0 };
+    if (onIce) this.skate(dt, len > 0.05 ? cameraYaw + Math.atan2(moveX, moveZ) : null, (sprint ? SKATE.fast : SKATE.easy) * Math.min(1, len) * (this.dribbling ? 0.88 : 1));
+    else if (len > 0.05) {
       // Camera-relative world movement
       const inputAngle = Math.atan2(moveX, moveZ);
       const targetYaw = cameraYaw + inputAngle + this.drunk * (Math.sin(this.clock * 1.3) * 0.55 + Math.sin(this.clock * 0.47 + 1) * 0.4);
@@ -846,8 +854,37 @@ export class PlayerAndPeds {
     else if (this.fists > 0 && len < 0.05) this.body.guard(this.clock);
     if (this.act && ((this.act.left -= dt) <= 0 || len > 0.05)) this.act = null;
 
-    this.playerMesh.position.set(state.x, state.y, state.z);
+    this.playerMesh.position.set(state.x, state.y + (this.skates ? BLADE : 0), state.z);
     this.playerMesh.rotation.set(0, state.yaw, this.drunk * Math.sin(this.clock * 1.7) * 0.12);
+  }
+
+  /** One frame on skates: the speed follows the legs slowly, and the body looks where it glides. */
+  private skate(dt: number, yaw: number | null, speed: number): void {
+    const { state } = this, to = yaw === null ? { x: 0, z: 0 } : { x: Math.sin(yaw) * speed, z: Math.cos(yaw) * speed };
+    this.drift = glide(this.drift, to, dt);
+    const { x, z } = this.drift, v = Math.hypot(x, z), at = this.world.resolveCircleCollision(state.x + x * dt, state.z + z * dt, 0.4, 0, 'enter');
+    if (at.hit) {
+      const into = x * at.nx + z * at.nz;
+      if (into < 0) this.drift = { x: x - into * at.nx, z: z - into * at.nz };
+    }
+    [state.x, state.z] = [at.x, at.z];
+    if (yaw !== null || v > 0.8) state.yaw += turnTo(state.yaw, yaw !== null && v < 1.5 ? yaw : Math.atan2(x, z)) * Math.min(1, dt * 7);
+    state.animTime += dt * (3.2 + speed * 0.22);
+    this.body.skate(state.animTime, yaw === null ? 0 : 1, dt, this.skates!.armed);
+  }
+
+  /** Holds the player inside some border: `to` gives the place on it for whoever is outside, and there the speed is gone. */
+  public keepWithin(to: (x: number, z: number) => { x: number; z: number } | null): void {
+    const p = to(this.state.x, this.state.z);
+    if (!p) return;
+    if (Math.abs(p.x - this.state.x) > 0.001) this.drift.x = 0;
+    if (Math.abs(p.z - this.state.z) > 0.001) this.drift.z = 0;
+    Object.assign(this.state, { x: p.x, z: p.z });
+  }
+
+  /** Skates, a stick or something else the player wears; it goes with the body, so it has to be put on again after a change of clothes. */
+  public get figure(): Humanoid {
+    return this.body;
   }
 
   /** Pushed back by a blow, and slowed down by the ground. */

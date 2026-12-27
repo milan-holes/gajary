@@ -407,6 +407,8 @@ describe('customs, rides and what else is new', () => {
       document.getElementById('btn-gamepad')!.click();
       g.dayNight.day = 0;
       g.dayNight.set(5);
+      // The tests before end in winter, and on a frozen pond the button offers skates
+      for (let i = 0; i < 60; i++) g.weatherNow(0.1, i / 10);
       const put = (x: number, z: number) => { Object.assign(s, { x, z, y: 0 }); window.pass(0.2); };
       g.fastTravel(24, 38, 'park');
       put(24, 44);
@@ -543,6 +545,102 @@ describe('customs, rides and what else is new', () => {
       return { open, offer, bought, shut, drives, works, cash };
     });
     expect(r).toEqual({ open: true, offer: 'basket', bought: [true, true], shut: [false, false], drives: true, works: ['plough', 'sow', 'grow'], cash: 160 });
+  });
+
+  it('keeps the ball at the feet, shoots harder the longer the button is held', async () => {
+    const r = await page.evaluate(() => {
+      const { game: g } = window, b = g.football, s = g.playerPeds.state;
+      Object.assign(g.dayNight, { day: 0 }).set(12);
+      g.fastTravel(b.pos.x, b.pos.z - 0.9, '', 0);
+      window.pass(0.2);
+      Object.assign(s, { x: b.pos.x, z: b.pos.z - 0.9 });
+      window.pass(0.1);
+      g.keys.add('KeyW');
+      let kept = 0;
+      for (let i = 0; i < 20; i++) {
+        g.cameraYaw = i < 10 ? 0 : 0.9;
+        window.pass(0.1);
+        if (b.held && Math.hypot(b.pos.x - s.x, b.pos.z - s.z) < 1.5) kept++;
+      }
+      g.keys.delete('KeyW');
+      const held = b.held;
+      g.keys.add('Space');
+      window.pass(0.4);
+      const winding = g.shot !== null;
+      g.keys.delete('Space');
+      window.pass(0.5);
+      return { kept: kept > 12, held, winding: winding || !held, gone: !held || Math.hypot(b.pos.x - s.x, b.pos.z - s.z) > 3 };
+    });
+    expect(r).toMatchObject({ kept: true, winding: true, gone: true });
+  });
+
+  it('skates and plays hockey on the frozen Habán; in summer one swims there', async () => {
+    const r = await page.evaluate(() => {
+      const { game: g } = window, a = g.activities, s = g.playerPeds.state, out: unknown[] = [];
+      const winter = (on: boolean) => { g.weather.cover = on ? 1 : 0; Object.assign(g.dayNight, { day: on ? 5 : 2 }).set(12); for (let i = 0; i < 90; i++) g.weatherNow(0.1, i / 10); };
+      winter(true);
+      out.push(g.world.lakes.frozen);
+      g.fastTravel(-926, 113, '', 0);
+      window.pass(0.5);
+      out.push(a.prompt(s.x, s.z)?.use);
+      g.command('KeyF');
+      out.push(a.winter.skating, a.prompt(-926, 122)?.use);
+      Object.assign(s, { x: -926, z: 122 });
+      window.pass(0.1);
+      g.command('KeyF');
+      out.push(a.winter.game !== null);
+      g.keys.add('KeyW');
+      window.pass(3);
+      g.keys.delete('KeyW');
+      window.pass(3);
+      // The banks of snow hold the player on the rink
+      out.push(a.winter.game !== null, Math.abs(s.x + 926) < 19.1 && Math.abs(s.z - 122) < 9.1);
+      g.command('KeyX');
+      out.push(a.winter.game, a.winter.skating);
+      winter(false);
+      window.pass(0.3);
+      out.push(g.world.lakes.frozen, a.winter.skating, g.playerPeds.depth > 1);
+      g.fastTravel(0, 30, '');
+      return out;
+    });
+    expect(r).toEqual([true, 'skate', true, 'puck', true, true, true, null, true, false, false, true]);
+  });
+
+  it('has children at school by day, and people with a bottle at the church by night who hit back or run', async () => {
+    const r = await page.evaluate(() => {
+      const { game: g } = window, a = g.activities;
+      Object.assign(g.dayNight, { day: 2 }).set(10);
+      g.fastTravel(150, -12, '');
+      window.pass(8);
+      const near = (x: number, z: number, far: number) => [...a.daily.guests()].filter((q) => Math.hypot(q.x - x, q.z - z) < far);
+      const kids = near(128, 4, 60).filter((q) => q.child).length;
+
+      Object.assign(g.dayNight, { day: 2 }).set(22.6);
+      g.fastTravel(-17, 45, '');
+      window.pass(1);
+      const owls = near(-17, 38.2, 7), school = near(128, 4, 60).length, [one] = owls;
+      const level = a.drinking.level, joined = a.daily.use(one.x, one.z), drank = a.drinking.level > level;
+      return { kids: kids >= 6, owls: owls.length, grown: owls.every((q) => !q.child), school, joined, drank };
+    });
+    expect(r).toEqual({ kids: true, owls: 6, grown: true, school: 0, joined: true, drank: true });
+  });
+
+  it('is hunted by the kľakanica after midnight, and wakes up at dawn when she catches them', async () => {
+    const r = await page.evaluate(() => {
+      const { game: g } = window, a = g.activities, s = g.playerPeds.state;
+      g.wantedLevel = 0;
+      Object.assign(g.dayNight, { day: 3 }).set(1);
+      g.fastTravel(-24, 28, '');
+      window.pass(0.5);
+      a.klakanica.appear(-24, 50);
+      window.pass(1);
+      const from = Math.hypot(a.klakanica.x - s.x, a.klakanica.z - s.z), hunts = a.klakanica.mood;
+      window.pass(6);
+      const after = a.klakanica.mood;
+      window.pass(4);
+      return { closer: from < 22, hunts, after, dawn: g.dayNight.hour > 5 && g.dayNight.hour < 7, bed: g.playerPeds.bed !== null };
+    });
+    expect(r).toEqual({ closer: true, hunts: 'hunting', after: 'none', dawn: true, bed: true });
   });
 
   it('did all this without an error', () => expect(faults).toEqual([]));

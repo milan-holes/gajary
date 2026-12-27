@@ -26,6 +26,7 @@ import type { ShopPlan } from './Shops';
 import { buildPonds } from './Ponds';
 import { beds, bottles, type Bed } from '../entities/Drunks';
 import { buildRoadBlocks, planRoadBlocks, type RoadBlock } from './RoadBlocks';
+import { ICE, buildIce } from './Ice';
 import { CANAL_HALF, Lakes, WATER_LEVEL } from './Lakes';
 import { buildAutocross, LAP, TRACK_WIDTH, trackRidges } from './Autocross';
 import { holdInside } from './Bounds';
@@ -506,7 +507,7 @@ export class GajaryWorld {
 
   /** Height of the floor under someone's feet: ramps, steps, the stage, the rows of the stand. */
   public floorHeight(x: number, z: number): number {
-    let y = Math.max(this.getRampHeight(x, z), this.pavingHeight(x, z));
+    let y = Math.max(this.getRampHeight(x, z), this.pavingHeight(x, z), this.lakes.icy(x, z) ? ICE : 0);
     for (const p of this.platforms) {
       const dx = x - p.x, dz = z - p.z;
       const s = Math.sin(p.yaw), c = Math.cos(p.yaw);
@@ -553,7 +554,12 @@ export class GajaryWorld {
   private buildAreasAndWater(): void {
     // Canals and ponds share one sheet of water. The canals keep a band of darker grass on both banks.
     const bankMat = new THREE.MeshLambertMaterial({ color: 0x55603a, side: THREE.DoubleSide });
-    const water = [waterSheet(this.mapData.areas.filter((a) => a.kind === 'water').map((a) => a.pts), WATER_LEVEL)];
+    const ponds = new THREE.Mesh(waterSheet(this.lakes.waters.filter((a) => this.lakes.still(a)).map((a) => a.pts), WATER_LEVEL), this.water);
+    ponds.userData.live = true;
+    ponds.matrixAutoUpdate = false;
+    this.group.add(ponds);
+    this.ponds = ponds;
+    const water = [waterSheet(this.lakes.waters.filter((a) => !this.lakes.still(a)).map((a) => a.pts), WATER_LEVEL)];
     for (const w of this.mapData.waterways) {
       const ribbon = this.buildRibbonGeometry(w.pts, 3.2, 0.08);
       const bank = this.buildRibbonGeometry(w.pts, 5.4, 0.05);
@@ -1241,6 +1247,19 @@ export class GajaryWorld {
   public setSeason(season: Feast['season']): void {
     const [r, g, b] = ({ spring: [1, 1.08, 0.95], summer: [1, 1, 1], autumn: [2.3, 1.02, 0.45], winter: [1.15, 0.7, 0.95] } as const)[season];
     this.crownMat.color.setRGB(r, g, b);
+    this.freeze(season === 'winter');
+  }
+
+  private ponds: THREE.Mesh | null = null;
+  private ice: THREE.Group | null = null;
+
+  /** In winter the ponds carry people, and cars as well. The ice is built the first time it is needed. */
+  private freeze(on: boolean): void {
+    if (on === this.lakes.frozen || !this.ponds) return;
+    this.lakes.frozen = on;
+    this.ponds.visible = !on;
+    if (on && !this.ice) this.group.add((this.ice = buildIce(this.lakes)));
+    if (this.ice) this.ice.visible = on;
   }
 
   private buildStreetFurnitureAndTrees(): void {
