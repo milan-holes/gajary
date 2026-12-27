@@ -100,6 +100,7 @@ describe('the game', () => {
       Object.assign(g.playerPeds.state, { x: -119.99, z: -556.4 });
       window.pass(0.1);
       g.command('KeyF');
+      document.getElementById('btn-match')!.click();
       const running = g.match.running;
       window.pass(6);
       const panel = getComputedStyle(document.getElementById('match-panel')!).display;

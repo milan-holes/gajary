@@ -46,6 +46,14 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - In a football match you can slide tackle, play short and long passes, and celebrate a goal with your team mates.
 - Every hour the game looks for a new version and, in a quiet moment, asks whether to restart or keep playing.
 - A report of a place that differs from reality is sent straight from the game, pictures included.
+- Play faraón in U Čermáka: whoever loses a round gets one card less in the next, until only one is left.
+- There is a chessboard in U Čermáka too, with three opponents from beginner to master of the pub.
+- Play faraón, chess and football with friends: send them a link and you play together.
+- There are supporters at the football: they clap, chant, jump up at a goal and have scarves, flags and a drum.
+- The sounds are real recordings: steps, blows, engines with gears, animals, weather and the music on the radio.
+- Put together your own playlist from YouTube in the settings, tab Music, and play it in the car or on foot.
+- Small children play in the garden of the kindergarten by day: on balance bikes, in the sand, on the slide and at tag.
+- A fair fight: one against one, seen from the side, with combos, a special blow and five opponents by U Čermáka. You can challenge anybody in the street as well.
 
 ### Fixed and improved
 

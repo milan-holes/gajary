@@ -445,6 +445,10 @@ export class Humanoid {
     this.root.scale.setScalar(look.height / 1.78);
   }
 
+  get style(): Look {
+    return this.look;
+  }
+
   /** Face, fingers and round limbs only for those who stand close. */
   setDetail(near: boolean): void {
     if (near) this.full ??= buildGeometry(this.look);

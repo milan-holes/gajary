@@ -1,3 +1,4 @@
+import { readReport, sidesFor } from '../../src/gameplay/FootballFriends';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { invitation } from '../../src/friends/Friends';
 import { Hosting, Joining, readPerson, Sieve, type Trouble, type Wire } from '../../src/friends/Room';
@@ -94,5 +95,17 @@ describe('room with friends', () => {
     expect(invitation('?hra=sach-abcdefgh23')).toEqual({ game: 'sach', code: 'abcdefgh23' });
     for (const bad of ['', '?hra=sach', '?hra=poker-abcdefgh23', '?hra=sach-ABC<script>'])
       expect(invitation(bad)).toBeNull();
+  });
+});
+
+describe('football with friends', () => {
+  it('believes only reports that make sense', () => {
+    expect(readReport({ x: 1, z: 2, yaw: 3, speed: -4, slide: 'yes' })).toEqual({ x: 1, z: 2, yaw: 3, speed: 0, slide: false });
+    for (const d of [null, 5, {}, { x: NaN, z: 0, yaw: 0, speed: 0 }, { x: '1', z: 0, yaw: 0, speed: 0 }]) expect(readReport(d)).toBeNull();
+  });
+
+  it('puts everybody on one side, or makes the sides even', () => {
+    expect(sidesFor(3, true)).toEqual([0, 0, 0]);
+    expect(sidesFor(3, false)).toEqual([1, 0, 1]);
   });
 });

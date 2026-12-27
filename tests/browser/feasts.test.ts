@@ -49,7 +49,7 @@ describe('customs, rides and what else is new', () => {
       document.getElementById('btn-close-settings')!.click();
       return out;
     });
-    expect(seen.map((s) => s.id.replace('settings-tab-', ''))).toEqual(['game', 'hero', 'graphics', 'controls', 'app', 'help']);
+    expect(seen.map((s) => s.id.replace('settings-tab-', ''))).toEqual(['game', 'hero', 'music', 'graphics', 'controls', 'app', 'help']);
     for (const s of seen) expect([s.chosen, s.has], s.id).toEqual([1, true]);
   });
 
@@ -623,7 +623,7 @@ describe('customs, rides and what else is new', () => {
     const r = await page.evaluate(() => {
       type Man = { side: number; index: number; along: number; across: number; tumble: number; wait: number };
       const g = window.game as unknown as Record<string, never> & {
-        startMatch(): void; abandonMatch(): void; command(c: string): void; cash: number; dayNight: { set(h: number): void };
+        abandonMatch(): void; command(c: string): void; cash: number; dayNight: { set(h: number): void };
         match: { running: boolean; theirs: boolean; men: Man[]; score: number[]; player: { along: number; across: number }; free: null; lastTouch: number };
         football: { held: boolean; pos: { x: number; y: number; z: number }; place(x: number, z: number): void; kick(x: number, y: number, z: number): void };
         playerPeds: { state: { x: number; z: number; yaw: number }; grounded: boolean; calmDown(): void }; wantedLevel: number;
@@ -631,7 +631,8 @@ describe('customs, rides and what else is new', () => {
       g.dayNight.set(12);
       g.wantedLevel = 0;
       g.playerPeds.calmDown();
-      g.startMatch();
+      window.game.tables.open(window.game.friendsMatch);
+      document.getElementById('btn-match')!.click();
       window.pass(0.2);
       const s = g.playerPeds.state, prompt = () => document.getElementById('interaction-prompt')!.textContent, yaw = s.yaw;
       for (const m of g.match.men) m.wait = 60;

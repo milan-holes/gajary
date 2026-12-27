@@ -54,6 +54,8 @@ export interface Host {
   /** Put the player into a vehicle, or on the ground at a place. */
   board(v: Vehicle): void;
   place(x: number, z: number, yaw?: number): void;
+  /** The window with those who fight one against one. */
+  challenge(): void;
   /** The match on the football ground. */
   readonly match: { running: boolean; score: readonly [number, number] };
   /** On their own feet, neither in a vehicle nor lying on the ground. */
@@ -190,6 +192,7 @@ export class Activities {
         if (what === 'whizz') sound.playWhizz(away);
         else sound.playBang(away, size);
       },
+      challenge: () => host.challenge(),
       giggle: (away) => sound.playGiggle(away),
       crowd: (what, away) => (what === 'clap' ? sound.playClap(away) : sound.playCrowd(what, away)),
       get match() { return host.match; },

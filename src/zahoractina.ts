@@ -6,6 +6,13 @@
  * spelling; the written `u` for hard `l` (byua, huava) follows those sources. A native speaker has not read it.
  */
 const WORDS = `
+rade=rade gajarov=gajar voľnej=volnej inde=inde špeciál=špecijál vyzvať=vyzvat plno=puno spojenie=spojení kamarátom=kamarádem prerušilo=prerušiuo neplatí=neplací spojiť=spojit pozvať=pozvat
+prehliadačmi=prohlížečama môžu=móžu poslať=posuat kopírovať=kopírovat skutočnom=opravdovém mužstiev=mužstev proti=proci začať=začat prehrať=prehrát video=video playlist=playlist videá=videa záložka=záložka
+blokovanie=blokování reklám=reklam vlož=vuož skladbu=pjesničku okienko=okénko zostať=ostat viditeľné=vidzitelné hlasitosť=huasitost playlistu=playlistu audio=audio voľné=volné odkiaľ=odkál neprehral=neprohráu
+mnou=mnú zakývať=zakývat idete=idzete špagátika=špagátku chyť=chyt piesok=písek prednosť=prednost kruhovom=kruhovém objazde=objezdze spýtať=opýtat futbal=fotbal vyhrať=vyhrát čias=času behalo=behauo okuliare=okuláry
+strieľaj=strílaj podrazenie=podražení lopatky=uopatky víťazné=vícezné bojovať=bojovat lopaty=uopaty udrie=uderí guľa=kula žaluď=žalud začiatočník=začátečník sedíš=sedzíš biele=bíué čierne=černé biely=bíuý čierny=černý
+tretíkrát=tretíkrát postavenie=postavení ťahov=tahú brania=braní pešiaka=pešáka partia=partyja ťahu=tahu rozmýšľa=rozmýšlá pešiak=pešák partiu=partyju ostal=ostau kartami=kartama prilož=priuož ťaháš=taháš ďalšom=dalším kariet=karet
+štamgasti=štamgasci rozdať=rozdat čokoľvek=cokoliv prihoď=prihodz dolníka=dolníka pravidlá=pravidua
 ak=jesli akcia=akcija ako=jak aktívna=aktívní aktualizácie=aktualizácije alebo=lebo áno=nó autobusom=autobusem babka=bapka basou=basú bežia=bežá
 bicykel=kouo blázon=buázen bol=byu bola=byua boli=byli bolo=byuo budíš=budzíš byť=byt bývam=bývám celá=ceuá celé=ceué celú=ceuú celý=ceuý cestou=cestú
 cez=pres cieľ=cíl cieli=cíli cintorín=krchov cítim=cícím citlivosť=citlivost čakaj=čekaj čakajú=čekajú čašníčka=šenkérka čelom=čelem človek=čuovjek

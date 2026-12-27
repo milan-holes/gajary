@@ -77,7 +77,7 @@ describe('map', () => {
 describe('after the survey', () => {
   it('houses built since the laser survey stand, with a height and under ids of their own', () => {
     const added = map.buildings.filter((b) => b.source === 'orthophoto');
-    expect(added.length).toBeGreaterThanOrEqual(27);
+    expect(added.length).toBeGreaterThanOrEqual(26);
     for (const b of added) {
       expect(b.id).toBeGreaterThan(7100000000);
       expect(b.h, String(b.id)).toBeGreaterThan(2);

@@ -4,6 +4,8 @@ import { Scene, type FeastHost } from '../feasts/Scene';
 export interface DailyHost extends FeastHost {
   /** The player drinks something this strong. */
   drink(strong: number): void;
+  /** Somebody wants to fight one against one. */
+  challenge(): void;
   /** A child laughs, this many metres away. */
   giggle(away: number): void;
   /** The stand reacts. */

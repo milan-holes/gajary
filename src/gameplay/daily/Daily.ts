@@ -4,6 +4,7 @@ import type { Hint } from '../../ui/Icons';
 import { RINKS } from '../../world/Ice';
 import type { Feast } from '../Calendar';
 import { Anglers } from './Anglers';
+import { Challengers } from './Challengers';
 import type { DailyHost, DailyScene } from './DailyScene';
 import { Kindergarten } from './Kindergarten';
 import { HAUNTS, NightOwls } from './NightOwls';
@@ -27,6 +28,7 @@ export class Daily {
     this.scenes = [
       new SchoolKids(host),
       new Kindergarten(host),
+      new Challengers(host),
       this.supporters,
       ...ponds.flatMap((w) => [false, true].map((ice) => new Anglers(host, w, ice, RINKS))),
       ...HAUNTS.map((h) => new NightOwls(host, h)),

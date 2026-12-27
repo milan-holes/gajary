@@ -82,6 +82,8 @@ export interface Settings extends Detail {
   bestShots: string;
   /** The mode for noting down what differs from the real village (ui/Survey.ts). */
   survey: boolean;
+  /** How many of the ladder "na férovku" have been beaten (gameplay/duel/Fighters.ts). */
+  duel: number;
   /** The player has bought the house in Pivovar. */
   house: boolean;
 }
@@ -112,7 +114,7 @@ function load(): Settings {
     ...PRESETS[autoPreset()], quality: 'auto', lang: 'zah', langPicked: false, adaptive: true, touch: 'auto', sensitivity: 1, fps: false,
     missionBox: true, nightDrunks: false, camera: 'classic',
     hero: 'driver', name: '', spawn: 'church', radio: 0, playlist: [], music: 0.6, day: 0, weather: 'auto', satellite: true, zoom: 1,
-    online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestAutocross: 0, bestLap: 0, bestJump: 0, bestBeer: 0, bestShots: '', house: false, survey: false,
+    online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestAutocross: 0, bestLap: 0, bestJump: 0, bestBeer: 0, bestShots: '', duel: 0, house: false, survey: false,
   };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Settings>;

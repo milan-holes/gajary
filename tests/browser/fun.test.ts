@@ -104,6 +104,61 @@ describe('people', () => {
     expect(r.moved).toBeGreaterThanOrEqual(8);
     expect(r.hurt).toBe(0);
     expect(r.night).toBe(0);
+  });
+});
+
+describe('na férovku', () => {
+  it('takes on the first of the ladder by the pub, and opens the next one after a victory', async () => {
+    const spot = await page.evaluate(() => {
+      const g = window.game;
+      g.dayNight.set(15);
+      g.fastTravel(379.6, 195.6, '', 0);
+      window.pass(0.3);
+      const text = document.getElementById('interaction-prompt')!.textContent;
+      g.command('KeyF');
+      return text;
+    });
+    expect(spot).toContain('na férovku');
+    expect(await page.isDisabled('#duel-bado')).toBe(true);
+    await page.click('#duel-jozo');
+    const r = await page.evaluate(() => {
+      const g = window.game, cash = g.cash, at = { ...g.playerPeds.state };
+      let finisher = false;
+      const running = g.duel.running;
+      // He only stands there; the player goes up to him and hits
+      g.duel.rival.think = () => ({ x: 0, jump: false, duck: false, block: false, press: null });
+      for (let i = 0; i < 1500 && g.duel.running; i++) {
+        const [me, you] = g.duel.duel.both;
+        g.keys.clear();
+        if (you.x - me.x > 1) g.keys.add('KeyD');
+        else if (i % 5 === 0) g.command('KeyQ');
+        window.pass(1 / 60);
+        finisher ||= document.getElementById('duel-call')!.textContent.startsWith('Doraz');
+      }
+      g.keys.clear();
+      return { running, finisher, over: !g.duel.running, earned: g.cash - cash, moved: Math.hypot(g.playerPeds.state.x - at.x, g.playerPeds.state.z - at.z), hud: document.body.classList.contains('dueling'), saved: (JSON.parse(localStorage.getItem('gta-gajary-settings')!) as { duel: number }).duel };
+    });
+    expect(r).toMatchObject({ running: true, finisher: true, over: true, earned: 20, hud: false, saved: 1 });
+    expect(r.moved).toBeLessThan(0.1);
+  });
+
+  it('can be offered to a villager in the street, and given up', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game;
+      g.fastTravel(-129, -583, '', 0);
+      window.pass(0.2);
+      const v = g.playerPeds.peds.find((p) => p.role === 'villager')!, s = g.playerPeds.state;
+      Object.assign(v, { x: s.x + 1, z: s.z, mood: 'calm', idle: 9, fleeing: 0 });
+      window.pass(0.05);
+      const text = document.getElementById('interaction-prompt')!.textContent;
+      g.command('KeyF');
+      const running = g.duel.running;
+      window.pass(0.5);
+      g.command('KeyX');
+      return { text, running, over: !g.duel.running, stars: g.wantedLevel };
+    });
+    expect(r).toMatchObject({ running: true, over: true, stars: 0 });
+    expect(r.text).toContain('Vyzvať na férovku');
     expect(faults).toEqual([]);
   });
 });

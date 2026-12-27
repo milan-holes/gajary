@@ -292,6 +292,13 @@ export class PlayerAndPeds {
     this.say(p, robbed ? LINES.robbed() : LINES.hurt());
   }
 
+  /** A grown-up villager within reach who has nothing against the player. */
+  public grownUpAt(x: number, z: number): Pedestrian | null {
+    const near = (p: Pedestrian) => p.role === 'villager' && !p.child && !p.gone && p.mood === 'calm' && p.knockedDown <= 0 && p.fleeing <= 0 && !p.robbed && Math.hypot(p.x - x, p.z - z) < 1.7;
+    for (const p of this.everybody()) if (near(p)) return p;
+    return null;
+  }
+
   /** A guest of a feast leaves the scene: same body, same place, but from now on with a will of their own. */
   public enlist(g: Guest): Pedestrian {
     const p = this.person('villager', g.body, g.x, g.z, g.yaw);

@@ -7,8 +7,8 @@ import { GajaryWorld } from './world/GajaryWorld';
 import { PADDOCK } from './world/Autocross';
 import { DayNight } from './world/DayNight';
 import { VehicleSystem, vehicleName, type Vehicle } from './entities/VehicleSystem';
-import { drawPortraits, gendered, heroName } from './entities/Characters';
-import { ARREST, PlayerAndPeds, type Blow } from './entities/PlayerAndPeds';
+import { drawPortraits, gendered, hero, heroName } from './entities/Characters';
+import { ARREST, PlayerAndPeds, type Blow, type Pedestrian } from './entities/PlayerAndPeds';
 import { Impacts } from './entities/Impact';
 import { Cannon, SHELL, aim } from './gameplay/Cannon';
 import { Animals } from './entities/Animals';
@@ -27,6 +27,9 @@ import { PITCH, onGround } from './world/Stadium';
 import { Fishing, LIMIT } from './gameplay/Fishing';
 import { MissionSystem } from './gameplay/MissionSystem';
 import type { Look } from './entities/Humanoid';
+import { DuelScene, findArena, type Foe } from './gameplay/duel/DuelScene';
+import { DuelTable } from './gameplay/duel/DuelTable';
+import { LADDER } from './gameplay/duel/Fighters';
 import { FootballFriends, type PitchHost } from './gameplay/FootballFriends';
 import { Friends, invitation, TITLES } from './friends/Friends';
 import { Invitation } from './friends/Invitation';
@@ -115,6 +118,9 @@ class GtaGajaryGame {
   private tables!: TableWindow;
   private readonly friends = new Friends();
   private playlist!: Playlist;
+  /** One against one, seen from the side. */
+  private duel!: DuelScene;
+  private duelTable!: DuelTable;
   private friendsMatch!: FootballFriends;
   private invited!: Invitation;
   private news!: News;
@@ -412,6 +418,19 @@ class GtaGajaryGame {
       });
       this.friendsMatch = new FootballFriends(this.tables, this.friends, this.match, ball, on);
       this.scene.add(this.match.group);
+      this.duel = new DuelScene(this.world, {
+        gong: () => this.sound.playGong(), swing: () => this.sound.playPunch(false), block: () => this.sound.playPunch(true, 0.4), thud: () => this.sound.playThud(),
+        hit: (force, foot) => (foot ? this.sound.playFoot() : this.sound.playPunch(true, force)), voice: (what, woman) => this.sound.playVoice(what, woman), cheer: () => this.sound.playCrowd('goal', 25),
+      });
+      this.scene.add(this.duel.group);
+      this.duelTable = new DuelTable(this.tables, (c) => this.fightWith(c, (won) => {
+        const n = LADDER.indexOf(c);
+        if (!won) return this.hud.showBanner(tr('PREHRA', 'DEFEAT'), `${c.name}: „${tr('Trénuj a príď zas.', 'Train and come again.')}“`, 3600);
+        this.cash += c.prize;
+        if (n >= settings.duel) setSettings({ duel: n + 1 });
+        this.hud.showBanner(n === LADDER.length - 1 ? tr('KRÁĽ GAJÁR!', 'KING OF GAJARY!') : tr('VÍŤAZSTVO!', 'VICTORY!'), `+ €${c.prize}${LADDER[n + 1] ? ` • ${tr('ďalší na rade', 'next in line')}: ${LADDER[n + 1].name}` : ''}`, 4200);
+      }));
+      document.getElementById('duel-quit')!.addEventListener('click', () => this.command('KeyX'));
 
       this.missions = new MissionSystem();
       this.scene.add(this.missions.group);
@@ -861,7 +880,9 @@ class GtaGajaryGame {
     if (met) this.impact(met.x, met.z, move, result === 'blocked' ? 0.5 : result === 'down' ? 1.5 : 1);
     if (rival) return this.sound.playPunch(true);
     if (!who) return this.activities.blowAt(x, z);
-    this.sound.playPunch(true, result === 'blocked' ? 0.4 : move === 'kick' || move === 'uppercut' ? 1.5 : 1);
+    if (move === 'kick') this.sound.playFoot();
+    else this.sound.playPunch(true, result === 'blocked' ? 0.4 : move === 'uppercut' ? 1.5 : 1);
+    if (who && result !== 'blocked') this.sound.playVoice(result === 'down' ? 'down' : 'hurt', who.body.style.build === 'f');
     if (result === 'down') this.sound.playThud();
     navigator.vibrate?.(25);
     if (who.role === 'officer') {
@@ -1073,8 +1094,38 @@ class GtaGajaryGame {
     }, { passive: false });
   }
 
+  /** Somebody in the street who could be challenged: a grown-up villager with nothing against the player. */
+  private opponent(): Pedestrian | null {
+    const { x, z } = this.playerPeds.state;
+    if (this.wantedLevel || this.missions.activeMission || this.activeVehicle || this.riding || this.match.running) return null;
+    return this.playerPeds.grownUpAt(x, z);
+  }
+
+  private challenge(p: Pedestrian): void {
+    this.fightWith({ name: p.body.style.build === 'f' ? tr('Susedka', 'Neighbour') : tr('Sused', 'Neighbour'), look: p.body.style, skill: 0.15 + Math.random() * 0.5, strength: 0.85, blow: ['SUSEDSKÁ VÝPOMOC', 'NEIGHBOURLY HELP'] }, (won) => {
+      if (won) this.cash += 10;
+      this.hud.showBanner(won ? tr('VÍŤAZSTVO!', 'VICTORY!') : tr('PREHRA', 'DEFEAT'), won ? `+ €10 • ${tr('Podali ste si ruky.', 'You shook hands.')}` : tr('Podali ste si ruky. Nabudúce!', 'You shook hands. Next time!'), 3200);
+    });
+  }
+
+  private fightWith(foe: Foe, ended: (won: boolean) => void): void {
+    const { x, z } = this.playerPeds.state, near = this.vehicleSystem.vehicles.filter((v) => Math.hypot(v.x - x, v.z - z) < 50);
+    const arena = findArena(this.world, x, z, (px, pz) => near.some((v) => Math.hypot(v.x - px, v.z - pz) < v.spec.length / 2 + 0.6));
+    if (!arena) return this.hud.showBanner(tr('TU NIE JE MIESTO', 'NO ROOM HERE'), tr('Na férovku treba kus voľnej zeme. Skús to inde.', 'A fair fight takes some open ground. Try elsewhere.'), 2400);
+    const seen = [this.playerPeds.group, this.activities.daily.group];
+    for (const g of seen) g.visible = false;
+    track('duel');
+    this.duel.start(arena, { name: heroName(), look: hero().look }, foe, (won) => {
+      for (const g of seen) g.visible = true;
+      if (won) this.sound.playMissionComplete();
+      else this.sound.playLost();
+      ended(won);
+    });
+  }
+
   /** One press of a key or of a gamepad button. */
   private command(code: string): void {
+    if (this.duel?.command(code)) return;
     if (this.online.isOpen() && code !== 'KeyP') return;
     if (code === 'Tab') {
       this.hud.toggleFullMap();
@@ -1215,7 +1266,10 @@ class GtaGajaryGame {
       // Out of the water one can only climb into a boat
       if (this.playerPeds.depth > 0.5 && !this.vehicleSystem.findNearestVehicle(x, z, 4)?.spec.boat) return;
       if (this.activities.use(x, z, this.playerPeds.state.yaw, this.vehicleSystem.findNearestVehicle(x, z, 6) !== null)) return;
-      if (this.football.held && !this.vehicleSystem.findNearestVehicle(x, z, 5.5)) return this.longPass();
+      const free = !this.vehicleSystem.findNearestVehicle(x, z, 5.5);
+      if (this.football.held && free) return this.longPass();
+      const other = free ? this.opponent() : null;
+      if (other) return this.challenge(other);
     }
     this.toggleEnterExitVehicle();
   }
@@ -1408,6 +1462,7 @@ class GtaGajaryGame {
         this.cameraYaw = v.yaw;
         this.sinceLook = 99;
       },
+      challenge: () => this.tables.open(this.duelTable),
       place: (x, z, yaw) => {
         Object.assign(this.playerPeds.state, { x, y: 0, z });
         if (yaw !== undefined) this.playerPeds.state.yaw = this.cameraYaw = yaw;
@@ -1521,6 +1576,18 @@ class GtaGajaryGame {
     stick.setMode(this.riding ? 'bus' : this.activeVehicle ? 'car' : 'foot');
     stick.offer('turbo', this.activities.race.running && this.activities.race.boosts);
     stick.offer('fire', Boolean(this.activeVehicle?.tank));
+    if (this.duel.running) {
+      stick.setMode('foot');
+      const fierce: Hint = { use: 'muscle', text: tr('Špeciál', 'Special') };
+      stick.face('use', this.duel.charged ? fierce : null, this.duel.charged);
+      stick.face('jump', null);
+      stick.face('fist', null);
+      // The stick counts to the left like the A key
+      this.duel.update(dt, -steerInput, fwd, space, shift);
+      this.sound.update(null, 0, 0);
+      this.jumpHeld = space;
+      return;
+    }
     if (space && !this.jumpHeld && this.activities.beer.contest) this.activities.gulp();
     if (space && !this.jumpHeld) this.activities.home.zap();
     if (space && !this.jumpHeld) this.activities.feasts.heave();
@@ -1785,6 +1852,7 @@ class GtaGajaryGame {
         if (this.football.held) this.action = long;
         prompt = moves;
       } else if (last) prompt = offer(last.use, last.text);
+      else if (this.opponent()) prompt = offer('duel', tr('Vyzvať na férovku', 'Challenge to a fair fight'));
       else if (this.playerPeds.wallToClimb(dt)) {
         jump = { use: 'climb', text: tr('Preliezť', 'Climb over') };
         prompt = touchOn() ? jump.text : `[Space] ${ICONS.climb.sign} ${jump.text}`;
@@ -1966,6 +2034,10 @@ class GtaGajaryGame {
   private blurred = '';
 
   private updateCamera(dt: number): void {
+    if (this.duel?.running) {
+      this.cockpit.enter(null);
+      return this.duel.film(this.camera);
+    }
     // When 1:1 Reality Check mode [B] is active, lock 3D camera to exact Street View car position & heading!
     const first = settings.camera === 'first' && !this.cameraSnapTarget;
     this.playerPeds.hideHead(first);
