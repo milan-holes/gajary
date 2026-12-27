@@ -14,6 +14,8 @@ export interface BarPlan {
   id: string;
   spots: (Spot & { dish: Dish })[];
   keeper: Spot & { y: number; yaw: number };
+  /** Tables where something is played: where one sits down, and who already sits there. */
+  games: (Spot & { id: 'faraon' | 'sach'; regulars: (Spot & { y: number; yaw: number })[] })[];
 }
 
 /** The house that is for sale: where things in it are. */
@@ -136,12 +138,20 @@ export function buildVenues(site: Site, lamps: (Spot & { y: number })[]): { room
     g.box(17.1, 0.9, 0.03, -1.2, 0, 9.24, WOOD);
     g.box(0.05, 0.5, 0.5, 7.58, 1.5, 7.4, 0x1c1d20).box(0.06, 0.32, 0.32, 7.57, 1.59, 7.4, 0xd8d2b8).box(0.07, 0.08, 0.08, 7.56, 1.71, 7.4, 0xc4232b);
     for (let i = 0; i < 5; i++) g.box(0.06, 0.01, 0.09, -7.9 + i * 0.11, 0.775, 4.5 + (i % 2) * 0.1, i % 2 ? 0xf6f3e8 : 0xb3202c, 0, i);
+    // Chessboard on the table by the wall, a game under way
+    g.box(0.42, 0.02, 0.42, 6, 0.77, 3.6, 0x5b3a22);
+    for (let i = 0; i < 64; i++) if ((i + (i >> 3)) % 2) g.box(0.046, 0.003, 0.046, 5.825 + (i & 7) * 0.05, 0.79, 3.425 + (i >> 3) * 0.05, 0xe9d9b0);
+    for (const [q, r, tall, white] of [[0, 0, 0.05, 1], [4, 0, 0.09, 1], [6, 1, 0.035, 1], [5, 1, 0.035, 1], [3, 3, 0.035, 1], [2, 2, 0.06, 1], [1, 1, 0.035, 1], [4, 7, 0.09, 0], [7, 7, 0.05, 0], [3, 4, 0.035, 0], [5, 5, 0.06, 0], [6, 6, 0.035, 0], [1, 6, 0.035, 0], [0, 6, 0.035, 0]])
+      g.cyl(0.017, 0.008, tall, 5.825 + q * 0.05, 0.79, 3.425 + r * 0.05, white ? 0xf4ecd8 : 0x2b2320, 7);
     lettering(signs, g, ['NA SEKERU NENALIEVAME'], 2.6, 0.3, 0, 2.72, 0.5, '#5b3a22', '#f2d9a0', 0, true);
     for (const [x, z] of [[-7.6, 6.2], [-2.6, 4.6], [2.6, 4.6], [5.8, 5.4]]) lampOver(g, x, z, C, 0x6e2b2a);
     lamp(fit, -6, 6, 2.5);
     lamp(fit, 3, 4.5, 2.5);
     const at = (x: number, dish: Dish) => ({ ...fit.at(x, 2.55), dish });
-    bars.push({ id: 'cermak', keeper: { ...fit.at(-0.4, 0.95), y: F, yaw }, spots: [at(-2.6, 'beer'), at(-1.2, 'wine'), at(0.2, 'spirit'), at(1.5, 'kofola'), at(2.8, 'sausage')] });
+    bars.push({ id: 'cermak', keeper: { ...fit.at(-0.4, 0.95), y: F, yaw }, spots: [at(-2.6, 'beer'), at(-1.2, 'wine'), at(0.2, 'spirit'), at(1.5, 'kofola'), at(2.8, 'sausage')], games: [
+      { id: 'faraon', ...fit.at(-7.6, 5.75), regulars: [-0.3, 0.3].map((e) => ({ ...fit.at(-7.6 + e, 3.88), y: F, yaw })) },
+      { id: 'sach', ...fit.at(6, 4.75), regulars: [{ ...fit.at(5.7, 2.88), y: F, yaw }] },
+    ] });
     rooms.push({ id: 'cermak', sk: 'Hostinec U Čermáka', en: 'U Čermáka pub', pts: b.pts, top: 3.1 });
     const roof = site.map.buildings.find((q) => q.id === ENTERABLE.cermakTerrace);
     if (roof) {
@@ -177,7 +187,7 @@ export function buildVenues(site: Site, lamps: (Spot & { y: number })[]): { room
     lamp(fit, -5, 0.3, 2.2);
     lamp(fit, 4, 0.3, 2.2);
     const at = (x: number, dish: Dish) => ({ ...fit.at(x, -0.55), dish });
-    bars.push({ id: 'kino', keeper: { ...fit.at(4, -2.2), y: F, yaw }, spots: [at(2.4, 'pizza'), at(4.1, 'kofola'), at(5.7, 'beer')] });
+    bars.push({ id: 'kino', keeper: { ...fit.at(4, -2.2), y: F, yaw }, spots: [at(2.4, 'pizza'), at(4.1, 'kofola'), at(5.7, 'beer')], games: [] });
     rooms.push({ id: 'kino', sk: 'Pizzeria Kino', en: 'Pizzeria Kino', pts: b.pts, top: 2.75 });
   }
 

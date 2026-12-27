@@ -11,10 +11,13 @@ interface Game {
   fishing: { phase: string; left: number; caught: number; running: boolean };
   keys: Set<string>;
   dayNight: { hour: number; day: number; set(hour: number): void; jump(days: number, hour: number): void };
-  football: { held: boolean; pos: { x: number; y: number; z: number }; place(x: number, z: number): void };
+  football: { held: boolean; holder: number | null; pos: { x: number; y: number; z: number }; place(x: number, z: number): void };
   shot: number | null;
   wildlife: { beasts: { kind: string; x: number; z: number; mood: string }[]; settle(who: string[], x: number, z: number): void };
-  match: { running: boolean; friendly: boolean; left: number; score: [number, number] };
+  tables: { open(table: unknown): void };
+  friendsMatch: unknown;
+  invited: { follow(game: string, code: string): Promise<void> };
+  match: { side: number; free: unknown; goal(end: number): void; men: { extra: boolean; wait: number; body: { root: { position: { x: number; z: number } } } }[]; running: boolean; friendly: boolean; left: number; score: [number, number] };
   world: { range: { stands: { x: number; z: number }[]; yaw: number }; addresses: { find(text: string, most: number): { x: number; z: number }[] }; roadBlocks: { x: number; z: number; yaw: number }[]; resolveCircleCollision(x: number, z: number, r: number): { hit: boolean }; roomAt(x: number, z: number): { id: string } | null; gates: { list: { a: [number, number]; b: [number, number]; swing: number }[] }; bells: { x: number; z: number; gate: boolean }[]; pub: { bar: { x: number; z: number } }; home: { board: { x: number; z: number }; bed: { up: { x: number; z: number } }; fridge: { x: number; z: number }; sofa: { up: { x: number; z: number } } }; bars: { id: string; spots: { x: number; z: number; dish: string }[] }[]; shops: { id: string; till: { x: number; z: number }; spots: { x: number; z: number }[] }[]; doors: { out: { x: number; z: number }; inn: { x: number; z: number }; yaw: number }[]; lakes: { canals: [[number, number], [number, number]][]; waters: { name: string; cx: number; cz: number }[]; under(x: number, z: number): object | null; frozen: boolean } };
   missions: { activeMission: { title: string } | null };
   startMission(): void;
@@ -25,6 +28,7 @@ interface Game {
   riders: { list: { v: Machine; body: { root: { visible: boolean } } }[] };
   activeVehicle: Machine | null;
   activities: {
+    pub: { spots: { id: string; x: number; z: number }[]; chess: unknown; faraon: unknown };
     goal: { x: number; z: number } | null;
     prompt(x: number, z: number): { use: string } | null;
     rides: { on: { left: number; plan: { id: string } } | null; list: { plan: { id: string; x: number; z: number; gate: { x: number; z: number } } }[] };
@@ -57,7 +61,7 @@ interface Game {
   updateSimulation(dt: number, time: number): void;
 }
 declare global {
-  interface Window { game: Game; pass: (seconds: number) => void; opened: string[]; yaw: number }
+  interface Window { game: Game; pass: (seconds: number) => void; opened: string[]; yaw: number; clock: number }
 }
 
 /** Stands in for every tile of the aerial photograph. */
@@ -71,8 +75,8 @@ export interface Opened {
   text: (id: string) => Promise<string>;
 }
 
-/** Open the game in a browser of its own and hold its clock. `settings`: what the player has saved. */
-export async function openGame(url: string, settings: Record<string, unknown> = {}): Promise<Opened> {
+/** Open the game in a browser of its own and hold its clock. `settings`: what the player has saved. `prepare`: before the page is loaded. */
+export async function openGame(url: string, settings: Record<string, unknown> = {}, prepare?: (page: Page) => Promise<void>): Promise<Opened> {
   // A desktop session is not needed, and under WSL it makes the drawing hang
   const { DISPLAY: _x, WAYLAND_DISPLAY: _w, ...env } = process.env as Record<string, string>;
   const browser = await chromium.launch({ env, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -102,6 +106,7 @@ export async function openGame(url: string, settings: Record<string, unknown> = 
     let time = 0;
     window.pass = (seconds) => { for (let t = 0; t < seconds; t += 1 / 30) window.game.updateSimulation(1 / 30, (time += 1 / 30)); };
   }, settings);
+  await prepare?.(page);
   await page.goto(url);
   // Without a graphics card blurred and moving panels take most of the time, and the picture itself is not looked at
   await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; backdrop-filter: none !important } canvas { visibility: hidden !important }' });

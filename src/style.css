@@ -1533,3 +1533,102 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .survey-row img { width: 74px; height: 48px; object-fit: cover; border-radius: 6px; }
 .survey-row > div { flex: 1; min-width: 0; font-size: 13px; color: #dbe4ef; }
 .survey-row > div > * { display: block; overflow-wrap: anywhere; }
+
+/* ===== CARDS, CHESS, INVITATIONS ===== */
+.table-card { width: min(780px, 100%); }
+#table-body { padding: 10px 18px 18px; overflow-y: auto; touch-action: pan-y; color: #dbe4ef; font-size: 14px; line-height: 1.45; }
+#table-body h4 { margin: 18px 0 6px; font-size: 13px; color: #ffe28a; }
+#table-body p { margin: 6px 0; }
+.table-wait { padding: 26px 0 10px; text-align: center; font-size: 16px; }
+.table-prize { text-align: center; font-size: 22px; font-weight: 800; color: #4ade80; }
+.table-help summary { padding: 8px 0; color: #b6c2d1; cursor: pointer; }
+.table-help ul { margin: 0 0 6px; padding-left: 18px; }
+.warn { color: #fca5a5; }
+.choice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0; }
+.choice > span { min-width: 82px; font-weight: 700; }
+.choice .mini-btn { min-height: 40px; padding: 6px 14px; }
+.choice .mini-btn.on { background: #f6c44e; border-color: #f6c44e; color: #111827; }
+#table-body .mini-btn:disabled { opacity: 0.45; cursor: default; }
+.invite-link { display: flex; gap: 8px; }
+.invite-link input { flex: 1; min-width: 0; padding: 9px 10px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px; background: #0a0f19; color: #ffe28a; font: 600 13px 'Inter', system-ui, sans-serif; }
+.invite-link .mini-btn { min-height: 40px; padding: 6px 16px; }
+.invite-people { margin: 10px 0 0; padding: 0; list-style: none; }
+.invite-people li { padding: 3px 0; font-weight: 700; overflow-wrap: anywhere; }
+.invite-people .waiting { color: #94a3b8; font-weight: 500; }
+#invite-note { margin: 0 auto 12px; padding: 10px 14px; border: 2px solid #f6c44e; border-radius: 12px; background: rgba(246, 196, 78, 0.14); color: #fff3cf; font-weight: 700; }
+#invite-note.hidden { display: none; }
+
+.faraon { --w: 74px; display: flex; flex-direction: column; gap: 8px; }
+.faraon-others { display: flex; justify-content: center; gap: 8px; }
+.faraon-seat { flex: 1; max-width: 200px; padding: 7px 10px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; background: rgba(255, 255, 255, 0.04); text-align: center; overflow: hidden; }
+.faraon-seat b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.faraon-seat small { color: #b6c2d1; }
+.faraon-seat.on { border-color: #f6c44e; background: rgba(246, 196, 78, 0.16); }
+.faraon-seat.out { opacity: 0.45; }
+.backs { display: flex; justify-content: center; height: 30px; margin: 3px 0; }
+.backs i { width: 20px; height: 30px; margin-left: -9px; border: 1px solid #f4ecd8; border-radius: 3px; background: repeating-linear-gradient(45deg, #7a1f28 0 3px, #96303a 3px 6px); }
+.card { width: var(--w); aspect-ratio: 90 / 140; padding: 0; border: 0; border-radius: 7px; background: none; flex: none; }
+.card svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45)); }
+button.card { cursor: pointer; transition: transform 0.12s; }
+button.card:disabled { cursor: default; }
+.card.back { display: grid; place-items: center; border: 3px solid #f4ecd8; background: repeating-linear-gradient(45deg, #7a1f28 0 5px, #96303a 5px 10px); color: #fff; }
+.card.back span { padding: 3px 7px; border-radius: 6px; background: rgba(0, 0, 0, 0.6); font: 800 13px 'Inter', system-ui, sans-serif; }
+.card.back:not(:disabled) { outline: 2px solid #f6c44e; outline-offset: 2px; }
+.faraon-middle { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 10px; border-radius: 14px; background: radial-gradient(#7a4f2c, #51331c); }
+.faraon-suit { width: 62px; text-align: center; color: #f8ecd0; font-size: 26px; }
+.faraon-suit svg { width: 38px; height: 38px; }
+.faraon-suit small { display: block; font-size: 12px; font-weight: 700; }
+.faraon-log { min-height: 58px; font-size: 13px; line-height: 19px; color: #b6c2d1; text-align: center; }
+.faraon-log > :last-child { color: #fff; font-weight: 700; }
+#table-body .faraon-state { margin: 0; text-align: center; font-weight: 700; color: #b6c2d1; }
+#table-body .faraon-state.on { color: #ffe28a; }
+.faraon-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.faraon-hand .dim { opacity: 0.5; }
+.faraon-hand .up, .faraon-hand button.card:hover:enabled { transform: translateY(-6px); }
+.faraon-pick { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+.faraon-pick .mini-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 4px 12px; }
+.faraon-pick svg { width: 26px; height: 26px; }
+
+.chess-table { display: flex; gap: 16px; }
+.chess { display: grid; grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr)); flex: none; width: min(470px, calc(100vw - 60px), calc(100dvh - 110px)); aspect-ratio: 1; border: 5px solid #5b3a22; border-radius: 6px; }
+.chess button { position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; cursor: pointer; }
+.chess .light { background: #ecdcb8; color: #7a5230; }
+.chess .dark { background: #a8764a; color: #f4e6c8; }
+.chess .last { box-shadow: inset 0 0 0 100px rgba(246, 196, 78, 0.4); }
+.chess .on { box-shadow: inset 0 0 0 100px rgba(34, 197, 94, 0.5); }
+.chess .check { box-shadow: inset 0 0 0 100px rgba(239, 68, 68, 0.6); }
+.chess .to::after { content: ''; position: absolute; inset: 36%; border-radius: 50%; background: rgba(21, 90, 45, 0.7); }
+.chess .to:has(svg)::after { inset: 4%; background: none; border: 4px solid rgba(21, 90, 45, 0.7); }
+.chess svg { display: block; width: 100%; height: 100%; }
+.chess i { position: absolute; font-size: 10px; font-weight: 700; pointer-events: none; }
+.chess .file { right: 3px; bottom: 1px; }
+.chess .rank { left: 3px; top: 1px; }
+.chess-side { flex: 1; min-width: 0; }
+#table-body .chess-side .faraon-state { text-align: left; font-size: 15px; }
+.chess-lost svg { width: 20px; height: 20px; margin-right: -5px; }
+.chess-lost > div { min-height: 24px; }
+@media (max-width: 720px) {
+  .chess-table { flex-direction: column; align-items: center; gap: 8px; }
+  .chess-side { width: 100%; }
+}
+@media (max-width: 720px), (max-height: 560px) {
+  .faraon { --w: 56px; gap: 6px; }
+  #table-body { padding: 6px 12px 12px; }
+  .faraon-middle { padding: 6px; }
+  .faraon-log { min-height: 38px; }
+  .faraon-log > :nth-last-child(3) { display: none; }
+}
+/* A phone lying down: the table on the left, the hand on the right */
+@media (max-height: 560px) and (min-width: 600px) {
+  .table-card { width: 100%; }
+  .table-card .fullmap-header { padding-block: 4px; }
+  .faraon { display: grid; grid-template-columns: 1fr 1.25fr; grid-auto-rows: min-content; align-items: start; }
+  .faraon-others, .faraon-middle, .faraon-log { grid-column: 1; }
+  .faraon > .faraon-others { grid-row: 1; }
+  .faraon > .faraon-middle { grid-row: 2 / span 2; }
+  .faraon > .faraon-log { grid-row: 4 / span 2; }
+  .faraon > :is(.faraon-state, .faraon-pick, .faraon-hand, .hint, .table-prize, .mini-btn) { grid-column: 2; }
+  .faraon > .faraon-state { grid-row: 1; align-self: center; }
+  .faraon > .faraon-pick { grid-row: 2; }
+  .faraon > .faraon-hand { grid-row: 3 / span 2; }
+}

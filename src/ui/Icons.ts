@@ -1,13 +1,16 @@
 /** What the button for "use" does at the moment, and what the others change to. */
 export type Icon =
   | 'target' | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'longPass' | 'tackle' | 'party' | 'dog' | 'wake'
-  | 'heart' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag' | 'dance' | 'talk' | 'basket' | 'enter' | 'key' | 'tv' | 'skate' | 'puck';
+  | 'heart' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag' | 'dance' | 'talk' | 'basket' | 'enter' | 'key' | 'tv' | 'skate' | 'puck' | 'cards' | 'chess' | 'duel';
 
 /**
  * Button of the on-screen gamepad, drawn on a 24 × 24 grid in the style of the others, which the hint repeats in front of its words; `sign` stands in the hint for whoever plays
  * with the keyboard. Kept side by side so that button and hint always show the same thing.
  */
 export const ICONS: Record<Icon, { sign: string; draw: string }> = {
+  cards: { sign: '🃏', draw: '<rect x="8" y="3" width="11" height="16" rx="1.500" transform="rotate(10 13 11)"/><path d="M8 6 4.500 7a1.500 1.500 0 0 0-1 1.800l3 10.500a1.500 1.500 0 0 0 1.900 1L13 19M14 8c-3 2.500-3 4-1.500 5.500S16 13 15.500 11 14.500 9 14 8z"/>' },
+  chess: { sign: '♟️', draw: '<path d="M6 21h12v-2.500H6zM8 18.500c1-3 2-4 2-6.500h4c0 2.500 1 3.500 2 6.500M8.500 12h7"/><circle cx="12" cy="7.500" r="3.500"/>' },
+  duel: { sign: '🥊', draw: '<path d="M7 19h8v-3c2.500-1 4-3 4-6 0-4-2.500-6-7-6-4 0-6.500 2-6.500 5.500V14c0 1 .5 2 1.500 2.500zM7 16.500h8M5.500 10.500c3 0 5 .5 6.500 2.500M7 19v2h8v-2"/>' },
   skate: { sign: '⛸️', draw: '<path d="M6 3v9c0 1 .5 1.500 1.500 1.700l7 1.300c2 .5 3 1.500 3 3H4V3zM4 18v2.500M15 18v2.500M2 21h17c1.500 0 2.500-.800 2.500-2M9 6h2M9 9h2"/>' },
   puck: { sign: '🏒', draw: '<path d="M14 3 9 17c-.4 1.200-1.200 2-2.500 2H3v2.500h5c1.800 0 3-1 3.600-2.700L17 4z"/><ellipse cx="17.500" cy="18" rx="3.500" ry="1.500"/><path d="M14 18v2c0 .9 1.500 1.500 3.500 1.500S21 20.900 21 20v-2"/>' },
   key: { sign: '🔑', draw: '<circle cx="8" cy="8" r="4.5"/><path d="m11.2 11.2 9 9M16 16l3-3M13.5 13.5l2.5-2.5"/>' },

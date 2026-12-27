@@ -82,6 +82,7 @@
         <button id="consent-no" class="mini-btn" data-en="No">Nie</button>
       </div>
 
+      <p id="invite-note" class="hidden"></p>
       <button id="btn-play" class="btn-play" disabled data-en="LOADING MAP...">NAČÍTAVAM MAPU...</button>
 
       <div class="controls-preview for-keys">
@@ -265,6 +266,17 @@
         <button id="btn-close-news" class="close-btn" aria-label="Zavrieť">✕</button>
       </div>
       <div id="news-body"></div>
+    </div>
+  </div>
+
+  <!-- Cards, chess and invitations -->
+  <div id="table-modal" class="modal hidden">
+    <div class="settings-card table-card" role="dialog" aria-modal="true" aria-labelledby="table-title">
+      <div class="fullmap-header">
+        <h3 id="table-title"></h3>
+        <button id="btn-close-table" class="close-btn" aria-label="Zavrieť">✕</button>
+      </div>
+      <div id="table-body"></div>
     </div>
   </div>
 
