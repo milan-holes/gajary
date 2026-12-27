@@ -1039,6 +1039,49 @@ export class Humanoid {
     this.rot('armR', 0.5 * out, 0, -0.3);
   }
 
+  /** Slide tackle: on the hip with the right leg stretched out in front and the left one folded; `k` 0 is upright, 1 down on the grass. */
+  slideTackle(k: number): void {
+    this.blend = 0;
+    this.bones[B.hips].position.set(0, JOINT.hips[1] + (0.17 - JOINT.hips[1]) * k, 0);
+    this.rot('hips', -0.75 * k, 0, 0.22 * k);
+    this.rot('spine', 0.18 * k, 0, -0.1 * k);
+    this.rot('head', 0.45 * k);
+    this.rot('thighR', -0.8 * k, 0, -0.08 * k);
+    this.rot('shinR', 0.08);
+    // Turned so that the shin lies flat under the other leg
+    this.rot('thighL', -0.8 * k, 1.35 * k, 0.12 * k);
+    this.rot('shinL', 1.7 * k);
+    this.rot('armR', 0.75 * k, 0, -0.35 - 0.5 * k);
+    this.rot('foreR', -0.35);
+    this.rot('armL', -0.7 * k, 0, 0.3 + 0.8 * k);
+    this.rot('foreL', -0.5);
+  }
+
+  /** On both knees after a goal, leaning back with the arms thrown up; `k` 0 is upright, 1 on the knees. */
+  kneel(k: number): void {
+    this.blend = 0;
+    this.bones[B.hips].position.set(0, JOINT.hips[1] + (0.47 - JOINT.hips[1]) * k, 0);
+    this.rot('hips', -0.25 * k);
+    this.rot('spine', -0.18 * k);
+    this.rot('head', -0.3 * k);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`thigh${side}`, 0.12 * k, 0, sign * 0.16 * k);
+      this.rot(`shin${side}`, 1.62 * k + 0.05);
+      this.rot(`arm${side}`, -2.5 * k, 0, sign * 0.55 * k);
+      this.rot(`fore${side}`, -0.25);
+    }
+  }
+
+  /** Arms spread like the wings of a plane, laid over running. */
+  plane(time: number): void {
+    const tilt = Math.sin(time * 3.2) * 0.28;
+    this.rot('spine', 0.16, 0, tilt);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, 0, 0, sign * 1.5);
+      this.rot(`fore${side}`, -0.06);
+    }
+  }
+
   /** Sit or stand on a two-wheeler and move with it. */
   mount(seat: Seat): void {
     this.blend = 0;

@@ -37,6 +37,8 @@ export interface Mover {
   r: number;
   y: number;
   yaw: number;
+  /** Slides, kneels or gets up: the ball rolls past. */
+  grounded?: boolean;
   /** On their own feet and able to play: takes the ball along instead of bumping into it. */
   feet: boolean;
 }
@@ -95,6 +97,17 @@ export class Football {
     this.held = false;
   }
 
+  /** Nobody may take it for so many seconds: a free kick for the others. */
+  public shy(seconds: number): void {
+    this.touched = seconds;
+    this.held = false;
+  }
+
+  /** After a goal: how long until the ball lies on the centre spot again. */
+  public linger(seconds: number): void {
+    this.rest = seconds;
+  }
+
   /** Put the ball down somewhere on the pitch. */
   public place(x: number, z: number): void {
     this.pos.set(x, R, z);
@@ -118,7 +131,7 @@ export class Football {
 
   /** At the feet: taken when it comes near, then rolled along in front, round the player and not through them when they turn. */
   private carry(dt: number, m: Mover, far: number, onKick: () => void): void {
-    if (!m.feet || this.rest > 0 || m.y > 0.6 || this.pos.y > 0.7 || far > LOST) {
+    if (!m.feet || m.grounded || this.rest > 0 || m.y > 0.6 || this.pos.y > 0.7 || far > LOST) {
       this.held = false;
       return;
     }

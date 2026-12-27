@@ -43,20 +43,41 @@ export function restart(ball: Spot, lastTouch: Side): { at: Spot; side: Side; ki
   return { kind: 'goalkick', side: defends, at: { along: end * (PITCH.halfLength - 5.5), across: Math.sign(ball.across || 1) * 6 } };
 }
 
+/** Metres a pass along the ground and one through the air are meant for. */
+export const SHORT = [3, 27] as const, LONG = [17, 62] as const;
+
+/** Speed and rise of a ball that comes down after `d` metres. */
+export function highBall(d: number): { power: number; lift: number } {
+  const seconds = 0.85 + d * 0.022;
+  return { power: d / seconds, lift: (9.8 * seconds) / 2 };
+}
+
+/** What a sliding player meets with the foot `at`: the ball first is fair, and whoever had it goes over the leg; the man first is a foul. */
+export function slideMeets(at: Spot, ball: Spot, height: number, foes: Spot[]): { what: 'ball' | 'foul' | null; foe: number } {
+  const gap = (f: Spot) => Math.hypot(f.along - at.along, f.across - at.across);
+  const near = (reach: number) => foes.reduce((n, f, i) => (gap(f) < (n < 0 ? reach : gap(foes[n])) ? i : n), -1);
+  if (height < 0.8 && Math.hypot(ball.along - at.along, ball.across - at.across) < 1.25) return { what: 'ball', foe: near(1.7) };
+  const foe = near(0.8);
+  return { what: foe >= 0 ? 'foul' : null, foe };
+}
+
 /** The mate a pass should go to: forward, in the direction looked at, and not covered by an opponent. -1 if there is none. */
-export function bestPass(from: Spot, aim: Spot | null, mates: Spot[], foes: Spot[], side: Side): number {
+export function bestPass(from: Spot, aim: Spot | null, mates: Spot[], foes: Spot[], side: Side, reach: readonly [number, number] = [5, 45]): number {
+  const high = reach === LONG;
   let best = -1, top = -Infinity;
   mates.forEach((m, i) => {
     const dx = m.along - from.along, dz = m.across - from.across, d = Math.hypot(dx, dz);
-    if (d < 5 || d > 45) return;
+    if (d < reach[0] || d > reach[1]) return;
     let score = (dx * dir(side)) / 12 - Math.abs(d - 16) / 22;
     if (aim) {
       const facing = (dx * aim.along + dz * aim.across) / d;
       if (facing < 0.35) return;
-      score = facing * 5 - d / 30;
+      score = facing * 5 - (high ? Math.abs(d - 32) : d) / 30;
     }
     for (const f of foes) {
       const t = clamp(((f.along - from.along) * dx + (f.across - from.across) * dz) / (d * d), 0, 1);
+      // A high ball flies over everybody but those who stand by the receiver
+      if (high && t < 0.8) continue;
       if (Math.hypot(f.along - from.along - dx * t, f.across - from.across - dz * t) < 2.2) score -= 1.4;
     }
     if (score > top) [best, top] = [i, score];

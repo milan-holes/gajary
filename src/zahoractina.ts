@@ -94,6 +94,7 @@ vedľa=vedla zadržať=zadržat pištoľ=pištol guľovnica=gulovnica presunúť
 súborov=súború skutočnosť=skutečnost skutočnosťou=skutečnoscú zapisovať=zapisovat pribudlo=pribuduo napríklad=napríkuad poschodia=poschodí podrobnosti=podrobnosci odobrať=odebrat vytvoriť=vytvorit
 neuložené=neuuožené ukladať=ukuádat stiahnu=stáhnu navedie=navede
 silnejšia=silnejšá oblúkom=oblúkem zvonilo=zvoniuo nechala=nechaua obuť=obut vyzuť=vyzut tvrdšia=tvrdšá ľadu=ledu ľad=led zišiel=zešeu zišla=zešua opýtať=opýtat plašíš=plašíš mal=meu pláva=pláve skúšal=skúšau pivom=pivem ťuk=ťuk hodinky=hodzinky zobudíš=zbudzíš pamätáš=pamatuješ desiatej=desátej hviezd=hvjezd lepšie=lepší fľašu=flašu hlavne=huavne pustíme=puscíme platí=plací nepustí=nepuscí pokecať=pokecat pripiť=pripit dlhá=duhá nechoď=nechodz nami=nama zabudol=zapomeu úlohu=úuohu netlačiť=netuačit odpísať=opsat matiku=matyku šmykľavke=šmýkačce
+faul=faul trafil=trefiu loptu=balón lopty=balóna lopte=balóne loptou=balónem tlačidlá=tuačítka tlačidlom=tuačítkem sklz=skuz oslavu=osuavu osláviť=osuávit osláv=osuav tvojom=tvojem vráti=vrácí
 `;
 
 /** Words the sound rules would spoil: names, loan words and everyday words people say the Slovak way. */

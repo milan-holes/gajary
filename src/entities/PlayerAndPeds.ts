@@ -11,6 +11,7 @@ import { BLADE } from './Skaters';
 import { SWIM_DEPTH, WATER_LEVEL } from '../world/Lakes';
 import { VAULT_TOP, climbAt, wallAhead, type Climb } from './Climbing';
 import { Arms, BLOCKED, MOVES, anger, pursue, reel, stepIn, takeHit, target, turnTo, type Fighter, type Move } from '../gameplay/Fight';
+import { lowness, over, slideSpeed, type Stunt } from './Stunts';
 import type { Contact } from './VehicleSystem';
 
 export interface PlayerState {
@@ -187,6 +188,8 @@ export class PlayerAndPeds {
   public perched: ((body: Humanoid, time: number) => void) | null = null;
   /** Dances, pushes or weeps for so many seconds; the first step ends it. */
   public act: { pose: (body: Humanoid, time: number) => void; left: number } | null = null;
+  /** Slide tackle or celebration on the pitch. */
+  private stunt: { what: Stunt; t: number; yaw: number } | null = null;
   /** Sways and walks in curves, 0 … 1. */
   public drunk = 0;
   private kicking = 0;
@@ -562,6 +565,52 @@ export class PlayerAndPeds {
     this.kicking = 0.32;
   }
 
+  /** Throw oneself into a tackle, or celebrate. False while that is not possible. */
+  public perform(what: Stunt, yaw = this.state.yaw): boolean {
+    const busy = this.stunt && (this.stunt.what === 'tackle' || what === 'tackle');
+    if (busy || this.captive || this.staggered > 0.05 || this.down > 0 || this.depth > 0.3 || this.inAir || this.climbing || this.perch || this.chair || this.bed || this.skates || this.state.inVehicle) return false;
+    this.stunt = { what, t: 0, yaw };
+    if (what !== 'plane') this.state.yaw = yaw;
+    return true;
+  }
+
+  /** Down on the grass with the legs ahead: now a tackle can win the ball. */
+  public get tackling(): boolean {
+    return this.stunt?.what === 'tackle' && slideSpeed('tackle', this.stunt.t) > 0;
+  }
+
+  /** Lies, kneels or gets up, and cannot play the ball. */
+  public get grounded(): boolean {
+    return this.stunt !== null && this.stunt.what !== 'plane';
+  }
+
+  /** One frame of a slide or a celebration on the spot; false where the player goes on running. */
+  private performing(dt: number, moving: boolean): boolean {
+    const s = this.stunt;
+    if (!s) return false;
+    s.t += dt;
+    // Jumping for joy ends as soon as one wants to go on
+    if (over(s.what, s.t) || (s.what === 'hop' && moving && s.t > 0.5) || this.staggered > 0.05) {
+      this.stunt = null;
+      return false;
+    }
+    if (s.what === 'plane') return false;
+    const { state } = this, v = slideSpeed(s.what, s.t);
+    if (v > 0) {
+      const to = this.world.resolveCircleCollision(state.x + Math.sin(s.yaw) * v * dt, state.z + Math.cos(s.yaw) * v * dt, 0.4, Math.max(0, state.y));
+      if (this.world.floorHeight(to.x, to.z) <= state.y + 0.5) [state.x, state.z] = [to.x, to.z];
+    }
+    Object.assign(state, { y: this.world.floorHeight(state.x, state.z), vy: 0, yaw: s.yaw });
+    if (s.what === 'hop') {
+      this.body.walk(state.animTime, 0, dt);
+      this.body.dance(s.t * 1.3, true);
+    } else if (s.what === 'knees') this.body.kneel(lowness(s.what, s.t));
+    else this.body.slideTackle(lowness(s.what, s.t));
+    this.playerMesh.position.set(state.x, state.y, state.z);
+    this.playerMesh.rotation.set(0, state.yaw, 0);
+    return true;
+  }
+
   /** Begin a punch or a kick in the direction the camera looks. It lands a moment later, see `onBlow`. False while the arms are still busy. */
   public strike(what: 'punch' | 'kick', yaw: number): boolean {
     if (this.captive || this.staggered > 0.2 || this.down > 0 || this.depth > 0.6 || this.rod !== null || this.climbing) return false;
@@ -709,12 +758,13 @@ export class PlayerAndPeds {
     cameraYaw: number
   ): void {
     if (this.state.inVehicle) {
-      this.climbing = null;
+      this.climbing = this.stunt = null;
       return;
     }
     this.playerMesh.visible = true;
 
     const { state } = this;
+    if (this.down > 0 || this.captive || this.perch || this.bed || this.chair) this.stunt = null;
     if (this.down > 0) return this.lie(dt);
     if (this.captive && this.led(dt)) return;
     if (this.perch) {
@@ -747,6 +797,7 @@ export class PlayerAndPeds {
       this.playerMesh.rotation.set(0, c.yaw, this.drunk * Math.sin(this.clock * 1.7) * 0.06);
       return;
     }
+    if (this.performing(dt, Math.hypot(moveX, moveZ) > 0.05)) return;
     // The step into the blow, so that the fist gets there
     const { move, left } = this.arms;
     if (move && left > 0 && this.aim && this.depth < 0.3) {
@@ -845,7 +896,8 @@ export class PlayerAndPeds {
     // Down a step or a kerb nobody jumps
     if (state.y > groundY + (this.inAir ? 0.02 : 0.35)) this.body.airborne(THREE.MathUtils.clamp(state.vy / TAKE_OFF, -1, 1));
     else if (this.landed > 0) this.body.crouch(Math.sin(Math.min(1, this.landed) * Math.PI * 0.75) * (len > 0.05 ? 0.45 : 1));
-    if (this.rod?.present) this.body.present();
+    if (this.stunt) this.body.plane(this.clock);
+    else if (this.rod?.present) this.body.present();
     else if (this.rod) this.body.angle(this.rod);
     else if (this.arms.move) this.body.blow(this.arms.t / this.arms.time, this.arms.move);
     else if (this.staggered > 0) this.body.hurt(this.staggered / this.reeling, this.hitBy);
