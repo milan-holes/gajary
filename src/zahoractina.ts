@@ -2,8 +2,7 @@
  * Záhoráčtina, the dialect of Záhorie, made from the Slovak texts of the game while it runs.
  *
  * No text is stored twice: every word goes through the dictionary below, and a lower-case word that is not in it through a few sound rules, so
- * new texts and the changelog come out readable without anybody touching this file. Sources: the word list of the village of Pernek, the wedding
- * and carnival texts in Gajarské noviny and the page on the dialect in Wikipedia (wiki/sources/zahorie-dialect.md). There is no official
+ * new texts and the changelog come out readable without anybody touching this file. Sources and how sure each group of words is: wiki/sources/zahorie-dialect.md. There is no official
  * spelling; the written `u` for hard `l` (byua, huava) follows those sources. A native speaker has not read it.
  */
 const WORDS = `
@@ -15,9 +14,9 @@ dedinu=dzedzinu dedo=dzedo deje=dzeje deti=dzeci deťom=dzecom dievča=dzífča 
 dohrala=dohráua dokopy=dohromady dolu=dolú dom=dúm domom=domem domov=dom dostal=dostau dostala=dostaua dotiahnuté=dotáhnuté dovnútra=dovnitra
 drahí=drazí drobnosti=drobnosci dvanásť=dvanáct dvíha=zdvihá dvíhame=zdviháme ešte=eščé fašiangov=fašanku fašiangový=fašankový fičák=fičák každom=každém úderov=úderú krytie=krytí škôlke=škúlce škôlka=škúlka úvodná=úvodní mantinely=mantinely svetlá=svetuá malé=maué fúkať=fúkat
 futbalové=futbauové gajaranom=Gajaranom gajaroch=Gajarích gráfovou=Gráfovú guláš=guláš guláša=guláša hanba=hamba hanbi=hambi hľadá=hledá hľadaj=hledaj
-hľadám=hledám hladný=huadný hliadka=hlídka hneď=hnet hodín=hodzin hodinách=hodzinách hodov=hodú hostí=hoscí hostia=hoscé hovorím=uadzím hranie=hraní
+hľadám=hledám hladný=huadný hliadka=hlídka hneď=hnet hodín=hodzin hodinách=hodzinách hodov=hodú hostí=hoscí hostia=hoscé hovorím=vyprávjám hranie=hraní
 hrať=hrát chce=sce chcel=scéu chcem=scu chceš=sceš chlapci=chuapci chlapi=chuapi choď=chodz chodcov=chodcú chodí=chodzí chodia=chodzá chôdza=chodzení
-chvíľu=chvílku chýba=chybí chytia=chytnú chytili=chycili chyťte=chycce iba=enem idem=idu inak=inač inom=iném inštalácia=inštalácija ísť=íct ja=já
+chvíľu=chvílku chýba=chybí chytia=chytnú chytili=chycili chyťte=chycce iba=enem idem=idu inak=inač inom=iném inštalácia=inštalácija ísť=ít ja=já
 jazdca=jezca jazdíš=jezdzíš jazdiť=jezdzit jazero=jezero jedenástej=jedenáctej ježišmária=ježišmarjá kamoš=kamarád kašlem=kašlu keď=ket
 kedykoľvek=dycky klaksón=trúba kláves=kuáves klikom=klikem kľúč=klíč kľúča=klíča koláč=kouáč koláča=kouáča koláče=kouáče kolená=kolena kolene=koleni
 koliesko=kolečko koľko=kolik kolo=kouo kolobežka=kolobježka koniec=konec kopnúť=kopnút korbáča=kocara korbáčmi=kocarama kostol=kosteu kostola=kostela
@@ -28,7 +27,7 @@ mieste=míste miesto=místo milú=miuú misia=misija misie=misije misiou=misijú
 môžem=múžu môžeš=múžeš múr=zedz muž=chuap myšou=myšú načítania=načícání načítava=načítá načítavam=načítám nahlásiť=nahuásit nainštalovať=nainštalovat
 nájdem=nájdu najprv=nejprv nakladačku=nakuadačku nákladiak=nákladák nalievajú=nalévajú napadnutie=napadnucí naraz=naráz nasadni=nasedni
 nasadnúť=nasednút nastavenia=nastavení nastaveniach=nastaveních nastúpiť=nastúpit navrhnúť=navrhnút návštevu=návščevu návštevy=návščevy nebolo=nebyuo
-nedarujem=nedaruju nedávame=nedáváme nedeľa=nedzela nedospal=nedospau nehovor=neuadz nehovorím=neuadzím nechať=nechat nejako=nejak nemôžem=nemúžu
+nedarujem=nedaruju nedávame=nedáváme nedeľa=nedzela nedospal=nedospau nehovor=nevyprávjaj nehovorím=nevyprávjám nechať=nechat nejako=nejak nemôžem=nemúžu
 neodošle=nepošle neodošleš=nepošleš nepodarilo=nepodaruo nepohol=nepohnul nepozdravila=nepozdravjua nepozeraj=nekukaj neprisadneš=neprisedneš
 neskôr=pozdzej nešlo=nešuo neudrie=neuderí neudrieš=neuderíš neurobil=neudzeuau neutekaj=neucekaj nevie=neví nevieš=nevíš nič=nic nie=né niečo=neco
 niekoho=nekoho niekto=negdo nikdy=nigdy nikto=nigdo nižšie=nižší novší=novjejší obce=dzedziny obci=dzedzine obcou=dzedzinú obíď=obejdzi
@@ -45,7 +44,7 @@ povedať=povjedzet povedia=povjá povedzte=povjezte poviem=povím pozdraviť=poz
 práve=zrovna pre=pro predvyplnený=predvypunený prehliadač=prohlížeč prejdi=prejdzi prejsť=prejíct preliezť=prelézt prenasleduje=honí prepnúť=prepnút
 prepustená=propuščená prepustený=propuščený preskočiť=preskočit presunie=presune pretože=proto priame=prímé priamo=rovno priblíženie=pribuížení
 pridať=pridat prihlásenia=prihuášení prichádza=prijízdzá pripájam=pripájám priveľa=moc priviazať=privjázat pršať=pršat prútia=prúcí pusti=pusť
-pustím=puscím pustíš=puscíš rádio=rádijo radšej=radči raz=ráz reálny=opravdový reštarte=restarte reštartovať=restartovat reštartuje=restartuje
+pustím=puscím pustíš=puscíš rádio=rádijo radšej=rači raz=ráz reálny=opravdový reštarte=restarte reštartovať=restartovat reštartuje=restartuje
 reštartuješ=restartuješ riadku=rádku robia=robjá rokov=rokú rovnako=stejne rozhodca=rozhodčí rozlievaš=rozlévaš rýchlejšie=friščej rýchlo=friško
 rýchly=friškí sála=sál satelitná=satelitní satelitnú=satelitní sebou=sebú sedem=sedum sekala=sekaua silák=siuák sily=síly skočiť=skočit
 skontrolovať=zkontrolovat skontroluj=zkontroluj skôr=spíš skryť=schovat skús=zkus skúsiť=zkúsit skutočné=opravdové skutočný=opravdový
@@ -74,7 +73,7 @@ zobudiť=zbudzit zostaňte=zostante zostavení=zestavení zrazil=zraziu zrazila=
 žlté=žuté žltých=žutých žrďami=žrdzama
 kaziť=kazit navíjať=navíjat nebudeš=nebudeš nesmie=nesmí voľný=volný
 výstrel=výstrel vlastné=vuastné dievčatám=dzífčatom korbáčom=kocarem stačilo=stačiuo susedom=súsedom nechytíš=nechycíš
-uliciach=ulicách vyrezávanými=vyrezávanýma tekvicami=tykvama tekvica=tykva svieti=svící strašidlám=strašidlom príde=prinde vínom=vínem odpáľ=odpál
+uliciach=ulicách vyrezávanými=vyrezávanýma tekvicami=tykvama tekvica=tykva svieti=svící strašidlám=strašidlom príde=dojde vínom=vínem odpáľ=odpál
 sladkosti=suadkosci poriadne=porádne cukríkov=cukríkú zdravia=zdraví šťastia=šťascí knôt=knot najlepšie=najlepší polnoc=púnoc ubehol=ubjehel
 počasie=počasí dážď=déšč obdobia=období
 spiatočka=spátečka kĺže=kúže plávať=puávat lodenica=lodzenica člny=čuny chodilo=chodziuo prať=prat člnoch=čunoch nedeľu=nedzelu hučalo=hučauo
@@ -84,9 +83,9 @@ dedine=dzedzine počúval=posúchau počúvala=posúchaua ďalších=dalších l
 kapely=kapeue tlieskajú=tleskajú
 dverami=dverama vrátil=vrácil regálov=regálú dovidenia=dovidzeňá
 priniesol=prinéseu kostolom=kostelem dosť=dost chuť=chut tabuľa=tabua telku=telku plná=puná masťou=mascú cibuľou=cibulú placky=puacky horčicou=horčicú vstať=stat
-niektoré=nekeré traktorom=traktorem obilie=obilí siať=sít pol=púl orať=orat krúti=krúcí hlavou=huavú vlastnej=vuastnej príď=prindzi prídu=prindú obchode=obchodze
+niektoré=nekeré traktorom=traktorem obilie=obilí siať=sít pol=púl orať=orat krúti=krúcí hlavou=huavú vlastnej=vuastnej príď=dojdzi prídu=dojdú obchode=obchodze
 rieka=ríka lieky=líky moravou=Moravú čln=čun volajte=vouajte zavolajte=zavouajte utekajte=ucekajte neutekajte=neucekajte choďte=chodzte prilbu=helmu malaciek=Malacek
-ťahať=táhat kúpať=kúpat hovorila=uadziua rozniesť=roznést vypočuť=vyposúchat streľba=strelba vlasec=vuasec praskol=praskeu vyvliekla=vyvlékua makom=makem tichá=cichá
+ťahať=táhat kúpať=kúpat hovorila=povidaua rozniesť=roznést vypočuť=vyposúchat streľba=strelba vlasec=vuasec praskol=praskeu vyvliekla=vyvlékua makom=makem tichá=cichá
 začalo=začauo ovocie=ovocí vojsť=vejít sladkosť=suadkost sladkostí=suadkoscí rastie=roste vyspať=vyspat najesť=najest pozerať=kukat málo=máuo chladnička=chuadnička
 chlieb=chléb zemiaky=zemáky zemiakové=zemákové ďakujem=dzekuju ďakujeme=dzekujeme jablká=jabuka špargľa=špargla klobása=kuobása zaplatiť=zapuacit nezaplatený=nezapuacený
 použiť=použit mäsiarstvo=masárství tancovať=tancovat šťastný=ščastný odpáliť=odpálit zmeniť=zmenit obecný=obecní polia=pola zohrej=zahrej zohrejte=zahrejte
