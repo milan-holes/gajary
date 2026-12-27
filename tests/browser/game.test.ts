@@ -325,6 +325,95 @@ describe('the game', () => {
     for (const u of urls) expect(u).toMatch(/^https:\/\/github\.com\/milan-holes\/gajary\/issues\/new\?/);
   });
 
+  it('leads to a real address: a line on the map and the radar, the next turn, and an end at the door', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, n = g.navigator, search = document.querySelector<HTMLInputElement>('#map-search')!, seen = () => !document.getElementById('nav-box')!.classList.contains('hidden');
+      g.fastTravel(-27, 30, '');
+      g.command('Tab');
+      search.value = 'stefanikova 1';
+      search.dispatchEvent(new Event('input'));
+      search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      g.command('Tab');
+      window.pass(0.3);
+      const out = { label: n.goal?.label, far: n.left > 1000, line: n.ahead.length > 5, seen: seen(), text: document.getElementById('nav-text')!.textContent !== '' };
+      const [x, z] = n.ahead.at(-2)!;
+      g.fastTravel(x, z, '');
+      window.pass(1.5);
+      return { ...out, over: n.goal === null, gone: !seen() };
+    });
+    expect(r).toEqual({ label: 'Štefánikova 1', far: true, line: true, seen: true, text: true, over: true, gone: true });
+  });
+
+  it('notes down what differs from reality, with place, words and pictures, and fills in a GitHub issue', async () => {
+    expect(await page.evaluate(() => { window.game.command('KeyY'); return document.getElementById('survey-modal')!.classList.contains('hidden'); })).toBe(true);
+    await page.evaluate(() => {
+      window.opened.length = 0;
+      window.game.fastTravel(-27, 40, '', Math.PI);
+      window.pass(0.5);
+      window.game.command('KeyO');
+      document.getElementById('settings-tab-game')!.click();
+      document.getElementById('set-survey')!.click();
+      document.getElementById('btn-close-settings')!.click();
+      window.game.command('KeyY');
+    });
+    const picture = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 40; return c.toDataURL('image/png').split(',')[1]; });
+    await page.setInputFiles('#survey-files', { name: 'dom.png', mimeType: 'image/png', buffer: Buffer.from(picture, 'base64') });
+    await page.waitForSelector('.survey-photos img', { timeout: 5000 });
+    await page.fill('#survey-text', 'Dom má dve poschodia.', { timeout: 5000 });
+    await page.evaluate(() => { document.querySelector<HTMLElement>('[data-kind="look"]')!.click(); document.getElementById('survey-send')!.click(); });
+    await page.waitForSelector('.survey-row', { timeout: 5000 });
+    const [url] = await page.evaluate(() => window.opened), body = new URL(url).searchParams.get('body')!, exact = JSON.parse(/```json\n(.*)\n```/.exec(body)![1]) as Record<string, number | string>;
+    expect(url).toMatch(/^https:\/\/github\.com\/milan-holes\/gajary\/issues\/new\?/);
+    expect(body).toContain('Dom má dve poschodia.');
+    expect(body.match(/gajary-\d+-(hra|foto-1)\.jpg/g)).toHaveLength(2);
+    expect(exact).toMatchObject({ kind: 'look' });
+    expect(Math.abs(Number(exact.lat) - 48.4664)).toBeLessThan(0.01);
+    expect(Math.hypot(Number(exact.x) + 27, Number(exact.z) - 40)).toBeLessThan(270);
+    const left = await page.evaluate(async () => {
+      document.querySelector<HTMLElement>('.survey-row button:last-child')!.click();
+      await new Promise((ok) => setTimeout(ok, 400));
+      const n = document.querySelectorAll('.survey-row').length;
+      document.getElementById('btn-close-survey')!.click();
+      window.game.command('KeyO');
+      document.getElementById('set-survey')!.click();
+      document.getElementById('btn-close-settings')!.click();
+      return n;
+    });
+    expect(left).toBe(0);
+  });
+
+  it('shoots a series at the range: takes the money, counts the holes and lets the player go again', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, a = g.activities.range, s = g.world.range.stands[3];
+      g.fastTravel(s.x, s.z, '');
+      window.pass(0.4);
+      g.cash = 100;
+      g.command('KeyF');
+      window.pass(0.2);
+      const chosen = [a.on, a.aiming];
+      g.command('Digit5');
+      const gun = a.gun.id;
+      g.command('Digit1');
+      g.command('KeyF');
+      window.pass(1);
+      g.updateCamera(0.02);
+      const narrow = g.camera.fov < 10, sights = !document.getElementById('sights')!.classList.contains('hidden');
+      for (let i = 0; i < 10; i++) {
+        a.aim = { x: 0, y: 0 };
+        g.command('KeyQ');
+        window.pass(0.6);
+      }
+      const holes = a.holes.length;
+      window.pass(2);
+      const cash = g.cash, waits = [a.on, a.aiming];
+      g.command('KeyX');
+      window.pass(0.2);
+      g.updateCamera(0.02);
+      return { chosen, gun, narrow, sights, holes, paid: cash === 95 || cash > 100, waits, left: !a.on && g.camera.fov > 50 };
+    });
+    expect(r).toEqual({ chosen: [true, false], gun: 'rifle', narrow: true, sights: true, holes: 10, paid: true, waits: [true, false], left: true });
+  });
+
   it('names its author in the settings', async () => {
     const link = await page.evaluate(() => {
       window.game.command('KeyO');

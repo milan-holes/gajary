@@ -89,6 +89,10 @@ rieka=ríka lieky=líky moravou=Moravú čln=čun volajte=vouajte zavolajte=zavo
 začalo=začauo ovocie=ovocí vojsť=vejít sladkosť=suadkost sladkostí=suadkoscí rastie=roste vyspať=vyspat najesť=najest pozerať=kukat málo=máuo chladnička=chuadnička
 chlieb=chléb zemiaky=zemáky zemiakové=zemákové ďakujem=dzekuju ďakujeme=dzekujeme jablká=jabuka špargľa=špargla klobása=kuobása zaplatiť=zapuacit nezaplatený=nezapuacený
 použiť=použit mäsiarstvo=masárství tancovať=tancovat šťastný=ščastný odpáliť=odpálit zmeniť=zmenit obecný=obecní polia=pola zohrej=zahrej zohrejte=zahrejte
+čiare=čáre strieľať=strílat lavičke=uavičke nevedie=nevede čiary=čáry doľava=doleva vybrať=vybrat hlaveň=huaveň smerom=smerem páľ=pal bodov=bodú hlásim=huásim papier=papír odísť=odejít
+vedľa=vedla zadržať=zadržat pištoľ=pištol guľovnica=gulovnica presunúť=presunút miesta=místa navigovať=navigovat skutočnosti=skutečnosci pretiahni=pretáhni stiahnutých=stáhnutých
+súborov=súború skutočnosť=skutečnost skutočnosťou=skutečnoscú zapisovať=zapisovat pribudlo=pribuduo napríklad=napríkuad poschodia=poschodí podrobnosti=podrobnosci odobrať=odebrat vytvoriť=vytvorit
+neuložené=neuuožené ukladať=ukuádat stiahnu=stáhnu navedie=navede
 `;
 
 /** Words the sound rules would spoil: names, loan words and everyday words people say the Slovak way. */
@@ -99,6 +103,7 @@ pizzeria pizzerie plyn profil reklamy reťazák reťazáku šlahačka študentka
 zvestovania
 čísla číslo malým decembra zvonil plachte vystrašil strašidlo pokladni
 bratislavy halloween hostinec ilona kofola silvester telka tip
+formulára malokalibrovka navigácia navigáciu nesedí položka prehliadači revolver strelnica strelnici terčom vyplnený ďalekohľadom
 `;
 
 /** Two or three words that become something else together. */

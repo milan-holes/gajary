@@ -105,6 +105,8 @@ export class SettingsPanel {
     this.check('missionBox', tr('Ukázať okno s misiou', 'Show the mission card'));
     this.check('nightDrunks', tr('Po polnoci chodia po obci opití', 'Drunks roam the village after midnight'));
     this.check('satellite', tr('Letecká snímka na zemi (kláves G)', 'Aerial photo on the ground (key G)'));
+    this.check('survey', tr('📐 Zapisovať, čo nesedí so skutočnosťou (kláves Y)', '📐 Note down what differs from reality (key Y)'));
+    if (settings.survey) this.line(tr('V hre pribudlo tlačidlo 📐: ukáž na miesto, napíš, čo nesedí, pridaj obrázky a vytvor z toho GitHub issue.', 'There is a 📐 button in the game now: point at the place, write what is wrong, add pictures and make a GitHub issue of it.'));
   }
 
   private onlinePlay(): void {
@@ -272,7 +274,7 @@ export class SettingsPanel {
     r.append(i, o);
   }
 
-  private check(key: 'fineGround' | 'adaptive' | 'fps' | 'missionBox' | 'nightDrunks' | 'satellite' | 'online' | 'pvp', label: string): void {
+  private check(key: 'fineGround' | 'adaptive' | 'fps' | 'missionBox' | 'nightDrunks' | 'satellite' | 'survey' | 'online' | 'pvp', label: string): void {
     const id = `set-${key}`;
     const r = this.row(label, id);
     const i = document.createElement('input');

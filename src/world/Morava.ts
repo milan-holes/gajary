@@ -44,7 +44,7 @@ export const leveeRidges = (m: MoravaData): Ridge[] => m.levee.map((pts) => ({ p
 export function joinMorava(map: GajaryMapData, m: MoravaData): GajaryMapData {
   return {
     ...map,
-    meta: { ...map.meta, river: m.bounds },
+    meta: { ...map.meta, beyond: [...(map.meta.beyond ?? []), m.bounds] },
     roads: [...map.roads, ...m.roads],
     areas: [...map.areas, ...m.areas],
     waterways: [...map.waterways, ...m.waterways],

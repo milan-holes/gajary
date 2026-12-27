@@ -40,13 +40,16 @@ import { OnlinePlay } from './online/OnlinePlay';
 import { ONLINE } from './online/offered';
 import { Mode, type Place } from './online/protocol';
 import { bindAnalytics, track } from './analytics';
-import { bindReports } from './ui/Report';
+import { bindReports, type FindingPlace } from './ui/Report';
+import { Survey } from './ui/Survey';
+import { Navigator, type Goal } from './gameplay/Navigator';
 import { tr, translatePage, type Lang } from './i18n';
 import { CLINIC, SPAWNS } from './places';
 import { MARKET } from './gameplay/MarketRules';
 import { app, install, onApp, restart, startOffline } from './offline';
 import { CHOICES, SIGN } from './gameplay/WeatherRules';
 import { joinMorava, type MoravaData } from './world/Morava';
+import { joinRange, type RangeData } from './world/ShootingRange';
 import { Weather, letItSnow } from './world/Weather';
 import { isTouchDevice, onSettings, setSettings, settings, touchOn, VIEWS, type Settings } from './settings';
 
@@ -114,6 +117,8 @@ class GtaGajaryGame {
   private missions!: MissionSystem;
   private sound = new SoundEngine();
   private hud!: HudAndStreetView;
+  private navigator!: Navigator;
+  private survey!: Survey;
   private realityCheck!: RealityCheckOverlay;
   private cameraSnapTarget: CameraSnapTarget | null = null;
 
@@ -238,6 +243,7 @@ class GtaGajaryGame {
 
   private applySettings(changed: (keyof Settings)[]): void {
     const has = (...k: (keyof Settings)[]) => k.some((x) => changed.includes(x));
+    if (has('survey')) document.getElementById('btn-survey')!.classList.toggle('hidden', !settings.survey);
     if (has('lang')) this.translate();
     if (has('touch')) this.arrangeControls();
     if (has('hero', 'name')) this.drawPicker();
@@ -263,7 +269,7 @@ class GtaGajaryGame {
   }
 
   private paused(): boolean {
-    return this.hud.isOverlayOpen() || this.panel.isOpen() || this.news.isOpen() || this.calendar.isOpen() || this.online.isOpen();
+    return this.hud.isOverlayOpen() || this.panel.isOpen() || this.news.isOpen() || this.calendar.isOpen() || this.online.isOpen() || this.survey.isOpen();
   }
 
   private showSatellite(): void {
@@ -282,9 +288,9 @@ class GtaGajaryGame {
         if (!resp.ok || !resp.headers.get('content-type')?.includes('json')) throw new Error(`Unexpected response for ${url} (HTTP ${resp.status})`);
         return resp.json();
       };
-      // The village, and the river west of it
-      const [village, river] = await Promise.all([load('gajary-map'), load('morava')]);
-      const mapData = joinMorava(village as GajaryMapData, river as MoravaData);
+      // The village, the river west of it, and the shooting range in the east
+      const [village, river, range] = await Promise.all([load('gajary-map'), load('morava'), load('range')]);
+      const mapData = joinRange(joinMorava(village as GajaryMapData, river as MoravaData), range as RangeData);
 
       this.initThree();
       drawPortraits(this.renderer);
@@ -341,7 +347,20 @@ class GtaGajaryGame {
       this.missions = new MissionSystem();
       this.scene.add(this.missions.group);
 
-      this.hud = new HudAndStreetView(mapData, this.world.addresses, {
+      this.navigator = new Navigator(mapData.roads, this.world.addresses, (x, z) => this.world.getNearestStreet(x, z).street);
+      this.scene.add(this.navigator.group);
+      this.survey = new Survey({
+        spot: (u, v) => this.spotAt(u, v),
+        stand: () => this.placeOf(this.playerPeds.state.x, this.playerPeds.state.z, 0, 0),
+        shot: () => this.snapshot(),
+        navigate: (f) => this.navigate({ x: f.x, z: f.z, label: f.address || f.street }),
+        closed: () => this.captureMouse(),
+        said: (title, text) => this.hud.showBanner(title, text, 2200),
+      });
+      const mark = document.getElementById('btn-survey')!;
+      mark.classList.toggle('hidden', !settings.survey);
+      mark.addEventListener('click', () => this.command('KeyY'));
+      this.hud = new HudAndStreetView(mapData, this.world.addresses, this.navigator, {
         onStartMission: () => this.startMission(),
         onSkipMission: () => this.skipMission(),
         onStopMission: () => this.stopMission(),
@@ -352,9 +371,8 @@ class GtaGajaryGame {
         onCycleTime: () => this.dayNight.skip(),
         onCycleWeather: () => this.nextWeather(),
         onFastTravel: (x, z, label, yaw) => this.fastTravel(x, z, label, yaw),
-        onSetWaypoint: () => {
-          this.hud.showBanner(tr('GPS BOD NASTAVENÝ', 'GPS POINT SET'), tr('Sleduj ružový bod na radare', 'Follow the pink dot on the radar'), 1800);
-        },
+        onNavigate: (goal) => this.navigate(goal),
+        findings: () => (settings.survey ? this.survey.marks : []),
       });
 
       this.realityCheck = new RealityCheckOverlay(mapData.meta, (target) => {
@@ -612,6 +630,7 @@ class GtaGajaryGame {
       }
       return;
     }
+    if (what === 'punch' && this.activities.range.shoot()) return;
     if (this.activities.busy) return;
     if (what === 'punch' && this.activities.swing(x, z, this.cameraYaw)) return;
     if (this.playerPeds.strike(what, this.cameraYaw)) this.sound.playPunch(false);
@@ -762,6 +781,41 @@ class GtaGajaryGame {
     this.hud.showBanner(tr('MISIA ZASTAVENÁ', 'MISSION STOPPED'), `${was.title} — ${tr('môžeš ju spustiť znova', 'you can start it again')}`, 2400);
   }
 
+  /** Show the way to an address along the streets. */
+  private navigate(goal: Goal | null): void {
+    if (!goal) return this.navigator.stop();
+    this.navigator.start(goal, this.playerPeds.state, !this.activeVehicle);
+    track('navigate');
+    this.hud.showBanner(tr('NAVIGÁCIA', 'DIRECTIONS'), `${goal.label} • ${tr('choď po ružovej čiare', 'follow the pink line')}`, 1800);
+  }
+
+  /** What the camera sees at this share of the width and height of the picture: the wall of a house, or the ground. */
+  private spotAt(u: number, v: number): FindingPlace {
+    const from = this.camera.position, way = new THREE.Vector3(u * 2 - 1, 1 - v * 2, 0.5).unproject(this.camera).sub(from).normalize(), me = this.playerPeds.state;
+    // Not what stands between the camera and the player, nor the player
+    for (let s = Math.min(8, Math.hypot(me.x - from.x, me.z - from.z)) + 0.6; s < 260; s += 0.15) {
+      const x = from.x + way.x * s, y = from.y + way.y * s, z = from.z + way.z * s, b = this.world.index.buildingAt(x, z, 0.1);
+      if (b && y < b.h + (b.roof === 'flat' ? 0.3 : 1.8)) return this.placeOf(x, z, Math.max(0, y), b.id);
+      if (y <= this.world.hill(x, z)) return this.placeOf(x, z, 0, 0);
+    }
+    return this.placeOf(me.x, me.z, 0, 0);
+  }
+
+  private placeOf(x: number, z: number, y: number, building: number): FindingPlace {
+    const b = building ? this.world.mapData.buildings.find((q) => q.id === building) : undefined, near = b?.num ? { street: b.street, num: b.num } : this.world.addresses.near(x, z, undefined, 30);
+    const { street } = this.world.getNearestStreet(x, z), heading = ((180 - THREE.MathUtils.radToDeg(this.cameraYaw)) % 360 + 360) % 360;
+    return { x, z, y, building, heading, street, address: near ? `${near.street || 'Gajary'} ${near.num}` : '', ...this.world.toLatLon(x, z) };
+  }
+
+  /** The picture of this moment, without the panels. */
+  private snapshot(): HTMLCanvasElement {
+    this.renderer.render(this.scene, this.camera);
+    const from = this.renderer.domElement, k = Math.min(1, 1280 / from.width), c = document.createElement('canvas');
+    [c.width, c.height] = [Math.round(from.width * k), Math.round(from.height * k)];
+    c.getContext('2d')!.drawImage(from, 0, 0, c.width, c.height);
+    return c;
+  }
+
   /** On to the next mission: it starts at once if one was running, otherwise it is only offered. */
   private skipMission(): void {
     const running = this.missions.activeMission !== null;
@@ -781,8 +835,8 @@ class GtaGajaryGame {
   private bindControls(): void {
     window.addEventListener('keydown', (e) => {
       const code = e.code;
-      if (code === 'Escape') for (const w of [this.panel, this.news, this.calendar, this.online]) if (w.isOpen()) w.close();
-      if (this.panel.isOpen() || this.news.isOpen() || (this.calendar.isOpen() && code !== 'KeyI') || /INPUT|SELECT/.test(document.activeElement?.tagName ?? '')) return;
+      if (code === 'Escape') for (const w of [this.panel, this.news, this.calendar, this.online, this.survey]) if (w.isOpen()) w.close();
+      if (this.panel.isOpen() || this.news.isOpen() || this.survey.isOpen() || (this.calendar.isOpen() && code !== 'KeyI') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName ?? '')) return;
       this.keys.add(code);
 
       if (!this.started) {
@@ -890,10 +944,14 @@ class GtaGajaryGame {
     } else if (code === 'KeyP') {
       if (this.online.isOpen()) this.online.close();
       else this.online.open();
+    } else if (/^Digit[1-6]$/.test(code) && this.activities.range.on) {
+      this.activities.range.choose(+code.slice(5) - 1);
     } else if (/^Digit[1-6]$/.test(code)) {
       this.online.say(+code.slice(5) - 1);
     } else if (code === 'KeyJ') {
       setSettings({ missionBox: !settings.missionBox });
+    } else if (code === 'KeyY') {
+      if (settings.survey) this.survey.open();
     } else if (code === 'KeyB') {
       document.exitPointerLock?.();
       void this.realityCheck.toggle();
@@ -912,6 +970,7 @@ class GtaGajaryGame {
   }
 
   private look(dx: number, dy: number): void {
+    if (this.activities.range.look(dx * 0.0026 * settings.sensitivity, dy * 0.0026 * settings.sensitivity)) return;
     const first = settings.camera === 'first';
     this.cameraYaw -= dx * 0.0026 * settings.sensitivity;
     this.cameraPitch = THREE.MathUtils.clamp(this.cameraPitch + dy * 0.0022 * settings.sensitivity, first ? -1.35 : -0.35, first ? 1.4 : 1.25);
@@ -1263,6 +1322,7 @@ class GtaGajaryGame {
     if (space && !this.jumpHeld && this.activities.beer.contest) this.activities.gulp();
     if (space && !this.jumpHeld) this.activities.home.zap();
     if (space && !this.jumpHeld) this.activities.feasts.heave();
+    if (space && !this.jumpHeld) this.activities.range.choose();
     if (this.playerPeds.perch) this.followRide(dt);
     else this.rideYaw = null;
 
@@ -1276,8 +1336,9 @@ class GtaGajaryGame {
       const fight = this.fishing.phase === 'fight';
       if (this.fishing.active && !fight && Math.hypot(fwd, steerInput) > 0.3 && this.fishing.phase !== 'landing') this.fishing.stop();
       // Walk relative to camera forward
-      const moveZ = fight ? 0 : fwd;
-      const moveX = fight ? 0 : steerInput;
+      const stays = fight || this.activities.range.on;
+      const moveZ = stays ? 0 : fwd;
+      const moveX = stays ? 0 : steerInput;
       this.playerPeds.rivals = this.online.rivals(playerX, playerZ);
       const atFeet = this.football.near(playerX, playerZ, 1.1) && this.playerPeds.state.y < 0.5;
       if (space && !this.jumpHeld && atFeet) {
@@ -1288,7 +1349,7 @@ class GtaGajaryGame {
         this.playerPeds.state.yaw = this.cameraYaw;
       }
       this.playerPeds.faceCamera = settings.camera === 'first';
-      this.playerPeds.updatePlayerOnFoot(dt, moveX, moveZ, shift, space && !atFeet && !(this.jumpHeld && this.football.near(playerX, playerZ, 8)), this.cameraYaw);
+      this.playerPeds.updatePlayerOnFoot(dt, moveX, moveZ, shift, space && !stays && !atFeet && !(this.jumpHeld && this.football.near(playerX, playerZ, 8)), this.cameraYaw);
       playerX = this.playerPeds.state.x;
       playerZ = this.playerPeds.state.z;
       playerYaw = this.playerPeds.state.yaw;
@@ -1564,16 +1625,22 @@ class GtaGajaryGame {
       this.action = this.activities.leaving;
       if (this.activities.beer.contest) jump = { use: 'beer', text: tr('Dúšok', 'Gulp') };
       else if (this.activities.home.watching) jump = { use: 'tv', text: tr('Iný program', 'Another channel') };
+      else if (this.activities.range.on && !this.activities.range.aiming) jump = { use: 'target', text: tr('Iná zbraň', 'Another gun') };
       else if (this.activities.feasts.pulling) jump = { use: 'muscle', text: tr('Ťahať', 'Pull') };
     }
     const done = this.action ?? jump;
     stick.face('use', this.action, this.fishing.phase === 'bite');
     stick.face('jump', jump);
-    stick.face('fist', this.match.running ? { use: 'pass', text: tr('Prihrávka', 'Pass') } : onFoot ? this.activities.swinging(playerX, playerZ, this.cameraYaw) : null);
+    stick.face('fist', this.match.running ? { use: 'pass', text: tr('Prihrávka', 'Pass') } : this.activities.range.on ? { use: 'shell', text: this.activities.range.aiming ? tr('Výstrel', 'Fire') : tr('Strieľať', 'Shoot') } : onFoot ? this.activities.swinging(playerX, playerZ, this.cameraYaw) : null);
     // Not two bells side by side
     stick.offer('bell', this.action?.use !== 'bell' && !this.activeVehicle && !this.riding && this.activities.bellAt(playerX, playerZ));
     this.gamePanel.show(this.fishPanel() ?? this.activities.panel());
     this.hud.updateMatch(this.match.running ? { score: this.match.score, left: this.match.left } : null);
+
+    if (this.navigator.update(dt, { x: playerX, z: playerZ }, !this.activeVehicle && !this.riding)) {
+      this.sound.playPickup();
+      this.hud.showBanner(tr('SI V CIELI', 'YOU HAVE ARRIVED'), this.world.getNearestStreet(playerX, playerZ).street, 2400);
+    }
 
     // Missions update
     const mRes = this.missions.update(dt, elapsed, playerX, playerZ);
@@ -1602,7 +1669,7 @@ class GtaGajaryGame {
 
     const car = this.activeVehicle;
     const room = car || this.riding ? null : this.world.roomAt(playerX, playerZ);
-    this.dayNight.indoors = room !== null && room.id !== 'stand' && room.id !== 'shed';
+    this.dayNight.indoors = room !== null && room.id !== 'stand' && room.id !== 'shed' && room.id !== 'range';
     this.dayNight.update(
       dt,
       elapsed,
@@ -1723,6 +1790,17 @@ class GtaGajaryGame {
       this.playerPeds.hideHead(true);
       this.camera.position.copy(eye.from);
       this.camera.lookAt(eye.to.x, eye.to.y, eye.to.z);
+      return;
+    }
+
+    const sight = this.activities.range.eye;
+    if (sight) {
+      this.playerPeds.hideHead(true);
+      this.camera.position.copy(sight.from);
+      this.camera.fov = sight.fov;
+      this.camera.near = 0.09;
+      this.camera.updateProjectionMatrix();
+      this.camera.lookAt(sight.to);
       return;
     }
 

@@ -1,11 +1,13 @@
 import type { GajaryMapData, MissionDef, MissionStep, MapBounds } from '../types';
 import type { Addresses } from '../world/Addresses';
 import { LAP, TRACK_WIDTH } from '../world/Autocross';
+import { partAt } from '../world/Bounds';
 import { vehicleName, type Vehicle } from '../entities/VehicleSystem';
 import { heroName } from '../entities/Characters';
 import { tr } from '../i18n';
 import { ICONS, type Icon } from './Icons';
 import { FullMap } from './FullMap';
+import type { Goal, Navigator } from '../gameplay/Navigator';
 import { setSettings, settings, touchOn } from '../settings';
 import { getEnvGoogleMapsApiKey, getGoogleMapsApiKey, setStoredGoogleMapsApiKey } from '../config/mapsKey';
 
@@ -24,7 +26,9 @@ export interface HudCallbacks {
   onCycleTime: () => void;
   onCycleWeather: () => void;
   onFastTravel: (x: number, z: number, label: string, yaw?: number) => void;
-  onSetWaypoint: (x: number, z: number) => void;
+  /** Ask for the way to an address; `null` gives it up. */
+  onNavigate: (goal: Goal | null) => void;
+  findings: () => { x: number; z: number }[];
 }
 
 export class HudAndStreetView {
@@ -54,7 +58,6 @@ export class HudAndStreetView {
   private svActiveTab: 'map' | 'streetview' | 'settings' = 'map';
   private googleApiKey = '';
   private bannerTimeout: number | null = null;
-  public customWaypoint: { x: number; z: number } | null = null;
 
   private lastPlayerState = {
     x: 0,
@@ -65,7 +68,7 @@ export class HudAndStreetView {
     street: 'Hlavná ulica',
   };
 
-  constructor(mapData: GajaryMapData, addresses: Addresses, cb: HudCallbacks) {
+  constructor(mapData: GajaryMapData, addresses: Addresses, private readonly nav: Navigator, cb: HudCallbacks) {
     this.mapData = mapData;
     this.cb = cb;
 
@@ -88,11 +91,9 @@ export class HudAndStreetView {
       me: () => this.lastPlayerState,
       others: () => this.others,
       feast: () => this.feast,
-      mark: () => this.customWaypoint,
-      waypoint: (x, z) => {
-        this.customWaypoint = { x, z };
-        this.cb.onSetWaypoint(x, z);
-      },
+      nav,
+      navigate: (goal) => this.cb.onNavigate(goal),
+      findings: () => this.cb.findings(),
       travel: (x, z, label, yaw) => this.cb.onFastTravel(x, z, label, yaw),
     });
     this.bindUI();
@@ -213,6 +214,10 @@ export class HudAndStreetView {
     // Full Map Modal
     document.getElementById('btn-map')!.addEventListener('click', () => this.toggleFullMap());
     document.getElementById('minimap-wrap')!.addEventListener('click', () => this.toggleFullMap());
+    document.getElementById('nav-stop')!.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.cb.onNavigate(null);
+    });
   }
 
   private clockText = '';
@@ -413,7 +418,19 @@ export class HudAndStreetView {
     const now = performance.now();
     if (now - this.radarAt < 45) return;
     this.radarAt = now;
+    this.showWay();
     this.drawMinimap(opts.x, opts.z, opts.yaw, opts.allVehicles, opts.goal ?? opts.missionStep, opts.wantedLevel);
+  }
+
+  /** Where to turn next, above the radar. */
+  private showWay(): void {
+    const a = this.nav.advice;
+    this.el('nav-box').classList.toggle('hidden', a === null);
+    if (a) for (const [id, t] of [['nav-arrow', a.arrow], ['nav-text', a.text], ['nav-place', a.place]]) {
+      if (this.shown.get(id) === t) continue;
+      this.shown.set(id, t);
+      this.el(id).textContent = t;
+    }
   }
 
   private width(id: string, percent: number): void {
@@ -421,12 +438,6 @@ export class HudAndStreetView {
     if (this.shown.get(id) === v) return;
     this.shown.set(id, v);
     this.el(id).style.width = v;
-  }
-
-  /** The part of the world a place lies in: the village, or the land down to the river. */
-  private part(x: number): MapBounds {
-    const { bounds, river } = this.mapData.meta;
-    return river && x < bounds.minX ? river : bounds;
   }
 
   private drawRadarMap(b: MapBounds): HTMLCanvasElement {
@@ -481,7 +492,7 @@ export class HudAndStreetView {
     step: { x: number; z: number } | null,
     wantedLevel: number
   ): void {
-    const b = this.part(px);
+    const b = partAt(this.mapData.meta, px, pz);
     if (!this.radarMap || this.radarOf !== b) {
       this.radarMap = this.drawRadarMap(b);
       this.radarOf = b;
@@ -503,6 +514,16 @@ export class HudAndStreetView {
     ctx.translate(cx, cy);
     const toMX = (wx: number) => ((wx - px) * scale) / k;
     const toMY = (wz: number) => ((wz - pz) * scale) / k;
+
+    // The way to the chosen address
+    if (this.nav.ahead.length > 1) for (const [colour, width] of [['#4a0f2f', 6], ['#ff5fb0', 3.5]] as const) {
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = width;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      this.nav.ahead.forEach(([x, z], i) => (i ? ctx.lineTo(toMX(x), toMY(z)) : ctx.moveTo(toMX(x), toMY(z))));
+      ctx.stroke();
+    }
 
     // Vehicles (Police flash blue/red!)
     for (const v of vehicles) {
@@ -561,9 +582,8 @@ export class HudAndStreetView {
       ctx.restore();
     }
 
-    // Target blip (Mission step or Custom GPS Waypoint) — clamped to radar edge if far!
-    const target = step ? { x: step.x, z: step.z, color: '#facc15' } : this.customWaypoint ? { ...this.customWaypoint, color: '#ec4899' } : null;
-    if (target) {
+    // Mission step and the address one is on the way to, at the edge of the radar if they are further away
+    for (const target of [...(this.nav.goal ? [{ ...this.nav.goal, color: '#ec4899' }] : []), ...(step ? [{ x: step.x, z: step.z, color: '#facc15' }] : [])]) {
       let tx = toMX(target.x);
       let ty = toMY(target.z);
       const dist = Math.hypot(tx, ty);

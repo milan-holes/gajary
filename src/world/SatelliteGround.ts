@@ -23,7 +23,7 @@ function tileYToLat(ty: number, z: number): number {
   return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
 }
 
-/** From this far on a block of the photograph is fetched; the fields and the river in the west are only loaded for whoever goes there. */
+/** From this far on a block of the photograph is fetched; what lies outside the village is only loaded for whoever goes there. */
 const FETCH = 700;
 
 export class SatelliteGround {
@@ -31,7 +31,7 @@ export class SatelliteGround {
   private tilesLoaded = 0;
   /** Some tiles could not be fetched. */
   private missing = false;
-  /** Blocks of the western part that nobody has come near to yet. */
+  /** Blocks outside the village that nobody has come near to yet. */
   private waiting: { x0: number; x1: number; z0: number; z1: number; load: () => void }[] = [];
   private last = { x: Infinity, z: Infinity };
 
@@ -57,9 +57,12 @@ export class SatelliteGround {
     this.missing = false;
     this.waiting = [];
     this.last.x = Infinity;
-    const { bounds, river } = this.meta;
+    const { bounds, beyond = [] } = this.meta;
     this.loadTiles(this.meta, bounds, settings.fineGround ? 18 : 17, null);
-    if (river) this.loadTiles(this.meta, river, 17, bounds);
+    for (const part of beyond) {
+      this.loadTiles(this.meta, part, 17, 0.01);
+      if (part.fine && settings.fineGround) this.loadTiles(this.meta, part.fine, 18, 0.03, 0);
+    }
   }
 
   /** Fetch what the eye is getting close to. */
@@ -73,8 +76,8 @@ export class SatelliteGround {
     });
   }
 
-  /** `drawn`: ground that already has its photograph. */
-  private loadTiles(meta: MapMeta, area: MapBounds, zoom: number, drawn: MapBounds | null): void {
+  /** `later`: height of ground whose photograph waits until somebody comes near; it lies under that of the village. */
+  private loadTiles(meta: MapMeta, area: MapBounds, zoom: number, later: number | null, margin = 120): void {
     const block = 4; // tiles per side stitched into one 1024 px texture
     const { minX, maxX, minZ, maxZ } = area;
 
@@ -83,10 +86,10 @@ export class SatelliteGround {
     const toWorldX = (lon: number) => (lon - meta.lon0) * meta.metersPerDeg * meta.cosLat;
     const toWorldZ = (lat: number) => -(lat - meta.lat0) * meta.metersPerDeg;
 
-    const latNorth = toLat(minZ - 120);
-    const latSouth = toLat(maxZ + 120);
-    const lonWest = toLon(minX - 120);
-    const lonEast = toLon(maxX + 120);
+    const latNorth = toLat(minZ - margin);
+    const latSouth = toLat(maxZ + margin);
+    const lonWest = toLon(minX - margin);
+    const lonEast = toLon(maxX + margin);
 
     const txMin = lonToTileX(lonWest, zoom);
     const txMax = lonToTileX(lonEast, zoom);
@@ -99,8 +102,8 @@ export class SatelliteGround {
         const x1 = toWorldX(tileXToLon(bx + block, zoom));
         const z0 = toWorldZ(tileYToLat(by, zoom));
         const z1 = toWorldZ(tileYToLat(by + block, zoom));
-        const load = () => this.loadBlock(bx, by, block, zoom, { x0, x1, z0, z1 }, drawn ? 0.01 : 0.04);
-        if (drawn) this.waiting.push({ x0, x1, z0, z1, load });
+        const load = () => this.loadBlock(bx, by, block, zoom, { x0, x1, z0, z1 }, later ?? 0.04);
+        if (later !== null) this.waiting.push({ x0, x1, z0, z1, load });
         else load();
       }
     }

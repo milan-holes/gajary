@@ -1,3 +1,5 @@
+import { YARD } from './world/ShootingRange';
+
 /** Places the player can start at or jump to. Each lies on free ground outside every wall; tests check that. */
 export interface TravelPlace {
   id: string;
@@ -31,6 +33,7 @@ export const SPAWNS: TravelPlace[] = [
   { id: 'morava', icon: '🚤', x: -4364, z: 178, yaw: -2.2, sk: 'Rieka Morava — prístav a lodenica', en: 'River Morava — harbour and boathouses' },
   { id: 'autocross', icon: '🏁', x: -1700, z: 515, yaw: -0.5, sk: 'Autokros — trať', en: 'Autocross track' },
   { id: 'home', icon: '🏠', x: -601.5, z: 27.5, yaw: 3.05, sk: 'Tvoj dom na Pivovare', en: 'Your house in Pivovar' },
+  { id: 'range', icon: '🎯', ...YARD, sk: 'Strelnica Gajary', en: 'Gajary shooting range' },
   { id: 'bunker', icon: '🪖', x: -385, z: -632, yaw: 1.5, sk: 'WWII Bunker LV/147', en: 'WWII bunker LV/147' },
 ];
 
@@ -65,6 +68,7 @@ export const TRAVEL: TravelPlace[] = [
   { id: 'matelko', icon: '🍺', sk: 'Pohostinstvo Matelko (dnu)', en: 'Matelko Pub (inside)', x: -57.5, z: -589 },
   { id: 'race', icon: '🚜', sk: 'Need for Tractor — preteky traktorov', en: 'Need for Tractor — tractor race', x: -175.6, z: -19 },
   { id: 'autocross', icon: '🏁', sk: 'Autokros — preteky a voľná jazda', en: 'Autocross — race and free driving', x: -1700, z: 515, yaw: -0.5 },
+  { id: 'range', icon: '🎯', sk: 'Strelnica Gajary — päť zbraní, terče na 25, 50 a 100 m', en: 'Gajary shooting range — five guns, targets at 25, 50 and 100 m', ...YARD },
   { id: 'morava', icon: '🚤', sk: 'Rieka Morava — prístav, lodenica, člny', en: 'River Morava — harbour, boathouses, boats', x: -4364, z: 178, yaw: -2.2 },
   { id: 'contest', icon: '🍻', sk: 'Posledný pri pive — súboj v Matelku', en: 'Last beer standing — contest in Matelko', x: -57.5, z: -589 },
   { id: 'bunker147', icon: '🪖', sk: 'WWII Bunker LV/147', en: 'WWII Bunker LV/147', x: -395, z: -644 },

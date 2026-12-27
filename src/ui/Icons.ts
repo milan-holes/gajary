@@ -1,6 +1,6 @@
 /** What the button for "use" does at the moment, and what the others change to. */
 export type Icon =
-  | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'dog' | 'wake'
+  | 'target' | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'dog' | 'wake'
   | 'heart' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag' | 'dance' | 'talk' | 'basket' | 'enter' | 'key' | 'tv';
 
 /**
@@ -9,6 +9,7 @@ export type Icon =
  */
 export const ICONS: Record<Icon, { sign: string; draw: string }> = {
   key: { sign: '🔑', draw: '<circle cx="8" cy="8" r="4.5"/><path d="m11.2 11.2 9 9M16 16l3-3M13.5 13.5l2.5-2.5"/>' },
+  target: { sign: '🎯', draw: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>' },
   tv: { sign: '📺', draw: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M8 2l4 4 4-4"/>' },
   hand: { sign: '✋', draw: '<path d="M7 12V6.5a1.5 1.5 0 0 1 3 0V5a1.5 1.5 0 0 1 3 0v1.5a1.5 1.5 0 0 1 3 0V9a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7c-3 0-4.5-1.5-6-4l-2-3.500a1.5 1.5 0 0 1 2.5-1.500zM10 6.500V11M13 6.500V11M16 8V11"/>' },
   car: { sign: '🚗', draw: '<path d="M3 16v-3.500l2.5-1 2-4.500h8.500l3 4.5 2 1V16h-2.500M8.5 16h7M3 16h1.500M8 11.500h9"/><circle cx="6.5" cy="16.5" r="2"/><circle cx="17.5" cy="16.5" r="2"/>' },

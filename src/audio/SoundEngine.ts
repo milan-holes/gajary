@@ -469,6 +469,14 @@ export class SoundEngine {
     }, (distance / 340) * 1000);
   }
 
+  /** A gun at the shooting range; black powder booms longer. The second sound comes back from the wood. */
+  public playShot(loud: number, smoke: boolean): void {
+    this.hiss(0.36 * Math.min(1.3, loud), 0.06, 5200, 900);
+    this.hiss(0.34 * loud, smoke ? 0.55 : 0.26, smoke ? 700 : 1500, 90);
+    this.blip('sine', smoke ? 120 : 170, 34, 0.3 * loud, smoke ? 0.34 : 0.16);
+    window.setTimeout(() => this.hiss(0.07 * loud, 0.7, 620, 120), 420);
+  }
+
   public playPickup(): void {
     this.init();
     if (!this.ctx) return;

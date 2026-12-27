@@ -6,10 +6,13 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 
 ### New
 
+- The Gajary shooting range stands by the wood outside the village: choose one of five guns and shoot at targets at 25, 50 and 100 metres.
+- Directions to a real address: tap the map or find a street and number, and a pink line leads you there and says where to turn.
+- In the settings you can switch on noting what differs from reality: point at the place, add details and pictures, and make a GitHub issue of it.
 - You can walk into the Church of the Annunciation: pews, pulpit, organ and a high altar that reaches the vault.
 - On some mornings there is a market by the community hall: apples, grapes, tomatoes, asparagus and honey.
 - There are two fields behind the village: plough them with a tractor, sow, and harvest when ripe; every job pays.
-- U Čermáka pub is open: beer, wine, borovička and Kofola. Whoever overdoes it sees a blurry world and wakes up at home, or on a table in front of the church.
+- U Čermáka pub is open: beer, wine, borovička and Kofola. Whoever overdoes it sees a blurry world and wakes up at home, or on a bench in front of the church.
 - You can buy a house in Pivovar: sleep there, eat, and watch RTVS, Markíza and JOJ, even Farmer Wants a Wife.
 - You can walk into Pizzeria Kino and have a pizza.
 - The map can be zoomed and dragged, shows house numbers close up, and finds a street and number.

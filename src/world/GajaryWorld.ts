@@ -29,6 +29,7 @@ import { buildRoadBlocks, planRoadBlocks, type RoadBlock } from './RoadBlocks';
 import { CANAL_HALF, Lakes, WATER_LEVEL } from './Lakes';
 import { buildAutocross, LAP, TRACK_WIDTH, trackRidges } from './Autocross';
 import { holdInside } from './Bounds';
+import { buildShootingRange, rangeRidges, type RangePlan } from './ShootingRange';
 import { buildMorava, leveeRidges, leveeSkin, type Mooring } from './Morava';
 import { Relief } from './Relief';
 import { Paving } from './Paving';
@@ -114,6 +115,8 @@ export class GajaryWorld {
   private readonly hills: Relief;
   /** Where boats lie on the river. */
   public moorings: Mooring[] = [];
+  /** Stands of the shooting range. */
+  public range: RangePlan | null = null;
   /** Ponds one can swim and fish in. */
   public readonly lakes: Lakes;
   private readonly water = waterMaterial();
@@ -144,7 +147,7 @@ export class GajaryWorld {
     this.addresses = new Addresses(mapData);
     this.textures = textures;
     this.index = new MapIndex(mapData);
-    this.hills = new Relief(mapData.morava ? [...leveeRidges(mapData.morava), ...trackRidges()] : []);
+    this.hills = new Relief([...(mapData.morava ? [...leveeRidges(mapData.morava), ...trackRidges()] : []), ...(mapData.range ? rangeRidges() : [])]);
     this.lakes = new Lakes(mapData, (x, z, beside) => this.index.nearestRoad(x, z, 12, () => true, beside) !== null);
     this.drivableRoads = mapData.roads.filter((r) => r.drivable && r.pts.length >= 2);
     this.streetLampLights = new THREE.MeshBasicMaterial({ color: 0xffe49e });
@@ -153,15 +156,15 @@ export class GajaryWorld {
     // Base procedural Záhorie ground plane (always present beneath satellite)
     // (subdivided and sunk a little: one huge quad loses depth precision and covers the thin layers above)
     const groundGeo = new THREE.PlaneGeometry(3400, 3400, 34, 34);
-    const { river } = mapData.meta;
-    if (river) {
-      // One more to the west; the seam lies between two rows of points
-      const wide = 150 - 1700 - (river.minX - 600), far = river.maxZ - river.minZ + 1200;
-      const west = new THREE.PlaneGeometry(wide, far, Math.round(wide / 100), Math.round(far / 100)).translate(-1700 - wide / 2, -((river.minZ + river.maxZ) / 2 + 150), 0);
-      const uv = west.attributes.uv, k = [wide / 3400, far / 3400];
+    // One more for each part outside the village; the seam lies between two rows of points
+    const more = (mapData.meta.beyond ?? []).map((part) => {
+      const west = part.minX < mapData.meta.bounds.minX, wide = west ? 150 - 1700 - (part.minX - 600) : part.maxX + 600 - (150 + 1700), far = part.maxZ - part.minZ + 1200;
+      const plane = new THREE.PlaneGeometry(wide, far, Math.round(wide / 100), Math.round(far / 100)).translate((west ? -1 : 1) * (1700 + wide / 2), -((part.minZ + part.maxZ) / 2 + 150), 0);
+      const uv = plane.attributes.uv, k = [wide / 3400, far / 3400];
       for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * k[0], uv.getY(i) * k[1]);
-      groundGeo.copy(mergeGeometries([groundGeo, west], false));
-    }
+      return plane;
+    });
+    if (more.length) groundGeo.copy(mergeGeometries([groundGeo, ...more], false));
     const groundMat = new THREE.MeshLambertMaterial({ map: textures.grassBase });
     const ground = new THREE.Mesh(groundGeo, groundMat);
     ground.rotation.x = -Math.PI / 2;
@@ -208,7 +211,12 @@ export class GajaryWorld {
       },
       () => this.buildStreetFurnitureAndTrees(),
       () => this.buildPlaces(walks),
-      () => this.buildRiver(),
+      () => {
+        this.buildRiver();
+        this.buildRange();
+        const grass = new THREE.MeshLambertMaterial({ map: this.textures.grassBase, side: THREE.DoubleSide });
+        this.group.add(...leveeSkin(this.hills.ridges.filter((r) => r.height > 1.2), grass));
+      },
       () => {
         this.buildServiceZones();
         this.buildStuntRamps();
@@ -240,8 +248,6 @@ export class GajaryWorld {
     this.moorings = buildMorava(morava, this.lakes, this.hills, kit, small, this.addWall, this.platforms, this.textures, this.group);
     buildAutocross(kit, small, this.addWall, this.textures, this.group);
     this.group.add(kit.build(1, true), small.build(2, true));
-    const grass = new THREE.MeshLambertMaterial({ map: this.textures.grassBase, side: THREE.DoubleSide });
-    this.group.add(...leveeSkin(this.hills.ridges.filter((r) => r.height > 1.2), grass));
     const clay = new THREE.MeshLambertMaterial({ map: this.textures.gravel, color: 0xb98a5e, side: THREE.DoubleSide });
     clay.userData.bare = 0.6;
     for (const [i, w] of [TRACK_WIDTH + 4, TRACK_WIDTH].entries()) {
@@ -250,6 +256,14 @@ export class GajaryWorld {
       mesh.receiveShadow = true;
       this.group.add(mesh);
     }
+  }
+
+  /** The shooting range in the east. */
+  private buildRange(): void {
+    if (!this.mapData.range) return;
+    const kit = new Kit(), small = new Kit();
+    this.range = buildShootingRange(kit, small, this.addWall, this.platforms, this.rooms, this.group);
+    this.group.add(kit.build(0, true), small.build(1, true));
   }
 
   /** A road that follows the ground over embankment and humps. */
@@ -1309,12 +1323,13 @@ export class GajaryWorld {
         // A measured tree is bare to a quarter of its height
         const wide = t.h ? t.r / 2.5 : t.s, tall = t.h ? (t.h * 0.75) / 5 : t.s * (1.05 + rand() * 0.3);
         const trunk = t.h ? (t.h * 0.4) / 3.2 : t.s;
-        dummy.position.set(t.x, 1.6 * trunk, t.z);
+        const foot = this.hills.at(t.x, t.z);
+        dummy.position.set(t.x, foot + 1.6 * trunk, t.z);
         dummy.scale.set(wide, trunk, wide);
         dummy.updateMatrix();
         trunks.setMatrixAt(i, dummy.matrix);
 
-        dummy.position.y = t.h ? t.h * 0.625 : 4.4 * t.s;
+        dummy.position.y = foot + (t.h ? t.h * 0.625 : 4.4 * t.s);
         dummy.scale.set(wide, tall, wide);
         dummy.updateMatrix();
         crowns.setMatrixAt(i, dummy.matrix);

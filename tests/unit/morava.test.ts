@@ -100,7 +100,7 @@ describe('the Morava', () => {
   });
 
   it('nobody gets out of the world, and the current runs south', () => {
-    const b = world.mapData.meta.river!;
+    const b = world.mapData.meta.beyond![0];
     expect(world.resolveCircleCollision(b.minX - 50, 0, 0.4).x).toBeGreaterThanOrEqual(b.minX);
     const [x, z] = world.mapData.morava!.flow[40], drift = world.lakes.current(x, z);
     expect(Math.hypot(drift.x, drift.z)).toBeGreaterThan(0.3);

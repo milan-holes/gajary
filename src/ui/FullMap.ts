@@ -5,7 +5,8 @@ import { touchOn } from '../settings';
 import type { GajaryMapData, MapBounds } from '../types';
 import type { Addresses } from '../world/Addresses';
 import { LAP, TRACK_WIDTH } from '../world/Autocross';
-import { within } from '../world/Bounds';
+import type { Goal, Navigator } from '../gameplay/Navigator';
+import { around, partAt, partsOf, within } from '../world/Bounds';
 import { MapView } from './MapView';
 
 interface Spot { x: number; z: number }
@@ -13,9 +14,11 @@ export interface MapHost {
   me: () => Spot;
   others: () => (Spot & { name: string })[];
   feast: () => (Spot & { icon: string; name: string }) | null;
-  /** GPS point of the player, and how to set it. */
-  mark: () => Spot | null;
-  waypoint: (x: number, z: number) => void;
+  /** The way to an address, and how to ask for one or give it up. */
+  nav: Navigator;
+  navigate: (goal: Goal | null) => void;
+  /** Places the player has noted down as wrong. */
+  findings: () => Spot[];
   travel: (x: number, z: number, label: string, yaw?: number) => void;
 }
 
@@ -25,7 +28,7 @@ const KEY = new Set(['harbour', 'autocross', 'church', 'restaurant', 'pub', 'car
 /** Pixels per metre from which on house numbers can be read, and all places are named. */
 const NUMBERS = 2.4, ALL = 1.5;
 
-/** The big map: drag it, zoom with the wheel, two fingers or the buttons, tap for a GPS point, look for a street and house number. */
+/** The big map: drag it, zoom with the wheel, two fingers or the buttons, tap for the way there, look for a street and house number. */
 export class FullMap {
   private readonly modal = document.getElementById('fullmap-modal')!;
   private readonly canvas = document.getElementById('fullmap-canvas') as HTMLCanvasElement;
@@ -34,6 +37,7 @@ export class FullMap {
   private readonly view: MapView;
   private readonly labels: { name: string; x: number; z: number; angle: number; length: number }[] = [];
   private part: MapBounds;
+  private readonly world: MapBounds;
   private readonly fingers = new Map<number, { x: number; y: number }>();
   /** Pixels the finger has gone since it came down: a tap or a drag. */
   private gone = 0;
@@ -42,6 +46,7 @@ export class FullMap {
 
   constructor(private readonly map: GajaryMapData, private readonly addresses: Addresses, private readonly host: MapHost) {
     this.part = map.meta.bounds;
+    this.world = around(partsOf(map.meta));
     this.view = new MapView(this.part);
     this.nameStreets();
     this.legend();
@@ -55,10 +60,12 @@ export class FullMap {
   public toggle(): void {
     if (this.isOpen()) return this.close();
     this.modal.classList.remove('hidden');
-    const me = this.host.me(), { bounds, river } = this.map.meta, part = river && me.x < bounds.minX ? river : bounds;
+    const me = this.host.me(), part = partAt(this.map.meta, me.x, me.z);
     this.size();
     // The part one looked at last time stays, unless the player is in another part of the world by now
-    if (part !== this.part) this.view.fit((this.part = part));
+    if (this.host.nav.goal) this.route();
+    else if (part !== this.part) this.view.fit((this.part = part));
+    this.legend();
     this.redraw();
   }
 
@@ -85,7 +92,9 @@ export class FullMap {
   private bind(): void {
     const { canvas, view } = this, at = (e: MouseEvent) => { const b = canvas.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
     const zoom = (k: number, x?: number, y?: number) => {
-      view.zoomBy(k, x, y);
+      // Further out than one part: everything from the river to the shooting range
+      if (k < 1 && view.zoom <= 1.001 && this.part !== this.world) view.fit((this.part = this.world));
+      else view.zoomBy(k, x, y);
       this.redraw();
     };
     document.getElementById('btn-close-map')!.addEventListener('click', () => this.close());
@@ -93,6 +102,7 @@ export class FullMap {
     document.getElementById('map-out')!.addEventListener('click', () => zoom(1 / 1.6));
     document.getElementById('map-me')!.addEventListener('click', () => {
       const me = this.host.me();
+      if (!within(this.part, me.x, me.z)) view.fit((this.part = partAt(this.map.meta, me.x, me.z)));
       view.show(me.x, me.z, 3);
       this.redraw();
     });
@@ -134,7 +144,7 @@ export class FullMap {
     canvas.addEventListener('click', (e) => {
       if (this.gone > 6 || this.pinched) return;
       const p = at(e), w = view.world(p.x, p.y);
-      this.host.waypoint(w.x, w.z);
+      this.host.navigate(this.host.nav.describe(w.x, w.z));
       this.legend();
       this.redraw();
     });
@@ -148,7 +158,7 @@ export class FullMap {
       e.stopPropagation();
       if (e.key === 'Escape') this.close();
       const first = this.addresses.find(this.search.value, 1)[0];
-      if (e.key === 'Enter' && first) this.aim(first);
+      if (e.key === 'Enter' && first) this.aim(this.house(first));
     });
   }
 
@@ -157,13 +167,25 @@ export class FullMap {
     this.host.travel(x, z, label, yaw);
   }
 
-  /** Show a house on the map and set the GPS to it. */
-  private aim(a: Spot): void {
-    if (this.part !== this.map.meta.bounds) this.view.fit((this.part = this.map.meta.bounds));
-    this.view.show(a.x, a.z, 4);
-    this.host.waypoint(a.x, a.z);
+  /** Show the way to a house or a place. */
+  private aim(goal: Goal): void {
+    this.host.navigate(goal);
+    this.route();
     this.legend();
     this.redraw();
+  }
+
+  /** The whole way in the picture, even when it leads out of the village. */
+  private route(): void {
+    const pts = this.host.nav.ahead, parts = [...new Set(pts.map(([x, z]) => partAt(this.map.meta, x, z)))];
+    if (!pts.length) return;
+    this.view.fit((this.part = parts.length > 1 ? around(parts) : parts[0]));
+    const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
+    this.view.frame(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
+  }
+
+  private house(a: { x: number; z: number; street: string; num: string }): Goal {
+    return { x: a.x, z: a.z, street: a.street, label: a.street ? `${a.street} ${a.num}` : `Gajary ${a.num}` };
   }
 
   private redraw(): void {
@@ -246,6 +268,14 @@ export class FullMap {
     path(LAP.map((p) => [p.x, p.z]));
     ctx.stroke();
 
+    const { goal: mark, ahead } = this.host.nav;
+    if (mark && ahead.length > 1) for (const [colour, width] of [['#4a0f2f', 9], ['#ff5fb0', 5]] as const) {
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = width;
+      path(ahead);
+      ctx.stroke();
+    }
+
     const text = (t: string, x: number, y: number, colour: string, edge = PAPER, width = 3) => {
       ctx.lineWidth = width;
       ctx.strokeStyle = edge;
@@ -310,8 +340,15 @@ export class FullMap {
       ctx.font = 'bold 12px Inter, sans-serif';
       text(feast.name, mx(feast.x) + 15, mz(feast.z), '#fde68a');
     }
-    const mark = this.host.mark();
-    if (mark) dot(mark, 6, '#ec4899');
+    for (const f of this.host.findings()) dot(f, 5, '#ef4444');
+    if (mark) {
+      dot(mark, 8, '#ec4899');
+      ctx.font = 'bold 13px Inter, sans-serif';
+      const right = mx(mark.x) + 20 + ctx.measureText(mark.label).width > view.w;
+      if (right) ctx.textAlign = 'right';
+      text(mark.label, mx(mark.x) + (right ? -13 : 13), mz(mark.z), '#ffd1e8');
+      ctx.textAlign = 'left';
+    }
     ctx.font = 'bold 11px Inter, sans-serif';
     for (const o of this.host.others()) {
       if (!within(part, o.x, o.z)) continue;
@@ -319,6 +356,12 @@ export class FullMap {
       text(o.name, mx(o.x) + 8, mz(o.z), '#e879f9');
     }
     dot(this.host.me(), 6.5, '#22c55e');
+  }
+
+  /** The real address of a place, if there is a house next to it. */
+  private address(p: Spot): string {
+    const a = this.addresses.near(p.x, p.z, undefined, 32);
+    return a?.street ? ` • ${a.street} ${a.num}` : '';
   }
 
   /** What the list beside the map offers: houses and places that fit the search, or every place. */
@@ -339,16 +382,37 @@ export class FullMap {
       b.addEventListener('click', what);
       box.appendChild(b);
     };
-    const mark = this.host.mark();
-    if (mark) button(tr('📍 Presun na vybraný bod', '📍 Travel to the chosen point'), () => this.go(mark.x, mark.z, tr('Vybraný bod na mape', 'Point chosen on the map')), 'go');
+    const mark = this.host.nav.goal;
+    if (mark) {
+      title(`${tr('NAVIGUJEM', 'ON THE WAY TO')}: ${mark.label}${this.host.nav.left ? ` • ${(this.host.nav.left / 1000).toFixed(1)} km` : ''}`);
+      button(tr('📍 Presunúť sa tam hneď', '📍 Travel there at once'), () => this.go(mark.x, mark.z, mark.label), 'go');
+      button(tr('✕ Zrušiť navigáciu', '✕ Stop navigating'), () => {
+        this.host.navigate(null);
+        this.legend();
+        this.redraw();
+      });
+    }
     const houses = asked ? this.addresses.find(asked) : [];
     if (houses.length) title(tr('DOMY', 'HOUSES'));
-    for (const a of houses) button(`🏠 ${a.street || tr('súpisné číslo', 'register number')} ${a.num}${a.reg && a.reg !== a.num ? ` (${a.reg})` : ''}`, () => this.aim(a));
+    for (const a of houses) button(`🏠 ${a.street || tr('súpisné číslo', 'register number')} ${a.num}${a.reg && a.reg !== a.num ? ` (${a.reg})` : ''}`, () => this.aim(this.house(a)));
     const bare = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
     const places = TRAVEL.filter((f) => bare(`${f.sk} ${f.en}`).includes(bare(asked)));
-    if (places.length) title(tr('RÝCHLY PRESUN', 'FAST TRAVEL'));
-    for (const f of places) button(`${f.icon} ${tr(f.sk, f.en)}`, () => this.go(f.x, f.z, tr(f.sk, f.en), f.yaw));
-    if (!houses.length && !places.length) title(tr('Nič také v Gajaroch nie je', 'There is no such thing in Gajary'));
+    // Shops, pubs and offices of the map; those one can travel to have a line of their own
+    const pois = asked ? this.map.pois.filter((p) => bare(p.name).includes(bare(asked)) && !places.some((f) => Math.hypot(f.x - p.x, f.z - p.z) < 25)).slice(0, 8) : [];
+    if (pois.length) title(tr('MIESTA', 'PLACES'));
+    for (const p of pois) button(`🧭 ${p.name}${this.address(p)}`, () => this.aim({ x: p.x, z: p.z, label: p.name }));
+    if (places.length) title(tr('MIESTA — 🧭 NAVIGÁCIA ALEBO RÝCHLY PRESUN', 'PLACES — 🧭 DIRECTIONS OR FAST TRAVEL'));
+    for (const f of places) {
+      const row = document.createElement('div'), way = document.createElement('button');
+      row.className = 'poi-row';
+      Object.assign(way, { className: 'poi-jump-btn', textContent: '🧭', title: tr('Navigovať', 'Directions') });
+      way.setAttribute('aria-label', `${tr('Navigovať', 'Directions')}: ${tr(f.sk, f.en)}`);
+      way.addEventListener('click', () => this.aim({ x: f.x, z: f.z, label: tr(f.sk, f.en).split(' — ')[0] }));
+      button(`${f.icon} ${tr(f.sk, f.en)}${this.address(f)}`, () => this.go(f.x, f.z, tr(f.sk, f.en), f.yaw));
+      row.append(box.lastElementChild!, way);
+      box.append(row);
+    }
+    if (!houses.length && !places.length && !pois.length) title(tr('Nič také v Gajaroch nie je', 'There is no such thing in Gajary'));
     // Typing needs the keyboard of the phone; the list must not jump there by itself
     this.search.tabIndex = touchOn() ? -1 : 0;
   }

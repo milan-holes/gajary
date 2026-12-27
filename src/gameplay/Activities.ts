@@ -25,6 +25,7 @@ import type { Dish } from '../world/Venues';
 import { AUTOCROSS, Race, clock } from './Race';
 import { hours, type Feast } from './Calendar';
 import { Feasts } from './feasts/Feasts';
+import { Range } from './Range';
 import { Rides, TICKET, fairOpen, type Steering } from './Rides';
 
 /** What the activities need from the game around them. */
@@ -65,6 +66,7 @@ export class Activities {
   public readonly home: Home;
   public readonly market: Market;
   public readonly fields: Fields;
+  public readonly range: Range;
   private readonly bells: Doorbells;
   private readonly gossips: Gossips;
   /** Seconds until the police mind drunken driving again. */
@@ -115,6 +117,17 @@ export class Activities {
       sound: (what) => (what === 'done' ? sound.playMissionComplete() : undefined),
       track: (event) => host.track(event),
     }, (x, z) => world.groundUnder(x, z));
+    const { drinking } = this;
+    this.range = new Range(world, peds, {
+      get cash() { return host.cash; },
+      set cash(v) { host.cash = v; },
+      get drunk() { return Math.min(1.5, drinking.level * 0.6); },
+      place: (x, z, yaw) => host.place(x, z, yaw),
+      banner: (title, text, ms) => host.banner(title, text, ms),
+      sound: (what) => (what === 'done' ? sound.playMissionComplete() : what === 'pick' ? sound.playChime() : sound.playBeep(false)),
+      shot: (loud, smoke) => sound.playShot(loud, smoke),
+      track: (event, data) => host.track(event, data),
+    });
     this.gossips = new Gossips(world, {
       reward: (euros, hp) => {
         host.cash += euros;
@@ -143,7 +156,7 @@ export class Activities {
         else sound.playBang(away, size);
       },
     });
-    this.group.add(this.beer.group, this.shopping.group, this.bars.group, this.home.group, this.market.group, this.fields.group, ...this.races.map((r) => r.group), this.gossips.group, this.rides.group, this.feasts.group);
+    this.group.add(this.beer.group, this.shopping.group, this.bars.group, this.home.group, this.market.group, this.fields.group, this.range.group, ...this.races.map((r) => r.group), this.gossips.group, this.rides.group, this.feasts.group);
     this.vehicles = vehicles;
   }
 
@@ -151,7 +164,7 @@ export class Activities {
 
   /** A minigame is running. */
   public get busy(): boolean {
-    return this.race.running || this.beer.contest !== null || this.rides.on !== null || this.feasts.busy || this.home.busy;
+    return this.race.running || this.beer.contest !== null || this.rides.on !== null || this.feasts.busy || this.home.busy || this.range.on;
   }
 
   private bar(x: number, z: number): boolean {
@@ -164,6 +177,7 @@ export class Activities {
     if (this.beer.contest) return true;
     if (this.home.busy) return this.home.use(x, z);
     if (this.rides.on) return this.getOff();
+    if (this.range.use(x, z)) return true;
     if (this.feasts.use(x, z)) return true;
     const ride = this.rides.near(x, z);
     if (ride) return this.getOn(ride);
@@ -350,6 +364,7 @@ export class Activities {
     else if (this.beer.contest) this.leaveTable();
     else if (this.rides.on) return void this.getOff();
     else if (this.home.busy) return void this.home.use(0, 0);
+    else if (this.range.on) return this.range.leave();
     else if (this.feasts.busy) return this.feasts.leave();
     else return;
     if (!quiet) this.host.banner(tr('HRA UKONČENÁ', 'GAME ABANDONED'), tr('Skúsiť to môžeš kedykoľvek znova', 'You can try again any time'), 2000);
@@ -383,6 +398,8 @@ export class Activities {
     if (!this.feasts.now) this.news = null;
     this.shopping.update(dt, me);
     this.bars.update(dt, me);
+    if (this.range.on && (vehicle || (!this.range.aiming && Math.hypot(steering.x, steering.z) > 0.3))) this.range.leave();
+    this.range.update(dt, me, boost);
     this.fields.update(host.day * 24 + host.hour, me, vehicle);
     if (this.market.update(dt, host.day, host.hour, me) && this.elapsed > 4.5) host.banner(`🧺 ${tr('TRH PRI SPOLOČENSKOM DOME', 'MARKET BY THE COMMUNITY HALL')}`, `${tr('Ovocie, zelenina, med', 'Fruit, vegetables, honey')} • ${MARKET.from}:00 – ${MARKET.to}:00`, 4200);
     this.home.update(dt, me, vehicle !== null || Math.hypot(steering.x, steering.z) > 0.3);
@@ -428,7 +445,7 @@ export class Activities {
       const house = ring && this.world.addresses.near(ring.x, ring.z, undefined, 16);
       return ring ? { use: 'bell', text: `${tr('Zazvoniť', 'Ring the bell')}${house ? ` — ${house.street} ${house.num}` : ''}` } : null;
     }
-    const feast = this.feasts.prompt(x, z);
+    const feast = this.feasts.prompt(x, z) ?? this.range.prompt(x, z);
     if (feast) return feast;
     const ride = this.rides.near(x, z);
     if (ride) return { use: ride.plan.id === 'coaster' ? 'coaster' : 'ride', text: `${tr(ride.plan.sk, ride.plan.en)} — ${fairOpen(this.host.hour) ? tr('odviezť sa (€2)', 'have a ride (€2)') : tr('otvorené 10:00 – 22:00', 'open 10:00 – 22:00')}` };
@@ -451,7 +468,7 @@ export class Activities {
 
   /** What the button does in the middle of an activity: out of the ride, off the car of the parade. */
   public get leaving(): Hint | null {
-    return this.home.busy ? this.home.leaving : this.rides.on || this.feasts.busy ? { use: 'exit', text: tr('Vystúpiť', 'Get off') } : null;
+    return this.home.busy ? this.home.leaving : this.range.on ? this.range.leaving : this.rides.on || this.feasts.busy ? { use: 'exit', text: tr('Vystúpiť', 'Get off') } : null;
   }
 
   /** Q, the left mouse button or the fist on the gamepad where it is no blow: the whip at Easter. */
@@ -469,11 +486,11 @@ export class Activities {
   }
 
   public speeches(me: { x: number; z: number }): Speech[] {
-    return [...this.bells.speeches().filter((s) => Math.hypot(s.x - me.x, s.z - me.z) < 30), ...this.gossips.speeches(me), ...this.feasts.speeches(me), ...this.beer.speeches(), ...this.shopping.speeches(), ...this.market.speeches(), ...this.bars.speeches()];
+    return [...this.bells.speeches().filter((s) => Math.hypot(s.x - me.x, s.z - me.z) < 30), ...this.gossips.speeches(me), ...this.feasts.speeches(me), ...this.beer.speeches(), ...this.shopping.speeches(), ...this.range.speeches(), ...this.market.speeches(), ...this.bars.speeches()];
   }
 
   public panel(): PanelState | null {
-    return this.home.panel() ?? this.beer.panel(touchOn()) ?? this.race.panel(touchOn()) ?? this.fields.panel() ?? this.gossips.panel() ?? this.rides.panel() ?? this.feasts.panel();
+    return this.home.panel() ?? this.range.panel() ?? this.beer.panel(touchOn()) ?? this.race.panel(touchOn()) ?? this.fields.panel() ?? this.gossips.panel() ?? this.rides.panel() ?? this.feasts.panel();
   }
 
   /** Tables, benches and tractors in the list of places to travel to. */

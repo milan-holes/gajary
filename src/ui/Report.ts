@@ -54,3 +54,53 @@ export function openReport(kind: ReportKind): void {
   document.exitPointerLock?.();
   window.open(reportUrl(kind, where()), '_blank', 'noopener');
 }
+
+/** What can be wrong with a place. */
+export const FINDING_KINDS = [
+  ['shape', 'Tvar alebo výška domu', 'Shape or height of a house'], ['look', 'Farba, okná, dvere, strecha', 'Colour, windows, doors, roof'], ['missing', 'Niečo chýba', 'Something is missing'],
+  ['extra', 'Niečo tu nemá byť', 'Something should not be here'], ['name', 'Názov, číslo, nápis', 'Name, number, sign'], ['road', 'Cesta, chodník, plot', 'Road, pavement, fence'], ['other', 'Iné', 'Something else'],
+] as const;
+export type FindingKind = (typeof FINDING_KINDS)[number][0];
+
+export interface FindingPlace {
+  /** Metres of the game, as in the map files. */
+  x: number;
+  z: number;
+  /** Height above the ground of the spot itself. */
+  y: number;
+  lat: number;
+  lon: number;
+  /** Where the player looked, degrees from north. */
+  heading: number;
+  street: string;
+  /** Nearest real address, "Hlavná 64"; may be empty. */
+  address: string;
+  /** Id of the building in the map; 0 is none. */
+  building: number;
+}
+
+export interface Finding extends FindingPlace {
+  id: number;
+  made: string;
+  kind: FindingKind;
+  text: string;
+  sent: boolean;
+  /** Number of pictures, the one of the game included. */
+  pictures: number;
+}
+
+export const pictureNames = (f: Finding): string[] => Array.from({ length: f.pictures }, (_, i) => `gajary-${f.id}-${i ? `foto-${i}` : 'hra'}.jpg`);
+
+/** GitHub's form for one place that differs from reality: words for people, and the exact place once more in a block a program can read. */
+export function findingUrl(f: Finding): string {
+  const kind = FINDING_KINDS.find(([id]) => id === f.kind)!, at = `${f.lat.toFixed(6)},${f.lon.toFixed(6)}`, where = f.address || f.street;
+  const exact = { x: +f.x.toFixed(2), z: +f.z.toFixed(2), y: +f.y.toFixed(2), lat: +f.lat.toFixed(6), lon: +f.lon.toFixed(6), heading: Math.round(f.heading), address: f.address, street: f.street, building: f.building || null, kind: f.kind, version, noted: f.made };
+  const lines = [
+    `**${tr('Čo nesedí', 'What is wrong')}:** ${tr(kind[1], kind[2])}`, '', `**${tr('Ako je to v skutočnosti', 'How it is in reality')}**`, '', f.text || '…', '',
+    `**${tr('Obrázky', 'Pictures')}** (${tr('pretiahni ich sem zo stiahnutých súborov', 'drag them here from your downloads')})`, '', ...pictureNames(f).map((n) => `- ${n}`), '', '---',
+    `**${tr('Presné miesto', 'Exact place')}:** ${where}`,
+    `- [OpenStreetMap](https://www.openstreetmap.org/?mlat=${f.lat.toFixed(6)}&mlon=${f.lon.toFixed(6)}#map=19/${f.lat.toFixed(6)}/${f.lon.toFixed(6)})`,
+    `- [Street View](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${at}&heading=${Math.round(f.heading)})`, '', '```json', JSON.stringify(exact), '```',
+  ];
+  return `${ISSUES}/new?${new URLSearchParams({ title: `${tr('Skutočnosť', 'Reality')}: ${where} — ${tr(kind[1], kind[2]).toLowerCase()}`, body: lines.join('\n'), labels: 'reality' })}`;
+}

@@ -4,6 +4,7 @@ import type { GajaryMapData } from '../../src/types';
 import { createTextureBundle } from '../../src/textures';
 import { GajaryWorld } from '../../src/world/GajaryWorld';
 import { joinMorava, type MoravaData } from '../../src/world/Morava';
+import { joinRange, type RangeData } from '../../src/world/ShootingRange';
 import { StaticScene } from '../../src/world/StaticScene';
 
 /** The map the game ships. */
@@ -11,6 +12,10 @@ const data = (name: string): unknown => JSON.parse(fs.readFileSync(new URL(`../.
 export const map = data('gajary-map') as GajaryMapData;
 /** The river, which the game adds to it. */
 export const morava = data('morava') as MoravaData;
+/** The land around the shooting range. */
+export const range = data('range') as RangeData;
+/** Everything together, as the game puts it together. */
+export const whole = (): GajaryMapData => joinRange(joinMorava(structuredClone(map), structuredClone(morava)), structuredClone(range));
 
 let shared: Promise<{ world: GajaryWorld; built: THREE.Object3D }> | null = null;
 
@@ -22,15 +27,14 @@ export function village(): Promise<{ world: GajaryWorld; built: THREE.Object3D }
       built = source;
       return Promise.resolve();
     };
-    const world = new GajaryWorld(joinMorava(structuredClone(map), structuredClone(morava)), createTextureBundle());
+    const world = new GajaryWorld(whole(), createTextureBundle());
     await world.build(() => undefined);
     return { world, built };
   })());
 }
 
-/** Everything somebody of this width can get to from the church, on a grid of `S` metres. */
-export function reachable(world: GajaryWorld, radius: number, S = 0.5): (x: number, z: number) => boolean {
-  const b = world.mapData.meta.bounds;
+/** Everything somebody of this width can get to from the church, on a grid of `S` metres; or from another place, within some other area. */
+export function reachable(world: GajaryWorld, radius: number, S = 0.5, from: [number, number] = [-24, 38], b = world.mapData.meta.bounds): (x: number, z: number) => boolean {
   const nx = Math.ceil((b.maxX - b.minX) / S), nz = Math.ceil((b.maxZ - b.minZ) / S);
   const cell = (x: number, z: number) => Math.floor((z - b.minZ) / S) * nx + Math.floor((x - b.minX) / S);
   // Squares of one metre without any wall in or near them need no closer look
@@ -68,7 +72,7 @@ export function reachable(world: GajaryWorld, radius: number, S = 0.5): (x: numb
       queue[tail++] = n;
     }
   };
-  const start = cell(-24, 38);
+  const start = cell(...from);
   look(start % nx, Math.floor(start / nx));
   while (head < tail) {
     const k = queue[head++], x = k % nx, z = (k / nx) | 0;

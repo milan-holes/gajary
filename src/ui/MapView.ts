@@ -64,6 +64,14 @@ export class MapView {
     this.hold();
   }
 
+  /** Show a stretch of land with some room round it. */
+  public frame(x0: number, z0: number, x1: number, z1: number): void {
+    const k = Math.min((this.w * 0.8) / Math.max(60, x1 - x0), (this.h * 0.8) / Math.max(60, z1 - z0));
+    this.zoom = Math.max(1, Math.min(MOST, k) / this.base);
+    [this.x, this.z] = [(x0 + x1) / 2, (z0 + z1) / 2];
+    this.hold();
+  }
+
   /** The middle never leaves the map, and a map that fits stays in the middle. */
   private hold(): void {
     const { b } = this, along = (v: number, lo: number, hi: number, size: number): number => {
