@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type * as THREE from 'three';
-import { addBuilding, closestOnSegment, wallSide, type BuildingBuckets, type HouseFront } from '../../src/world/Footprint';
+import { addBuilding, closestOnSegment, pointInPolygon, splitWalls, wallSide, type BuildingBuckets, type HouseFront } from '../../src/world/Footprint';
 import { ENTERABLE_IDS } from '../../src/world/Interiors';
 import { HERO_BUILDING_IDS, OWN_FRONT_IDS, ownFrontOf } from '../../src/world/HeroLandmarks';
 import type { BuildingData } from '../../src/types';
@@ -92,4 +92,85 @@ describe('ways in', () => {
     for (const id of [7000001268, 7000001259, 7000002473, 69872313, 7000001190, 7000001211]) expect(ways.some((w) => w.b.id === id && w.kind === 'garage'), `${id}`).toBe(true);
     expect(map.buildings.find((b) => b.street === 'Mládežnícka' && b.num === '4')!.ways).toBeUndefined();
   });
+});
+
+describe('walls beside a neighbour', () => {
+  const square: [number, number][] = [[0, 0], [0, 10], [10, 10], [10, 0]];
+
+  it('are cut where the neighbour begins, so that only the free part has windows', () => {
+    // A neighbour covers the first 6 m of one wall
+    const cut = splitWalls(square, (x, z) => x > 10 && z > 4), side = cut.filter((w) => w.side === 2);
+    expect(cut).toHaveLength(5);
+    expect(side[1].from).toBeCloseTo(6, 0);
+    expect(splitWalls(square, () => false)).toHaveLength(4);
+    // Touching a corner, or a gap too narrow for a door, changes nothing
+    expect(splitWalls(square, (x, z) => x > 10 && z > 9.7)).toHaveLength(4);
+    expect(splitWalls(square, (x, z) => x > 10 && z > 0.8)).toHaveLength(4);
+  });
+
+  it('hide next to no window, and sheds have a door one can get to', async () => {
+    const { world } = await village();
+    let sheds = 0, buried = 0, panes = 0;
+    const without: string[] = [], blocked: string[] = [];
+    for (const b of map.buildings) {
+      if (b.blank || ['church', 'bastion'].includes(b.kind) || HERO_BUILDING_IDS.has(b.id) || OWN_FRONT_IDS.has(b.id) || ENTERABLE_IDS.has(b.id)) continue;
+      const other = (x: number, z: number): boolean => { const o = world.index.buildingAt(x, z); return o !== null && o.id !== b.id; };
+      const doors: [number, number][] = [];
+      const ahead = (x: number, z: number, dx: number, dz: number, far: number): [number, number] => {
+        const l = Math.hypot(dx, dz) || 1, s = pointInPolygon(x - (dz / l) * 0.3, z + (dx / l) * 0.3, b.pts) ? -far : far;
+        return [x - (dz / l) * s, z + (dx / l) * s];
+      };
+      const none = { quad: () => {}, tri: () => {}, box: () => {} };
+      const walls = { ...none, quad: (p: number[], q: number[], _r: number[], _s: number[], u: number) => {
+        const n = Math.max(1, Math.round(u));
+        for (let k = 0; p[1] < 2.5 && k < n; k++) {
+          const t = (k + 0.5) / n;
+          panes++;
+          if (other(...ahead(p[0] + (q[0] - p[0]) * t, p[2] + (q[2] - p[2]) * t, q[0] - p[0], q[2] - p[2], 0.4))) buried++;
+        }
+      } };
+      const dark = { ...none, quad: (p: number[], q: number[], r: number[]) => {
+        const wide = Math.hypot(p[0] - q[0], p[2] - q[2]);
+        if (p[1] < 0.1 && r[1] > 1.6 && wide > 0.7 && wide < 3.2) doors.push(ahead((p[0] + q[0]) / 2, (p[2] + q[2]) / 2, q[0] - p[0], q[2] - p[2], 0.95));
+      } };
+      const out = { ...{ plain: none, roof: none, flatRoof: none, addresses: none }, dark, walls: new Proxy({}, { get: () => walls }), addressUV: new Map(), fronts: [] } as unknown as BuildingBuckets;
+      addBuilding(b, world.index.nearestRoad(b.cx, b.cz, 60, (r) => r.name !== ''), out, other, false, false, null, (x, z) => world.index.fenceNear(x, z, 0.35));
+      if (b.kind !== 'shed' || b.area < 12 || b.h < 2.2) continue;
+      sheds++;
+      if (!doors.length) without.push(`${b.id}`);
+      else if (doors.every(([x, z]) => world.resolveCircleCollision(x, z, 0.3).hit)) blocked.push(`${b.id}`);
+    }
+    // Before the check of 2026-12-27: 134 doors led into a wall or a fence, and 416 walls were judged by their middle alone
+    expect(buried / panes).toBeLessThan(0.002);
+    expect(sheds).toBeGreaterThan(1500);
+    expect(without.length, without.join(' ')).toBeLessThan(8);
+    expect(blocked.length, blocked.join(' ')).toBeLessThan(60);
+  }, 60_000);
+});
+
+describe('the map', () => {
+  it('has no closed fence across a drivable lane and no garage that opens into a wall', async () => {
+    const { world } = await village();
+    const across: string[] = [], shut: string[] = [];
+    for (const f of map.plotFences ?? []) {
+      if (f.gate !== undefined) continue;
+      let on = 0;
+      for (let i = 0; i < f.pts.length - 1; i++) {
+        const [a, b] = [f.pts[i], f.pts[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 0.5));
+        for (let k = 0; k < n; k++) {
+          const t = (k + 0.5) / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t;
+          if (world.index.nearestRoad(x, z, 8, (r) => r.drivable, -0.9)) on += l / n;
+        }
+      }
+      if (on > 1.5) across.push(`${f.pts[0].join(',')}`);
+    }
+    for (const b of map.buildings) for (const [side, at, , kind] of b.ways ?? []) {
+      if (kind === 'door') continue;
+      const p = b.pts[side], q = b.pts[(side + 1) % b.pts.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]), x = p[0] + ((q[0] - p[0]) * at) / l, z = p[1] + ((q[1] - p[1]) * at) / l;
+      const s = pointInPolygon(x + ((q[1] - p[1]) / l) * 0.3, z - ((q[0] - p[0]) / l) * 0.3, b.pts) ? -1.8 : 1.8;
+      if (map.buildings.some((o) => o !== b && pointInPolygon(x + ((q[1] - p[1]) / l) * s, z - ((q[0] - p[0]) / l) * s, o.pts))) shut.push(`${b.id}`);
+    }
+    expect(across).toEqual([]);
+    expect(shut).toEqual([]);
+  }, 60_000);
 });

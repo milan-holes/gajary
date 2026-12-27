@@ -170,6 +170,7 @@ STREET_POLES = [
 SEEN_TREES = [
     [77.5, -1.5, 3.2, 1, 14],
     [101.2, -34.7, 3.3, 1, 12], [109.2, -29.6, 3.1, 1, 11],    # north of the culture house: places from the orthophoto, heights estimated
+    [60.1, 174.0, 5.2, 1, 11], [76.4, 164.5, 3.4, 1, 9],       # yard and verge on Športová: places and width from the orthophoto, heights estimated
     [466.9, -196.0, 3.2, 1, 12], [90.3, -520.0, 2.4, 1, 10.7], [94.5, -519.3, 1.8, 1, 7],
     [-201.4, -603.3, 0.9, 2, 5.1], [-201.3, -602.1, 1.0, 2, 5.4], [-200.4, -607.7, 1.0, 2, 5.9],
     [-624.1, -152.8, 1.1, 2, 7.4], [-624.9, -149.8, 1.1, 2, 7.2], [-625.3, -146.8, 1.1, 2, 7.5], [-625.7, -143.7, 1.1, 2, 7.4],
@@ -373,11 +374,25 @@ BEDS = [
 
 # Paved ground outside the carriageways, seen in the frames; outlines from the orthophoto.
 SURFACES = [
+    # School: ways of concrete on the orthophoto of 2020 (gate to lobby, round the corner of the south wing, caretaker's drive, along Hlavná 86)
+    {"kind": "concrete", "pts": [[206.4, -13.1], [208.9, -12.5], [207.4, -4.3], [208.3, -1.5], [203.9, -2.7], [204.9, -4.9]]},
+    {"kind": "concrete", "pts": [[193.4, 45.9], [195.0, 46.3], [192.4, 53.6], [190.8, 55.8], [188.2, 56.8], [184.6, 56.3], [184.9, 55.0], [187.9, 55.3], [189.6, 54.6], [190.9, 52.9]]},
+    {"kind": "gravel", "pts": [[130.4, 37.2], [133.2, 36.6], [135.4, 39.2], [143.0, 43.4], [151.0, 45.6], [159.0, 49.4], [163.6, 53.6], [161.2, 55.4], [157.4, 51.6], [150.2, 48.0], [142.2, 45.8], [133.6, 41.8], [129.6, 41.6]]},
+    {"kind": "concrete", "pts": [[164.2, 51.2], [165.6, 51.7], [154.6, 85.6], [153.2, 85.1]]},
+    # ... and its running track with pit and run-up: whatever the tree detection found there is the shadow of a crown
+    {"kind": "open", "pts": [[262.0, 8.0], [272.0, 8.0], [283.0, 12.2], [292.0, 16.5], [297.5, 26.0], [297.0, 38.0], [290.5, 52.0], [283.5, 61.0], [274.0, 63.6], [266.0, 60.6], [258.0, 53.0], [252.5, 48.0], [256.5, 34.0]]},
     {"kind": "asphalt", "pts": [[-55, -56], [-47, -56], [-49, -46], [-43.5, -36], [-38, -30], [-57, -20], [-65, -20], [-61.5, -35], [-56.5, -52]]},   # Gráfova 1
     {"kind": "gravel", "pts": [[452, -179], [459, -202], [464, -197], [463, -171], [445, -171]]},                       # beside COOP, Záhradná
     {"kind": "asphalt", "pts": [[415, -176], [440, -171], [465, -170], [495, -174], [495, -166], [455, -160], [452, -155], [419, -155], [421, -161], [415, -165]]},
     {"kind": "concrete", "pts": [[442.5, -181.5], [448.5, -179.5], [444.5, -171], [440.5, -171]]},                       # COOP entrance
     {"kind": "grassPaver", "pts": [[40.0, -53.8], [59.1, -45.0], [57.6, -41.9], [38.6, -50.8]]},                         # parking strip, Skuteckého
+    # Paved ground of 200 m² and more that no list had, found on 2026-12-27 by comparing the whole village with the orthophoto of 2020
+    {"kind": "concrete", "pts": [[387, -487], [391, -484], [407.5, -476], [423, -467.5], [440.6, -451], [450, -446], [450, -430], [439.5, -421], [420, -438], [392.5, -451], [370, -455], [370, -471]]},   # yard with stacked building material on Levárska
+    {"kind": "asphalt", "pts": [[463.5, -444.4], [493.6, -463.6], [497.4, -459.2], [495.8, -452.6], [479.4, -443.9], [454.2, -426.4], [451, -426.4], [453.7, -434]]},   # strip along the road before it
+    {"kind": "asphalt", "pts": [[-419.2, -385], [-394, -406.9], [-391.9, -396.5], [-406.1, -381.7], [-405, -376.8], [-395.1, -366.4], [-414.8, -374]]},   # forecourt round a flat hall
+    {"kind": "gravel", "pts": [[52.8, 143.9], [59.6, 146.5], [70.4, 126.3], [81.5, 129.3], [72.1, 152.5], [70, 155], [58.4, 183], [37.7, 180], [44.2, 166.2], [50.2, 152.5]]},   # yard with a big tree
+    {"kind": "concrete", "pts": [[20, 582], [84.6, 588.6], [77.5, 651], [20, 645]]},                                     # gas well south of the village
+    {"kind": "concrete", "pts": [[750, 469.7], [814, 478], [812.6, 500.6], [816.8, 510.5], [816, 516], [806.3, 519.6], [800.6, 555.5], [750, 547]]},   # gas station in the fields
     # Bus turning places: Garáže and the triangle round the flower bed at Na Riadku, orthophoto
     {"kind": "asphalt", "pts": [[-817.0, -18.0], [-811.2, -12.0], [-811.6, 0.0], [-814.6, 12.0], [-816.0, 20.0], [-822.0, 18.6], [-831.0, 13.6], [-839.6, 6.0], [-838.0, 0.0]]},
     {"kind": "concrete", "pts": [[-838.0, 11.6], [-830.6, 15.4], [-836.4, 32.6], [-846.4, 28.6]]},
@@ -1240,7 +1255,7 @@ def wall_sides(buildings, roads):
     shapes = [Polygon(b["pts"]).buffer(0) for b in buildings]
     st, pt, bt = STRtree(streets), STRtree(plots), STRtree(shapes)
     owner, common = properties(plots, buildings, shapes, streets)
-    fronts = colds = lit = 0
+    fronts = colds = lit = more = 0
     for b, p in zip(buildings, shapes):
         under = max(pt.query(p, predicate="intersects"), key=lambda k: plots[k].intersection(p).area, default=None)
         mine = owner[under] if under is not None else None
@@ -1283,12 +1298,19 @@ def wall_sides(buildings, roads):
             if back and all(i in cold for i in back) or seen and all(i in cold for i in seen):
                 cold.remove(max(back or seen, key=lambda i: free[i] * min(math.dist(pts[i], pts[(i + 1) % len(pts)]), 9)))
                 lit += 1
+            # Three blind sides of a whole house are more likely a boundary drawn wrong: open walls get windows until a third of the free wall has them
+            size = lambda i: math.dist(pts[i], pts[(i + 1) % len(pts)])
+            for i in sorted((i for i in seen if i in cold and free[i] > 3), key=lambda i: -free[i] * min(size(i), 9)) if b["num"] else []:
+                if sum(size(k) for k in seen if k not in cold) >= sum(map(size, seen)) / 3:
+                    break
+                cold.remove(i)
+                more += 1
         if front:
             b["front"] = front
         if cold:
             b["cold"] = cold
         fronts, colds = fronts + len(front), colds + len(cold)
-    print(f"  {fronts} walls on a street, {colds} on the boundary to a neighbour, {lit} houses got windows and door on their most open wall")
+    print(f"  {fronts} walls on a street, {colds} on the boundary to a neighbour, {lit} houses got windows and door on their most open wall, {more} open walls of nearly blind houses got windows")
     return [owner[k] if k is not None else None for k in (max(pt.query(p, predicate="intersects"), key=lambda k: plots[k].intersection(p).area, default=None) for p in shapes)], owner, plots
 
 
@@ -1410,6 +1432,45 @@ def clear_fronts(fences, buildings):
             cuts += 1
             out += cut_fence(f, line, rest)
     print(f"  {cuts} street fences cut where they ran along the front of a house")
+    return out
+
+
+def keep_ways_free(fences, buildings, roads):
+    """No garage opens into a wall, and no closed fence runs along a lane or stands in the drive before a gate."""
+    from shapely.geometry import LineString, MultiLineString, Polygon
+    from shapely.strtree import STRtree
+    outlines = [Polygon(b["pts"]).buffer(0) for b in buildings]
+    houses = STRtree(outlines)
+    shut, taken = 0, [LineString(r["pts"]).buffer(r["width"] / 2 - 0.4, cap_style=2) for r in roads if r["drivable"] and len(r["pts"]) > 1]
+    for n, b in enumerate(buildings):
+        kept = []
+        for w in b.get("ways", []):
+            (x, z), (dx, dz), (nx, nz), _ = outwards(b, w[0])
+            c = (x + dx * w[1], z + dz * w[1])
+            drive = LineString([(c[0] + nx * k, c[1] + nz * k) for k in (0.3, 3.2)]).buffer(w[2] / 2 - 0.25, cap_style=2)
+            if any(k != n and outlines[k].intersection(drive).area > 0.4 for k in houses.query(drive)):
+                shut += 1
+                continue
+            kept.append(w)
+            taken.append(drive)
+        if "ways" in b:
+            b["ways"] = kept
+            if not kept:
+                del b["ways"]
+    tree, out, cut = STRtree(taken), [], 0
+    for f in fences:
+        line = LineString(f["pts"]) if len(f["pts"]) > 1 else None
+        hit = [taken[k] for k in tree.query(line) if taken[k].intersection(line).length > 0.5] if line is not None and "gate" not in f else []
+        if not hit:
+            out.append(f)
+            continue
+        cut += 1
+        for h in hit:
+            line = line.difference(h)
+        for part in line.geoms if isinstance(line, MultiLineString) else [line]:
+            if part.length > 0.8:
+                out.append({**f, "pts": [[round(x, 2), round(z, 2)] for x, z in part.coords]})
+    print(f"  {cut} fences cut where they ran along a lane or stood in a drive, {shut} ways in dropped that led into a wall")
     return out
 
 
@@ -1848,6 +1909,7 @@ def main():
     plot_fences = clear_fronts(plot_fences, buildings)
     ways_in(buildings, plot_fences, roads, *owners)
     plot_fences = gates_before(plot_fences, buildings, roads)
+    plot_fences = keep_ways_free(plot_fences, buildings, roads)
     yards_reached(plot_fences, buildings, *owners[:2])
     # Both numbers of the state register: the one along the street is `num`, the one of the village `reg`
     registered = {(t.get("addr:street", ""), t.get("addr:streetnumber") or t["addr:conscriptionnumber"]): t["addr:conscriptionnumber"]

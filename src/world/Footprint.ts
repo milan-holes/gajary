@@ -81,6 +81,7 @@ export function closestOnSegment(x: number, z: number, a: Pt, b: Pt): { x: numbe
 export class MapIndex {
   private static readonly CELL = 40;
   private roads = new Map<string, { r: RoadData; a: Pt; b: Pt }[]>();
+  private fences = new Map<string, { a: Pt; b: Pt }[]>();
   private blds = new Map<string, { b: BuildingData; x0: number; x1: number; z0: number; z1: number }[]>();
 
   constructor(map: GajaryMapData) {
@@ -107,6 +108,7 @@ export class MapIndex {
       // Registered 1 m beyond the outline so buildingAt() needs a single cell for small margins.
       add(this.blds, [[box.x0 - 1, box.z0 - 1], [box.x1 + 1, box.z1 + 1]], box);
     }
+    for (const f of [...(map.barriers ?? []), ...(map.plotFences ?? [])]) for (let i = 0; i < f.pts.length - 1; i++) add(this.fences, [f.pts[i], f.pts[i + 1]], { a: f.pts[i], b: f.pts[i + 1] });
   }
 
   private *around<T>(m: Map<string, T[]>, x: number, z: number, radius: number): Generator<T> {
@@ -138,6 +140,12 @@ export class MapIndex {
       if (c.d <= radius && c.d < s.r.width / 2 + margin && (!best || c.d < best.d)) best = { road: s.r, ...c };
     }
     return best;
+  }
+
+  /** A fence or wall on a plot boundary runs within `radius` of a point. */
+  fenceNear(x: number, z: number, radius: number): boolean {
+    for (const f of this.around(this.fences, x, z, radius)) if (closestOnSegment(x, z, f.a, f.b).d < radius) return true;
+    return false;
   }
 
   /** Any building outline within `radius` of a point. */
@@ -433,6 +441,40 @@ function addGate(b: BuildingData, l: number, w: number, garage: boolean, panel: 
 /** What stands on the plate of a house: its number in the street, and the one in the register if that is another. */
 export const plateOf = (b: BuildingData): string => (b.reg && b.reg !== b.num ? `${b.num}/${b.reg}` : b.num);
 
+interface WallPiece { x: number; z: number; side: number; from: number }
+
+/** Cuts the walls of an outline where another building begins or ends in front of them. Pieces too short for an opening stay with their neighbour. */
+export function splitWalls(ring: readonly Pt[], occupied: (x: number, z: number) => boolean): WallPiece[] {
+  const out: WallPiece[] = [], STEP = 0.5;
+  ring.forEach(([x1, z1], side) => {
+    out.push({ x: x1, z: z1, side, from: 0 });
+    const [x2, z2] = ring[(side + 1) % ring.length], len = Math.hypot(x2 - x1, z2 - z1);
+    if (len < 2.4) return;
+    const [dx, dz] = [(x2 - x1) / len, (z2 - z1) / len], shut = (l: number) => occupied(x1 + dx * l - dz * 0.45, z1 + dz * l + dx * 0.45);
+    const n = Math.ceil(len / STEP), runs: { from: number; shut: boolean }[] = [];
+    for (let i = 0; i < n; i++) {
+      const at = ((i + 0.5) * len) / n, now = shut(at);
+      if (!runs.length) runs.push({ from: 0, shut: now });
+      else if (runs[runs.length - 1].shut !== now) {
+        // The edge of the neighbour to 6 cm
+        let [a, b] = [at - len / n, at];
+        while (b - a > 0.06) { const m = (a + b) / 2; if (shut(m) === now) b = m; else a = m; }
+        runs.push({ from: (a + b) / 2, shut: now });
+      }
+    }
+    // A free gap narrower than a door counts as covered, a corner that is just touched as free
+    for (let i = 0; i < runs.length && runs.length > 1;) {
+      const wide = (runs[i + 1]?.from ?? len) - runs[i].from;
+      if (wide >= (runs[i].shut ? 0.5 : 1.2)) { i++; continue; }
+      if (i) runs.splice(i, 2);
+      else { runs.splice(0, 1); runs[0].from = 0; }
+      i = 0;
+    }
+    for (const r of runs.slice(1)) out.push({ x: x1 + dx * r.from, z: z1 + dz * r.from, side, from: r.from });
+  });
+  return out;
+}
+
 /**
  * Walls on the exact OSM outline plus a roof of the real type and colour.
  * `front` is the nearest street point: walls towards it always get windows.
@@ -448,7 +490,9 @@ export function addBuilding(
   /** Walls with real openings are built elsewhere (Interiors.ts): only number and roof here. */
   noWalls = false,
   /** Where a front modelled elsewhere looks: the walls that look another way get windows. `null` with `ownFront`: every wall is modelled. */
-  modelled: readonly [number, number] | null = null
+  modelled: readonly [number, number] | null = null,
+  /** A fence stands here, so nobody could walk through a door. */
+  fenced: (x: number, z: number) => boolean = () => false
 ): void {
   const pts = b.pts;
   let signed = 0;
@@ -458,7 +502,10 @@ export function addBuilding(
     signed += x1 * z2 - x2 * z1;
   }
   // Walk so that the outside is on the left of travel seen from above, which winds quads outwards.
-  const ring = signed > 0 ? [...pts].reverse() : pts;
+  const outline = signed > 0 ? [...pts].reverse() : pts;
+  // A wall that a neighbour covers in part falls into pieces: windows and doors belong only into the free ones
+  const pieces = noWalls ? outline.map(([x, z], side): WallPiece => ({ x, z, side, from: 0 })) : splitWalls(outline, occupied);
+  const ring: Pt[] = pieces.map((w) => [w.x, w.z]);
 
   const wall = new THREE.Color(b.wall);
   const roof = new THREE.Color(b.roofColor);
@@ -466,11 +513,14 @@ export function addBuilding(
   const { storeys, foot: sill, tile, head } = floorPlan(b);
   const windowed = out.walls[wallStyle(b)];
   let door = ownFront || b.door === 0 || b.blank === 'all' || b.kind === 'shed' || b.kind === 'industrial' || b.kind === 'bastion';
-  const sideOf = (i: number): WallSide => wallSide(b, signed > 0 ? (2 * pts.length - 2 - i) % pts.length : i);
+  /** Wall of the map data a piece belongs to. */
+  const sourceOf = (i: number): number => (signed > 0 ? (2 * pts.length - 2 - pieces[i].side) % pts.length : pieces[i].side);
+  const sideOf = (i: number): WallSide => wallSide(b, sourceOf(i));
   /** Gates and doors read off the paving before a wall, from its left end as seen in the ring: middle, width, kind. */
   const waysOf = (i: number, len: number) => {
-    const side = signed > 0 ? (2 * pts.length - 2 - i) % pts.length : i;
-    return (b.ways ?? []).filter((w) => w[0] === side).map(([, at, w, kind]) => ({ at: signed > 0 ? len - at : at, w: Math.min(w, len - 0.3), kind }));
+    const { side, from } = pieces[i], [p, q] = [outline[side], outline[(side + 1) % outline.length]], whole = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    return (b.ways ?? []).filter((w) => w[0] === sourceOf(i)).map(([, at, w, kind]) => ({ at: (signed > 0 ? whole - at : at) - from, w: Math.min(w, len - 0.3), kind }))
+      .filter((w) => w.at > 0 && w.at < len).map((w) => ({ ...w, at: Math.min(len - w.w / 2, Math.max(w.w / 2, w.at)) }));
   };
   const pathDoor = !door && b.ways?.some((w) => w[3] === 'door');
   const free = ring.map(([x1, z1], i) => {
@@ -490,15 +540,24 @@ export function addBuilding(
     // Through a gate in the house one gets into the yard
     if (yardDoor >= 0 || b.ways?.length) door = true;
   }
-  /** The wall of a shed with its door: the longest free one that looks on the yard, else the longest free one a garage gate does not fill. */
-  let entry = -1;
-  if (b.kind === 'shed') for (const pick of [(i: number) => sideOf(i) === 'yard', (i: number) => sideOf(i) !== 'cold']) {
-    let best = 3;
+  /** Wall of a shed with its door and on which side of the middle it is: the longest free one that looks on the yard, else the longest free one a
+   * garage gate does not fill. Walls with room to step out go first; a shed shut in on every side keeps its door where it would be. */
+  let entry = -1, entrySide = b.id % 2 ? 0.22 : -0.22;
+  if (b.kind === 'shed' && !b.ways?.some((w) => w[3] !== 'door')) search: for (const roomy of [true, false]) for (const pick of [(i: number) => sideOf(i) === 'yard', (i: number) => sideOf(i) !== 'cold', () => true]) {
+    // Narrow sheds get a door in a narrow wall
+    let best = 1.5;
     ring.forEach(([x1, z1], i) => {
       const [x2, z2] = ring[(i + 1) % ring.length], l = Math.hypot(x2 - x1, z2 - z1);
-      if (entry < 0 || pick(entry)) if (free[i] && pick(i) && l > best) [best, entry] = [l, i];
+      if (!free[i] || !pick(i) || l <= best) return;
+      const [dx, dz] = [(x2 - x1) / l, (z2 - z1) / l];
+      const room = (at: number, wide: number) => [0.55, 1].every((o) => [-wide, 0, wide].every((q) => {
+        const [x, z] = [x1 + dx * (l / 2 + at + q) - dz * o, z1 + dz * (l / 2 + at + q) + dx * o];
+        return !occupied(x, z) && !fenced(x, z);
+      }));
+      const own = b.id % 2 ? 0.22 : -0.22, side = roomy ? [own, -own].find((k) => room(k * l, 0.3)) : own;
+      if (side !== undefined) [best, entry, entrySide] = [l, i, side];
     });
-    if (entry >= 0) break;
+    if (entry >= 0) break search;
   }
   type Spot = { x: number; z: number; dx: number; dz: number; nx: number; nz: number; distance: number };
   let addressWall: Spot | null = null;
@@ -639,10 +698,10 @@ export function addBuilding(
       const at = (l: number, y: number, o: number) => [mx + ((x2 - x1) / len) * l + nx * o, y, mz + ((z2 - z1) / len) * l + nz * o];
       const panel = (l0: number, l1: number, y0: number, y1: number, o: number, colour: THREE.Color) => out.dark.quad(at(l0, y0, o), at(l1, y0, o), at(l1, y1, o), at(l0, y1, o), 1, 0, 1, colour);
       // Sheds and halls: plank door and a small window towards the yard, a band of windows in halls. Which wall has them is a guess.
-      const gate = ways.some((w) => w.kind !== 'door'), measured = b.seen?.includes(signed > 0 ? (2 * pts.length - 2 - i) % pts.length : i);
+      const gate = ways.some((w) => w.kind !== 'door'), measured = b.seen?.includes(sourceOf(i));
       const garage = b.kind === 'shed' && !gate && !measured && facing && !party && toRoad < 14 && len > 2.6 && len < 8 && b.h > 2;
       if (i === entry && !garage && !gate && b.h > 2.1) {
-        const wood = DOORS[(b.id + 1) % DOORS.length], l = len * (b.id % 2 ? 0.22 : -0.22);
+        const wood = DOORS[(b.id + 1) % DOORS.length], l = len > 2.6 ? len * entrySide : 0;
         panel(l - 0.52, l + 0.52, 0.04, Math.min(2.05, b.h - 0.12), 0.03, wood.clone().multiplyScalar(0.7));
         panel(l - 0.45, l + 0.45, 0.06, Math.min(1.98, b.h - 0.16), 0.045, wood);
         // One small window on the other side of the door; long barns and stables have one every five metres
@@ -691,7 +750,7 @@ export function addBuilding(
   // Under a pitched roof it stays inside the walls, or its edge would show as a line across the gables.
   // Flat roofs of houses reach past the walls: the survey sees their edge 0.3 m further out than the walls stand.
   const ledge = b.roof === 'flat' && b.kind !== 'shed' && b.kind !== 'industrial' && b.area > 40;
-  const floor = b.roof !== 'flat' ? overhang(ring, -0.04, () => false) : ledge ? overhang(ring, 0.3, occupied) : ring;
+  const floor = b.roof !== 'flat' ? overhang(outline, -0.04, () => false) : ledge ? overhang(outline, 0.3, occupied) : outline;
   const contour = floor.map(([x, z]) => new THREE.Vector2(x, z));
   const cap = b.roof === 'flat' ? out.flatRoof : out.roof;
   const top = b.h + (ledge ? 0.18 : 0.02);
@@ -711,7 +770,7 @@ export function addBuilding(
     });
     if (b.kind === 'house') {
       // Two-storey houses usually have a flue for the boiler and one for the kitchen; where they stand is a guess
-      const [p, q] = [ring[0], ring[1]], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+      const [p, q] = [outline[0], outline[1]], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
       const [dx, dz] = [(q[0] - p[0]) / l, (q[1] - p[1]) / l];
       for (const t of b.h >= 5.7 && b.area > 80 ? [-2.4, 2.1] : [0]) {
         const x = b.cx + dx * t, z = b.cz + dz * t;
@@ -724,7 +783,7 @@ export function addBuilding(
   if (b.wings) {
     let edge: Pt[] | null = null;
     b.wings.forEach((w, n) => {
-      if (w[9] & CUT_TO_WALLS || sticksOut(w, ring)) addCutRoof(b, n, w, ring, (edge ??= overhang(ring, b.kind === 'shed' ? 0.14 : 0.32, occupied)), wall, roof, front, out);
+      if (w[9] & CUT_TO_WALLS || sticksOut(w, outline)) addCutRoof(b, n, w, outline, (edge ??= overhang(outline, b.kind === 'shed' ? 0.14 : 0.32, occupied)), wall, roof, front, out);
       else addFittedRoof(b, n, w, wall, roof, front, out);
     });
     if (b.dormer && front) addDormer(b, b.wings[0], roof, front, out);
