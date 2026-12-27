@@ -31,7 +31,7 @@ Outlines and heights are measured. **Layouts and furniture are guesses.** Uses c
 
 The user wrote on 2026-12-27 that one goes in from the other street. The address register of 2021 (through OpenStreetMap) says Záhorácka 54, [Waze](https://www.waze.com/live-map/directions/sk/bratislavsky-kraj/gajary/u-cermaka?to=place.ChIJ5UNnzTHdbEcRfCbI0oEu7R8) says 54 Hlavná.
 **Hlavná holds:** the neighbours are Hlavná 50 and 52, the pub's point in OpenStreetMap lies on the south annex, and the aerial photo of 2020 shows a covered terrace with paved ground and a table with a round shade there, none on Záhorácka. The builder sets it in `STREETS`.
-The annex 7000001719 is now an open terrace (`terrace` in `Venues.ts`) with the door behind it. Its outline, height and red gabled roof are measured; posts, boards, tables and sign are a **guess** until a photograph can be seen. It is open daily 11:00 to 22:00 by Waze; the game does not close it.
+The annex 7000001719 is now an open terrace (`terrace` in `Venues.ts`) with the door behind it. Its outline, height and red gabled roof are measured; posts, boards, tables and sign are a **guess** until a photograph can be seen. [Orly Gastronómie](https://www.orlygastronomie.eu/profile-94936-u-cermaka) gives Hlavná 54 too, without a photo of the house. On 2026-12-27 Restaurant Guru and Waze, which have photos, answered with a robot check, so none was seen. It is open daily 11:00 to 22:00 by Waze; the game does not close it.
 
 ## The church
 
