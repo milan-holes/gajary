@@ -1,6 +1,7 @@
 import type { AddWall } from './Fences';
 import { ENTERABLE, block, chair, partition, plate, wall, type Opening, type Room } from './Interiors';
 import type { Kit, Place } from './Kit';
+import { buildCanteen, buildSouthWing, computerRow, languages, library, stairs, type School } from './SchoolRooms';
 
 type Pt = [number, number];
 
@@ -8,18 +9,21 @@ type Pt = [number, number];
 const O: Pt = [159.04, -12.48];
 const YAW = -0.28563;
 
-const PINE = 0xc79a63, PARQUET = 0xc08d54, FRAME = 0xf3f2ee;
+export const PINE = 0xc79a63, FRAME = 0xf3f2ee, GREEN = 0x2f6f5e;
+const PARQUET = 0xc08d54;
 
 /**
- * Základná škola: lobby at the end of the path from the gate, north wing and gym. Outlines, heights and the way the parts join are
- * measured (lidar, orthophoto). No picture of the inside was available, so rooms, furniture and the places of windows and doors are invented.
+ * Základná škola: lobby at the end of the path from the gate, north wing and gym here; south wing, covered walk and canteen in SchoolRooms.ts. Outlines,
+ * heights and the way the parts join are measured (lidar, orthophoto). Which rooms the school has is from the municipality's page; no picture of the
+ * inside was available, so where they are, the furniture and the places of windows and doors are invented.
  */
 export function buildSchool(out: Kit, inn: Kit, addWall: AddWall, lamps: { x: number; y: number; z: number }[], outline: (id: number) => Pt[] | null): Room[] {
   const parts = {
     wing: outline(ENTERABLE.school), lobby: outline(ENTERABLE.schoolLobby), link: outline(ENTERABLE.schoolLink),
     changing: outline(ENTERABLE.gymChanging), gym: outline(ENTERABLE.gym),
+    south: outline(ENTERABLE.schoolSouth), porch: outline(ENTERABLE.schoolSouthDoor), walk: outline(ENTERABLE.schoolWalk), canteen: outline(ENTERABLE.canteen),
   };
-  if (Object.values(parts).some((p) => !p)) return [];
+  if (!parts.wing || !parts.lobby || !parts.link || !parts.changing || !parts.gym) return [];
   const g = inn.at(O[0], O[1], YAW), o = out.at(O[0], O[1], YAW);
   const W = (x: number, z: number): Pt => { const p = g.p(x, 0, z); return [p[0], p[2]]; };
   const rect = (x0: number, z0: number, x1: number, z1: number): Pt[] => [W(x0, z0), W(x1, z0), W(x1, z1), W(x0, z1)];
@@ -40,7 +44,7 @@ export function buildSchool(out: Kit, inn: Kit, addWall: AddWall, lamps: { x: nu
 
   // ---- Lobby and link
   const LC = 2.9;
-  side([47.69, -1.75], [68.04, -1.75], 3.21, LC, [{ at: 1.7, w: 1.9, y0: 0, y1: 2.3, door: true, frame: 0x2f6f5e }, ...row(4, 20, 1, 2.4, 1.5, 2.7)]);
+  side([47.69, -1.75], [68.04, -1.75], 3.21, LC, [{ at: 1.7, w: 1.9, y0: 0, y1: 2.3, door: true, frame: GREEN }, ...row(4, 20, 1, 2.4, 1.5, 2.7)]);
   side([68.04, -1.75], [68.04, 0.46], 3.21, LC);
   side([60.4, 0.15], [54.82, 0.15], 3.21, LC, row(0.4, 5.2, 1, 2.4, 1.5, 2.6));
   side([54.82, 0.15], [54.82, 1.4], 3.21, LC);
@@ -49,7 +53,7 @@ export function buildSchool(out: Kit, inn: Kit, addWall: AddWall, lamps: { x: nu
   side([50.83, 4.95], [49.64, 4.95], 3.21, LC);
   side([47.69, 4.95], [47.69, -1.75], 3.21, LC, row(2, 6.4, 1, 2.4));
   side([49.64, 4.95], [49.64, 10.2], 4.6, LC, row(0.6, 4.8, 1, 2.4));
-  side([49.64, 10.2], [44.9, 10.2], 4.6, LC);
+  side([49.64, 10.2], [44.9, 10.2], 4.6, LC, [{ at: 1.1, w: 1.6, y0: 0, y1: 2.3, door: true, frame: GREEN }]);
   side([44.9, 4.95], [47.69, 4.95], 4.6, LC);
   for (const p of [rect(47.69, -1.75, 54.82, 1.4), rect(47.69, 1.4, 50.83, 4.95), rect(54.82, -1.75, 68.04, 0.46), rect(44.9, 4.95, 49.64, 10.2)]) {
     plate(inn, p, 0.12, 0xb9b3a4);
@@ -75,13 +79,14 @@ export function buildSchool(out: Kit, inn: Kit, addWall: AddWall, lamps: { x: nu
   side([36.7, 0], [44.6, 0], H, C, twoFloors(0.3, 7.6));
   side([44.6, 0], [44.6, 4.9], H, C, twoFloors(0.8, 4.4));
   side([44.6, 4.9], [44.9, 4.9], H, C);
-  side([44.9, 4.9], [44.9, 9.91], H, C, [{ at: 2.6, w: 1.9, y0: 0, y1: 2.3, door: true, frame: 0x2f6f5e }]);
+  side([44.9, 4.9], [44.9, 9.91], H, C, [{ at: 2.6, w: 1.9, y0: 0, y1: 2.3, door: true, frame: GREEN }]);
   side([44.9, 9.91], [44.11, 9.91], H, C);
   side([44.11, 9.91], [44.11, 17.18], H, C, twoFloors(1, 6.4));
   side([44.11, 17.18], [0.53, 17.18], H, C, twoFloors(0.4, 43.2));
   side([0.53, 17.18], [0.53, 9.91], H, C, twoFloors(1, 6.4));
   side([0.53, 9.91], [0, 9.91], H, C);
-  side([0, 9.91], [0, 0], H, C, twoFloors(0.8, 9));
+  // Door at the end of the corridor, towards the canteen
+  side([0, 9.91], [0, 0], H, C, [...row(0.8, 9, 4.7, 6.45), { at: 2.26, w: 1.9, y0: 0, y1: 2.3, door: true, frame: GREEN }, ...row(4, 9.4, 0.95, 2.7)]);
   lining([44.92, 4.95], [44.92, 9.91], LC, { at: 2.55, w: 1.9 }, [1, 0]);
   // Dark boards behind the windows of the closed upper floor
   for (const [a, b, n] of [[[0.4, 0.75], [44.2, 0.75], 1], [[0.9, 16.8], [43.7, 16.8], 1], [[0.95, 1], [0.95, 16.6], 0], [[43.7, 1], [43.7, 16.6], 0]] as [Pt, Pt, number][]) {
@@ -89,8 +94,8 @@ export function buildSchool(out: Kit, inn: Kit, addWall: AddWall, lamps: { x: nu
     inn.quad(g.p(a[0], y0, a[1] + (n && a[1] < 5 ? 0.7 : 0)), g.p(b[0], y0, b[1] + (n && b[1] < 5 ? 0.7 : 0)), g.p(b[0], y1, b[1] + (n && b[1] < 5 ? 0.7 : 0)), g.p(a[0], y1, a[1] + (n && a[1] < 5 ? 0.7 : 0)), 0x39434a);
   }
   const N = 6.2, S = 9.1, END = 17.4;
-  plate(inn, parts.wing!, 0.12, 0xc4beb0);
-  plate(inn, parts.wing!, C, 0xf5f3ec);
+  plate(inn, parts.wing, 0.12, 0xc4beb0);
+  plate(inn, parts.wing, C, 0xf5f3ec);
   const low = 0x8fb3a0;
   // Corridor walls with a painted lower half
   partition(inn, g, addWall, [END, S], [26.2, S], C, plaster.inn, { at: 7.2, w: 1.05 });
@@ -98,27 +103,35 @@ export function buildSchool(out: Kit, inn: Kit, addWall: AddWall, lamps: { x: nu
   partition(inn, g, addWall, [35, S], [43.8, S], C, plaster.inn, { at: 1.6, w: 1.05 });
   partition(inn, g, addWall, [END, N], [36.4, N], C, plaster.inn, { at: 15.6, w: 2.4 });
   partition(inn, g, addWall, [36.4, N], [44.4, N], C, plaster.inn, { at: 2, w: 1.05 });
-  partition(inn, g, addWall, [END, 1.1], [END, 17], C, plaster.inn);
+  partition(inn, g, addWall, [0.4, S], [8.7, S], C, plaster.inn, { at: 7, w: 1.05 });
+  partition(inn, g, addWall, [8.7, S], [END, S], C, plaster.inn, { at: 7.4, w: 1.05 });
+  partition(inn, g, addWall, [0.3, N], [8.2, N], C, plaster.inn, { at: 6.6, w: 1.9 });
+  partition(inn, g, addWall, [8.2, N], [END, N], C, plaster.inn, { at: 1.2, w: 1.05 });
+  partition(inn, g, addWall, [END, S], [END, 17], C, plaster.inn);
+  partition(inn, g, addWall, [END, 1.1], [END, N], C, plaster.inn);
+  partition(inn, g, addWall, [8.7, S], [8.7, 17], C, 0xf1ead2);
+  partition(inn, g, addWall, [8.2, 1.1], [8.2, N], C, 0xf1ead2);
   for (const x of [26.2, 35]) partition(inn, g, addWall, [x, S], [x, 16.9], C, 0xf1ead2);
   partition(inn, g, addWall, [36.4, 1.1], [36.4, N], C, 0xf1ead2);
   partition(inn, g, addWall, [27.6, 1.2], [27.6, N], C, 0xf1ead2);
   const strip = (x0: number, x1: number, z: number) => g.box(x1 - x0, 1.25, 0.02, (x0 + x1) / 2, 0.13, z, low);
-  for (const [x0, x1] of [[END + 0.1, 24], [25.2, 32.8], [34, 36], [37.2, 43.7]]) strip(x0, x1, S - 0.1);
-  for (const [x0, x1] of [[END + 0.1, 31.7], [34.3, 37.8], [39, 44.3]]) strip(x0, x1, N + 0.1);
-  // Closed stairs at the far end of the corridor
-  for (let i = 0; i < 9; i++) g.box(0.02, 0.17 * (i + 1), 0.28, END + 0.1, 0.12, S - 0.3 - i * 0.28, 0xa9a290);
-  g.box(0.04, 2.1, 1.1, END + 0.1, 0.12, S - 2.1 + 0, 0x6f8f86);
-  for (const x of [21, 28, 35, 41]) {
+  for (const [x0, x1] of [[0.5, 6.8], [8, 15.5], [16.7, 24], [25.2, 32.8], [34, 36], [37.2, 43.7]]) strip(x0, x1, S - 0.1);
+  for (const [x0, x1] of [[0.4, 5.9], [7.9, 8.8], [10, 31.7], [34.3, 37.8], [39, 44.3]]) strip(x0, x1, N + 0.1);
+  stairs(g, addWall, 0.5, 8, 2.1);
+  for (const x of [4, 12.5, 21, 28, 35, 41]) {
     g.box(1.2, 0.05, 0.3, x, C - 0.06, (N + S) / 2, 0xffffff);
     lamp(x, (N + S) / 2, 2.8);
   }
   // Pictures along the corridor
   for (let i = 0; i < 12; i++) g.box(0.6, 0.45, 0.03, 18.6 + i * 1.1, 1.6 + (i % 2) * 0.06, N + 0.11, [0xf4d35e, 0x7fb7d9, 0xe88f7a, 0x9ccc8a, 0xf4f3ee][i % 5]);
 
+  library(g, addWall, 0.9, 8.6, S, 16.85);
+  languages(g, addWall, 8.8, END - 0.1, S, 16.85);
+  computerRow(g, addWall, 8.3, END - 0.1, 1.9);
   classroom(g, addWall, 35.1, 43.6, S, 16.85, C);
   computers(g, addWall, 26.3, 34.9, S, 16.85, C);
   science(g, addWall, END + 0.1, 26.1, S, 16.85, C);
-  for (const x of [21.6, 30.6, 39.4]) { g.box(1.6, 0.05, 0.3, x, C - 0.06, 11, 0xffffff).box(1.6, 0.05, 0.3, x, C - 0.06, 14.6, 0xffffff); lamp(x, 12.8, 2.8); }
+  for (const x of [4.8, 13, 21.6, 30.6, 39.4]) { g.box(1.6, 0.05, 0.3, x, C - 0.06, 11, 0xffffff).box(1.6, 0.05, 0.3, x, C - 0.06, 14.6, 0xffffff); lamp(x, 12.8, 2.8); }
 
   // Cloakroom: rows of hooks with coats, benches and slippers below
   for (const x of [28.9, 31.2]) {
@@ -136,12 +149,12 @@ export function buildSchool(out: Kit, inn: Kit, addWall: AddWall, lamps: { x: nu
 
   // ---- Changing rooms beside the gym
   const B = 6.98;
-  side([60.4, 0.46], [66.6, 0.46], B, LC, [{ at: 1.9, w: 1.5, y0: 0, y1: 2.3, door: true, frame: 0x2f6f5e }]);
+  side([60.4, 0.46], [66.6, 0.46], B, LC, [{ at: 1.9, w: 1.5, y0: 0, y1: 2.3, door: true, frame: GREEN }]);
   lining([60.4, 0.44], [66.6, 0.44], LC, { at: 1.9, w: 1.5 }, [0, -1]);
   side([66.6, 18.42], [60.44, 18.42], B, LC, [{ at: 3, w: 1.3, y0: 0, y1: 2.2, door: true, frame: 0x6b7075 }]);
   side([60.44, 18.42], [60.4, 0.46], B, LC, row(1, 17, 1.7, 2.4, 1.2));
-  plate(inn, parts.changing!, 0.12, 0xb7b9b6);
-  plate(inn, parts.changing!, LC, 0xf3f2ee);
+  plate(inn, parts.changing, 0.12, 0xb7b9b6);
+  plate(inn, parts.changing, LC, 0xf3f2ee);
   for (const z of [6.4, 12.4]) partition(inn, g, addWall, [60.7, z], [66.5, z], LC, 0xe6ebe8, { at: 4.6, w: 1.3 });
   for (const z of [3.4, 15.6]) {
     block(g, addWall, 0.4, 0.44, 4.2, 61, z, PINE);
@@ -158,30 +171,34 @@ export function buildSchool(out: Kit, inn: Kit, addWall: AddWall, lamps: { x: nu
   side([66.6, 0.74], [97.3, 0.74], G, GC, high(30.7));
   side([97.3, 0.74], [97.3, 18.17], G, GC);
   side([97.3, 18.17], [66.62, 18.43], G, GC, high(30.7));
-  side([66.6, 18.43], [66.6, 0.44], G, GC, [{ at: 8.8, w: 1.7, y0: 0, y1: 2.3, door: true, frame: 0x2f6f5e }]);
+  side([66.6, 18.43], [66.6, 0.44], G, GC, [{ at: 8.8, w: 1.7, y0: 0, y1: 2.3, door: true, frame: GREEN }]);
   lining([66.58, 18.4], [66.58, 0.46], LC, { at: 8.8, w: 1.7 }, [-1, 0]);
-  plate(inn, parts.gym!, 0.12, PARQUET);
-  plate(inn, parts.gym!, GC, 0xe9e7e0);
+  plate(inn, parts.gym, 0.12, PARQUET);
+  plate(inn, parts.gym, GC, 0xe9e7e0);
   sportsHall(g, addWall, GC);
   for (const x of [73, 82, 91]) lamp(x, 9.5, 5.5);
 
+  const school: School = { out, inn, addWall, g, o, W, lamp, side, lining, row, twoFloors };
+  const more = parts.south && parts.porch && parts.walk ? buildSouthWing(school, { wing: parts.south, porch: parts.porch, walk: parts.walk }) : [];
+  if (parts.canteen) more.push(buildCanteen(school, parts.canteen));
   return [
-    { id: 'schoolLobby', sk: 'ZŠ Gajary – vstup', en: 'Gajary School – entrance', pts: parts.lobby!, top: LC },
-    { id: 'schoolLink', sk: 'ZŠ Gajary – vstup', en: 'Gajary School – entrance', pts: parts.link!, top: LC },
-    { id: 'school', sk: 'Základná škola Gajary', en: 'Gajary Primary School', pts: parts.wing!, top: C },
-    { id: 'gymChanging', sk: 'Telocvičňa – šatne', en: 'Gym – changing rooms', pts: parts.changing!, top: LC },
-    { id: 'gym', sk: 'Telocvičňa ZŠ', en: 'School gym', pts: parts.gym!, top: GC },
+    ...more,
+    { id: 'schoolLobby', sk: 'ZŠ Gajary – vstup', en: 'Gajary School – entrance', pts: parts.lobby, top: LC },
+    { id: 'schoolLink', sk: 'ZŠ Gajary – vstup', en: 'Gajary School – entrance', pts: parts.link, top: LC },
+    { id: 'school', sk: 'Základná škola Gajary', en: 'Gajary Primary School', pts: parts.wing, top: C },
+    { id: 'gymChanging', sk: 'Telocvičňa – šatne', en: 'Gym – changing rooms', pts: parts.changing, top: LC },
+    { id: 'gym', sk: 'Telocvičňa ZŠ', en: 'School gym', pts: parts.gym, top: GC },
   ];
 }
 
 /** Board on the wall towards `x1`, seen from the desks. */
-function blackboard(g: Place, x: number, z: number): void {
+export function blackboard(g: Place, x: number, z: number): void {
   g.box(0.05, 1.3, 3.4, x, 0.95, z, 0x7a5a38).box(0.06, 1.18, 3.26, x - 0.02, 1.01, z, 0x1f4a38);
   for (const [y, w, o] of [[1.95, 1.4, -0.7], [1.75, 0.9, -0.95], [1.5, 1.9, -0.4], [1.5, 0.5, 1.1]]) g.box(0.07, 0.03, w, x - 0.03, y, z + o, 0xe9ede8);
   g.box(0.12, 0.03, 3.3, x - 0.08, 0.93, z, 0x7a5a38);
 }
 
-function desks(g: Place, addWall: AddWall, xs: number[], zs: number[], top: number): void {
+export function desks(g: Place, addWall: AddWall, xs: number[], zs: number[], top: number): void {
   for (const x of xs) for (const z of zs) {
     block(g, addWall, 0.55, 0.04, 1.2, x, z, top, 0.8);
     g.box(0.55, 0.04, 1.2, x, 0.7, z, top);
@@ -191,7 +208,7 @@ function desks(g: Place, addWall: AddWall, xs: number[], zs: number[], top: numb
 }
 
 /** Rows of desks looking at the blackboard. */
-function classroom(g: Place, addWall: AddWall, x0: number, x1: number, z0: number, z1: number, h: number): void {
+export function classroom(g: Place, addWall: AddWall, x0: number, x1: number, z0: number, z1: number, h: number): void {
   const m = (z0 + z1) / 2;
   blackboard(g, x1 - 0.05, m);
   desks(g, addWall, [x0 + 2.3, x0 + 3.9, x0 + 5.5], [z0 + 2.6, z0 + 4.4, z0 + 6.2], 0xd2a86c);

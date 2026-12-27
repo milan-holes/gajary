@@ -19,6 +19,7 @@ import { WaterLife } from './entities/WaterLife';
 import { BusLine, type LineStop } from './entities/BusLine';
 import { Football, WINDUP, shotAfter } from './gameplay/Football';
 import { FootballMatch, HOME_KIT } from './gameplay/FootballMatch';
+import { SMALL_PITCH } from './world/SchoolGrounds';
 import { PITCH, onGround } from './world/Stadium';
 import { Fishing, LIMIT } from './gameplay/Fishing';
 import { MissionSystem } from './gameplay/MissionSystem';
@@ -81,7 +82,11 @@ class GtaGajaryGame {
   private jolt = 0;
   /** Seconds until a car can hurt again. */
   private bumped = 0;
-  private football!: Football;
+  /** The balls of ŠK Gajary and of the small pitch at the school. */
+  private balls: Football[] = [];
+  private get football(): Football {
+    return this.balls[Math.hypot(this.lastFoot.x - SMALL_PITCH.x, this.lastFoot.z - SMALL_PITCH.z) < 70 && !this.match.running ? 1 : 0];
+  }
   private match!: FootballMatch;
   private animals!: Animals;
   private wildlife!: Wildlife;
@@ -331,10 +336,11 @@ class GtaGajaryGame {
         this.waterLife.ripples.add(px, pz, what === 'in' ? 2.6 : 1.3, what === 'in' ? 2 : 1.4);
       };
 
-      this.football = new Football(this.world);
-      this.scene.add(this.football.mesh);
-      this.match = new FootballMatch(this.football, {
-        kick: () => Math.hypot(this.lastFoot.x - this.football.pos.x, this.lastFoot.z - this.football.pos.z) < 45 && this.sound.playKick(),
+      const ball = new Football(this.world);
+      this.balls = [ball, new Football(this.world, SMALL_PITCH)];
+      this.scene.add(...this.balls.map((b) => b.mesh));
+      this.match = new FootballMatch(ball, {
+        kick: () => Math.hypot(this.lastFoot.x - ball.pos.x, this.lastFoot.z - ball.pos.z) < 45 && this.sound.playKick(),
         whistle: () => Math.hypot(this.lastFoot.x - PITCH.x, this.lastFoot.z - PITCH.z) < 90 && this.sound.playWhistle(),
         note: (kind, side) => {
           const what = { throw: tr('AUT', 'THROW-IN'), corner: tr('ROH', 'CORNER'), goalkick: tr('KOP OD BRÁNY', 'GOAL KICK') }[kind];
@@ -1727,7 +1733,7 @@ class GtaGajaryGame {
 
     const car = this.activeVehicle;
     const room = car || this.riding ? null : this.world.roomAt(playerX, playerZ);
-    this.dayNight.indoors = room !== null && room.id !== 'stand' && room.id !== 'shed' && room.id !== 'range';
+    this.dayNight.indoors = room !== null && room.id !== 'stand' && room.id !== 'shed' && room.id !== 'range' && room.id !== 'schoolWalk';
     this.dayNight.update(
       dt,
       elapsed,

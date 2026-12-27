@@ -19,6 +19,7 @@ import { buildCemetery } from './Cemetery';
 import { buildChurch } from './Church';
 import { isSacristy } from './ChurchInterior';
 import { buildStadium } from './Stadium';
+import { buildSchoolGrounds } from './SchoolGrounds';
 import { buildFair } from './Fair';
 import { POST_OFFICE, TOWN_HALL, buildTownHall } from './TownHall';
 import { ENTERABLE, ENTERABLE_IDS, buildInteriors, type Door, type Platform, type PubPlan, type Room } from './Interiors';
@@ -1082,6 +1083,10 @@ export class GajaryWorld {
     const ground = new Kit();
     this.group.add(buildStadium(ground, addWall, this.platforms, this.lamps));
     this.group.add(ground.build(1, true));
+
+    const school = new Kit(), details = new Kit();
+    buildSchoolGrounds(school, details, addWall, this.group);
+    this.group.add(school.build(1, true), details.build(2, true));
 
     const fair = new Kit();
     buildFair(fair, addWall, this.platforms, this.lamps, this.textures, this.group);

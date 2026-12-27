@@ -5,20 +5,24 @@ import type { Guest } from '../../entities/PlayerAndPeds';
 import { tr } from '../../i18n';
 import type { Hint } from '../../ui/Icons';
 import type { Actor } from '../feasts/Scene';
+import { lapAt, placeAt } from '../../world/SchoolGrounds';
 import { DailyScene, type DailyHost } from './DailyScene';
 
 type Pt = [number, number];
+/** The frame of the school (world/School.ts): X along the wings, Z from the street into the grounds. */
+const at = (x: number, z: number): Pt => [159.04 + x * 0.9595 - z * 0.2818, -12.48 + x * 0.2818 + z * 0.9595];
 /**
- * Between the buildings of the school: north wing, dining hall and south building stand where OpenStreetMap has them, the way between them is the open strip measured there.
- * At which wall the doors are is a guess, the timetable as well.
+ * Between the buildings of the school: from the west door of the north wing past the corner of the dining hall and across the yard. The doors are those
+ * of world/SchoolRooms.ts, so their places are a guess, the timetable as well.
  */
-export const DOORS = { wing: [155.4, -10], dining: [156, 14], south: [164, 29.5] } as const satisfies Record<string, Pt>;
+export const DOORS = { wing: at(-1, 7.65), dining: at(0, 28), south: at(26.1, 39.6) } as const satisfies Record<string, Pt>;
 /** Between dining hall and wing there is less than two metres. */
-const GAP: readonly Pt[] = [[155, 0], [154.2, 2.5], [153.9, 3.8], [154.3, 5.2], [156, 7.5]];
+const GAP: readonly Pt[] = [at(-0.9, 10.5), at(-0.42, 13.4), at(-0.4, 17.3), at(1.4, 20)];
+const YARD: readonly Pt[] = [at(6, 29.2), at(24.6, 29.3), at(25.7, 33), at(26.1, 36.5)];
 export const WAYS: Record<string, readonly Pt[]> = {
-  south: [DOORS.wing, ...GAP, [158, 14], DOORS.south],
-  dining: [DOORS.wing, ...GAP, DOORS.dining],
-  lunch: [DOORS.south, [160, 20], DOORS.dining],
+  south: [DOORS.wing, ...GAP, at(2.5, 27), ...YARD, DOORS.south],
+  dining: [DOORS.wing, ...GAP, at(0.9, 26.6), DOORS.dining],
+  lunch: [DOORS.south, ...[...YARD].reverse(), DOORS.dining],
 };
 /** On the playground beside the community hall: the slide, up the net and round again, in metres from the tower (world/Decorations.ts). */
 const SLIDE: [number, number, number][] = [[0.6, 1.43, 0], [3.3, 0.42, 0], [3.9, 0, 0.1], [2.8, 0, 2.5], [0, 0, 2.5], [0, 0.05, 1.8], [0, 1.43, 0.75], [0.6, 1.43, 0]];
@@ -69,9 +73,13 @@ export class SchoolKids extends DailyScene {
   private down = 0;
   private readonly tag: Actor[] = [];
   private minder: Actor | null = null;
+  /** Gym class: round the track, and the teacher who counts the laps. */
+  private readonly runners: Actor[] = [];
+  /** Two who chase each other round the climbing arch in the schoolyard. */
+  private readonly yard: Actor[] = [];
 
   constructor(host: DailyHost) {
-    super(host, { x: 128, z: 4 }, 110);
+    super(host, { x: 175, z: 12 }, 145);
     this.classes = [WAYS.south, WAYS.dining, WAYS.lunch].map((way, i) => ({ way, back: i === 1, s: i * 9, inside: i * 6, kids: [], teacher: null, size: [5, 4, 3][i] }));
   }
 
@@ -91,6 +99,11 @@ export class SchoolKids extends DailyScene {
     for (let i = 0; i < 3; i++) this.tag.push(this.actor(child(n++, false), TAG.x + i, TAG.z, 0, 'walk'));
     // Two on the seesaw: at the ends of its board
     for (const e of [-1, 1]) this.actor(child(n++, false), 83 + Math.cos(0.3) * 1.15 * e, -1.6 - Math.sin(0.3) * 1.15 * e, 0.3 - (e * Math.PI) / 2, 'seesaw', 0.08);
+    this.runners.length = this.yard.length = 0;
+    for (let i = 0; i < 3; i++) { const p = placeAt(i * 4, 0.5 - i * 0.5); this.runners.push(this.actor(child(n++, false), p.x, p.z, p.yaw, 'walk')); }
+    const coach = placeAt(3, 3.4);
+    this.actor(new Humanoid({ ...villagerLook(1397), build: 'm', hairStyle: 'short', lower: 'trousers', height: 1.8 }), coach.x, coach.z, coach.yaw + Math.PI / 2, 'stand');
+    for (let i = 0; i < 2; i++) this.yard.push(this.actor(child(n++, false), ...at(9 + i, 21), 0, 'walk'));
     this.minder = this.actor(new Humanoid({ ...villagerLook(1393), build: 'f', hairStyle: 'short', lower: 'trousers', height: 1.66 }), 92.5, -1.2, 0.9, 'stand');
   }
 
@@ -107,6 +120,17 @@ export class SchoolKids extends DailyScene {
     if (!this.cast.length) return;
     for (const c of this.classes) this.cross(c, dt);
     this.slide(dt);
+    this.runners.forEach((a, i) => {
+      if (a.away) return;
+      const pace = 2.5 + i * 0.12 + Math.sin(this.time * 0.3 + i) * 0.3;
+      Object.assign(a, placeAt(lapAt(a.x, a.z).s + pace * dt, 0.5 - i * 0.5), { pace });
+    });
+    this.yard.forEach((a, i) => {
+      if (a.away) return;
+      const w = this.time * 0.85 + i * 2.2, [x, z] = at(13 + Math.cos(w) * 2.6, 23.2 + Math.sin(w) * 2);
+      a.yaw = Math.atan2(x - a.x, z - a.z);
+      Object.assign(a, { x, z, pace: 2.1 });
+    });
     this.tag.forEach((a, i) => {
       // Tag: the one who is "it" runs after the others, and now and then the direction turns
       const w = this.time * 0.75 + i * 1.1, r = TAG.r - 0.9 + Math.sin(this.time * 0.5 + i * 2.4) * 0.9, x = TAG.x + Math.sin(w) * r, z = TAG.z + Math.cos(w) * r;
@@ -186,6 +210,7 @@ export class SchoolKids extends DailyScene {
     add(this.tag[2], tr('Mňa nechytíš!', 'You cannot catch me!'));
     add(a.kids[2], tr('Daj mi odpísať matiku!', 'Let me copy your maths!'));
     add(this.minder, tr('Pomaly na tej šmykľavke!', 'Slowly on that slide!'));
+    add(this.runners[0], tr('Ešte dve kolá a je koniec!', 'Two more laps and we are done!'));
     add(c.kids[0], tr('Po škole ideme na ihrisko!', 'After school we go to the playground!'));
     return out;
   }

@@ -53,7 +53,7 @@ som=sem spanilá=spaniuá spanilú=spaniuú spať=spat späť=spátky spia=spjá
 spoločenskom=společenském spoločenský=společenský spoločenským=společenským spolu=spolem spomaľ=zpomal spoza=zpoza spustí=spuscí spusti=spusť
 spustiť=spuscit srdce=srdco srdiečka=srdéčka sťahujem=stahuju stále=furt stalo=stauo stáť=stát stavanie=stavjání stiahnutá=stáhnutá stlač=stiskni
 stláčaj=mačkaj stlačením=stisknucím stolom=stolem stôl=stúu stredisku=stredzisku strela=streua striedajú=strídajú stuhami=pantlama stuhu=pantlu
-stuhy=pantle súkromie=súkromí suseda=súseda susedov=súsedú svadbe=svatbe svetlo=svjetuo šibačka=šlahačka šibať=šlahat škola=škoua školská=školní
+stuhy=pantle súkromie=súkromí suseda=súseda susedov=súsedú svadbe=svatbe svetlo=svjetuo šibačka=šlahačka šibať=šlahat škola=škoua školská=školní školský=školní školskom=školním ovál=ovál oválu=oválu pavilón=pavilón pavilónu=pavilónu pavilónmi=pavilónama pripraviť=pripravit pípnutie=pípnucí prešľap=prešlap doskou=deskú
 šliapeš=šuapeš šprintuj=upaluj štípe=ščípe šťuka=ščika štyri=štyry štyridsať=štyrycet ťa=ca ťahá=táhá ťahaj=táhaj ťahanie=táhání takomto=takovém
 takou=takú teba=tebe tebou=tebú teraz=fčil tie=ty tiene=stíny ticho=cicho tlačidlo=tuačítko točia=točá toľko=tolik traktorov=traktorú tu=tady
 tvoj=tvúj ubehlo=ubjehuo udicu=udzicu udrieť=uderit ujdi=ucec ujsť=ucéct ukázať=ukázat ukladanie=ukládání ukončiť=ukončit ukradnúť=ukradnút
