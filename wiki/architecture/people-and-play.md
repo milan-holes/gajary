@@ -95,7 +95,7 @@ takes half a second. The guests do not slide. **After a goal** the ball rests 5.
 ## Sound
 
 `SoundEngine` makes every sound in the browser (engine, horn, radio, kick, door chime); there are no audio files. It sleeps when the
-page is hidden.
+page is hidden. While a map or a window stops the game, `hush` turns engine and siren off; before 2026-12-27 they stayed on one tone.
 
 ## Climbing
 

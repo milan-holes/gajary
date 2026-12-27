@@ -98,3 +98,7 @@ Track, pit, small pitch, yard, south wing and canteen (places/school.md). Villag
 ## [2026-12-27] code | Window for a new version; slide tackle, passes, celebration
 
 Hourly check by the clock, question in a quiet moment, tried with two real builds. Match: Q and F by who has the ball.
+
+## [2026-12-27] code | Alerts, siren, reports with pictures, issue 5
+
+Alerts moved from the middle into the left column. Engine and siren are silent while the game stands. api/report.ts makes GitHub issues with pictures. Corner of Skuteckého and Mládežnícka after two pictures.

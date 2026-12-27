@@ -4,11 +4,13 @@
   "src/world/BusStops.ts": "70633ad979c4b626"
  },
  "wiki/architecture/interface.md": {
-  "index.html": "a4f428e01250ebaa",
+  "api/report.ts": "067b0fee09eb4691",
+  "index.html": "feea2a757c5d4f3e",
+  "server/report.ts": "d127a15f4353faea",
   "src/gameplay/Navigator.ts": "b19b926ded383634",
   "src/gameplay/Routes.ts": "cbf96fcf84bd4a6f",
   "src/i18n.ts": "06f5bac31124ecda",
-  "src/style.css": "15658d6ccd93ed47",
+  "src/style.css": "743ed8fbae37d786",
   "src/ui/CalendarPanel.ts": "2bb22dd9514ee375",
   "src/ui/FullMap.ts": "7d1bc4cb9b0fcaef",
   "src/ui/HeroPicker.ts": "661966988f50c69c",
@@ -17,10 +19,11 @@
   "src/ui/MapView.ts": "6cd105037f15b607",
   "src/ui/News.ts": "1c250df5c33d5832",
   "src/ui/RealityCheckOverlay.ts": "22c35360cec306d2",
-  "src/ui/Report.ts": "86902767f53a19dd",
+  "src/ui/Report.ts": "49b0ca34fabae401",
+  "src/ui/ReportSender.ts": "0981554da950646f",
   "src/ui/SettingsPanel.ts": "12c4a8e0fa58c269",
-  "src/ui/Survey.ts": "bb3d4e6fa9419792",
-  "src/ui/SurveyStore.ts": "ab8cb0f15ffc2233",
+  "src/ui/Survey.ts": "7e872f99b25ce5c1",
+  "src/ui/SurveyStore.ts": "ddc3e7c7306c24ac",
   "src/ui/TouchControls.ts": "b8ae8fed67aefb62",
   "src/world/Addresses.ts": "d5a079979d967d43"
  },
@@ -55,10 +58,11 @@
  },
  "wiki/architecture/online.md": {
   "server/admin.ts": "8a7120ebcd6cb529",
-  "server/main.ts": "e2c7b4de986754ed",
+  "server/main.ts": "a76f961f7e61cd22",
   "server/online.ts": "9df3ac2da10cc210",
   "server/players.ts": "c27aea3954b2a995",
-  "server/vite.ts": "da92796011c971e9",
+  "server/report.ts": "d127a15f4353faea",
+  "server/vite.ts": "90678a3910241805",
   "src/analytics.ts": "17b262c1b1288bee",
   "src/names.ts": "8aee7fc2a4cd2955",
   "src/online/Client.ts": "4ccf941aecc4d06e",
@@ -68,7 +72,7 @@
   "src/online/protocol.ts": "83fb30e824f90fa5"
  },
  "wiki/architecture/people-and-play.md": {
-  "src/audio/SoundEngine.ts": "6257861727c34d5f",
+  "src/audio/SoundEngine.ts": "005c88268beeb0ee",
   "src/entities/Characters.ts": "53fb0fed0a316af8",
   "src/entities/Climbing.ts": "d6d1fe0b4e5d97bb",
   "src/entities/Drunks.ts": "7020a8b7163dd5bf",
@@ -92,10 +96,10 @@
  },
  "wiki/architecture/runtime.md": {
   "src/config/mapsKey.ts": "bd0ab616410b646a",
-  "src/main.ts": "7c39abce2de014a8",
+  "src/main.ts": "86802709c2d921ca",
   "src/places.ts": "421bd2b9d80c414f",
   "src/vite-env.d.ts": "23648902a77cd453",
-  "vite.config.ts": "1e83191a0a40bd2a"
+  "vite.config.ts": "08c3f9ade92efbc2"
  },
  "wiki/architecture/vehicles.md": {
   "src/entities/Cockpit.ts": "deb6498f1be91ecf",
@@ -128,8 +132,8 @@
   "src/textures.ts": "503ee6ba72ff758d",
   "src/world/Church.ts": "34aef05d7520a5ac",
   "src/world/Decorations.ts": "79e1f5013d2dbee6",
-  "src/world/Fences.ts": "c35870f1971f4e39",
-  "src/world/Footprint.ts": "81ae3108104c07bc",
+  "src/world/Fences.ts": "de8b599cf02f8d4a",
+  "src/world/Footprint.ts": "2d8df84dd5e47e1e",
   "src/world/GajaryWorld.ts": "6a4179b92cb43c6a",
   "src/world/Hedge.ts": "fd6cf8f634b21963",
   "src/world/HeroLandmarks.ts": "a7d23fe058f2a112",
@@ -137,11 +141,11 @@
   "src/world/Kit.ts": "19ed2551eb9baca7",
   "src/world/Lettering.ts": "c525da78436f348b",
   "src/world/Paving.ts": "a2b709019f02d963",
-  "src/world/PlotFences.ts": "2770b8efe9f688af",
+  "src/world/PlotFences.ts": "066ba7c02fbbd02d",
   "src/world/Ponds.ts": "09efd1592a6dab69",
   "src/world/RoadBlocks.ts": "3ad78f25129fae50",
   "src/world/RoadSigns.ts": "4ad446341e856b7a",
-  "src/world/SeenHouses.ts": "e2c91622584e763b",
+  "src/world/SeenHouses.ts": "d7c2dfd79f7258e5",
   "src/world/SeenPlaces.ts": "a3113e733687536d",
   "src/world/StreetDetails.ts": "a5b6d8cd37a37eda",
   "src/world/TownHall.ts": "62753e5755f57819",
@@ -154,18 +158,18 @@
   "scripts/lidar_buildings.py": "e2ce5cdbd8477339"
  },
  "wiki/data/map-format.md": {
-  "public/data/gajary-map.json": "cec2380ad19388fa",
-  "src/types.ts": "d258f9d8ec1b87ed"
+  "public/data/gajary-map.json": "211a759376f66c4f",
+  "src/types.ts": "6dde716231d231ae"
  },
  "wiki/data/pipeline.md": {
-  "scripts/build_gajary_map.py": "210a128acb339459",
+  "scripts/build_gajary_map.py": "28a8714629b0c91b",
   "scripts/check_buildings.py": "0f46c51c3e376f7c",
   "scripts/derive_aerial_attributes.py": "b418837fc04898b3",
   "scripts/derive_graves.py": "499e0b6270906fba",
   "scripts/extend_west.py": "d5f370ae45d28f09"
  },
  "wiki/data/plot-fences.md": {
-  "scripts/build_gajary_map.py": "210a128acb339459",
+  "scripts/build_gajary_map.py": "28a8714629b0c91b",
   "scripts/derive_plot_fences.py": "5658c70145822d58"
  },
  "wiki/data/ways-in.md": {
@@ -180,11 +184,11 @@
   "src/ui/News.ts": "1c250df5c33d5832"
  },
  "wiki/guides/testing.md": {
-  "eslint.config.js": "5519bc85fe16225d",
-  "tests/browser/feasts.test.ts": "e86ccbc56c4df6a1",
-  "tests/browser/game.test.ts": "d41a03aa018df9c1",
-  "tests/browser/open.ts": "a128ae061437d7c4",
-  "tests/browser/server.ts": "c86f72e9799fdcf0",
+  "eslint.config.js": "95d8092120443926",
+  "tests/browser/feasts.test.ts": "4674757fbec74b6c",
+  "tests/browser/game.test.ts": "f1f277d33ea00e2c",
+  "tests/browser/open.ts": "4fee2de1b1f6b397",
+  "tests/browser/server.ts": "9dadfb3ace6ba194",
   "tests/browser/village.test.ts": "dfd461d4ee71d6bd",
   "tests/unit/climbing.test.ts": "83d50cd3475772c2",
   "tests/unit/coaster.test.ts": "90a6449c2d01128a",
@@ -211,11 +215,13 @@
   "tests/unit/podium.test.ts": "2e8e1c9b22dba318",
   "tests/unit/range.test.ts": "f357929440121b22",
   "tests/unit/release.test.ts": "d041ac103f62857b",
+  "tests/unit/report.test.ts": "ddc757de3a475f19",
   "tests/unit/riders.test.ts": "f8856f0c6e4c24f4",
   "tests/unit/routes.test.ts": "4aece34352294b7e",
   "tests/unit/school.test.ts": "5ee58b9073f5e702",
   "tests/unit/setup.ts": "2d09eeb1928a57a0",
   "tests/unit/shops.test.ts": "ceed6545325f1766",
+  "tests/unit/sound.test.ts": "34853d730a2ecf68",
   "tests/unit/street.test.ts": "66540d014da60b26",
   "tests/unit/tank.test.ts": "f61c2dc66bd103d1",
   "tests/unit/texts.test.ts": "0d69873817e08d28",
@@ -229,7 +235,7 @@
  },
  "wiki/open-gaps.md": {},
  "wiki/overview.md": {
-  "package.json": "815e20878565061b"
+  "package.json": "49a55ab1fa2f12f8"
  },
  "wiki/places/cemetery.md": {
   "scripts/gajary_graves.json": "17f5ec6a47ecc157",
@@ -348,6 +354,6 @@
   "src/world/TownHall.ts": "62753e5755f57819"
  },
  "wiki/sources/zahorie-dialect.md": {
-  "src/zahoractina.ts": "fe394f3eec7c77c5"
+  "src/zahoractina.ts": "e44bfdd4e9a3b658"
  }
 }

@@ -51,7 +51,11 @@
     { "type": "fix", "sk": "V celej obci sme skontrolovali okná, dvere, garáže a ploty: okná už nehľadia do susedovho múru, kôlne majú dvere, ku ktorým sa dá dostať, a ploty nestoja v ceste.", "en": "We checked windows, doors, garages and fences in the whole village: windows no longer face a neighbour's wall, sheds have doors you can get to, and fences do not stand in the way." },
     { "type": "fix", "sk": "Pribudli spevnené plochy, ktoré na mape chýbali, napríklad veľký dvor na Levárskej.", "en": "Paved areas missing from the map were added, such as the large yard on Levárska." },
     { "type": "feat", "sk": "Vo futbalovom zápase môžeš ísť do sklzu, prihrávať nakrátko aj nadlho a po góle ho osláviť so spoluhráčmi.", "en": "In a football match you can slide tackle, play short and long passes, and celebrate a goal with your team mates." },
-    { "type": "feat", "sk": "Hra každú hodinu zistí, či je nová verzia, a v pokojnej chvíli sa opýta, či ju reštartovať, alebo hrať ďalej.", "en": "Every hour the game looks for a new version and, in a quiet moment, asks whether to restart or keep playing." }
+    { "type": "feat", "sk": "Hra každú hodinu zistí, či je nová verzia, a v pokojnej chvíli sa opýta, či ju reštartovať, alebo hrať ďalej.", "en": "Every hour the game looks for a new version and, in a quiet moment, asks whether to restart or keep playing." },
+    { "type": "fix", "sk": "Upozornenia, napríklad na políciu, sú malé a vľavo, takže aj na mobile vidíš, kam utekáš.", "en": "Alerts, such as those about the police, are small and on the left, so that you can see where you are running, on a phone too." },
+    { "type": "fix", "sk": "Siréna a motor už nepískajú jedným tónom, keď počas naháňačky otvoríš mapu.", "en": "The siren and the engine no longer get stuck on one tone when you open the map during a chase." },
+    { "type": "feat", "sk": "Hlásenie miesta, ktoré nesedí so skutočnosťou, sa odošle priamo z hry aj s obrázkami.", "en": "A report of a place that differs from reality is sent straight from the game, pictures included." },
+    { "type": "fix", "sk": "Roh Skuteckého a Mládežníckej vyzerá ako naozaj: dom číslo 90 so sivým štítom, betónový plot, tehlový múrik s bránou a stĺp s rozhlasom.", "en": "The corner of Skuteckého and Mládežnícka looks as in reality: house number 90 with its grey gable, the concrete wall, the brick fence with a gate and the loudspeaker post." }
   ],
   "releases": [
     {

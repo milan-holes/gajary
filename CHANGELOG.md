@@ -45,6 +45,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - You can now enter the second school building and the canteen too: there are new classrooms, a library, a language room, a workshop and the school club.
 - In a football match you can slide tackle, play short and long passes, and celebrate a goal with your team mates.
 - Every hour the game looks for a new version and, in a quiet moment, asks whether to restart or keep playing.
+- A report of a place that differs from reality is sent straight from the game, pictures included.
 
 ### Fixed and improved
 
@@ -61,6 +62,9 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Fences no longer stand right in front of windows and doors, and yards whose street fence had no gate can now be entered.
 - We checked windows, doors, garages and fences in the whole village: windows no longer face a neighbour's wall, sheds have doors you can get to, and fences do not stand in the way.
 - Paved areas missing from the map were added, such as the large yard on Levárska.
+- Alerts, such as those about the police, are small and on the left, so that you can see where you are running, on a phone too.
+- The siren and the engine no longer get stuck on one tone when you open the map during a chase.
+- The corner of Skuteckého and Mládežnícka looks as in reality: house number 90 with its grey gable, the concrete wall, the brick fence with a gate and the loudspeaker post.
 
 ## 1.1.0 (2026-12-25)
 

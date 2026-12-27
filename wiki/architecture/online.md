@@ -2,7 +2,7 @@
 title: "Online play"
 type: architecture
 summary: "How players see, meet and hit each other, the counter, what the server stores about them, kick and ban, hosting, limits, and Google Analytics."
-updated: 2026-12-26
+updated: 2026-12-27
 tracks: [src/online/*.ts, src/names.ts, src/analytics.ts, server/*.ts]
 ---
 

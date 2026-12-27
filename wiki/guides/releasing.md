@@ -20,6 +20,6 @@ released yet; the game shows it as "in preparation". A red dot on the button sho
 1. While working: an entry in `next` for each change a player notices.
 2. When the user asks for a deploy: `npm run check`, then `npm run release -- --dry-run`, then `npm run release`. New features raise the middle number, fixes the last; `-- major` or a version forces it.
 3. The script prints the commands for commit, tag and GitHub release. It runs none of them.
-4. `npm run build` and deploy. The build warns while `next` still holds entries.
+4. `npm run build` and deploy. Sending reports with pictures needs `GITHUB_REPORT_TOKEN` in the settings of the Vercel project. The build warns while `next` still holds entries.
 
 Commits follow Conventional Commits; the rules are in `AGENTS.md`. The entries of the changelog are written for players and are not made from commit messages.
