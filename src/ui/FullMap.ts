@@ -1,3 +1,4 @@
+import { LENGTH, PLOTS, WIDTH, fromPlot } from '../gameplay/FieldRules';
 import { tr } from '../i18n';
 import { TRAVEL } from '../places';
 import { touchOn } from '../settings';
@@ -215,6 +216,11 @@ export class FullMap {
     for (const a of map.areas) {
       ctx.fillStyle = a.kind === 'pitch_soccer' ? '#166534' : a.kind === 'cemetery' ? '#334155' : a.kind === 'water' ? '#1f5f8b' : a.kind === 'farmland' ? '#2f3520' : '#1e3a2f';
       path(a.pts);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#7a5a38';
+    for (const p of PLOTS) {
+      path([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const q = fromPlot(p, (a * LENGTH) / 2, (b * WIDTH) / 2); return [q.x, q.z]; }));
       ctx.fill();
     }
     ctx.strokeStyle = '#1f5f8b';

@@ -43,6 +43,7 @@ import { bindAnalytics, track } from './analytics';
 import { bindReports } from './ui/Report';
 import { tr, translatePage, type Lang } from './i18n';
 import { CLINIC, SPAWNS } from './places';
+import { MARKET } from './gameplay/MarketRules';
 import { app, install, onApp, restart, startOffline } from './offline';
 import { CHOICES, SIGN } from './gameplay/WeatherRules';
 import { joinMorava, type MoravaData } from './world/Morava';
@@ -1644,7 +1645,7 @@ class GtaGajaryGame {
       breath: this.playerPeds.breath,
       goal: this.activities.goal,
       others: this.online.everybody(),
-      feast: going || this.dayNight.hour < today.to ? { x: today.x, z: today.z, icon: today.icon, name: tr(today.sk, today.en), on: going !== null } : null,
+      feast: !going && this.activities.market.isOpen ? { x: MARKET.x, z: MARKET.z, icon: '🧺', name: tr('Trh', 'Market'), on: true } : going || this.dayNight.hour < today.to ? { x: today.x, z: today.z, icon: today.icon, name: tr(today.sk, today.en), on: going !== null } : null,
     });
   }
 

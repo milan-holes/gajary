@@ -54,6 +54,8 @@ export const TRAVEL: TravelPlace[] = [
   { id: 'cemetery', icon: '🕯️', sk: 'Cintorín a Dom smútku', en: 'Cemetery and funeral hall', x: 254, z: -333 },
   { id: 'bus', icon: '🚌', sk: 'Autobus Garáže (konečná)', en: 'Garáže bus terminus', x: -826, z: 16 },
   { id: 'busNaRiadku', icon: '🚌', sk: 'Autobus Na Riadku', en: 'Na Riadku bus stop', x: -613, z: -207 },
+  { id: 'market', icon: '🧺', sk: 'Trh pri spoločenskom dome (niektoré dni 8:00 – 13:00)', en: 'Market by the community hall (some days 8:00 – 13:00)', x: 63.5, z: 9, yaw: -1.7 },
+  { id: 'fields', icon: '🚜', sk: 'Polia za obcou — orba, sejba, žatva', en: 'Fields behind the village — plough, sow, harvest', x: -335, z: -779, yaw: -1.6 },
   { id: 'spek', icon: '🌉', sk: 'Špek — nádrž, hrádza a mostíky', en: 'Špek — basin, dam and footbridges', x: -188, z: -779, yaw: 2.3 },
   { id: 'haban', icon: '🎣', sk: 'Rybníky Habán', en: 'Habán ponds', x: -985, z: 135 },
   { id: 'raja', icon: '🔧', sk: 'RAJA PNEU (Pay & Spray)', en: 'RAJA PNEU (Pay & Spray)', x: 185, z: -222 },

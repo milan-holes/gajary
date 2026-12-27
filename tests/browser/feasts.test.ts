@@ -511,5 +511,39 @@ describe('customs, rides and what else is new', () => {
     });
   });
 
+  it('sells fruit at the market on its mornings only, and pays for ploughing and sowing with the tractor', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, s = g.playerPeds.state, { activities: a, vehicleSystem: v } = g;
+      g.cash = 100;
+      g.dayNight.jump((8 - (g.dayNight.day % 7)) % 7, 9);
+      g.fastTravel(58.24, 7.48, '');
+      window.pass(0.5);
+      s.hp = 50;
+      const open = a.market.isOpen, offer = a.prompt(s.x, s.z)?.use;
+      g.command('KeyF');
+      const bought = [g.cash < 100, s.hp > 50];
+      g.dayNight.set(14);
+      window.pass(0.2);
+      const shut = [a.market.isOpen, a.prompt(s.x, s.z)?.use === 'basket'];
+      const tractor = v.vehicles.find((q) => q.spec.kind === 'tractor' && q.x < -300 && q.z < -700)!, [field] = a.fields.plots, { plot } = field;
+      g.fastTravel(tractor.x, tractor.z + 2, '');
+      g.command('KeyF');
+      window.pass(0.2);
+      g.cash = 0;
+      const drives = g.activeVehicle === tractor, c = Math.cos(plot.yaw), sn = Math.sin(plot.yaw), works = [field.work];
+      for (let n = 0; n < 2; n++) for (let k = 0, job = field.work; k < 8 && field.work === job; k++) for (let x = -32; x <= 32 && field.work === job; x += 1.5) {
+        const b = (k - 3.5) * 4;
+        Object.assign(tractor, { x: plot.x + x * c + b * sn, z: plot.z - x * sn + b * c, yaw: plot.yaw + Math.PI / 2, speed: 8 });
+        window.pass(0.05);
+        if (field.work !== job) works.push(field.work);
+      }
+      const cash = g.cash;
+      g.command('KeyF');
+      window.pass(0.5);
+      return { open, offer, bought, shut, drives, works, cash };
+    });
+    expect(r).toEqual({ open: true, offer: 'basket', bought: [true, true], shut: [false, false], drives: true, works: ['plough', 'sow', 'grow'], cash: 160 });
+  });
+
   it('did all this without an error', () => expect(faults).toEqual([]));
 });

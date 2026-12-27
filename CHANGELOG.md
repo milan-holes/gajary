@@ -6,6 +6,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 
 ### New
 
+- On some mornings there is a market by the community hall: apples, grapes, tomatoes, asparagus and honey.
+- There are two fields behind the village: plough them with a tractor, sow, and harvest when ripe; every job pays.
 - U Čermáka pub is open: beer, wine, borovička and Kofola. Whoever overdoes it sees a blurry world and wakes up at home, or on a table in front of the church.
 - You can buy a house in Pivovar: sleep there, eat, and watch RTVS, Markíza and JOJ, even Farmer Wants a Wife.
 - You can walk into Pizzeria Kino and have a pizza.
@@ -30,6 +32,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 
 ### Fixed and improved
 
+- The Záhorie dialect is corrected: the first word of a sentence is in dialect too, and wrong words are gone.
 - U Čermáka pub, COOP Jednota on Záhradná and the municipal office have their correct addresses.
 - The gamepad button shows what it does at the moment: car, bicycle, bus, fishing rod, beer, gate or dog, not always a door.
 - Houses, shops and halls that had no windows now have them.

@@ -396,6 +396,8 @@ export class VehicleSystem {
     this.spawnVehicle('sport', 176, -214, 0.3, 0xf97316, 'MA-999GJ'); // By RAJA PNEU
     this.spawnVehicle('felicia', 368, 178, 1.4, 0x16a34a, 'MA-214GA'); // By Pohostinstvo Čermák
     this.spawnVehicle('tractor', -385, -628, 0.9, 0xdc2626, 'MA-037ZT'); // Near WWII Bunker
+    // By the fields of FieldRules.ts
+    this.spawnVehicle('tractor', -340, -782, -1.4, 0x2f7a3a, 'MA-118ZT');
     // The tank by the bunker: a wish of the user, there is none in the village
     this.spawnVehicle('tank', -393, -634, 0.785, TANK_PAINT);
 

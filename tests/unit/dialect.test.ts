@@ -50,7 +50,9 @@ describe('Záhoráčtina', () => {
     expect(all.length).toBeGreaterThan(500);
     const strange = new Set<string>();
     for (const t of all) for (const w of t.replace(/<[^>]*>|&\w+;|https?:\S+|\[[^\]]*\]/g, ' ').match(/\p{L}+/gu) ?? []) {
-      if (w === w.toLowerCase() && bySound(w) !== w && !known(w)) strange.add(w);
+      // With a capital it may be the first word of a sentence, which stays Slovak unless the dictionary has it; names go into SAME
+      const small = w.toLowerCase();
+      if (bySound(small) !== small && !known(small)) strange.add(w);
     }
     expect([...strange]).toEqual([]);
   });
@@ -59,6 +61,13 @@ describe('Záhoráčtina', () => {
     expect(zah('<b class="hlava">[Dole]</b> https://www.gajary.sk/hlava')).toBe('<b class="hlava">[Dole]</b> https://www.gajary.sk/hlava');
     expect(zah('Vitaj, Teraz!', 'Teraz')).toContain('Teraz');
     expect(zah('Vitaj, Teraz!')).not.toContain('Teraz');
+  });
+
+  it('knows short phrases, and the first word of a sentence as well', () => {
+    expect(zah('Rieka Morava')).toBe('Ríka Morava');
+    expect(zah('NIE JE TVOJ')).toBe('NENI TVÚJ');
+    expect(zah('zblízka uvidíš čísla domov')).toContain('čísla domú');
+    expect(zah('Ten má výdrž!')).toBe('Ten má výdrž!');
   });
 
   it('turns no text into nothing, and has neither ř nor ě', () => {
