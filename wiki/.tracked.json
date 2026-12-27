@@ -85,8 +85,8 @@
  },
  "wiki/architecture/runtime.md": {
   "src/config/mapsKey.ts": "bd0ab616410b646a",
-  "src/main.ts": "21673f7c845bd4dd",
-  "src/places.ts": "8baee5e462801e48",
+  "src/main.ts": "14acf376d4ebc1ce",
+  "src/places.ts": "0bf383c52e941491",
   "src/vite-env.d.ts": "23648902a77cd453",
   "vite.config.ts": "1e83191a0a40bd2a"
  },
@@ -97,7 +97,7 @@
   "src/entities/Riders.ts": "a59eb0e4b0fad7fd",
   "src/entities/Tank.ts": "17271239ec3a44a4",
   "src/entities/VehicleModels.ts": "bb95c8605d864624",
-  "src/entities/VehicleSystem.ts": "79b817d6fc0e99ff",
+  "src/entities/VehicleSystem.ts": "68ce91794aaccf77",
   "src/gameplay/Cannon.ts": "08bf3689368952f7"
  },
  "wiki/architecture/weather.md": {

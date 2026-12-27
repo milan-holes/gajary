@@ -15,7 +15,7 @@ Three wishes of the user of 2026-12-27. All prices are **invented**.
 A house in Pivovar (map id 771889647, near (-602, 19)) carries a board NA PREDAJ and costs €1200. It really stands there and has no address in the register; **it is not really for sale**. The setting `house` remembers the purchase.
 
 - **Bed:** sleep until seven in the morning. **Refrigerator:** three meals a day, 35 health each.
-- **Sofa:** the camera moves to the set; F changes the station. RTVS, Markíza and JOJ and the names of the shows are real, among them "Farmár hľadá ženu".
+- **Sofa:** the camera moves to the set; Space changes the station. RTVS, Markíza and JOJ and the names of the shows are real, among them "Farmár hľadá ženu".
   Every word and figure in `Shows.ts` is made up and portrays nobody; keep it so. The weather forecast shows the weather of the game.
 - After [too much drink](../architecture/minigames.md#drinking) the owner wakes up here, everybody else on the table in front of the church.
 
