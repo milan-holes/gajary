@@ -26,6 +26,7 @@ import { SMALL_PITCH } from './world/SchoolGrounds';
 import { PITCH, onGround } from './world/Stadium';
 import { Fishing, LIMIT } from './gameplay/Fishing';
 import { MissionSystem } from './gameplay/MissionSystem';
+import { Ears, motorOf } from './audio/Ears';
 import { SoundEngine } from './audio/SoundEngine';
 import { HudAndStreetView } from './ui/HudAndStreetView';
 import { RealityCheckOverlay, type CameraSnapTarget } from './ui/RealityCheckOverlay';
@@ -128,6 +129,9 @@ class GtaGajaryGame {
   private ready = false;
   private missions!: MissionSystem;
   private sound = new SoundEngine();
+  private ears!: Ears;
+  /** Where U Čermáka is, for the talk one hears through its door. */
+  private pub = { x: 0, z: 0 };
   private hud!: HudAndStreetView;
   private navigator!: Navigator;
   private survey!: Survey;
@@ -315,6 +319,8 @@ class GtaGajaryGame {
       await this.world.build(progress);
       this.scene.add(this.world.group);
 
+      this.ears = new Ears(this.sound, this.world);
+      this.pub = this.world.bars.find((b) => b.id === 'cermak')?.keeper ?? this.pub;
       this.vehicleSystem = new VehicleSystem(this.world, textures);
       this.scene.add(this.vehicleSystem.group);
 
@@ -1407,6 +1413,15 @@ class GtaGajaryGame {
     this.hud.updateWeather(SIGN[w.sky], settings.weather === 'auto');
   }
 
+  /** Engine, siren, steps and everything around. */
+  private listen(dt: number, x: number, z: number, room: string | null, metres: number): void {
+    const v = this.activeVehicle, chase = this.vehicleSystem.vehicles.filter((c) => c.isPolice && c !== v).map((c) => Math.hypot(c.x - x, c.z - z));
+    this.sound.update(motorOf(v, this.riding !== null), (this.riding ?? v)?.speed ?? 0, this.wantedLevel, Math.min(120, ...chase));
+    const now = { x, z, night: this.dayNight.night, hour: this.dayNight.hour, snow: this.weather.cover, rain: this.weather.rain, indoors: this.dayNight.indoors, room, crowd: 0 };
+    this.ears.listen(dt, now, this.pub);
+    if (!v && !this.riding && this.playerPeds.grounded && this.playerPeds.depth < 0.1 && !this.activities.winter.skating) this.ears.walk(metres, metres / dt, now);
+  }
+
   private draw(): void {
     // The near, soft shadows are renewed every other frame, the wide ones always
     const soft = settings.shadows === 1;
@@ -1542,6 +1557,7 @@ class GtaGajaryGame {
     const mover = { x: playerX, z: playerZ, vx: (playerX - this.lastFoot.x) / dt, vz: (playerZ - this.lastFoot.z) / dt, r: this.activeVehicle ? 1.1 : 0.38, y: this.playerPeds.state.y, yaw: this.playerPeds.state.yaw, grounded: this.playerPeds.grounded, feet: !this.activeVehicle && !this.riding && !this.playerPeds.lying && !this.playerPeds.perch && this.playerPeds.arrested === null && this.playerPeds.depth < 0.3 };
     if (Math.hypot(mover.vx, mover.vz) > 45) mover.vx = mover.vz = 0;
     if (!mover.feet) this.shot = null;
+    const metres = Math.hypot(playerX - this.lastFoot.x, playerZ - this.lastFoot.z);
     this.lastFoot = { x: playerX, z: playerZ };
     this.stride = Math.min(12, Math.hypot(mover.vx, mover.vz));
     this.football.update(dt, mover, () => {
@@ -1780,18 +1796,10 @@ class GtaGajaryGame {
       this.hud.showBanner(tr('ČAS VYPRŠAL!', 'TIME IS UP!'), touchOn() ? String(mRes.missionTitle) : `${mRes.missionTitle} — ${tr('[N] skúsiť znova, [K] preskočiť', '[N] try again, [K] skip')}`, 3600);
     }
 
-    // Sound engine update
-    this.sound.update(
-      dt,
-      elapsed,
-      Boolean(this.riding || (this.activeVehicle && this.activeVehicle.spec.bike !== 'bicycle' && this.activeVehicle.spec.bike !== 'scooter')),
-      this.riding ? this.riding.speed * 0.6 : this.activeVehicle ? this.activeVehicle.speed : 0,
-      this.wantedLevel
-    );
-
     const car = this.activeVehicle;
     const room = car || this.riding ? null : this.world.roomAt(playerX, playerZ);
     this.dayNight.indoors = room !== null && room.id !== 'stand' && room.id !== 'shed' && room.id !== 'range' && room.id !== 'schoolWalk';
+    this.listen(dt, playerX, playerZ, room?.id ?? null, metres);
     this.dayNight.update(
       dt,
       elapsed,

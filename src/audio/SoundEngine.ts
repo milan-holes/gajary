@@ -1,18 +1,41 @@
 import { tr } from '../i18n';
+import { Samples, type Loop, type Play, type Sound } from './Samples';
+import { TEMPO, eighth, type Hit } from './Tunes';
 
+/** What is driven: it decides how the engine sounds. */
+export type Motor = 'car' | 'bike' | 'heavy' | 'boat';
+
+/** Speeds at which the gearbox changes up, m/s. */
+const GEARS = [0, 6, 12, 19, 28, 60];
+
+/** Revolutions, 0 idle … 1 screaming, at this speed: they fall with every change of gear. */
+export function revs(speed: number): number {
+  const v = Math.min(59, Math.abs(speed)), g = Math.max(0, GEARS.findIndex((_, i) => v < (GEARS[i + 1] ?? Infinity)));
+  const k = Math.min(1, (v - GEARS[g]) / (GEARS[g + 1] - GEARS[g]));
+  return g === 0 ? k * 0.75 : 0.35 + k * 0.5;
+}
+
+/** The last station plays what the player has put together, see ui/Playlist.ts. */
+export const OWN = 3;
+
+/** What one hears of the surroundings, each 0 … 1. */
+export interface Around { village: number; night: number; wind: number; pub: number; crowd: number }
+
+/** Every sound of the game. Recordings (Samples.ts) carry nearly all of it; only whistle, fairground organ and singing are still computed. */
 export class SoundEngine {
   private ctx: AudioContext | null = null;
-  private engineOsc: OscillatorNode | null = null;
-  private engineGain: GainNode | null = null;
-  private sirenOsc: OscillatorNode | null = null;
-  private sirenGain: GainNode | null = null;
-  private radioStation = 0; // 0 = off, 1 = Záhorie Synth FM, 2 = Bratislava Club FM
+  private samples: Samples | null = null;
+  private readonly loops = new Map<Sound, Loop>();
+  private radioStation = 0; // 0 = off, 1 = Záhorie, 2 = Bratislava, 3 = the player's own
   private noise: AudioBuffer | null = null;
-  private radioTimer = 0;
   private quiet = false;
-  private radioStep = 0;
+  private step = 0;
+  /** Time on the clock of the sound card at which the next eighth is due. */
+  private due = 0;
+  private wasDriving = false;
+  private lastSpeed = 0;
 
-  private readonly stationNames = ['', 'Rádio Záhorie FM', 'Bratislava Beats FM'];
+  private readonly stationNames = ['', 'Rádio Záhorie FM', 'Bratislava Beats FM', ''];
 
   /** Silence while the page is in the background. */
   public sleep(hidden: boolean): void {
@@ -24,10 +47,7 @@ export class SoundEngine {
   public hush(): void {
     if (!this.ctx || this.quiet) return;
     this.quiet = true;
-    for (const g of [this.engineGain, this.sirenGain]) {
-      g?.gain.cancelScheduledValues(this.ctx.currentTime);
-      g?.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
-    }
+    for (const name of ['engine-low', 'engine-high', 'siren', 'crowd'] as const) this.loops.get(name)?.level(0, 0.05);
   }
 
   public init(): void {
@@ -38,40 +58,35 @@ export class SoundEngine {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AC) return;
     this.ctx = new AC();
+    this.samples = new Samples(this.ctx);
+    void this.samples.load(import.meta.env.BASE_URL);
+  }
 
-    // Continuous engine hum oscillator
-    const osc = this.ctx.createOscillator();
-    const filter = this.ctx.createBiquadFilter();
-    const gain = this.ctx.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.value = 55;
-    filter.type = 'lowpass';
-    filter.frequency.value = 220;
-    gain.gain.value = 0.0;
-    osc.connect(filter);
-    filter.connect(gain);
-    gain.connect(this.ctx.destination);
-    osc.start();
-    this.engineOsc = osc;
-    this.engineGain = gain;
+  private get on(): boolean {
+    return this.ctx?.state === 'running';
+  }
 
-    // Continuous police siren oscillator
-    const sOsc = this.ctx.createOscillator();
-    const sGain = this.ctx.createGain();
-    sOsc.type = 'triangle';
-    sOsc.frequency.value = 650;
-    sGain.gain.value = 0.0;
-    sOsc.connect(sGain);
-    sGain.connect(this.ctx.destination);
-    sOsc.start();
-    this.sirenOsc = sOsc;
-    this.sirenGain = sGain;
+  private play(name: Sound, how?: Play): void {
+    this.samples?.play(name, how);
+  }
+
+  /** Volume of something that never stops; it begins the first time it is heard. */
+  private level(name: Sound, volume: number, seconds?: number, dull?: number): Loop | null {
+    let l = this.loops.get(name) ?? null;
+    if (!l) {
+      if (volume <= 0 || !this.on) return null;
+      l = this.samples!.loop(name, dull);
+      if (!l) return null;
+      this.loops.set(name, l);
+    }
+    l.level(volume, seconds);
+    return l;
   }
 
   public cycleRadio(): string {
     this.init();
     this.radioStation = (this.radioStation + 1) % this.stationNames.length;
-    this.radioStep = 0;
+    this.step = this.due = 0;
     return this.getRadioName();
   }
 
@@ -85,198 +100,203 @@ export class SoundEngine {
   }
 
   public getRadioName(): string {
-    return this.stationNames[this.radioStation] || tr('Vypnuté', 'Off');
+    return this.radioStation === OWN ? tr('Môj playlist', 'My playlist') : this.stationNames[this.radioStation] || tr('Vypnuté', 'Off');
   }
 
-  public update(dt: number, time: number, inVehicle: boolean, speed: number, wantedLevel: number): void {
-    if (!this.ctx || this.ctx.state !== 'running') return;
+  /** `motor`: what the player drives, `null` on foot. `police`: metres to the nearest police car. */
+  public update(motor: Motor | null, speed: number, wantedLevel: number, police = 40): void {
+    if (!this.ctx || !this.on) return;
     this.quiet = false;
+    this.engine(motor, speed);
+    // Nearer and nearer: that is what makes one run
+    const siren = wantedLevel > 0 ? 0.05 + 0.32 * Math.max(0, 1 - police / 170) ** 2 : 0;
+    this.level('siren', siren, 0.25, 3200);
+    if (motor && this.radioStation > 0 && this.radioStation < OWN) this.radio();
+    else this.due = 0;
+  }
 
-    if (this.engineOsc && this.engineGain) {
-      const targetGain = inVehicle ? 0.045 + Math.min(0.05, Math.abs(speed) * 0.0016) : 0;
-      const targetFreq = 48 + Math.abs(speed) * 3.8;
-      this.engineGain.gain.setTargetAtTime(targetGain, this.ctx.currentTime, 0.08);
-      this.engineOsc.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.06);
+  private engine(motor: Motor | null, speed: number): void {
+    if (motor && !this.wasDriving) {
+      this.play('car-door', { volume: motor === 'car' || motor === 'heavy' ? 0.4 : 0 });
+      this.play('start', { volume: 0.35, rate: motor === 'bike' ? 1.4 : motor === 'heavy' ? 0.7 : 1, after: 0.25 });
     }
+    this.wasDriving = motor !== null;
+    const r = revs(speed), pitch = motor === 'bike' ? 1.75 : motor === 'heavy' ? 0.62 : motor === 'boat' ? 1.15 : 1;
+    // Under load it is louder than rolling
+    const load = Math.min(1, Math.max(0, (Math.abs(speed) - Math.abs(this.lastSpeed)) * 6)), loud = motor ? 0.16 + r * 0.12 + load * 0.06 : 0;
+    this.lastSpeed = speed;
+    this.level('engine-low', loud * Math.cos((r * Math.PI) / 2), 0.12)?.rate(pitch * (0.85 + r * 0.75));
+    this.level('engine-high', loud * 0.8 * Math.sin((r * Math.PI) / 2), 0.12)?.rate(pitch * (0.6 + r * 0.55));
+  }
 
-    if (this.sirenOsc && this.sirenGain) {
-      if (wantedLevel > 0) {
-        const wail = 640 + Math.sin(time * 5.2) * 230;
-        this.sirenOsc.frequency.setTargetAtTime(wail, this.ctx.currentTime, 0.04);
-        this.sirenGain.gain.setTargetAtTime(0.032, this.ctx.currentTime, 0.1);
-      } else {
-        this.sirenGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.12);
-      }
-    }
+  /** What there is to hear around the player. */
+  public setAround(a: Around): void {
+    if (!this.on) return;
+    this.level('village', a.village * 0.16, 1.2);
+    this.level('night', a.night * 0.07, 1.2);
+    this.level('wind', a.wind * 0.12, 1.2, 1400);
+    this.level('pub', a.pub * 0.22, 0.5);
+    this.level('crowd', a.crowd * 0.3, 0.4);
+  }
 
-    // Procedural upbeat GTA car radio groove
-    if (this.radioStation > 0 && inVehicle) {
-      this.radioTimer -= dt;
-      if (this.radioTimer <= 0) {
-        const bpm = this.radioStation === 1 ? 116 : 128;
-        this.radioTimer = 60 / bpm / 2;
-        this.playRadioStep(this.radioStation, this.radioStep++);
-      }
+  /** A little ahead of time, so that the beat does not depend on the pictures. */
+  private radio(): void {
+    const now = this.ctx!.currentTime;
+    if (this.due < now) this.due = now + 0.05;
+    while (this.due < now + 0.2) {
+      // Played by hand: never quite on the beat, never equally loud
+      for (const h of eighth(this.radioStation, this.step)) this.hit({ ...h, volume: h.volume * (0.85 + Math.random() * 0.25) }, this.due - now + Math.random() * 0.012);
+      this.step++;
+      this.due += 30 / TEMPO[this.radioStation];
     }
   }
 
-  private playRadioStep(station: number, step: number): void {
-    if (!this.ctx) return;
-    const now = this.ctx.currentTime;
-    const bassNotes =
-      station === 1
-        ? [110, 110, 130.8, 146.8, 98, 98, 130.8, 123.5]
-        : [130.8, 0, 155.6, 174.6, 116.5, 0, 155.6, 146.8];
-    const leadNotes =
-      station === 1
-        ? [440, 0, 523.2, 587.3, 659.3, 587.3, 523.2, 493.9]
-        : [523.2, 622.3, 0, 698.5, 784, 0, 622.3, 587.3];
-
-    const bn = bassNotes[step % bassNotes.length];
-    if (bn > 0) {
-      const o = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      o.type = 'triangle';
-      o.frequency.setValueAtTime(bn, now);
-      g.gain.setValueAtTime(0.04, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-      o.connect(g);
-      g.connect(this.ctx.destination);
-      o.start(now);
-      o.stop(now + 0.19);
-    }
-
-    if (step % 2 === 0) {
-      const ln = leadNotes[(step / 2) % leadNotes.length];
-      if (ln > 0) {
-        const o = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
-        o.type = station === 1 ? 'sine' : 'square';
-        o.frequency.setValueAtTime(ln, now);
-        g.gain.setValueAtTime(station === 1 ? 0.025 : 0.015, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        o.connect(g);
-        g.connect(this.ctx.destination);
-        o.start(now);
-        o.stop(now + 0.23);
-      }
-    }
+  private hit(h: Hit, after: number): void {
+    if (h.what === 'kick' || h.what === 'snare' || h.what === 'hat') this.play(h.what, { volume: h.volume, after, spread: 0.02, echo: 0.08 });
+    else this.samples?.note(h.what, h.midi, h.volume, h.seconds, after, 0.12);
   }
 
   public playHorn(): void {
     this.init();
-    if (!this.ctx) return;
-    const now = this.ctx.currentTime;
-    for (const freq of [392, 494]) {
-      const o = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      o.type = 'sawtooth';
-      o.frequency.setValueAtTime(freq, now);
-      g.gain.setValueAtTime(0.055, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-      o.connect(g);
-      g.connect(this.ctx.destination);
-      o.start(now);
-      o.stop(now + 0.34);
-    }
+    this.play('horn', { volume: 0.5, spread: 0.02 });
+    this.play('horn', { volume: 0.3, rate: 1.26, spread: 0.02 });
   }
 
-  /** Dull thump of a kicked ball. */
+  /** Foot against ball. */
   public playKick(): void {
-    this.blip('sine', 170, 60, 0.12, 0.12);
+    this.play('ball', { volume: 0.55, rate: 1.15, spread: 0.12 });
+  }
+
+  /** One step of the player. */
+  public playStep(ground: 'road' | 'grass' | 'snow' | 'wood', running: boolean): void {
+    this.play(`step-${ground}`, { volume: running ? 0.2 : 0.09, rate: running ? 1 : 0.9, spread: 0.1, echo: ground === 'wood' ? 0.2 : 0.08 });
   }
 
   /** Fist on a jacket, or only air. */
   public playPunch(hit: boolean, force = 1): void {
-    if (hit) {
-      this.blip('triangle', 190 / Math.sqrt(force), 48, 0.2 * Math.min(1.2, force), 0.11 * force);
-      this.blip('square', 90, 40, 0.06 * Math.min(1.2, force), 0.07);
-      this.hiss(0.05 * Math.min(1.2, force), 0.06, 700, 300);
-    } else this.blip('sine', 420, 160, 0.025, 0.12);
+    if (!hit) return this.play('swoosh', { volume: 0.28, rate: 1.15, spread: 0.12 });
+    this.play(force > 1.2 ? 'punch-hard' : 'punch', { volume: Math.min(0.95, 0.65 * force), spread: 0.1 });
+  }
+
+  /** The sole of a shoe in somebody's belly. */
+  public playFoot(): void {
+    this.play('foot', { volume: 0.8, spread: 0.1 });
+  }
+
+  /** What escapes somebody in a fight. */
+  public playVoice(what: 'hurt' | 'effort' | 'down' | 'laugh', woman: boolean, volume = 0.45): void {
+    this.play(`${what}-${woman ? 'f' : 'm'}`, { volume, spread: 0.07 });
+  }
+
+  /** Children laughing `distance` metres away: women's laughs, higher and quicker. */
+  public playGiggle(distance: number): void {
+    this.play('laugh-f', { volume: 0.3 * Math.max(0, 1 - distance / 45) ** 1.5, rate: 1.42, spread: 0.12, away: distance });
+  }
+
+  /** The round begins. */
+  public playGong(): void {
+    this.play('gong', { volume: 0.7, rate: 0.7, spread: 0, echo: 0.6 });
   }
 
   /** Somebody falls to the ground. */
   public playThud(): void {
-    window.setTimeout(() => {
-      this.blip('sine', 95, 34, 0.26, 0.2);
-      this.hiss(0.07, 0.18, 420, 160);
-    }, 480);
+    this.play('thud', { volume: 0.7, after: 0.45, spread: 0.1 });
   }
 
-  /** Handcuffs close: two quick ratchets. */
+  /** Handcuffs close. */
   public playHandcuffs(): void {
-    for (const at of [0, 60, 110, 330, 390, 440]) window.setTimeout(() => {
-      this.blip('square', 2300, 1500, 0.02, 0.03);
-      this.hiss(0.04, 0.03, 5200, 3000);
-    }, at);
+    for (const after of [0, 0.35]) this.play('cuffs', { volume: 0.5, rate: 1.2, after });
   }
 
-  /** An electric doorbell: ding, dong. */
+  /** An electric doorbell. */
   public playDoorbell(): void {
-    this.blip('sine', 988, 980, 0.06, 0.55);
-    window.setTimeout(() => this.blip('sine', 784, 778, 0.06, 0.8), 330);
+    this.play('doorbell', { volume: 0.4, spread: 0 });
   }
 
-  /** Iron hinges and the latch. */
+  /** Hinges and the latch. */
   public playGate(open: boolean): void {
-    this.blip('square', 1300, 900, 0.018, 0.04);
-    window.setTimeout(() => this.blip('sawtooth', open ? 310 : 420, open ? 460 : 260, 0.012, 0.42), 60);
-    if (!open) window.setTimeout(() => this.blip('square', 240, 90, 0.05, 0.07), 540);
+    this.play('gate', { volume: 0.3, rate: open ? 1 : 1.12, seconds: 1.3 });
+    if (!open) this.play('latch', { volume: 0.5, after: 0.6 });
   }
 
   /** Beer going down, and the glass on the table. */
   public playDrink(): void {
-    for (let i = 0; i < 4; i++) window.setTimeout(() => this.blip('sine', 210, 330, 0.045, 0.09), i * 170);
-    window.setTimeout(() => this.blip('triangle', 900, 500, 0.04, 0.06), 780);
+    for (let i = 0; i < 3; i++) this.play('gulp', { volume: 0.4, after: i * 0.36 });
+    this.play('glass', { volume: 0.35, rate: 0.8, after: 1.15 });
   }
 
-  /** Countdown of a race: three low ones and a high one. */
+  /** Two glasses meet. */
+  public playClink(): void {
+    this.play('glass', { volume: 0.4 });
+  }
+
+  /** Cards on the table of the pub. */
+  public playCard(what: 'draw' | 'play' | 'shuffle'): void {
+    this.play(what === 'draw' ? 'card' : what === 'play' ? 'card-down' : 'shuffle', { volume: 0.6 });
+  }
+
+  /** A chessman is put down. */
+  public playPiece(taken: boolean): void {
+    this.play('piece', { volume: 0.55 });
+    if (taken) this.play('piece', { volume: 0.35, rate: 0.85, after: 0.12 });
+  }
+
+  /** Countdown of a race: low ones and a high one. */
   public playBeep(go: boolean): void {
-    this.blip('square', go ? 1040 : 520, go ? 1040 : 520, 0.04, go ? 0.5 : 0.18);
+    this.samples?.note('piano', go ? 84 : 72, 0.4, go ? 1 : 0.3);
+    if (go) this.samples?.note('piano', 79, 0.3, 1);
   }
 
-  /** The referee. */
+  /** The referee: a pea whistle, two tones that flutter. */
   public playWhistle(): void {
-    for (const at of [0, 190]) window.setTimeout(() => {
-      this.blip('square', 2350, 2300, 0.022, 0.16);
-      this.blip('square', 2430, 2380, 0.018, 0.16);
-    }, at);
+    this.whistle(0, 0.16);
+    this.whistle(0.22, 0.42);
+  }
+
+  private whistle(after: number, seconds: number): void {
+    if (!this.on) return;
+    const ctx = this.ctx!, at = ctx.currentTime + after, g = ctx.createGain(), pea = ctx.createOscillator(), deep = ctx.createGain();
+    pea.frequency.value = 38 + Math.random() * 6;
+    deep.gain.value = 130;
+    pea.connect(deep);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(0.05, at + 0.02);
+    g.gain.setValueAtTime(0.05, at + seconds - 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0004, at + seconds);
+    for (const f of [2860, 3050]) {
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = f;
+      deep.connect(o.frequency);
+      o.connect(g);
+      o.start(at);
+      o.stop(at + seconds);
+    }
+    pea.start(at);
+    pea.stop(at + seconds);
+    this.out(g, 0.5);
+    this.hiss(0.05, seconds, 3000, 2900, after);
   }
 
   /** Water: a stroke is soft, a jump into it loud. */
   public playSplash(volume: number): void {
-    this.hiss(0.1 * volume, 0.35 + volume * 0.3, 900, 350);
-    if (volume > 0.6) this.blip('sine', 260, 70, 0.05 * volume, 0.25);
+    if (volume < 0.4) this.play('swim', { volume: 0.25 + volume * 0.6 });
+    else this.play('splash', { volume: Math.min(0.9, 0.55 * volume), spread: 0.12 });
   }
 
   /** Line running off the reel. */
   public playReel(): void {
-    for (let i = 0; i < 7; i++) window.setTimeout(() => this.blip('square', 1500, 1200, 0.008, 0.02), i * 45);
+    for (let i = 0; i < 7; i++) this.play('ratchet', { volume: 0.16, rate: 1.5, after: i * 0.045, spread: 0.08, echo: 0 });
   }
 
-  /** Animals, quieter with distance in metres. All voices are made of a few gliding tones. */
+  /** Animals, quieter and duller with distance in metres. */
   public playAnimal(what: 'grunt' | 'rustle' | 'yap' | 'squeak' | 'bark' | 'whine' | 'cluck' | 'crow' | 'flutter' | 'quack' | 'chirp', distance: number): void {
-    const v = Math.max(0, 1 - distance / 70) ** 2;
-    if (v < 0.02) return;
-    const pitch = 0.88 + Math.random() * 0.24;
-    const later = (ms: number, tone: () => void) => window.setTimeout(tone, ms);
-    if (what === 'bark') for (const at of [0, 230]) later(at, () => {
-      this.blip('sawtooth', 430 * pitch, 170 * pitch, 0.07 * v, 0.11);
-      this.hiss(0.05 * v, 0.09, 900, 500);
-    });
-    else if (what === 'grunt') for (const at of [0, 180, 420]) later(at, () => {
-      this.blip('sawtooth', 95 * pitch, 62 * pitch, 0.08 * v, 0.14);
-      this.hiss(0.07 * v, 0.12, 420, 200);
-    });
-    else if (what === 'rustle') for (let i = 0; i < 6; i++) later(i * 90, () => this.hiss(0.05 * v, 0.07, 2600, 1300));
-    else if (what === 'yap') for (const at of [0, 160, 330]) later(at, () => this.blip('sawtooth', 820 * pitch, 460 * pitch, 0.035 * v, 0.09));
-    else if (what === 'squeak') for (const at of [0, 90]) later(at, () => this.blip('sine', 2600 * pitch, 3400 * pitch, 0.02 * v, 0.06));
-    else if (what === 'whine') this.blip('sine', 900 * pitch, 520 * pitch, 0.03 * v, 0.35);
-    else if (what === 'cluck') for (const at of [0, 130, 300]) later(at, () => this.blip('triangle', 620 * pitch, 380 * pitch, 0.03 * v, 0.07));
-    else if (what === 'quack') for (const at of [0, 190]) later(at, () => this.blip('sawtooth', 340 * pitch, 230 * pitch, 0.035 * v, 0.13));
-    else if (what === 'flutter') for (let i = 0; i < 7; i++) later(i * 55, () => this.hiss(0.045 * v, 0.045, 1400, 700));
-    else if (what === 'crow') [[0, 520, 700, 0.16], [190, 720, 760, 0.16], [380, 700, 980, 0.2], [600, 980, 480, 0.7]].forEach(([at, a, b, s]) => later(at, () => this.blip('sawtooth', a * pitch, b * pitch, 0.03 * v, s)));
-    else for (let i = 0; i < 3 + Math.random() * 3; i++) later(i * 95, () => this.blip('sine', 3100 * pitch, 4200 * pitch, 0.012 * v, 0.06));
+    const volume = 0.6 * Math.max(0, 1 - distance / 70) ** 2, away = distance;
+    if (volume < 0.012) return;
+    if (what === 'bark') for (const after of [0, 0.3 + Math.random() * 0.15]) this.play('bark', { volume, away, after });
+    else if (what === 'yap') for (const after of [0, 0.2, 0.42]) this.play('bark', { volume: volume * 0.7, away, after, rate: 1.7 });
+    else if (what === 'squeak') this.play('chirp', { volume: volume * 0.3, away, rate: 1.8, seconds: 0.15 });
+    else this.play(what, { volume: what === 'chirp' || what === 'flutter' || what === 'rustle' ? volume * 0.5 : volume, away, seconds: what === 'chirp' ? 1.2 : undefined });
   }
 
   private makeNoise(ctx: AudioContext): AudioBuffer {
@@ -285,10 +305,19 @@ export class SoundEngine {
     return noise;
   }
 
+  private out(node: AudioNode, echo: number): void {
+    const { samples, ctx } = this;
+    if (!samples || !ctx) return;
+    node.connect(samples.bus);
+    const e = ctx.createGain();
+    e.gain.value = echo;
+    node.connect(e).connect(samples.echo);
+  }
+
   /** A burst of filtered noise. */
-  private hiss(volume: number, seconds: number, from: number, to: number): void {
-    if (!this.ctx || this.ctx.state !== 'running') return;
-    const { ctx } = this, now = ctx.currentTime;
+  private hiss(volume: number, seconds: number, from: number, to: number, after = 0): void {
+    if (!this.on) return;
+    const ctx = this.ctx!, now = ctx.currentTime + after;
     this.noise ??= this.makeNoise(ctx);
     const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     s.buffer = this.noise;
@@ -297,246 +326,198 @@ export class SoundEngine {
     f.frequency.exponentialRampToValueAtTime(to, now + seconds);
     g.gain.setValueAtTime(volume, now);
     g.gain.exponentialRampToValueAtTime(0.0005, now + seconds);
-    s.connect(f).connect(g).connect(ctx.destination);
+    s.connect(f).connect(g);
+    this.out(g, 0.3);
     s.start(now, Math.random() * 0.3);
     s.stop(now + seconds + 0.02);
   }
 
-  private falling: GainNode | null = null;
-
   /** Rain, 0 … 1; softer under a roof. */
   public setRain(level: number): void {
-    if (!this.ctx || this.ctx.state !== 'running' || (!this.falling && level <= 0)) return;
-    const { ctx } = this;
-    if (!this.falling) {
-      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter();
-      s.buffer = this.noise ??= this.makeNoise(ctx);
-      s.loop = true;
-      f.type = 'highpass';
-      f.frequency.value = 1100;
-      this.falling = ctx.createGain();
-      this.falling.gain.value = 0;
-      s.connect(f).connect(this.falling).connect(ctx.destination);
-      s.start();
-    }
-    this.falling.gain.setTargetAtTime(level * 0.028, ctx.currentTime, 0.4);
+    this.level('rain', level * 0.3, 0.4);
   }
 
   /** A rocket goes up `distance` metres away. */
   public playWhizz(distance: number): void {
     const near = Math.max(0, 1 - distance / 160);
-    if (near > 0) this.hiss(0.05 * near, 0.7, 900, 3200);
+    if (near > 0) this.hiss(0.08 * near, 0.7, 900, 3200);
   }
 
   /** It bursts: the bang comes later than the light. */
   public playBang(distance: number, size: number): void {
     const near = Math.max(0.05, 1 - distance / 650) * size;
-    window.setTimeout(() => {
-      this.hiss(0.2 * near, 0.5, 900, 90);
-      this.blip('sine', 110, 38, 0.2 * near, 0.35);
-      if (Math.random() < 0.4) for (let i = 0; i < 9; i++) window.setTimeout(() => this.hiss(0.04 * near, 0.04, 3600, 1800), 350 + Math.random() * 700);
-    }, (distance / 340) * 1000);
+    this.play('firework', { volume: Math.min(1, 0.6 * near), after: distance / 340, away: distance * 0.4, spread: 0.18, echo: 0.6 });
   }
 
-  /** The kľakanica: a long falling wail with breath in it, louder the nearer she is. */
+  /** The kľakanica, louder the nearer she is. */
   public playWail(distance: number): void {
-    const v = Math.max(0.12, 1 - distance / 60);
-    this.blip('sine', 520, 190, 0.07 * v, 2.6);
-    this.blip('triangle', 527, 183, 0.045 * v, 2.8);
-    this.hiss(0.06 * v, 2.4, 1500, 260);
+    this.play('wail', { volume: 0.7 * Math.max(0.12, 1 - distance / 60), away: distance, echo: 0.8 });
   }
 
-  /** Bells of the church at midnight. */
+  /** Bells of the church at midnight: a big one and two smaller. */
   public playBells(): void {
-    for (let i = 0; i < 12; i++) window.setTimeout(() => {
-      const f = [196, 233, 262][i % 3];
-      for (const [k, v] of [[1, 0.05], [2.02, 0.03], [2.76, 0.018], [5.4, 0.008]]) this.blip('sine', f * k, f * k * 0.998, v, 1.9 / Math.sqrt(k));
-    }, i * 720);
+    for (let i = 0; i < 12; i++) this.play('bell', { volume: 0.5, rate: [0.42, 0.5, 0.56][i % 3], after: i * 0.95, spread: 0, echo: 0.7 });
   }
 
-  /** Two-tone chime before a stop is announced. */
+  /** Two notes before a stop is announced. */
   public playChime(): void {
-    this.blip('sine', 740, 740, 0.05, 0.35);
-    window.setTimeout(() => this.blip('sine', 554, 554, 0.05, 0.5), 260);
+    this.samples?.note('piano', 78, 0.35, 0.9);
+    this.samples?.note('piano', 73, 0.35, 1.3, 0.26);
   }
 
-  /** Bell of a bicycle or a scooter. */
-  /** Willow whip through the air. */
   /** One swish of the willow whip. */
   public playLash(): void {
-    this.hiss(0.1, 0.13, 3600, 1100);
+    this.play('swoosh', { volume: 0.4, rate: 1.6 });
+    this.play('whip', { volume: 0.35, after: 0.08 });
   }
 
   /** A girl squeals and laughs. */
   public playSqueal(): void {
-    for (const [at, from, to] of [[90, 900, 1500], [260, 1250, 1020], [360, 1180, 960], [450, 1120, 900]]) window.setTimeout(() => this.blip('triangle', from, to, 0.03, 0.1), at);
+    this.play('laugh-f', { volume: 0.45, rate: 1.15, after: 0.12 });
   }
 
   public playSwish(): void {
-    for (const at of [0, 380, 760]) window.setTimeout(() => this.hiss(0.07, 0.16, 3200, 900), at);
+    for (const after of [0, 0.38, 0.76]) this.play('swoosh', { volume: 0.35, rate: 1.4, after });
   }
 
   /** Several people cry out at once. */
   public playScream(): void {
-    for (const [at, f] of [[0, 760], [140, 980], [330, 640], [620, 880]]) window.setTimeout(() => {
-      const pitch = f * (0.92 + Math.random() * 0.16);
-      this.blip('sawtooth', pitch * 0.8, pitch * 1.35, 0.022, 0.16);
-      window.setTimeout(() => this.blip('sawtooth', pitch * 1.35, pitch * 0.85, 0.026, 0.5), 130);
-      this.hiss(0.012, 0.45, 2600, 1500);
-    }, at);
+    for (const [after, rate] of [[0, 1], [0.16, 1.12], [0.4, 0.94]]) this.play('scream', { volume: 0.32, rate, after });
   }
 
   /** Many men groan at once. */
   public playHeave(): void {
-    this.blip('sawtooth', 118, 96, 0.05, 0.42);
-    this.blip('triangle', 148, 121, 0.06, 0.4);
-    this.hiss(0.02, 0.3, 700, 380);
+    for (const [after, rate] of [[0, 0.85], [0.03, 1], [0.06, 0.92]]) this.play('effort-m', { volume: 0.35, rate, after });
   }
 
-  /** One note of the fairground organ, `semitone` above C4. */
+  /** The stand: joy, or a groan because it nearly went in. */
+  public playCrowd(what: 'goal' | 'groan', distance: number): void {
+    const near = Math.max(0, 1 - distance / 130);
+    if (what === 'goal') {
+      this.play('applause', { volume: 0.55 * near, away: distance * 0.5 });
+      for (const [after, rate] of [[0.05, 1], [0.2, 1.2], [0.5, 0.9]]) this.play('trumpet', { volume: 0.2 * near, rate, after, away: distance * 0.5 });
+      this.play('scream', { volume: 0.18 * near, rate: 0.9, away: distance * 0.5 });
+    } else for (const [after, rate] of [[0, 0.75], [0.05, 0.85], [0.09, 0.68]]) this.play('down-m', { volume: 0.2 * near, rate, after, away: distance * 0.5 });
+  }
+
+  /** Clapping in time, one beat. */
+  public playClap(distance: number): void {
+    for (let i = 0; i < 5; i++) this.play('snare', { volume: 0.12 * Math.max(0, 1 - distance / 90), after: Math.random() * 0.05, spread: 0.2, away: distance * 0.5 });
+  }
+
+  /** One note of the fairground organ, `semitone` above C4: two reeds that beat against each other. */
   public playOrgan(semitone: number, distance: number): void {
-    const f = 261.6 * 2 ** (semitone / 12), volume = 0.028 * Math.max(0, 1 - distance / 62) ** 1.5;
-    if (volume < 0.0008) return;
-    this.blip('triangle', f, f * 0.999, volume, 0.32);
-    this.blip('square', f * 2, f * 2, volume * 0.16, 0.2);
+    const f = 261.6 * 2 ** (semitone / 12), volume = 0.05 * Math.max(0, 1 - distance / 62) ** 1.5;
+    if (volume > 0.001) this.reed(f, volume, 0.34);
   }
 
-  /** One note of a band on the podium, generated like everything here: no recording, no real song. */
+  private reed(f: number, volume: number, seconds: number): void {
+    if (!this.on) return;
+    const ctx = this.ctx!, now = ctx.currentTime, g = ctx.createGain(), dull = ctx.createBiquadFilter();
+    dull.type = 'lowpass';
+    dull.frequency.value = Math.min(6000, f * 5);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(volume, now + 0.03);
+    g.gain.setValueAtTime(volume, now + seconds * 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0004, now + seconds + 0.06);
+    for (const [k, part] of [[1, 0.5], [1.006, 0.5], [2.003, 0.2]]) {
+      const o = ctx.createOscillator(), v = ctx.createGain();
+      o.type = 'sawtooth';
+      o.frequency.value = f * k;
+      v.gain.value = part;
+      o.connect(v).connect(dull);
+      o.start(now);
+      o.stop(now + seconds + 0.08);
+    }
+    dull.connect(g);
+    this.out(g, 0.5);
+  }
+
+  /** One note of a band on the podium: recorded instruments, no real song. */
   public playBand(part: 'kick' | 'snare' | 'hat' | 'bass' | 'keys' | 'guitar' | 'lead' | 'voice', semitone: number, distance: number): void {
-    const near = Math.max(0, 1 - distance / 95) ** 1.7, low = 130.8 * 2 ** (semitone / 12), high = low * 2;
-    if (near < 0.01) return;
-    if (part === 'kick') this.blip('sine', 130, 42, 0.13 * near, 0.16);
-    else if (part === 'snare') this.hiss(0.055 * near, 0.13, 1900, 900);
-    else if (part === 'hat') this.hiss(0.016 * near, 0.04, 8200, 7600);
-    else if (part === 'bass') this.blip('triangle', low, low, 0.1 * near, 0.24);
-    else if (part === 'keys') this.blip('square', high, high, 0.011 * near, 0.17);
-    else if (part === 'guitar') this.blip('sawtooth', high, high * 0.998, 0.015 * near, 0.3);
-    else if (part === 'lead') {
-      this.blip('square', high, high, 0.026 * near, 0.24);
-      this.blip('sine', high * 2, high * 2, 0.02 * near, 0.2);
-    } else this.voice(high, 0.16 * near);
+    const near = Math.max(0, 1 - distance / 95) ** 1.7, midi = 48 + semitone, { samples } = this;
+    if (near < 0.01 || !samples) return;
+    if (part === 'kick') this.play('kick', { volume: 0.6 * near, spread: 0.02 });
+    else if (part === 'snare') this.play('snare', { volume: 0.5 * near });
+    else if (part === 'hat') this.play('hat', { volume: 0.18 * near });
+    else if (part === 'bass') samples.note('bass', 29 + ((midi - 29 + 24) % 12), 0.65 * near, 0.4);
+    else if (part === 'keys') samples.note('piano', midi + 12, 0.2 * near, 0.35);
+    else if (part === 'guitar') samples.note('guitar', midi + 12, 0.25 * near, 0.5);
+    else if (part === 'lead') this.reed(261.6 * 2 ** (semitone / 12), 0.07 * near, 0.24);
+    else this.voice(261.6 * 2 ** (semitone / 12), 0.2 * near);
   }
 
-  /** A sung "la": a buzzing tone with vibrato through the two resonances of an open mouth. */
+  /** A sung "la": a buzzing tone with vibrato through the resonances of an open mouth, and breath. */
   private voice(f: number, volume: number): void {
-    if (!this.ctx || this.ctx.state !== 'running') return;
-    const { ctx } = this, now = ctx.currentTime, long = 0.42, o = ctx.createOscillator(), wave = ctx.createOscillator(), deep = ctx.createGain(), g = ctx.createGain();
+    if (!this.on) return;
+    const ctx = this.ctx!, now = ctx.currentTime, long = 0.42, o = ctx.createOscillator(), wave = ctx.createOscillator(), deep = ctx.createGain(), g = ctx.createGain();
     o.type = 'sawtooth';
-    o.frequency.setValueAtTime(f * 0.97, now);
+    o.frequency.setValueAtTime(f * 0.96, now);
     o.frequency.linearRampToValueAtTime(f, now + 0.05);
-    wave.frequency.value = 5.6;
+    wave.frequency.value = 5.2 + Math.random();
     deep.gain.value = f * 0.011;
     wave.connect(deep).connect(o.frequency);
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.exponentialRampToValueAtTime(volume, now + 0.04);
+    g.gain.exponentialRampToValueAtTime(volume, now + 0.05);
     g.gain.exponentialRampToValueAtTime(0.0005, now + long);
-    for (const [at, q] of [[780, 6], [1250, 8]]) {
+    for (const [at, q] of [[750, 6], [1200, 8], [2600, 9]]) {
       const b = ctx.createBiquadFilter();
       b.type = 'bandpass';
       b.frequency.value = at;
       b.Q.value = q;
       o.connect(b).connect(g);
     }
-    g.connect(ctx.destination);
+    this.out(g, 0.6);
     for (const s of [o, wave]) {
       s.start(now);
       s.stop(now + long + 0.02);
     }
   }
 
-  /** The chain of the roller coaster catching the train, link by link. */
+  /** The chain of the roller coaster catching the train, link by link; also a puck on a stick. */
   public playClack(distance: number): void {
-    const volume = 0.05 * Math.max(0, 1 - distance / 70) ** 1.6;
-    if (volume > 0.001) this.blip('square', 210, 90, volume, 0.035);
+    this.play('piece', { volume: 0.5 * Math.max(0, 1 - distance / 70) ** 1.6, rate: 0.8, spread: 0.12 });
   }
 
+  /** Bell of a bicycle or a scooter. */
   public playBell(): void {
-    for (const at of [0, 130]) window.setTimeout(() => this.blip('sine', 2350, 2300, 0.05, 0.4), at);
-  }
-
-  private blip(type: OscillatorType, from: number, to: number, volume: number, seconds: number): void {
-    if (!this.ctx || this.ctx.state !== 'running') return;
-    const now = this.ctx.currentTime;
-    const o = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(from, now);
-    o.frequency.exponentialRampToValueAtTime(to, now + seconds);
-    g.gain.setValueAtTime(volume, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + seconds);
-    o.connect(g);
-    g.connect(this.ctx.destination);
-    o.start(now);
-    o.stop(now + seconds + 0.02);
+    this.play('bike-bell', { volume: 0.5 });
   }
 
   public playCrash(intensity = 0.6): void {
-    if (!this.ctx) return;
-    const now = this.ctx.currentTime;
-    const o = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    o.type = 'square';
-    o.frequency.setValueAtTime(115, now);
-    o.frequency.exponentialRampToValueAtTime(32, now + 0.2);
-    g.gain.setValueAtTime(0.09 * intensity, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-    o.connect(g);
-    g.connect(this.ctx.destination);
-    o.start(now);
-    o.stop(now + 0.24);
+    this.play('crash', { volume: Math.min(1, 0.25 + intensity * 0.75), spread: 0.1, seconds: intensity < 0.4 ? 0.4 : undefined, echo: 0.5 });
   }
 
-  /** The gun of the tank, or its shell going off `distance` metres away: a crack, then a long low rumble. */
+  /** The gun of the tank, or its shell going off `distance` metres away. */
   public playCannon(distance: number, shell = false): void {
-    const near = Math.max(0.12, 1 - distance / 220);
-    window.setTimeout(() => {
-      this.hiss(0.34 * near, 0.09, 2600, 500);
-      this.hiss(0.42 * near, shell ? 1.1 : 0.6, 420, 60);
-      this.blip('sine', shell ? 92 : 128, 27, 0.4 * near, shell ? 0.75 : 0.4);
-    }, (distance / 340) * 1000);
+    const near = Math.max(0.12, 1 - distance / 220), after = distance / 340;
+    this.play('cannon', { volume: near, rate: 0.6, after, away: distance * 0.3, echo: 0.8 });
+    if (shell) this.play('thunder', { volume: 0.8 * near, after, away: distance * 0.3, seconds: 2 });
   }
 
   /** A gun at the shooting range; black powder booms longer. The second sound comes back from the wood. */
   public playShot(loud: number, smoke: boolean): void {
-    this.hiss(0.36 * Math.min(1.3, loud), 0.06, 5200, 900);
-    this.hiss(0.34 * loud, smoke ? 0.55 : 0.26, smoke ? 700 : 1500, 90);
-    this.blip('sine', smoke ? 120 : 170, 34, 0.3 * loud, smoke ? 0.34 : 0.16);
-    window.setTimeout(() => this.hiss(0.07 * loud, 0.7, 620, 120), 420);
+    this.play('shot', { volume: Math.min(1, 0.8 * loud), rate: smoke ? 0.75 : 1.05, echo: 0.6 });
+    this.play('shot', { volume: 0.12 * loud, rate: 0.7, after: 0.42, away: 90, echo: 1 });
   }
 
+  /** Something is picked up. */
   public playPickup(): void {
     this.init();
-    if (!this.ctx) return;
-    const now = this.ctx.currentTime;
-    [587.3, 880].forEach((f, idx) => {
-      const o = this.ctx!.createOscillator();
-      const g = this.ctx!.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(f, now + idx * 0.08);
-      g.gain.setValueAtTime(0.07, now + idx * 0.08);
-      g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.22);
-      o.connect(g);
-      g.connect(this.ctx!.destination);
-      o.start(now + idx * 0.08);
-      o.stop(now + idx * 0.08 + 0.24);
-    });
+    this.play('coins', { volume: 0.55 });
+  }
+
+  /** Money goes into the till. */
+  public playTill(): void {
+    this.play('till', { volume: 0.4 });
   }
 
   public playMissionComplete(): void {
     this.init();
-    if (!this.ctx) return;
-    const now = this.ctx.currentTime;
-    [523.2, 659.3, 784.0, 1046.5].forEach((f, i) => {
-      const o = this.ctx!.createOscillator();
-      const g = this.ctx!.createGain();
-      o.type = 'triangle';
-      o.frequency.setValueAtTime(f, now + i * 0.11);
-      g.gain.setValueAtTime(0.08, now + i * 0.11);
-      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.36);
-      o.connect(g);
-      g.connect(this.ctx!.destination);
-      o.start(now + i * 0.11);
-      o.stop(now + i * 0.11 + 0.38);
-    });
+    this.play('won', { volume: 0.55, spread: 0, echo: 0.3 });
+  }
+
+  public playLost(): void {
+    this.play('lost', { volume: 0.5, spread: 0, echo: 0.3 });
   }
 }
