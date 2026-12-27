@@ -23,6 +23,7 @@ GRAVES_PATH = os.path.join(os.path.dirname(PLOT_FENCES_PATH), "gajary_graves.jso
 PARCELS_PATH = os.path.join(HERE, "gajary_parcels.json")
 OPENINGS_PATH = os.path.join(HERE, "gajary_fence_openings.json")
 WEST_TREES_PATH = os.path.join(HERE, "gajary_trees_west.json")   # derive_aerial_attributes.py on the wider map, x < WEST_EDGE
+WAYS_IN_PATH = os.path.join(HERE, "gajary_ways_in.json")   # derive_ways_in.py: paved ground before the walls on a street
 WEST_EDGE = -818.0
 OUT_PATH = os.path.join(HERE, "../public/data/gajary-map.json")
 
@@ -116,6 +117,7 @@ OBSERVED_AT = [
 _REAR_13 = [-85.3, -495.0, -97.0, -506.3, -104.2, -498.8, -92.5, -487.5, 3.1, 1]
 _ROOF_32 = [84.5, -454.0, 99.5, -443.2, 93.4, -434.7, 78.4, -445.5, 2.9, 0]
 SEEN_ROOFS = {
+    7000001268: {"roof": "flat", "h": 2.7, "roofColor": "#d9d8d2"},                                                    # white flat annex of 11
     69870540: {"roof": "gable", "wings": [[-137.2, -447.4, -128.0, -457.0, -120.7, -449.35, -130.4, -440.2, 2.9, 0]]},   # 7: one ridge along the street
     7000001218: {"wings": [[-132.02, -450.32, -146.68, -463.16, -142.01, -468.49, -127.35, -455.65, 2.82, 1]]},         # its rear wing
     69872105: {"wings": [[-98.0, -486.2, -88.0, -496.7, -82.2, -491.3, -92.3, -480.7, 3.3, 0], _REAR_13]},               # 13: wing along the street, wing into the yard
@@ -412,6 +414,19 @@ SURFACES = [
     {"kind": "open", "pts": [[363.5, 443.5], [374.6, 443.5], [374.6, 463.0], [363.5, 463.0]]},              # Továrenská 15, baskets of stone instead (SeenPlaces.ts)
 ]
 
+# Garages and gates read by eye off the aerial photo, where the ground before the wall does not tell (a drive that bends, a car or a tree in the way):
+# building -> [side, middle in metres from its first corner, width, kind]. Whether a door hangs there is estimated, that one drives there is seen.
+WAYS_SEEN = {
+    7000001268: [[1, 3.2, 2.7, "garage"]],                     # Mládežnícka 11, white annex, paved drive before it
+    7000001259: [[2, 2.95, 2.7, "garage"]],                    # Mládežnícka 29, flat grey annex at the corner to the street
+    7000002473: [[3, 2.35, 2.7, "garage"]],                    # between Mládežnícka 33 and 35
+    7000001211: [[4, 3.3, 2.7, "garage"]],                     # north end of Mládežnícka 28, wide pale apron
+    69872313: [[2, 1.9, 2.7, "garage"]],                       # building beside Mládežnícka 35 and 37, apron at its west end
+    309097120: [],                                             # Mládežnícka 4: gate beside the house
+    69872137: [[16, 2.2, 2.7, "gate"]],                        # Mládežnícka 8, closed to the street, yard behind
+    309097106: [[1, 14.14, 2.7, "gate"]],                      # Mládežnícka 1: the garage is the annex 7000001190
+    69872338: [[27, 23.96, 2.7, "gate"]],                      # Mládežnícka 14: at the end towards 12
+}
 # Garage doors seen in the photos
 GARAGE_DOORS = {7000001917: "#9c3b30"}   # Záhorácka 25
 
@@ -1263,15 +1278,212 @@ def wall_sides(buildings, roads):
                 free[i] = min((Point(look.coords[0]).distance(shapes[k].intersection(look)) for k in bt.query(look, predicate="intersects") if shapes[k] is not p), default=15)
             # The outlines of annexes may overlap their house, and then stand nought metres away
             seen = [i for i in free if free[i] > 0.4 and not any(shapes[k] is not p for k in bt.query(foot[i], predicate="intersects"))]
-            if seen and all(i in cold for i in seen):
-                cold.remove(max(seen, key=lambda i: free[i] * min(math.dist(pts[i], pts[(i + 1) % len(pts)]), 9)))
+            # And one goes in through the yard: a house with nothing but its street front and cold walls has its door in the most open of the others
+            back = [i for i in seen if i not in front and math.dist(pts[i], pts[(i + 1) % len(pts)]) > 3]
+            if back and all(i in cold for i in back) or seen and all(i in cold for i in seen):
+                cold.remove(max(back or seen, key=lambda i: free[i] * min(math.dist(pts[i], pts[(i + 1) % len(pts)]), 9)))
                 lit += 1
         if front:
             b["front"] = front
         if cold:
             b["cold"] = cold
         fronts, colds = fronts + len(front), colds + len(cold)
-    print(f"  {fronts} walls on a street, {colds} on the boundary to a neighbour, {lit} houses got windows on their most open wall")
+    print(f"  {fronts} walls on a street, {colds} on the boundary to a neighbour, {lit} houses got windows and door on their most open wall")
+    return [owner[k] if k is not None else None for k in (max(pt.query(p, predicate="intersects"), key=lambda k: plots[k].intersection(p).area, default=None) for p in shapes)], owner, plots
+
+
+def ways_in(buildings, fences, roads, homes, owner, plots):
+    """Garage doors, gates through the house and front doors in the walls on a street, as [side, middle in metres from the corner, width, kind].
+
+    What is measured is the ground before the wall (derive_ways_in.py): a drive needs something to drive into, a garden path a door, and where only grass
+    grows there is neither. The rest is estimated: a yard no gate leads into is entered through the house, as usual in rows of houses closed to the street."""
+    from shapely.geometry import LineString, Point
+    from shapely.strtree import STRtree
+    with open(WAYS_IN_PATH, "r", encoding="utf-8") as f:
+        measured = json.load(f)
+    gates = [LineString(f["pts"]).interpolate(f["gate"]) for f in fences if "gate" in f] if fences else []
+    gt = STRtree(gates)
+    open_yards = {owner[k] for k in range(len(plots)) if owner[k] is not None and len(gt.query(plots[k], predicate="dwithin", distance=0.9))}
+    streets = [(LineString(r["pts"]), r["width"]) for r in roads if r["drivable"] and r["name"] and len(r["pts"]) > 1]
+    st = STRtree([g for g, _ in streets])
+
+    def away(b, i):
+        (x, z), (dx, dz), _, ln = outwards(b, i)
+        m = Point(x + dx * ln / 2, z + dz * ln / 2)
+        return min((streets[k][0].distance(m) - streets[k][1] / 2 for k in st.query(m, predicate="dwithin", distance=30)), default=30)
+
+    through = {}   # property -> building with the best place for a gate
+    count = {"garage": 0, "gate": 0, "door": 0, "grass": 0}
+    for n, b in enumerate(buildings):
+        if b["kind"] not in ("house", "shed") or b["id"] in OBSERVED or b.get("blank"):
+            continue
+        annex = b["kind"] == "shed" or not b["num"]
+        ways, known, pts = [], [], b["pts"]
+        for i, share, runs in measured.get(str(b["id"]), []):
+            a, q = pts[i], pts[(i + 1) % len(pts)]
+            ln = math.dist(a, q)
+            at = lambda t: Point(a[0] + (q[0] - a[0]) * t / ln, a[1] + (q[1] - a[1]) * t / ln)
+            # Paved from end to end tells nothing: a pavement, or a yard open to the street
+            if share > 0.75 and ln > 4.5:
+                # A small flat annex of a house, paved up to its wall: estimated to be the garage
+                if b["kind"] == "house" and annex and ln < 8 and b["area"] < 75 and b["h"] < 3.6 and b["roof"] in ("flat", "mono"):
+                    ways.append([i, round(ln / 2, 2), 2.7, "garage"])
+                if ln > 5 and homes[n] is not None and not annex:
+                    through.setdefault(homes[n], []).append((0, n, i, ln))
+                continue
+            known.append(i)
+            for c, e in runs:
+                m, wide = (c + e) / 2, e - c
+                # The drive to the gate beside the house often reaches a little past its corner
+                spill = (c < 0.6 and len(gt.query(at(0), predicate="dwithin", distance=5))) or (ln - e < 0.6 and len(gt.query(at(ln), predicate="dwithin", distance=5)))
+                # The front of a house keeps room for a window beside its gate
+                if wide >= 2.2 and ln >= (2.8 if annex else 6.4) and b["h"] > 2 and not (spill and not annex):
+                    # In a tall house it is the garage on the ground floor; a low one has a gate only where it closes the yard to the street:
+                    # no other gate leads in, and the house stands on the street
+                    kind = "garage" if annex or b["h"] >= 5 else "gate"
+                    if kind == "gate" and (homes[n] in open_yards or away(b, i) > 6):
+                        continue
+                    leaves = 2 if annex and wide >= 5.4 else 1
+                    w = min(2.7, wide / leaves + 0.3, (ln - 0.4) / leaves - 0.2)
+                    if not annex and max(m - w / 2, ln - m - w / 2) < 2.2:
+                        m = w / 2 + 0.2 if m < ln / 2 else ln - w / 2 - 0.2
+                    for k in range(leaves):
+                        mid = m + (k - (leaves - 1) / 2) * (w + 0.35)
+                        ways.append([i, round(min(max(mid, w / 2 + 0.2), ln - w / 2 - 0.2), 2), round(w, 2), kind])
+                elif 1 <= wide <= 2 and c > 0.5 and ln - e > 0.5 and not annex and b["h"] > 2.4 and len(runs) <= 3:
+                    ways.append([i, round(m, 2), 1.1, "door"])
+        # One front door, the one with the clearest path; the narrower ones are bare spots
+        doors = sorted((w for w in ways if w[3] == "door"), key=lambda w: -next(e - c for i, _, r in measured[str(b["id"])] if i == w[0] for c, e in r if abs((c + e) / 2 - w[1]) < 0.02))
+        widest = max((w for w in ways if w[3] != "door" and not annex), key=lambda w: w[2], default=None)
+        ways = [w for w in ways if w[3] == "garage" and annex or w is widest or (doors and w is doors[0])]
+        if ways:
+            b["ways"] = ways
+        if known:
+            b["seen"] = known
+            count["grass"] += not ways
+    for b in buildings:
+        if b["id"] in WAYS_SEEN:
+            b.pop("ways", None)
+            b["seen"] = b.get("front", [])
+            if WAYS_SEEN[b["id"]]:
+                b["ways"] = WAYS_SEEN[b["id"]]
+    for home, found in through.items():
+        if home in open_yards or any(w[3] in ("gate", "garage") for n, h in enumerate(homes) if h == home for w in buildings[n].get("ways", [])):
+            continue
+        _, n, i, ln = max(found, key=lambda f: f[3])
+        if buildings[n]["id"] not in WAYS_SEEN and ln > 8 and buildings[n]["h"] > 2.7 and away(buildings[n], i) < 6:
+            buildings[n].setdefault("ways", []).append([i, 1.7, 2.7, "gate"])
+    for b in buildings:
+        for w in b.get("ways", []):
+            count[w[3]] += 1
+    print(f"  {count['garage']} garage doors, {count['gate']} gates through houses, {count['door']} front doors; {count['grass']} buildings with grass before their street walls")
+
+
+def outwards(b, i):
+    """First corner, direction and outward normal of side i, and its length."""
+    pts = b["pts"]
+    a, q = pts[i], pts[(i + 1) % len(pts)]
+    turn = 1 if sum(p[0] * r[1] - r[0] * p[1] for p, r in zip(pts, pts[1:] + pts[:1])) > 0 else -1
+    ln = math.dist(a, q)
+    return a, ((q[0] - a[0]) / ln, (q[1] - a[1]) / ln), ((q[1] - a[1]) / ln * turn, -(q[0] - a[0]) / ln * turn), ln
+
+
+def clear_fronts(fences, buildings):
+    """No street fence runs along the front of a house within 1.9 m: cadastre and lidar put the same line there twice, and the fence hid door and windows."""
+    from shapely.geometry import LineString, Polygon
+    from shapely.strtree import STRtree
+    strips = []
+    for b in buildings:
+        for i in b.get("front", []):
+            (x, z), (dx, dz), (nx, nz), ln = outwards(b, i)
+            strips.append(Polygon([(x + dx * s + nx * o, z + dz * s + nz * o) for s, o in ((0.05, -0.3), (ln - 0.05, -0.3), (ln - 0.05, 1.9), (0.05, 1.9))]))
+    tree, out, cuts = STRtree(strips), [], 0
+    for f in fences:
+        line = rest = LineString(f["pts"])
+        for k in tree.query(line, predicate="intersects") if "front" in f else []:
+            # A fence that only meets the wall stays
+            if line.intersection(strips[k]).length > 2.3:
+                rest = rest.difference(strips[k])
+        if rest.equals(line):
+            out.append(f)
+        else:
+            cuts += 1
+            out += cut_fence(f, line, rest)
+    print(f"  {cuts} street fences cut where they ran along the front of a house")
+    return out
+
+
+def gates_before(fences, buildings, roads):
+    """A gate in the fence before every garage, gate and front door. A fence whose gate is somewhere else is parted, so that each piece has its own."""
+    from shapely.geometry import LineString, Point
+    from shapely.ops import substring
+    from shapely.strtree import STRtree
+    streets = [(LineString(r["pts"]), r["width"]) for r in roads if r["drivable"] and r["name"] and len(r["pts"]) > 1]
+    st = STRtree([g for g, _ in streets])
+    moved = added = 0
+    for b in buildings:
+        for i, at, _, kind in b.get("ways", []):
+            (x, z), (dx, dz), (nx, nz), _ = outwards(b, i)
+            c = (x + dx * at, z + dz * at)
+            ray = LineString([(c[0] + nx * 0.2, c[1] + nz * 0.2), (c[0] + nx * 26, c[1] + nz * 26)])
+            far = min((ray.intersection(streets[k][0]).distance(Point(c)) - streets[k][1] / 2 for k in st.query(ray, predicate="intersects")), default=0)
+            if far < 0.5:
+                continue
+            ray = substring(ray, 0, far)
+            for n, f in enumerate(fences):
+                if not any(min(abs(p[0] - c[0]), abs(p[1] - c[1])) < 60 for p in f["pts"]):
+                    continue
+                line = LineString(f["pts"])
+                if not line.intersects(ray):
+                    continue
+                s = line.project(line.intersection(ray).centroid)
+                if "gate" in f and abs(f["gate"] - s) < (1.2 if kind != "door" else 6):
+                    continue
+                s = round(max(0.6, min(line.length - 0.6, s)), 1)
+                front = {"front": f.get("front", "low")}
+                if "gate" not in f or abs(f["gate"] - s) < 5:
+                    moved += "gate" in f
+                    added += "gate" not in f
+                    fences[n] = {**f, **front, "gate": s}
+                    continue
+                half = (f["gate"] + s) / 2
+                for lo, hi in ((0, half), (half, line.length)):
+                    g = substring(line, lo, hi)
+                    part = {**f, **front, "pts": [[round(u, 2), round(v, 2)] for u, v in g.coords], "gate": round(next(t for t in (s, f["gate"]) if lo <= t <= hi) - lo, 1)}
+                    if lo:
+                        fences.append(part)
+                    else:
+                        fences[n] = part
+                added += 1
+    print(f"  gates before garages and doors: {added} new, {moved} moved")
+    return fences
+
+
+def yards_reached(fences, buildings, homes, owner):
+    """Every house has a way into its yard: where a property has neither a gate nor a door, garage or gate in a wall, its street fence gets a gate. Estimated."""
+    from shapely.geometry import LineString, Point, Polygon
+    from shapely.strtree import STRtree
+    with open(PARCELS_PATH, "r", encoding="utf-8") as f:
+        plots = [Polygon(r["rings"][0], [h for h in r["rings"][1:] if len(h) > 3]).buffer(0) for r in json.load(f) if len(r["rings"][0]) > 3]
+    tree = STRtree(plots)
+    beside = lambda g: {owner[k] for k in tree.query(g, predicate="dwithin", distance=0.9) if owner[k] is not None}
+    done = {h for h, b in zip(homes, buildings) if h is not None and b.get("ways")}
+    for f in fences:
+        if "gate" in f:
+            done |= beside(LineString(f["pts"]).interpolate(f["gate"]))
+    best = {}
+    for n, f in enumerate(fences):
+        line = LineString(f["pts"])
+        if "front" in f and "gate" not in f and line.length > 1.3:
+            for h in beside(line.interpolate(0.5, normalized=True)) - done:
+                if line.length > best.get(h, (0,))[0]:
+                    best[h] = (line.length, n)
+    for long, n in best.values():
+        fences[n]["gate"] = round(min(long / 2, 2.4), 1)
+    left = [b for k, b in enumerate(buildings) if b["num"] and b["kind"] == "house" and homes[k] == k and k not in done and k not in best]
+    fenced = STRtree([LineString(f["pts"]) for f in fences if "front" in f])
+    shut = [b for b in left if len(fenced.query(Point(b["cx"], b["cz"]), predicate="dwithin", distance=9))]
+    print(f"  {len(best)} yards without a way in got a gate; {len(left)} houses are open to the street or stand wall to wall, {len(shut)} of them near a street fence")
 
 
 def main():
@@ -1632,7 +1844,11 @@ def main():
     plot_fences = [f for f in plot_fences if not any(s["kind"] == "open" and inside(*middle(f["pts"]), s["pts"]) for s in SURFACES)]
     plot_fences = tidy_fences(plot_fences, buildings, barriers + EXTRA_BARRIERS)
     barriers = open_ways(barriers, roads)
-    wall_sides(buildings, roads)
+    owners = wall_sides(buildings, roads)
+    plot_fences = clear_fronts(plot_fences, buildings)
+    ways_in(buildings, plot_fences, roads, *owners)
+    plot_fences = gates_before(plot_fences, buildings, roads)
+    yards_reached(plot_fences, buildings, *owners[:2])
     # Both numbers of the state register: the one along the street is `num`, the one of the village `reg`
     registered = {(t.get("addr:street", ""), t.get("addr:streetnumber") or t["addr:conscriptionnumber"]): t["addr:conscriptionnumber"]
                   for t in (e.get("tags", {}) for e in data["elements"]) if t.get("addr:conscriptionnumber")}

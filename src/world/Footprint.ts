@@ -293,6 +293,10 @@ export interface HouseFront {
   bays: number;
   window: number;
   sill: number;
+  /** Middle and width of every window in the ground floor, which stand closer where a gate or a door takes up part of the wall. */
+  low: [number, number][];
+  /** Garage doors and gates through the house: from, to along the wall. */
+  gates: [number, number][];
   door: number | null;
   /** Threshold of the door above the ground. */
   doorY: number;
@@ -359,6 +363,8 @@ const DOORS = [0x6b4128, 0x4d3222, 0xe9e7e0, 0x7c5434, 0x3f4a44, 0x8a6a45].map(t
 const GUTTERS = [0x8d9296, 0x6d4a35, 0xe6e4de, 0x9a5f40].map(tone);
 const CHIMNEYS = [0x9a5240, 0x8a4a3a, 0xb8b2a6, 0xa9a297].map(tone);
 const GARAGES = [0x8a3b2e, 0xe4e2da, 0x6b4a34, 0x7f8a90, 0x4f6b52, 0xb9b4a8].map(tone);
+/** Gates through old houses: boards or sheet metal in quiet colours. Which house has which is a guess. */
+const HOUSE_GATES = [0x6b4128, 0x5b3a2a, 0x7c5434, 0x4c5a50, 0x8a6a45, 0x6d7479].map(tone);
 const CAP = tone(0x8f8a82);
 const STEP = tone(0xaaa59b);
 const GLASS = tone(0x54636f);
@@ -402,6 +408,28 @@ function addDoor(b: BuildingData, x: number, z: number, dx: number, dz: number, 
   for (const l of [-0.73, 0, 0.73]) out.box(x + dx * l + nx * 1.02, z + dz * l + nz * 1.02, dx, dz, 0.02, 0.02, up - 0.02, up + 0.95, DARK);
 }
 
+/** Garage door, or the two wings of a gate that leads through the house into the yard. `panel` draws a flat piece on the wall: from, to, foot, top, how far out. */
+function addGate(b: BuildingData, l: number, w: number, garage: boolean, panel: (l0: number, l1: number, y0: number, y1: number, o: number, c: THREE.Color) => void): void {
+  const top = Math.min(garage ? 2.25 : 2.6, b.h - 0.2), half = w / 2;
+  const colour = garage ? (b.garage ? tone(new THREE.Color(b.garage).getHex()) : GARAGES[b.id % GARAGES.length]) : HOUSE_GATES[b.id % HOUSE_GATES.length];
+  const line = colour.clone().multiplyScalar(0.72);
+  panel(l - half - 0.09, l + half + 0.09, 0, top + 0.1, 0.02, garage ? CAP : colour.clone().multiplyScalar(0.6));
+  if (garage && b.id % 3) {
+    // Sectional door: lying panels
+    const rows = Math.max(3, Math.round(top / 0.5));
+    panel(l - half, l + half, 0.05, top, 0.035, line);
+    for (let k = 0; k < rows; k++) panel(l - half, l + half, 0.05 + (k * (top - 0.05)) / rows, 0.02 + ((k + 1) * (top - 0.05)) / rows, 0.045, colour);
+    return;
+  }
+  for (const s of [-1, 1]) {
+    const [from, to] = s < 0 ? [l - half, l - 0.02] : [l + 0.02, l + half];
+    panel(from, to, 0.05, top, 0.035, line);
+    const boards = Math.max(2, Math.round((to - from) / 0.24));
+    for (let k = 0; k < boards; k++) panel(from + (k * (to - from)) / boards + 0.012, from + ((k + 1) * (to - from)) / boards - 0.012, 0.05, top, 0.045, colour);
+  }
+  panel(l + 0.06, l + 0.1, 0.95, 1.15, 0.06, STEP);
+}
+
 /** What stands on the plate of a house: its number in the street, and the one in the register if that is another. */
 export const plateOf = (b: BuildingData): string => (b.reg && b.reg !== b.num ? `${b.num}/${b.reg}` : b.num);
 
@@ -439,6 +467,12 @@ export function addBuilding(
   const windowed = out.walls[wallStyle(b)];
   let door = ownFront || b.door === 0 || b.blank === 'all' || b.kind === 'shed' || b.kind === 'industrial' || b.kind === 'bastion';
   const sideOf = (i: number): WallSide => wallSide(b, signed > 0 ? (2 * pts.length - 2 - i) % pts.length : i);
+  /** Gates and doors read off the paving before a wall, from its left end as seen in the ring: middle, width, kind. */
+  const waysOf = (i: number, len: number) => {
+    const side = signed > 0 ? (2 * pts.length - 2 - i) % pts.length : i;
+    return (b.ways ?? []).filter((w) => w[0] === side).map(([, at, w, kind]) => ({ at: signed > 0 ? len - at : at, w: Math.min(w, len - 0.3), kind }));
+  };
+  const pathDoor = !door && b.ways?.some((w) => w[3] === 'door');
   const free = ring.map(([x1, z1], i) => {
     const [x2, z2] = ring[(i + 1) % ring.length], l = Math.hypot(x2 - x1, z2 - z1) || 1;
     return !occupied((x1 + x2) / 2 - ((z2 - z1) / l) * 0.45, (z1 + z2) / 2 + ((x2 - x1) / l) * 0.45);
@@ -453,7 +487,8 @@ export function addBuilding(
       best = Math.min(l, 9);
       yardDoor = i;
     });
-    if (yardDoor >= 0) door = true;
+    // Through a gate in the house one gets into the yard
+    if (yardDoor >= 0 || b.ways?.length) door = true;
   }
   /** The wall of a shed with its door: the longest free one that looks on the yard, else the longest free one a garage gate does not fill. */
   let entry = -1;
@@ -492,11 +527,20 @@ export function addBuilding(
     }
     if (noWalls) continue;
     const party = !free[i], side = sideOf(i);
-    const open = hasWindows && !party && len > 2.2 && !(b.blank === 'all' || (b.blank && !facing)) && (b.kind !== 'house' && !ownFront || side !== 'cold')
+    const open = hasWindows && !party && len > 2.2 && !(b.blank === 'all' || (b.blank && !facing)) && (b.kind !== 'house' && !ownFront || side !== 'cold' || (!b.front && facing))
       && !(modelled && nx * modelled[0] + nz * modelled[1] > 0.5);
     const quad = (y0: number, y1: number, bucket: MeshBucket, u: number, v0: number, u0 = 0, colour = wall) =>
       bucket.quad([x1, y0, z1], [x2, y0, z2], [x2, y1, z2], [x1, y1, z1], u, v0, 1, colour, u0);
     const cellar = (y1: number) => out.plain.quad([x1, 0, z1], [x2, 0, z2], [x2, y1, z2], [x1, y1, z1], len / WINDOW_BAY, 0.3, 0.45, wall.clone().multiplyScalar(0.66));
+    const ways = party ? [] : waysOf(i, len), closed: [number, number][] = [];
+    const wallPanel = (l0: number, l1: number, y0: number, y1: number, o: number, colour: THREE.Color) => {
+      const at = (l: number, y: number) => [x1 + ((x2 - x1) * l) / len + nx * o, y, z1 + ((z2 - z1) * l) / len + nz * o];
+      out.dark.quad(at(l0, y0), at(l1, y0), at(l1, y1), at(l0, y1), 1, 0, 1, colour);
+    };
+    for (const w of ways) {
+      if (w.kind !== 'door') addGate(b, w.at, w.w, w.kind === 'garage', wallPanel);
+      if (w.kind !== 'door' || pathDoor) closed.push([w.at - w.w / 2 - 0.2, w.at + w.w / 2 + 0.2]);
+    }
     const report = facing && !party && !ownFront && b.blank !== 'all' && b.kind === 'house' && toRoad < 24 && len > 4 && b.h > 2.3;
     if (open) {
       const bays = b.kind !== 'house' ? Math.max(1, Math.round(len / WINDOW_BAY)) : (facing && b.bays) || (side === 'street' || facing ? frontBays(len) : Math.max(1, Math.round(len / 4.4)));
@@ -506,7 +550,9 @@ export function addBuilding(
       if (raised) cellar(sill);
       // Windows of the cellar, under every second bay
       if (sill > 0.6 && b.kind === 'house') for (let k = (b.id + i) % 2; k < bays; k += 2) {
-        const c = ((k + 0.5) / bays - 0.5) * len, dx = (x2 - x1) / len, dz = (z2 - z1) / len;
+        const c = ((k + 0.5) / bays - 0.5) * len;
+        if (closed.some(([p, q]) => c + len / 2 > p - 0.5 && c + len / 2 < q + 0.5)) continue;
+        const dx = (x2 - x1) / len, dz = (z2 - z1) / len;
         const pane = (w: number, y0: number, y1: number, o: number, colour: THREE.Color) => {
           const at = (l: number, y: number) => [mx + dx * l + nx * o, y, mz + dz * l + nz * o];
           out.dark.quad(at(c - w, y0), at(c + w, y0), at(c + w, y1), at(c - w, y1), 1, 0, 1, colour);
@@ -520,9 +566,30 @@ export function addBuilding(
         const at = (l: number, y: number) => [x1 + ((x2 - x1) * l) / len, y, z1 + ((z2 - z1) * l) / len];
         bucket.quad(at(l0, y0), at(l1, y0), at(l1, y1), at(l0, y1), u, v0, 1, colour, u0);
       };
+      const [part] = WINDOW_AT[wallStyle(b)];
+      let low: [number, number][] = Array.from({ length: bays }, (_, k) => [((k + 0.5) / bays - 0.5) * len, part * glazed]);
       for (let s = 0; s < storeys; s++) {
         const [y0, y1, v0, colour] = [sill + tile * s, sill + tile * (s + 1), s || raised ? 0.14 : 0, s ? wall : foot];
         const u0 = (b.id * 7 + i * 31 + s * 57) % 400;
+        if (!s && closed.length) {
+          // Windows only in what the gates and doors leave of the wall
+          low = [];
+          const edges = [0, ...closed.sort((p, q) => p[0] - q[0]).flat(), len];
+          for (let e = 0; e + 1 < edges.length; e++) {
+            const [from, to] = [Math.max(0, edges[e]), Math.min(len, edges[e + 1])], wide = to - from;
+            if (wide < 0.02) continue;
+            const n = e % 2 || wide < 1.7 ? 0 : Math.max(1, Math.round((bays * wide) / len));
+            if (!n) { strip(from, to, y0, y1, out.plain, wide / WINDOW_BAY, v0, 0, colour); continue; }
+            const step = wide / n, tileWide = Math.min(step, WINDOW_BAY), gap = (step - tileWide) / 2;
+            for (let k = 0; k < n; k++) {
+              const at = from + k * step;
+              strip(at + gap, at + step - gap, y0, y1, windowed, 1, v0, u0 + k, colour);
+              if (gap > 0.02) for (const l of [at, at + step - gap]) strip(l, l + gap, y0, y1, out.plain, gap / WINDOW_BAY, v0, 0, colour);
+              low.push([at + step / 2 - len / 2, part * tileWide]);
+            }
+          }
+          continue;
+        }
         if (pitch - glazed < 0.05) { strip(0, len, y0, y1, windowed, bays, v0, u0, colour); continue; }
         const rest = (pitch - glazed) / 2;
         for (let k = 0; k < bays; k++) strip(k * pitch + rest, (k + 1) * pitch - rest, y0, y1, windowed, 1, v0, u0 + k, colour);
@@ -541,6 +608,13 @@ export function addBuilding(
         const up = sill > 0.35 && !occupied(px + nx * 1.1, pz + nz * 1.1) ? sill : 0;
         addDoor(b, px, pz, (x2 - x1) / len, (z2 - z1) / len, nx, nz, out.dark, up, 1);
       }
+      const path = pathDoor ? ways.find((w) => w.kind === 'door') : undefined;
+      if (path) {
+        const [px, pz] = [x1 + ((x2 - x1) * path.at) / len, z1 + ((z2 - z1) * path.at) / len];
+        doorAt = path.at - len / 2;
+        if (sill > 0.35 && toRoad > 7 && !occupied(px + nx * 1.1, pz + nz * 1.1)) doorY = sill;
+        addDoor(b, px, pz, (x2 - x1) / len, (z2 - z1) / len, nx, nz, out.dark, doorY, doorAt > 0 ? -1 : 1);
+      }
       if (!door && facing && bays >= 2 && len > 4.5) {
         // Between two window bays, off centre on longer fronts
         const t = Math.max(1, Math.min(bays - 1, Math.round(bays * (b.id % 2 ? 0.34 : 0.66)))) / bays;
@@ -552,21 +626,22 @@ export function addBuilding(
         door = true;
       }
       if (report) {
-        const [w, v] = WINDOW_AT[wallStyle(b)], v0 = raised ? 0.14 : 0;
+        const [, v] = WINDOW_AT[wallStyle(b)], v0 = raised ? 0.14 : 0;
         const upper = Array.from({ length: storeys - 1 }, (_, s) => {
           const floor = sill + tile * (s + 1);
           return { floor, sill: floor + (tile * (v - 0.14)) / 0.86, head: floor + tile * 0.76 };
         });
-        out.fronts?.push({ id: b.id, x: mx, z: mz, nx, nz, len, h: b.h, bays, window: w * glazed, sill: sill + (tile * (v - v0)) / (1 - v0), door: doorAt, doorY, upper, toRoad });
+        out.fronts?.push({ id: b.id, x: mx, z: mz, nx, nz, len, h: b.h, bays, window: part * glazed, low, gates: ways.filter((w) => w.kind !== 'door').map((w): [number, number] => [w.at - w.w / 2 - len / 2, w.at + w.w / 2 - len / 2]), sill: sill + (tile * (v - v0)) / (1 - v0), door: doorAt, doorY, upper, toRoad });
       }
     } else {
       quad(0, b.h, out.plain, len / WINDOW_BAY, 0);
-      if (report) out.fronts?.push({ id: b.id, x: mx, z: mz, nx, nz, len, h: b.h, bays: 0, window: 0, sill: 0, door: null, doorY: 0, upper: [], toRoad });
+      if (report) out.fronts?.push({ id: b.id, x: mx, z: mz, nx, nz, len, h: b.h, bays: 0, window: 0, sill: 0, low: [], gates: [], door: null, doorY: 0, upper: [], toRoad });
       const at = (l: number, y: number, o: number) => [mx + ((x2 - x1) / len) * l + nx * o, y, mz + ((z2 - z1) / len) * l + nz * o];
       const panel = (l0: number, l1: number, y0: number, y1: number, o: number, colour: THREE.Color) => out.dark.quad(at(l0, y0, o), at(l1, y0, o), at(l1, y1, o), at(l0, y1, o), 1, 0, 1, colour);
       // Sheds and halls: plank door and a small window towards the yard, a band of windows in halls. Which wall has them is a guess.
-      const garage = b.kind === 'shed' && facing && !party && toRoad < 14 && len > 2.6 && len < 8 && b.h > 2;
-      if (i === entry && !garage && b.h > 2.1) {
+      const gate = ways.some((w) => w.kind !== 'door'), measured = b.seen?.includes(signed > 0 ? (2 * pts.length - 2 - i) % pts.length : i);
+      const garage = b.kind === 'shed' && !gate && !measured && facing && !party && toRoad < 14 && len > 2.6 && len < 8 && b.h > 2;
+      if (i === entry && !garage && !gate && b.h > 2.1) {
         const wood = DOORS[(b.id + 1) % DOORS.length], l = len * (b.id % 2 ? 0.22 : -0.22);
         panel(l - 0.52, l + 0.52, 0.04, Math.min(2.05, b.h - 0.12), 0.03, wood.clone().multiplyScalar(0.7));
         panel(l - 0.45, l + 0.45, 0.06, Math.min(1.98, b.h - 0.16), 0.045, wood);
@@ -588,10 +663,17 @@ export function addBuilding(
         if (facing && len > 9) panel(-1.7, 1.7, 0.04, Math.min(3.4, top - 1.3), 0.04, GARAGES[b.id % GARAGES.length]);
       }
       // Garages open onto the street
-      if (garage) {
-        const w = Math.min(1.35, len / 2 - 0.25), top = Math.min(2.25, b.h - 0.2);
-        const colour = b.garage ? new THREE.Color(b.garage) : GARAGES[b.id % GARAGES.length];
-        for (const [l0, l1] of [[-w, -0.02], [0.02, w]]) panel(l0, l1, 0.06, top, 0.04, colour);
+      if (garage) addGate(b, len / 2, Math.min(2.7, len - 0.5), true, wallPanel);
+      // No blind wall towards the street: a small window like those in the yard. The pictures show such walls with one; where it sits is a guess.
+      if (side === 'street' && !garage && i !== entry && !party && b.kind === 'shed' && !b.blank && len > 2.8 && b.h > 2) {
+        const n = Math.max(1, Math.round(len / 4.5));
+        for (let k = 0; k < n; k++) {
+          const l = ((k + 0.5) / n - 0.5) * len;
+          if (closed.some(([p, q]) => l + len / 2 > p - 0.4 && l + len / 2 < q + 0.4)) continue;
+          const y = Math.min(1.3, b.h - 1);
+          panel(l - 0.46, l + 0.46, y, y + 0.72, 0.03, CAP);
+          panel(l - 0.38, l + 0.38, y + 0.07, y + 0.65, 0.045, GLASS);
+        }
       }
     }
   }

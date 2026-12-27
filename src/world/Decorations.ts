@@ -37,15 +37,14 @@ export function decorateHouses(fronts: HouseFront[], kit: Kit, free: (x: number,
     const open = (x: number, z: number, r: number) => { const p = g.p(x, 0, z); return free(p[0], p[2], r); };
     const half = f.len / 2;
     const door = f.door;
-    const clear = (x: number, w: number) => door === null || Math.abs(x - door) > w + 0.75;
+    const clear = (x: number, w: number) => (door === null || Math.abs(x - door) > w + 0.75) && !f.gates.some(([p, q]) => x + w > p - 0.2 && x - w < q + 0.2);
 
     if (f.bays && hash(id, 1) < 0.34) {
       const kind = FLOWER[Math.floor(hash(id, 2) * FLOWER.length)];
       const box = hash(id, 3) < 0.5 ? 0x7a4a2c : 0xe9e5da;
-      for (let i = 0; i < f.bays; i++) {
-        const x = -half + ((i + 0.5) * f.len) / f.bays;
-        if (!clear(x, f.window / 2)) continue;
-        const w = f.window * 0.88;
+      for (const [x, wide] of f.low) {
+        if (!clear(x, wide / 2)) continue;
+        const w = wide * 0.88;
         g.box(w, 0.15, 0.17, x, f.sill - 0.13, 0.13, box);
         for (let k = 0; k < Math.round(w / 0.42); k++) g.plant(kind, x - w / 2 + 0.21 + k * 0.42, f.sill - 0.05, 0.14, 0.46, 0.34, 0.1 + k, 0.92 + hash(id, 20 + k) * 0.1, true);
       }
@@ -90,7 +89,7 @@ export function decorateHouses(fronts: HouseFront[], kit: Kit, free: (x: number,
       }
     } else if (hash(id, 14) < 0.18) {
       const x = (door !== null && door > 0 ? -1 : 1) * half * 0.45;
-      if (open(x, 0.55, 0.38) && open(x - 0.7, 0.55, 0.3) && open(x + 0.7, 0.55, 0.3)) {
+      if (clear(x, 0.9) && open(x, 0.55, 0.38) && open(x - 0.7, 0.55, 0.3) && open(x + 0.7, 0.55, 0.3)) {
         const p = g.p(x, 0, 0.42);
         bench(kit, p[0], p[2], yaw);
         benches.push({ x: p[0], z: p[2], yaw });

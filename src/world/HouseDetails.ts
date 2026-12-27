@@ -144,19 +144,20 @@ export function detailHouses(fronts: HouseFront[], buildings: BuildingData[], ki
     const base = b.base ?? (hash(id, 101) < 0.42 ? PLINTHS[Math.floor(hash(id, 102) * PLINTHS.length)] : null);
     if (base) {
       const top = b.base && b.storeys !== 2 ? Math.max(0.6, Math.min(1.3, f.sill - 0.35)) : Math.min(0.5, Math.max(0.3, f.sill - 0.3));
-      const spans: [number, number][] = f.door === null ? [[-half, half]] : [[-half, f.door - 0.6], [f.door + 0.6, half]];
-      for (const [a, c] of spans) if (c - a > 0.1) g.box(c - a, top, 0.045, (a + c) / 2, 0, 0.02, base);
+      const gaps = [...f.gates, ...(f.door === null ? [] : [[f.door - 0.6, f.door + 0.6]])].sort((p, q) => p[0] - q[0]);
+      const edges = [-half, ...gaps.flat(), half];
+      for (let e = 0; e < edges.length; e += 2) for (const [a, c] of [[edges[e], edges[e + 1]]]) if (c - a > 0.1) g.box(c - a, top, 0.045, (a + c) / 2, 0, 0.02, base);
     }
 
     // Cellar windows in the painted plinth, which the box above covers
     const windows = Array.from({ length: f.bays }, (_, i) => -half + ((i + 0.5) * f.len) / f.bays);
-    if (b.base && b.facade?.startsWith('raised')) for (const x of windows) {
+    if (b.base && b.facade?.startsWith('raised')) for (const [x] of f.low) {
       g.box(0.78, 0.42, 0.03, x, 0.5, 0.05, b.facade === 'raisedBrown' ? 0x8a4f2c : 0xf4f3ee);
       for (const s of [-1, 1]) g.box(0.31, 0.32, 0.02, x + s * 0.17, 0.55, 0.065, 0x5d6b75);
     }
     const middle = b.balcony ? Math.floor(f.bays / 2) : -1;
-    if (f.sill > 0.4) windows.forEach((x, i) => {
-      if (i !== middle) g.box(f.window * 1.06, 0.035, 0.13, x, f.sill - 0.05, 0.06, id % 3 ? 0xe4e2dc : 0x9a6a50);
+    if (f.sill > 0.4) f.low.forEach(([x, w], i) => {
+      if (i !== middle) g.box(w * 1.06, 0.035, 0.13, x, f.sill - 0.05, 0.06, id % 3 ? 0xe4e2dc : 0x9a6a50);
     });
     for (const u of f.upper) for (const x of windows) g.box(f.window * 1.06, 0.035, 0.13, x, u.sill - 0.05, 0.06, id % 3 ? 0xe4e2dc : 0x9a6a50);
     // Balcony on the first floor. The photos show them on many houses of this size; which ones have one is a guess.
@@ -178,7 +179,7 @@ export function detailHouses(fronts: HouseFront[], buildings: BuildingData[], ki
     if (hash(id, 103) < 0.5 && f.len > 5) {
       const s = f.door !== null && f.door > 0 ? -1 : 1;
       const x = s * (half - 0.75);
-      if (!windows.some((w) => Math.abs(w - x) < f.window / 2 + 0.3) || f.sill > 1.35) {
+      if ((!f.low.some(([w, wide]) => Math.abs(w - x) < wide / 2 + 0.3) || f.sill > 1.35) && !f.gates.some(([p, q]) => x > p - 0.4 && x < q + 0.4)) {
         g.box(0.46, 0.62, 0.07, x, 0.6, 0.03, 0xe9e9e4).box(0.38, 0.54, 0.015, x, 0.64, 0.07, 0xd9dad5);
         if (hash(id, 104) < 0.4) g.box(0.42, 0.42, 0.07, x - s * 0.5, 0.7, 0.03, 0xe6d9a8);
       }
@@ -191,6 +192,13 @@ export function detailHouses(fronts: HouseFront[], buildings: BuildingData[], ki
         g.box(1.5, 0.05, 0.85, f.door, y + 2.62, 0.4, col, 0.2);
         for (const s of [-1, 1]) g.bar([f.door + s * 0.66, y + 2.2, 0.03], [f.door + s * 0.66, y + 2.52, 0.62], 0.022, 0x3a3d40, 4);
       }
+    }
+    // Drive from a garage or a gate through the house to the street; the aerial photo shows paved ground there
+    for (const [p, q] of f.gates) {
+      const x = (p + q) / 2;
+      let far = 0;
+      while (far < 14) { const at = g.p(x, 0, far + 0.6); if (paved(at[0], at[2])) break; far += 0.4; }
+      if (far > 0.3 && far < 14) g.box(q - p + 0.3, 0.05, far + 0.5, x, 0.075, (far + 0.5) / 2, 0xb3aea3);
     }
     // Paved strip from the door to the pavement
     if (f.door !== null && hash(id, 106) < 0.7) {
