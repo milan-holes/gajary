@@ -42,7 +42,7 @@ describe('map', () => {
     const at: Record<keyof typeof ENTERABLE, [number, number]> = {
       hall: [86.5, -20], farewell: [262, -345], pub: [-48, -590], stand: [-100, -600], shed: [-115, -647], coop: [88, 64], coopEast: [445, -190],
       school: [180, 0], schoolLobby: [208, 0], schoolLink: [205, 5], gymChanging: [215, 15], gym: [235, 15],
-      cermak: [385, 180], kino: [-68, -26], home: [-603, 19],
+      cermak: [385, 180], kino: [-68, -26], home: [-603, 19], church: [-0.7, 2.3],
     };
     for (const [name, id] of Object.entries(ENTERABLE)) {
       const b = map.buildings.find((q) => q.id === id);
@@ -50,6 +50,17 @@ describe('map', () => {
       const [x, z] = at[name as keyof typeof ENTERABLE];
       expect(Math.hypot(b!.cx - x, b!.cz - z), name).toBeLessThan(45);
     }
+  });
+
+  it('keeps the roofs of Mládežnícka that were read from the aerial photos', () => {
+    const house = (num: string) => map.buildings.find((b) => b.street === 'Mládežnícka' && b.num === num)!;
+    for (const num of ['7', '13', '15', '17', '32', '34']) expect(house(num).roof, num).toBe('gable');
+    // 13, 15 and 17 have a second wing; 32 and 34 stand under one roof
+    for (const num of ['13', '15', '17']) expect(house(num).wings, num).toHaveLength(2);
+    expect(house('32').wings).toEqual(house('34').wings);
+    // Beside 15 the lean-to is a building of its own
+    const own = house('15');
+    expect(map.buildings.some((b) => b.kind === 'shed' && b.roof === 'mono' && Math.hypot(b.cx - own.cx, b.cz - own.cz) < 14)).toBe(true);
   });
 
   it('shows Špek as ponds with bridges, not as a river', () => {

@@ -5,6 +5,7 @@ import type { AddWall } from './Fences';
 import { MeshBucket, type MapIndex } from './Footprint';
 import { computeMinOBB } from './HeroLandmarks';
 import type { Platform } from './Interiors';
+import { CHOIR, PORTAL, SACRISTY, churchFrame } from './ChurchInterior';
 import { Kit, type Place } from './Kit';
 
 type Pt = [number, number];
@@ -72,18 +73,23 @@ export function buildChurch(b: BuildingData, bastions: BuildingData[], textures:
   const tiles = new THREE.Color(0xffffff);
   const { eaves: E, ridge: R, towerHalf: T } = CHURCH;
 
-  const obb = computeMinOBB(b.pts, b.area);
-  const W = Math.min(obb.lenX, obb.lenZ) / 2, L = Math.max(obb.lenX, obb.lenZ) / 2;
-  let yaw = obb.rotY + (obb.lenX > obb.lenZ ? Math.PI / 2 : 0);
-  // The front with the tower looks at Hlavná, to the south-west
-  if (Math.cos(yaw) < 0) yaw += Math.PI;
-  const g = kit.at(obb.cx, obb.cz, yaw);
+  const { x: ox, z: oz, yaw, W, L } = churchFrame(b);
+  const g = kit.at(ox, oz, yaw);
   /** Frame on another wall: middle of the wall in local metres, turned by `turn`. */
   const on = (x: number, z: number, turn: number): Place => { const p = g.p(x, 0, z); return kit.at(p[0], p[2], yaw + turn); };
 
   // --- Nave ---------------------------------------------------------------------------------------------------------------
-  g.box(W * 2, E, L * 2, 0, 0, 0, YELLOW);
-  g.box(W * 2 + 0.16, 0.9, L * 2 + 0.16, 0, 0, 0, STONE);
+  // Walls only, open at the door and towards the choir: inside is a room (ChurchInterior.ts)
+  const face = (x0: number, z0: number, x1: number, z1: number, y0: number, y1: number, col: number) => kit.quad(g.p(x0, y0, z0), g.p(x1, y0, z1), g.p(x1, y1, z1), g.p(x0, y1, z0), col);
+  const { half: door, top: head } = PORTAL, foot = 0.08;
+  for (const s of [-1, 1]) {
+    face(s * W, -L, s * W, L, 0, E, YELLOW);
+    face(s * door, L, s * W, L, 0, E, YELLOW);
+    face(s * 3.6, -L, s * W, -L, 0, E, YELLOW);
+    g.box(foot, 0.9, L * 2 + foot * 2, s * (W + foot / 2), 0, 0, STONE).box(W - door, 0.9, foot, (s * (W + door)) / 2, 0, L + foot / 2, STONE).box(W - 5, 0.9, foot, s * ((W + 5) / 2 + 0.8), 0, -L - foot / 2, STONE);
+  }
+  face(-door, L, door, L, head, E, YELLOW);
+  face(-3.6, -L, 3.6, -L, 11.3, E, YELLOW);
   const over = 0.45, lean = (R - E) / W;
   for (const s of [-1, 1]) {
     roofs.quad(g.p(s * (W + over), E - over * lean * 0.35, -s * (L + 0.25)), g.p(s * (W + over), E - over * lean * 0.35, s * (L - 0.5)), g.p(0, R, s * (L - 0.5)), g.p(0, R, -s * (L + 0.25)), L, 0, 6, tiles);
@@ -124,9 +130,27 @@ export function buildChurch(b: BuildingData, bastions: BuildingData[], textures:
   }
 
   // --- Choir behind the nave, lower, with its own hipped roof (size from the orthophoto, heights estimated) ---------------------
-  const [cw, cd, ce, cr] = [5.9, 5.8, 9.2, 17.2];
-  g.box(cw * 2, ce, cd, 0.8, 0, -L - cd / 2, 0xe0c063).box(cw * 2 + 0.3, 0.7, cd + 0.15, 0.8, ce - 0.75, -L - cd / 2, WHITE).box(cw * 2 + 0.14, 0.9, cd + 0.1, 0.8, 0, -L - cd / 2, STONE);
+  const { half: cw, deep: cd, eaves: ce } = CHOIR, cr = 17.2;
+  for (const s of [-1, 1]) {
+    const x = 0.8 + s * cw;
+    face(x, -L, x, -L - cd, 0, ce, 0xe0c063);
+    g.box(0.15, 0.7, cd + 0.15, x + s * 0.075, ce - 0.75, -L - cd / 2 - 0.075, WHITE).box(0.07, 0.9, cd + 0.07, x + s * 0.035, 0, -L - cd / 2 - 0.035, STONE);
+  }
+  face(0.8 - cw, -L - cd, 0.8 + cw, -L - cd, 0, ce, 0xe0c063);
+  g.box(cw * 2, 0.7, 0.15, 0.8, ce - 0.75, -L - cd - 0.075, WHITE).box(cw * 2, 0.9, 0.07, 0.8, 0, -L - cd - 0.035, STONE);
   const [cx0, cx1, cz0, cz1] = [0.8 - cw - 0.35, 0.8 + cw + 0.35, -L - cd - 0.35, -L];
+  // Sacristy to the left and right of the choir (outline and heights from the lidar survey, windows and door estimated)
+  const { deep: sd, eaves: se, rise } = SACRISTY;
+  for (const s of [-1, 1]) {
+    const [x0, x1] = [0.8 + s * cw, s * W], m = -L - sd / 2, w = Math.abs(x1 - x0), end = x1 + s * 0.25;
+    g.box(w, se, sd, (x0 + x1) / 2, 0, m, 0xe8e3d5).box(w + 0.06, 0.6, sd + 0.06, (x0 + x1) / 2 + s * 0.03, 0, m - 0.03, STONE);
+    kit.tri(g.p(x1, se, -L), g.p(x1, se, -L - sd), g.p(x1, se + rise, m), new THREE.Color(0xe8e3d5));
+    for (const z of [-L + 0.05, -L - sd - 0.3]) roofs.quad(g.p(x0, se - 0.12, z), g.p(end, se - 0.12, z), g.p(end, se + rise, m), g.p(x0, se + rise, m), w, 0, 3.4, tiles);
+    const wall = on(x1, m, (s * Math.PI) / 2);
+    wall.box(1.15, 1.45, 0.06, 0.9, 1.7, 0.02, WHITE).box(0.9, 1.2, 0.06, 0.9, 1.82, 0.05, PANE);
+    if (s < 0) wall.box(1.1, 2.15, 0.06, -1, 0.1, 0.02, WHITE).box(0.92, 2, 0.06, -1, 0.1, 0.05, BROWN);
+    else wall.box(1.15, 1.45, 0.06, -1, 1.7, 0.02, WHITE).box(0.9, 1.2, 0.06, -1, 1.82, 0.05, PANE);
+  }
   const tip = g.p(0.8, cr, -L - 1.6), tie = g.p(0.8, cr, -L);
   roofs.quad(g.p(cx0, ce, cz0), g.p(cx0, ce, cz1), tie, tip, 3, 0, 5, tiles);
   roofs.quad(g.p(cx1, ce, cz1), g.p(cx1, ce, cz0), tip, tie, 3, 0, 5, tiles);
@@ -137,8 +161,6 @@ export function buildChurch(b: BuildingData, bastions: BuildingData[], textures:
     plate(kit, w, arch(0, 4.6, 1.5, 2.6), 0.04, WHITE);
     plate(kit, w, arch(0, 4.8, 1.15, 2.2), 0.06, PANE);
   }
-  const [c0, c1] = [g.p(0.8, 0, -L), g.p(0.8, 0, -L - cd)];
-  addWall(c0[0], c0[2], c1[0], c1[2], cw * 2, ce);
 
   // --- Front --------------------------------------------------------------------------------------------------------------
   const f = on(0, L, 0);
@@ -179,8 +201,10 @@ export function buildChurch(b: BuildingData, bastions: BuildingData[], textures:
   f.box(1.95, 2, 0.08, 0, 6, 0.04, SUNK).box(1.75, 1.8, 0.08, 0, 6.1, 0.07, 0x1f2731);
   for (let i = -3; i <= 3; i++) f.bar([i * 0.26, 6.1, 0.14], [i * 0.26, 7.9, 0.14], 0.016, IRON, 3);
   for (let i = 1; i < 6; i++) f.bar([-0.86, 6.1 + i * 0.3, 0.14], [0.86, 6.1 + i * 0.3, 0.14], 0.016, IRON, 3);
-  f.box(3.1, 3.9, 0.22, 0, 0, 0.08, WHITE).box(3.7, 0.3, 0.6, 0, 3.9, 0.25, WHITE).box(2.9, 0.35, 0.4, 0, 4.2, 0.15, WHITE).box(1.4, 0.3, 0.35, 0, 4.55, 0.12, WHITE);
-  for (const s of [-1, 1]) f.box(0.42, 3.55, 0.42, s * 1.35, 0.2, 0.2, STONE).box(0.94, 2.85, 0.08, s * 0.48, 0.2, 0.2, BROWN).box(0.6, 0.95, 0.03, s * 0.48, 0.45, 0.25, 0x59331f).box(0.6, 1.1, 0.03, s * 0.48, 1.65, 0.25, 0x59331f);
+  f.box(3.1, 3.9 - head, 0.22, 0, head, 0.08, WHITE).box(3.7, 0.3, 0.6, 0, 3.9, 0.25, WHITE).box(2.9, 0.35, 0.4, 0, 4.2, 0.15, WHITE).box(1.4, 0.3, 0.35, 0, 4.55, 0.12, WHITE);
+  for (const s of [-1, 1]) f.box(0.42, 3.55, 0.42, s * 1.35, 0.2, 0.2, STONE).box(1.55 - door, head, 0.22, s * (1.55 + door) / 2, 0, 0.08, WHITE)
+    // Both leaves stand open against the thick wall
+    .box(0.07, 2.82, 0.88, s * (door - 0.05), 0.2, -0.46, BROWN).box(0.02, 0.95, 0.6, s * (door - 0.09), 0.45, -0.46, 0x59331f).box(0.02, 1.1, 0.6, s * (door - 0.09), 1.65, -0.46, 0x59331f);
   f.box(2.4, 0.2, 1.1, 0, 0, 0.6, STONE);
 
   // --- Tower ---------------------------------------------------------------------------------------------------------------

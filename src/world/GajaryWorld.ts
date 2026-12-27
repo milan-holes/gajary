@@ -17,6 +17,7 @@ import { Kit } from './Kit';
 import { buildBusStops } from './BusStops';
 import { buildCemetery } from './Cemetery';
 import { buildChurch } from './Church';
+import { isSacristy } from './ChurchInterior';
 import { buildStadium } from './Stadium';
 import { buildFair } from './Fair';
 import { POST_OFFICE, TOWN_HALL, buildTownHall } from './TownHall';
@@ -837,6 +838,7 @@ export class GajaryWorld {
     };
 
     for (const b of this.mapData.buildings) {
+      if (isSacristy(b)) continue;
       const xs = b.pts.map((p) => p[0]);
       const zs = b.pts.map((p) => p[1]);
       // Buildings with rooms get solid walls with doorways instead of a solid block

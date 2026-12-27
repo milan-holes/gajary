@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { GajaryMapData } from '../types';
 import type { AddWall } from './Fences';
 import { pointInPolygon } from './Footprint';
+import { buildChurchInterior } from './ChurchInterior';
 import { Kit, type Place } from './Kit';
 import { buildSchool } from './School';
 import { buildShops, type ShopPlan } from './Shops';
@@ -34,7 +35,7 @@ export interface Room {
 export const ENTERABLE = {
   hall: 69871494, farewell: 7000002366, pub: 7000001441, stand: 69872391, shed: 69872333, coop: 69871708, coopEast: 69871937,
   school: 69871633, schoolLobby: 7000001888, schoolLink: 7000001890, gymChanging: 7000001887, gym: 69871189,
-  cermak: 69871118, kino: 904706064, home: 771889647,
+  cermak: 69871118, kino: 904706064, home: 771889647, church: 69870508,
 } as const;
 export const ENTERABLE_IDS = new Set<number>(Object.values(ENTERABLE));
 
@@ -222,6 +223,11 @@ export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x:
   const { rooms: shopRooms, shops } = buildShops(map, out, inn, addWall, lamps, signs);
   const venues = buildVenues({ map, out, inn, addWall, signs }, lamps);
   rooms.push(...shopRooms, ...venues.rooms);
+  const church = buildChurchInterior(map, inn, addWall, platforms, lamps, signs);
+  if (church) {
+    rooms.push(church.room);
+    doors.push(church.door);
+  }
   return { kits: [{ kit: out, near: false }, { kit: inn, near: true }], rooms, platforms, pub: plan, doors, shops, bars: venues.bars, home: venues.home, signs };
 }
 

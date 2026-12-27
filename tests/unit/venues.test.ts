@@ -77,3 +77,21 @@ describe('television', () => {
     }
   });
 });
+
+describe('the church', () => {
+  it('can be walked from the portal to the altar, but not through the pews', async () => {
+    const { world } = await village(), door = world.doors.find((d) => world.roomAt(d.inn.x, d.inn.z)?.id === 'church')!;
+    const at = (d: number, side = 0) => ({ x: door.out.x + Math.sin(door.yaw) * d + Math.cos(door.yaw) * side, z: door.out.z + Math.cos(door.yaw) * d - Math.sin(door.yaw) * side });
+    const free = (p: { x: number; z: number }) => !world.resolveCircleCollision(p.x, p.z, 0.38).hit;
+    let y = world.floorHeight(at(0).x, at(0).z);
+    // 1.6 m before the front, 8.3 m under the tower, 20 m of nave, then the steps
+    for (let d = 0; d < 31; d += 0.1) {
+      const p = at(d), floor = world.floorHeight(p.x, p.z);
+      expect(free(p), `${d.toFixed(1)} m`).toBe(true);
+      expect(Math.abs(floor - y), `step at ${d.toFixed(1)} m`).toBeLessThan(0.4);
+      y = floor;
+    }
+    expect(free(at(20, 3))).toBe(false);
+    expect(free(at(20, -3))).toBe(false);
+  }, 60_000);
+});

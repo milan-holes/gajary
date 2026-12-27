@@ -36,7 +36,7 @@ export const SPAWNS: TravelPlace[] = [
 
 /** Fast travel in the big map. */
 export const TRAVEL: TravelPlace[] = [
-  { id: 'church', icon: '⛪', sk: 'Kostol Zvestovania Pána', en: 'Church of the Annunciation', x: -24, z: 38 },
+  { id: 'church', icon: '⛪', sk: 'Kostol Zvestovania Pána (dnu)', en: 'Church of the Annunciation (inside)', x: -24, z: 38 },
   { id: 'pizzeria', icon: '🍕', sk: 'Pizzeria Kino (dnu)', en: 'Pizzeria Kino (inside)', x: -66, z: -12 },
   { id: 'home', icon: '🏠', sk: 'Dom na Pivovare — na predaj, alebo už tvoj', en: 'House in Pivovar — for sale, or already yours', x: -601.5, z: 27.5, yaw: 3.05 },
   { id: 'cermak', icon: '🍺', sk: 'Hostinec U Čermáka (dnu)', en: 'U Čermáka pub (inside)', x: 374, z: 177, yaw: 1.3 },
