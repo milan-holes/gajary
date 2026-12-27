@@ -54,6 +54,13 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Put together your own playlist from YouTube in the settings, tab Music, and play it in the car or on foot.
 - Small children play in the garden of the kindergarten by day: on balance bikes, in the sand, on the slide and at tag.
 - A fair fight: one against one, seen from the side, with combos, a special blow and five opponents by U Čermáka. You can challenge anybody in the street as well.
+- The game remembers your money, the crowns and the mission on offer. You can start again from the beginning in the window “You and the village” [Z].
+- The village has an opinion of you: by your deeds you are a lout or a decent lad or lass. Greetings, gossip and the prices in the pub, the shop and the market change with it.
+- Pig feast: catch Karolína the pig, who is then pardoned, stir the cauldron, fill the sausages and pour a glass for everybody who has “just dropped in”.
+- Contest of the firemen by Hlavná: couple the hoses, run with the nozzle and knock down the targets. You can train every day, and race against the clock with friends.
+- A wedding: block the road and ask for a ransom, guard the bride, dance with her, walk the uncle to his chair and settle it with the godfather of the other side.
+- There is a dance in the community hall in the evening. Impress somebody with your steps and a bouquet from a stranger’s garden — and then survive lunch with the parents.
+- Run for mayor: promise, cook goulash and shake hands. As mayor you have a salary and decide what is celebrated tomorrow.
 
 ### Fixed and improved
 

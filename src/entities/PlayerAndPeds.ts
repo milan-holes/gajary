@@ -293,8 +293,8 @@ export class PlayerAndPeds {
   }
 
   /** A grown-up villager within reach who has nothing against the player. */
-  public grownUpAt(x: number, z: number): Pedestrian | null {
-    const near = (p: Pedestrian) => p.role === 'villager' && !p.child && !p.gone && p.mood === 'calm' && p.knockedDown <= 0 && p.fleeing <= 0 && !p.robbed && Math.hypot(p.x - x, p.z - z) < 1.7;
+  public grownUpAt(x: number, z: number, reach = 1.7): Pedestrian | null {
+    const near = (p: Pedestrian) => p.role === 'villager' && !p.child && !p.gone && p.mood === 'calm' && p.knockedDown <= 0 && p.fleeing <= 0 && !p.robbed && Math.hypot(p.x - x, p.z - z) < reach;
     for (const p of this.everybody()) if (near(p)) return p;
     return null;
   }
@@ -515,6 +515,12 @@ export class PlayerAndPeds {
       if (d > min && d < max && !this.world.roomAt(at.x, at.z)) return { x: at.x, z: at.z };
     }
     return null;
+  }
+
+  /** Somebody says something to the player and looks at them. */
+  public speak(p: Pedestrian, text: string): void {
+    this.say(p, text, 3.4);
+    p.idle = Math.max(p.idle, 2);
   }
 
   private say(p: Pedestrian, text: string, seconds = 2.6): void {

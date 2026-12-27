@@ -7,6 +7,8 @@ import type { Hint } from '../../ui/Icons';
 import type { PanelState } from '../../ui/GamePanel';
 import type { GajaryWorld } from '../../world/GajaryWorld';
 import type { Feast } from '../Calendar';
+import type { Foe } from '../duel/DuelScene';
+import { deed, type Deed } from '../Standing';
 import { Podium, type Part } from './Podium';
 
 /** What the feasts need from the game around them. */
@@ -20,7 +22,13 @@ export interface FeastHost {
   heal(hp: number): void;
   banner(title: string, text: string, ms: number): void;
   place(x: number, z: number, yaw?: number): void;
-  sound(what: 'scream' | 'swish' | 'lash' | 'squeal' | 'splash' | 'heave' | 'done' | 'chime' | 'horn' | 'drink' | 'doorbell' | 'beep' | 'bells'): void;
+  sound(what: 'scream' | 'swish' | 'lash' | 'squeal' | 'splash' | 'heave' | 'done' | 'chime' | 'horn' | 'drink' | 'doorbell' | 'beep' | 'bells' | 'clink' | 'lost' | 'thud' | 'whistle' | 'kiss'): void;
+  /** What the player steers with at the moment: `x` counts to the left, `space` while it is held. */
+  readonly keys: { x: number; z: number; space: boolean };
+  /** One against one with somebody of the feast. */
+  duel(foe: Foe, ended: (won: boolean) => void): void;
+  /** A mouthful this strong. */
+  drink(strong: number): void;
   /** A rocket goes up or bursts there. */
   bang(what: 'whizz' | 'bang', x: number, z: number, size: number): void;
   /** One note of a band, `semitone` above C (C3 for bass and chords, C4 for the tune). */
@@ -46,6 +54,8 @@ export interface Actor extends Guest {
   /** Walking speed for the picture. */
   pace: number;
   phase: number;
+  /** How far they lean to their right, radians. */
+  lean?: number;
 }
 
 /** Where the bass stands, seen from its player. */
@@ -104,6 +114,61 @@ export abstract class Scene<F extends Feast | null = Feast> {
   }
 
   public leave(): void {}
+
+  /** Space or the jump button, once a press; and what it does here, for the button. */
+  public heave(): void {}
+
+  public get pressing(): Hint | null {
+    return null;
+  }
+
+  /** Where to go next, for the radar. */
+  public get goal(): { x: number; z: number } | null {
+    return null;
+  }
+
+  private readonly spot = new THREE.Object3D();
+
+  /** The player stays here and does something, until `free`. */
+  protected hold(x: number, z: number, yaw: number, pose: (body: Humanoid, time: number) => void): void {
+    if (!this.spot.parent) this.group.add(this.spot);
+    this.spot.position.set(x, this.host.world.floorHeight(x, z), z);
+    this.spot.rotation.y = yaw;
+    this.host.peds.perch = this.spot;
+    this.host.peds.perched = pose;
+  }
+
+  protected get held(): boolean {
+    return this.host.peds.perch === this.spot;
+  }
+
+  protected free(): void {
+    if (!this.held) return;
+    this.host.peds.perch = this.host.peds.perched = null;
+    this.host.place(this.spot.position.x, this.spot.position.z, this.spot.rotation.y);
+  }
+
+  /** The end of something well done: money, health, and the village has seen it. */
+  protected reward(title: string, text: string, euros: number, hp = 0, what: Deed = 'custom', ms = 3600): void {
+    deed(what);
+    if (hp) this.host.heal(hp);
+    if (euros) this.host.earn(euros);
+    this.host.sound('done');
+    this.host.banner(title, `${text}${hp ? ` • ❤️ + ${hp}` : ''}${euros > 0 ? ` • + €${euros}` : ''}`, ms);
+  }
+
+  /** Walk somebody there; true once they have arrived. */
+  protected go(a: Actor, x: number, z: number, pace: number, dt: number): boolean {
+    const dx = x - a.x, dz = z - a.z, d = Math.hypot(dx, dz), step = pace * dt;
+    if (d <= Math.max(step, 0.06)) {
+      Object.assign(a, { x, z, pace: 0 });
+      return true;
+    }
+    Object.assign(a, { x: a.x + (dx / d) * step, z: a.z + (dz / d) * step, act: 'walk', pace });
+    a.y = this.host.world.floorHeight(a.x, a.z);
+    a.yaw += near(Math.atan2(dx, dz) - a.yaw) * Math.min(1, dt * 8);
+    return false;
+  }
 
   protected wall(...a: Parameters<GajaryWorld['addWall']>): void {
     this.walls.push(this.host.world.addWall(...a));
@@ -272,7 +337,7 @@ export abstract class Scene<F extends Feast | null = Feast> {
       else if (a.act === 'up') body.dance(t, true);
       else if (a.act === 'groan') body.weep(t * 0.3);
       body.root.position.set(a.x, a.y, a.z);
-      body.root.rotation.set(0, a.yaw, 0);
+      body.root.rotation.set(0, a.yaw, a.lean ?? 0);
     }
   }
 

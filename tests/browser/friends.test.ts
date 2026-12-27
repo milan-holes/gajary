@@ -106,6 +106,28 @@ describe('with friends', () => {
     await b.page.click('#btn-back');
   });
 
+  it('runs the fire attack at one signal, and the host keeps the table', async () => {
+    await invite((p) => p.evaluate(() => {
+      const g = window.game;
+      g.tables.open((g.activities.daily as unknown as { track: { friends: unknown } }).track.friends);
+    }));
+    await a.page.click('#btn-fire-start');
+    const running = () => (window.game.activities.daily as unknown as { track: { run: unknown } }).track.run !== null;
+    await b.page.waitForFunction(running);
+    expect(await a.page.evaluate(running)).toBe(true);
+    const over = (time: number) => (window.game.activities.daily as unknown as { track: { finish(t: number): void } }).track.finish(time);
+    await b.page.evaluate(over, 19.4);
+    expect(await b.page.textContent('#table-body')).toContain('Čaká sa');
+    await a.page.evaluate(over, 21.3);
+    for (const p of [a.page, b.page]) {
+      await p.waitForFunction(() => document.querySelectorAll('.invite-people li:not(.waiting)').length >= 2 && !document.getElementById('table-body')!.textContent.includes('ešte beží'));
+      expect(await p.locator('.invite-people li').first().textContent()).toMatch(/Marka.*19\.4/);
+    }
+    await a.page.click('#btn-close-table');
+    await b.page.waitForSelector('#btn-back');
+    await b.page.click('#btn-back');
+  });
+
   it('plays football: both see the same ball, and the friend can shoot it', async () => {
     await invite((p) => p.evaluate(() => {
       const g = window.game;

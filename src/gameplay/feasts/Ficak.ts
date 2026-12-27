@@ -106,7 +106,7 @@ export class Ficak extends Scene {
   }
 
   /** Where the first car comes to rest again: the same spot, one lap later. */
-  private get goal(): number {
+  private get finishAt(): number {
     return this.course.length - (this.lane(-47) - this.lane(FRONT));
   }
 
@@ -201,7 +201,7 @@ export class Ficak extends Scene {
       let at = { ...c.home }, speed = 0;
       if (this.out !== null) {
         // One after the other: each waits until the one in front is far enough ahead
-        const go = Math.max(0, this.out - i * 0.9), left = this.goal - i * ROW - c.s;
+        const go = Math.max(0, this.out - i * 0.9), left = this.finishAt - i * ROW - c.s;
         speed = Math.min(PACE * Math.min(1, go / 3), Math.max(0, i ? (this.cars[i - 1].s - c.s - GAP * 0.62) * 1.2 : PACE), Math.max(0, left * 0.9 + 0.05));
         if (left > 0.3) coming++;
         c.s += speed * dt;
@@ -319,8 +319,8 @@ export class Ficak extends Scene {
     if (Math.random() < 0.25) this.host.sound('heave');
   }
 
-  public get pulling(): boolean {
-    return this.pull !== null;
+  public get pressing(): Hint | null {
+    return this.pull && { use: 'muscle', text: tr('Ťahať', 'Pull') };
   }
 
   public get busy(): boolean {
@@ -336,7 +336,7 @@ export class Ficak extends Scene {
     const key = touchOn() ? '🚪' : '[F]';
     if (this.pull) return { title: `💪 ${tr('Gajarský silák', 'Strongman of Gajary')}`, line: `${this.pull.far.toFixed(1)} / ${PULL.far} m · ${this.pull.time.toFixed(1)} s`, note: `${touchOn() ? tr('Ťukaj na skok!', 'Tap jump!') : tr('Stláčaj [Space]!', 'Hit [Space]!')} · ${key} ${tr('vzdať', 'give up')}` };
     if (!this.aboard) return null;
-    return { title: `🚗 ${tr('Spanilá jazda', 'The parade')}`, line: `${Math.max(0, Math.round(this.goal - this.cars[0].s))} m`, note: `${tr('Mávaj Gajaranom', 'Wave to the villagers')} · ${key} ${tr('vystúpiť', 'get off')}` };
+    return { title: `🚗 ${tr('Spanilá jazda', 'The parade')}`, line: `${Math.max(0, Math.round(this.finishAt - this.cars[0].s))} m`, note: `${tr('Mávaj Gajaranom', 'Wave to the villagers')} · ${key} ${tr('vystúpiť', 'get off')}` };
   }
 
   protected lines(hour: number): { who: Actor; text: string }[] {

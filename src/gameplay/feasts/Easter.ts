@@ -133,7 +133,7 @@ export class Easter extends Scene {
       tr('Au, to štípe! Hanbi sa!', 'Ouch, that stings! Shame on you!'), tr('Chachá, šibeš ako moja babka!', 'Haha, you swish like my grandma!'),
     ];
     this.say(girl, cries[(c.lashes + this.calls.indexOf(c)) % cries.length], 2.4);
-    if (!c.done) this.reward(c);
+    if (!c.done) this.thanks(c);
   }
 
   private at(x: number, z: number): Call | null {
@@ -161,12 +161,12 @@ export class Easter extends Scene {
     }
     // An old rhyme known all over Slovakia
     if (boy) this.say(boy, tr('Šibi-ryby, mastné ryby, kus koláča od korbáča!', 'Whip, whip, greasy fish, a piece of cake from the whip!'));
-    this.reward(c, !male);
+    this.thanks(c, !male);
     return true;
   }
 
   /** Eggs and coins for the first swish at a house, by the player or, for a heroine who asked for it, at her. */
-  private reward(c: Call, doused = false): void {
+  private thanks(c: Call, doused = false): void {
     c.done = true;
     const { girl } = c, n = this.visited, of = this.calls.length;
     this.host.earn(COINS);

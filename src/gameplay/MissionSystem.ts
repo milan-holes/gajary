@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { MissionDef, MissionStep } from '../types';
-import { settings } from '../settings';
+import { setSettings, settings } from '../settings';
 import { zah } from '../zahoractina';
 
 export const GAJARY_MISSIONS: MissionDef[] = [
@@ -222,7 +222,14 @@ export class MissionSystem {
   public completedCount = 0;
 
   /** The mission on offer: it moves on when a mission is finished or skipped, never when one is started, stopped or lost. */
-  private offered = 0;
+  private get offered(): number {
+    return settings.mission;
+  }
+
+  private set offered(n: number) {
+    setSettings({ mission: n % GAJARY_MISSIONS.length });
+  }
+
   private beaconMesh: THREE.Mesh;
   private ringMesh: THREE.Mesh;
 

@@ -1,13 +1,20 @@
 /** What the button for "use" does at the moment, and what the others change to. */
 export type Icon =
   | 'target' | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'longPass' | 'tackle' | 'party' | 'dog' | 'wake'
-  | 'heart' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag' | 'dance' | 'talk' | 'basket' | 'enter' | 'key' | 'tv' | 'skate' | 'puck' | 'cards' | 'chess' | 'duel';
+  | 'heart' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag' | 'dance' | 'talk' | 'basket' | 'enter' | 'key' | 'tv' | 'skate' | 'puck' | 'cards' | 'chess' | 'duel' | 'pig' | 'pot' | 'hose' | 'flower' | 'ring' | 'vote' | 'water';
 
 /**
  * Button of the on-screen gamepad, drawn on a 24 × 24 grid in the style of the others, which the hint repeats in front of its words; `sign` stands in the hint for whoever plays
  * with the keyboard. Kept side by side so that button and hint always show the same thing.
  */
 export const ICONS: Record<Icon, { sign: string; draw: string }> = {
+  pig: { sign: '🐖', draw: '<path d="M4 12c0-3 3-5 8-5 2 0 3.500.300 5 1l2.500-1.500V9.500l1.500 2v3h-2l-1.500 2V19h-2.500v-2h-6v2H6.500v-3C5 15 4 14 4 12zM4 12c-1.500 0-2-1-1.500-2.500"/><path d="M16.500 11h.01"/>' },
+  pot: { sign: '🍲', draw: '<path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM2.500 10h19M13 10l5.500-7"/><path d="M8 3c-1 1.300 1 2 0 3.500M11.500 2.500c-1 1.300 1 2 0 3.500"/>' },
+  hose: { sign: '🚒', draw: '<circle cx="8.500" cy="14" r="5.500"/><circle cx="8.500" cy="14" r="2.200"/><path d="M8.500 8.500H16M16 6.500v4l4-.800V7.300zM21.500 8.500h1"/>' },
+  water: { sign: '💦', draw: '<path d="M12 3c3.500 4.500 5.500 7.300 5.500 10.500a5.500 5.500 0 0 1-11 0C6.500 10.300 8.500 7.500 12 3z"/><path d="M9.500 14a2.700 2.700 0 0 0 2.500 2.700"/>' },
+  flower: { sign: '💐', draw: '<circle cx="12" cy="7.500" r="2"/><path d="M12 5.500a2.500 2.500 0 1 0-2-1.500M14 7a2.500 2.500 0 1 0 1.500-2M13 9.500a2.500 2.500 0 1 0 2.500 1M11 9.500a2.500 2.500 0 1 1-2.500 1M10 7a2.500 2.500 0 1 1-1-2.300M12 10v11M12 17c-2.500 0-4-1-4.500-3M12 18.500c2.500 0 4-1 4.500-3"/>' },
+  ring: { sign: '💍', draw: '<circle cx="12" cy="15" r="6"/><path d="m12 9-3.500-3.500L10 3h4l1.500 2.500z"/>' },
+  vote: { sign: '🗳️', draw: '<path d="M3 13h18v8H3zM6 13l1.500-3M18 13l-1.500-3M8.500 13 8 4l7.500-1 1 10M9.500 8.500l1.800 1.500 3-3.500"/>' },
   cards: { sign: '🃏', draw: '<rect x="8" y="3" width="11" height="16" rx="1.500" transform="rotate(10 13 11)"/><path d="M8 6 4.500 7a1.500 1.500 0 0 0-1 1.800l3 10.500a1.500 1.500 0 0 0 1.900 1L13 19M14 8c-3 2.500-3 4-1.500 5.500S16 13 15.500 11 14.500 9 14 8z"/>' },
   chess: { sign: '♟️', draw: '<path d="M6 21h12v-2.500H6zM8 18.500c1-3 2-4 2-6.500h4c0 2.500 1 3.500 2 6.500M8.500 12h7"/><circle cx="12" cy="7.500" r="3.500"/>' },
   duel: { sign: '🥊', draw: '<path d="M7 19h8v-3c2.500-1 4-3 4-6 0-4-2.500-6-7-6-4 0-6.500 2-6.500 5.500V14c0 1 .5 2 1.500 2.500zM7 16.500h8M5.500 10.500c3 0 5 .5 6.500 2.500M7 19v2h8v-2"/>' },

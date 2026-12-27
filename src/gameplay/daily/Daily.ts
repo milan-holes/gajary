@@ -10,6 +10,12 @@ import { Kindergarten } from './Kindergarten';
 import { HAUNTS, NightOwls } from './NightOwls';
 import { SchoolKids } from './SchoolKids';
 import { Supporters } from './Supporters';
+import { Zabava } from './Zabava';
+import { FireTrack } from '../fire/FireTrack';
+import type { Dating } from '../dating/Dating';
+import type { TableWindow } from '../../ui/TableWindow';
+import type { Friends } from '../../friends/Friends';
+import type { PanelState } from '../../ui/GamePanel';
 
 /** Within this distance nobody appears or vanishes in front of the player. */
 const SEEN = 60;
@@ -19,17 +25,21 @@ export class Daily {
   public readonly group = new THREE.Group();
   public readonly scenes: DailyScene[];
   public readonly supporters: Supporters;
+  public readonly track: FireTrack;
   private readonly open = new Set<DailyScene>();
   private hour = -1;
 
-  constructor(host: DailyHost) {
+  constructor(host: DailyHost, dating: Dating, tables: TableWindow, friends: Friends) {
     const ponds = host.world.lakes.waters.filter((w) => (w.name === 'Habán' && w.cx > -1000) || w.name === 'Špek');
     this.supporters = new Supporters(host);
+    this.track = new FireTrack(host, tables, friends);
     this.scenes = [
       new SchoolKids(host),
       new Kindergarten(host),
       new Challengers(host),
       this.supporters,
+      this.track,
+      new Zabava(host, dating),
       ...ponds.flatMap((w) => [false, true].map((ice) => new Anglers(host, w, ice, RINKS))),
       ...HAUNTS.map((h) => new NightOwls(host, h)),
     ];
@@ -45,7 +55,7 @@ export class Daily {
     this.hour = hour;
     for (const s of this.scenes) {
       const due = s.due(hour, feast), on = this.open.has(s);
-      if (due !== on && (jump || s.sudden || s.away(me) > SEEN)) {
+      if (due !== on && !s.busy && (jump || s.sudden || s.away(me) > SEEN)) {
         if (due) this.open.add(s);
         else {
           this.open.delete(s);
@@ -84,6 +94,35 @@ export class Daily {
 
   public use(x: number, z: number): boolean {
     return this.find((s) => s.use(x, z) || null) ?? false;
+  }
+
+  /** The one that keeps the player busy: a dance, the fire attack. */
+  private get holding(): DailyScene | null {
+    return this.find((s) => (s.busy ? s : null));
+  }
+
+  public get busy(): boolean {
+    return this.holding !== null;
+  }
+
+  public leave(): void {
+    this.holding?.leave();
+  }
+
+  public heave(): void {
+    this.holding?.heave();
+  }
+
+  public get pressing(): Hint | null {
+    return this.holding?.pressing ?? null;
+  }
+
+  public panel(): PanelState | null {
+    return this.holding?.panel() ?? null;
+  }
+
+  public get goal(): { x: number; z: number } | null {
+    return this.holding?.goal ?? null;
   }
 
   public speeches(me: { x: number; z: number }): Speech[] {

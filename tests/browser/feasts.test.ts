@@ -146,7 +146,7 @@ describe('customs, rides and what else is new', () => {
 
   it('shows in the calendar what is on, and takes the player to every custom on a day of its own', async () => {
     const seen: { id: string; day: number; here: number }[] = [];
-    for (const id of ['sibacka', 'maj', 'hody', 'ficak', 'halloween', 'silvester', 'basa']) {
+    for (const id of ['sibacka', 'maj', 'hasici', 'hody', 'ficak', 'svadba', 'halloween', 'zabijacka', 'silvester', 'basa']) {
       seen.push(await page.evaluate((f) => {
         const g = window.game;
         g.command('KeyI');
@@ -155,8 +155,8 @@ describe('customs, rides and what else is new', () => {
         return { id: g.activities.feasts.now?.feast.id ?? 'none', day: g.dayNight.day, here: g.playerPeds.state.x };
       }, id));
     }
-    expect(seen.map((s) => s.id)).toEqual(['sibacka', 'maj', 'hody', 'ficak', 'halloween', 'silvester', 'basa']);
-    expect(new Set(seen.map((s) => s.day)).size).toBe(7);
+    expect(seen.map((s) => s.id)).toEqual(['sibacka', 'maj', 'hasici', 'hody', 'ficak', 'svadba', 'halloween', 'zabijacka', 'silvester', 'basa']);
+    expect(new Set(seen.map((s) => s.day)).size).toBe(10);
     expect(await text('btn-calendar')).toMatch(/fčil|práve/);
   });
 
@@ -385,7 +385,7 @@ describe('customs, rides and what else is new', () => {
   });
 
   it('lets the player pick a fight at every custom: people scream and run, a few hit back, no child is hit, and all come back', async () => {
-    for (const id of ['sibacka', 'maj', 'hody', 'ficak', 'halloween', 'silvester', 'basa']) {
+    for (const id of ['sibacka', 'maj', 'hasici', 'hody', 'ficak', 'svadba', 'halloween', 'zabijacka', 'silvester', 'basa']) {
       const r = await page.evaluate((f) => {
         const g = window.game, s = g.playerPeds.state;
         g.command('KeyI');
@@ -447,6 +447,8 @@ describe('customs, rides and what else is new', () => {
   });
 
   it('goes through the door of the COOP, fills a basket and pays; leaving without paying brings the police', async () => {
+    // Whoever has been fighting before pays more
+    await page.evaluate("import('/src/settings.ts').then((m) => m.setSettings({ respect: 0 }))");
     const r = await page.evaluate(() => {
       const g = window.game, s = g.playerPeds.state, { world } = g, shop = world.shops.find((q) => q.id === 'coop')!;
       const stand = (p: { x: number; z: number }) => { Object.assign(s, { x: p.x, z: p.z, y: 0.3 }); window.pass(0.2); };
@@ -593,7 +595,7 @@ describe('customs, rides and what else is new', () => {
   it('skates and plays hockey on the frozen Habán; in summer one swims there', async () => {
     const r = await page.evaluate(() => {
       const { game: g } = window, a = g.activities, s = g.playerPeds.state, out: unknown[] = [];
-      const winter = (on: boolean) => { g.weather.cover = on ? 1 : 0; Object.assign(g.dayNight, { day: on ? 5 : 2 }).set(12); for (let i = 0; i < 90; i++) g.weatherNow(0.1, i / 10); };
+      const winter = (on: boolean) => { g.weather.cover = on ? 1 : 0; Object.assign(g.dayNight, { day: on ? 8 : 3 }).set(12); for (let i = 0; i < 90; i++) g.weatherNow(0.1, i / 10); };
       winter(true);
       out.push(g.world.lakes.frozen);
       g.fastTravel(-926, 113, '', 0);

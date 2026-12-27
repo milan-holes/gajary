@@ -6,6 +6,24 @@
  * spelling; the written `u` for hard `l` (byua, huava) follows those sources. A native speaker has not read it.
  */
 const WORDS = `
+podať=podat súťaž=súťaž požiarny=požární hadice=hadzice prúdnicou=prúdnicú čiaru=čáru zhoď=zhoď prúdom=prúdem súťažiť=súťažit zatiahni=zatáhni svadobčanom=svadebčanom únoscami=únoscama odprevaď=odprovoď
+povie=povjé vianocami=vánocama milosť=milost dovezie=dovezé mäsiara=rezníka miešaj=míchaj plň=pluň každému=každému zastavil=zastaviu dediny=dzedziny grázel=grázel grázelka=grázelka chlapec=kuuk
+mami=mami odíď=odejdzi slovo=suovo odtiaľto=odeťto česť=čest napísať=napsat nechcel=nescéu pomáhal=pomáhau pomáhala=pomáhaua nevidí=nevidzí naháňal=naháňau naháňala=naháňaua bláznivá=bláznivá
+horelo=horeuo nevynechal=nevynechau nevynechala=nevynechaua polievku=polífku tancoval=tancovau sedí=sedzí nevidela=nevidzeua viedli=védli hlavnú=Hlavnú spal=spau spala=spaua obtrhal=obtrhau
+vlastný=vuastní platíš=placíš chodíte=chodzíte úrade=úradze kandidovať=kandidovat obecnom=obecném pohladenie=pohuadzení povesť=povjest krádeže=krádeže kazia=kazá ukladá=ukuádá láska=uáska
+podarovať=darovat kyticu=kytku kytica=kytka zabila=zabiua posiela=posíuá nevládzem=nevuádzem bolia=bolá smiem=smím prosiť=prosit pozvanie=pozvání rodičov=rodzičú ľavá=levá naučil=naučiu
+naučila=naučiua začiatočníka=začátečníka prinesie=prinesé podopieram=podpírám rodičom=rodzičom odtrhnúť=utrhnút nevidel=nevidzeu zíde=hodzí vidím=vidzím dežo=Dežo prichytenie=chycení rodičia=rodzičé
+súhlasia=súhuasá chodíš=chodzíš nesieš=neséš prišiel=prišéu prišla=prišua pozeral=dzívau hodiny=hodziny polievka=polífka chlapče=kuuku poďakovať=podzekovat katkou=Katkú majou=Majú janom=Janem
+mirom=Mirem kancelária=kancelár podal=podau každého=každého sľubuješ=slibuješ sľubujú=slibujú hlas=huas rozhlásil=rozhuásiu kosiť=kosit voľby=volby plat=puat hlási=huásí rozhlas=rozhuas
+sviatok=svátek sľúbil=slíbiu kandidát=kandidát lacnejšie=lacnejší kohúti=kohúci kikiríkať=kokrhat siedmej=sedmej pláž=pláž morom=morem nesľubujem=neslibujem splním=spuním sľubuj=slibuj sľuby=sliby
+začiatok=začátek počuť=čut zjedený=snedzený ľuďom=lidzom najviac=najvíc hlasov=huasú denne=denňe škodia=škodzá jednom=jednem sláviť=suavit nariadil=narídziu porazenie=porazení hasilo=hasiuo
+vedrami=vjedrama hasenie=hasení neponáhľame=nehňáme doniesol=donésu silný=silní silná=silná zostala=ostaua tiež=též uniesli=unésli stúpil=stúpiu stúpila=stúpiua zlatá=zuatá peniažky=peňážky
+cinkla=cinkua podlaha=poduaha mäkko=mjeko sálou=sálú pýtať=pýtat svadobčanov=svadebčanú strážiť=hlídat nevestou=nevjestú odprevadiť=odprovodzit povedal=povidau povedala=povidaua ponáhľate=hrnéte
+dotknúť=dotknút páčkou=páčkú rodina=rodzina sály=sály prehnal=prehnau prehnala=prehnaua pustite=pusce červenie=červená dvadsať=dvacet nepúšťame=nepúščáme zjedla=snedua držal=držau obálky=obálky
+nepovedia=nepovjá dupol=dupu vyšmykla=vyšmykua hladká=huadká doviezol=dovézu mäsiar=rezník prasklo=praskuo nepraskla=nepraskua nejdeš=nejdzeš neprihorel=neprihoreu umenie=umjení tlačenka=tuačenka
+vrátiť=vrácit hrniec=hrnec chytiť=chycit naliať=nalít miešať=míchat plniť=plnit polky=půuky liek=lék neodišiel=neodešéu smädný=žízniví kotol=kotel zatvoriť=zavrít zatváral=zavírau ňou=ňú
+mladé=muadé nemeral=nemeriu cítil=cíciu šiel=šeu uraziť=urazit zjedol=snedu jablko=jabuko zakázal=zakázau povel=povel vzdal=vzdau susedia=susedé odvedľa=vedle hadica=hadzica bielu=bíuú mier=mir
+zaseklo=zasekuo minulý=minuuý dôchodcovia=dúchodcé barlami=berlama zavolaj=zavouaj kamarátov=kamarádú súťažíme=súťažíme prídeme=prídzeme nehanblivec=nehamba nehanblivica=nehamba
 rade=rade gajarov=gajar voľnej=volnej inde=inde špeciál=špecijál vyzvať=vyzvat plno=puno spojenie=spojení kamarátom=kamarádem prerušilo=prerušiuo neplatí=neplací spojiť=spojit pozvať=pozvat
 prehliadačmi=prohlížečama môžu=móžu poslať=posuat kopírovať=kopírovat skutočnom=opravdovém mužstiev=mužstev proti=proci začať=začat prehrať=prehrát video=video playlist=playlist videá=videa záložka=záložka
 blokovanie=blokování reklám=reklam vlož=vuož skladbu=pjesničku okienko=okénko zostať=ostat viditeľné=vidzitelné hlasitosť=huasitost playlistu=playlistu audio=audio voľné=volné odkiaľ=odkál neprehral=neprohráu

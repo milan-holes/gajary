@@ -87,6 +87,18 @@ function thing(kind: NonNullable<Role['thing']>): THREE.Mesh {
   return m;
 }
 
+/** One eighth note of a whole band. */
+export function playStep(band: Band, step: number, play: (part: Part, semitone: number) => void): void {
+  const n = step % 8, bar = Math.floor(step / 8), [root, minor] = band.chords[bar % band.chords.length];
+  for (const part of ['kick', 'snare', 'hat'] as const) if (band.beat[part]?.includes(n)) play(part, 0);
+  if (band.beat.bass?.includes(n)) play('bass', root - 12 + (n === 4 || n === 5 ? 7 : 0) - (root > 6 ? 12 : 0));
+  for (const part of ['keys', 'guitar'] as const) if (band.beat[part]?.includes(n)) for (const k of [0, minor ? 3 : 4, 7]) play(part, root + k - (root > 6 ? 12 : 0));
+  // Two rounds sung, one in which the singer rests
+  const note = band.tune[step % band.tune.length];
+  if (note !== null && Math.floor(step / band.tune.length) % 3 !== 2) play(band.sings, note);
+  else if (note !== null) play('lead', note);
+}
+
 /** What the podium needs from the feast it belongs to. */
 interface Ports {
   actor: (body: Humanoid, x: number, z: number, yaw: number, act: Act, y?: number) => Actor;
@@ -326,15 +338,7 @@ export class Podium {
 
   /** One eighth note of the whole band. */
   private sound(band: Band, away: number): void {
-    const n = this.step % 8, bar = Math.floor(this.step / 8), [root, minor] = band.chords[bar % band.chords.length];
-    const play = (part: Part, semitone: number) => this.host.music(part, semitone, away);
-    for (const part of ['kick', 'snare', 'hat'] as const) if (band.beat[part]?.includes(n)) play(part, 0);
-    if (band.beat.bass?.includes(n)) play('bass', root - 12 + (n === 4 || n === 5 ? 7 : 0) - (root > 6 ? 12 : 0));
-    for (const part of ['keys', 'guitar'] as const) if (band.beat[part]?.includes(n)) for (const k of [0, minor ? 3 : 4, 7]) play(part, root + k - (root > 6 ? 12 : 0));
-    // Two rounds sung, one in which the singer rests
-    const note = band.tune[this.step % band.tune.length];
-    if (note !== null && Math.floor(this.step / band.tune.length) % 3 !== 2) play(band.sings, note);
-    else if (note !== null) play('lead', note);
+    playStep(band, this.step, (part, semitone) => this.host.music(part, semitone, away));
   }
 
   private inFront(x: number, z: number): boolean {

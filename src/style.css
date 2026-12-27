@@ -455,6 +455,35 @@ html, body {
   100% { color: #60a5fa; text-shadow: 0 0 10px #3b82f6; }
 }
 
+#btn-life {
+  position: relative;
+  margin: 0 0 7px;
+  padding: 2px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  cursor: pointer;
+  pointer-events: auto;
+}
+#btn-life:hover, #btn-life:focus-visible { border-color: #fbbf24; }
+#btn-life::before {
+  content: attr(data-shift);
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 1px;
+  white-space: nowrap;
+  font-size: 13px;
+  opacity: 0;
+}
+#btn-life.up::before { color: #4ade80; animation: lifeShift 3s; }
+#btn-life.down::before { color: #f87171; animation: lifeShift 3s; }
+@keyframes lifeShift { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+
 .cash-display {
   font-family: 'Bebas Neue', Impact, sans-serif;
   font-size: 32px;
@@ -1320,6 +1349,8 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 #hud:has(#game-panel:not(.hidden)) #mission-box, #hud:has(#game-panel:not(.hidden)) #btn-show-mission { display: none; }
 .touch #game-panel { top: calc(8px + env(safe-area-inset-top)); min-width: 240px; padding: 5px 30px 7px; }
 .touch #game-line { font-size: 16px; }
+/* On a phone held sideways: under the buttons, between the news on the left and the money on the right */
+@media (min-width: 641px) { .touch #game-panel { top: calc(54px + env(safe-area-inset-top)); left: auto; right: calc(170px + env(safe-area-inset-right)); transform: none; min-width: 215px; } }
 .touch #game-note { font-size: 11px; }
 .bar-fill.breath { background: linear-gradient(90deg, #38bdf8, #7dd3fc); }
 
@@ -1375,6 +1406,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .touch .tool-btn i, .touch .mini-btn i { display: none; }
 .touch #btn-reality-check, .touch #btn-streetview, .touch #btn-satellite { display: none; }
 .touch .gta-stats { padding: 5px 9px; min-width: 150px; }
+.touch #btn-life { min-height: 30px; margin-bottom: 4px; font-size: 11px; }
 .touch .cash-display { font-size: 22px; margin-bottom: 2px; }
 .touch .wanted-stars { font-size: 15px; margin-bottom: 0; }
 .touch #hud-bottom-right {
@@ -1688,3 +1720,20 @@ body.dueling #hud > :not(#duel), body.dueling .pad-view, body.dueling .pad-run, 
 .duel-row small { display: block; color: #b6c2d1; }
 .duel-row .mini-btn { min-height: 42px; min-width: 120px; }
 .duel-row.closed { opacity: 0.55; }
+
+/* You and the village, the campaign, lunch with the parents */
+.life-rank { margin: 0; font-size: 22px; text-align: center; }
+.respect-bar { position: relative; height: 12px; margin: 10px 0; border-radius: 6px; background: linear-gradient(90deg, #dc2626, #f59e0b 40%, #94a3b8 50%, #84cc16 62%, #16a34a); }
+.respect-bar i { position: absolute; top: -4px; width: 6px; height: 20px; margin-left: -3px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 2px #0f172a; }
+.life-list { margin: 10px 0; padding: 0; list-style: none; }
+.life-list li { padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+#table-body .mini-btn.wide { display: block; width: 100%; margin: 6px 0; white-space: normal; }
+.mini-btn.danger { border-color: #f87171; background: rgba(220, 38, 38, 0.35); color: #fff; }
+.poll div { display: grid; grid-template-columns: 150px 1fr 48px; align-items: center; gap: 8px; padding: 3px 0; }
+.poll span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.poll i { height: 12px; border-radius: 6px; background: #64748b; }
+.poll .me i { background: #fbbf24; }
+.poll b { text-align: right; }
+.table-ask { margin: 14px 0 8px; font-size: 17px; line-height: 1.35; }
+.table-said { padding: 8px 12px; border-left: 3px solid #fbbf24; background: rgba(251, 191, 36, 0.09); }
+#table-body .mini-btn.on:disabled { opacity: 1; filter: none; border-color: #fbbf24; background: rgba(251, 191, 36, 0.28); }

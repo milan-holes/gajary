@@ -17,7 +17,7 @@ function before(g: GajaryWorld['gates']['list'][number], d: number) {
   return { x: (g.a[0] + g.b[0]) / 2 - (dz / l) * d, z: (g.a[1] + g.b[1]) / 2 + (dx / l) * d, yaw: Math.atan2(dz / l, -dx / l) };
 }
 
-const paid = { euros: 0, hp: 0 }, ear = { reward: (euros: number, hp: number) => { paid.euros += euros; paid.hp += hp; }, banner: () => undefined, sound: () => undefined };
+const paid = { euros: 0, hp: 0 }, ear = { spread: () => {}, reward: (euros: number, hp: number) => { paid.euros += euros; paid.hp += hp; }, banner: () => undefined, sound: () => undefined };
 
 describe('gates', () => {
   it('there are many, wide ones for cars and narrow ones for people', () => {

@@ -1,3 +1,4 @@
+import { priced } from './Standing';
 import type { Ware } from '../world/Shops';
 
 /** Goods of the shops: price in euros and what eating them gives back. Prices are invented, rounded to whole euros. */
@@ -17,7 +18,8 @@ export class Basket {
   public readonly items: Ware[] = [];
 
   public get total(): number {
-    return this.items.reduce((sum, w) => sum + WARES[w].price, 0);
+    // What the village thinks of the customer shows at the till, not on the shelf
+    return priced(this.items.reduce((sum, w) => sum + WARES[w].price, 0));
   }
 
   /** False when the basket is full. */

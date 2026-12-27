@@ -26,6 +26,9 @@ import { SMALL_PITCH } from './world/SchoolGrounds';
 import { PITCH, onGround } from './world/Stadium';
 import { Fishing, LIMIT } from './gameplay/Fishing';
 import { MissionSystem } from './gameplay/MissionSystem';
+import { deed, newDay } from './gameplay/Standing';
+import { mayorOn } from './gameplay/election/ElectionRules';
+import { LifeTable } from './ui/LifeTable';
 import type { Look } from './entities/Humanoid';
 import { DuelScene, findArena, type Foe } from './gameplay/duel/DuelScene';
 import { DuelTable } from './gameplay/duel/DuelTable';
@@ -121,6 +124,8 @@ class GtaGajaryGame {
   /** One against one, seen from the side. */
   private duel!: DuelScene;
   private duelTable!: DuelTable;
+  /** The player and the village: reputation and everything that is kept. */
+  private life!: LifeTable;
   private friendsMatch!: FootballFriends;
   private invited!: Invitation;
   private news!: News;
@@ -170,12 +175,22 @@ class GtaGajaryGame {
   private sinceLook = 99;
   private camDist = 6;
 
-  private cash = 500;
+  /** Kept with the settings, so that nobody begins from nothing every time. */
+  private get cash(): number {
+    return settings.cash;
+  }
+
+  private set cash(euros: number) {
+    setSettings({ cash: Math.max(0, Math.round(euros)) });
+  }
+
   private wantedLevel = 0;
   private wantedDecayTimer = 0;
   /** Stars the running mission gave at its start; 0 once the player has added to them. */
   private missionStars = 0;
-  private packagesFound = 0;
+  private get packagesFound(): number {
+    return this.world.collectibles.filter((c) => c.collected).length;
+  }
   private dayNight!: DayNight;
   private readonly weather = new Weather();
   private started = false;
@@ -189,6 +204,7 @@ class GtaGajaryGame {
     this.tables = new TableWindow(() => this.started && this.captureMouse());
     this.invited = new Invitation(this.tables, this.friends, (game) => {
       if (game === 'futbal') this.friendsMatch.visit();
+      else if (game === 'hasici') this.activities.daily.track.friends.visit();
       else if (game === 'sach') this.activities.pub.chess.visit();
       else this.activities.pub.faraon.visit();
     });
@@ -239,7 +255,7 @@ class GtaGajaryGame {
     document.querySelectorAll<HTMLElement>('[data-spawn]').forEach((p) => p.classList.toggle('active', p.dataset.spawn === settings.spawn));
   }
 
-  /** Offer to install the game, and show that a new version waits. Asking about it in play is up to `updates`; it never starts by itself, because money and the running mission would be gone. */
+  /** Offer to install the game, and show that a new version waits. Asking about it in play is up to `updates`; it never starts by itself, because the running mission would be gone. */
   private followApp(): void {
     const button = document.getElementById('btn-install')!;
     button.addEventListener('click', () => void install());
@@ -396,6 +412,7 @@ class GtaGajaryGame {
         end: (home, guests, reward) => {
           this.leavePitch();
           this.cash += reward;
+          if (reward) deed('match');
           const won = (home - guests) * (this.playedFor ? -1 : 1), title = won > 0 ? tr('VÍŤAZSTVO!', 'VICTORY!') : won === 0 ? tr('REMÍZA', 'A DRAW') : tr('PREHRA', 'DEFEAT');
           if (won >= 0) this.sound.playMissionComplete();
           else this.sound.playLost();
@@ -427,11 +444,16 @@ class GtaGajaryGame {
         const n = LADDER.indexOf(c);
         if (!won) return this.hud.showBanner(tr('PREHRA', 'DEFEAT'), `${c.name}: „${tr('Trénuj a príď zas.', 'Train and come again.')}“`, 3600);
         this.cash += c.prize;
+        deed('duel');
         if (n >= settings.duel) setSettings({ duel: n + 1 });
         this.hud.showBanner(n === LADDER.length - 1 ? tr('KRÁĽ GAJÁR!', 'KING OF GAJARY!') : tr('VÍŤAZSTVO!', 'VICTORY!'), `+ €${c.prize}${LADDER[n + 1] ? ` • ${tr('ďalší na rade', 'next in line')}: ${LADDER[n + 1].name}` : ''}`, 4200);
       }));
+      this.life = new LifeTable(this.tables, () => ({ day: this.dayNight.day, crowns: this.packagesFound, all: this.world.collectibles.length, mayor: mayorOn(this.dayNight.day), busy: !this.quiet }), () => window.location.reload());
+      document.getElementById('btn-life')!.addEventListener('click', () => this.command('KeyZ'));
       document.getElementById('duel-quit')!.addEventListener('click', () => this.command('KeyX'));
 
+      const found = settings.crowns.split(',');
+      for (const c of this.world.collectibles) if (found.includes(String(c.id))) c.mesh.visible = !(c.collected = true);
       this.missions = new MissionSystem();
       this.scene.add(this.missions.group);
 
@@ -889,6 +911,7 @@ class GtaGajaryGame {
       if (this.wantedLevel < 3) this.hud.showBanner(tr('NAPADNUTIE POLICAJTA!', 'ASSAULTING AN OFFICER!'), tr('Teraz ide do tuhého', 'Now it is getting serious'), 2200);
       this.addWanted(3);
     } else if (unprovoked) {
+      deed('blow');
       if (this.wantedLevel === 0) this.hud.showBanner(tr('NIEKTO VOLÁ POLÍCIU!', 'SOMEBODY IS CALLING THE POLICE!'), tr('Nezačínaj si s pokojnými ľuďmi', 'Do not pick on peaceful people'), 2200);
       this.addWanted(1);
     }
@@ -1102,8 +1125,11 @@ class GtaGajaryGame {
   }
 
   private challenge(p: Pedestrian): void {
+    // Who runs for mayor shakes hands first
+    if (this.activities.election.canShake(p)) return this.activities.election.shake(p);
     this.fightWith({ name: p.body.style.build === 'f' ? tr('Susedka', 'Neighbour') : tr('Sused', 'Neighbour'), look: p.body.style, skill: 0.15 + Math.random() * 0.5, strength: 0.85, blow: ['SUSEDSKÁ VÝPOMOC', 'NEIGHBOURLY HELP'] }, (won) => {
       if (won) this.cash += 10;
+      if (won) deed('duel');
       this.hud.showBanner(won ? tr('VÍŤAZSTVO!', 'VICTORY!') : tr('PREHRA', 'DEFEAT'), won ? `+ €10 • ${tr('Podali ste si ruky.', 'You shook hands.')}` : tr('Podali ste si ruky. Nabudúce!', 'You shook hands. Next time!'), 3200);
     });
   }
@@ -1112,7 +1138,7 @@ class GtaGajaryGame {
     const { x, z } = this.playerPeds.state, near = this.vehicleSystem.vehicles.filter((v) => Math.hypot(v.x - x, v.z - z) < 50);
     const arena = findArena(this.world, x, z, (px, pz) => near.some((v) => Math.hypot(v.x - px, v.z - pz) < v.spec.length / 2 + 0.6));
     if (!arena) return this.hud.showBanner(tr('TU NIE JE MIESTO', 'NO ROOM HERE'), tr('Na férovku treba kus voľnej zeme. Skús to inde.', 'A fair fight takes some open ground. Try elsewhere.'), 2400);
-    const seen = [this.playerPeds.group, this.activities.daily.group];
+    const seen = [this.playerPeds.group, this.activities.daily.group, this.activities.feasts.group];
     for (const g of seen) g.visible = false;
     track('duel');
     this.duel.start(arena, { name: heroName(), look: hero().look }, foe, (won) => {
@@ -1126,6 +1152,10 @@ class GtaGajaryGame {
   /** One press of a key or of a gamepad button. */
   private command(code: string): void {
     if (this.duel?.command(code)) return;
+    if (code === 'KeyZ') {
+      if (!this.paused()) this.life.open();
+      return;
+    }
     if (this.online.isOpen() && code !== 'KeyP') return;
     if (code === 'Tab') {
       this.hud.toggleFullMap();
@@ -1259,7 +1289,10 @@ class GtaGajaryGame {
       const sleeper = this.playerPeds.sleeper(x, z);
       if (sleeper) return this.playerPeds.wake(sleeper);
       const dog = this.animals.dogAt(x, z);
-      if (dog) return this.animals.pet(dog);
+      if (dog) {
+        deed('dog');
+        return this.animals.pet(dog);
+      }
       if (this.activities.daily.use(x, z)) return;
       const spot = this.fishingSpot();
       if (spot) return this.castRod(spot);
@@ -1409,6 +1442,7 @@ class GtaGajaryGame {
       const robbed = nearest.ridden === true, stolen = nearest.parked || robbed;
       nearest.parked = false;
       if (robbed) this.riders.rob(nearest);
+      if (stolen && !nearest.spec.dirt && !nearest.spec.boat && nearest.spec.kind !== 'tractor') deed('theft');
       nearest.aiRoad = undefined; // Player hijacked it!
       if (nearest.spec.bike) nearest.mounted = 0;
       this.activeVehicle = nearest;
@@ -1463,6 +1497,7 @@ class GtaGajaryGame {
         this.sinceLook = 99;
       },
       challenge: () => this.tables.open(this.duelTable),
+      duel: (foe, ended) => this.fightWith(foe, ended),
       place: (x, z, yaw) => {
         Object.assign(this.playerPeds.state, { x, y: 0, z });
         if (yaw !== undefined) this.playerPeds.state.yaw = this.cameraYaw = yaw;
@@ -1482,7 +1517,9 @@ class GtaGajaryGame {
   private stride = 0;
 
   private addWanted(stars: number): void {
-    this.wantedLevel = Math.min(5, Math.max(this.wantedLevel, stars));
+    const before = this.wantedLevel;
+    this.wantedLevel = Math.min(5, Math.max(before, stars));
+    if (this.wantedLevel > before) deed('crime');
     this.missionStars = 0;
     this.wantedDecayTimer = 26;
   }
@@ -1590,7 +1627,10 @@ class GtaGajaryGame {
     }
     if (space && !this.jumpHeld && this.activities.beer.contest) this.activities.gulp();
     if (space && !this.jumpHeld) this.activities.home.zap();
-    if (space && !this.jumpHeld) this.activities.feasts.heave();
+    if (space && !this.jumpHeld) {
+      this.activities.feasts.heave();
+      this.activities.daily.heave();
+    }
     if (space && !this.jumpHeld) this.activities.range.choose();
     if (this.playerPeds.perch) this.followRide(dt);
     else this.rideYaw = null;
@@ -1788,7 +1828,7 @@ class GtaGajaryGame {
       if (Math.hypot(c.x - playerX, c.z - playerZ) < 4.2) {
         c.collected = true;
         c.mesh.visible = false;
-        this.packagesFound++;
+        setSettings({ crowns: this.world.collectibles.filter((q) => q.collected).map((q) => q.id).join(',') });
         this.cash += 250;
         this.sound.playPickup();
         this.hud.showBanner(
@@ -1852,7 +1892,7 @@ class GtaGajaryGame {
         if (this.football.held) this.action = long;
         prompt = moves;
       } else if (last) prompt = offer(last.use, last.text);
-      else if (this.opponent()) prompt = offer('duel', tr('Vyzvať na férovku', 'Challenge to a fair fight'));
+      else if (this.opponent()) prompt = this.activities.election.canShake(this.opponent()!) ? offer('hand', tr('Podať ruku voličovi', 'Shake hands with a voter')) : offer('duel', tr('Vyzvať na férovku', 'Challenge to a fair fight'));
       else if (this.playerPeds.wallToClimb(dt)) {
         jump = { use: 'climb', text: tr('Preliezť', 'Climb over') };
         prompt = touchOn() ? jump.text : `[Space] ${ICONS.climb.sign} ${jump.text}`;
@@ -1902,7 +1942,7 @@ class GtaGajaryGame {
       else if (this.activities.home.watching) jump = { use: 'tv', text: tr('Iný program', 'Another channel') };
       else if (this.activities.range.on && !this.activities.range.aiming) jump = { use: 'target', text: tr('Iná zbraň', 'Another gun') };
       else if (this.activities.winter.held) jump = { use: 'puck', text: tr('Strela', 'Shoot') };
-      else if (this.activities.feasts.pulling) jump = { use: 'muscle', text: tr('Ťahať', 'Pull') };
+      else jump = this.activities.feasts.pressing ?? this.activities.daily.pressing;
     }
     const done = this.action ?? jump;
     stick.face('use', this.action, this.fishing.phase === 'bite');
@@ -1925,6 +1965,7 @@ class GtaGajaryGame {
       this.hud.showBanner('CHECKPOINT!', `${tr('Ďalší cieľ', 'Next')}: ${mRes.stepLabel}`, 2000);
     } else if (mRes.event === 'complete') {
       this.cash += mRes.reward || 500;
+      deed('mission');
       this.wantedLevel = this.missionStars = 0;
       this.sound.playMissionComplete();
       this.hud.showBanner(tr('MISIA SPLNENÁ!', 'MISSION PASSED!'), `${heroName()} • ${mRes.missionTitle} • + €${mRes.reward}`, 3800);
@@ -1947,7 +1988,10 @@ class GtaGajaryGame {
     this.vehicleSystem.setNightLights(this.dayNight.night > 0.35);
     this.hud.updateClock(this.dayNight.clock(), this.dayNight.icon());
     this.calendar.update();
-    if (settings.day !== this.dayNight.day) setSettings({ day: this.dayNight.day });
+    if (settings.day !== this.dayNight.day) {
+      newDay();
+      setSettings({ day: this.dayNight.day });
+    }
     const going = feastNow(this.dayNight.day, this.dayNight.hour), today = going ?? feastOn(this.dayNight.day);
 
     // Update HUD, Minimap, GPS & Real Street Name
@@ -2000,6 +2044,7 @@ class GtaGajaryGame {
     this.police.clear();
     this.wantedLevel = 0;
     const fine = Math.min(this.cash, 150);
+    deed('arrest');
     this.cash -= fine;
     if (this.activeVehicle) this.toggleEnterExitVehicle();
     this.leaveBus(null);

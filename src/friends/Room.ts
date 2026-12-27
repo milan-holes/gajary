@@ -4,10 +4,10 @@ import { tidyName } from '../names';
  * A few friends in one game, browser to browser. One of them is the host: that browser runs the game and tells the others what they may know. This file
  * holds the rules of the room and knows nothing about the network; Peer.ts makes the wires.
  */
-export type Together = 'faraon' | 'sach' | 'futbal';
+export type Together = 'faraon' | 'sach' | 'futbal' | 'hasici';
 
 /** Seats at each game, the host's included. */
-export const SEATS: Record<Together, number> = { faraon: 4, sach: 2, futbal: 4 };
+export const SEATS: Record<Together, number> = { faraon: 4, sach: 2, futbal: 4, hasici: 4 };
 
 /** Raised whenever the messages change: different versions do not play together. */
 const VERSION = 1;

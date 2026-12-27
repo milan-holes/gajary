@@ -1,3 +1,4 @@
+import { priced } from './Standing';
 import * as THREE from 'three';
 import { Humanoid, villagerLook } from '../entities/Humanoid';
 import type { Speech } from '../entities/PlayerAndPeds';
@@ -88,22 +89,22 @@ export class Market {
 
   public prompt(x: number, z: number): Hint | null {
     const w = this.at(x, z);
-    return w && { use: 'basket', text: `${w.icon} ${tr(w.sk, w.en)} — ${tr('kúpiť', 'buy')} (€${w.price})` };
+    return w && { use: 'basket', text: `${w.icon} ${tr(w.sk, w.en)} — ${tr('kúpiť', 'buy')} (€${priced(w.price)})` };
   }
 
   /** F at a crate. */
   public use(x: number, z: number): boolean {
     const w = this.at(x, z), { purse } = this;
     if (!w) return false;
-    if (purse.cash < w.price) {
+    if (purse.cash < priced(w.price)) {
       purse.banner(tr('MÁLO PEŇAZÍ', 'NOT ENOUGH MONEY'), tr('Trhovník krúti hlavou', 'The seller shakes their head'), 1600);
       return true;
     }
-    purse.cash -= w.price;
+    purse.cash -= priced(w.price);
     purse.heal(w.hp);
     purse.sound();
     purse.track('market');
-    purse.banner(`${w.icon} ${tr(w.sk, w.en).toUpperCase()}`, `- €${w.price} • ❤️ + ${w.hp}`, 1500);
+    purse.banner(`${w.icon} ${tr(w.sk, w.en).toUpperCase()}`, `- €${priced(w.price)} • ❤️ + ${w.hp}`, 1500);
     this.speak(x, z, [tr('Zdravé, z vlastnej záhrady!', 'Healthy, from my own garden!'), tr('Ďakujem, príď aj nabudúce!', 'Thank you, come again!'), tr('Tu máš jedno navyše.', 'Here is one more for you.')]);
     return true;
   }

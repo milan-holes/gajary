@@ -4,11 +4,11 @@ import { settings } from '../settings';
 import { el } from '../ui/Dom';
 import { Hosting, Joining, SEATS, type Person, type Room, type Together, type Trouble } from './Room';
 
-export const TITLES: Record<Together, [sk: string, en: string]> = { faraon: ['Faraón U Čermáka', 'Faraón at U Čermáka'], sach: ['Šach U Čermáka', 'Chess at U Čermáka'], futbal: ['Zápas ŠK Gajary', 'Match of ŠK Gajary'] };
+export const TITLES: Record<Together, [sk: string, en: string]> = { hasici: ['Požiarny útok v Gajaroch', 'Fire attack in Gajary'], faraon: ['Faraón U Čermáka', 'Faraón at U Čermáka'], sach: ['Šach U Čermáka', 'Chess at U Čermáka'], futbal: ['Zápas ŠK Gajary', 'Match of ŠK Gajary'] };
 
 /** Game and code of an invitation in the address, `?hra=sach-abc…`. */
 export function invitation(search: string): { game: Together; code: string } | null {
-  const m = /^(faraon|sach|futbal)-([a-z0-9]{10})$/.exec(new URLSearchParams(search).get('hra') ?? '');
+  const m = /^(faraon|sach|futbal|hasici)-([a-z0-9]{10})$/.exec(new URLSearchParams(search).get('hra') ?? '');
   return m && { game: m[1] as Together, code: m[2] };
 }
 
