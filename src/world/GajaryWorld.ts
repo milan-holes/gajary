@@ -18,7 +18,8 @@ import { buildChurch } from './Church';
 import { buildStadium } from './Stadium';
 import { buildFair } from './Fair';
 import { POST_OFFICE, TOWN_HALL, buildTownHall } from './TownHall';
-import { ENTERABLE, ENTERABLE_IDS, buildInteriors, type Platform, type PubPlan, type Room } from './Interiors';
+import { ENTERABLE, ENTERABLE_IDS, buildInteriors, type Door, type Platform, type PubPlan, type Room } from './Interiors';
+import type { ShopPlan } from './Shops';
 import { buildPonds } from './Ponds';
 import { beds, bottles, type Bed } from '../entities/Drunks';
 import { buildRoadBlocks, planRoadBlocks, type RoadBlock } from './RoadBlocks';
@@ -122,6 +123,10 @@ export class GajaryWorld {
   public gates!: Gates;
   /** Counter and table of the pub that can be entered. */
   public pub: PubPlan | null = null;
+  /** Shops with shelves and a till. */
+  public shops: ShopPlan[] = [];
+  /** Doors of the houses one can enter. */
+  public doors: Door[] = [];
   /** Doorbells beside front doors and on gate posts. */
   public readonly bells: Bell[] = [];
   /** Benches people have put in front of their houses. */
@@ -1033,6 +1038,9 @@ export class GajaryWorld {
     const inside = buildInteriors(map, addWall, this.lamps);
     this.rooms.push(...inside.rooms);
     this.pub = inside.pub;
+    this.shops = inside.shops;
+    this.doors = inside.doors;
+    this.group.add(inside.signs);
     this.platforms.push(...inside.platforms);
     for (const { kit, near } of inside.kits) this.group.add(kit.build(near ? 1 : 0, !near));
 

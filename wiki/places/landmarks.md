@@ -2,7 +2,7 @@
 title: "Landmarks"
 type: place
 summary: "Public buildings, shops and pubs: address, map id, what is special about them and how the game draws them."
-updated: 2026-12-25
+updated: 2026-12-27
 ---
 
 # Landmarks
@@ -15,8 +15,8 @@ updated: 2026-12-25
 | Kostol Zvestovania Pána, church | Hlavná 92, origin of the coordinates | 69870508 | `Church.ts`; outline, eaves, ridge from lidar, front and tower after photos |
 | Churchyard wall, four corner chapels, gate, Calvary | Around the church | 386539235 to 386539238 | `Church.ts` |
 | Obecný úrad; post office behind it | Hlavná 105 (67 in the audit and in mission texts) | 69871598; 7000000532 | `TownHall.ts` |
-| COOP Jednota, centre | Hlavná | 69871708 | front |
-| COOP Jednota, east | Záhradná 47 | 69871937 | front, parcel lockers beside it |
+| COOP Jednota, centre; butcher U Býka | Hlavná | 69871708 | front, rooms |
+| COOP Jednota, east | Záhradná 47 | 69871937 | front, rooms, parcel lockers beside it |
 | Hostinec U Čermáka | Hlavná 53 | 69871118 | front, timber pergola |
 | Pizzeria Kino, former cinema | Gráfova 1A | 904706064 | front, pergola |
 | DHZO Gajary, fire station | Skuteckého | 69870151 | front, 19.5 m steel hose tower |

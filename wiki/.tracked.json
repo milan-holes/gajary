@@ -106,9 +106,9 @@
   "src/world/Decorations.ts": "9f0e7c9906f7acc1",
   "src/world/Fences.ts": "c35870f1971f4e39",
   "src/world/Footprint.ts": "e405e23788f3d787",
-  "src/world/GajaryWorld.ts": "0d239e2082f401e6",
+  "src/world/GajaryWorld.ts": "a44e4ee43927d1c8",
   "src/world/Hedge.ts": "fd6cf8f634b21963",
-  "src/world/HeroLandmarks.ts": "95d207a972646f43",
+  "src/world/HeroLandmarks.ts": "31d77fe68d62f7d5",
   "src/world/HouseDetails.ts": "58056b6b1320b98e",
   "src/world/Kit.ts": "19ed2551eb9baca7",
   "src/world/Paving.ts": "a2b709019f02d963",
@@ -198,8 +198,11 @@
   "src/world/Cemetery.ts": "f94a7f10ca01a195"
  },
  "wiki/places/enterable-buildings.md": {
-  "src/world/Interiors.ts": "33cdd5e4c26bfb39",
-  "src/world/School.ts": "1fc1d29197b1dbd8"
+  "src/gameplay/ShopRules.ts": "0a0dc8badf11f736",
+  "src/gameplay/Shopping.ts": "a6ef2b92b4fed1ba",
+  "src/world/Interiors.ts": "1e4a72c4293e0cef",
+  "src/world/School.ts": "1fc1d29197b1dbd8",
+  "src/world/Shops.ts": "c2c34bb04517c4e9"
  },
  "wiki/places/landmarks.md": {},
  "wiki/places/morava.md": {

@@ -35,7 +35,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 ## Places in Gajary
 
 - [Cemetery](places/cemetery.md): Village cemetery on Levárska: 1,186 graves measured from the air, paths, wall, gates, opening hours; the Jewish cemetery.
-- [Buildings you can enter](places/enterable-buildings.md): School and gym, culture house, Dom smútku, Matelko pub and stadium stand: what is known about the inside, what is invented, how rooms are built.
+- [Buildings you can enter](places/enterable-buildings.md): COOP shops and butcher, school and gym, culture house, Dom smútku, Matelko pub and the football ground: what is known about the inside, what is invented, how rooms are built.
 - [Landmarks](places/landmarks.md): Public buildings, shops and pubs: address, map id, what is special about them and how the game draws them.
 - [River Morava and the autocross](places/morava.md): The land west of the village: river, embankment, harbour with boathouses and boats, cabins, and the autocross track; what is measured and what is invented.
 - [Špek](places/spek.md): The waters in the north of the village: fire-water basin, overgrown pond, channel, dam with footbridges; what is measured and what is guessed.

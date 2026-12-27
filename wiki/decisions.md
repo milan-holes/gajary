@@ -2,7 +2,7 @@
 title: "Decisions"
 type: overview
 summary: "What the user asked for or ruled out, and technical choices with their reasons. Read before proposing something new."
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # Decisions
@@ -11,6 +11,7 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-27, public buildings:** one can visit the COOP Jednota and the culture house. See [Buildings you can enter](places/enterable-buildings.md).
 - **2026-12-26, football ground:** open shed with tables instead of the closed building, as in the user's photographs; our kit blue and red. The photographs show black shorts; the user asked for
   blue and red ones. See [Stadium](places/stadium.md).
 - **2026-12-26, Morava:** the river with boathouses and motorboats one can drive. See [Morava](places/morava.md).

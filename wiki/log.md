@@ -66,3 +66,7 @@ Found while checking the page on online play: the server cut places off at x = -
 ## [2026-12-26] code | Football ground after photographs of the club
 
 The user showed eight photographs: the closed house beside the stand (69872333) is really an open shed with tables. Built as such (Stadium.ts, SHED), with the fans' stand, the terrace of the pub and the boarded window. Kits: ours blue and red, the guests grey and orange. Lesson: a large building with a one-sided roof next to a sports ground or yard may be an open shed; lidar and orthophoto cannot tell.
+
+## [2026-12-27] code | Shops one can enter
+
+Both COOP shops and the butcher have rooms, shelves and tills (Shops.ts, Shopping.ts, ShopRules.ts). One press at a door leads into every public building. The dark panes of the two shop fronts in HeroLandmarks.ts became real windows. Found on the way: a parked car and a flock of pigeons had their place inside the closed shop and were pushed out by the walls; both now have one in front of it.

@@ -432,5 +432,37 @@ describe('customs, rides and what else is new', () => {
     expect(r).toEqual({ nothing: ['', true], beside: 'car', hint: 'car', inside: 'exit', bank: 'rod', pub: 'beer' });
   });
 
+  it('goes through the door of the COOP, fills a basket and pays; leaving without paying brings the police', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, s = g.playerPeds.state, { world } = g, shop = world.shops.find((q) => q.id === 'coop')!;
+      const stand = (p: { x: number; z: number }) => { Object.assign(s, { x: p.x, z: p.z, y: 0.3 }); window.pass(0.2); };
+      const icon = () => g.activities.prompt(s.x, s.z)?.use, F = () => { g.command('KeyF'); window.pass(0.2); };
+      const door = world.doors.find((d) => world.roomAt(d.inn.x, d.inn.z)?.id === 'coop')!;
+      g.fastTravel(door.out.x, door.out.z, '', door.yaw);
+      window.pass(0.3);
+      g.wantedLevel = 0;
+      const outside = icon();
+      F();
+      const inside = world.roomAt(s.x, s.z)?.id, floor = Math.round(s.y * 10) / 10;
+      g.cash = 100;
+      s.hp = 50;
+      for (const p of shop.spots) { stand(p); F(); }
+      const taken = g.activities.shopping.basket.items.length;
+      stand(shop.till);
+      const till = icon();
+      F();
+      const paid = { cash: g.cash, better: s.hp > 80, left: g.activities.shopping.basket.items.length, stars: g.wantedLevel };
+      stand(shop.spots[0]);
+      F();
+      stand(door.inn);
+      const way = icon();
+      F();
+      const thief = { room: world.roomAt(s.x, s.z)?.id ?? null, stars: g.wantedLevel };
+      g.wantedLevel = 0;
+      return { outside, inside, floor, taken, till, paid, way, thief };
+    });
+    expect(r).toEqual({ outside: 'enter', inside: 'coop', floor: 0.3, taken: 4, till: 'basket', paid: { cash: 94, better: true, left: 0, stars: 0 }, way: 'exit', thief: { room: null, stars: 1 } });
+  });
+
   it('did all this without an error', () => expect(faults).toEqual([]));
 });

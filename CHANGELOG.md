@@ -20,6 +20,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Autocross outside the village: a clay track with jumps, buggies and stripped Felicias for free driving or a race over three laps.
 - A podium by the community hall: Duo Yamaha, Tip Top Band and Ilona Csáková play at the Fičák and on New Year's Eve. Join in and dance.
 - The gossipers have plenty of new gossip, notice more, and you can join them: hear a story, get a bun and spread a rumour round the village.
+- You can walk into the COOP Jednota shops on Hlavná and Záhradná and the butcher U Býka: fill a basket, pay at the till and get your strength back. Leave without paying and the police will be after you.
+- At the doors of the community hall, the school, the shops and other public buildings one press of F or the button takes you inside.
 
 ### Fixed and improved
 

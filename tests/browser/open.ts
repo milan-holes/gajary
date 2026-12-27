@@ -11,7 +11,7 @@ interface Game {
   keys: Set<string>;
   dayNight: { hour: number; day: number; set(hour: number): void };
   match: { running: boolean; friendly: boolean; left: number; score: [number, number] };
-  world: { roadBlocks: { x: number; z: number; yaw: number }[]; resolveCircleCollision(x: number, z: number, r: number): { hit: boolean }; roomAt(x: number, z: number): { id: string } | null; gates: { list: { a: [number, number]; b: [number, number]; swing: number }[] }; bells: { x: number; z: number; gate: boolean }[]; pub: { bar: { x: number; z: number } }; lakes: { canals: [[number, number], [number, number]][]; waters: { name: string; cx: number; cz: number }[]; under(x: number, z: number): object | null } };
+  world: { roadBlocks: { x: number; z: number; yaw: number }[]; resolveCircleCollision(x: number, z: number, r: number): { hit: boolean }; roomAt(x: number, z: number): { id: string } | null; gates: { list: { a: [number, number]; b: [number, number]; swing: number }[] }; bells: { x: number; z: number; gate: boolean }[]; pub: { bar: { x: number; z: number } }; shops: { id: string; till: { x: number; z: number }; spots: { x: number; z: number }[] }[]; doors: { out: { x: number; z: number }; inn: { x: number; z: number }; yaw: number }[]; lakes: { canals: [[number, number], [number, number]][]; waters: { name: string; cx: number; cz: number }[]; under(x: number, z: number): object | null } };
   missions: { activeMission: { title: string } | null };
   startMission(): void;
   stopMission(): void;
@@ -26,6 +26,7 @@ interface Game {
     rides: { on: { left: number; plan: { id: string } } | null; list: { plan: { id: string; x: number; z: number; gate: { x: number; z: number } } }[] };
     feasts: { now: { feast: { id: string }; cast: Actor[]; calls?: { x: number; z: number; done: boolean }[]; doors?: { x: number; z: number; done: boolean }[]; battery?: { x: number; z: number }; works?: { flying: number }; podium: { playing: string | null; dancing: boolean } | null; use(x: number, z: number): boolean } | null };
     drinking: { level: number };
+    shopping: { basket: { items: string[] } };
     race: { running: boolean; signUp: { x: number; z: number }; drivers: { me: boolean; s: number; v: Machine }[]; course: { length: number; point(s: number): { x: number; z: number; yaw: number } } };
     beer: { contest: { round: number; pause: number; mark: number; zone: number; lives: number; over: string | null } | null; place: { x: number; z: number } };
     gossips: { circles: { x: number; z: number; ladies: { x: number; z: number; body: { root: { visible: boolean } } }[] }[] };

@@ -85,7 +85,7 @@ interface Duck {
 /** How far animals are drawn and kept moving. */
 const REACH = 95;
 /** Places with people, crumbs and flat ground. That pigeons sit there is a guess. */
-const SQUARES: [number, number][] = [[-20, 30], [30, 34], [98, 70], [80, 104], [150, -8], [92, -5], [-66, -4]];
+const SQUARES: [number, number][] = [[-20, 30], [30, 34], [100, 87], [80, 104], [150, -8], [92, -5], [-66, -4]];
 
 const EYE = 0x14110f;
 
@@ -446,8 +446,9 @@ export class Animals {
       if (walk) {
         p.yaw += Math.sin(this.time * 0.7 + i * 2) * dt * 1.6;
         const col = this.world.resolveCircleCollision(p.x + Math.sin(p.yaw) * 0.3 * dt, p.z + Math.cos(p.yaw) * 0.3 * dt, 0.15);
-        [p.x, p.z] = [col.x, col.z];
-        if (col.hit || Math.hypot(p.x - p.home.x, p.z - p.home.z) > 18) p.yaw += 2;
+        const door = this.world.roomAt(col.x, col.z) !== null;
+        if (!door) [p.x, p.z] = [col.x, col.z];
+        if (col.hit || door || Math.hypot(p.x - p.home.x, p.z - p.home.z) > 18) p.yaw += 2;
       }
       p.y = this.world.floorHeight(p.x, p.z);
       const tip = p.peck > 0 ? Math.max(0, Math.sin(this.time * 8 + i)) * 0.8 : Math.sin(this.time * 11 + i) * (walk ? 0.08 : 0);

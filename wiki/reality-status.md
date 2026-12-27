@@ -24,6 +24,7 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | Windows and doors: form and colour; chimneys | **Guess** | Style by age and house id | |
 | [Church](places/landmarks.md): front, tower, gate, chapels | Observed | Open photos, lidar outline | About 5 %; choir estimated |
 | Municipal office and post office: front | Observed | Photos on gajary.sk | About 0.2 m; short sides estimated |
+| Rooms and furniture of the [buildings one can enter](places/enterable-buildings.md) | Guessed | | Outlines, doors and windows are measured or observed |
 | Stand, shed with tables, court, fences of [ŠK Gajary](places/stadium.md): look | Observed | Pictures of the football school and of the club | Heights about 0.3 m |
 | [River Morava](places/morava.md): river, roads, woods, cabin outlines, embankment line | Measured | OSM | Heights and depth are a **guess**, single trees scattered |
 | Boathouses, boats, autocross track | **Invented** | Wish of the user; harbour and motor club are real | Look and place of the track unknown |

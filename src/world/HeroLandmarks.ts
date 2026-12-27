@@ -245,7 +245,6 @@ export function buildPhase2HeroLandmarks(
       });
       return best;
     };
-    const glass = new THREE.MeshLambertMaterial({ color: 0x3d4c5a });
     const white = new THREE.MeshLambertMaterial({ color: 0xf0e6d4 });
     const railMat = new THREE.MeshLambertMaterial({ color: 0x5c6368 });
     const step = 3.2;
@@ -255,15 +254,13 @@ export function buildPhase2HeroLandmarks(
       const z = Math.min(wallAt(x - 1.2), wallAt(x + 1.2));
       if (!Number.isFinite(z) || Math.abs(wallAt(x - 1.2) - wallAt(x + 1.2)) > 0.4) continue;
       const door = i === -1 || i === 3;
-      const pane = new THREE.Mesh(new THREE.BoxGeometry(door ? 1.8 : 2.4, door ? 2.4 : 1.7, 0.1), glass);
-      pane.position.set(x, door ? 1.5 : 1.9, z + 0.05);
       const slab = new THREE.Mesh(new THREE.BoxGeometry(step + 0.02, 0.4, 0.8), white);
       slab.position.set(x, h - 0.15, z + 0.4);
       const column = new THREE.Mesh(new THREE.BoxGeometry(0.5, h - 0.35, 0.4), white);
       column.position.set(x + step / 2, (h - 0.35) / 2, z + 0.25);
       const plinth = new THREE.Mesh(new THREE.BoxGeometry(step + 0.02, 0.3, 2.6), new THREE.MeshLambertMaterial({ color: 0xa9a69e }));
       plinth.position.set(x, 0.15, z + 1.3);
-      g.add(pane, slab, column, plinth);
+      g.add(slab, column, plinth);
       if (door) {
         const stairs = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.15, 0.5), plinth.material);
         stairs.position.set(x, 0.075, z + 2.85);
@@ -316,25 +313,8 @@ export function buildPhase2HeroLandmarks(
     g.rotation.y = obb.rotY;
 
     const frontZ = obb.lenZ * 0.5;
-    const glass = new THREE.MeshLambertMaterial({ color: 0x3d4c5a });
-    const plinth = new THREE.Mesh(
-      new THREE.BoxGeometry(obb.lenX + 0.06, 0.5, 0.1),
-      new THREE.MeshLambertMaterial({ color: 0x9a5a44 })
-    );
-    plinth.position.set(0, 0.25, frontZ + 0.03);
-    g.add(plinth);
-    // Left to right as photographed: three windows, white double door, two shop windows with a door between
-    const frame = new THREE.MeshLambertMaterial({ color: 0xf2f1ec });
+    // Left to right as photographed: three windows, white double door, two shop windows with a door between. The openings themselves are in Shops.ts
     for (const [k, w, door] of [[-0.41, 2.3, 0], [-0.26, 2.3, 0], [-0.07, 2.9, 0], [0.1, 1.5, 1], [0.27, 1.9, 0], [0.4, 1.5, 0]]) {
-      const [ph, y] = door ? [2.3, 1.2] : [1.35, 1.75];
-      const rim = new THREE.Mesh(new THREE.BoxGeometry(w, ph, 0.1), frame);
-      rim.position.set(k * obb.lenX, y, frontZ + 0.05);
-      g.add(rim);
-      for (const o of [-0.25, 0.25]) {
-        const pane = new THREE.Mesh(new THREE.BoxGeometry(w / 2 - 0.12, ph - 0.2, 0.12), glass);
-        pane.position.set(k * obb.lenX + o * w, y, frontZ + 0.06);
-        g.add(pane);
-      }
       // Red strip above every opening, as in the Záhradná photo
       const strip = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.2, 0.12), new THREE.MeshLambertMaterial({ color: 0xc82829 }));
       strip.position.set(k * obb.lenX, 2.55, frontZ + 0.07);

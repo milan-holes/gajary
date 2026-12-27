@@ -1,9 +1,9 @@
 ---
 title: "Buildings you can enter"
 type: place
-summary: "School and gym, culture house, Dom smútku, Matelko pub and stadium stand: what is known about the inside, what is invented, how rooms are built."
-updated: 2026-12-25
-tracks: [src/world/Interiors.ts, src/world/School.ts]
+summary: "COOP shops and butcher, school and gym, culture house, Dom smútku, Matelko pub and the football ground: what is known about the inside, what is invented, how rooms are built."
+updated: 2026-12-27
+tracks: [src/world/Interiors.ts, src/world/School.ts, src/world/Shops.ts, src/gameplay/Shopping.ts, src/gameplay/ShopRules.ts]
 ---
 
 # Buildings you can enter
@@ -17,9 +17,21 @@ tracks: [src/world/Interiors.ts, src/world/School.ts]
 | Gym (`gymChanging`, `gym`) | Changing rooms, hall with baskets and wall bars | Its use and outline |
 | Stand (`stand`) | Four rows of benches and the walkway behind them can be climbed | Outline, roof, benches, colours ([pictures](../sources/web-pictures.md)); the changing rooms stay closed |
 | Shed (`shed`) | Open to the pitch, 18 long tables with benches, stage, counter | [Observed](stadium.md); places of the tables estimated |
+| COOP Jednota, Hlavná and Záhradná (`coop`, `coopEast`) | Shelves, cooled drinks, bread, fruit, tills with a shop assistant | Outline, height, windows and doors; the inside is a **guess** after shops of this kind |
+| Butcher U Býka (`butcher`) | Counter, hanging sausages, butcher | Its sign on the building of the COOP; which door is its own is a **guess** |
 
 Outlines and heights are measured. **Layouts and furniture are guesses.** Uses come from the
 [municipal website](../sources/municipality-website.md), which has no floor plans.
+
+## Going in and shopping
+
+- Doors stand open. `wall()` notes every door it builds (`world.doors`); standing at one, F or the button leads through it (`Activities.pass`), so nobody has to aim. A door comes before vehicles nearby.
+- In a shop F puts what lies there into the basket, F at the till pays. Eating gives strength back when it is paid. Prices are invented (`ShopRules.ts`).
+- Leaving with an unpaid basket brings one police star. Being carried off (fast travel, doctor) only empties the basket.
+- The shops are always open; real opening hours are not known here.
+
+**Pictures of the inside:** on 2026-12-27 the user sent Google links for the COOP and the culture house. They could not be opened from the cloud session, and gajary.sk asks for a proof of being human, which agents do not
+get round. Photographs the user puts into the chat are the way to correct both interiors.
 
 ## How a room is built
 

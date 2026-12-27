@@ -82,6 +82,7 @@ dôchodok=dúchodek nikde=nihde spieva=zpívá nejde=nejde našiel=našeu vestou
 prechladneš=nastydneš daždi=déšči neklame=neuže čiapku=čepicu berie=bere zaujímalo=zajímauo nepostavia=nepostaví napiekla=napékua pôst=púst
 dedine=dzedzine počúval=posúchau počúvala=posúchaua ďalších=dalších lavičkách=uavičkách nevadí=nevadzí zabudnúť=zapomnít kolá=koua pódiu=pódzijum
 kapely=kapeue tlieskajú=tleskajú
+ dverami=dverama vrátil=vrácil regálov=regálú dovidenia=dovidzeňá
 `;
 
 /** Words the sound rules would spoil: names, loan words and everyday words people say the Slovak way. */
@@ -90,7 +91,7 @@ analytics apríla autíčka bude budeš budov build calypso classic close contro
 ide ideme ideš jeden každej kde kolotočári kolotoče kostelník labute lak lásky lls low mail malacky matelko matelku medium nebude neprejdeš obnov
 pizzeria pizzerie plyn profil reklamy reťazák reťazáku šlahačka študentka štýl telocvičňa templ trať ťukaj ťukni úder view vklad vkladu volant
 zvestovania
-malým decembra zvonil plachte vystrašil strašidlo
+malým decembra zvonil plachte vystrašil strašidlo pokladni
 `;
 
 /** Two or three words that become something else together. */
