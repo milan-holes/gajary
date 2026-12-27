@@ -1174,6 +1174,13 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .update-note .mini-btn { min-height: 32px; padding: 4px 14px; }
 .update-note.big { padding: 12px 14px; border: 2px solid #22c55e; border-radius: 12px; background: rgba(21, 128, 61, 0.35); font-size: 17px; color: #f0fdf4; }
 .update-note.big .mini-btn { min-height: 40px; font-size: 14px; }
+/* Above every other window */
+#update-modal { z-index: 130; }
+.update-card { width: min(420px, 100%); padding: 20px; border-color: #22c55e; overflow-y: auto; }
+.update-card:focus { outline: none; }
+.update-card h3 { margin: 0; font-size: 18px; color: #f0fdf4; }
+.update-card p { margin: 10px 0 4px; font-size: 14px; line-height: 1.5; color: #dbe4ef; }
+.update-card .mini-btn { min-height: 46px; font-size: 15px; }
 #btn-install { padding: 0 12px; margin-right: auto; }
 
 /* ===== ON-SCREEN GAMEPAD ===== */

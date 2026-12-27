@@ -21,3 +21,5 @@ Some pages name employees with contacts; those are left out here on purpose.
 | [Gajarské noviny](https://www.gajary.sk/download_file_f.php?id=1350590) | Photos of events in the hall |
 
 Good for finding changes: the projects page lists new works every year. Compare it with [Open gaps](../open-gaps.md) from time to time.
+
+On 2026-12-27 gajary.sk and the website of the school (www.zsgajary.sk) answered an automated visit with a check for robots. It was not worked around; what the [school page](../places/school.md) says comes from the summaries of a web search.

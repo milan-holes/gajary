@@ -57,6 +57,49 @@ function lampOver(g: Place, x: number, z: number, y: number, shade: number): voi
 }
 
 /**
+ * Way into the pub from Hlavná: the annex on its south side, open to the street between timber posts, with tables, and paved ground before it. In the frame of the
+ * pub its outline goes from x 7.9 (wall of the house) to 13.84 and from z -2.8 to 8.5; +X looks on Hlavná. Outline, height and red gabled roof are measured, the
+ * covered terrace, the paving and a table with a round shade at the corner are seen in the aerial photo of 2020-08-22. Posts, boards, furniture and sign are a guess.
+ */
+function terrace(site: Site, g: Place, yaw: number, h: number): void {
+  const { addWall, signs } = site, [x0, x1, z0, z1] = [7.95, 13.84, -2.8, 8.5], way = 5.3, edge = x1 - 0.14;
+  const solid = (a: [number, number], b: [number, number], top: number) => { const [p, q] = [g.p(a[0], 0, a[1]), g.p(b[0], 0, b[1])]; addWall(p[0], p[2], q[0], q[2], 0.16, top); };
+  g.box(x1 - x0, 0.12, z1 - z0, (x0 + x1) / 2, 0, (z0 + z1) / 2, 0xa9a297).box(4.4, 0.07, 10.6, x1 + 2.2, 0, 2.9, 0xb5afa4);
+  // Boards under the roof, beams, posts
+  g.box(x1 - x0, 0.04, z1 - z0, (x0 + x1) / 2, h - 0.06, (z0 + z1) / 2, 0xb98a5a).box(0.16, 0.2, z1 - z0, edge, h - 0.26, (z0 + z1) / 2, WOOD);
+  for (const z of [z0 + 0.1, 1, way - 1.1, way + 1.1, z1 - 0.1]) {
+    g.box(0.16, h - 0.1, 0.16, edge, 0.1, z, WOOD);
+    solid([edge - 0.08, z], [edge + 0.08, z], 9);
+  }
+  for (const z of [z0 + 0.1, z1 - 0.1]) g.box(0.16, h - 0.1, 0.16, x0 + 0.1, 0.1, z, WOOD);
+  // Boards breast-high, with the way in opposite the door
+  const rail = (a: [number, number], b: [number, number]) => {
+    const [w, d] = [Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])], [x, z] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    for (const y of [0.2, 0.44, 0.68]) g.box(Math.max(w, 0.04), 0.2, Math.max(d, 0.04), x, y, z, 0x8a5d3a);
+    g.box(Math.max(w, 0.14), 0.05, Math.max(d, 0.14), x, 0.92, z, WOOD);
+    solid(a, b, 0.97);
+  };
+  rail([edge, z0 + 0.1], [edge, way - 1.1]);
+  rail([edge, way + 1.1], [edge, z1 - 0.1]);
+  for (const z of [z0 + 0.1, z1 - 0.1]) rail([x0, z], [edge, z]);
+  const seat = (x: number, z: number, y: number) => {
+    g.box(1.5, 0.05, 0.8, x, y + 0.72, z, TOP).box(0.1, 0.72, 0.6, x - 0.55, y, z, WOOD).box(0.1, 0.72, 0.6, x + 0.55, y, z, WOOD);
+    for (const s of [-1, 1]) g.box(1.5, 0.05, 0.3, x, y + 0.44, z + s * 0.68, TOP).box(0.08, 0.44, 0.24, x - 0.55, y, z + s * 0.68, WOOD).box(0.08, 0.44, 0.24, x + 0.55, y, z + s * 0.68, WOOD);
+    solid([x - 0.7, z], [x + 0.7, z], 0.78);
+  };
+  for (const z of [-1.3, 1.6, 7.35]) seat(10.9, z, 0.12);
+  // Table with a round shade in the forecourt, at the corner to Záhorácka
+  seat(16.4, 7, 0.07);
+  g.cyl(0.03, 0.03, 2.3, 16.4, 0.07, 7, 0xd9d6cc, 6).cyl(1.45, 0.05, 0.42, 16.4, 2.1, 7, 0x2f6b3f, 12);
+  g.box(0.1, 0.9, 4.7, x1 + 0.42, h - 0.28, way - 2, 0x4e2120);
+  lettering(signs, g, ['HOSTINEC U ČERMÁKA'], 4.6, 0.8, x1 + 0.49, h - 0.23, way - 2, '#6e2b2a', '#f2efe9', Math.PI / 2);
+  const board = g.p(x1 + 0.3, 0, way + 1.7);
+  const menu = site.out.at(board[0], board[2], yaw + Math.PI / 2 - 0.25);
+  menu.box(0.62, 1, 0.05, 0, 0.1, 0, WOOD);
+  lettering(signs, menu, ['PIVO'], 0.52, 0.3, 0, 0.7, 0.04, '#26302a', '#f4f1e6');
+}
+
+/**
  * Pub U Čermáka, Pizzeria Kino and the house one can buy. Outlines and heights are measured; of the rooms inside no picture could be looked at, so everything in
  * them is invented after places of this kind. The house for sale really stands there, has no address in the register, and is not really for sale.
  */
@@ -67,8 +110,9 @@ export function buildVenues(site: Site, lamps: (Spot & { y: number })[]): { room
   const window = (at: number, w: number, y0: number, y1: number, frame?: number): Opening => ({ at, w, y0, y1, frame });
 
   const F = 0.15;
+  // The front of the frame looks on Záhorácka and has windows only; one goes in from Hlavná, through the terrace on wall 6
   const cermak = openHouse(site, ENTERABLE.cermak, { x: 372, z: 176 }, F, { out: 0xf2efe9, inn: 0xe9dcc0, plinth: 0x6e2b2a }, 3.15,
-    [...[-8, -4.7, 2.9, 6].map((x) => window(x, 1.8, 1, 2.3, WOOD)), { at: -1, w: 1.4, y0: 0, y1: 2.2, door: true, frame: WOOD }], { y0: 1, y1: 2.3, no: [0, 1, 2, 11, 12, 13] }, 0x8a5d3a, 0xe8ddc6);
+    [-8, -4.7, -1, 2.9, 6].map((x) => window(x, 1.8, 1, 2.3, WOOD)), { y0: 1, y1: 2.3, no: [0, 1, 2, 11, 12, 13], own: { 6: [{ at: 3.5, w: 1.4, y0: 0, y1: 2.2, door: true, frame: WOOD }, window(6.9, 1.8, 1, 2.3, WOOD)] } }, 0x8a5d3a, 0xe8ddc6);
   if (cermak) {
     const { up: g, fit, yaw, b } = cermak, C = 3.15 - F;
     partition(inn, g, addWall, [3.88, -0.06], [7.75, -0.06], C, 0xe9dcc0);
@@ -90,7 +134,7 @@ export function buildVenues(site: Site, lamps: (Spot & { y: number })[]): { room
     for (const [x, z] of [[-7.6, 4.6], [-7.6, 7.9], [-4.4, 6.9], [3, 7], [6, 3.6], [6, 7]]) table(g, fit, x, z, 'z');
     // Wood on the lower part of the walls, darts, antlers, cards on a table
     g.box(17.1, 0.9, 0.03, -1.2, 0, 9.24, WOOD);
-    g.box(0.05, 0.5, 0.5, 7.58, 1.5, 5.2, 0x1c1d20).box(0.06, 0.32, 0.32, 7.57, 1.59, 5.2, 0xd8d2b8).box(0.07, 0.08, 0.08, 7.56, 1.71, 5.2, 0xc4232b);
+    g.box(0.05, 0.5, 0.5, 7.58, 1.5, 7.4, 0x1c1d20).box(0.06, 0.32, 0.32, 7.57, 1.59, 7.4, 0xd8d2b8).box(0.07, 0.08, 0.08, 7.56, 1.71, 7.4, 0xc4232b);
     for (let i = 0; i < 5; i++) g.box(0.06, 0.01, 0.09, -7.9 + i * 0.11, 0.775, 4.5 + (i % 2) * 0.1, i % 2 ? 0xf6f3e8 : 0xb3202c, 0, i);
     lettering(signs, g, ['NA SEKERU NENALIEVAME'], 2.6, 0.3, 0, 2.72, 0.5, '#5b3a22', '#f2d9a0', 0, true);
     for (const [x, z] of [[-7.6, 6.2], [-2.6, 4.6], [2.6, 4.6], [5.8, 5.4]]) lampOver(g, x, z, C, 0x6e2b2a);
@@ -99,6 +143,11 @@ export function buildVenues(site: Site, lamps: (Spot & { y: number })[]): { room
     const at = (x: number, dish: Dish) => ({ ...fit.at(x, 2.55), dish });
     bars.push({ id: 'cermak', keeper: { ...fit.at(-0.4, 0.95), y: F, yaw }, spots: [at(-2.6, 'beer'), at(-1.2, 'wine'), at(0.2, 'spirit'), at(1.5, 'kofola'), at(2.8, 'sausage')] });
     rooms.push({ id: 'cermak', sk: 'Hostinec U Čermáka', en: 'U Čermáka pub', pts: b.pts, top: 3.1 });
+    const roof = site.map.buildings.find((q) => q.id === ENTERABLE.cermakTerrace);
+    if (roof) {
+      terrace(site, cermak.g, yaw, roof.h);
+      rooms.push({ id: 'cermakTerrace', sk: 'Terasa U Čermáka', en: 'U Čermáka terrace', pts: roof.pts, top: roof.h });
+    }
   }
 
   const kino = openHouse(site, ENTERABLE.kino, { x: -45, z: -21 }, F, { out: 0xb9ada0, inn: 0xf0e4cf, plinth: 0x9a5b45 }, 2.8,

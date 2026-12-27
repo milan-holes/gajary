@@ -48,9 +48,14 @@ Only 16 street pictures exist, so most windows stay a **guess**. The rules below
 - `frontBays`: street fronts of 9 to 12.4 m have two windows, one of 13.7 m has three. Other lengths follow from that (estimated).
 - `wallSide`: walls on the boundary to a neighbour have no windows (`cold`), street and yard walls do. Since 2026-12-26 a wall is `cold` only where the property of **somebody else** begins within 0.9 m. Cadastre plots are joined to the numbered house
   they share the longest border with (borders measured, ownership estimated). Before, the line between a house and its own garden counted too, and 66 houses had no window at all. A house with nothing but cold walls keeps windows in its most open one.
+- `splitWalls` cuts a wall where a neighbour's building begins, so that windows and doors go only into the free piece. Until 2026-12-27 the middle of a wall decided for all of it: 157 walls lost windows, 259 had some that looked into a wall.
+- Three blind walls on a house with a number are more likely a boundary drawn wrong: open walls get windows until a third of the free wall has them (77 walls, estimated).
+- A shed gets its door where one can step out: not before a fence or a building (`MapIndex.fenceNear`). Before, 134 doors were blocked.
 - A building with a front modelled by hand (`ownFrontOf`) gets generated windows on its other walls.
 - Every gable has a small window, as in all four pictures that show one.
-- The door is in the longest yard wall, near the street. It stands on the street only when a house has no free yard wall or a picture shows it (`door: 1`).
+- The door is in the longest yard wall, near the street. A house with nothing but its street front and `cold` walls gets it in the most open of the others (estimated). It stands on the street only where a garden path leads to the wall, a picture shows it (`door: 1`) or no other wall is free.
+- Garages, gates through the house and doors at a garden path come from `ways` in the map data ([how they are read](../data/ways-in.md)). Windows of the ground floor share what a gate leaves of the wall (`HouseFront.low`). `seen` lists walls whose ground the photo shows clearly: no garage is guessed there.
+- A shed towards a street that is neither garage nor entrance gets small windows instead of a blind wall (**guess**).
 - Sheds get a plank door and a small window towards the yard, long ones a window every 5 m, halls bands of windows: which wall has them is a **guess**. `tests/unit/windows.test.ts` finds every inhabited building without a window.
 
 ## Roadblocks

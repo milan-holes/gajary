@@ -67,6 +67,13 @@ export interface BuildingData {
   /** Sides of the outline (side i runs from point i to the next) with a named street straight ahead, and those on the boundary to a neighbour. */
   front?: number[];
   cold?: number[];
+  /**
+   * Garage doors, gates through the house and front doors in the walls on a street: side, middle in metres from its first corner, width, kind.
+   * Read off the paved ground before the wall in the aerial photo (`scripts/derive_ways_in.py`); a few are estimated.
+   */
+  ways?: [side: number, at: number, width: number, kind: 'garage' | 'gate' | 'door'][];
+  /** Street walls whose ground the aerial photo shows clearly: without an entry in `ways` nobody goes in there. */
+  seen?: number[];
   /** Colour of the garage door, seen in a street photo. */
   garage?: string;
   /** Walls that get no generated windows, because a street photo shows them otherwise; SeenHouses.ts draws what is really there. */

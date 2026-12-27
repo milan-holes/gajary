@@ -350,42 +350,6 @@ export function buildPhase2HeroLandmarks(
     group.add(g);
   }
 
-  // 4. Hostinec U Čermáka (Záhorácka 54 — exact OSM polygon in white/maroon + street-facing timber pergola!)
-  const cermak = byId.get(69871118);
-  if (cermak) {
-    const roadPt = findNearestRoadPoint(mapData, cermak.cx, cermak.cz);
-    const obb = computeMinOBB(cermak.pts, cermak.area, roadPt);
-
-    const g = new THREE.Group();
-    g.position.set(obb.cx, 0, obb.cz);
-    g.rotation.y = obb.rotY;
-    const frontZ = obb.lenZ * 0.5;
-
-    // Timber pergola terrace facing Hlavná
-    const woodMat = new THREE.MeshLambertMaterial({ color: 0x7a5438 });
-    const pergW = Math.min(9.5, obb.lenX * 0.8);
-    const pergRoof = new THREE.Mesh(
-      new THREE.BoxGeometry(pergW, 0.22, 3.2),
-      new THREE.MeshLambertMaterial({ color: 0x8f342e })
-    );
-    pergRoof.position.set(0, 2.95, frontZ + 1.7);
-    pergRoof.rotation.x = 0.1;
-    for (const px of [-pergW * 0.44, 0, pergW * 0.44]) {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.9, 0.2), woodMat);
-      post.position.set(px, 1.45, frontZ + 3.1);
-      g.add(post);
-    }
-    const sign = new THREE.Mesh(
-      new THREE.BoxGeometry(6.8, 1.25, 0.16),
-      new THREE.MeshLambertMaterial({
-        map: textures.createSignTexture('HOSTINEC U ČERMÁKA', 'ZÁHORÁCKA 54 • PIVO', '#6e2b2a', '#f2efe9', '#d4b483'),
-      })
-    );
-    sign.position.set(0, 3.65, frontZ + 3.2);
-    g.add(pergRoof, sign);
-    group.add(g);
-  }
-
   // 5. Pizzeria Kino (Gráfova 1A — exact 20x6.3m OSM footprint + dark hipped roof + pergola + black signboard!)
   const kino = byId.get(904706064);
   if (kino) {

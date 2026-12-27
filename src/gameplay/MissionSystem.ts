@@ -34,8 +34,8 @@ export const GAJARY_MISSIONS: MissionDef[] = [
       },
       {
         label: 'Pohostinstvo Čermák',
-        x: 378.0,
-        z: 182.0,
+        x: 384.0,
+        z: 196.0,
         radius: 11,
         hint: 'Posledná donáška do Pohostinstva Čermák — ponáhľaj sa!',
       },

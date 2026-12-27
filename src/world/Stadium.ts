@@ -119,6 +119,38 @@ function netMaterial(): THREE.MeshLambertMaterial {
   return new THREE.MeshLambertMaterial({ map: t, transparent: true, side: THREE.DoubleSide, depthWrite: false });
 }
 
+/** Goal with a net hanging behind it; faces +Z of its frame. */
+export function buildGoal(group: THREE.Group, kit: Kit, addWall: AddWall, x: number, z: number, yaw: number, w: number, h: number, deep: number, net = netMaterial()): void {
+  const g = kit.at(x, z, yaw);
+  const r = w > 6 ? 0.06 : 0.045;
+  for (const s of [-1, 1]) {
+    g.bar([(s * w) / 2, 0, 0], [(s * w) / 2, h, 0], r, 0xf6f6f3, 7).bar([(s * w) / 2, h, 0], [(s * w) / 2, h, -deep * 0.45], 0.025, 0xd5d7d8).bar([(s * w) / 2, h, -deep * 0.45], [(s * w) / 2, 0, -deep], 0.025, 0xd5d7d8);
+    const [a, b] = [g.p((s * w) / 2, 0, 0), g.p((s * w) / 2, 0, -deep)];
+    addWall(a[0], a[2], b[0], b[2], 0.12, h);
+  }
+  g.bar([-w / 2, h, 0], [w / 2, h, 0], r, 0xf6f6f3, 7).bar([-w / 2, 0.03, -deep], [w / 2, 0.03, -deep], 0.025, 0xd5d7d8);
+  const [a, b] = [g.p(-w / 2, 0, -deep), g.p(w / 2, 0, -deep)];
+  addWall(a[0], a[2], b[0], b[2], 0.12, h);
+  const pos: number[] = [], uv: number[] = [];
+  const quad = (p: number[][], u: number, v: number) => {
+    for (const i of [0, 1, 2, 0, 2, 3]) {
+      pos.push(...g.p(p[i][0], p[i][1], p[i][2]));
+      uv.push(i === 1 || i === 2 ? u : 0, i > 1 ? v : 0);
+    }
+  };
+  const H = w / 2, m = -deep * 0.45, k = 5;
+  quad([[-H, 0, -deep], [H, 0, -deep], [H, h, m], [-H, h, m]], w * k, h * k);
+  quad([[-H, h, m], [H, h, m], [H, h, 0], [-H, h, 0]], w * k, deep * 0.45 * k);
+  for (const s of [-H, H]) quad([[s, 0, 0], [s, 0, -deep], [s, h, m], [s, h, 0]], deep * k, h * k);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, net);
+  mesh.userData.level = 2;
+  group.add(mesh);
+}
+
 /** Thin dark net that keeps balls in: wide meshes, hardly visible from afar. */
 function ballNetMaterial(): THREE.MeshLambertMaterial {
   const c = document.createElement('canvas');
@@ -155,37 +187,7 @@ export function buildStadium(kit: Kit, addWall: AddWall, platforms: Platform[], 
   };
   flat(pitchTexture(), 68.4, 104, PITCH.x, PITCH.z, PITCH.yaw, 0.07);
   const net = netMaterial();
-  const goal = (x: number, z: number, yaw: number, w: number, h: number, deep: number) => {
-    // Faces +Z: the net hangs behind
-    const g = kit.at(x, z, yaw);
-    const r = w > 6 ? 0.06 : 0.045;
-    for (const s of [-1, 1]) {
-      g.bar([(s * w) / 2, 0, 0], [(s * w) / 2, h, 0], r, 0xf6f6f3, 7).bar([(s * w) / 2, h, 0], [(s * w) / 2, h, -deep * 0.45], 0.025, 0xd5d7d8).bar([(s * w) / 2, h, -deep * 0.45], [(s * w) / 2, 0, -deep], 0.025, 0xd5d7d8);
-      const [a, b] = [g.p((s * w) / 2, 0, 0), g.p((s * w) / 2, 0, -deep)];
-      addWall(a[0], a[2], b[0], b[2], 0.12, h);
-    }
-    g.bar([-w / 2, h, 0], [w / 2, h, 0], r, 0xf6f6f3, 7).bar([-w / 2, 0.03, -deep], [w / 2, 0.03, -deep], 0.025, 0xd5d7d8);
-    const [a, b] = [g.p(-w / 2, 0, -deep), g.p(w / 2, 0, -deep)];
-    addWall(a[0], a[2], b[0], b[2], 0.12, h);
-    const pos: number[] = [], uv: number[] = [];
-    const quad = (p: number[][], u: number, v: number) => {
-      for (const i of [0, 1, 2, 0, 2, 3]) {
-        pos.push(...g.p(p[i][0], p[i][1], p[i][2]));
-        uv.push(i === 1 || i === 2 ? u : 0, i > 1 ? v : 0);
-      }
-    };
-    const H = w / 2, m = -deep * 0.45, k = 5;
-    quad([[-H, 0, -deep], [H, 0, -deep], [H, h, m], [-H, h, m]], w * k, h * k);
-    quad([[-H, h, m], [H, h, m], [H, h, 0], [-H, h, 0]], w * k, deep * 0.45 * k);
-    for (const s of [-H, H]) quad([[s, 0, 0], [s, 0, -deep], [s, h, m], [s, h, 0]], deep * k, h * k);
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    geo.computeVertexNormals();
-    const mesh = new THREE.Mesh(geo, net);
-    mesh.userData.level = 2;
-    group.add(mesh);
-  };
+  const goal: Goal = (...at) => buildGoal(group, kit, addWall, ...at, net);
   const dir = [Math.sin(PITCH.yaw), Math.cos(PITCH.yaw)];
   for (const s of [1, -1]) goal(PITCH.x + dir[0] * s * PITCH.halfLength, PITCH.z + dir[1] * s * PITCH.halfLength, PITCH.yaw + (s > 0 ? Math.PI : 0), PITCH.goalWidth, PITCH.goalHeight, 2);
   // Small training goals beside the pitch, standing where the photograph shows them

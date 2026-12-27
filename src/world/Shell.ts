@@ -133,8 +133,8 @@ export class Fitter {
 
 /** What building a house takes: map, the kits for outside and inside, and the list of walls. */
 export interface Site { map: GajaryMapData; out: Kit; inn: Kit; addWall: AddWall; signs: THREE.Group }
-/** Windows in the walls that are not the front; `no`: walls without any. */
-export interface Side { y0: number; y1: number; no?: number[] }
+/** Windows in the walls that are not the front; `no`: walls without any; `own`: openings given wall by wall, in metres from its first corner. */
+export interface Side { y0: number; y1: number; no?: number[]; own?: Record<number, Opening[]> }
 
 /**
  * Walls, floor and ceiling of a house one can enter, from its outline on the map. The front looks at `looksAt`; its openings are given in metres from the middle.
@@ -154,6 +154,7 @@ export function openHouse(site: Site, id: number, looksAt: { x: number; z: numbe
     let holes: Opening[] = [];
     // `front` gives places along X; here they are turned into metres from the first corner
     if (Math.abs(a[1] - e[1]) < 0.2 && a[1] > box.lenZ / 4) holes = front.filter((o) => (o.at - a[0]) * (o.at - e[0]) < 0).map((o) => ({ ...o, at: Math.abs(o.at - a[0]) }));
+    else if (side.own?.[i]) holes = side.own[i];
     else if (l > 3 && !side.no?.includes(i)) {
       const n = Math.max(1, Math.round(l / 3.6));
       holes = Array.from({ length: n }, (_, k) => ({ at: (l * (k + 0.5)) / n, w: Math.min(2, l / n - 0.8), y0: side.y0, y1: side.y1 }));

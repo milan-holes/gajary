@@ -4,16 +4,16 @@
   "src/world/BusStops.ts": "70633ad979c4b626"
  },
  "wiki/architecture/interface.md": {
-  "index.html": "59c8848656676a9a",
+  "index.html": "a4f428e01250ebaa",
   "src/gameplay/Navigator.ts": "b19b926ded383634",
   "src/gameplay/Routes.ts": "cbf96fcf84bd4a6f",
   "src/i18n.ts": "06f5bac31124ecda",
-  "src/style.css": "840df920b3e9dbe6",
+  "src/style.css": "15658d6ccd93ed47",
   "src/ui/CalendarPanel.ts": "2bb22dd9514ee375",
   "src/ui/FullMap.ts": "7d1bc4cb9b0fcaef",
   "src/ui/HeroPicker.ts": "661966988f50c69c",
   "src/ui/HudAndStreetView.ts": "6e9b46a4f18fdb70",
-  "src/ui/Icons.ts": "aa6ec80c96c5008b",
+  "src/ui/Icons.ts": "6ee82bc2fbcbc08b",
   "src/ui/MapView.ts": "6cd105037f15b607",
   "src/ui/News.ts": "1c250df5c33d5832",
   "src/ui/RealityCheckOverlay.ts": "22c35360cec306d2",
@@ -27,7 +27,7 @@
  "wiki/architecture/minigames.md": {
   "src/entities/GossipTales.ts": "96de607d99edb978",
   "src/entities/Gossips.ts": "e8c390d23f006675",
-  "src/gameplay/Activities.ts": "ac1f4b6487d35369",
+  "src/gameplay/Activities.ts": "629d8a73d3bbfe94",
   "src/gameplay/Beer.ts": "bcf27d9f5b96c8dc",
   "src/gameplay/BeerRules.ts": "2473c173903fbdaf",
   "src/gameplay/Doorbells.ts": "caeb27743763141f",
@@ -50,7 +50,8 @@
   "public/manifest.webmanifest": "7403c88d9305cfc6",
   "pwa/plugin.ts": "6463e940bf724f47",
   "pwa/service-worker.js": "e1a122ea6c4859e3",
-  "src/offline.ts": "2f55fdf7ba10f8f7"
+  "src/offline.ts": "e522e57f13a93ca4",
+  "src/ui/UpdateWindow.ts": "bcb44e4878a34dee"
  },
  "wiki/architecture/online.md": {
   "server/admin.ts": "8a7120ebcd6cb529",
@@ -71,38 +72,39 @@
   "src/entities/Characters.ts": "53fb0fed0a316af8",
   "src/entities/Climbing.ts": "d6d1fe0b4e5d97bb",
   "src/entities/Drunks.ts": "7020a8b7163dd5bf",
-  "src/entities/Humanoid.ts": "48492fdaedce7e5a",
+  "src/entities/Humanoid.ts": "bb95ac379de42790",
   "src/entities/Impact.ts": "fbf228ad69e09bf6",
-  "src/entities/PlayerAndPeds.ts": "3d6839c4e8adeb37",
+  "src/entities/PlayerAndPeds.ts": "611be33f40e9f694",
+  "src/entities/Stunts.ts": "d3d5cb7a04588555",
   "src/gameplay/Fight.ts": "2460a8abb96c2baa",
-  "src/gameplay/Football.ts": "a1b94b9b288f4451",
-  "src/gameplay/FootballMatch.ts": "dc2a1248f145a793",
-  "src/gameplay/MatchRules.ts": "6e730538ad5b4e53",
-  "src/gameplay/MissionSystem.ts": "ef7bf7b1e945fdbe",
+  "src/gameplay/Football.ts": "3336b2e351dd79dc",
+  "src/gameplay/FootballMatch.ts": "c569ec6c0fd72b7e",
+  "src/gameplay/MatchRules.ts": "bec6f88eecbcefad",
+  "src/gameplay/MissionSystem.ts": "d623376c9ca86b5b",
   "src/gameplay/Police.ts": "56365f5ef5f0ef0c",
   "src/ui/Speech.ts": "a4a6f294fcd4974c"
  },
  "wiki/architecture/rendering-performance.md": {
-  "src/settings.ts": "1cce434fb18d1777",
+  "src/settings.ts": "febb7dcf736bc40e",
   "src/world/DayNight.ts": "108473494bec125d",
   "src/world/SatelliteGround.ts": "f0d7344c2554d224",
   "src/world/StaticScene.ts": "d7d0476909819120"
  },
  "wiki/architecture/runtime.md": {
   "src/config/mapsKey.ts": "bd0ab616410b646a",
-  "src/main.ts": "04c91ac31455ca57",
-  "src/places.ts": "6bddc130745d7aff",
+  "src/main.ts": "7c39abce2de014a8",
+  "src/places.ts": "421bd2b9d80c414f",
   "src/vite-env.d.ts": "23648902a77cd453",
   "vite.config.ts": "1e83191a0a40bd2a"
  },
  "wiki/architecture/vehicles.md": {
   "src/entities/Cockpit.ts": "deb6498f1be91ecf",
   "src/entities/Damage.ts": "29b4542d3248f9d6",
-  "src/entities/ParkedFleet.ts": "2cc81f8ca2c1f4e5",
+  "src/entities/ParkedFleet.ts": "7f89e5cf567528ec",
   "src/entities/Riders.ts": "a59eb0e4b0fad7fd",
   "src/entities/Tank.ts": "17271239ec3a44a4",
   "src/entities/VehicleModels.ts": "bb95c8605d864624",
-  "src/entities/VehicleSystem.ts": "68ce91794aaccf77",
+  "src/entities/VehicleSystem.ts": "b6a15d8e36f3a800",
   "src/gameplay/Cannon.ts": "08bf3689368952f7"
  },
  "wiki/architecture/weather.md": {
@@ -118,20 +120,20 @@
   "src/gameplay/daily/Anglers.ts": "f5b629f34036b0e9",
   "src/gameplay/daily/Daily.ts": "b9726987307ca366",
   "src/gameplay/daily/DailyScene.ts": "a65f4456816b3b6d",
-  "src/gameplay/daily/NightOwls.ts": "0a1e4262debfde9d",
-  "src/gameplay/daily/SchoolKids.ts": "750c6bf0396cb604",
+  "src/gameplay/daily/NightOwls.ts": "fa446d305beb856b",
+  "src/gameplay/daily/SchoolKids.ts": "185fa2161778e6af",
   "src/world/Ice.ts": "e98e61adfe651b9e"
  },
  "wiki/architecture/world-building.md": {
   "src/textures.ts": "503ee6ba72ff758d",
   "src/world/Church.ts": "34aef05d7520a5ac",
-  "src/world/Decorations.ts": "9f0e7c9906f7acc1",
+  "src/world/Decorations.ts": "79e1f5013d2dbee6",
   "src/world/Fences.ts": "c35870f1971f4e39",
-  "src/world/Footprint.ts": "2411e256fbffe3f3",
-  "src/world/GajaryWorld.ts": "9d1a019f6f72b94c",
+  "src/world/Footprint.ts": "81ae3108104c07bc",
+  "src/world/GajaryWorld.ts": "6a4179b92cb43c6a",
   "src/world/Hedge.ts": "fd6cf8f634b21963",
-  "src/world/HeroLandmarks.ts": "39adebd258bef976",
-  "src/world/HouseDetails.ts": "58056b6b1320b98e",
+  "src/world/HeroLandmarks.ts": "a7d23fe058f2a112",
+  "src/world/HouseDetails.ts": "067fd5af1e0ba616",
   "src/world/Kit.ts": "19ed2551eb9baca7",
   "src/world/Lettering.ts": "c525da78436f348b",
   "src/world/Paving.ts": "a2b709019f02d963",
@@ -152,19 +154,23 @@
   "scripts/lidar_buildings.py": "e2ce5cdbd8477339"
  },
  "wiki/data/map-format.md": {
-  "public/data/gajary-map.json": "501a7e175b946cd7",
-  "src/types.ts": "d45e0304ce1f419a"
+  "public/data/gajary-map.json": "cec2380ad19388fa",
+  "src/types.ts": "d258f9d8ec1b87ed"
  },
  "wiki/data/pipeline.md": {
-  "scripts/build_gajary_map.py": "7d508e7481e86697",
+  "scripts/build_gajary_map.py": "210a128acb339459",
   "scripts/check_buildings.py": "0f46c51c3e376f7c",
   "scripts/derive_aerial_attributes.py": "b418837fc04898b3",
   "scripts/derive_graves.py": "499e0b6270906fba",
   "scripts/extend_west.py": "d5f370ae45d28f09"
  },
  "wiki/data/plot-fences.md": {
-  "scripts/build_gajary_map.py": "85b66f449b9db8be",
+  "scripts/build_gajary_map.py": "210a128acb339459",
   "scripts/derive_plot_fences.py": "5658c70145822d58"
+ },
+ "wiki/data/ways-in.md": {
+  "scripts/derive_ways_in.py": "5fe8427a77831941",
+  "scripts/gajary_ways_in.json": "8f9c3ce49402930f"
  },
  "wiki/decisions.md": {},
  "wiki/guides/correcting-the-map.md": {},
@@ -175,7 +181,7 @@
  },
  "wiki/guides/testing.md": {
   "eslint.config.js": "5519bc85fe16225d",
-  "tests/browser/feasts.test.ts": "8ce91006ceb7cfee",
+  "tests/browser/feasts.test.ts": "e86ccbc56c4df6a1",
   "tests/browser/game.test.ts": "d41a03aa018df9c1",
   "tests/browser/open.ts": "a128ae061437d7c4",
   "tests/browser/server.ts": "c86f72e9799fdcf0",
@@ -183,7 +189,7 @@
   "tests/unit/climbing.test.ts": "83d50cd3475772c2",
   "tests/unit/coaster.test.ts": "90a6449c2d01128a",
   "tests/unit/corrections.test.ts": "262dc13d66989b12",
-  "tests/unit/daily.test.ts": "25095a9c4b7c02a4",
+  "tests/unit/daily.test.ts": "5db10794e6e1a95a",
   "tests/unit/damage.test.ts": "59215b4024fcc098",
   "tests/unit/dialect.test.ts": "ff312ae85ecb002f",
   "tests/unit/driving.test.ts": "f07a39d8b5739f57",
@@ -192,12 +198,12 @@
   "tests/unit/fight.test.ts": "2f014086ea2096db",
   "tests/unit/fishing.test.ts": "0ab043378d4a1e7c",
   "tests/unit/floors.test.ts": "edabfa76d4e75fac",
-  "tests/unit/gates.test.ts": "95e921db2903202c",
+  "tests/unit/gates.test.ts": "b8c706bd34e89b11",
   "tests/unit/ground.test.ts": "56def0837b7f6bd2",
-  "tests/unit/map-data.test.ts": "2b011d463408a1d9",
-  "tests/unit/map-view.test.ts": "f7c72f99f81298a8",
+  "tests/unit/map-data.test.ts": "a7413821c310cecd",
+  "tests/unit/map-view.test.ts": "ef8e8b754d0315e5",
   "tests/unit/map.ts": "26f1aef1940c37c7",
-  "tests/unit/match.test.ts": "868c9a9ce5d6d01a",
+  "tests/unit/match.test.ts": "045ee36ff8f60efa",
   "tests/unit/minigames.test.ts": "29db0df94889b780",
   "tests/unit/morava.test.ts": "e17824f81702a0a9",
   "tests/unit/nature.test.ts": "250db8613dde5620",
@@ -207,15 +213,17 @@
   "tests/unit/release.test.ts": "d041ac103f62857b",
   "tests/unit/riders.test.ts": "f8856f0c6e4c24f4",
   "tests/unit/routes.test.ts": "4aece34352294b7e",
+  "tests/unit/school.test.ts": "5ee58b9073f5e702",
   "tests/unit/setup.ts": "2d09eeb1928a57a0",
   "tests/unit/shops.test.ts": "ceed6545325f1766",
   "tests/unit/street.test.ts": "66540d014da60b26",
   "tests/unit/tank.test.ts": "f61c2dc66bd103d1",
   "tests/unit/texts.test.ts": "0d69873817e08d28",
-  "tests/unit/venues.test.ts": "5c589521b5e83b91",
+  "tests/unit/updates.test.ts": "09bea6fe8351b828",
+  "tests/unit/venues.test.ts": "58078caa757012d5",
   "tests/unit/walking.test.ts": "ff2d4e0e1ec8b93a",
   "tests/unit/weather.test.ts": "9dc39eb1931dd2c9",
-  "tests/unit/windows.test.ts": "48551d998a864d6d",
+  "tests/unit/windows.test.ts": "9cdcb6fdd78d8fc1",
   "vitest.browser.config.ts": "2401bae13dfcbffc",
   "vitest.config.ts": "016accd681b45f71"
  },
@@ -233,11 +241,10 @@
   "src/gameplay/ShopRules.ts": "0a0dc8badf11f736",
   "src/gameplay/Shopping.ts": "a6ef2b92b4fed1ba",
   "src/world/ChurchInterior.ts": "aac4743158f6b39a",
-  "src/world/Interiors.ts": "d8bcdb5967966524",
-  "src/world/School.ts": "1fc1d29197b1dbd8",
-  "src/world/Shell.ts": "d9170957ed2b2418",
+  "src/world/Interiors.ts": "72ef0dad52a635f1",
+  "src/world/Shell.ts": "83231e952acf401c",
   "src/world/Shops.ts": "c45f2af264087c82",
-  "src/world/Venues.ts": "151dc4e0105bb43f"
+  "src/world/Venues.ts": "50d63f85bb36ee32"
  },
  "wiki/places/home-market-fields.md": {
   "src/gameplay/FieldRules.ts": "9014a2b972354dee",
@@ -259,6 +266,12 @@
   "src/world/Morava.ts": "e4b21edfc34a8f0a",
   "src/world/Relief.ts": "63fe391c1773d9a0"
  },
+ "wiki/places/school.md": {
+  "src/gameplay/SchoolSports.ts": "defb60eb792ad108",
+  "src/world/School.ts": "4275ebbd29f68012",
+  "src/world/SchoolGrounds.ts": "2db3ab3e647215b5",
+  "src/world/SchoolRooms.ts": "e3c03883e2296271"
+ },
  "wiki/places/shooting-range.md": {
   "public/data/range.json": "f1ef9e6192c4a41b",
   "scripts/build_range.py": "23e7b0530b1d59e1",
@@ -276,7 +289,7 @@
   "src/world/Water.ts": "cda581a72d70f704"
  },
  "wiki/places/stadium.md": {
-  "src/world/Stadium.ts": "b0ca05dc42f1aa7c"
+  "src/world/Stadium.ts": "d9576c452827c041"
  },
  "wiki/places/streets.md": {},
  "wiki/places/traditions.md": {
@@ -335,6 +348,6 @@
   "src/world/TownHall.ts": "62753e5755f57819"
  },
  "wiki/sources/zahorie-dialect.md": {
-  "src/zahoractina.ts": "673e78998296a2b5"
+  "src/zahoractina.ts": "fe394f3eec7c77c5"
  }
 }

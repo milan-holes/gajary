@@ -11,6 +11,11 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-27, updates and football:** look for a [new version](architecture/offline-app.md#an-update) every hour while development is fast, and ask in a window: restart, or close it and keep playing. In the match slide tackle, short and long pass, and
+  [celebrating a goal](architecture/people-and-play.md#football).
+- **2026-12-27, school and whole village:** doors, windows, walls, garages, fences and open spaces checked [in the whole village](log.md), not only where the user names a house; the [school](places/school.md) with schoolyard, small football pitch and running track, and its rooms.
+- **2026-12-27, houses:** U Čermáka is entered from [Hlavná](places/enterable-buildings.md#u-čermáka), not from Záhorácka. Everywhere in the village, and first on Mládežnícka: windows where a house has none, no doors where there are none, garages and gates to the yards
+  [as in reality](data/ways-in.md).
 - **2026-12-27, seven wishes:** real [ball control](architecture/people-and-play.md#football) instead of pushing the ball; [skating and hockey](architecture/winter-and-night.md#ice) on Habán and Špek in winter; just a few
   [other anglers](architecture/winter-and-night.md#daily-life) there; children with bags between the school buildings and on the playground by day; [deer, boar, foxes and hamsters](architecture/nature.md#woods-and-banks); the
   [kľakanica](architecture/winter-and-night.md#the-kľakanica), who sometimes hunts the player after midnight; and at night groups who drink, sit and chat, mainly at the church, the culture house and U Čermáka.

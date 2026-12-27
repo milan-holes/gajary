@@ -63,7 +63,7 @@ describe('doorbells', () => {
   it('hang at doors and at gates, where one can reach them', () => {
     const doors = world.bells.filter((b) => !b.gate);
     // Most houses are entered from the yard; their bell hangs at the gate
-    expect(doors.length).toBeGreaterThan(150);
+    expect(doors.length).toBeGreaterThan(90);
     expect(world.bells.length - doors.length).toBeGreaterThan(500);
     const free = doors.filter((b) => !world.resolveCircleCollision(b.x, b.z, 0.2).hit).length;
     expect(free / doors.length).toBeGreaterThan(0.85);

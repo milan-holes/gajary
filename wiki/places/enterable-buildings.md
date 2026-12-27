@@ -3,7 +3,7 @@ title: "Buildings you can enter"
 type: place
 summary: "Church, U Čermáka, Pizzeria Kino, the house one can buy, COOP shops, school, culture house, Dom smútku, Matelko and the football ground: what is known about the inside, what is invented, how rooms are built."
 updated: 2026-12-27
-tracks: [src/world/Interiors.ts, src/world/Shell.ts, src/world/Venues.ts, src/world/ChurchInterior.ts, src/gameplay/Bars.ts, src/gameplay/BarRules.ts, src/world/School.ts, src/world/Shops.ts, src/gameplay/Shopping.ts, src/gameplay/ShopRules.ts]
+tracks: [src/world/Interiors.ts, src/world/Shell.ts, src/world/Venues.ts, src/world/ChurchInterior.ts, src/gameplay/Bars.ts, src/gameplay/BarRules.ts, src/world/Shops.ts, src/gameplay/Shopping.ts, src/gameplay/ShopRules.ts]
 ---
 
 # Buildings you can enter
@@ -13,19 +13,25 @@ tracks: [src/world/Interiors.ts, src/world/Shell.ts, src/world/Venues.ts, src/wo
 | Spoločenský dom (`hall`) | Foyer, library, kitchen, ballroom, stage 1.05 m high with steps | It has a hall with a stage used for balls, the village library (moved there) and a kitchen renovated in 2025 |
 | Dom smútku (`farewell`) | Hall with pews, lectern, bier, cross, wreaths | Its use |
 | Matelko (`pub`) | Bar, tables, scarves, window to the pitch | It is the pub in the football club's building; [beer and the contest](../architecture/minigames.md) are invented |
-| Základná škola (`schoolLobby`, `schoolLink`, `school`) | Lobby, corridor, three classrooms, computer room, cloakroom, staff room; ground floor of the north wing only | Outlines, heights and how the parts join |
+| [Základná škola](school.md) (`schoolLobby`, `schoolLink`, `school`, `schoolSouth`, `schoolSouthDoor`, `schoolWalk`, `canteen`) | Both wings, covered walk and canteen, ground floors: classrooms, library, language and computer rooms, club, workshop, special class, cloakrooms | Outlines, heights of the wings; which rooms exist was read |
 | Gym (`gymChanging`, `gym`) | Changing rooms, hall with baskets and wall bars | Its use and outline |
 | Stand (`stand`) | Four rows of benches and the walkway behind them can be climbed | Outline, roof, benches, colours ([pictures](../sources/web-pictures.md)); the changing rooms stay closed |
 | Shed (`shed`) | Open to the pitch, 18 long tables with benches, stage, counter | [Observed](stadium.md); places of the tables estimated |
 | COOP Jednota, Hlavná and Záhradná (`coop`, `coopEast`) | Shelves, cooled drinks, bread, fruit, tills with a shop assistant | Outline, height, windows and doors; the inside is a **guess** after shops of this kind |
 | Church (`church`) | Entrance under the tower, nave, sanctuary, high altar, side altars, pulpit, pews, organ gallery | See [below](#the-church) |
-| Hostinec U Čermáka (`cermak`) | Counter, tables, landlord; beer, wine, borovička, Kofola, pickled sausage | Outline, height; the inside is a **guess** |
+| Hostinec U Čermáka (`cermak`) | Counter, tables, landlord; beer, wine, borovička, Kofola, pickled sausage | Outline, height, entrance: see [below](#u-čermáka); the inside is a **guess** |
 | Pizzeria Kino (`kino`) | Counter with oven, tables, pizza | Outline, height, former cinema; the inside is a **guess** |
 | House in Pivovar (`home`) | Bed, kitchen, sofa, television, see [Own house](home-market-fields.md) | Outline, height; the inside is a **guess** |
 | Butcher U Býka (`butcher`) | Counter, hanging sausages, butcher | Its sign on the building of the COOP; which door is its own is a **guess** |
 
 Outlines and heights are measured. **Layouts and furniture are guesses.** Uses come from the
 [municipal website](../sources/municipality-website.md), which has no floor plans.
+
+## U Čermáka
+
+The user wrote on 2026-12-27 that one goes in from the other street. The address register of 2021 (through OpenStreetMap) says Záhorácka 54, [Waze](https://www.waze.com/live-map/directions/sk/bratislavsky-kraj/gajary/u-cermaka?to=place.ChIJ5UNnzTHdbEcRfCbI0oEu7R8) says 54 Hlavná.
+**Hlavná holds:** the neighbours are Hlavná 50 and 52, the pub's point in OpenStreetMap lies on the south annex, and the aerial photo of 2020 shows a covered terrace with paved ground and a table with a round shade there, none on Záhorácka. The builder sets it in `STREETS`.
+The annex 7000001719 is now an open terrace (`terrace` in `Venues.ts`) with the door behind it. Its outline, height and red gabled roof are measured; posts, boards, tables and sign are a **guess** until a photograph can be seen. [Orly Gastronómie](https://www.orlygastronomie.eu/profile-94936-u-cermaka) gives Hlavná 54 too, without a photo of the house. On 2026-12-27 Restaurant Guru and Waze, which have photos, answered with a robot check, so none was seen. It is open daily 11:00 to 22:00 by Waze; the game does not close it.
 
 ## The church
 

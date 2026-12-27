@@ -19,7 +19,6 @@ was made by searching the code for each item on 2026-12-25; "no trace" means the
 | Where the autocross was held | Not known to us | Gajarské noviny 1-2/2015 |
 | Wall painting | Pivovar, near (-1091, 287) | OSM; no picture of it |
 | Grass-block parking and hardened verge by the school pavement (2026) | School | Municipality |
-| Bicycle shelters with planted roofs at the school (2023, 2025) | School | Municipality |
 | Outdoor classroom of the kindergarten (2025) | Kindergarten | Municipality |
 | Teaching trail "Jantárová cesta", 175 m with 4 boards (2025) | Place not known to us | Municipality |
 
@@ -38,15 +37,16 @@ was made by searching the code for each item on 2026-12-25; "no trace" means the
 - Height of the church tower: 50 m from a photo, 60 m on the municipal board. See [Pictures on the web](sources/web-pictures.md).
 - Installing the game has not been tried on a real phone. See [Offline app](architecture/offline-app.md).
 - Frame rate on a real phone has never been measured, only [draw calls](architecture/rendering-performance.md).
+- 32 of about 2,000 sheds and annexes stand so close to other buildings that their door leads into a gap one cannot stand in; 22 more behind a fence. 26 houses have two windows or fewer, because their free walls are short.
 
 ## Questions for someone who knows Gajary
 
-- Which houses on 1. mája and Mládežnícka still look wrong, and how? Roofs of ten on Mládežnícka were corrected from the air on 2026-12-27; their fronts are still by rule, as only [two corners](places/streets.md#the-two-photographed-corners) are on a picture. The report button in the game writes down the place.
-- What does the [church](places/enterable-buildings.md#the-church) look like inside, and U Čermáka and Pizzeria Kino? On which days is the [market](places/home-market-fields.md#market), and what is sold?
+- Which houses on 1. mája and Mládežnícka still look wrong, and how? Roofs of ten on Mládežnícka were corrected from the air on 2026-12-27; garages and gates follow [the paving seen from the air](data/ways-in.md), windows and colours are still by rule, as only [two corners](places/streets.md#the-two-photographed-corners) are on a picture. The report button in the game writes down the place.
+- What does the [church](places/enterable-buildings.md#the-church) look like inside, and U Čermáka and Pizzeria Kino? What does the terrace of U Čermáka look like from the street? On which days is the [market](places/home-market-fields.md#market), and what is sold?
 - What does the [shooting range](places/shooting-range.md) look like today? The pictures end in 2016.
 - Do the words of [Záhoráčtina](sources/zahorie-dialect.md) sound right?
 - Which fish are caught in Špek and Habán, and are there storks, geese or other animals one should meet?
-- How do the school, the COOP shops and the culture house look inside?
+- How do the [school](places/school.md), the COOP shops and the culture house look inside? Which wing of the school is for which level, and has the rebuilding of its sports ground tendered in June 2026 been done?
 - Is there a footbridge at the eastern end of the dam at [Špek](places/spek.md)?
 - How do the culture house, Dom smútku and the Matelko pub look inside? The [layouts](places/enterable-buildings.md) are invented.
 - Is "Habán" the two ponds in Pivovar (OSM calls them so), or did you mean another place?

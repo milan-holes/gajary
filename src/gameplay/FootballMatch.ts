@@ -3,7 +3,7 @@ import { Humanoid, villagerLook, type Look } from '../entities/Humanoid';
 import { GRASS, PITCH } from '../world/Stadium';
 import { type Football, fromPitch, onPitch } from './Football';
 import { turnTo } from './Fight';
-import { FORMATION, MATCH_SECONDS, bestPass, dir, restart, reward, station, type Side, type Spot } from './MatchRules';
+import { FORMATION, LONG, MATCH_SECONDS, SHORT, bestPass, dir, highBall, restart, reward, slideMeets, station, type Side, type Spot } from './MatchRules';
 
 /**
  * Our kit in the colours of the club, blue and red: the royal blue shirt with red trim and the blue socks are read from photographs of 2019. The shorts
@@ -23,6 +23,8 @@ interface Footballer extends Spot {
   /** Seconds until they may touch the ball again. */
   wait: number;
   kicking: number;
+  /** Seconds since a sliding tackle took the legs away; 0 on their feet. */
+  tumble: number;
   /** Takes the place of the player while the player only watches. */
   extra: boolean;
 }
@@ -30,12 +32,14 @@ interface Footballer extends Spot {
 export interface MatchEvents {
   kick: () => void;
   whistle: () => void;
-  note: (kind: 'throw' | 'corner' | 'goalkick', side: Side) => void;
+  note: (kind: 'throw' | 'corner' | 'goalkick' | 'foul', side: Side) => void;
   end: (home: number, guests: number, reward: number) => void;
 }
 
 /** Chance to win the ball at one attempt. */
 const TACKLE = 0.3;
+/** Seconds a tackled player needs to be up again, and seconds the ball rests after a goal, for the celebration. */
+const TUMBLE = 1.7, PARTY_TIME = 5.5;
 
 /** Where the player signs up: by the touchline on the side of the stand. */
 export const SIGN_UP = fromPitch(8, -28.4);
@@ -57,6 +61,10 @@ export class FootballMatch {
   private kickOffFor: Side = 0;
   private wasCelebrating = false;
   private player: Spot = { along: 0, across: 0 };
+  /** Who touched the ball last, `null` for the player, and around whom the team gathers after a goal. */
+  private lastMan: Footballer | null = null;
+  private party: { side: Side; hero: Footballer | null } | null = null;
+  private slid = false;
 
   constructor(private readonly ball: Football, private readonly on: MatchEvents) {
     this.ring = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.07, 6, 36), new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.85 }));
@@ -119,7 +127,7 @@ export class FootballMatch {
       const look = villagerLook(200 + side * 40 + index * 2);
       const body = new Humanoid({ ...look, height: 1.72 + ((index * 5 + side * 3) % 7) * 0.025, girth: 0.97, hairStyle: look.hairStyle === 'cap' ? 'short' : look.hairStyle, ...kit, ...(index === 0 ? KEEPERS[side] : {}) });
       this.group.add(body.root);
-      this.men.push({ side, index, body, along: 0, across: 0, yaw: 0, phase: index, speed: 0, wait: 0, kicking: 0, extra: side === 0 && index === FORMATION.length - 1 });
+      this.men.push({ side, index, body, along: 0, across: 0, yaw: 0, phase: index, speed: 0, wait: 0, kicking: 0, tumble: 0, extra: side === 0 && index === FORMATION.length - 1 });
     });
   }
 
@@ -129,9 +137,10 @@ export class FootballMatch {
       m.along = f.along * d;
       m.across = f.across * d;
       m.yaw = PITCH.yaw + (m.side ? Math.PI : 0);
-      m.wait = m.kicking = m.speed = 0;
+      m.wait = m.kicking = m.speed = m.tumble = 0;
       m.body.root.visible = this.friendly || !m.extra;
     }
+    this.party = null;
     this.ball.place(PITCH.x, PITCH.z);
     this.free = { side: this.kickOffFor, time: 4 };
     this.lastTouch = this.kickOffFor;
@@ -141,6 +150,7 @@ export class FootballMatch {
   /** The player touched the ball. */
   public touched(): void {
     this.lastTouch = 0;
+    this.lastMan = null;
     this.free = null;
   }
 
@@ -149,14 +159,69 @@ export class FootballMatch {
     const by: Side = end > 0 ? 0 : 1;
     this.score[by]++;
     this.kickOffFor = by === 0 ? 1 : 0;
+    this.party = { side: by, hero: this.lastMan?.side === by ? this.lastMan : null };
+    // An own goal is nobody's glory: they gather round the first in the attack
+    if (!this.party.hero && (by === 1 || this.friendly || this.lastMan)) this.party.hero = this.men.find((m) => m.side === by && m.index === 4)!;
+    this.ball.linger(PARTY_TIME);
     this.on.whistle();
   }
 
-  /** Pass by the player: to the mate they look at, else straight ahead. */
+  /** The guests have the ball: Q goes in for it instead of passing. */
+  public get theirs(): boolean {
+    return this.lastTouch === 1 && !this.ball.held;
+  }
+
+  /** A slide begins; it counts once. */
+  public slide(): void {
+    this.slid = false;
+  }
+
+  /** Every frame of a slide: does the foot meet the ball, or the legs of an opponent? */
+  public sliding(x: number, z: number, yaw: number): 'ball' | 'foul' | null {
+    if (!this.running || this.slid || this.ball.celebrating || this.out > 0 || this.free?.side === 1) return null;
+    const at = onPitch(x + Math.sin(yaw) * 0.75, z + Math.cos(yaw) * 0.75), foes = this.men.filter((m) => m.side === 1 && !m.tumble);
+    const { what, foe } = slideMeets(at, onPitch(this.ball.pos.x, this.ball.pos.z), this.ball.pos.y, foes);
+    if (!what) return null;
+    this.slid = true;
+    const man = foes[foe] as Footballer | undefined;
+    if (man) man.tumble = 0.001;
+    if (what === 'ball') {
+      // It stays near, so that one can pick it up after getting to one's feet
+      this.ball.kick(Math.sin(yaw) * 5, 0.6, Math.cos(yaw) * 5);
+      this.touched();
+      this.on.kick();
+      // Beaten, all of them near
+      for (const m of foes) if (Math.hypot(m.along - at.along, m.across - at.across) < 3) m.wait = Math.max(m.wait, 1.3);
+      return what;
+    }
+    const inside = (v: number, most: number) => Math.max(-most, Math.min(most, v));
+    const spot = fromPitch(inside(man!.along, PITCH.halfLength - 1), inside(man!.across, PITCH.halfWidth - 1));
+    this.ball.place(spot.x, spot.z);
+    this.ball.shy(2.5);
+    this.free = { side: 1, time: 5 };
+    this.lastTouch = 1;
+    this.lastMan = man!;
+    this.on.whistle();
+    this.on.note('foul', 1);
+    return what;
+  }
+
+  /** Long pass through the air to the mate the player looks at, else thirty metres ahead. */
+  public passLong(x: number, z: number, yaw: number): void {
+    const from = onPitch(x, z), rel = yaw - PITCH.yaw, aim = { along: Math.cos(rel), across: Math.sin(rel) };
+    const mates = this.men.filter((m) => m.side === 0 && !m.extra), to = bestPass(from, aim, mates, this.men.filter((m) => m.side === 1), 0, LONG);
+    const at = to >= 0 ? { along: mates[to].along + 2, across: mates[to].across } : { along: from.along + aim.along * 30, across: from.across + aim.across * 30 };
+    const ball = onPitch(this.ball.pos.x, this.ball.pos.z), a = at.along - ball.along, c = at.across - ball.across, d = Math.hypot(a, c) || 1, { power, lift } = highBall(d);
+    this.shoot(a / d, c / d, power, lift);
+    this.touched();
+    this.on.kick();
+  }
+
+  /** Short pass by the player along the ground: to the mate they look at, else straight ahead. */
   public pass(x: number, z: number, yaw: number): void {
     const from = onPitch(x, z), rel = yaw - PITCH.yaw;
     const mates = this.men.filter((m) => m.side === 0 && !m.extra);
-    const to = bestPass(from, { along: Math.cos(rel), across: Math.sin(rel) }, mates, this.men.filter((m) => m.side === 1), 0);
+    const to = bestPass(from, { along: Math.cos(rel), across: Math.sin(rel) }, mates, this.men.filter((m) => m.side === 1), 0, SHORT);
     if (to >= 0) this.send(mates[to].along + 1.5, mates[to].across, from);
     else this.ball.kick(Math.sin(yaw) * 11, 0.4, Math.cos(yaw) * 11);
     this.touched();
@@ -233,10 +298,17 @@ export class FootballMatch {
     const dead = this.ball.celebrating || this.out > 0;
     const chasers = [0, 1].map((side) => {
       if (dead || (this.free && this.free.side !== side) || (side === 0 && playerOnBall)) return null;
-      return men.filter((m) => m.side === side && m.index > 0).reduce((p, q) => (Math.hypot(p.along - ahead.along, p.across - ahead.across) < Math.hypot(q.along - ahead.along, q.across - ahead.across) ? p : q));
+      return men.filter((m) => m.side === side && m.index > 0 && !m.tumble).reduce((p, q) => (Math.hypot(p.along - ahead.along, p.across - ahead.across) < Math.hypot(q.along - ahead.along, q.across - ahead.across) ? p : q));
     });
 
     for (const m of men) {
+      if (m.tumble) {
+        m.tumble += dt;
+        m.speed = 0;
+        if (m.tumble > TUMBLE) m.tumble = 0;
+        continue;
+      }
+      if (this.ball.celebrating && this.party?.side === m.side && this.cheer(m, dt)) continue;
       const d = dir(m.side);
       m.wait = Math.max(0, m.wait - dt);
       m.kicking = Math.max(0, m.kicking - dt);
@@ -289,10 +361,31 @@ export class FootballMatch {
       const p = fromPitch(m.along, m.across);
       m.body.setDetail(Math.hypot(m.along - this.player.along, m.across - this.player.across) < 13);
       m.body.root.position.set(p.x, GRASS, p.z);
-      m.body.root.rotation.y = m.yaw;
+      m.body.root.rotation.set(0, m.yaw, 0, 'YXZ');
+      if (m.tumble) {
+        const k = Math.min(1, m.tumble / 0.35, (TUMBLE - m.tumble) / 0.5);
+        m.body.fall(k);
+        // Forward over the leg that is in the way
+        m.body.root.position.y += 0.16 * k;
+        m.body.root.rotation.x = (Math.PI / 2) * k;
+        continue;
+      }
       m.body.walk(m.phase, m.speed, dt);
+      if (this.ball.celebrating && this.party?.side === m.side && m.speed < 1.2) m.body.dance(m.phase * 0.3 + m.index, true);
       if (m.kicking > 0) m.body.kick(1 - m.kicking / 0.32);
     }
+  }
+
+  /** After a goal: the scorer runs towards the corner flag, the others after them, and there they jump for joy. The keeper stays. */
+  private cheer(m: Footballer, dt: number): boolean {
+    if (m.index === 0) return false;
+    const { hero, side } = this.party!, d = dir(side);
+    if (m === hero) this.run(m, { along: d * (PITCH.halfLength - 7), across: Math.sign(m.across || 1) * (PITCH.halfWidth - 6) }, 6, dt);
+    else {
+      const to: Spot = hero ?? this.player, turn = m.index * 1.25;
+      this.run(m, { along: to.along + Math.cos(turn) * 1.7, across: to.across + Math.sin(turn) * 1.7 }, 7.6, dt);
+    }
+    return true;
   }
 
   private run(m: Footballer, to: Spot, pace: number, dt: number): void {
@@ -316,6 +409,7 @@ export class FootballMatch {
   private touch(m: Footballer, ball: Spot): void {
     const d = dir(m.side);
     this.lastTouch = m.side;
+    this.lastMan = m;
     this.free = null;
     m.wait = 0.45;
     const foes = this.squad.filter((o) => o.side !== m.side).map((o): Spot => o);

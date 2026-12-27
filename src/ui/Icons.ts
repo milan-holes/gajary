@@ -1,6 +1,6 @@
 /** What the button for "use" does at the moment, and what the others change to. */
 export type Icon =
-  | 'target' | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'dog' | 'wake'
+  | 'target' | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'longPass' | 'tackle' | 'party' | 'dog' | 'wake'
   | 'heart' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag' | 'dance' | 'talk' | 'basket' | 'enter' | 'key' | 'tv' | 'skate' | 'puck';
 
 /**
@@ -29,6 +29,9 @@ export const ICONS: Record<Icon, { sign: string; draw: string }> = {
   beer: { sign: '🍺', draw: '<path d="M6 9v11h9V9M15 11h2.500a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H15M9 12v5M12 12v5M5.5 9a2.5 2.5 0 0 1 2-4 3.5 3.5 0 0 1 6-.500A2.5 2.5 0 0 1 15.5 9z"/>' },
   ride: { sign: '🎡', draw: '<path d="M3 9 12 3l9 6zM12 9v11M7 20h10M5 9v5M19 9v5M8.5 9v3M15.5 9v3"/><circle cx="5" cy="15" r="1"/><circle cx="19" cy="15" r="1"/>' },
   ball: { sign: '⚽', draw: '<circle cx="12" cy="12" r="9"/><path d="m12 8 3.8 2.8-1.5 4.400H9.700l-1.5-4.400zM12 8V3.500M15.8 10.800l4.5-1.500M14.3 15.200l2.8 4M9.7 15.200l-2.8 4M8.2 10.8 3.7 9.3"/>' },
+  longPass: { sign: '⚽', draw: '<circle cx="4.5" cy="18" r="2.5"/><path d="M6.500 14C9 6 15 4 20 11M20 5.500V11h-5.500"/>' },
+  tackle: { sign: '🦵', draw: '<circle cx="5" cy="9" r="2"/><path d="M6.500 12 10 16l5-1 6 3M10 16l2 3.500M7 13l-3 3M2 21h13"/><circle cx="20" cy="12.500" r="1.800"/>' },
+  party: { sign: '🎉', draw: '<circle cx="12" cy="6" r="2.200"/><path d="M12 9v6M12 10.500 6 4M12 10.500 18 4M12 15l-3 6M12 15l3 6"/>' },
   pass: { sign: '⚽', draw: '<circle cx="6.5" cy="16" r="3.5"/><path d="M11 13 20 5M14 5h6v6"/>' },
   dog: { sign: '🐕', draw: '<ellipse cx="6" cy="11" rx="1.6" ry="2.2"/><ellipse cx="10" cy="6.5" rx="1.6" ry="2.3"/><ellipse cx="14.5" cy="6.5" rx="1.6" ry="2.3"/><ellipse cx="18.5" cy="11" rx="1.6" ry="2.2"/><path d="M12.2 11.500c-2.5 0-5 3.3-5 5.7 0 3 3 2 5 2s5 1 5-2c0-2.4-2.5-5.7-5-5.700z"/>' },
   wake: { sign: '😴', draw: '<path d="M4 13h6l-6 7h6M13 4h7l-7 8h7"/>' },

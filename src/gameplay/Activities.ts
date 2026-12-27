@@ -30,6 +30,7 @@ import { Feasts } from './feasts/Feasts';
 import { Klakanica } from './Klakanica';
 import { Winter } from './Winter';
 import { Range } from './Range';
+import { SchoolSports } from './SchoolSports';
 import { Rides, TICKET, fairOpen, type Steering } from './Rides';
 
 /** What the activities need from the game around them. */
@@ -78,6 +79,7 @@ export class Activities {
   public readonly market: Market;
   public readonly fields: Fields;
   public readonly range: Range;
+  public readonly sports: SchoolSports;
   private readonly bells: Doorbells;
   private readonly gossips: Gossips;
   /** Seconds until the police mind drunken driving again. */
@@ -139,6 +141,11 @@ export class Activities {
       shot: (loud, smoke) => sound.playShot(loud, smoke),
       track: (event, data) => host.track(event, data),
     });
+    this.sports = new SchoolSports({
+      banner: (title, text, ms) => host.banner(title, text, ms),
+      sound: (what) => (what === 'done' ? sound.playMissionComplete() : sound.playBeep(what === 'go')),
+      track: (event, data) => host.track(event, data),
+    });
     this.gossips = new Gossips(world, {
       reward: (euros, hp) => {
         host.cash += euros;
@@ -198,7 +205,7 @@ export class Activities {
 
   /** A minigame is running. */
   public get busy(): boolean {
-    return this.race.running || this.beer.contest !== null || this.rides.on !== null || this.feasts.busy || this.home.busy || this.range.on || this.winter.game !== null;
+    return this.race.running || this.beer.contest !== null || this.rides.on !== null || this.feasts.busy || this.home.busy || this.range.on || this.winter.game !== null || this.sports.running;
   }
 
   private bar(x: number, z: number): boolean {
@@ -213,6 +220,7 @@ export class Activities {
     if (this.rides.on) return this.getOff();
     if (this.range.use(x, z)) return true;
     if (this.feasts.use(x, z) || this.daily.use(x, z) || this.winter.use(x, z)) return true;
+    if (this.sports.use(x, z)) return true;
     const ride = this.rides.near(x, z);
     if (ride) return this.getOn(ride);
     const race = this.races.find((r) => r.near(x, z));
@@ -419,6 +427,7 @@ export class Activities {
     else if (this.range.on) return this.range.leave();
     else if (this.feasts.busy) return this.feasts.leave();
     else if (this.winter.game) this.winter.leave();
+    else if (this.sports.running) this.sports.stop();
     else return;
     if (!quiet) this.host.banner(tr('HRA UKONČENÁ', 'GAME ABANDONED'), tr('Skúsiť to môžeš kedykoľvek znova', 'You can try again any time'), 2000);
   }
@@ -452,6 +461,7 @@ export class Activities {
     this.daily.update(dt, host.hour, me, this.feasts.now?.feast ?? null);
     this.winter.update(dt, { ...me, yaw: this.peds.state.yaw }, host.hour, host.free);
     this.klakanica.update(dt, host.day, host.hour, { ...me, yaw: this.peds.state.yaw, outside: host.free && !this.world.roomAt(me.x, me.z), busy: this.busy || host.occupied || this.feasts.now !== null });
+    this.sports.update(dt, me, this.peds.state.y - this.world.floorHeight(me.x, me.z), host.free);
     this.shopping.update(dt, me);
     this.bars.update(dt, me);
     if (this.range.on && (vehicle || (!this.range.aiming && Math.hypot(steering.x, steering.z) > 0.3))) this.range.leave();
@@ -501,7 +511,7 @@ export class Activities {
       const house = ring && this.world.addresses.near(ring.x, ring.z, undefined, 16);
       return ring ? { use: 'bell', text: `${tr('Zazvoniť', 'Ring the bell')}${house ? ` — ${house.street} ${house.num}` : ''}` } : null;
     }
-    const feast = this.feasts.prompt(x, z) ?? this.range.prompt(x, z) ?? this.daily.prompt(x, z) ?? this.winter.prompt(x, z);
+    const feast = this.feasts.prompt(x, z) ?? this.range.prompt(x, z) ?? this.daily.prompt(x, z) ?? this.winter.prompt(x, z) ?? this.sports.prompt(x, z);
     if (feast) return feast;
     const ride = this.rides.near(x, z);
     if (ride) return { use: ride.plan.id === 'coaster' ? 'coaster' : 'ride', text: `${tr(ride.plan.sk, ride.plan.en)} — ${fairOpen(this.host.hour) ? tr('odviezť sa (€2)', 'have a ride (€2)') : tr('otvorené 10:00 – 22:00', 'open 10:00 – 22:00')}` };
@@ -546,7 +556,7 @@ export class Activities {
   }
 
   public panel(): PanelState | null {
-    return this.home.panel() ?? this.winter.panel() ?? this.range.panel() ?? this.beer.panel(touchOn()) ?? this.race.panel(touchOn()) ?? this.fields.panel() ?? this.gossips.panel() ?? this.rides.panel() ?? this.feasts.panel();
+    return this.home.panel() ?? this.winter.panel() ?? this.sports.panel() ?? this.range.panel() ?? this.beer.panel(touchOn()) ?? this.race.panel(touchOn()) ?? this.fields.panel() ?? this.gossips.panel() ?? this.rides.panel() ?? this.feasts.panel();
   }
 
   /** Tables, benches and tractors in the list of places to travel to. */

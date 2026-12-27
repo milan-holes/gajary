@@ -259,8 +259,10 @@ describe('customs, rides and what else is new', () => {
       // Stars left over from the customs before would bring officers, whose shouting covers the wishes
       g.wantedLevel = 0;
       g.dayNight.set(23.95);
-      window.pass(6);
-      return { hint, paid, own, later: g.dayNight.day - eve, still: g.activities.feasts.now === now, flying: now.works!.flying, banner: /NOVÝ ROK/i.test(banner() ?? '') };
+      // Any other message may follow the wishes, so look every second
+      let wished = false;
+      for (let k = 0; k < 6; k++) { window.pass(1); wished ||= /NOVÝ ROK/i.test(banner() ?? ''); }
+      return { hint, paid, own, later: g.dayNight.day - eve, still: g.activities.feasts.now === now, flying: now.works!.flying, banner: wished };
     });
     expect(r).toMatchObject({ hint: 'rocket', paid: 5, later: 1, still: true, banner: true });
     expect(r.own).toBeGreaterThanOrEqual(4);
@@ -604,6 +606,92 @@ describe('customs, rides and what else is new', () => {
       return out;
     });
     expect(r).toEqual([true, 'skate', true, 'puck', true, true, true, null, true, false, false, true]);
+  });
+
+  it('slides for the ball, passes long and celebrates a goal in a match', async () => {
+    const r = await page.evaluate(() => {
+      type Man = { side: number; index: number; along: number; across: number; tumble: number; wait: number };
+      const g = window.game as unknown as Record<string, never> & {
+        startMatch(): void; abandonMatch(): void; command(c: string): void; cash: number; dayNight: { set(h: number): void };
+        match: { running: boolean; theirs: boolean; men: Man[]; score: number[]; player: { along: number; across: number }; free: null; lastTouch: number };
+        football: { held: boolean; pos: { x: number; y: number; z: number }; place(x: number, z: number): void; kick(x: number, y: number, z: number): void };
+        playerPeds: { state: { x: number; z: number; yaw: number }; grounded: boolean };
+      };
+      g.dayNight.set(12);
+      g.startMatch();
+      window.pass(0.2);
+      const s = g.playerPeds.state, prompt = () => document.getElementById('interaction-prompt')!.textContent, yaw = s.yaw;
+      for (const m of g.match.men) m.wait = 60;
+      const ahead = (d: number): [number, number] => [s.x + Math.sin(yaw) * d, s.z + Math.cos(yaw) * d];
+      Object.assign(g.match, { free: null, lastTouch: 1 });
+      g.football.place(...ahead(3.2));
+      window.pass(0.04);
+      const offered = prompt(), theirs = g.match.theirs;
+      g.command('KeyQ');
+      window.pass(0.4);
+      const down = g.playerPeds.grounded, won = !g.match.theirs;
+      window.pass(1.2);
+      g.football.place(...ahead(0.6));
+      window.pass(0.1);
+      const held = g.football.held;
+      g.command('KeyF');
+      window.pass(0.6);
+      const height = g.football.pos.y;
+      return { offered, theirs, down, won, held, high: height > 1.5 };
+    });
+    expect(r.offered).toMatch(/Sklz|Skuz/i);
+    expect(r).toMatchObject({ theirs: true, down: true, won: true, held: true, high: true });
+    // As text: the test runner would rewrite the import
+    await page.evaluate("import('/src/world/Stadium.ts').then((m) => { window.pitch = m.PITCH; })");
+    const party = await page.evaluate(() => {
+      const g = window.game as unknown as { football: { place(x: number, z: number): void; kick(x: number, y: number, z: number): void }; playerPeds: { state: { yaw: number }; grounded: boolean }; command(c: string): void; abandonMatch(): void; match: { score: number[] } };
+      const { pitch: PITCH } = window as unknown as { pitch: { x: number; z: number; yaw: number; halfLength: number } };
+      const s = Math.sin(PITCH.yaw), c = Math.cos(PITCH.yaw), d = PITCH.halfLength - 1;
+      g.football.place(PITCH.x + s * d, PITCH.z + c * d);
+      g.football.kick(s * 12, 0.3, c * 12);
+      window.pass(0.4);
+      const hint = document.getElementById('interaction-prompt')!.textContent;
+      g.command('KeyF');
+      window.pass(0.5);
+      const kneels = g.playerPeds.grounded, score = g.match.score[0];
+      g.abandonMatch();
+      window.pass(3);
+      return { hint, kneels, score };
+    });
+    expect(party.hint).toMatch(/Osláv|Osuáv/i);
+    expect(party).toMatchObject({ kneels: true, score: 1 });
+  });
+
+  it('asks once about a new version, and not in the middle of something', async () => {
+    await page.evaluate("import('/src/offline.ts').then((m) => { window.stored = m.app; })");
+    const r = await page.evaluate(() => {
+      const { stored: app } = window as unknown as { stored: { fresh: boolean } };
+      const g = window.game as unknown as { updates: { update(dt: number, calm: boolean): void; isOpen(): boolean }; paused(): boolean };
+      app.fresh = true;
+      g.updates.update(60, false);
+      const waits = !g.updates.isOpen();
+      g.updates.update(3, true);
+      const asks = g.updates.isOpen() && g.paused();
+      document.getElementById('btn-update-later')!.click();
+      g.updates.update(3, true);
+      const once = !g.updates.isOpen() && !g.paused();
+      return { waits, asks, once };
+    });
+    expect(r).toEqual({ waits: true, asks: true, once: true });
+  });
+
+  it('times a lap on the school track and lets one into the south wing and the canteen', async () => {
+    const r = await page.evaluate(() => {
+      const { game: g } = window, w = g as unknown as { world: { roomAt(x: number, z: number): { id: string } | null }; interact?: () => void };
+      Object.assign(g.dayNight, { day: 2 }).set(17);
+      const at = (x: number, z: number): [number, number] => [159.04 + x * 0.9595 - z * 0.2818, -12.48 + x * 0.2818 + z * 0.9595];
+      const rooms = [at(10, 41.5), at(-9, 25)].map((p) => { g.fastTravel(...p, ''); window.pass(0.4); const s = g.playerPeds.state; return w.world.roomAt(s.x, s.z)?.id; });
+      // The start line lies on the west side of the oval
+      const yaw = -0.4115, spot = (u: number, v: number): [number, number] => [276.8 + u * Math.cos(yaw) + v * Math.sin(yaw), 38 - u * Math.sin(yaw) + v * Math.cos(yaw)];
+      const flags = [-15.8, 15.8].flatMap((u) => [-7.05, 7.05].map((v) => g.activities.prompt(...spot(u, v))?.use)).filter((q) => q === 'flag').length;
+      return { rooms, flags };
+    });
+    expect(r).toEqual({ rooms: ['schoolSouth', 'canteen'], flags: 1 });
   });
 
   it('has children at school by day, and people with a bottle at the church by night who hit back or run', async () => {

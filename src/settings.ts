@@ -70,6 +70,9 @@ export interface Settings extends Detail {
   bestRace: number;
   /** Best time for three laps of autocross, in seconds. */
   bestAutocross: number;
+  /** Lap of the school track, seconds, and the long jump beside it, metres. */
+  bestLap: number;
+  bestJump: number;
   bestBeer: number;
   /** Best series at the shooting range by gun, see gameplay/RangeRules.ts. */
   bestShots: string;
@@ -105,7 +108,7 @@ function load(): Settings {
     ...PRESETS[autoPreset()], quality: 'auto', lang: 'zah', langPicked: false, adaptive: true, touch: 'auto', sensitivity: 1, fps: false,
     missionBox: true, nightDrunks: false, camera: 'classic',
     hero: 'driver', name: '', spawn: 'church', radio: 0, day: 0, weather: 'auto', satellite: true, zoom: 1,
-    online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestAutocross: 0, bestBeer: 0, bestShots: '', house: false, survey: false,
+    online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestAutocross: 0, bestLap: 0, bestJump: 0, bestBeer: 0, bestShots: '', house: false, survey: false,
   };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Settings>;

@@ -3,7 +3,7 @@ title: "People, missions, football, sound"
 type: architecture
 summary: "Player's character and name, villagers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and generated sound."
 updated: 2026-12-27
-tracks: [src/entities/Climbing.ts, src/entities/Characters.ts, src/entities/Humanoid.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts, src/entities/Drunks.ts, src/gameplay/Fight.ts, src/gameplay/Police.ts, src/entities/Impact.ts, src/gameplay/FootballMatch.ts, src/gameplay/MatchRules.ts, src/ui/Speech.ts]
+tracks: [src/entities/Climbing.ts, src/entities/Stunts.ts, src/entities/Characters.ts, src/entities/Humanoid.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts, src/entities/Drunks.ts, src/gameplay/Fight.ts, src/gameplay/Police.ts, src/entities/Impact.ts, src/gameplay/FootballMatch.ts, src/gameplay/MatchRules.ts, src/ui/Speech.ts]
 ---
 
 # People, missions, football, sound
@@ -78,13 +78,19 @@ health centre restore health. Ten packages are hidden in the village.
 
 ## Football
 
+`Football` is made once per pitch (`Pitch`): one ball at the stadium, one on the [small pitch by the school](../places/school.md#sport). The nearer one counts as `game.football`.
+
 `Football` is a ball on the real [pitch](../places/stadium.md); goals are counted. Since 2026-12-27 it is **carried**, because the user found that one only pushed it: within 1.15 m the feet take it (`held`), it runs half a metre to a
 metre ahead, swings round the player in a turn, and is lost beyond 2.3 m. With the ball one sprints at 8.6 m/s instead of 10.5. Space shoots where one looks, harder the longer it is held (`shotAfter`, full after 0.85 s, shown as a bar), Q
 passes, L or the right mouse button lobs. Vehicles still push it.
 
 **The match** (`FootballMatch.ts`, tactics in `MatchRules.ts`): stand in the green ring by the touchline and press F, or travel to "ŠK Gajary, play a match". Six against six, three
-minutes, throw-ins, corners and goal kicks. Space shoots, Q passes to the mate in front, X gives up. A win pays €300, a draw €100. Opponents are called "guests". Our kit is blue and red after photographs of
+minutes, throw-ins, corners and goal kicks. Space shoots, X gives up.
+Q is a short pass to the mate in front (`SHORT`, up to 27 m), F a long one through the air to somebody far (`LONG`, 17 to 62 m, `highBall`), L a lob. A win pays €300, a draw €100. Opponents are called "guests". Our kit is blue and red after photographs of
 the club, with the shorts [as the user wished](../decisions.md); the guests wear grey and orange. A tackle succeeds three times in ten (`TACKLE`), without which the ball never left midfield. It also holds for the ball at the player's feet, and mates leave it to them.
+
+**Slide tackle:** Q or F without the ball (`theirs`), some five metres feet first (`Stunts.ts`). Ball first wins it and brings down whoever had it; legs only is a foul and a free kick where it happened. It counts once per slide, and getting up
+takes half a second. The guests do not slide. **After a goal** the ball rests 5.5 s: F celebrates, in turn on the knees, as a plane, and jumping; team mates run to the scorer, those of the guests to theirs. All speeds and reaches are a **guess**, tried in the game.
 
 ## Sound
 

@@ -17,13 +17,13 @@ updated: 2026-12-27
 | Obecný úrad; post office behind it | Hlavná 105 (67 in the audit and in mission texts) | 69871598; 7000000532 | `TownHall.ts` |
 | COOP Jednota, centre; butcher U Býka | Hlavná | 69871708 | front, rooms |
 | COOP Jednota, east | Záhradná 38 | 69871937 | front, rooms, parcel lockers beside it |
-| Hostinec U Čermáka | Záhorácka 54 | 69871118 | front, timber pergola |
+| Hostinec U Čermáka | Hlavná 54 | 69871118 | [covered terrace and entrance](enterable-buildings.md#u-čermáka) on Hlavná |
 | Pizzeria Kino, former cinema | Gráfova 1A | 904706064 | front, pergola |
 | DHZO Gajary, fire station | Skuteckého | 69870151 | front, 19.5 m steel hose tower |
 | Spoločenský dom, culture house | Skuteckého 59 | 69871494 | rooms |
 | Zdravotné stredisko, health centre | Skuteckého | 308706278 | data and sign; ice-cream kiosk nearby |
 | Block of flats | Beside the culture house | 1463401347 | data |
-| School, two wings; canteen; gym | Skuteckého | 69870351, 69871633; 1459934438; 69871189 | data; north wing, lobby and gym: rooms |
+| School, two wings; canteen; gym | Skuteckého | 69870351, 69871633; 1459934438; 69871189 | [School page](school.md); all can be entered |
 | Kindergarten | Hlavná 147 | 69872187 | data |
 | Dom smútku, funeral hall | Levárska 19A | 7000002366 | rooms |
 | Stand; shed with tables; Matelko pub | [Stadium](stadium.md) | 69872391; 69872333; 7000001441 | rooms |

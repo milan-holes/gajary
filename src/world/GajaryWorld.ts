@@ -19,6 +19,7 @@ import { buildCemetery } from './Cemetery';
 import { buildChurch } from './Church';
 import { isSacristy } from './ChurchInterior';
 import { buildStadium } from './Stadium';
+import { buildSchoolGrounds } from './SchoolGrounds';
 import { buildFair } from './Fair';
 import { POST_OFFICE, TOWN_HALL, buildTownHall } from './TownHall';
 import { ENTERABLE, ENTERABLE_IDS, buildInteriors, type Door, type Platform, type PubPlan, type Room } from './Interiors';
@@ -883,7 +884,7 @@ export class GajaryWorld {
       const front = (b.street ? this.index.nearestRoad(b.cx, b.cz, 60, (r) => r.drivable && r.name === b.street) : null)
         ?? this.index.nearestRoad(b.cx, b.cz, 60, (r) => r.drivable && r.name !== '');
       addBuilding(b, front, buckets, (x, z) => { const o = this.index.buildingAt(x, z); return o !== null && o !== b; }, OWN_FRONT_IDS.has(b.id), ENTERABLE_IDS.has(b.id),
-        OWN_FRONT_IDS.has(b.id) ? ownFrontOf(this.mapData, b) : null);
+        OWN_FRONT_IDS.has(b.id) ? ownFrontOf(this.mapData, b) : null, (x, z) => this.index.fenceNear(x, z, 0.35));
     }
 
     const t = this.textures;
@@ -1082,6 +1083,10 @@ export class GajaryWorld {
     const ground = new Kit();
     this.group.add(buildStadium(ground, addWall, this.platforms, this.lamps));
     this.group.add(ground.build(1, true));
+
+    const school = new Kit(), details = new Kit();
+    buildSchoolGrounds(school, details, addWall, this.group);
+    this.group.add(school.build(1, true), details.build(2, true));
 
     const fair = new Kit();
     buildFair(fair, addWall, this.platforms, this.lamps, this.textures, this.group);
@@ -1464,7 +1469,7 @@ export class GajaryWorld {
       { x: -76.5, z: -541, label: 'Tribúna ŠK Gajary' },
       { x: -395, z: -644, label: 'WWII Bunker LV/147' },
       { x: 184, z: -992, label: 'WWII Bunker LV/238' },
-      { x: 380, z: 177.3, label: 'Pohostinstvo Čermák' },
+      { x: 389.5, z: 197, label: 'Pohostinstvo Čermák' },
       { x: -386, z: -372.8, label: 'Pohostinstvo Fabiš' },
       { x: 219.8, z: -333.2, label: 'Dom smútku / Levárska' },
     ];

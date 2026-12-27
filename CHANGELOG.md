@@ -40,6 +40,11 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Roe deer, red deer, wild boar and foxes live in the woods by the Morava and by the shooting range, and hamsters on the banks of the ponds. Beware of a sow with her young!
 - On some nights the kľakanica walks through Gajary after midnight. She hunts whoever is still outside: run, or hide indoors or in a car.
 - In the evening and at night groups of people with a bottle sit in front of the church, the community hall and U Čermáka. You can join them for a drink.
+- The school grounds are like the real ones: a running track around a small football pitch, a long-jump pit, a schoolyard, an outdoor classroom and bicycle shelters.
+- Run a timed lap on the school track and do the long jump into the sand; the game remembers your records.
+- You can now enter the second school building and the canteen too: there are new classrooms, a library, a language room, a workshop and the school club.
+- In a football match you can slide tackle, play short and long passes, and celebrate a goal with your team mates.
+- Every hour the game looks for a new version and, in a quiet moment, asks whether to restart or keep playing.
 
 ### Fixed and improved
 
@@ -51,6 +56,11 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Houses, shops and halls that had no windows now have them.
 - Beside the ŠK Gajary stand there is no closed building any more but the open shed with long tables and benches, as in reality. The Matelko terrace and the fans' small stand are there too.
 - The ŠK Gajary footballers play in the colours of the club, blue and red.
+- You enter U Čermáka pub from Hlavná through a covered terrace with tables, not from Záhorácka.
+- Houses all over the village have garages, gates to the yard and driveways where the aerial photos show them; invented front doors are gone and walls towards the street have windows.
+- Fences no longer stand right in front of windows and doors, and yards whose street fence had no gate can now be entered.
+- We checked windows, doors, garages and fences in the whole village: windows no longer face a neighbour's wall, sheds have doors you can get to, and fences do not stand in the way.
+- Paved areas missing from the map were added, such as the large yard on Levárska.
 
 ## 1.1.0 (2026-12-25)
 

@@ -2,13 +2,13 @@
 title: "Plot fences from the cadastre"
 type: data
 summary: "Where fence and garden wall lines come from, how gates and low fronts are decided, and how to remove a wrong fence."
-updated: 2026-12-25
+updated: 2026-12-27
 tracks: [scripts/derive_plot_fences.py, scripts/build_gajary_map.py]
 ---
 
 # Plot fences from the cadastre
 
-Fences stand on the plot boundaries of the state cadastre ([source](../sources/state-survey-data.md)): 6,896 lines with 1,525 gates (2026-12-25, yard fences
+Fences stand on the plot boundaries of the state cadastre ([source](../sources/state-survey-data.md)): 6,811 lines with 1,519 gates (2026-12-27, yard fences
 included). Earlier versions invented fences between houses, which the user noticed as "walls are off".
 
 - `extract` reads the cadastre file into `gajary_parcels.json`; `fences` writes `gajary_plot_fences.json`.
@@ -29,6 +29,8 @@ through each other. On 2026-12-25 this went from 79 crossings to 2, from 187 dou
 - what lies inside a house or along its wall is cut away;
 - a line that runs beside a longer one, or beside a barrier placed after a picture, within 0.9 m is dropped; street fronts stay, they carry the gates;
 - where two cross, stubs shorter than 3 m are dropped.
+
+Since 2026-12-27 no street fence runs along the front of a house within 1.9 m, each [garage and gate](ways-in.md) has a gate in the fence before it, and yards whose street fence had no gate got one (estimated). `keep_ways_free` cuts closed fences that ran along a service lane (nine).
 
 All gates can be [opened in the game](../architecture/minigames.md#gates).
 

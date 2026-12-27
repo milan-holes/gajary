@@ -37,7 +37,7 @@ describe('addresses', () => {
   it('finds a house without accents, by its street or by the register', () => {
     expect(a.find('mladeznicka 30')[0]).toMatchObject({ street: 'Mládežnícka', num: '30' });
     expect(a.find('1. maja 5')[0]).toMatchObject({ street: '1. mája', num: '5' });
-    expect(a.find('383')[0]).toMatchObject({ street: 'Záhorácka', num: '54' });
+    expect(a.find('383')[0]).toMatchObject({ street: 'Hlavná', num: '54' });
     expect(a.find('Štúrova').every((h) => h.street === 'Štúrova')).toBe(true);
     expect(a.find('neznáma 3')).toHaveLength(0);
     const house = a.find('mladeznicka 30')[0];

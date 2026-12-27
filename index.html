@@ -88,7 +88,8 @@
         <div data-en="<span>WASD / Arrows</span> Walk &amp;amp; drive"><span>WASD / Šípky</span> Pohyb &amp; jazda</div>
         <div data-en="<span>F / E</span> Get in / out: car, motorbike, bicycle, scooter, bus"><span>F / E</span> Nastúpiť / vystúpiť: auto, motorka, bicykel, kolobežka, autobus</div>
         <div data-en="<span>Space</span> Handbrake / jump / climb over a wall / shoot the ball"><span>Space</span> Ručná brzda / skok / preliezť múr / strela na bránu</div>
-        <div data-en="<span>Q / Left mouse button</span> Punch, up to four in a row / pass the ball"><span>Q / Ľavé tlačidlo myši</span> Úder päsťou, až štyri za sebou / prihrávka</div>
+        <div data-en="<span>Q / Left mouse button</span> Punch, up to four in a row / short pass / slide tackle in a match"><span>Q / Ľavé tlačidlo myši</span> Úder päsťou, až štyri za sebou / krátka prihrávka / sklz v zápase</div>
+        <div data-en="<span>F with the ball</span> Long pass • after your goal: celebrate, each time differently"><span>F s loptou</span> Dlhá prihrávka • po tvojom góle: osláv ho, zakaždým inak</div>
         <div data-en="<span>L / Right mouse button</span> Kick • stand still facing them = block"><span>L / Pravé tlačidlo myši</span> Kopnúť • stoj čelom k súperovi = kryješ sa</div>
         <div data-en="<span>F at a gate</span> Open or close • <span>U</span> Ring the doorbell"><span>F pri bráne</span> Otvoriť alebo zavrieť • <span>U</span> Zazvoniť</div>
         <div data-en="<span>F at the bar</span> Beer • in Matelko also the drinking contest, on Hlavná the tractor race"><span>F pri výčape</span> Pivo • v Matelku aj pivný súboj, na Hlavnej preteky traktorov</div>
@@ -108,7 +109,7 @@
         <div data-en="<span>Drag on the right</span> Turn the camera"><span>Ťahanie vpravo</span> Otáčanie kamery</div>
         <div data-en="<span>🚗 🚲 🚌</span> Get in • <span>🚪</span> get out"><span>🚗 🚲 🚌</span> Nastúpiť • <span>🚪</span> vystúpiť</div>
         <div data-en="<span>🎣</span> Fishing by the water: hold to wind in, let go when it pulls"><span>🎣</span> Rybačka pri vode: drž a navíjaj, pusti, keď ťahá</div>
-        <div data-en="<span>✊</span> Punch / pass the ball • <span>🦶</span> kick"><span>✊</span> Úder päsťou / prihrávka • <span>🦶</span> kopnúť</div>
+        <div data-en="<span>✊</span> Punch / short pass / slide tackle • <span>🦶</span> kick"><span>✊</span> Úder päsťou / krátka prihrávka / sklz • <span>🦶</span> kopnúť</div>
         <div data-en="<span>🔔 🍺 🐕 …</span> The button shows what it does where you stand"><span>🔔 🍺 🐕 …</span> Tlačidlo ukazuje, čo práve robí tam, kde stojíš</div>
         <div data-en="<span>🎮</span> Show or hide the gamepad"><span>🎮</span> Ukázať alebo skryť gamepad</div>
       </div>
@@ -265,6 +266,16 @@
         <button id="btn-close-news" class="close-btn" aria-label="Zavrieť">✕</button>
       </div>
       <div id="news-body"></div>
+    </div>
+  </div>
+
+  <!-- A new version has been downloaded -->
+  <div id="update-modal" class="modal hidden">
+    <div class="settings-card update-card" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="update-title" aria-describedby="update-text">
+      <h3 id="update-title" data-en="🆕 A new version of the game is here">🆕 Je tu nová verzia hry</h3>
+      <p id="update-text" data-en="It is already downloaded. A restart takes you back to the start screen; your money and a running mission are not kept. You can also restart later with the 🆕 button.">Už je stiahnutá. Reštart ťa vráti na úvodnú obrazovku; peniaze a rozohraná misia sa neuchovajú. Reštartovať môžeš aj neskôr tlačidlom 🆕.</p>
+      <button id="btn-update-now" class="mini-btn wide go" data-en="🔄 Restart now">🔄 Reštartovať teraz</button>
+      <button id="btn-update-later" class="mini-btn wide" data-en="▶ Keep playing">▶ Hrať ďalej</button>
     </div>
   </div>
 

@@ -18,7 +18,11 @@ import { Riders } from './entities/Riders';
 import { WaterLife } from './entities/WaterLife';
 import { BusLine, type LineStop } from './entities/BusLine';
 import { Football, WINDUP, shotAfter } from './gameplay/Football';
+import { turnTo } from './gameplay/Fight';
+import { highBall } from './gameplay/MatchRules';
+import { PARTY } from './entities/Stunts';
 import { FootballMatch, HOME_KIT } from './gameplay/FootballMatch';
+import { SMALL_PITCH } from './world/SchoolGrounds';
 import { PITCH, onGround } from './world/Stadium';
 import { Fishing, LIMIT } from './gameplay/Fishing';
 import { MissionSystem } from './gameplay/MissionSystem';
@@ -47,7 +51,8 @@ import { Navigator, type Goal } from './gameplay/Navigator';
 import { tr, translatePage, type Lang } from './i18n';
 import { CLINIC, SPAWNS } from './places';
 import { MARKET } from './gameplay/MarketRules';
-import { app, install, onApp, restart, startOffline } from './offline';
+import { app, install, later, onApp, restart, startOffline } from './offline';
+import { UpdateWindow } from './ui/UpdateWindow';
 import { CHOICES, SIGN } from './gameplay/WeatherRules';
 import { joinMorava, type MoravaData } from './world/Morava';
 import { joinRange, type RangeData } from './world/ShootingRange';
@@ -81,7 +86,11 @@ class GtaGajaryGame {
   private jolt = 0;
   /** Seconds until a car can hurt again. */
   private bumped = 0;
-  private football!: Football;
+  /** The balls of ŠK Gajary and of the small pitch at the school. */
+  private balls: Football[] = [];
+  private get football(): Football {
+    return this.balls[Math.hypot(this.lastFoot.x - SMALL_PITCH.x, this.lastFoot.z - SMALL_PITCH.z) < 70 && !this.match.running ? 1 : 0];
+  }
   private match!: FootballMatch;
   private animals!: Animals;
   private wildlife!: Wildlife;
@@ -96,6 +105,7 @@ class GtaGajaryGame {
   private activities!: Activities;
   private online = new OnlinePlay();
   private news!: News;
+  private updates!: UpdateWindow;
   private calendar!: CalendarPanel;
   private calm = matchMedia('(prefers-reduced-motion: reduce)');
   /** Seconds since the player was last hit; wounds close slowly after a while. */
@@ -154,6 +164,7 @@ class GtaGajaryGame {
     this.setupSplashListeners();
     this.panel = new SettingsPanel(() => this.started && this.captureMouse(), () => this.online.forget());
     this.news = new News(() => this.started && this.captureMouse());
+    this.updates = new UpdateWindow(() => this.captureMouse());
     this.calendar = new CalendarPanel(() => ({ day: this.dayNight.day, hour: this.dayNight.hour }), (f) => this.visit(f), () => this.started && this.captureMouse());
     bindAnalytics();
     this.sound.tune(settings.radio);
@@ -194,22 +205,16 @@ class GtaGajaryGame {
     document.querySelectorAll<HTMLElement>('[data-spawn]').forEach((p) => p.classList.toggle('active', p.dataset.spawn === settings.spawn));
   }
 
-  /** Offer to install the game, and tell about a new version once it has been downloaded. */
+  /** Offer to install the game, and show that a new version waits. Asking about it in play is up to `updates`; it never starts by itself, because money and the running mission would be gone. */
   private followApp(): void {
     const button = document.getElementById('btn-install')!;
     button.addEventListener('click', () => void install());
     document.getElementById('btn-update')!.addEventListener('click', () => restart());
     document.getElementById('btn-update-hud')!.addEventListener('click', () => this.panel.open('app'));
     document.querySelectorAll('.for-online').forEach((e) => e.classList.toggle('hidden', !ONLINE));
-    let was = app.status;
     onApp(() => {
       button.classList.toggle('hidden', !app.installable);
       for (const id of ['update-note', 'btn-update-hud']) document.getElementById(id)!.classList.toggle('hidden', app.status !== 'update');
-      // Never restart by itself: money and the running mission would be gone
-      if (app.status === 'update' && was !== 'update' && this.started) {
-        this.hud.showBanner(tr('NOVÁ VERZIA HRY', 'NEW VERSION'), tr('Je stiahnutá — reštartuješ ju v nastaveniach ⚙️', 'Downloaded — restart it in the settings ⚙️'), 4000);
-      }
-      was = app.status;
     });
   }
 
@@ -270,8 +275,14 @@ class GtaGajaryGame {
     if (has('satellite')) this.showSatellite();
   }
 
+  /** Nothing is going on that a question would spoil. */
+  private get quiet(): boolean {
+    return !this.match.running && !this.missions.activeMission && !this.wantedLevel && !this.playerPeds.arrested && !this.playerPeds.lying && !this.playerPeds.underAttack && this.knockedOut <= 0
+      && !this.fishing.active && !this.activities.busy && this.shot === null && Math.abs(this.activeVehicle?.speed ?? 0) < 2;
+  }
+
   private paused(): boolean {
-    return this.hud.isOverlayOpen() || this.panel.isOpen() || this.news.isOpen() || this.calendar.isOpen() || this.online.isOpen() || this.survey.isOpen();
+    return this.updates.isOpen() || this.hud.isOverlayOpen() || this.panel.isOpen() || this.news.isOpen() || this.calendar.isOpen() || this.online.isOpen() || this.survey.isOpen();
   }
 
   private showSatellite(): void {
@@ -331,14 +342,15 @@ class GtaGajaryGame {
         this.waterLife.ripples.add(px, pz, what === 'in' ? 2.6 : 1.3, what === 'in' ? 2 : 1.4);
       };
 
-      this.football = new Football(this.world);
-      this.scene.add(this.football.mesh);
-      this.match = new FootballMatch(this.football, {
-        kick: () => Math.hypot(this.lastFoot.x - this.football.pos.x, this.lastFoot.z - this.football.pos.z) < 45 && this.sound.playKick(),
+      const ball = new Football(this.world);
+      this.balls = [ball, new Football(this.world, SMALL_PITCH)];
+      this.scene.add(...this.balls.map((b) => b.mesh));
+      this.match = new FootballMatch(ball, {
+        kick: () => Math.hypot(this.lastFoot.x - ball.pos.x, this.lastFoot.z - ball.pos.z) < 45 && this.sound.playKick(),
         whistle: () => Math.hypot(this.lastFoot.x - PITCH.x, this.lastFoot.z - PITCH.z) < 90 && this.sound.playWhistle(),
         note: (kind, side) => {
-          const what = { throw: tr('AUT', 'THROW-IN'), corner: tr('ROH', 'CORNER'), goalkick: tr('KOP OD BRÁNY', 'GOAL KICK') }[kind];
-          this.hud.showBanner(what, side === 0 ? 'ŠK Gajary' : tr('Hostia', 'Guests'), 1100);
+          const what = { throw: tr('AUT', 'THROW-IN'), corner: tr('ROH', 'CORNER'), goalkick: tr('KOP OD BRÁNY', 'GOAL KICK'), foul: tr('FAUL', 'FOUL') }[kind];
+          this.hud.showBanner(what, kind === 'foul' ? tr('Trafil si nohy, nie loptu — kopú hostia', 'You hit the legs, not the ball — free kick for the guests') : side === 0 ? 'ŠK Gajary' : tr('Hostia', 'Guests'), kind === 'foul' ? 1900 : 1100);
         },
         end: (home, guests, reward) => {
           this.leavePitch();
@@ -528,6 +540,8 @@ class GtaGajaryGame {
 
   private startGame(): void {
     this.sound.init();
+    // The start screen has offered the new version already
+    if (app.status === 'update') later();
     this.started = true;
     document.getElementById('splash-screen')!.classList.add('hidden');
     document.getElementById('hud')!.classList.remove('hidden');
@@ -609,7 +623,7 @@ class GtaGajaryGame {
     this.lastFoot = { x: p.x, z: p.z };
     this.cameraYaw = p.yaw;
     this.playerPeds.changePlayer(HOME_KIT);
-    this.hud.showBanner(`ŠK GAJARY – ${tr('HOSTIA', 'GUESTS')}`, touchOn() ? tr('Tri minúty. Skok = strela, päsť = prihrávka.', 'Three minutes. Jump = shoot, fist = pass.') : tr('Tri minúty. [Space] strela (drž = silnejšia), [Q] prihrávka, [L] oblúkom, [X] koniec.', 'Three minutes. [Space] shoot (hold = harder), [Q] pass, [L] lob, [X] give up.'), 4200);
+    this.hud.showBanner(`ŠK GAJARY – ${tr('HOSTIA', 'GUESTS')}`, touchOn() ? tr('Tri minúty. Skok = strela; ostatné tlačidlá ukazujú prihrávky, sklz aj oslavu.', 'Three minutes. Jump = shoot; the other buttons show passes, slide tackle and celebration.') : tr('Tri minúty. [Space] strela (drž = silnejšia), [Q] krátka a [F] dlhá prihrávka, bez lopty sklz, [X] koniec.', 'Three minutes. [Space] shoot (hold = harder), [Q] short and [F] long pass, without the ball a slide tackle, [X] give up.'), 4200);
   }
 
   private leavePitch(): void {
@@ -630,19 +644,56 @@ class GtaGajaryGame {
     const { x, z } = this.playerPeds.state;
     if (this.fishing.active) return this.pullRod();
     if (this.match.running) {
-      if (this.football.held || this.football.near(x, z, 1.9)) {
+      if (this.glory > 0) return this.celebrate();
+      if (this.withBall(x, z)) {
         if (what === 'kick') this.lob();
         else this.match.pass(x, z, this.cameraYaw);
         this.playerPeds.kick();
-      }
+      } else this.tackle();
       return;
     }
+    if (this.glory > 0) return this.celebrate();
     if (this.activities.winter.game) return this.activities.winter.pass(this.cameraYaw);
     if (this.football.held) return what === 'kick' ? this.lob() : this.passOn();
     if (what === 'punch' && this.activities.range.shoot()) return;
     if (this.activities.busy) return;
     if (what === 'punch' && this.activities.swing(x, z, this.cameraYaw)) return;
     if (this.playerPeds.strike(what, this.cameraYaw)) this.sound.playPunch(false);
+  }
+
+  /** The ball is at the player's feet, or rolls by and nobody of the guests has it. */
+  private withBall(x: number, z: number): boolean {
+    return this.football.held || (!this.match.theirs && this.football.near(x, z, 1.9));
+  }
+
+  /** Feet first after the ball: the way the player runs, bent a little towards the ball if that is close. */
+  private tackle(): void {
+    const { x, z, yaw } = this.playerPeds.state, { pos } = this.football, off = turnTo(yaw, Math.atan2(pos.x - x, pos.z - z));
+    if (!this.playerPeds.perform('tackle', Math.abs(off) < 0.9 && this.football.near(x, z, 6) ? yaw + off : yaw)) return;
+    this.match.slide();
+    this.sound.playPunch(false);
+  }
+
+  /** Seconds left to celebrate the player's goal, and how it was done last. */
+  private glory = 0;
+  private party = 0;
+
+  private celebrate(): void {
+    if (this.playerPeds.perform(PARTY[this.party % PARTY.length])) this.party++;
+  }
+
+  /** Through the air to somebody far away. */
+  private longPass(): void {
+    const { x, z } = this.playerPeds.state;
+    if (this.match.running) {
+      this.match.passLong(x, z, this.cameraYaw);
+      this.playerPeds.kick();
+      this.playerPeds.state.yaw = this.cameraYaw;
+      return;
+    }
+    const { power, lift } = highBall(28);
+    this.football.kick(Math.sin(this.cameraYaw) * power, lift, Math.cos(this.cameraYaw) * power);
+    this.kicked();
   }
 
   /** High over everybody's heads. */
@@ -888,8 +939,8 @@ class GtaGajaryGame {
   private bindControls(): void {
     window.addEventListener('keydown', (e) => {
       const code = e.code;
-      if (code === 'Escape') for (const w of [this.panel, this.news, this.calendar, this.online, this.survey]) if (w.isOpen()) w.close();
-      if (this.panel.isOpen() || this.news.isOpen() || this.survey.isOpen() || (this.calendar.isOpen() && code !== 'KeyI') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName ?? '')) return;
+      if (code === 'Escape') for (const w of [this.updates, this.panel, this.news, this.calendar, this.online, this.survey]) if (w.isOpen()) w.close();
+      if (this.updates.isOpen() || this.panel.isOpen() || this.news.isOpen() || this.survey.isOpen() || (this.calendar.isOpen() && code !== 'KeyI') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName ?? '')) return;
       this.keys.add(code);
 
       if (!this.started) {
@@ -1071,7 +1122,8 @@ class GtaGajaryGame {
     if (!this.activeVehicle && !this.riding) {
       if (this.playerPeds.perch) return void this.activities.use(x, z, 0, false);
       if (this.match.nearSignUp(x, z)) return this.startMatch();
-      if (this.match.running) return;
+      if (this.glory > 0) return this.celebrate();
+      if (this.match.running) return this.withBall(x, z) ? this.longPass() : this.tackle();
       if (this.fishing.active) return this.pullRod();
       const sleeper = this.playerPeds.sleeper(x, z);
       if (sleeper) return this.playerPeds.wake(sleeper);
@@ -1083,6 +1135,7 @@ class GtaGajaryGame {
       // Out of the water one can only climb into a boat
       if (this.playerPeds.depth > 0.5 && !this.vehicleSystem.findNearestVehicle(x, z, 4)?.spec.boat) return;
       if (this.activities.use(x, z, this.playerPeds.state.yaw, this.vehicleSystem.findNearestVehicle(x, z, 6) !== null)) return;
+      if (this.football.held && !this.vehicleSystem.findNearestVehicle(x, z, 5.5)) return this.longPass();
     }
     this.toggleEnterExitVehicle();
   }
@@ -1319,7 +1372,10 @@ class GtaGajaryGame {
       return;
     }
 
-    if (!this.paused()) this.updateSimulation(dt, elapsed);
+    if (!this.paused()) {
+      this.updateSimulation(dt, elapsed);
+      this.updates.update(dt, this.quiet);
+    }
     else {
       this.touch.release();
       this.stride = 0;
@@ -1483,7 +1539,7 @@ class GtaGajaryGame {
     });
 
     // Football: whatever moves can hit the ball
-    const mover = { x: playerX, z: playerZ, vx: (playerX - this.lastFoot.x) / dt, vz: (playerZ - this.lastFoot.z) / dt, r: this.activeVehicle ? 1.1 : 0.38, y: this.playerPeds.state.y, yaw: this.playerPeds.state.yaw, feet: !this.activeVehicle && !this.riding && !this.playerPeds.lying && !this.playerPeds.perch && this.playerPeds.arrested === null && this.playerPeds.depth < 0.3 };
+    const mover = { x: playerX, z: playerZ, vx: (playerX - this.lastFoot.x) / dt, vz: (playerZ - this.lastFoot.z) / dt, r: this.activeVehicle ? 1.1 : 0.38, y: this.playerPeds.state.y, yaw: this.playerPeds.state.yaw, grounded: this.playerPeds.grounded, feet: !this.activeVehicle && !this.riding && !this.playerPeds.lying && !this.playerPeds.perch && this.playerPeds.arrested === null && this.playerPeds.depth < 0.3 };
     if (Math.hypot(mover.vx, mover.vz) > 45) mover.vx = mover.vz = 0;
     if (!mover.feet) this.shot = null;
     this.lastFoot = { x: playerX, z: playerZ };
@@ -1497,6 +1553,7 @@ class GtaGajaryGame {
         const [home, guests] = this.match.score;
         this.hud.showBanner(end > 0 ? tr('GÓÓÓL!', 'GOAL!') : tr('GÓL HOSTÍ', 'GOAL FOR THE GUESTS'), `ŠK Gajary ${home} : ${guests} ${tr('Hostia', 'Guests')}`, 2800);
         if (end > 0) {
+          this.glory = 5;
           this.cash += 20;
           this.sound.playMissionComplete();
         }
@@ -1507,6 +1564,7 @@ class GtaGajaryGame {
         if (onGround(playerX, playerZ)) this.hud.showBanner(tr('GÓL!', 'GOAL!'), `ŠK Gajary ${this.match.score[0]} : ${this.match.score[1]} ${tr('Hostia', 'Guests')}`, 2000);
         return;
       }
+      this.glory = 3.4;
       this.cash += 20;
       this.sound.playMissionComplete();
       this.hud.showBanner(tr('GÓÓÓL!', 'GOAL!'), `ŠK Gajary · ${goals} · + €20`, 2600);
@@ -1514,6 +1572,8 @@ class GtaGajaryGame {
 
     if (this.match.running && (this.activeVehicle || this.riding || Math.hypot(playerX - PITCH.x, playerZ - PITCH.z) > 95)) this.abandonMatch();
     this.match.watch(this.dayNight.hour > 8.5 && this.dayNight.hour < 20 && Math.hypot(playerX - PITCH.x, playerZ - PITCH.z) < 175);
+    if (this.playerPeds.tackling) this.match.sliding(playerX, playerZ, playerYaw);
+    this.glory = this.activeVehicle || this.riding || !this.football.celebrating ? 0 : Math.max(0, this.glory - dt);
     this.match.update(dt, { x: playerX, z: playerZ });
 
     // Fishing, fish and rings on the water
@@ -1612,12 +1672,15 @@ class GtaGajaryGame {
       const here = this.match.running || wet ? null : this.activities.prompt(playerX, playerZ, playerYaw, false);
       const last = this.match.running || wet ? null : this.activities.prompt(playerX, playerZ, playerYaw, true);
       const shoot: Hint = { use: 'ball', text: tr('Strela na bránu', 'Shoot') };
-      const moves = touchOn() ? `⚽ ${tr('Drž = silnejšia strela', 'Hold = harder shot')} · ↗ ${tr('Prihrávka', 'Pass')}` : `[Space] ${tr('Strela (drž = silnejšia)', 'Shoot (hold = harder)')} · [Q] ${tr('Prihrávka', 'Pass')} · [L] ${tr('Oblúkom', 'Lob')}`;
-      if (this.match.running) {
-        if (this.football.held || this.football.near(playerX, playerZ, 1.9)) {
+      const moves = touchOn() ? `⚽ ${tr('Drž = silnejšia strela', 'Hold = harder shot')} · ${tr('krátka aj dlhá prihrávka', 'short and long pass')}` : `[Space] ${tr('Strela (drž = silnejšia)', 'Shoot (hold = harder)')} · [Q] ${tr('Krátka prihrávka', 'Short pass')} · [F] ${tr('Dlhá prihrávka', 'Long pass')} · [L] ${tr('Oblúkom', 'Lob')}`;
+      const long: Hint = { use: 'longPass', text: tr('Dlhá prihrávka', 'Long pass') };
+      if (this.glory > 0) prompt = offer('party', tr('Osláviť gól', 'Celebrate the goal'));
+      else if (this.match.running) {
+        if (this.withBall(playerX, playerZ)) {
           jump = shoot;
+          this.action = long;
           prompt = moves;
-        }
+        } else if (this.match.theirs && !this.football.celebrating && this.football.near(playerX, playerZ, 7)) prompt = touchOn() ? `🦵 ${tr('Sklz po lopte', 'Slide for the ball')}` : `[Q] ${tr('Sklz: traf loptu, nie nohy', 'Slide tackle: hit the ball, not the legs')}`;
       } else if (this.match.nearSignUp(playerX, playerZ)) prompt = offer('ball', tr('Zahrať zápas ŠK Gajary – Hostia (3 min)', 'Play the match ŠK Gajary – Guests (3 min)'));
       else if (this.fishing.phase === 'bite') prompt = offer('hook', tr('ZABER! Potiahni!', 'A BITE! Pull!'));
       else if (this.fishing.phase === 'landing') prompt = `🐟 ${tr('Máš ju!', 'Got it!')}`;
@@ -1633,6 +1696,7 @@ class GtaGajaryGame {
       else if (nearCar) prompt = offer(vehicleIcon(nearCar), `${nearCar.ridden ? tr('Zhodiť jazdca a ukradnúť', 'Pull the rider off and steal') : nearCar.parked ? tr('Ukradnúť', 'Steal') : tr('Nastúpiť', 'Get in')}: ${vehicleName(nearCar)}`);
       else if (this.football.held || this.football.near(playerX, playerZ, 1.3)) {
         jump = shoot;
+        if (this.football.held) this.action = long;
         prompt = moves;
       } else if (last) prompt = offer(last.use, last.text);
       else if (this.playerPeds.wallToClimb(dt)) {
@@ -1689,7 +1753,7 @@ class GtaGajaryGame {
     const done = this.action ?? jump;
     stick.face('use', this.action, this.fishing.phase === 'bite');
     stick.face('jump', jump);
-    stick.face('fist', this.match.running || this.football.held || this.activities.winter.game ? { use: 'pass', text: tr('Prihrávka', 'Pass') } : this.activities.range.on ? { use: 'shell', text: this.activities.range.aiming ? tr('Výstrel', 'Fire') : tr('Strieľať', 'Shoot') } : onFoot ? this.activities.swinging(playerX, playerZ, this.cameraYaw) : null);
+    stick.face('fist', this.match.running && !this.withBall(playerX, playerZ) ? { use: 'tackle', text: tr('Sklz', 'Slide tackle') } : this.match.running || this.football.held || this.activities.winter.game ? { use: 'pass', text: tr('Prihrávka', 'Pass') } : this.activities.range.on ? { use: 'shell', text: this.activities.range.aiming ? tr('Výstrel', 'Fire') : tr('Strieľať', 'Shoot') } : onFoot ? this.activities.swinging(playerX, playerZ, this.cameraYaw) : null);
     // Not two bells side by side
     stick.offer('bell', this.action?.use !== 'bell' && !this.activeVehicle && !this.riding && this.activities.bellAt(playerX, playerZ));
     this.gamePanel.show(this.shotPanel() ?? this.fishPanel() ?? this.activities.panel());
@@ -1727,7 +1791,7 @@ class GtaGajaryGame {
 
     const car = this.activeVehicle;
     const room = car || this.riding ? null : this.world.roomAt(playerX, playerZ);
-    this.dayNight.indoors = room !== null && room.id !== 'stand' && room.id !== 'shed' && room.id !== 'range';
+    this.dayNight.indoors = room !== null && room.id !== 'stand' && room.id !== 'shed' && room.id !== 'range' && room.id !== 'schoolWalk';
     this.dayNight.update(
       dt,
       elapsed,
