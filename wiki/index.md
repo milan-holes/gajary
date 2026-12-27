@@ -15,7 +15,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Bus line 260](architecture/bus-line-260.md): The red Arriva bus Gajary - Malacky: real stops and streets, the closed driving path, riding along, stopping for people, and what is simplified.
 - [Interface, touch and languages](architecture/interface.md): HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys.
 - [Minigames, beer, gates and gossipers](architecture/minigames.md): Last beer standing, Need for Tractor, autocross, drinking and blurred vision, gates that open, doorbells, and the old ladies on the benches.
-- [Swimming, fishing and animals](architecture/nature.md): Ponds one can swim and fish in, fish, stray dogs, chickens, pigeons, swallows and ducks: rules, places, drawing cost, and what is invented.
+- [Swimming, fishing and animals](architecture/nature.md): Ponds one can swim and fish in, fish, stray dogs, chickens, pigeons, swallows and ducks, and the wild animals of the woods: rules, places, drawing cost, and what is invented.
 - [Installed app, offline play and updates](architecture/offline-app.md): How a build stores itself on the device, how updates are downloaded and applied, what still needs the internet, how to test it.
 - [Online play](architecture/online.md): How players see, meet and hit each other, the counter, what the server stores about them, kick and ban, hosting, limits, and Google Analytics.
 - [People, missions, football, sound](architecture/people-and-play.md): Player's character and name, villagers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and generated sound.
@@ -23,6 +23,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Runtime and main loop](architecture/runtime.md): How the page starts, what main.ts owns, the frame loop, keys, saving of settings, and names the test harness relies on.
 - [Vehicles](architecture/vehicles.md): Vehicle kinds, models near and far, traffic, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the tank, boats, autocross cars, the view from the driver's seat, and how parked vehicles are placed.
 - [Weather and seasons](architecture/weather.md): Rain, snow, clouds and the seasons: when each comes, how snow is laid over every surface, which material flag keeps it off, and what is guessed.
+- [Ice, daily life and the kľakanica](architecture/winter-and-night.md): Frozen ponds with skating and hockey, anglers, school children, people with a bottle at night, and the kľakanica: when each is there, where, and what is invented.
 - [World building](architecture/world-building.md): How map data becomes roads, houses, fences, signs and colliders; which file draws what; how collisions and floors work.
 
 ## Map data
@@ -35,9 +36,11 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 ## Places in Gajary
 
 - [Cemetery](places/cemetery.md): Village cemetery on Levárska: 1,186 graves measured from the air, paths, wall, gates, opening hours; the Jewish cemetery.
-- [Buildings you can enter](places/enterable-buildings.md): School and gym, culture house, Dom smútku, Matelko pub and stadium stand: what is known about the inside, what is invented, how rooms are built.
+- [Buildings you can enter](places/enterable-buildings.md): Church, U Čermáka, Pizzeria Kino, the house one can buy, COOP shops, school, culture house, Dom smútku, Matelko and the football ground: what is known about the inside, what is invented, how rooms are built.
+- [Own house, market and fields](places/home-market-fields.md): The house in Pivovar one can buy, sleeping, eating and television, the market by the community hall, and ploughing, sowing and reaping with a tractor.
 - [Landmarks](places/landmarks.md): Public buildings, shops and pubs: address, map id, what is special about them and how the game draws them.
 - [River Morava and the autocross](places/morava.md): The land west of the village: river, embankment, harbour with boathouses and boats, cabins, and the autocross track; what is measured and what is invented.
+- [Shooting range](places/shooting-range.md): Strelnica Gajary by the wood in the east: where it is, what was measured from the air, what is invented, and how shooting there works.
 - [Špek](places/spek.md): The waters in the north of the village: fire-water basin, overgrown pond, channel, dam with footbridges; what is measured and what is guessed.
 - [Football ground ŠK Gajary](places/stadium.md): Pitch, court, stand, open shed with tables and club building on Na Riadku and Športová, with exact pitch data, and what was read from which picture.
 - [Streets](places/streets.md): All 15 named streets: length, look, landmarks, stored street picture, and what is still missing on each.
@@ -46,6 +49,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 
 ## How to
 
+- [Another village with this engine](guides/another-village.md): Evaluation of 2026-12-27: what of the game works for another village as it is, what is tied to Gajary, a trial with Jakubov, and what to do in which order.
 - [Correcting the map](guides/correcting-the-map.md): Which list to change when a house, fence, tree, sign or paved area is wrong, and how to rebuild and check.
 - [Releasing](guides/releasing.md): Every deploy is a release: where changes are written down, how a version is made, how the game shows the changelog, and what to check.
 - [Testing](guides/testing.md): Lint, unit tests and the browser tests: what each one checks, how to run them, how to add one, and their traps.
@@ -60,3 +64,4 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Source: Google Street View](sources/street-view.md): 16 stored pictures and 932 camera positions of July 2026: how they may be used, how to measure in them, what they cannot tell.
 - [Source: Street View audit](sources/streetview-audit.md): docs/STREETVIEW_AUDIT.md, the record of all accuracy work up to 2026-12-25; how to read it, and where it contradicts itself.
 - [Source: pictures on the web](sources/web-pictures.md): Photos of the church, the municipal office and the football ground found outside Street View: where they are, what was measured or read from them, how they may be used.
+- [Source: dialect of Záhorie](sources/zahorie-dialect.md): Word lists behind Záhoráčtina: which were read, which words they confirm, what is only derived, and what could not be read.

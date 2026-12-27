@@ -2,7 +2,7 @@
 title: "Runtime and main loop"
 type: architecture
 summary: "How the page starts, what main.ts owns, the frame loop, keys, saving of settings, and names the test harness relies on."
-updated: 2026-12-26
+updated: 2026-12-27
 tracks: [src/main.ts, src/vite-env.d.ts, vite.config.ts, src/config/mapsKey.ts, src/places.ts]
 ---
 
@@ -14,7 +14,7 @@ Everything else is a system it creates and calls.
 ## Start
 
 1. The start screen works at once: character and name, starting place, language, settings. The portraits appear once the renderer exists.
-2. `boot()` fetches [`gajary-map.json`](../data/map-format.md) and [`morava.json`](../places/morava.md#data), joins them and creates `GajaryWorld`. Its constructor only prepares;
+2. `boot()` fetches [`gajary-map.json`](../data/map-format.md) [`morava.json`](../places/morava.md#data) and [`range.json`](../places/shooting-range.md#data), joins them and creates `GajaryWorld`. Its constructor only prepares;
    `await world.build(progress)` builds the village in steps with pauses, so the page stays alive and shows a percentage.
 3. Then vehicles, bus, people, football, missions, HUD, comparison view and day/night, in that order.
 4. `renderer.compileAsync` prepares the shaders before the play button is enabled. Without it the first steps stutter.
@@ -36,6 +36,8 @@ The first-person view (`lookThroughEyes`) works on foot, swimming, on two wheels
 - On foot the body turns with the view. In a vehicle the view turns with it, and looks ahead again 1.6 seconds after the last movement of the mouse.
 - The near plane is 9 cm instead of 30, or one's own hands would be cut open.
 
+On the sofa of the [own house](../places/home-market-fields.md#own-house) the camera stands in front of the television instead (`home.eye`), whatever view is set.
+
 ## Things worth knowing
 
 - `keepPace` lowers the resolution when the picture stutters, then the quality preset if that was on automatic.
@@ -43,8 +45,8 @@ The first-person view (`lookThroughEyes`) works on foot, swimming, on two wheels
   second time. Geometry is not kept in main memory, so it cannot be restored.
 - `command(code)` is the one entry for actions; keyboard and [touch buttons](interface.md) both use it.
 - `playerPeds.state` is the player's position; `activeVehicle` and `riding` say whether they drive or sit in the bus.
-- `src/places.ts` lists the starting places and the fast-travel places; [a test](../guides/testing.md) checks that each lies on free ground.
-- F does the nearest thing: sign up for the match, wake a sleeper, [a gate, a beer or a minigame](minigames.md), take a vehicle. Q strikes, or passes the ball during a match.
+- `src/places.ts` lists the starting places and the fast-travel places; [a test](../guides/testing.md) checks that each lies on free ground. The own house is offered as a starting place only once it is bought (setting `house`). `BLACKOUT_BENCH` is where one wakes up without a house.
+- F does the nearest thing: sign up for the match, wake a sleeper, [a gate, a beer or a minigame](minigames.md), [skates or somebody to talk to](winter-and-night.md), take a vehicle. While the player sleeps, lies or watches television (`home.busy`) F belongs to the house alone, and Space changes the station. Q strikes, or passes the ball when one has it. With a ball or puck Space winds up and shoots when it is let go (`windUp`).
 - `keepOrder` runs the [police](people-and-play.md#arrest), `runDown` lets vehicles hit the player, `capsize` handles a vehicle in the water. After a blow `hitStop` slows the clock for some hundredths of a second and `shake` moves the camera, not when the player prefers less motion.
 - All settings are saved in the browser, also starting place, radio, aerial photo, camera distance, best results and whether to play [online](online.md).
 - `online.update` and `swim()` (blur) run in `animate`, not in `updateSimulation`, because the others go on while a window is open. Tests call them on their own.

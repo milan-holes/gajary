@@ -1,9 +1,9 @@
 ---
 title: "Buildings you can enter"
 type: place
-summary: "School and gym, culture house, Dom smútku, Matelko pub and stadium stand: what is known about the inside, what is invented, how rooms are built."
-updated: 2026-12-25
-tracks: [src/world/Interiors.ts, src/world/School.ts]
+summary: "Church, U Čermáka, Pizzeria Kino, the house one can buy, COOP shops, school, culture house, Dom smútku, Matelko and the football ground: what is known about the inside, what is invented, how rooms are built."
+updated: 2026-12-27
+tracks: [src/world/Interiors.ts, src/world/Shell.ts, src/world/Venues.ts, src/world/ChurchInterior.ts, src/gameplay/Bars.ts, src/gameplay/BarRules.ts, src/world/School.ts, src/world/Shops.ts, src/gameplay/Shopping.ts, src/gameplay/ShopRules.ts]
 ---
 
 # Buildings you can enter
@@ -17,11 +17,40 @@ tracks: [src/world/Interiors.ts, src/world/School.ts]
 | Gym (`gymChanging`, `gym`) | Changing rooms, hall with baskets and wall bars | Its use and outline |
 | Stand (`stand`) | Four rows of benches and the walkway behind them can be climbed | Outline, roof, benches, colours ([pictures](../sources/web-pictures.md)); the changing rooms stay closed |
 | Shed (`shed`) | Open to the pitch, 18 long tables with benches, stage, counter | [Observed](stadium.md); places of the tables estimated |
+| COOP Jednota, Hlavná and Záhradná (`coop`, `coopEast`) | Shelves, cooled drinks, bread, fruit, tills with a shop assistant | Outline, height, windows and doors; the inside is a **guess** after shops of this kind |
+| Church (`church`) | Entrance under the tower, nave, sanctuary, high altar, side altars, pulpit, pews, organ gallery | See [below](#the-church) |
+| Hostinec U Čermáka (`cermak`) | Counter, tables, landlord; beer, wine, borovička, Kofola, pickled sausage | Outline, height; the inside is a **guess** |
+| Pizzeria Kino (`kino`) | Counter with oven, tables, pizza | Outline, height, former cinema; the inside is a **guess** |
+| House in Pivovar (`home`) | Bed, kitchen, sofa, television, see [Own house](home-market-fields.md) | Outline, height; the inside is a **guess** |
+| Butcher U Býka (`butcher`) | Counter, hanging sausages, butcher | Its sign on the building of the COOP; which door is its own is a **guess** |
 
 Outlines and heights are measured. **Layouts and furniture are guesses.** Uses come from the
 [municipal website](../sources/municipality-website.md), which has no floor plans.
 
+## The church
+
+The [municipal board](../sources/municipality-website.md) gives lengths: sanctuary 7 m wide, 7.5 m long, 11 m high; nave 20 m long, 14 m wide, 15 m high; six windows; an altar that reaches the vault. It has captions for a choir gallery,
+a pulpit and an altarpiece of the Annunciation. With walls of 1.3 m and the entrance under the tower this fits the outline from lidar (`ChurchInterior.ts`). The text was read through a web search on 2026-12-27, the photographs beside it were not seen.
+**Invented:** how altar, pictures, statues, pews and organ look, all colours, side altars, confessional. The game's altarpiece is a drawing of our own. Outside, four windows a side are visible, inside three, as the board says.
+
+The survey has the sacristy (89.9 m²) as one strip right through the choir. `isSacristy` leaves it out, and `Church.ts` draws the parts left and right of the choir.
+
+**Looked for on 2026-12-27:** galleries of further places to visit. Wikimedia Commons has the church from outside, the chapel, the war memorial, information boards and bunkers; no inside of any building was found.
+The fire station, guesthouses and other pubs stay closed until a picture turns up.
+
+## Going in and shopping
+
+- Doors stand open. `wall()` notes every door it builds (`world.doors`); standing at one, F or the button leads through it (`Activities.pass`), so nobody has to aim. A door comes before vehicles nearby.
+- In a shop F puts what lies there into the basket, F at the till pays. Eating gives strength back when it is paid. Prices are invented (`ShopRules.ts`).
+- Leaving with an unpaid basket brings one police star. Being carried off (fast travel, doctor) only empties the basket.
+- The shops are always open; real opening hours are not known here.
+
+**Pictures of the inside:** on 2026-12-27 the user sent Google links for the COOP and the culture house. Google and gajary.sk both ask automated readers for a proof of being human, which agents do not
+get round. Photographs the user puts into the chat are the way to correct both interiors.
+
 ## How a room is built
+
+For a house with a simple outline use `openHouse` and `Fitter` in `Shell.ts`, as `Venues.ts` does.
 
 1. Add the building id to `ENTERABLE` in `src/world/Interiors.ts`. The generic builder then leaves its walls out.
 2. Draw the walls with openings, using the outline from the map, so the outside stays measured.

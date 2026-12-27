@@ -2,8 +2,8 @@
 title: "World building"
 type: architecture
 summary: "How map data becomes roads, houses, fences, signs and colliders; which file draws what; how collisions and floors work."
-updated: 2026-12-26
-tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, src/world/HeroLandmarks.ts, src/world/StreetDetails.ts, src/world/Fences.ts, src/world/PlotFences.ts, src/world/Hedge.ts, src/world/RoadSigns.ts, src/world/Kit.ts, src/world/Decorations.ts, src/world/HouseDetails.ts, src/world/Ponds.ts, src/world/SeenPlaces.ts, src/textures.ts, src/world/RoadBlocks.ts, src/world/SeenHouses.ts, src/world/Water.ts, src/world/Church.ts, src/world/TownHall.ts]
+updated: 2026-12-27
+tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, src/world/HeroLandmarks.ts, src/world/StreetDetails.ts, src/world/Fences.ts, src/world/PlotFences.ts, src/world/Hedge.ts, src/world/RoadSigns.ts, src/world/Kit.ts, src/world/Decorations.ts, src/world/HouseDetails.ts, src/world/Ponds.ts, src/world/SeenPlaces.ts, src/textures.ts, src/world/RoadBlocks.ts, src/world/SeenHouses.ts, src/world/Water.ts, src/world/Church.ts, src/world/TownHall.ts, src/world/Lettering.ts]
 ---
 
 # World building
@@ -14,10 +14,12 @@ tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, 
 |---|---|---|
 | Areas, water, roads | Fields, canal, carriageways | `GajaryWorld.ts` |
 | Buildings | Walls on the exact outline, fitted roofs, windows, numbers | `Footprint.ts` (`addBuilding`) |
-| Landmarks | Shop fronts, fire station tower, chapel, kiosk, signs; [church](../places/landmarks.md); municipal and post office | `HeroLandmarks.ts`, `Church.ts`, `TownHall.ts` |
+| Landmarks | Shop fronts, fire station tower, chapel, kiosk, signs; [church](../places/landmarks.md); municipal and post office | `HeroLandmarks.ts`, `Church.ts` (inside: `ChurchInterior.ts`), `TownHall.ts` |
 | Street details | Pavements, poles and wires, crossings, traffic signs, mirrors | `StreetDetails.ts`, `RoadSigns.ts` |
 | Fences | Mapped and seen barriers; plot boundaries; [gates that open](minigames.md#gates) | `Fences.ts`, `PlotFences.ts`, `Gates.ts` |
 | Places | [Rooms](../places/enterable-buildings.md), [cemetery](../places/cemetery.md), [stadium](../places/stadium.md), [bus stops](bus-line-260.md), playground, beds, house decorations | `Interiors.ts`, `Cemetery.ts`, `Stadium.ts`, `BusStops.ts`, `Decorations.ts` |
+| Shops | Both COOP shops and the butcher from inside, with their walls | `Shops.ts` |
+| Lettering | Boards with Slovak text, outside or lit in rooms; used by the football ground and the shops | `Lettering.ts` |
 | House details | Downpipes, plinths, sills, meter boxes, door canopies, paved strips, roof windows, balconies, aerials | `HouseDetails.ts` |
 | Ponds | Shore, water, reeds; a collider along the shore; dam and bridges of [Špek](../places/spek.md) | `Ponds.ts`, `Water.ts` |
 | Roadblocks | Barriers, cones and boards at the edge of the map | `RoadBlocks.ts` |
@@ -54,7 +56,7 @@ Only 16 street pictures exist, so most windows stay a **guess**. The rules below
 ## Roadblocks
 
 `planRoadBlocks` finds every place where a drivable road leaves the map and puts a police roadblock 13 m before it: 25 on 2026-12-25. Named streets get two cars and two officers, paved
-lanes one of each, field tracks only a barrier. They are invented. Roads that go on into the land by the [Morava](../places/morava.md) have none; those at its far edge do. The [bus](bus-line-260.md) turns before them.
+lanes one of each, field tracks only a barrier. They are invented. Roads that go on into the land by the [Morava](../places/morava.md) and to the [shooting range](../places/shooting-range.md) have none; those at the far edges do, and there only main roads get cars and officers. The [bus](bus-line-260.md) turns before them.
 
 ## Helpers
 

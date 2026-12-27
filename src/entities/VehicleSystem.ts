@@ -392,10 +392,12 @@ export class VehicleSystem {
     this.spawnVehicle('firetruck', 18, -36, -0.35, 0xdc2626, 'MA-150HZ');
     // Zetor Tractor near ŠK Gajary / agricultural edge & Obecný úrad
     this.spawnVehicle('tractor', -94, -530, 0.2, 0xb91c1c, 'MA-072ZT');
-    this.spawnVehicle('octavia', 92, 66, 1.2, 0x2563eb, 'MA-315GJ'); // By COOP Jednota
+    this.spawnVehicle('octavia', 72, 81, 1.2, 0x2563eb, 'MA-315GJ'); // By COOP Jednota
     this.spawnVehicle('sport', 176, -214, 0.3, 0xf97316, 'MA-999GJ'); // By RAJA PNEU
     this.spawnVehicle('felicia', 368, 178, 1.4, 0x16a34a, 'MA-214GA'); // By Pohostinstvo Čermák
     this.spawnVehicle('tractor', -385, -628, 0.9, 0xdc2626, 'MA-037ZT'); // Near WWII Bunker
+    // By the fields of FieldRules.ts
+    this.spawnVehicle('tractor', -340, -782, -1.4, 0x2f7a3a, 'MA-118ZT');
     // The tank by the bunker: a wish of the user, there is none in the village
     this.spawnVehicle('tank', -393, -634, 0.785, TANK_PAINT);
 

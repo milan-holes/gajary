@@ -11,16 +11,17 @@ export const TIPSY = 0.7;
 export const LIMIT = 0.4;
 /** Nobody stays upright beyond this. */
 export const FLOORED = 3.1;
-export const PRICE = 2;
+/** From here on the next glass or two are the last. */
+export const WARNING = 2.3;
 
 export class Drinking {
   /** 0 sober; every beer adds `BEER`. */
   public level = 0;
   private time = 0;
 
-  /** One more. `true` when it was one too many: they fall asleep. */
+  /** One more; food and soft drinks help a little (`amount` below 0). `true` when it was one too many: they fall asleep. */
   public drink(amount = BEER): boolean {
-    this.level += amount;
+    this.level = Math.max(0, this.level + amount);
     return this.level >= FLOORED;
   }
 

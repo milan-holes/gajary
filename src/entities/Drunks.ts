@@ -32,16 +32,18 @@ export const lateHour = (hour: number): boolean => hour < 5;
 const BENCHES: [number, number][] = [[34.56, 43.18], [24.82, 30.69], [-14.6, 42.05]];
 const LAWN: [number, number, number] = [30.6, 37.6, 2.2];
 
+/** Lying on a bench: feet, seat height and direction. Benches look at the nearest path, the sleeper lies along the seat; `up`: on the path side, where one gets off. */
+export function alongBench(index: MapIndex, [x, z]: [number, number], half = 0.88): { x: number; y: number; z: number; yaw: number; up: { x: number; z: number } } {
+  const path = index.nearestRoad(x, z, 25, () => true), front = path ? Math.atan2(path.x - x, path.z - z) : 0, yaw = front + Math.PI / 2;
+  return { x: x + Math.sin(yaw) * half, y: 0.6, z: z + Math.cos(yaw) * half, yaw, up: { x: x + Math.sin(front) * 0.95, z: z + Math.cos(front) * 0.95 } };
+}
+
 export function beds(map: GajaryMapData, index: MapIndex): Bed[] {
   const out: Bed[] = [];
   BENCHES.forEach(([bx, bz], i) => {
     const bench = map.benches.find(([x, z]) => Math.hypot(x - bx, z - bz) < 0.5);
     if (!bench) return;
-    // Benches look at the nearest path; the sleeper lies along the seat
-    const path = index.nearestRoad(bench[0], bench[1], 25, () => true);
-    const yaw = (path ? Math.atan2(path.x - bench[0], path.z - bench[1]) : 0) + Math.PI / 2;
-    const half = LOOKS[i].height / 2;
-    out.push({ x: bench[0] + Math.sin(yaw) * half, z: bench[1] + Math.cos(yaw) * half, yaw, y: 0.6, look: LOOKS[i] });
+    out.push({ ...alongBench(index, bench, LOOKS[i].height / 2), look: LOOKS[i] });
   });
   out.push({ x: LAWN[0], z: LAWN[1], yaw: LAWN[2], y: 0.16, look: LOOKS[3] });
   return out;

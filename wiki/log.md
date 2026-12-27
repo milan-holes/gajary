@@ -66,3 +66,23 @@ Found while checking the page on online play: the server cut places off at x = -
 ## [2026-12-26] code | Football ground after photographs of the club
 
 The user showed eight photographs: the closed house beside the stand (69872333) is really an open shed with tables. Built as such (Stadium.ts, SHED), with the fans' stand, the terrace of the pub and the boarded window. Kits: ours blue and red, the guests grey and orange. Lesson: a large building with a one-sided roof next to a sports ground or yard may be an open shed; lidar and orthophoto cannot tell.
+
+## [2026-12-27] code | Shops one can enter
+
+Both COOP shops and the butcher have rooms, shelves and tills (Shops.ts, Shopping.ts, ShopRules.ts). One press at a door leads into every public building. The dark panes of the two shop fronts in HeroLandmarks.ts became real windows. Found on the way: a parked car and a flock of pigeons had their place inside the closed shop and were pushed out by the walls; both now have one in front of it.
+
+## [2026-12-27] code | Ten wishes: numbers, map, church, market, fields, own house
+
+Real house numbers from the register, a big map one can zoom and search (FullMap.ts, MapView.ts, Addresses.ts). Rooms in the church, U Čermáka, Pizzeria Kino and a house for sale with television. Market, two fields, a new Calypso, roofs of Mládežnícka from the aerial photos (SEEN_ROOFS). New pages: home-market-fields, zahorie-dialect. Found by looking: the survey has the sacristy as one strip through the choir, which stood in front of the altar once the church was open. Pages on people and plot fences are still stale: not compared.
+
+## [2026-12-27] code | Shooting range, directions, report mode, bench
+
+Third part of the world in the east with the real shooting range, measured on the orthophoto (ShootingRange.ts, Range.ts). MapMeta.river became a list, MapMeta.beyond. Directions along the streets (Routes.ts, Navigator.ts). Report mode with exact place and pictures (Survey.ts). Evaluation of the engine for other villages with a trial on Jakubov: it built without a change, but with our church. Lesson: a road test that measured from a far corner point hid nothing but looked like a missing roadblock; measure along the stretch itself.
+
+## [2026-12-27] ingest | Website of the club ŠSK Gajary
+
+The user allowed its two hosts. The range was rebuilt after the photographs: block walls, chipboard panels, ledges, numbered double frames, 30 booths instead of 10, higher mound. The target in the game was called C 200 but always had the rings of the C 50. Found on the way: boards of the nearer rows hid the farther targets; they are now taken away.
+
+## [2026-12-27] code | Ball control, ice hockey, daily life, wild animals, kľakanica
+
+Seven wishes of the user. The ball is carried at the feet instead of pushed. Ponds freeze in winter with two rinks. Anglers, school children and night groups are scenes without a feast (DailyScene). New page winter-and-night.md. Encyclopaedia Beliana could not be read, so the looks of the kľakanica are invented.

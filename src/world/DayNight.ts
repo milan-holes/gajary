@@ -196,9 +196,9 @@ export class DayNight {
     this.lampTimer = 0;
   }
 
-  /** Jump forward to the next of morning, noon, sunset, night, and past midnight when there is something to see then. */
+  /** Jump forward to the next of morning, noon, sunset, night, and past midnight. */
   public skip(): void {
-    const next = [...STOPS, ...(settings.nightDrunks ? [24.2] : [])].map((s) => (s > 24 ? s : stretch(s, SUMMER, daylight(this.day)))).find((s) => s > this.hour + 0.4) ?? stretch(STOPS[0], SUMMER, daylight(this.day + 1)) + 24;
+    const next = [...STOPS, 24.2].map((s) => (s > 24 ? s : stretch(s, SUMMER, daylight(this.day)))).find((s) => s > this.hour + 0.4) ?? stretch(STOPS[0], SUMMER, daylight(this.day + 1)) + 24;
     this.target = next;
   }
 

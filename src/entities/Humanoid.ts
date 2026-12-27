@@ -524,6 +524,31 @@ export class Humanoid {
     this.bones[B.hips].position.y = JOINT.hips[1];
   }
 
+  /** On skates: knees bent, one leg after the other pushes out to the side and back. `push` 0 … 1: how hard, 0 is gliding along. `armed`: both hands hold a stick low in front. */
+  skate(phase: number, push: number, dt: number, armed: boolean): void {
+    this.blend += (Math.min(1, push) - this.blend) * Math.min(1, dt * 5);
+    const k = this.blend, s = Math.sin(phase), deep = armed ? 1 : 0.55 + k * 0.45;
+    this.bones[B.hips].position.set(s * -0.05 * k, JOINT.hips[1] - 0.1 * deep, -0.04 * deep);
+    this.rot('hips', 0, s * 0.12 * k, -s * 0.07 * k);
+    this.rot('spine', 0.22 + 0.24 * deep, -s * 0.14 * k);
+    this.rot('head', -0.2 - 0.2 * deep, 0);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      const out = Math.max(0, s * sign) * k;
+      this.rot(`thigh${side}`, -0.66 * deep + out * 0.95, 0, sign * (0.05 + out * 0.5));
+      this.rot(`shin${side}`, 0.88 * deep - out * 0.6);
+      if (armed) continue;
+      const swing = s * sign * k;
+      this.rot(`arm${side}`, 0.25 + swing * 0.75, 0, sign * (0.16 + k * 0.1));
+      this.rot(`fore${side}`, -0.75 - Math.max(0, -swing) * 0.4);
+    }
+    if (!armed) return;
+    // Hands where entities/Skaters.ts holds the stick: the left at its end, the right below
+    this.rot('armR', -0.2, 0, 0.2);
+    this.rot('foreR', -1.4, 0, 0);
+    this.rot('armL', 0.2, 0, -0.5);
+    this.rot('foreL', -2, 0, -0.6);
+  }
+
   /** Giving way in the knees: before a jump and after landing. `k` from 0 to 1, laid over `walk`. */
   crouch(k: number): void {
     const bend = 0.95 * k;
@@ -878,7 +903,7 @@ export class Humanoid {
   }
 
   /** Hat, apron, instrument: moves with that part of the body. The origin is its joint. */
-  attach(bone: 'head' | 'spine' | 'hips' | 'foreL' | 'foreR', thing: THREE.Object3D): void {
+  attach(bone: 'head' | 'spine' | 'hips' | 'foreL' | 'foreR' | 'shinL' | 'shinR', thing: THREE.Object3D): void {
     this.bones[B[bone]].add(thing);
   }
 

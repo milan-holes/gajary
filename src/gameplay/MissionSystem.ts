@@ -44,17 +44,17 @@ export const GAJARY_MISSIONS: MissionDef[] = [
   {
     id: 'alzabox_run',
     title: 'Balíček z AlzaBoxu',
-    subtitle: 'Vyber záhadný balík z Hlavnej 67 a doruč ho do krčmy Fabiš!',
+    subtitle: 'Vyber záhadný balík z Hlavnej 105 a doruč ho do krčmy Fabiš!',
     reward: 900,
     timeLimit: 120,
     wantedOnStart: 1,
     steps: [
       {
-        label: 'AlzaBox / Slovenská pošta (Hlavná 67)',
+        label: 'AlzaBox / Slovenská pošta (Hlavná 105)',
         x: 82.0,
         z: 122.0,
         radius: 9,
-        hint: 'Zober balík pri AlzaBoxe a Z-Boxe pri Pošte na Hlavnej 67.',
+        hint: 'Zober balík pri AlzaBoxe a Z-Boxe pri Pošte na Hlavnej 105.',
       },
       {
         label: 'Pohostinstvo Fabiš',
@@ -185,8 +185,8 @@ const ENGLISH: Record<string, [string, string, ...[string, string][]]> = {
     ['COOP Jednota Centre', 'Deliver the 1st pizza to the shop assistants at COOP Jednota.'],
     ['ŠK Gajary — football ground', 'Deliver the 2nd pizza to the footballers at the ŠK Gajary ground (along Športová)!'],
     ['Čermák Pub', 'The last delivery goes to the Čermák pub — hurry up!']],
-  alzabox_run: ['Parcel from the AlzaBox', 'Pick up a mysterious parcel at Hlavná 67 and take it to the Fabiš pub!',
-    ['AlzaBox / Post office (Hlavná 67)', 'Take the parcel from the lockers by the post office at Hlavná 67.'],
+  alzabox_run: ['Parcel from the AlzaBox', 'Pick up a mysterious parcel at Hlavná 105 and take it to the Fabiš pub!',
+    ['AlzaBox / Post office (Hlavná 105)', 'Take the parcel from the lockers by the post office at Hlavná 105.'],
     ['Fabiš Pub', 'Escape the police and bring the parcel to the Fabiš pub in the west of the village!']],
   zahoracky_drift: ['Záhorie Drift Rally', 'A timed race along Hlavná, Levárska and Športová!',
     ['Start: Hlavná street (east)', 'Drive through the starting checkpoint on the eastern part of Hlavná!'],

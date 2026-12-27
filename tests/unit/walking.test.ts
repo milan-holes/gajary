@@ -3,6 +3,7 @@ import { CLINIC, SPAWNS, TRAVEL } from '../../src/places';
 import { GAJARY_MISSIONS } from '../../src/gameplay/MissionSystem';
 import { SIGN_UP } from '../../src/gameplay/FootballMatch';
 import type { GajaryWorld } from '../../src/world/GajaryWorld';
+import { within } from '../../src/world/Bounds';
 import { CHURCH } from '../../src/world/Church';
 import { ENTERABLE } from '../../src/world/Interiors';
 import { COURT, SHED, STAND } from '../../src/world/Stadium';
@@ -21,13 +22,14 @@ beforeAll(async () => {
 describe('on foot from the church', () => {
   it.each([...SPAWNS, ...TRAVEL, { id: 'clinic', ...CLINIC }].map((p) => [p.id, p.x, p.z]))('one arrives on free ground: %s', (_, x, z) => {
     expect(world.resolveCircleCollision(Number(x), Number(z), 0.38).hit).toBe(false);
-    // The way to the river is walked in morava.test.ts
-    if (Number(x) > world.mapData.meta.bounds.minX) expect(near(Number(x), Number(z), 0.5)).toBe(true);
+    // The way to the river is walked in morava.test.ts, the shooting range in range.test.ts
+    if (within(world.mapData.meta.bounds, Number(x), Number(z))) expect(near(Number(x), Number(z), 0.5)).toBe(true);
   });
 
-  it('one gets into every room', () => {
+  it('one gets into every room of the village', () => {
     expect(new Set(world.rooms.map((r) => r.id)).size).toBeGreaterThanOrEqual(Object.keys(ENTERABLE).length - 1);
     for (const r of world.rooms) {
+      if (r.id === 'range') continue;
       const xs = r.pts.map((p) => p[0]), zs = r.pts.map((p) => p[1]);
       let inside = 0;
       for (let x = Math.min(...xs); x < Math.max(...xs); x += 0.5) for (let z = Math.min(...zs); z < Math.max(...zs); z += 0.5) if (world.roomAt(x, z) === r && onFoot(x, z)) inside++;

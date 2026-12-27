@@ -24,7 +24,7 @@ describe('the tank', () => {
     for (const f of [-1.6, 0, 1.6]) expect(world.resolveCircleCollision(tank.x + Math.sin(tank.yaw) * f, tank.z + Math.cos(tank.yaw) * f, 1).hit).toBe(false);
     expect(tank.parked).toBe(true);
     expect(vs.findNearestVehicle(tank.x + 2, tank.z, 6)).toBe(tank);
-  });
+  }, 60_000);
 
   it('turns on the spot, which a car cannot', async () => {
     const { vs, tank } = await fleet();

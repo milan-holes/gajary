@@ -6,12 +6,15 @@ export interface Machine { x: number; z: number; yaw: number; speed: number; rid
 export interface Actor { x: number; y: number; z: number; yaw: number; child: boolean; brave: boolean; away: { mood: string; fleeing: number; knockedDown: number } | null }
 /** Private parts of the game the tests look at. */
 interface Game {
-  playerPeds: { state: { x: number; y: number; z: number; yaw: number; hp: number }; others: (Person & { roamer: boolean; gone: boolean; robbed: number })[]; peds: Person[]; swimming: boolean; depth: number; perch: object | null; arrested: number | null };
+  playerPeds: { state: { x: number; y: number; z: number; yaw: number; hp: number }; others: (Person & { roamer: boolean; gone: boolean; robbed: number })[]; peds: Person[]; swimming: boolean; depth: number; bed: { x: number; z: number } | null; perch: object | null; arrested: number | null };
   fishing: { phase: string; left: number; caught: number; running: boolean };
   keys: Set<string>;
-  dayNight: { hour: number; day: number; set(hour: number): void };
+  dayNight: { hour: number; day: number; set(hour: number): void; jump(days: number, hour: number): void };
+  football: { held: boolean; pos: { x: number; y: number; z: number } };
+  shot: number | null;
+  wildlife: { beasts: { kind: string; x: number; z: number; mood: string }[]; settle(who: string[], x: number, z: number): void };
   match: { running: boolean; friendly: boolean; left: number; score: [number, number] };
-  world: { roadBlocks: { x: number; z: number; yaw: number }[]; resolveCircleCollision(x: number, z: number, r: number): { hit: boolean }; roomAt(x: number, z: number): { id: string } | null; gates: { list: { a: [number, number]; b: [number, number]; swing: number }[] }; bells: { x: number; z: number; gate: boolean }[]; pub: { bar: { x: number; z: number } }; lakes: { canals: [[number, number], [number, number]][]; waters: { name: string; cx: number; cz: number }[]; under(x: number, z: number): object | null } };
+  world: { range: { stands: { x: number; z: number }[]; yaw: number }; addresses: { find(text: string, most: number): { x: number; z: number }[] }; roadBlocks: { x: number; z: number; yaw: number }[]; resolveCircleCollision(x: number, z: number, r: number): { hit: boolean }; roomAt(x: number, z: number): { id: string } | null; gates: { list: { a: [number, number]; b: [number, number]; swing: number }[] }; bells: { x: number; z: number; gate: boolean }[]; pub: { bar: { x: number; z: number } }; home: { board: { x: number; z: number }; bed: { up: { x: number; z: number } }; fridge: { x: number; z: number }; sofa: { up: { x: number; z: number } } }; bars: { id: string; spots: { x: number; z: number; dish: string }[] }[]; shops: { id: string; till: { x: number; z: number }; spots: { x: number; z: number }[] }[]; doors: { out: { x: number; z: number }; inn: { x: number; z: number }; yaw: number }[]; lakes: { canals: [[number, number], [number, number]][]; waters: { name: string; cx: number; cz: number }[]; under(x: number, z: number): object | null; frozen: boolean } };
   missions: { activeMission: { title: string } | null };
   startMission(): void;
   stopMission(): void;
@@ -26,6 +29,14 @@ interface Game {
     rides: { on: { left: number; plan: { id: string } } | null; list: { plan: { id: string; x: number; z: number; gate: { x: number; z: number } } }[] };
     feasts: { now: { feast: { id: string }; cast: Actor[]; calls?: { x: number; z: number; done: boolean }[]; doors?: { x: number; z: number; done: boolean }[]; battery?: { x: number; z: number }; works?: { flying: number }; podium: { playing: string | null; dancing: boolean } | null; use(x: number, z: number): boolean } | null };
     drinking: { level: number };
+    winter: { skating: boolean; held: boolean; game: { held: boolean; score: [number, number]; left: number } | null };
+    klakanica: { mood: string; x: number; z: number; appear(x: number, z: number): void };
+    daily: { open: Set<{ cast: { x: number; z: number; child: boolean; body: { root: { visible: boolean } } }[]; middle: { x: number; z: number } }>; guests(): Iterable<{ x: number; z: number; child: boolean }>; use(x: number, z: number): boolean };
+    range: { on: boolean; aiming: boolean; aim: { x: number; y: number }; gun: { id: string; shots: number }; holes: { points: number }[]; choose(n?: number): void; eye: { fov: number } | null };
+    market: { isOpen: boolean };
+    fields: { plots: { work: string; plot: { x: number; z: number; yaw: number } }[] };
+    home: { busy: boolean; watching: boolean; zap(): void; panel(): { line: string } | null };
+    shopping: { basket: { items: string[] } };
     race: { running: boolean; signUp: { x: number; z: number }; drivers: { me: boolean; s: number; v: Machine }[]; course: { length: number; point(s: number): { x: number; z: number; yaw: number } } };
     beer: { contest: { round: number; pause: number; mark: number; zone: number; lives: number; over: string | null } | null; place: { x: number; z: number } };
     gossips: { circles: { x: number; z: number; ladies: { x: number; z: number; body: { root: { visible: boolean } } }[] }[] };
@@ -33,7 +44,8 @@ interface Game {
   online: { on: boolean; update(dt: number): void; everybody(): { x: number; z: number; name: string }[] };
   renderer: { domElement: HTMLCanvasElement };
   swim(): void;
-  camera: { position: { x: number; y: number; z: number }; near: number };
+  camera: { position: { x: number; y: number; z: number }; near: number; fov: number };
+  navigator: { goal: { label: string } | null; ahead: [number, number][]; left: number; advice: { text: string } | null };
   updateCamera(dt: number): void;
   cash: number;
   wantedLevel: number;

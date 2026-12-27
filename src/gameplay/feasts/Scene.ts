@@ -27,7 +27,7 @@ export interface FeastHost {
   music(part: Part, semitone: number, away: number): void;
 }
 
-export type Act = 'stand' | 'chat' | 'clap' | 'dance' | 'cheer' | 'play' | 'bass' | 'lift' | 'swish' | 'weep' | 'sit' | 'walk' | 'sing' | 'strum' | 'keys' | 'drum';
+export type Act = 'sip' | 'relax' | 'rod' | 'seesaw' | 'stand' | 'chat' | 'clap' | 'dance' | 'cheer' | 'play' | 'bass' | 'lift' | 'swish' | 'weep' | 'sit' | 'walk' | 'sing' | 'strum' | 'keys' | 'drum';
 
 /** Metres around a blow within which people run or step in, and how many of them step in. */
 const PANIC = 16, HELPERS = 2;
@@ -53,8 +53,8 @@ const BESIDE = new THREE.Vector3(-0.42, 0, 0.28);
 
 const near = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
-/** One feast: things that are there all day, and people who are there while the player is near enough to see them. */
-export abstract class Scene {
+/** One feast, or something that goes on every day (gameplay/daily): things that are there all day, and people who are there while the player is near enough to see them. */
+export abstract class Scene<F extends Feast | null = Feast> {
   public readonly group = new THREE.Group();
   protected readonly cast: Actor[] = [];
   protected readonly walls: ColliderBox[] = [];
@@ -64,12 +64,12 @@ export abstract class Scene {
   private said: { who: Actor; text: string; left: number } | null = null;
 
   /** `middle`: where it happens; people appear when the player comes within `reach` of it. */
-  constructor(protected readonly host: FeastHost, public readonly feast: Feast, protected readonly middle: { x: number; z: number }, private readonly reach = 125) {}
+  constructor(protected readonly host: FeastHost, public readonly feast: F, protected readonly middle: { x: number; z: number }, private readonly reach = 125) {}
 
   /** Stage by the community hall, at the feasts that are held there. */
   public podium: Podium | null = null;
 
-  protected raisePodium(): void {
+  protected raisePodium(this: Scene): void {
     this.podium = new Podium(this.host, this.feast.id, {
       actor: (...a) => this.actor(...a), dismiss: (a) => this.dismiss(a), wall: (...a) => this.wall(...a),
     });
@@ -247,8 +247,14 @@ export abstract class Scene {
       body.setDetail(d < 14);
       if (a.act === 'walk') a.phase += dt * (4 + a.pace);
       if (a.act === 'sit') body.sit(t, 0.47, Math.max(0, Math.sin(t * 0.6)), Math.sin(t * 0.4) * 0.6);
+      else if (a.act === 'relax' || a.act === 'rod' || a.act === 'seesaw') body.sit(t, a.act === 'rod' ? 0.42 : 0.47, a.act === 'relax' ? Math.max(0, Math.sin(t * 0.7)) : 0, Math.sin(t * 0.37) * 0.6);
       else body.walk(a.phase, a.act === 'walk' ? a.pace : 0, dt);
-      if (a.act === 'chat') body.chat(t, Math.max(0, Math.sin(t * 0.7)));
+      if (a.act === 'relax' || a.act === 'sip') {
+        // Every now and then a mouthful
+        const sip = Math.max(0, Math.sin(t * 0.5) - 0.8) * 5;
+        if (a.act === 'sip') body.chat(t, Math.max(0, Math.sin(t * 0.9)));
+        body.drink(sip);
+      } else if (a.act === 'chat') body.chat(t, Math.max(0, Math.sin(t * 0.7)));
       else if (a.act === 'clap') body.clap(t);
       else if (a.act === 'dance') body.dance(this.time);
       else if (a.act === 'cheer') body.dance(this.time, true);

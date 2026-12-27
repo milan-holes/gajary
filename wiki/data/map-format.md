@@ -2,20 +2,20 @@
 title: "Map file format"
 type: data
 summary: "What is in public/data/gajary-map.json: lists, counts, special values, and id ranges of buildings."
-updated: 2026-12-26
+updated: 2026-12-27
 tracks: [src/types.ts, public/data/gajary-map.json]
 ---
 
 # Map file format
 
-`public/data/gajary-map.json` (2.3 MB) is the map of the village. The river west of it has a file of its own, `morava.json`, see [Morava](../places/morava.md#data). It is made by [the pipeline](pipeline.md); never edit it by
+`public/data/gajary-map.json` (2.3 MB) is the map of the village. The river west of it has a file of its own, `morava.json`, see [Morava](../places/morava.md#data); so has the land east of it, `range.json`, see [Shooting range](../places/shooting-range.md#data). It is made by [the pipeline](pipeline.md); never edit it by
 hand. The exact fields are in `src/types.ts` (`GajaryMapData`). Points are `[x, z]` in metres, see
 [Coordinates](../architecture/runtime.md#coordinates). Playable area: x from -1340 to 1120, z from -1050 to 800.
 
 | List | Count (2026-12-25) | Note |
 |---|---|---|
 | `roads` | 217 | 15 named streets; `widthSource` tells how the width is known |
-| `buildings` | 3,726 | 3,502 lidar, 145 OSM, 79 aerial; 2,205 sheds, 1,454 houses |
+| `buildings` | 3,730 | 3,480 lidar, 144 OSM, 106 aerial; 2,206 sheds, 1,455 houses |
 | `plotFences` | 6,896 | [Cadastre lines](plot-fences.md); `front` low or high on the street side, `gate` in metres along the line |
 | `barriers` | 72 | Fences, walls, hedges from OSM, pictures or orthophoto |
 | `trees` | 8,606 | `[x, z, crown radius, kind?, height?]`; kind 0 broadleaf, 1 conifer, 2 thuja |
@@ -29,6 +29,7 @@ hand. The exact fields are in `src/types.ts` (`GajaryMapData`). Points are `[x, 
 
 - `id` is the OpenStreetMap id. Ids from 7000000000 up are ours, for buildings OSM lacks; they can change when the lidar input
   changes, so prefer matching by a point (`OBSERVED_AT`) for those.
+- `num` is the number in the street, `reg` the one in the register of the village (súpisné číslo).
 - `h` is the wall (eave) height; roofs come on top as `wings`: four corners, ridge height above the eave, flags.
 - `bays`, `base`, `balcony`, `skylight` are set only where a picture shows them: number of window bays, colour of the ground floor, balcony, roof window.
 - `front` and `cold` list sides of the outline, by number: those with a named street straight ahead, and those with a neighbour's property within 0.9 m. They decide

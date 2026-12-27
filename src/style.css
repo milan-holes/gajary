@@ -896,6 +896,16 @@ html, body {
   filter: brightness(1.12);
 }
 
+/* Falling asleep and waking up; the opacity comes from Home.ts */
+#nap {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* ===== FULL MAP MODAL ===== */
 #fullmap-modal {
   position: fixed;
@@ -938,19 +948,66 @@ html, body {
   gap: 0;
 }
 
+.fullmap-view {
+  position: relative;
+  min-width: 0;
+}
+
 #fullmap-canvas {
   width: 100%;
   height: 560px;
   display: block;
   cursor: crosshair;
   background: #131c28;
+  touch-action: none;
+}
+
+.fullmap-tools {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fullmap-tools button {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid rgba(246, 196, 78, 0.5);
+  background: rgba(15, 21, 34, 0.9);
+  color: #f6c44e;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fullmap-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 560px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#map-search {
+  margin: 10px 12px 0;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(246, 196, 78, 0.45);
+  background: rgba(255, 255, 255, 0.07);
+  color: #f1f5f9;
+  /* Below 16 px phones zoom the page in */
+  font-size: 16px;
+  min-width: 0;
 }
 
 .fullmap-legend {
   padding: 12px;
-  height: 560px;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  border-left: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1036,7 +1093,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   border-radius: 16px;
   overflow: hidden;
 }
-:is(#settings-body, #news-body, #online-body, #calendar-body) { padding: 10px 18px 18px; overflow-y: auto; touch-action: pan-y; }
+:is(#settings-body, #news-body, #online-body, #calendar-body, #survey-body) { padding: 10px 18px 18px; overflow-y: auto; touch-action: pan-y; }
 #settings-tabs { display: flex; flex: none; gap: 4px; padding: 8px 14px 0; overflow-x: auto; border-bottom: 1px solid rgba(246, 196, 78, 0.35); scrollbar-width: thin; }
 #settings-tabs button {
   flex: 1 0 auto;
@@ -1066,7 +1123,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .touch #feed { bottom: auto; top: calc(134px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); }
 @media (max-height: 620px) { body:not(.touch) #feed { bottom: 170px; } }
 #speech > div.tag { padding: 1px 8px; background: rgba(8, 12, 20, 0.66); color: #f0abfc; font-size: 12px; box-shadow: none; }
-#settings-body h4, #news-body h4 {
+:is(#settings-body, #news-body, #survey-body) h4 {
   margin: 14px 0 4px;
   font-size: 11px;
   letter-spacing: 0.12em;
@@ -1360,8 +1417,9 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   .fullmap-header { padding: 8px 12px; }
   .fullmap-header h3 { font-size: 14px; }
   .fullmap-content { grid-template-columns: 1fr 200px; min-height: 0; flex: 1; }
-  #fullmap-canvas { width: min(100%, calc((100dvh - 76px) * 1.448)); height: auto; aspect-ratio: 840 / 580; justify-self: center; align-self: start; }
-  .fullmap-legend { height: auto; min-height: 0; padding: 8px; }
+  #fullmap-canvas { height: calc(100dvh - 76px); }
+  .fullmap-side { height: calc(100dvh - 76px); }
+  .fullmap-legend { padding: 8px; }
   .poi-jump-btn { min-height: 36px; }
 }
 
@@ -1393,8 +1451,8 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 /* Upright phone */
 @media (max-width: 640px) {
   .fullmap-content { grid-template-columns: 1fr; overflow-y: auto; }
-  #fullmap-canvas { width: 100%; }
-  .fullmap-legend { border-left: 0; }
+  #fullmap-canvas { height: 52dvh; }
+  .fullmap-side { height: 34dvh; border-left: 0; }
   /* A narrow window on a computer: the task box goes under the buttons */
   body:not(.touch) #hud-top-left { top: 128px; width: min(250px, 60vw); }
   .touch #hud-top-left { top: calc(136px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); width: min(230px, 58vw); }
@@ -1420,3 +1478,53 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .feast button { padding: 8px 14px; border: 1px solid rgba(251, 191, 36, 0.6); border-radius: 8px; background: rgba(251, 191, 36, 0.16); color: #fde68a; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .feast button:hover { background: rgba(251, 191, 36, 0.3); }
 .feast button:focus-visible { outline: 2px solid #fde68a; outline-offset: 2px; }
+
+/* Sights at the shooting range */
+#sights { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+#sights.hidden { display: none; }
+
+/* Directions to an address: above the radar, with the gamepad below it */
+#nav-box {
+  position: absolute;
+  left: -2px;
+  bottom: calc(100% + 8px);
+  width: 262px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border: 2px solid #ec4899;
+  border-radius: 12px;
+  background: rgba(10, 14, 22, 0.92);
+  color: #f8fafc;
+}
+#nav-box.hidden { display: none; }
+#nav-box > div { flex: 1; min-width: 0; }
+#nav-arrow { font-size: 24px; line-height: 1; }
+#nav-text { display: block; font-size: 14px; line-height: 1.25; }
+#nav-place { display: block; font-size: 12px; color: #ffd1e8; }
+#nav-stop { flex: none; width: 28px; height: 28px; border: 0; border-radius: 7px; background: rgba(255, 255, 255, 0.12); color: #f8fafc; cursor: pointer; }
+#hud:has(#nav-box:not(.hidden)) #feed { bottom: 356px; }
+.touch #nav-box { bottom: auto; top: calc(100% + 6px); left: -1px; width: 118px; flex-wrap: wrap; gap: 2px 6px; padding: 5px 6px; }
+.touch #nav-box > div { order: 3; flex: 1 0 100%; }
+.touch #nav-arrow { flex: 1; font-size: 18px; }
+.touch #nav-stop { width: 30px; height: 24px; }
+/* Upright, the mission card would lie right under it */
+@media (max-width: 600px) { .touch #hud:has(#nav-box:not(.hidden)) :is(#mission-box, #btn-show-mission) { display: none; } }
+.touch #nav-text { font-size: 12px; }
+.touch #nav-place { font-size: 11px; }
+.touch #hud:has(#nav-box:not(.hidden)) #feed { bottom: auto; top: calc(232px + env(safe-area-inset-top)); }
+.poi-row { display: flex; gap: 5px; }
+.poi-row > :first-child { flex: 1; }
+
+/* What differs from reality */
+#survey-shot { display: block; width: 100%; max-height: 42vh; object-fit: contain; border-radius: 10px; cursor: crosshair; }
+#survey-text { display: block; width: 100%; margin: 10px 0; padding: 9px 11px; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 9px; background: rgba(255, 255, 255, 0.06); color: #f1f5f9; font: 500 14px/1.45 'Inter', system-ui, sans-serif; resize: vertical; }
+.survey-photos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.survey-photos > span { position: relative; }
+.survey-photos img { display: block; height: 74px; border-radius: 8px; }
+.survey-photos span button { position: absolute; top: 3px; right: 3px; }
+.survey-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.survey-row img { width: 74px; height: 48px; object-fit: cover; border-radius: 6px; }
+.survey-row > div { flex: 1; min-width: 0; font-size: 13px; color: #dbe4ef; }
+.survey-row > div > * { display: block; overflow-wrap: anywhere; }

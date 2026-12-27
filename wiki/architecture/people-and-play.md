@@ -2,7 +2,7 @@
 title: "People, missions, football, sound"
 type: architecture
 summary: "Player's character and name, villagers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and generated sound."
-updated: 2026-12-25
+updated: 2026-12-27
 tracks: [src/entities/Climbing.ts, src/entities/Characters.ts, src/entities/Humanoid.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts, src/entities/Drunks.ts, src/gameplay/Fight.ts, src/gameplay/Police.ts, src/entities/Impact.ts, src/gameplay/FootballMatch.ts, src/gameplay/MatchRules.ts, src/ui/Speech.ts]
 ---
 
@@ -15,7 +15,7 @@ all share one material. Bind pose: 1.78 m, facing +Z. `setDetail(near)` switches
 rejected the earlier blocky figures.
 
 `PlayerAndPeds` moves the player and the villagers. Height comes from `world.floorHeight`; steps above 0.5 m stop a walker.
-The number of villagers follows the [quality setting](rendering-performance.md). Some also [ride bicycles and scooters](vehicles.md#riders); one who loses theirs goes on as a walker and is removed 130 m away. In ponds the player [swims](nature.md).
+The number of villagers follows the [quality setting](rendering-performance.md). Some also [ride bicycles and scooters](vehicles.md#riders); one who loses theirs goes on as a walker and is removed 130 m away. In ponds the player [swims](nature.md), and in winter [skates](winter-and-night.md#ice).
 
 ## Fights and the drunks in the park
 
@@ -28,7 +28,7 @@ or the fist button strikes, L, the right button or the boot kicks. The rules are
 - Every blow costs breath (bar `DYCH`); out of breath one hits weakly. Standing still with the fists up blocks: 30 % of a punch gets through, a kick entirely.
 - Opponents circle, step back, raise their arms; at most two attack at a time, the others wait. Whoever is hit staggers and is pushed back.
 - People fall on their backs, away from the blow; `roomToFall` turns them so that they do not end up in a wall. After some seconds they are up and calm again. Some villagers hit back, others run.
-- People at the [traditions](../places/traditions.md#fights-there) can be fought with too.
+- People at the [traditions](../places/traditions.md#fights-there) and in [daily life](winter-and-night.md#daily-life) can be fought with too.
 - Hitting a peaceful villager gives one star, an officer three, self-defence none.
 - Health comes back nine seconds after the last blow. At zero the player falls, and two seconds later wakes in front of the health centre and pays up to €100.
 - `Speech.ts` shows what people say as bubbles over their heads. It is mild and in both languages.
@@ -46,8 +46,7 @@ One gets away by sprinting, driving off, knocking them down or getting further t
 ## Drunks after midnight
 
 A setting (`nightDrunks`), **off** unless the player switches it on. From 0:00 to 5:00 villagers go home and sixteen drunks stagger along the streets around the player
-(`updateNight`). They come close, talk and hold a bottle; every fourth gets angry when one stands with them for five seconds. They appear at least 24 m away and go when nobody is near. With the
-setting on, T also stops shortly after midnight. The user asked for this instead of zombies.
+(`updateNight`). They come close, talk and hold a bottle; every fourth gets angry when one stands with them for five seconds. They appear at least 24 m away and go when nobody is near. T stops shortly after midnight as well. The user asked for this instead of zombies.
 
 ## The player's character
 
@@ -63,7 +62,7 @@ through `gendered('Vystúpil', 'Vystúpila')`.
 | Id | Idea |
 |---|---|
 | `pizza_kino` | Deliver pizza from Pizzeria Kino to COOP, the football ground and Čermák |
-| `alzabox_run` | Parcel from the AlzaBox at Hlavná 67 to the Fabiš pub, with police |
+| `alzabox_run` | Parcel from the AlzaBox at Hlavná 105 to the Fabiš pub, with police |
 | `zahoracky_drift` | Timed race along Hlavná, Levárska and Športová |
 | `ww2_bunker` | Two pre-war bunkers, then lose the police |
 | `kral_gajar` | Grand tour of the village |
@@ -79,11 +78,13 @@ health centre restore health. Ten packages are hidden in the village.
 
 ## Football
 
-`Football` is a ball on the real [pitch](../places/stadium.md): walk into it to dribble, run or jump into it to shoot; goals are counted.
+`Football` is a ball on the real [pitch](../places/stadium.md); goals are counted. Since 2026-12-27 it is **carried**, because the user found that one only pushed it: within 1.15 m the feet take it (`held`), it runs half a metre to a
+metre ahead, swings round the player in a turn, and is lost beyond 2.3 m. With the ball one sprints at 8.6 m/s instead of 10.5. Space shoots where one looks, harder the longer it is held (`shotAfter`, full after 0.85 s, shown as a bar), Q
+passes, L or the right mouse button lobs. Vehicles still push it.
 
 **The match** (`FootballMatch.ts`, tactics in `MatchRules.ts`): stand in the green ring by the touchline and press F, or travel to "ŠK Gajary, play a match". Six against six, three
-minutes, throw-ins, corners and goal kicks. Space or running shoots, Q passes to the mate in front, X gives up. A win pays €300, a draw €100. Opponents are called "guests". Our kit is blue and red after photographs of
-the club, with the shorts [as the user wished](../decisions.md); the guests wear grey and orange. A tackle succeeds three times in ten (`TACKLE`), without which the ball never left midfield.
+minutes, throw-ins, corners and goal kicks. Space shoots, Q passes to the mate in front, X gives up. A win pays €300, a draw €100. Opponents are called "guests". Our kit is blue and red after photographs of
+the club, with the shorts [as the user wished](../decisions.md); the guests wear grey and orange. A tackle succeeds three times in ten (`TACKLE`), without which the ball never left midfield. It also holds for the ball at the player's feet, and mates leave it to them.
 
 ## Sound
 

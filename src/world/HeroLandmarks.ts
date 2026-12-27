@@ -10,7 +10,7 @@ export const HERO_BUILDING_IDS = new Set<number>([
 /** Shop fronts and garage bays drawn below replace the generic windows of these buildings. */
 export const OWN_FRONT_IDS = new Set<number>([
   69871708,   // COOP Jednota Center (Hlavná)
-  69871937,   // COOP Jednota East (Záhradná 47)
+  69871937,   // COOP Jednota East (Záhradná 38)
   904706064,  // Pizzeria Kino (Gráfova 1A)
   69870151,   // DHZO Gajary
   69871598,   // Obecný úrad (TownHall.ts)
@@ -245,7 +245,6 @@ export function buildPhase2HeroLandmarks(
       });
       return best;
     };
-    const glass = new THREE.MeshLambertMaterial({ color: 0x3d4c5a });
     const white = new THREE.MeshLambertMaterial({ color: 0xf0e6d4 });
     const railMat = new THREE.MeshLambertMaterial({ color: 0x5c6368 });
     const step = 3.2;
@@ -255,15 +254,13 @@ export function buildPhase2HeroLandmarks(
       const z = Math.min(wallAt(x - 1.2), wallAt(x + 1.2));
       if (!Number.isFinite(z) || Math.abs(wallAt(x - 1.2) - wallAt(x + 1.2)) > 0.4) continue;
       const door = i === -1 || i === 3;
-      const pane = new THREE.Mesh(new THREE.BoxGeometry(door ? 1.8 : 2.4, door ? 2.4 : 1.7, 0.1), glass);
-      pane.position.set(x, door ? 1.5 : 1.9, z + 0.05);
       const slab = new THREE.Mesh(new THREE.BoxGeometry(step + 0.02, 0.4, 0.8), white);
       slab.position.set(x, h - 0.15, z + 0.4);
       const column = new THREE.Mesh(new THREE.BoxGeometry(0.5, h - 0.35, 0.4), white);
       column.position.set(x + step / 2, (h - 0.35) / 2, z + 0.25);
       const plinth = new THREE.Mesh(new THREE.BoxGeometry(step + 0.02, 0.3, 2.6), new THREE.MeshLambertMaterial({ color: 0xa9a69e }));
       plinth.position.set(x, 0.15, z + 1.3);
-      g.add(pane, slab, column, plinth);
+      g.add(slab, column, plinth);
       if (door) {
         const stairs = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.15, 0.5), plinth.material);
         stairs.position.set(x, 0.075, z + 2.85);
@@ -305,7 +302,7 @@ export function buildPhase2HeroLandmarks(
     group.add(g);
   }
 
-  // 3. COOP Jednota East (Záhradná 47 — exact OSM polygon + red band + textile bins)
+  // 3. COOP Jednota East (Záhradná 38 — exact OSM polygon + red band + textile bins)
   const coopE = byId.get(69871937);
   if (coopE) {
     const obb = computeMinOBB(coopE.pts, coopE.area, COOP_EAST_LOOKS_AT);
@@ -316,25 +313,8 @@ export function buildPhase2HeroLandmarks(
     g.rotation.y = obb.rotY;
 
     const frontZ = obb.lenZ * 0.5;
-    const glass = new THREE.MeshLambertMaterial({ color: 0x3d4c5a });
-    const plinth = new THREE.Mesh(
-      new THREE.BoxGeometry(obb.lenX + 0.06, 0.5, 0.1),
-      new THREE.MeshLambertMaterial({ color: 0x9a5a44 })
-    );
-    plinth.position.set(0, 0.25, frontZ + 0.03);
-    g.add(plinth);
-    // Left to right as photographed: three windows, white double door, two shop windows with a door between
-    const frame = new THREE.MeshLambertMaterial({ color: 0xf2f1ec });
+    // Left to right as photographed: three windows, white double door, two shop windows with a door between. The openings themselves are in Shops.ts
     for (const [k, w, door] of [[-0.41, 2.3, 0], [-0.26, 2.3, 0], [-0.07, 2.9, 0], [0.1, 1.5, 1], [0.27, 1.9, 0], [0.4, 1.5, 0]]) {
-      const [ph, y] = door ? [2.3, 1.2] : [1.35, 1.75];
-      const rim = new THREE.Mesh(new THREE.BoxGeometry(w, ph, 0.1), frame);
-      rim.position.set(k * obb.lenX, y, frontZ + 0.05);
-      g.add(rim);
-      for (const o of [-0.25, 0.25]) {
-        const pane = new THREE.Mesh(new THREE.BoxGeometry(w / 2 - 0.12, ph - 0.2, 0.12), glass);
-        pane.position.set(k * obb.lenX + o * w, y, frontZ + 0.06);
-        g.add(pane);
-      }
       // Red strip above every opening, as in the Záhradná photo
       const strip = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.2, 0.12), new THREE.MeshLambertMaterial({ color: 0xc82829 }));
       strip.position.set(k * obb.lenX, 2.55, frontZ + 0.07);
@@ -351,7 +331,7 @@ export function buildPhase2HeroLandmarks(
     const fascia = new THREE.Mesh(
       new THREE.BoxGeometry(8.2, 1.2, 0.16),
       new THREE.MeshLambertMaterial({
-        map: textures.createSignTexture('COOP JEDNOTA', 'ZÁHRADNÁ 47', '#c82829', '#ffffff', '#ffffff'),
+        map: textures.createSignTexture('COOP JEDNOTA', 'ZÁHRADNÁ 38', '#c82829', '#ffffff', '#ffffff'),
       })
     );
     fascia.position.set(0, h - 0.55, frontZ + 0.1);
@@ -370,7 +350,7 @@ export function buildPhase2HeroLandmarks(
     group.add(g);
   }
 
-  // 4. Hostinec U Čermáka (Hlavná 53 — exact OSM polygon in white/maroon + street-facing timber pergola!)
+  // 4. Hostinec U Čermáka (Záhorácka 54 — exact OSM polygon in white/maroon + street-facing timber pergola!)
   const cermak = byId.get(69871118);
   if (cermak) {
     const roadPt = findNearestRoadPoint(mapData, cermak.cx, cermak.cz);
@@ -398,7 +378,7 @@ export function buildPhase2HeroLandmarks(
     const sign = new THREE.Mesh(
       new THREE.BoxGeometry(6.8, 1.25, 0.16),
       new THREE.MeshLambertMaterial({
-        map: textures.createSignTexture('HOSTINEC U ČERMÁKA', 'HLAVNÁ 53 • PIVO', '#6e2b2a', '#f2efe9', '#d4b483'),
+        map: textures.createSignTexture('HOSTINEC U ČERMÁKA', 'ZÁHORÁCKA 54 • PIVO', '#6e2b2a', '#f2efe9', '#d4b483'),
       })
     );
     sign.position.set(0, 3.65, frontZ + 3.2);
@@ -433,21 +413,14 @@ export function buildPhase2HeroLandmarks(
       g.add(p);
     }
 
-    // Front as in the Gráfova 1 frame: brick plinth, dark windows, a glazed double door, log tables
+    // Front as in the Gráfova 1 frame: brick plinth and log tables; windows and door are in Venues.ts
     const part = (w: number, ph: number, d: number, x: number, y: number, z: number, color: number) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, ph, d), new THREE.MeshLambertMaterial({ color }));
       m.position.set(x, y, z);
       m.castShadow = true;
       g.add(m);
     };
-    part(obb.lenX * 0.96, 0.55, 0.06, 0, 0.28, frontZ + 0.02, 0x9a5b45);
-    for (const x of [-0.4, -0.26, -0.13, 0.13, 0.27, 0.41].map((k) => k * obb.lenX)) {
-      part(1.5, 1.35, 0.06, x, 1.65, frontZ + 0.03, 0xeceae4);
-      part(1.34, 1.19, 0.08, x, 1.65, frontZ + 0.04, 0x2b343b);
-      part(0.06, 1.19, 0.1, x, 1.65, frontZ + 0.04, 0xeceae4);
-    }
-    part(1.8, 2.3, 0.08, 0, 1.15, frontZ + 0.05, 0xeceae4);
-    for (const x of [-0.43, 0.43]) part(0.7, 2.05, 0.1, x, 1.12, frontZ + 0.06, 0x2b343b);
+    for (const s of [-1, 1]) part(obb.lenX * 0.43, 0.55, 0.06, s * obb.lenX * 0.265, 0.28, frontZ + 0.02, 0x9a5b45);
     for (let i = 0; i < 7; i++) {
       const x = (i - 3) * (pergW / 7.2);
       if (i === 3) continue;
@@ -462,7 +435,7 @@ export function buildPhase2HeroLandmarks(
     const sign = new THREE.Mesh(
       new THREE.BoxGeometry(3.6, 0.75, 0.12),
       new THREE.MeshLambertMaterial({
-        map: textures.createSignTexture('PIZZERIA KINO', 'GRÁFOVÁ 1A • PIZZA', '#1d1e20', '#ffffff', '#c82829'),
+        map: textures.createSignTexture('PIZZERIA KINO', 'GRÁFOVA 1A • PIZZA', '#1d1e20', '#ffffff', '#c82829'),
       })
     );
     sign.position.set(0, h + 1.1, frontZ - 0.5);

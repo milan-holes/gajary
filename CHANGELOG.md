@@ -6,6 +6,17 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 
 ### New
 
+- The Gajary shooting range stands by the wood outside the village: choose one of five guns and shoot at targets at 25, 50 and 100 metres.
+- Directions to a real address: tap the map or find a street and number, and a pink line leads you there and says where to turn.
+- In the settings you can switch on noting what differs from reality: point at the place, add details and pictures, and make a GitHub issue of it.
+- You can walk into the Church of the Annunciation: pews, pulpit, organ and a high altar that reaches the vault.
+- On some mornings there is a market by the community hall: apples, grapes, tomatoes, asparagus and honey.
+- There are two fields behind the village: plough them with a tractor, sow, and harvest when ripe; every job pays.
+- U Čermáka pub is open: beer, wine, borovička and Kofola. Whoever overdoes it sees a blurry world and wakes up at home, or on a bench in front of the church.
+- You can buy a house in Pivovar: sleep there, eat, and watch RTVS, Markíza and JOJ, even Farmer Wants a Wife.
+- You can walk into Pizzeria Kino and have a pizza.
+- The map can be zoomed and dragged, shows house numbers close up, and finds a street and number.
+- Every numbered house has a plate with its real street and register numbers.
 - You can pick a fight at the customs and feasts: people scream and run, some hit back, and later everybody returns.
 - Fishing like the real thing: a proper cast, a float that trembles before the bite, a bending rod and a fish you have to play, or the line snaps.
 - Fish have their real shape and colours, and a length that fits their weight.
@@ -20,9 +31,22 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Autocross outside the village: a clay track with jumps, buggies and stripped Felicias for free driving or a race over three laps.
 - A podium by the community hall: Duo Yamaha, Tip Top Band and Ilona Csáková play at the Fičák and on New Year's Eve. Join in and dance.
 - The gossipers have plenty of new gossip, notice more, and you can join them: hear a story, get a bun and spread a rumour round the village.
+- You can walk into the COOP Jednota shops on Hlavná and Záhradná and the butcher U Býka: fill a basket, pay at the till and get your strength back. Leave without paying and the police will be after you.
+- At the doors of the community hall, the school, the shops and other public buildings one press of F or the button takes you inside.
+- The ball stays at your feet while you run. Space shoots: the longer you hold it, the harder the shot. Q passes and L lobs the ball.
+- In winter Habán and Špek freeze over. Put your skates on at the bank, go skating, and play four against four hockey on the rink.
+- A few other anglers sit at Habán and Špek by day. In winter they fish through holes in the ice.
+- By day pupils with school bags walk between the buildings of the school, and other children play on the playground.
+- Roe deer, red deer, wild boar and foxes live in the woods by the Morava and by the shooting range, and hamsters on the banks of the ponds. Beware of a sow with her young!
+- On some nights the kľakanica walks through Gajary after midnight. She hunts whoever is still outside: run, or hide indoors or in a car.
+- In the evening and at night groups of people with a bottle sit in front of the church, the community hall and U Čermáka. You can join them for a drink.
 
 ### Fixed and improved
 
+- The Calypso is what it should be: a leaning plate, crosses turning against it, tubs for two and a painted wall behind.
+- The houses at Mládežnícka 7, 13, 14, 15, 17, 32 and 34 have roofs as in the aerial photos.
+- The Záhorie dialect is corrected: the first word of a sentence is in dialect too, and wrong words are gone.
+- U Čermáka pub, COOP Jednota on Záhradná and the municipal office have their correct addresses.
 - The gamepad button shows what it does at the moment: car, bicycle, bus, fishing rod, beer, gate or dog, not always a door.
 - Houses, shops and halls that had no windows now have them.
 - Beside the ŠK Gajary stand there is no closed building any more but the open shed with long tables and benches, as in reality. The Matelko terrace and the fans' small stand are there too.

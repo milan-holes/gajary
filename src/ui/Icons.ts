@@ -1,13 +1,18 @@
 /** What the button for "use" does at the moment, and what the others change to. */
 export type Icon =
-  | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'dog' | 'wake'
-  | 'heart' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag' | 'dance' | 'talk';
+  | 'target' | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'dog' | 'wake'
+  | 'heart' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag' | 'dance' | 'talk' | 'basket' | 'enter' | 'key' | 'tv' | 'skate' | 'puck';
 
 /**
  * Button of the on-screen gamepad, drawn on a 24 × 24 grid in the style of the others, which the hint repeats in front of its words; `sign` stands in the hint for whoever plays
  * with the keyboard. Kept side by side so that button and hint always show the same thing.
  */
 export const ICONS: Record<Icon, { sign: string; draw: string }> = {
+  skate: { sign: '⛸️', draw: '<path d="M6 3v9c0 1 .5 1.500 1.500 1.700l7 1.300c2 .5 3 1.500 3 3H4V3zM4 18v2.500M15 18v2.500M2 21h17c1.500 0 2.500-.800 2.500-2M9 6h2M9 9h2"/>' },
+  puck: { sign: '🏒', draw: '<path d="M14 3 9 17c-.4 1.200-1.200 2-2.500 2H3v2.500h5c1.800 0 3-1 3.600-2.700L17 4z"/><ellipse cx="17.500" cy="18" rx="3.500" ry="1.500"/><path d="M14 18v2c0 .9 1.500 1.500 3.500 1.500S21 20.900 21 20v-2"/>' },
+  key: { sign: '🔑', draw: '<circle cx="8" cy="8" r="4.5"/><path d="m11.2 11.2 9 9M16 16l3-3M13.5 13.5l2.5-2.5"/>' },
+  target: { sign: '🎯', draw: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>' },
+  tv: { sign: '📺', draw: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M8 2l4 4 4-4"/>' },
   hand: { sign: '✋', draw: '<path d="M7 12V6.5a1.5 1.5 0 0 1 3 0V5a1.5 1.5 0 0 1 3 0v1.5a1.5 1.5 0 0 1 3 0V9a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7c-3 0-4.5-1.5-6-4l-2-3.500a1.5 1.5 0 0 1 2.5-1.500zM10 6.500V11M13 6.500V11M16 8V11"/>' },
   car: { sign: '🚗', draw: '<path d="M3 16v-3.500l2.5-1 2-4.500h8.500l3 4.5 2 1V16h-2.500M8.5 16h7M3 16h1.500M8 11.500h9"/><circle cx="6.5" cy="16.5" r="2"/><circle cx="17.5" cy="16.5" r="2"/>' },
   motorbike: { sign: '🏍️', draw: '<circle cx="5.5" cy="16" r="3"/><circle cx="18.5" cy="16" r="3"/><path d="M5.5 16 9 11h6l3.5 5M15 11l-1.5-4H16M9 11 6 9.500M10 16h4l1-5"/>' },
@@ -43,6 +48,8 @@ export const ICONS: Record<Icon, { sign: string; draw: string }> = {
   flag: { sign: '🏁', draw: '<path d="M5 21V4h14v9H5M5 8.500h14M9.700 4v9M14.300 4v9"/>' },
   dance: { sign: '💃', draw: '<circle cx="13" cy="4.5" r="2"/><path d="M13 7l-1 6-4 3v5M12 13l4 3 1 5M12.500 8 8 10 5 6M13 8l4 1.500 2.500-4"/>' },
   talk: { sign: '💬', draw: '<path d="M4 5h16v11h-8l-5 4v-4H4zM8 10.500h.010M12 10.500h.010M16 10.500h.010"/>' },
+  basket: { sign: '🛒', draw: '<path d="M3 10h18l-2 10H5zM8 10l3-6M16 10l-3-6M9 13v4M12 13v4M15 13v4"/>' },
+  enter: { sign: '🚪', draw: '<path d="M11 3h8v18h-8M11 17v4M11 3v4M3 12h11M10.5 8.5 14 12l-3.5 3.5"/>' },
   climb: { sign: '🧗', draw: '<path d="M3 21v-9h9v9M3 16.500h9M7.5 12v4.500M6 21v-4.500M12 21h9M8 8c1-4 8-5 10 1v6M15.5 12.5 18 15l2.5-2.5"/>' },
 };
 

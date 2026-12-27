@@ -2,7 +2,7 @@
 title: "Weather and seasons"
 type: architecture
 summary: "Rain, snow, clouds and the seasons: when each comes, how snow is laid over every surface, which material flag keeps it off, and what is guessed."
-updated: 2026-12-26
+updated: 2026-12-27
 tracks: [src/gameplay/WeatherRules.ts, src/world/Weather.ts]
 ---
 
@@ -25,6 +25,7 @@ A wish of the user of 2026-12-26: the weather changes, with snow and rain.
 - `material.userData.bare` tells how much snow a surface takes: 0 all of it, 1 none (people), between them roads and paths, below 0 crowns and hedges with hoarfrost. `StaticScene` puts the flag in its key, or the merging would mix them.
 - **A material with an `onBeforeCompile` of its own** replaces the one for all. If it can carry snow, it must call `weathered(shader, material)`, as `SatelliteGround` does. Walls and heads do not need it.
 - `GajaryWorld.setSeason` colours the broadleaf crowns: yellow in autumn, grey-brown in winter. The leaves do not fall; crowns in winter are a simplification.
+- With winter the ponds [freeze](winter-and-night.md#ice).
 - Clouds, dimmer sun and thicker air come from `DayNight.weather`.
 
 **Not measured:** the cost on a real phone.

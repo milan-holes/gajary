@@ -1,10 +1,16 @@
 import type { MoravaData } from './world/Morava';
+import type { RangeData } from './world/ShootingRange';
 
 export interface MapBounds {
   minX: number;
   maxX: number;
   minZ: number;
   maxZ: number;
+}
+
+/** Ground outside the village map. `fine`: where the aerial photograph is fetched in its better resolution. */
+export interface OuterPart extends MapBounds {
+  fine?: MapBounds;
 }
 
 export interface MapMeta {
@@ -17,8 +23,8 @@ export interface MapMeta {
   metersPerDeg: number;
   /** The village. */
   bounds: MapBounds;
-  /** Second part of the playable world, beside the village: the fields and the river in the west. */
-  river?: MapBounds;
+  /** Further parts of the playable world that touch the village: the fields and the river in the west, the shooting range in the east. */
+  beyond?: OuterPart[];
 }
 
 export interface RoadData {
@@ -39,6 +45,8 @@ export interface BuildingData {
   street: string;
   /** House number (orientačné číslo, else súpisné). */
   num: string;
+  /** Number in the register of the village (súpisné číslo). */
+  reg?: string;
   /** Plaster colour: observed in Street View where a frame exists, else a local shade. */
   wall: string;
   /** Gable ridge runs along the long axis; "cross" runs across it; "mono" slopes one way. */
@@ -201,6 +209,8 @@ export interface GajaryMapData {
   spek?: SpekData;
   /** The river and what stands there (world/Morava.ts). */
   morava?: MoravaData;
+  /** The land around the shooting range (world/ShootingRange.ts). */
+  range?: RangeData;
   /** Children's traffic ground: middle lines of its streets, and the roundabout as x, z, radius. */
   trafficGround?: { roads: [number, number][][]; ring: [number, number, number] };
 }

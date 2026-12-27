@@ -2,15 +2,15 @@
 title: "Interface, touch and languages"
 type: architecture
 summary: "HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys."
-updated: 2026-12-26
-tracks: [src/ui/HeroPicker.ts, src/ui/HudAndStreetView.ts, src/ui/SettingsPanel.ts, src/ui/TouchControls.ts, src/ui/Icons.ts, src/ui/RealityCheckOverlay.ts, src/i18n.ts, src/style.css, index.html, src/ui/Report.ts, src/ui/News.ts]
+updated: 2026-12-27
+tracks: [src/ui/HeroPicker.ts, src/ui/HudAndStreetView.ts, src/ui/SettingsPanel.ts, src/ui/TouchControls.ts, src/ui/Icons.ts, src/ui/RealityCheckOverlay.ts, src/i18n.ts, src/style.css, index.html, src/ui/Report.ts, src/ui/News.ts, src/ui/FullMap.ts, src/ui/MapView.ts, src/ui/CalendarPanel.ts, src/gameplay/Navigator.ts, src/gameplay/Routes.ts, src/ui/Survey.ts, src/ui/SurveyStore.ts, src/world/Addresses.ts]
 ---
 
 # Interface, touch and languages
 
 ## Languages
 
-Slovak is the original, English the translation. Záhoráčtina, the local dialect (`zah`), is made from the Slovak text by the dictionary and sound rules in `src/zahoractina.ts`. In code: `tr('Mapa', 'Map')`. In `index.html`: Slovak text plus `data-en`
+Slovak is the original, English the translation. Záhoráčtina, the local dialect (`zah`), is made from the Slovak text by the dictionary and sound rules in `src/zahoractina.ts` ([sources](../sources/zahorie-dialect.md)). In code: `tr('Mapa', 'Map')`. In `index.html`: Slovak text plus `data-en`
 (`data-en-title` for tooltips), applied by `translatePage()`. Texts are read again on a change through `refreshTexts`. The first
 language follows the browser: Slovak for `sk` and `cs`, else English. Signs in the village are not translated.
 
@@ -22,6 +22,30 @@ on touch devices and can be switched with 🎮 (setting `touch`: auto, on, off).
 
 **The use button shows what it does here** (since 2026-12-26; before, it was a door for everything): car, bicycle, bus, rod, beer, gate, bell, dog and so on, a pale hand where there is nothing to do, red when a fish bites.
 Every offer in the game is a `Hint` (`{ use, text }`, `Icons.ts`): the same icon stands on the button and in the hint. A new thing to do needs an `Icon` there. The strike button shows the [korbáč](../places/traditions.md#the-korbáč) while one holds it, and in the [tank](vehicles.md#the-tank) there is one more button to fire. Physical gamepads are not supported.
+
+## The big map
+
+Tab or a click on the radar opens `FullMap` (since 2026-12-27, wishes of the user). It is dragged, and zoomed with the wheel, two fingers or + and −; a tap asks for [directions](#directions). Zoomed out beyond the part one is in, it shows everything from the river to the shooting range. Close up it shows every house number and the names of all places.
+The search takes a street and number ("Hlavná 105") and leads there; it also knows shops and public places. `MapView` is the arithmetic of the window, without drawing.
+
+Numbers are the real ones: `num` is the number in the street, `reg` the one in the register of the village, both from the state register by way of [OpenStreetMap](../sources/openstreetmap.md). The plate on a house shows both ("105/67"). That is why the
+municipal office is Hlavná 105, not 67, U Čermáka Záhorácka 54 and the COOP Záhradná 38; earlier texts mixed the two.
+
+## Directions
+
+Wish of the user of 2026-12-27: go to a real address and see the way on the map. A tap, a house from the search or 🧭 beside a place starts it. `Routes` makes a net of all roads of the map (loose ends within 6 m of another road are joined, since the parts come
+from different extracts) and finds the quickest way: footpaths only on foot, field tracks count longer. `Navigator` follows the player, plans anew beyond 24 m from the line or when they get in or out, and says where to turn. The pink line is on
+the radar and the big map, the next turn in a box by the radar, a pink beam at the destination. The tests lead to every one of the addresses; six houses stand 80 to 113 m from any road, deep in their plots, and there the way ends on the street.
+
+## Noting what differs from reality
+
+Wish of the user of 2026-12-27, for whoever knows the real village. Switched on by the setting `survey`; then 📐 or Y opens a form (`Survey`). The player taps on what is wrong **in the picture of the game**; `spotAt` follows that line of sight to the wall or the ground,
+so the place is exact: metres of the game, latitude and longitude, direction, address, id of the building. A kind, words and up to six pictures come with it.
+
+- Everything stays in this browser (IndexedDB, `SurveyStore`) until the player opens the form on GitHub, filled in by `findingUrl`, with the place once more as a block of JSON for whoever corrects the map.
+- GitHub takes no pictures by address. They are downloaded, the text lists their names, and the player drags them in. Doing it without that step needs an account or key on a server, and somebody to answer for what strangers upload; left out on purpose.
+- Pictures are drawn anew and made smaller, which removes place and time the camera wrote into the file.
+- Labels are only set for people with rights in the repository; the label `reality` has to exist there.
 
 ## Parts
 
@@ -37,11 +61,11 @@ Every offer in the game is a `Hint` (`{ use, text }`, `Icons.ts`): the same icon
 - `GamePanel` shows the running [minigame](minigames.md); `News` the [list of changes](../guides/releasing.md), with a red dot until it has been opened.
 - The start screen offers playing alone or online with the number of players, and asks about analytics if the build has an id.
 - Today's tradition has a sign on the radar and the full map; 📅 opens the calendar.
-- Radar and full map show the part of the world the player is in: the village, or the land down to the [Morava](../places/morava.md) with the autocross track. The place to go next, on a race or with a [rumour](minigames.md#gossipers), is a yellow dot.
+- Radar and full map show the part of the world the player is in: the village, the land down to the [Morava](../places/morava.md) with the autocross track, or the land by the [shooting range](../places/shooting-range.md). The place to go next, on a race or with a [rumour](minigames.md#gossipers), is a yellow dot.
 - The match panel takes the place of the mission box while a match runs.
 - The start screen carries the credits of the map data. They are a licence condition and must stay.
 
 ## Keys
 
-W A S D or arrows move, Space jumps and [climbs over walls](people-and-play.md#climbing), F or E gets in and out, N starts the mission on offer, K skips a mission, X stops it or a match, J hides the mission box, F by a pond [fishes](nature.md) and, held, winds the fish in, Q or the left mouse button strikes, passes or fires the [tank](vehicles.md#the-tank), C goes through the four [views](runtime.md#views) (first person is the second), I the calendar of [traditions](../places/traditions.md), H the horn or bell, T time of day, M the [weather](weather.md), V Street View, B comparison,
-L or the right mouse button kicks, U rings a [doorbell](minigames.md#doorbells), P lists the players [online](online.md), 1 to 6 say a phrase to them, G aerial photo, O settings, R radio, Tab map.
+W A S D or arrows move, Space jumps and [climbs over walls](people-and-play.md#climbing) or, held, winds up a [shot](people-and-play.md#football), F or E gets in and out, N starts the mission on offer, K skips a mission, X stops it or a match, J hides the mission box, F by a pond [fishes](nature.md) and, held, winds the fish in, or puts on [skates](winter-and-night.md#ice) when it is frozen, Q or the left mouse button strikes, passes or fires the [tank](vehicles.md#the-tank), C goes through the four [views](runtime.md#views) (first person is the second), I the calendar of [traditions](../places/traditions.md), H the horn or bell, T time of day, M the [weather](weather.md), V Street View, B comparison,
+L or the right mouse button kicks, U rings a [doorbell](minigames.md#doorbells), P lists the players [online](online.md), 1 to 6 say a phrase to them, G aerial photo, Y [notes what differs from reality](#noting-what-differs-from-reality) if switched on, O settings, R radio, Tab map.

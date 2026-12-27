@@ -1,8 +1,9 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { tr } from '../i18n';
 import { settings, touchOn } from '../settings';
 import { Humanoid, villagerLook } from '../entities/Humanoid';
-import { bulbs, calypsoCross, calypsoPlate, chainSeat, coasterCar, crown, dodgem, mast, swan, swanArm, swanHub } from '../entities/RideModels';
+import { bulbs, calypsoCross, calypsoPlate, calypsoStand, CALYPSO_WALL, chainSeat, coasterCar, crown, dodgem, mast, swan, swanArm, swanHub } from '../entities/RideModels';
 import { COASTER, RIDES, TRACK, type RideId, type RidePlan } from '../world/Fair';
 import type { PanelState } from '../ui/GamePanel';
 import { Bumpers, SWING, tilt } from './RideRules';
@@ -35,6 +36,44 @@ interface Ride {
 
 const COLOURS = [0xd6402f, 0x2f6fc0, 0xe9b32a, 0x3c9a55, 0x8a4aa8, 0xe5782a, 0x2aa3a8, 0xc83a78];
 const EMPTY = new THREE.Vector3();
+
+/** Painted wall of the Calypso: sea, sun, palms and the name, as such rides have it. Invented, not a copy of one. */
+function seaside(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 1536;
+  c.height = 336;
+  const g = c.getContext('2d')!, sky = g.createLinearGradient(0, 0, 0, 336);
+  sky.addColorStop(0, '#2a3f9a'); sky.addColorStop(0.45, '#e2577a'); sky.addColorStop(0.68, '#f8b64a');
+  g.fillStyle = sky;
+  g.fillRect(0, 0, 1536, 336);
+  g.fillStyle = '#fff0a8';
+  g.beginPath(); g.arc(768, 222, 120, Math.PI, 0); g.fill();
+  for (let k = 0; k < 5; k++) {
+    g.fillStyle = ['#1c7fa8', '#2394b8', '#1a6f9a', '#2ba5bf', '#175f88'][k];
+    g.beginPath(); g.moveTo(0, 336);
+    for (let x = 0; x <= 1536; x += 16) g.lineTo(x, 224 + k * 22 + Math.sin(x / 34 + k * 2) * 7);
+    g.lineTo(1536, 336); g.fill();
+  }
+  for (const x of [90, 250, 1290, 1450]) {
+    g.strokeStyle = '#3a2418'; g.lineWidth = 13; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x, 336); g.quadraticCurveTo(x + 6, 200, x + 26, 96); g.stroke();
+    g.strokeStyle = '#1f6a3a'; g.lineWidth = 11;
+    for (let k = 0; k < 7; k++) { const a = Math.PI * (k / 6); g.beginPath(); g.moveTo(x + 26, 96); g.quadraticCurveTo(x + 26 + Math.cos(a) * 50, 60 - Math.sin(a) * 30, x + 26 + Math.cos(a) * 92, 110 - Math.sin(a) * 52); g.stroke(); }
+  }
+  g.font = 'italic 900 190px Georgia, serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.lineWidth = 26; g.strokeStyle = '#8a1430'; g.strokeText('CALYPSO', 768, 160);
+  g.lineWidth = 10; g.strokeStyle = '#ffffff'; g.strokeText('CALYPSO', 768, 160);
+  g.fillStyle = '#ffd23a'; g.fillText('CALYPSO', 768, 160);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  // The wall is seen from its hollow side, where the picture would be the wrong way round
+  t.wrapS = THREE.RepeatWrapping;
+  t.repeat.x = -1;
+  return t;
+}
 
 /** The rides on Templ: villagers ride them all day, and the player can too. */
 export class Rides {
@@ -120,34 +159,57 @@ export class Rides {
     };
   }
 
+  /**
+   * Leaning plate with four crosses of four tubs. The plate turns one way and the crosses the other, so a tub flies out over the low side and swings back
+   * (Coasterpedia: two axes, opposite directions, raised at an angle, two to a car).
+   */
   private calypso(group: THREE.Group, places: Place[]): Ride['move'] {
-    const base = new THREE.Group(), rotor = new THREE.Group(), crosses: THREE.Group[] = [];
-    base.rotation.x = 0.07;
-    base.position.y = 0.12;
-    group.add(base);
+    const R = 5.15, lean = 0.15, mid = 0.95, gate = RIDES.find((r) => r.id === 'calypso')!;
+    const all = new THREE.Group(), base = new THREE.Group(), rotor = new THREE.Group(), crosses: THREE.Group[] = [];
+    // The low side is where one gets on
+    all.rotation.y = Math.atan2(gate.gate.x - gate.x, gate.gate.z - gate.z);
+    group.add(all);
+    base.rotation.x = lean;
+    base.position.y = mid;
+    all.add(base);
     base.add(rotor);
-    this.mesh(calypsoPlate(4.35), rotor);
-    this.lights(bulbs(4.36, 0.34, 36), rotor);
-    this.lights(bulbs(1.16, 2.3, 14), rotor);
+    this.mesh(calypsoStand(R, lean, mid), all);
+    this.mesh(this.backdrop(R + 0.42), all, false).material = new THREE.MeshLambertMaterial({ map: seaside(), side: THREE.DoubleSide });
+    this.lights(mergeGeometries(CALYPSO_WALL.posts.flatMap((a, i) => (i === CALYPSO_WALL.posts.length - 1 ? [] : [0, 0.25, 0.5, 0.75].map((t) => {
+      const b = a + (CALYPSO_WALL.posts[i + 1] - a) * t;
+      return new THREE.IcosahedronGeometry(0.06, 0).translate(Math.cos(b) * (R + 0.36), CALYPSO_WALL.top + 0.04, -Math.sin(b) * (R + 0.36));
+    })))), all);
+    this.mesh(calypsoPlate(R), rotor);
+    this.lights(bulbs(R + 0.02, 0.24, 44), rotor);
+    this.lights(bulbs(1.27, 2.46, 16), rotor);
     for (let i = 0; i < 4; i++) {
       const a = (i * Math.PI) / 2, g = new THREE.Group();
-      g.position.set(Math.cos(a) * 2.55, 0, Math.sin(a) * 2.55);
-      this.mesh(calypsoCross(1.35, [0xd6402f, 0xe9b32a, 0x2aa3a8, 0x8a4aa8][i]), g);
+      g.position.set(Math.cos(a) * 3.0, 0, Math.sin(a) * 3.0);
+      this.mesh(calypsoCross(1.42, [0xd6402f, 0xe9b32a, 0x2aa3a8, 0x8a4aa8][i]), g);
       rotor.add(g);
       crosses.push(g);
       for (let k = 0; k < 4; k++) {
         const q = new THREE.Group();
         q.rotation.y = (-k * Math.PI) / 2;
         g.add(q);
-        this.seat(q, places, 1.35, 0.42, -0.08);
+        this.seat(q, places, 1.42 - 0.27, 0.42, -0.08);
+        if (k === 0) this.seat(q, places, 1.42 + 0.27, 0.42, -0.08);
       }
     }
     let turn = 0;
     return (dt, speed) => {
       turn += speed * dt;
-      rotor.rotation.y = -turn * 0.85;
-      for (const c of crosses) c.rotation.y = -turn * 1.7;
+      rotor.rotation.y = turn * 0.85;
+      // Against the plate, so that the tubs fly the way they look
+      for (const c of crosses) c.rotation.y = -turn * 2.7;
     };
+  }
+
+  /** Curved wall along the posts of the Calypso. */
+  private backdrop(r: number): THREE.BufferGeometry {
+    const { posts, foot, top } = CALYPSO_WALL, first = posts[0], span = posts[posts.length - 1] - first;
+    // Cylinders count their angle from +Z towards +X; seen from the front the picture must run from left to right
+    return new THREE.CylinderGeometry(r, r, top - foot, 28, 1, true, Math.PI / 2 + first, span).translate(0, (foot + top) / 2, 0);
   }
 
   private swans(group: THREE.Group, places: Place[]): Ride['move'] {

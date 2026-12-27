@@ -2,7 +2,7 @@
 title: "Landmarks"
 type: place
 summary: "Public buildings, shops and pubs: address, map id, what is special about them and how the game draws them."
-updated: 2026-12-25
+updated: 2026-12-27
 ---
 
 # Landmarks
@@ -15,9 +15,9 @@ updated: 2026-12-25
 | Kostol Zvestovania Pána, church | Hlavná 92, origin of the coordinates | 69870508 | `Church.ts`; outline, eaves, ridge from lidar, front and tower after photos |
 | Churchyard wall, four corner chapels, gate, Calvary | Around the church | 386539235 to 386539238 | `Church.ts` |
 | Obecný úrad; post office behind it | Hlavná 105 (67 in the audit and in mission texts) | 69871598; 7000000532 | `TownHall.ts` |
-| COOP Jednota, centre | Hlavná | 69871708 | front |
-| COOP Jednota, east | Záhradná 47 | 69871937 | front, parcel lockers beside it |
-| Hostinec U Čermáka | Hlavná 53 | 69871118 | front, timber pergola |
+| COOP Jednota, centre; butcher U Býka | Hlavná | 69871708 | front, rooms |
+| COOP Jednota, east | Záhradná 38 | 69871937 | front, rooms, parcel lockers beside it |
+| Hostinec U Čermáka | Záhorácka 54 | 69871118 | front, timber pergola |
 | Pizzeria Kino, former cinema | Gráfova 1A | 904706064 | front, pergola |
 | DHZO Gajary, fire station | Skuteckého | 69870151 | front, 19.5 m steel hose tower |
 | Spoločenský dom, culture house | Skuteckého 59 | 69871494 | rooms |
@@ -40,7 +40,7 @@ Addresses follow the audit and OSM. The culture house has number 59 in OSM and 4
 municipal office.
 
 **Church:** the levels of front and tower are read from a photo with an error of about 5 %. That gives 50 m to the top of the cross; the municipal board says 60 m. Why the photo
-holds: [Pictures on the web](../sources/web-pictures.md#how-lengths-were-read). Heights of the choir are estimated, the figures of the Calvary much simplified. The churchyard really lies higher than the street; the ground of the game is
+holds: [Pictures on the web](../sources/web-pictures.md#how-lengths-were-read). The inside can be [visited](enterable-buildings.md#the-church). Heights of the choir are estimated, the figures of the Calvary much simplified. The churchyard really lies higher than the street; the ground of the game is
 flat, so a paved ramp leads down behind the gate.
 
 **Municipal office:** two storeys, yellow with white frames, eight axes, small pediment, brown windows, one small plate beside the door. The large signs of earlier versions were invented and are gone, as

@@ -61,6 +61,8 @@
           <button class="spawn-pill" data-spawn="templ" data-en="🎡 Templ (fair)">🎡 Templ — kolotoče</button>
           <button class="spawn-pill" data-spawn="morava" data-en="🚤 River Morava">🚤 Rieka Morava</button>
           <button class="spawn-pill" data-spawn="autocross" data-en="🏁 Autocross">🏁 Autokros</button>
+          <button class="spawn-pill" data-spawn="range" data-en="🎯 Shooting range">🎯 Strelnica</button>
+          <button class="spawn-pill hidden" data-spawn="home" data-en="🏠 Your house">🏠 Tvoj dom</button>
           <button class="spawn-pill" data-spawn="bunker">🪖 WWII Bunker</button>
         </div>
       </div>
@@ -170,6 +172,7 @@
         <button id="btn-update-hud" class="tool-btn accent hidden" title="Je tu nová verzia hry" data-en-title="A new version of the game is ready">🆕</button>
         <button id="btn-online" class="tool-btn hidden" title="Hráči online [P]" data-en-title="Players online [P]">👥 <b id="hud-online">1</b></button>
         <button id="btn-gamepad" class="tool-btn" title="Ukázať / skryť gamepad na obrazovke" data-en-title="Show / hide the on-screen gamepad"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4M15.5 11.5h.01M18 13.5h.01"/></svg></button>
+        <button id="btn-survey" class="tool-btn accent hidden" title="Zapísať, čo tu nesedí so skutočnosťou [Y]" data-en-title="Note down what differs from reality here [Y]">📐</button>
         <button class="tool-btn" data-report="bug" title="Nahlásiť chybu na tomto mieste (GitHub)" data-en-title="Report a bug at this place (GitHub)">🐞</button>
         <button class="tool-btn open-settings" title="Nastavenia [O]" data-en-title="Settings [O]">⚙️</button>
       </div>
@@ -212,6 +215,10 @@
 
     <!-- Bottom Left: GTA Minimap Radar -->
     <div id="minimap-wrap">
+      <div id="nav-box" class="hidden" aria-live="polite">
+        <span id="nav-arrow"></span><div><strong id="nav-text"></strong><span id="nav-place"></span></div>
+        <button id="nav-stop" aria-label="Zrušiť navigáciu" title="Zrušiť navigáciu" data-en-title="Stop navigating">✕</button>
+      </div>
       <canvas id="minimap-canvas" width="210" height="210"></canvas>
       <div class="minimap-north" id="minimap-north">N</div>
       <div class="minimap-gps" id="gps-coords">48.4667° N, 16.9240° E</div>
@@ -270,6 +277,17 @@
       </div>
       <p class="calendar-note" data-en="Every game day (24 minutes) the village keeps one custom, never two at once.">Každý herný deň (24 minút) sa v obci koná jeden zvyk, nikdy nie dva naraz.</p>
       <div id="calendar-body"></div>
+    </div>
+  </div>
+
+  <!-- What differs from reality -->
+  <div id="survey-modal" class="modal hidden">
+    <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="survey-title">
+      <div class="fullmap-header">
+        <h3 id="survey-title" data-en="📐 What differs from reality">📐 Čo nesedí so skutočnosťou</h3>
+        <button id="btn-close-survey" class="close-btn" aria-label="Zavrieť">✕</button>
+      </div>
+      <div id="survey-body"></div>
     </div>
   </div>
 
@@ -346,19 +364,31 @@
     </div>
   </div>
 
+  <div id="nap" aria-hidden="true"></div>
+
   <!-- Full Village Map Modal (Tab) -->
   <div id="fullmap-modal" class="hidden">
     <div class="fullmap-card">
       <div class="fullmap-header">
         <div>
-          <h3 data-en="🗺️ Map of Gajary — tap to set a GPS point or travel">🗺️ Mapa obce Gajary — ťukni pre GPS bod alebo presun</h3>
+          <h3 data-en="🗺️ Map of Gajary — tap for directions, drag to move, zoom in for house numbers">🗺️ Mapa obce Gajary — ťukni a hra ťa tam navedie, ťahaj a približuj, zblízka uvidíš čísla domov</h3>
           <span class="fullmap-sub" data-en="OpenStreetMap + LLS: ÚGKK SR • Double-click to travel there">OpenStreetMap + LLS: ÚGKK SR • Dvojklik ťa tam presunie</span>
         </div>
         <button id="btn-close-map" class="close-btn">✕</button>
       </div>
       <div class="fullmap-content">
-        <canvas id="fullmap-canvas" width="840" height="580"></canvas>
-        <div class="fullmap-legend" id="fullmap-pois"></div>
+        <div class="fullmap-view">
+          <canvas id="fullmap-canvas" width="840" height="560"></canvas>
+          <div class="fullmap-tools">
+            <button id="map-in" aria-label="+">+</button>
+            <button id="map-out" aria-label="−">−</button>
+            <button id="map-me" aria-label="GPS">◎</button>
+          </div>
+        </div>
+        <div class="fullmap-side">
+          <input id="map-search" type="search" autocomplete="off" spellcheck="false">
+          <div class="fullmap-legend" id="fullmap-pois"></div>
+        </div>
       </div>
     </div>
   </div>

@@ -1,0 +1,27 @@
+import * as THREE from 'three';
+import type { Place } from './Kit';
+
+/** Lettering on a board of its own, `w` by `h` metres, facing +Z of the frame turned by `turn`. Signs in the village stay Slovak. `lit`: readable without light, for rooms. */
+export function lettering(group: THREE.Group, g: Place, text: string[], w: number, h: number, x: number, y: number, z: number, paper: string, ink: string, turn = 0, lit = false): void {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = Math.round((1024 * h) / w);
+  const t = c.getContext('2d')!;
+  t.fillStyle = paper;
+  t.fillRect(0, 0, c.width, c.height);
+  t.fillStyle = ink;
+  t.textAlign = 'center';
+  t.textBaseline = 'middle';
+  const cell = c.width / text.length;
+  t.font = `900 ${Math.round(c.height * 0.74)}px Arial, sans-serif`;
+  text.forEach((s, i) => t.fillText(s, (i + 0.5) * cell, c.height * 0.54, cell * 0.92));
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), lit ? new THREE.MeshBasicMaterial({ map }) : new THREE.MeshLambertMaterial({ map }));
+  const [p, q] = [g.p(x, y + h / 2, z), g.p(x + Math.sin(turn), 0, z + Math.cos(turn))];
+  m.position.set(p[0], p[1], p[2]);
+  m.rotation.y = Math.atan2(q[0] - p[0], q[2] - p[2]);
+  m.userData.level = 1;
+  group.add(m);
+}

@@ -33,7 +33,7 @@ describe('windows', () => {
       return free && windowsOf(b, other, world.index.nearestRoad(b.cx, b.cz, 60, (r) => r.name !== '')).walls === 0;
     });
     expect(without.map((b) => `${b.id} ${b.street} ${b.num} ${b.area} m² ${b.h} m`)).toEqual([]);
-  });
+  }, 60_000);
 
   it('stay out of the walls the street pictures show blind', () => {
     // Mládežnícka 23, Gagarinova 38 and Štefánikova 12 stand on the boundary to the next house

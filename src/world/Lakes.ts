@@ -27,6 +27,9 @@ export class Lakes {
   /** Middle lines of the canals where they lie open. */
   public readonly canals: [Pt, Pt][] = [];
 
+  /** Winter: the ponds bear, the river and the canals go on flowing. */
+  public frozen = false;
+
   /** `road`: is there a road or a path within this many metres of its edge? */
   constructor(map: GajaryMapData, road: (x: number, z: number, beside: number) => boolean = () => false) {
     this.flow = map.morava?.flow ?? [];
@@ -54,6 +57,17 @@ export class Lakes {
     });
   }
 
+  /** A pond, not part of the river or of a canal. */
+  public still(w: AreaData): boolean {
+    return w.name !== RIVER && w.name !== 'Zohorský kanál';
+  }
+
+  /** The frozen pond at this place. */
+  public icy(x: number, z: number): AreaData | null {
+    const w = this.frozen ? this.under(x, z) : null;
+    return w && this.still(w) ? w : null;
+  }
+
   public under(x: number, z: number): AreaData | null {
     return this.waters.find((w) => pointInPolygon(x, z, w.pts)) ?? null;
   }
@@ -68,6 +82,7 @@ export class Lakes {
   /** 0 on land. */
   public depth(x: number, z: number): number {
     const water = this.under(x, z);
+    if (water && this.frozen && this.still(water)) return 0;
     return water ? Math.min(water.name === RIVER ? 3.2 : 1.6, 0.12 + this.toShore(x, z) * 0.6) : this.inCanal(x, z);
   }
 
@@ -124,7 +139,7 @@ export class Lakes {
     for (const turn of [0, 0.3, -0.3, 0.6, -0.6, 1, -1, 1.5, -1.5, 2.1, -2.1, 2.7, -2.7]) for (const far of [12, 10, 8, 6, 4.5, 3]) {
       const at = (d: number) => ({ x: x + Math.sin(yaw + turn) * d, z: z + Math.cos(yaw + turn) * d }), p = at(far);
       // Not over a strip of land into the next pond
-      if (this.under(p.x, p.z) && this.toShore(p.x, p.z) > 1.2 && [0.85, 0.7, 0.55].every((k) => far * k < 4.6 || this.under(at(far * k).x, at(far * k).z))) return p;
+      if (this.under(p.x, p.z) && !this.icy(p.x, p.z) && this.toShore(p.x, p.z) > 1.2 && [0.85, 0.7, 0.55].every((k) => far * k < 4.6 || this.under(at(far * k).x, at(far * k).z))) return p;
     }
     return null;
   }

@@ -2,7 +2,7 @@
 title: "Open gaps"
 type: overview
 summary: "What is known to be missing or wrong, checked against the code, and which questions only the user can answer."
-updated: 2026-12-25
+updated: 2026-12-27
 ---
 
 # Open gaps
@@ -41,9 +41,12 @@ was made by searching the code for each item on 2026-12-25; "no trace" means the
 
 ## Questions for someone who knows Gajary
 
-- Which houses on 1. mája and Mládežnícka still look wrong, and how? Only [two corners](places/streets.md#the-two-photographed-corners) are on a picture. The report button in the game writes down the place.
+- Which houses on 1. mája and Mládežnícka still look wrong, and how? Roofs of ten on Mládežnícka were corrected from the air on 2026-12-27; their fronts are still by rule, as only [two corners](places/streets.md#the-two-photographed-corners) are on a picture. The report button in the game writes down the place.
+- What does the [church](places/enterable-buildings.md#the-church) look like inside, and U Čermáka and Pizzeria Kino? On which days is the [market](places/home-market-fields.md#market), and what is sold?
+- What does the [shooting range](places/shooting-range.md) look like today? The pictures end in 2016.
+- Do the words of [Záhoráčtina](sources/zahorie-dialect.md) sound right?
 - Which fish are caught in Špek and Habán, and are there storks, geese or other animals one should meet?
-- How does the school look inside?
+- How do the school, the COOP shops and the culture house look inside?
 - Is there a footbridge at the eastern end of the dam at [Špek](places/spek.md)?
 - How do the culture house, Dom smútku and the Matelko pub look inside? The [layouts](places/enterable-buildings.md) are invented.
 - Is "Habán" the two ponds in Pivovar (OSM calls them so), or did you mean another place?

@@ -243,7 +243,7 @@ export class SoundEngine {
   }
 
   /** Animals, quieter with distance in metres. All voices are made of a few gliding tones. */
-  public playAnimal(what: 'bark' | 'whine' | 'cluck' | 'crow' | 'flutter' | 'quack' | 'chirp', distance: number): void {
+  public playAnimal(what: 'grunt' | 'rustle' | 'yap' | 'squeak' | 'bark' | 'whine' | 'cluck' | 'crow' | 'flutter' | 'quack' | 'chirp', distance: number): void {
     const v = Math.max(0, 1 - distance / 70) ** 2;
     if (v < 0.02) return;
     const pitch = 0.88 + Math.random() * 0.24;
@@ -252,6 +252,13 @@ export class SoundEngine {
       this.blip('sawtooth', 430 * pitch, 170 * pitch, 0.07 * v, 0.11);
       this.hiss(0.05 * v, 0.09, 900, 500);
     });
+    else if (what === 'grunt') for (const at of [0, 180, 420]) later(at, () => {
+      this.blip('sawtooth', 95 * pitch, 62 * pitch, 0.08 * v, 0.14);
+      this.hiss(0.07 * v, 0.12, 420, 200);
+    });
+    else if (what === 'rustle') for (let i = 0; i < 6; i++) later(i * 90, () => this.hiss(0.05 * v, 0.07, 2600, 1300));
+    else if (what === 'yap') for (const at of [0, 160, 330]) later(at, () => this.blip('sawtooth', 820 * pitch, 460 * pitch, 0.035 * v, 0.09));
+    else if (what === 'squeak') for (const at of [0, 90]) later(at, () => this.blip('sine', 2600 * pitch, 3400 * pitch, 0.02 * v, 0.06));
     else if (what === 'whine') this.blip('sine', 900 * pitch, 520 * pitch, 0.03 * v, 0.35);
     else if (what === 'cluck') for (const at of [0, 130, 300]) later(at, () => this.blip('triangle', 620 * pitch, 380 * pitch, 0.03 * v, 0.07));
     else if (what === 'quack') for (const at of [0, 190]) later(at, () => this.blip('sawtooth', 340 * pitch, 230 * pitch, 0.035 * v, 0.13));
@@ -317,6 +324,14 @@ export class SoundEngine {
       this.blip('sine', 110, 38, 0.2 * near, 0.35);
       if (Math.random() < 0.4) for (let i = 0; i < 9; i++) window.setTimeout(() => this.hiss(0.04 * near, 0.04, 3600, 1800), 350 + Math.random() * 700);
     }, (distance / 340) * 1000);
+  }
+
+  /** The kľakanica: a long falling wail with breath in it, louder the nearer she is. */
+  public playWail(distance: number): void {
+    const v = Math.max(0.12, 1 - distance / 60);
+    this.blip('sine', 520, 190, 0.07 * v, 2.6);
+    this.blip('triangle', 527, 183, 0.045 * v, 2.8);
+    this.hiss(0.06 * v, 2.4, 1500, 260);
   }
 
   /** Bells of the church at midnight. */
@@ -467,6 +482,14 @@ export class SoundEngine {
       this.hiss(0.42 * near, shell ? 1.1 : 0.6, 420, 60);
       this.blip('sine', shell ? 92 : 128, 27, 0.4 * near, shell ? 0.75 : 0.4);
     }, (distance / 340) * 1000);
+  }
+
+  /** A gun at the shooting range; black powder booms longer. The second sound comes back from the wood. */
+  public playShot(loud: number, smoke: boolean): void {
+    this.hiss(0.36 * Math.min(1.3, loud), 0.06, 5200, 900);
+    this.hiss(0.34 * loud, smoke ? 0.55 : 0.26, smoke ? 700 : 1500, 90);
+    this.blip('sine', smoke ? 120 : 170, 34, 0.3 * loud, smoke ? 0.34 : 0.16);
+    window.setTimeout(() => this.hiss(0.07 * loud, 0.7, 620, 120), 420);
   }
 
   public playPickup(): void {

@@ -2,7 +2,7 @@
 title: "Decisions"
 type: overview
 summary: "What the user asked for or ruled out, and technical choices with their reasons. Read before proposing something new."
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # Decisions
@@ -11,6 +11,16 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-27, seven wishes:** real [ball control](architecture/people-and-play.md#football) instead of pushing the ball; [skating and hockey](architecture/winter-and-night.md#ice) on Habán and Špek in winter; just a few
+  [other anglers](architecture/winter-and-night.md#daily-life) there; children with bags between the school buildings and on the playground by day; [deer, boar, foxes and hamsters](architecture/nature.md#woods-and-banks); the
+  [kľakanica](architecture/winter-and-night.md#the-kľakanica), who sometimes hunts the player after midnight; and at night groups who drink, sit and chat, mainly at the church, the culture house and U Čermáka.
+- **2026-12-27, five wishes:** the real [shooting range](places/shooting-range.md) with a choice of guns; [directions](architecture/interface.md#directions) to a real address, drawn on the map; after too much drink one wakes on furniture that really
+  stands before the church, not on an invented table; a [mode](architecture/interface.md#noting-what-differs-from-reality) to note what differs from reality, with exact place, pictures and words, ending in a GitHub issue; and an
+  [evaluation](guides/another-village.md) of the engine for other villages (only the evaluation, no rebuild).
+- **2026-12-27, ten wishes:** real house numbers and a map one can zoom ([Interface](architecture/interface.md#the-big-map)); more places to visit ([church, U Čermáka, Kino](places/enterable-buildings.md)); a better [Záhoráčtina](sources/zahorie-dialect.md);
+  a market, fields to work with a tractor, and an own house with bed, food and television with RTVS, Markíza and JOJ ([page](places/home-market-fields.md)); a proper [Calypso](places/traditions.md#rides-on-templ); true shapes of the houses on
+  [Mládežnícka](places/streets.md); drinks at U Čermáka, and after too many one wakes at home or on the table by the church, since then a bench ([Drinking](architecture/minigames.md#drinking)).
+- **2026-12-27, public buildings:** one can visit the COOP Jednota and the culture house. See [Buildings you can enter](places/enterable-buildings.md).
 - **2026-12-26, football ground:** open shed with tables instead of the closed building, as in the user's photographs; our kit blue and red. The photographs show black shorts; the user asked for
   blue and red ones. See [Stadium](places/stadium.md).
 - **2026-12-26, Morava:** the river with boathouses and motorboats one can drive. See [Morava](places/morava.md).

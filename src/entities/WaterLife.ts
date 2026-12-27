@@ -79,7 +79,7 @@ export class WaterLife {
     if (this.tick <= 0) {
       this.tick = 0.6;
       const near = this.lakes.waters.map((w) => ({ w, d: Math.hypot(w.cx - player.x, w.cz - player.z) - 40 })).sort((a, b) => a.d - b.d)[0];
-      const pond = near && near.d < 90 ? near.w : null;
+      const pond = near && near.d < 90 && !(this.lakes.frozen && this.lakes.still(near.w)) ? near.w : null;
       if (pond !== this.pond) {
         this.pond = pond;
         this.fish = [];

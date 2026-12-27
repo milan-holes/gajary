@@ -402,6 +402,9 @@ function addDoor(b: BuildingData, x: number, z: number, dx: number, dz: number, 
   for (const l of [-0.73, 0, 0.73]) out.box(x + dx * l + nx * 1.02, z + dz * l + nz * 1.02, dx, dz, 0.02, 0.02, up - 0.02, up + 0.95, DARK);
 }
 
+/** What stands on the plate of a house: its number in the street, and the one in the register if that is another. */
+export const plateOf = (b: BuildingData): string => (b.reg && b.reg !== b.num ? `${b.num}/${b.reg}` : b.num);
+
 /**
  * Walls on the exact OSM outline plus a roof of the real type and colour.
  * `front` is the nearest street point: walls towards it always get windows.
@@ -462,7 +465,10 @@ export function addBuilding(
     });
     if (entry >= 0) break;
   }
-  let addressWall: { x: number; z: number; dx: number; dz: number; nx: number; nz: number; distance: number } | null = null;
+  type Spot = { x: number; z: number; dx: number; dz: number; nx: number; nz: number; distance: number };
+  let addressWall: Spot | null = null;
+  /** For houses with no wall straight towards the street: the one that looks there most. */
+  let nearly: { look: number; wall: Spot | null } = { look: -0.3, wall: null };
 
   for (let i = 0; i < ring.length; i++) {
     const [x1, z1] = ring[i];
@@ -474,7 +480,11 @@ export function addBuilding(
     const mx = (x1 + x2) / 2;
     const mz = (z1 + z2) / 2;
     const toRoad = front ? Math.hypot(front.x - mx, front.z - mz) : 0;
-    const facing = front ? (nx * (front.x - mx) + nz * (front.z - mz)) / Math.max(toRoad, 0.1) > 0.5 : false;
+    const look = front ? (nx * (front.x - mx) + nz * (front.z - mz)) / Math.max(toRoad, 0.1) : 0, facing = front !== null && look > 0.5;
+    if (b.num && front && look > nearly.look && len >= 1.2 && !occupied(mx + nx * 0.45, mz + nz * 0.45)) {
+      const [dx, dz] = [(x2 - x1) / len, (z2 - z1) / len];
+      nearly = { look, wall: { x: x1 + dx * 0.65, z: z1 + dz * 0.65, dx, dz, nx, nz, distance: toRoad } };
+    }
     if (facing && len >= 2.2 && !occupied(mx + nx * 0.45, mz + nz * 0.45) && (!addressWall || toRoad < addressWall.distance)) {
       const dx = (x2 - x1) / len;
       const dz = (z2 - z1) / len;
@@ -586,13 +596,13 @@ export function addBuilding(
     }
   }
 
-  const address = out.addressUV.get(b.num);
-  if (address && addressWall && b.kind !== 'shed') {
-    const { x, z, dx, dz, nx, nz } = addressWall;
+  const address = out.addressUV.get(plateOf(b)), plate = addressWall ?? nearly.wall;
+  if (address && plate) {
+    const { x, z, dx, dz, nx, nz } = plate;
     const [u0, v0, u1, v1] = address;
     const at = (offset: number, y: number) => [x + dx * offset + nx * 0.035, y, z + dz * offset + nz * 0.035];
     const y = Math.min(1.95, b.h - 0.38);
-    out.addresses.quad(at(-0.2, y), at(0.2, y), at(0.2, y + 0.21), at(-0.2, y + 0.21), u1 - u0, v0, v1, tone(0xffffff), u0);
+    out.addresses.quad(at(-0.21, y), at(0.21, y), at(0.21, y + 0.26), at(-0.21, y + 0.26), u1 - u0, v0, v1, tone(0xffffff), u0);
   }
 
   // Eave-level cap in the roof colour: the whole roof when flat, a gap-filler under pitched ones.

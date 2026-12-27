@@ -2,7 +2,7 @@
 title: "Rendering and performance"
 type: architecture
 summary: "Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls."
-updated: 2026-12-26
+updated: 2026-12-27
 tracks: [src/world/StaticScene.ts, src/world/SatelliteGround.ts, src/world/DayNight.ts, src/settings.ts]
 ---
 
@@ -56,7 +56,7 @@ High at the church: 844 / 785 (four directions). Memory of the page fell from 22
 
 - `SatelliteGround` loads Esri World Imagery tiles in the browser at zoom 17, or 18 with "fine ground" (four times the memory). Blocks that got no tile at all are hidden and tried again when the internet returns, see [offline play](offline-app.md).
 - `DayNight`: one day lasts 24 minutes. The light follows key colours by hour; `night` (0 to 1) drives lamps and lit windows.
-  Clouds, snow and shorter winter days are laid over it, see [weather](weather.md).
+  Clouds, snow and shorter winter days are laid over it, see [weather](weather.md). `skip` (key T) always stops shortly after midnight too, for the [kľakanica](winter-and-night.md#the-kľakanica) and the drunks.
   `indoors` switches to warm, brighter light, because rooms were too dark at night.
 
-The aerial photo of the village is fetched at once; that of the land by the [Morava](../places/morava.md) at zoom 17 and only when the eye comes near (`SatelliteGround.near`).
+The aerial photo of the village is fetched at once; that of the land by the [Morava](../places/morava.md) and the [shooting range](../places/shooting-range.md) (the range itself at 18) at zoom 17 and only when the eye comes near (`SatelliteGround.near`).

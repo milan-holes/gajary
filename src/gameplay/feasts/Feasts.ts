@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Guest, Pedestrian, Speech } from '../../entities/PlayerAndPeds';
+import type { Speech } from '../../entities/PlayerAndPeds';
 import type { Hint } from '../../ui/Icons';
 import type { PanelState } from '../../ui/GamePanel';
 import { feastAt, type Feast, type FeastId } from '../Calendar';
@@ -23,10 +23,7 @@ export class Feasts {
   /** The day the current one belongs to: a feast of the next round begins anew. */
   private day = -1;
 
-  constructor(private readonly host: FeastHost) {
-    host.peds.guests = () => this.now?.guests() ?? [];
-    host.peds.onStir = (who: Guest): Pedestrian => this.now!.stir(who);
-  }
+  constructor(private readonly host: FeastHost) {}
 
   /** Returns the feast that has just begun. */
   public update(dt: number, day: number, hour: number, me: { x: number; z: number }): Feast | null {
