@@ -1,5 +1,8 @@
 {
   "next": [
+    { "type": "feat", "sk": "Mapa sa dá približovať a posúvať, zblízka ukáže čísla domov a dá sa v nej hľadať ulica a číslo.", "en": "The map can be zoomed and dragged, shows house numbers close up, and finds a street and number." },
+    { "type": "feat", "sk": "Každý dom s číslom má tabuľku so skutočným orientačným aj súpisným číslom.", "en": "Every numbered house has a plate with its real street and register numbers." },
+    { "type": "fix", "sk": "Hostinec U Čermáka, COOP Jednota na Záhradnej a obecný úrad majú správne adresy.", "en": "U Čermáka pub, COOP Jednota on Záhradná and the municipal office have their correct addresses." },
     { "type": "feat", "sk": "Na zvykoch a slávnostiach sa dá aj pobiť: ľudia kričia a utekajú, niektorí ti to vrátia a neskôr sa všetci vrátia.", "en": "You can pick a fight at the customs and feasts: people scream and run, some hit back, and later everybody returns." },
     { "type": "feat", "sk": "Rybačka ako naozaj: nahodenie, plavák, ktorý sa pred záberom chveje, ohnutý prút a ryba, ktorú treba zdolať, inak vlasec praskne.", "en": "Fishing like the real thing: a proper cast, a float that trembles before the bite, a bending rod and a fish you have to play, or the line snaps." },
     { "type": "feat", "sk": "Ryby majú svoj skutočný tvar, farbu aj dĺžku podľa váhy.", "en": "Fish have their real shape and colours, and a length that fits their weight." },

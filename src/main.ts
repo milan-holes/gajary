@@ -338,7 +338,7 @@ class GtaGajaryGame {
       this.missions = new MissionSystem();
       this.scene.add(this.missions.group);
 
-      this.hud = new HudAndStreetView(mapData, {
+      this.hud = new HudAndStreetView(mapData, this.world.addresses, {
         onStartMission: () => this.startMission(),
         onSkipMission: () => this.skipMission(),
         onStopMission: () => this.stopMission(),
@@ -1619,6 +1619,7 @@ class GtaGajaryGame {
       lat,
       lon,
       street,
+      house: this.world.addresses.near(playerX, playerZ, street, 38)?.num ?? '',
       zone,
       cash: this.cash,
       hp: this.playerPeds.state.hp,

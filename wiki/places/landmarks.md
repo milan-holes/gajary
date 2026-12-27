@@ -16,8 +16,8 @@ updated: 2026-12-27
 | Churchyard wall, four corner chapels, gate, Calvary | Around the church | 386539235 to 386539238 | `Church.ts` |
 | Obecný úrad; post office behind it | Hlavná 105 (67 in the audit and in mission texts) | 69871598; 7000000532 | `TownHall.ts` |
 | COOP Jednota, centre; butcher U Býka | Hlavná | 69871708 | front, rooms |
-| COOP Jednota, east | Záhradná 47 | 69871937 | front, rooms, parcel lockers beside it |
-| Hostinec U Čermáka | Hlavná 53 | 69871118 | front, timber pergola |
+| COOP Jednota, east | Záhradná 38 | 69871937 | front, rooms, parcel lockers beside it |
+| Hostinec U Čermáka | Záhorácka 54 | 69871118 | front, timber pergola |
 | Pizzeria Kino, former cinema | Gráfova 1A | 904706064 | front, pergola |
 | DHZO Gajary, fire station | Skuteckého | 69870151 | front, 19.5 m steel hose tower |
 | Spoločenský dom, culture house | Skuteckého 59 | 69871494 | rooms |

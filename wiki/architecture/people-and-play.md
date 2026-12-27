@@ -63,7 +63,7 @@ through `gendered('Vystúpil', 'Vystúpila')`.
 | Id | Idea |
 |---|---|
 | `pizza_kino` | Deliver pizza from Pizzeria Kino to COOP, the football ground and Čermák |
-| `alzabox_run` | Parcel from the AlzaBox at Hlavná 67 to the Fabiš pub, with police |
+| `alzabox_run` | Parcel from the AlzaBox at Hlavná 105 to the Fabiš pub, with police |
 | `zahoracky_drift` | Timed race along Hlavná, Levárska and Športová |
 | `ww2_bunker` | Two pre-war bunkers, then lose the police |
 | `kral_gajar` | Grand tour of the village |

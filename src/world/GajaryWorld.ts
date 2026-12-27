@@ -5,7 +5,8 @@ import type { TextureBundle, WallStyle } from '../textures';
 import type { Feast } from '../gameplay/Calendar';
 import { SatelliteGround } from './SatelliteGround';
 import { HERO_BUILDING_IDS, OWN_FRONT_IDS, ownFrontOf, buildPhase2HeroLandmarks } from './HeroLandmarks';
-import { MapIndex, MeshBucket, addBuilding, closestOnSegment, pointInPolygon, type HouseFront } from './Footprint';
+import { Addresses } from './Addresses';
+import { MapIndex, MeshBucket, addBuilding, closestOnSegment, plateOf, pointInPolygon, type HouseFront } from './Footprint';
 import { buildBarriers, type AddWall } from './Fences';
 import { StaticScene } from './StaticScene';
 import { settings } from '../settings';
@@ -123,6 +124,7 @@ export class GajaryWorld {
   public gates!: Gates;
   /** Counter and table of the pub that can be entered. */
   public pub: PubPlan | null = null;
+  public addresses!: Addresses;
   /** Shops with shelves and a till. */
   public shops: ShopPlan[] = [];
   /** Doors of the houses one can enter. */
@@ -134,6 +136,7 @@ export class GajaryWorld {
 
   constructor(mapData: GajaryMapData, textures: TextureBundle) {
     this.mapData = mapData;
+    this.addresses = new Addresses(mapData);
     this.textures = textures;
     this.index = new MapIndex(mapData);
     this.hills = new Relief(mapData.morava ? [...leveeRidges(mapData.morava), ...trackRidges()] : []);
@@ -785,10 +788,10 @@ export class GajaryWorld {
 
   private buildBuildings(): void {
     // Pack the real mapped house numbers into one texture and one mesh.
-    const numbers = [...new Set(this.mapData.buildings.map((b) => b.num).filter(Boolean))].sort();
-    const columns = 16;
-    const cellW = 96;
-    const cellH = 48;
+    const numbers = [...new Set(this.mapData.buildings.filter((b) => b.num).map(plateOf))].sort();
+    const columns = 32;
+    const cellW = 64;
+    const cellH = 40;
     const canvas = document.createElement('canvas');
     canvas.width = columns * cellW;
     canvas.height = Math.max(1, Math.ceil(numbers.length / columns)) * cellH;
@@ -796,17 +799,21 @@ export class GajaryWorld {
     const addressUV = new Map<string, [number, number, number, number]>();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = 'bold 34px Arial, sans-serif';
-    for (const [i, num] of numbers.entries()) {
+    for (const [i, plate] of numbers.entries()) {
+      const [num, reg] = plate.split('/');
       const x = (i % columns) * cellW;
       const y = Math.floor(i / columns) * cellH;
       ctx.fillStyle = '#e9e9df';
       ctx.fillRect(x, y, cellW, cellH);
       ctx.fillStyle = '#254768';
-      ctx.fillRect(x + 3, y + 3, cellW - 6, cellH - 6);
+      ctx.fillRect(x + 2, y + 2, cellW - 4, cellH - 4);
       ctx.fillStyle = '#fff';
-      ctx.fillText(num, x + cellW / 2, y + cellH / 2 + 1, cellW - 10);
-      addressUV.set(num, [(x + 1) / canvas.width, 1 - (y + cellH - 1) / canvas.height, (x + cellW - 1) / canvas.width, 1 - (y + 1) / canvas.height]);
+      ctx.font = `bold ${reg ? 25 : 28}px Arial, sans-serif`;
+      ctx.fillText(num, x + cellW / 2, y + cellH / 2 + (reg ? -5 : 1), cellW - 8);
+      // The number of the register small underneath
+      ctx.font = 'bold 10px Arial, sans-serif';
+      if (reg) ctx.fillText(reg, x + cellW / 2, y + cellH - 8, cellW - 8);
+      addressUV.set(plate, [(x + 1) / canvas.width, 1 - (y + cellH - 1) / canvas.height, (x + cellW - 1) / canvas.width, 1 - (y + 1) / canvas.height]);
     }
     const addressTexture = new THREE.CanvasTexture(canvas);
     addressTexture.colorSpace = THREE.SRGBColorSpace;
@@ -1410,7 +1417,7 @@ export class GajaryWorld {
     const spots = [
       { x: -12, z: 26, label: 'Kostol Zvestovania Pána' },
       { x: -69, z: -12, label: 'Pizzeria Kino' },
-      { x: 84, z: 118, label: 'Z-Box & Pošta Hlavná 67' },
+      { x: 84, z: 118, label: 'Z-Box & Pošta Hlavná 105' },
       { x: 97, z: 84, label: 'COOP Jednota Centrum' },
       { x: -76.5, z: -541, label: 'Tribúna ŠK Gajary' },
       { x: -395, z: -644, label: 'WWII Bunker LV/147' },

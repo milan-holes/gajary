@@ -35,7 +35,7 @@ export const TRAVEL: TravelPlace[] = [
   { id: 'church', icon: '⛪', sk: 'Kostol Zvestovania Pána', en: 'Church of the Annunciation', x: -24, z: 38 },
   { id: 'pizzeria', icon: '🍕', sk: 'Pizzeria Kino', en: 'Pizzeria Kino', x: -66, z: -12 },
   { id: 'fire', icon: '🚒', sk: 'DHZO Gajary (Hasiči)', en: 'DHZO Gajary (fire brigade)', x: 16.7, z: -39.8 },
-  { id: 'office', icon: '🏛️', sk: 'Obecný úrad & Pošta 67', en: 'Municipal & post office 67', x: 81, z: 117.6 },
+  { id: 'office', icon: '🏛️', sk: 'Obecný úrad & Pošta', en: 'Municipal & post office', x: 81, z: 117.6 },
   { id: 'coop', icon: '🛒', sk: 'COOP Jednota Centrum', en: 'COOP Jednota Centre', x: 88, z: 92, yaw: 0.4 },
   { id: 'match', icon: '⚽', sk: 'ŠK Gajary — zahrať si zápas', en: 'ŠK Gajary — play a match', x: -115, z: -553, yaw: -2.15 },
   { id: 'school', icon: '🏫', sk: 'Základná škola (dnu)', en: 'Primary school (inside)', x: 208.2, z: -9, yaw: -0.12 },

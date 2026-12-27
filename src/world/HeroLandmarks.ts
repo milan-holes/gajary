@@ -10,7 +10,7 @@ export const HERO_BUILDING_IDS = new Set<number>([
 /** Shop fronts and garage bays drawn below replace the generic windows of these buildings. */
 export const OWN_FRONT_IDS = new Set<number>([
   69871708,   // COOP Jednota Center (Hlavná)
-  69871937,   // COOP Jednota East (Záhradná 47)
+  69871937,   // COOP Jednota East (Záhradná 38)
   904706064,  // Pizzeria Kino (Gráfova 1A)
   69870151,   // DHZO Gajary
   69871598,   // Obecný úrad (TownHall.ts)
@@ -302,7 +302,7 @@ export function buildPhase2HeroLandmarks(
     group.add(g);
   }
 
-  // 3. COOP Jednota East (Záhradná 47 — exact OSM polygon + red band + textile bins)
+  // 3. COOP Jednota East (Záhradná 38 — exact OSM polygon + red band + textile bins)
   const coopE = byId.get(69871937);
   if (coopE) {
     const obb = computeMinOBB(coopE.pts, coopE.area, COOP_EAST_LOOKS_AT);
@@ -331,7 +331,7 @@ export function buildPhase2HeroLandmarks(
     const fascia = new THREE.Mesh(
       new THREE.BoxGeometry(8.2, 1.2, 0.16),
       new THREE.MeshLambertMaterial({
-        map: textures.createSignTexture('COOP JEDNOTA', 'ZÁHRADNÁ 47', '#c82829', '#ffffff', '#ffffff'),
+        map: textures.createSignTexture('COOP JEDNOTA', 'ZÁHRADNÁ 38', '#c82829', '#ffffff', '#ffffff'),
       })
     );
     fascia.position.set(0, h - 0.55, frontZ + 0.1);
@@ -350,7 +350,7 @@ export function buildPhase2HeroLandmarks(
     group.add(g);
   }
 
-  // 4. Hostinec U Čermáka (Hlavná 53 — exact OSM polygon in white/maroon + street-facing timber pergola!)
+  // 4. Hostinec U Čermáka (Záhorácka 54 — exact OSM polygon in white/maroon + street-facing timber pergola!)
   const cermak = byId.get(69871118);
   if (cermak) {
     const roadPt = findNearestRoadPoint(mapData, cermak.cx, cermak.cz);
@@ -378,7 +378,7 @@ export function buildPhase2HeroLandmarks(
     const sign = new THREE.Mesh(
       new THREE.BoxGeometry(6.8, 1.25, 0.16),
       new THREE.MeshLambertMaterial({
-        map: textures.createSignTexture('HOSTINEC U ČERMÁKA', 'HLAVNÁ 53 • PIVO', '#6e2b2a', '#f2efe9', '#d4b483'),
+        map: textures.createSignTexture('HOSTINEC U ČERMÁKA', 'ZÁHORÁCKA 54 • PIVO', '#6e2b2a', '#f2efe9', '#d4b483'),
       })
     );
     sign.position.set(0, 3.65, frontZ + 3.2);

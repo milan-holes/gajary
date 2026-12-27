@@ -39,6 +39,8 @@ export interface BuildingData {
   street: string;
   /** House number (orientačné číslo, else súpisné). */
   num: string;
+  /** Number in the register of the village (súpisné číslo). */
+  reg?: string;
   /** Plaster colour: observed in Street View where a frame exists, else a local shade. */
   wall: string;
   /** Gable ridge runs along the long axis; "cross" runs across it; "mono" slopes one way. */

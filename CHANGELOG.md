@@ -6,6 +6,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 
 ### New
 
+- The map can be zoomed and dragged, shows house numbers close up, and finds a street and number.
+- Every numbered house has a plate with its real street and register numbers.
 - You can pick a fight at the customs and feasts: people scream and run, some hit back, and later everybody returns.
 - Fishing like the real thing: a proper cast, a float that trembles before the bite, a bending rod and a fish you have to play, or the line snaps.
 - Fish have their real shape and colours, and a length that fits their weight.
@@ -25,6 +27,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 
 ### Fixed and improved
 
+- U Čermáka pub, COOP Jednota on Záhradná and the municipal office have their correct addresses.
 - The gamepad button shows what it does at the moment: car, bicycle, bus, fishing rod, beer, gate or dog, not always a door.
 - Houses, shops and halls that had no windows now have them.
 - Beside the ŠK Gajary stand there is no closed building any more but the open shed with long tables and benches, as in reality. The Matelko terrace and the fans' small stand are there too.

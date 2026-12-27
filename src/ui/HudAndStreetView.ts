@@ -1,11 +1,11 @@
 import type { GajaryMapData, MissionDef, MissionStep, MapBounds } from '../types';
+import type { Addresses } from '../world/Addresses';
 import { LAP, TRACK_WIDTH } from '../world/Autocross';
-import { within } from '../world/Bounds';
 import { vehicleName, type Vehicle } from '../entities/VehicleSystem';
 import { heroName } from '../entities/Characters';
 import { tr } from '../i18n';
 import { ICONS, type Icon } from './Icons';
-import { TRAVEL } from '../places';
+import { FullMap } from './FullMap';
 import { setSettings, settings, touchOn } from '../settings';
 import { getEnvGoogleMapsApiKey, getGoogleMapsApiKey, setStoredGoogleMapsApiKey } from '../config/mapsKey';
 
@@ -33,8 +33,7 @@ export class HudAndStreetView {
 
   private minimapCanvas: HTMLCanvasElement;
   private minimapCtx: CanvasRenderingContext2D;
-  private fullmapCanvas: HTMLCanvasElement;
-  private fullmapCtx: CanvasRenderingContext2D;
+  private readonly bigMap: FullMap;
 
   private svPanel: HTMLElement;
   private svIframe: HTMLIFrameElement;
@@ -42,7 +41,6 @@ export class HudAndStreetView {
   private svSettingsWrap: HTMLElement;
   private svMeta: HTMLElement;
   private svExternalLink: HTMLAnchorElement;
-  private fullmapModal: HTMLElement;
 
   /** The whole village drawn once; the radar only copies the part around the player. */
   private radarMap: HTMLCanvasElement | null = null;
@@ -67,14 +65,12 @@ export class HudAndStreetView {
     street: 'Hlavná ulica',
   };
 
-  constructor(mapData: GajaryMapData, cb: HudCallbacks) {
+  constructor(mapData: GajaryMapData, addresses: Addresses, cb: HudCallbacks) {
     this.mapData = mapData;
     this.cb = cb;
 
     this.minimapCanvas = document.getElementById('minimap-canvas') as HTMLCanvasElement;
     this.minimapCtx = this.minimapCanvas.getContext('2d')!;
-    this.fullmapCanvas = document.getElementById('fullmap-canvas') as HTMLCanvasElement;
-    this.fullmapCtx = this.fullmapCanvas.getContext('2d')!;
 
     this.svPanel = document.getElementById('streetview-panel')!;
     this.svIframe = document.getElementById('sv-iframe') as HTMLIFrameElement;
@@ -82,15 +78,24 @@ export class HudAndStreetView {
     this.svSettingsWrap = document.getElementById('sv-settings-wrap')!;
     this.svMeta = document.getElementById('sv-location-meta')!;
     this.svExternalLink = document.getElementById('sv-external-link') as HTMLAnchorElement;
-    this.fullmapModal = document.getElementById('fullmap-modal')!;
 
     this.googleApiKey = getGoogleMapsApiKey();
     if (this.googleApiKey) {
       this.svActiveTab = 'streetview';
     }
 
+    this.bigMap = new FullMap(mapData, addresses, {
+      me: () => this.lastPlayerState,
+      others: () => this.others,
+      feast: () => this.feast,
+      mark: () => this.customWaypoint,
+      waypoint: (x, z) => {
+        this.customWaypoint = { x, z };
+        this.cb.onSetWaypoint(x, z);
+      },
+      travel: (x, z, label, yaw) => this.cb.onFastTravel(x, z, label, yaw),
+    });
     this.bindUI();
-    this.populateFullMapLegend();
   }
 
   private el(id: string): HTMLElement {
@@ -117,9 +122,8 @@ export class HudAndStreetView {
   public refreshTexts(): void {
     this.shown.clear();
     this.clockText = '';
-    this.populateFullMapLegend();
     this.updateSatButton(this.el('btn-satellite').classList.contains('active'));
-    if (this.isOverlayOpen()) this.drawFullMap();
+    this.bigMap.translate();
   }
 
   /** Red edges for a moment after a blow. */
@@ -209,23 +213,6 @@ export class HudAndStreetView {
     // Full Map Modal
     document.getElementById('btn-map')!.addEventListener('click', () => this.toggleFullMap());
     document.getElementById('minimap-wrap')!.addEventListener('click', () => this.toggleFullMap());
-    document.getElementById('btn-close-map')!.addEventListener('click', () => {
-      this.fullmapModal.classList.add('hidden');
-    });
-
-    this.fullmapCanvas.addEventListener('click', (ev) => {
-      const { x, z } = this.canvasToWorld(ev);
-      this.customWaypoint = { x, z };
-      this.cb.onSetWaypoint(x, z);
-      this.populateFullMapLegend();
-      this.drawFullMap();
-    });
-
-    this.fullmapCanvas.addEventListener('dblclick', (ev) => {
-      const { x, z } = this.canvasToWorld(ev);
-      this.fullmapModal.classList.add('hidden');
-      this.cb.onFastTravel(x, z, tr('Vybraný bod na mape', 'Point chosen on the map'));
-    });
   }
 
   private clockText = '';
@@ -258,7 +245,7 @@ export class HudAndStreetView {
   }
 
   public isOverlayOpen(): boolean {
-    return !this.fullmapModal.classList.contains('hidden');
+    return this.bigMap.isOpen();
   }
 
   public toggleStreetView(): void {
@@ -268,9 +255,7 @@ export class HudAndStreetView {
   }
 
   public toggleFullMap(): void {
-    const opening = this.fullmapModal.classList.contains('hidden');
-    this.fullmapModal.classList.toggle('hidden');
-    if (opening) this.drawFullMap();
+    this.bigMap.toggle();
   }
 
   public refreshStreetView(): void {
@@ -324,6 +309,8 @@ export class HudAndStreetView {
     lat: number;
     lon: number;
     street: string;
+    /** Number of the nearest house on that street. */
+    house: string;
     zone: string;
     cash: number;
     hp: number;
@@ -381,7 +368,7 @@ export class HudAndStreetView {
     }
     this.text('packages-display', `🏆 ${opts.packagesFound}/${opts.packagesTotal}`);
     this.text('radio-display', `📻 ${opts.radioName}${key('R')}`);
-    this.text('street-name', opts.street);
+    this.text('street-name', opts.house ? `${opts.street} ${opts.house}` : opts.street);
     this.text('zone-name', opts.zone);
     this.text('gps-coords', `${opts.lat.toFixed(4)}° N, ${opts.lon.toFixed(4)}° E`);
 
@@ -609,226 +596,5 @@ export class HudAndStreetView {
     ctx.stroke();
 
     ctx.restore();
-  }
-
-  private getFullMapTransform() {
-    const b = this.part(this.lastPlayerState.x);
-    const pad = 24;
-    const w = this.fullmapCanvas.width - pad * 2;
-    const h = this.fullmapCanvas.height - pad * 2;
-    const sx = w / (b.maxX - b.minX);
-    const sz = h / (b.maxZ - b.minZ);
-    const s = Math.min(sx, sz);
-    const ox = (this.fullmapCanvas.width - (b.maxX - b.minX) * s) * 0.5;
-    const oz = (this.fullmapCanvas.height - (b.maxZ - b.minZ) * s) * 0.5;
-    return { b, s, ox, oz };
-  }
-
-  private canvasToWorld(ev: MouseEvent): { x: number; z: number } {
-    const rect = this.fullmapCanvas.getBoundingClientRect();
-    const cx = ((ev.clientX - rect.left) / rect.width) * this.fullmapCanvas.width;
-    const cy = ((ev.clientY - rect.top) / rect.height) * this.fullmapCanvas.height;
-    const { b, s, ox, oz } = this.getFullMapTransform();
-    return {
-      x: b.minX + (cx - ox) / s,
-      z: b.minZ + (cy - oz) / s,
-    };
-  }
-
-  private drawFullMap(): void {
-    const ctx = this.fullmapCtx;
-    const w = this.fullmapCanvas.width;
-    const h = this.fullmapCanvas.height;
-    const { b, s, ox, oz } = this.getFullMapTransform();
-    const mx = (x: number) => ox + (x - b.minX) * s;
-    const mz = (z: number) => oz + (z - b.minZ) * s;
-
-    ctx.fillStyle = '#111a26';
-    ctx.fillRect(0, 0, w, h);
-
-    // Areas
-    for (const a of this.mapData.areas) {
-      ctx.fillStyle = a.kind === 'pitch_soccer' ? '#166534' : a.kind === 'cemetery' ? '#334155' : a.kind === 'water' ? '#1f5f8b' : '#1e3a2f';
-      ctx.beginPath();
-      a.pts.forEach(([x, z], idx) => (idx === 0 ? ctx.moveTo(mx(x), mz(z)) : ctx.lineTo(mx(x), mz(z))));
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Buildings
-    for (const bld of this.mapData.buildings) {
-      ctx.fillStyle = bld.kind === 'church' ? '#facc15' : '#334155';
-      ctx.beginPath();
-      bld.pts.forEach(([x, z], idx) => (idx === 0 ? ctx.moveTo(mx(x), mz(z)) : ctx.lineTo(mx(x), mz(z))));
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Roads
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    for (const r of this.mapData.roads) {
-      const isMain = r.type === 'primary' || r.type === 'secondary' || r.type === 'tertiary';
-      ctx.strokeStyle = isMain ? '#f8fafc' : r.drivable ? '#64748b' : '#334155';
-      ctx.lineWidth = Math.max(r.drivable ? 1.1 : 0.6, r.width * s);
-      ctx.beginPath();
-      r.pts.forEach(([x, z], idx) => (idx === 0 ? ctx.moveTo(mx(x), mz(z)) : ctx.lineTo(mx(x), mz(z))));
-      ctx.stroke();
-    }
-
-    // Autocross
-    ctx.strokeStyle = CLAY;
-    ctx.lineWidth = Math.max(2, TRACK_WIDTH * s);
-    ctx.beginPath();
-    LAP.forEach((p, i) => (i ? ctx.lineTo(mx(p.x), mz(p.z)) : ctx.moveTo(mx(p.x), mz(p.z))));
-    ctx.stroke();
-
-    // One label per named street, following the longest in-map stretch.
-    const streetLabels = new Map<string, { length: number; x: number; z: number; angle: number }>();
-    for (const r of this.mapData.roads) {
-      if (!r.name || !r.drivable) continue;
-      for (let i = 1; i < r.pts.length; i++) {
-        const [x0, z0] = r.pts[i - 1];
-        const [x1, z1] = r.pts[i];
-        const x = (x0 + x1) / 2;
-        const z = (z0 + z1) / 2;
-        if (x < b.minX + 30 || x > b.maxX - 30 || z < b.minZ + 30 || z > b.maxZ - 30) continue;
-        const length = Math.hypot(x1 - x0, z1 - z0);
-        if (length <= (streetLabels.get(r.name)?.length ?? 0)) continue;
-        let angle = Math.atan2(z1 - z0, x1 - x0);
-        if (angle > Math.PI / 2) angle -= Math.PI;
-        if (angle < -Math.PI / 2) angle += Math.PI;
-        streetLabels.set(r.name, { length, x, z, angle });
-      }
-    }
-    ctx.font = '600 10px Inter, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    for (const [name, label] of streetLabels) {
-      ctx.save();
-      ctx.translate(mx(label.x), mz(label.z));
-      ctx.rotate(label.angle);
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#111a26';
-      ctx.strokeText(name, 0, -3);
-      ctx.fillStyle = '#d1dce9';
-      ctx.fillText(name, 0, -3);
-      ctx.restore();
-    }
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-
-    // Key POIs with clean non-overlapping labels
-    ctx.font = 'bold 11px Inter, sans-serif';
-    const keyKinds = new Set(['harbour', 'autocross', 'church', 'restaurant', 'pub', 'car_repair', 'stadium', 'bunker', 'post_office', 'fire_station']);
-    const placedLabels: { x: number; y: number; w: number; h: number }[] = [];
-    for (const p of this.mapData.pois) {
-      if (!keyKinds.has(p.kind) || !within(b, p.x, p.z)) continue;
-      const px = mx(p.x);
-      const pz = mz(p.z);
-      ctx.fillStyle = p.kind === 'car_repair' ? '#38bdf8' : p.kind === 'bunker' ? '#a1a1aa' : '#fbbf24';
-      ctx.beginPath();
-      ctx.arc(px, pz, 4, 0, Math.PI * 2);
-      ctx.fill();
-
-      const labelW = ctx.measureText(p.name).width + 8;
-      let ly = pz + 3;
-      const lx = px + 7;
-      for (const prev of placedLabels) {
-        if (lx < prev.x + prev.w && lx + labelW > prev.x && Math.abs(ly - prev.y) < 13) {
-          ly = prev.y + 13;
-        }
-      }
-      placedLabels.push({ x: lx, y: ly, w: labelW, h: 12 });
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
-      ctx.fillRect(lx - 2, ly - 10, labelW, 13);
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillText(p.name, lx + 1, ly);
-    }
-
-    if (this.feast && within(b, this.feast.x, this.feast.z)) {
-      const [fx, fz] = [mx(this.feast.x), mz(this.feast.z)];
-      ctx.fillStyle = '#f59e0b';
-      ctx.beginPath();
-      ctx.arc(fx, fz, 11, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.font = '14px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(this.feast.icon, fx, fz + 1);
-      ctx.font = 'bold 12px Inter, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#111a26';
-      ctx.strokeText(this.feast.name, fx + 15, fz);
-      ctx.fillStyle = '#fde68a';
-      ctx.fillText(this.feast.name, fx + 15, fz);
-      ctx.textBaseline = 'alphabetic';
-    }
-
-    // Custom Waypoint
-    if (this.customWaypoint) {
-      ctx.fillStyle = '#ec4899';
-      ctx.beginPath();
-      ctx.arc(mx(this.customWaypoint.x), mz(this.customWaypoint.z), 6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Other players
-    ctx.font = 'bold 11px Inter, sans-serif';
-    for (const o of this.others) {
-      if (!within(b, o.x, o.z)) continue;
-      const [ox, oz] = [mx(o.x), mz(o.z)];
-      ctx.fillStyle = '#e879f9';
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(ox, oz, 5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#111a26';
-      ctx.strokeText(o.name, ox + 8, oz + 4);
-      ctx.fillText(o.name, ox + 8, oz + 4);
-    }
-
-    // Player marker
-    const plx = mx(this.lastPlayerState.x);
-    const plz = mz(this.lastPlayerState.z);
-    ctx.fillStyle = '#22c55e';
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(plx, plz, 6.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  private populateFullMapLegend(): void {
-    const container = document.getElementById('fullmap-pois')!;
-
-    container.innerHTML = `<div class="legend-title">${tr('RÝCHLY PRESUN', 'FAST TRAVEL')}</div>`;
-    if (this.customWaypoint) {
-      const go = document.createElement('button');
-      go.className = 'poi-jump-btn go';
-      go.textContent = tr('📍 Na vybraný bod', '📍 To the chosen point');
-      go.addEventListener('click', () => {
-        this.fullmapModal.classList.add('hidden');
-        this.cb.onFastTravel(this.customWaypoint!.x, this.customWaypoint!.z, tr('Vybraný bod na mape', 'Point chosen on the map'));
-      });
-      container.appendChild(go);
-    }
-    for (const f of TRAVEL) {
-      const btn = document.createElement('button');
-      btn.className = 'poi-jump-btn';
-      const name = tr(f.sk, f.en);
-      btn.textContent = `${f.icon} ${name}`;
-      btn.addEventListener('click', () => {
-        this.fullmapModal.classList.add('hidden');
-        this.cb.onFastTravel(f.x, f.z, name, f.yaw);
-      });
-      container.appendChild(btn);
-    }
   }
 }

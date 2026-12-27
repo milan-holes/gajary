@@ -351,14 +351,24 @@
     <div class="fullmap-card">
       <div class="fullmap-header">
         <div>
-          <h3 data-en="🗺️ Map of Gajary — tap to set a GPS point or travel">🗺️ Mapa obce Gajary — ťukni pre GPS bod alebo presun</h3>
+          <h3 data-en="🗺️ Map of Gajary — tap for a GPS point, drag to move, zoom in for house numbers">🗺️ Mapa obce Gajary — ťukni pre GPS bod, ťahaj a približuj, zblízka uvidíš čísla domov</h3>
           <span class="fullmap-sub" data-en="OpenStreetMap + LLS: ÚGKK SR • Double-click to travel there">OpenStreetMap + LLS: ÚGKK SR • Dvojklik ťa tam presunie</span>
         </div>
         <button id="btn-close-map" class="close-btn">✕</button>
       </div>
       <div class="fullmap-content">
-        <canvas id="fullmap-canvas" width="840" height="580"></canvas>
-        <div class="fullmap-legend" id="fullmap-pois"></div>
+        <div class="fullmap-view">
+          <canvas id="fullmap-canvas" width="840" height="560"></canvas>
+          <div class="fullmap-tools">
+            <button id="map-in" aria-label="+">+</button>
+            <button id="map-out" aria-label="−">−</button>
+            <button id="map-me" aria-label="GPS">◎</button>
+          </div>
+        </div>
+        <div class="fullmap-side">
+          <input id="map-search" type="search" autocomplete="off" spellcheck="false">
+          <div class="fullmap-legend" id="fullmap-pois"></div>
+        </div>
       </div>
     </div>
   </div>

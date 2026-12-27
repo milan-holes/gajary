@@ -1563,6 +1563,13 @@ def main():
     plot_fences = tidy_fences(plot_fences, buildings, barriers + EXTRA_BARRIERS)
     barriers = open_ways(barriers, roads)
     wall_sides(buildings, roads)
+    # Both numbers of the state register: the one along the street is `num`, the one of the village `reg`
+    registered = {(t.get("addr:street", ""), t.get("addr:streetnumber") or t["addr:conscriptionnumber"]): t["addr:conscriptionnumber"]
+                  for t in (e.get("tags", {}) for e in data["elements"]) if t.get("addr:conscriptionnumber")}
+    for b in buildings:
+        reg = registered.get((b["street"], b["num"])) if b["num"] else None
+        if reg:
+            b["reg"] = reg
     with open(GRAVES_PATH, "r", encoding="utf-8") as f:
         graves = json.load(f)
     for stop in bus_stops:

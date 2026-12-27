@@ -91,7 +91,7 @@ analytics apríla autíčka bude budeš budov build calypso classic close contro
 ide ideme ideš jeden každej kde kolotočári kolotoče kostelník labute lak lásky lls low mail malacky matelko matelku medium nebude neprejdeš obnov
 pizzeria pizzerie plyn profil reklamy reťazák reťazáku šlahačka študentka štýl telocvičňa templ trať ťukaj ťukni úder view vklad vkladu volant
 zvestovania
-malým decembra zvonil plachte vystrašil strašidlo pokladni
+čísla číslo malým decembra zvonil plachte vystrašil strašidlo pokladni
 `;
 
 /** Two or three words that become something else together. */

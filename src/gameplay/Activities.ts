@@ -365,7 +365,10 @@ export class Activities {
   public prompt(x: number, z: number, yaw: number, last: boolean): Hint | null {
     if (this.beer.contest || this.rides.on || this.feasts.busy) return null;
     const ring = this.bells.near(x, z);
-    if (last) return ring ? { use: 'bell', text: tr('Zazvoniť', 'Ring the bell') } : null;
+    if (last) {
+      const house = ring && this.world.addresses.near(ring.x, ring.z, undefined, 16);
+      return ring ? { use: 'bell', text: `${tr('Zazvoniť', 'Ring the bell')}${house ? ` — ${house.street} ${house.num}` : ''}` } : null;
+    }
     const feast = this.feasts.prompt(x, z);
     if (feast) return feast;
     const ride = this.rides.near(x, z);
