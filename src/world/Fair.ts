@@ -33,7 +33,7 @@ const plan = (id: RideId, sk: string, en: string, sign: string, x: number, z: nu
 
 export const RIDES: RidePlan[] = [
   plan('chains', 'Reťazový kolotoč', 'Chain carousel', 'REŤAZÁK', -19.5, -200, 7.1, [-24, -184]),
-  plan('calypso', 'Calypso', 'Calypso', 'CALYPSO', -20, -164, 5.3, [-27, -172]),
+  plan('calypso', 'Calypso', 'Calypso', 'CALYPSO', -20, -164, 6, [-27, -172]),
   plan('swans', 'Labute', 'Swans', 'LABUTE', -46, -161, 5.3, [-37, -171]),
   { id: 'cars', sk: 'Autodróm', en: 'Dodgems', sign: 'AUTODRÓM', x: -14.1, z: -179.2, r: 8, gate: { x: -14.1 - 0.906 * 6.2, z: -179.2 - 0.42 * 6.2 } },
   { id: 'coaster', sk: 'Horská dráha', en: 'Roller coaster', sign: 'HORSKÁ DRÁHA', x: -35, z: -152, r: 11, gate: { x: -36.5, z: -160.6 } },

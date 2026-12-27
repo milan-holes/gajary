@@ -1,6 +1,7 @@
+import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { FEASTS, daysUntil, feastAt, feastNow, feastOn, hours } from '../../src/gameplay/Calendar';
-import { TICKET, fairOpen } from '../../src/gameplay/Rides';
+import { Rides, TICKET, fairOpen } from '../../src/gameplay/Rides';
 import { Bumpers, RUBBER, SWING, tilt } from '../../src/gameplay/RideRules';
 import { pickHouses } from '../../src/gameplay/feasts/Easter';
 import { parade } from '../../src/gameplay/feasts/Ficak';
@@ -104,6 +105,29 @@ describe('rides', () => {
     const b = new Bumpers(4, 5, 8, () => 0.5), before = b.cars.map((c) => [c.x, c.z]);
     for (let t = 0; t < 5; t += 1 / 30) b.update(1 / 30, 0, null);
     b.cars.forEach((c, i) => expect(Math.hypot(c.x - before[i][0], c.z - before[i][1])).toBeLessThan(0.1));
+  });
+
+  it('the Calypso turns its crosses against its plate, and leans', () => {
+    const rides = new Rides({ thud: () => {}, note: () => {}, clack: () => {}, scream: () => {} }), ride = rides.list.find((r) => r.plan.id === 'calypso')!;
+    const seat = (i: number) => { ride.group.updateMatrixWorld(true); return ride.places[i].at.getWorldPosition(new THREE.Vector3()); };
+    const way = (i: number) => ride.places[i].at.getWorldDirection(new THREE.Vector3());
+    const heights: number[] = [];
+    let forward = 0, steps = 0;
+    for (let t = 0; t < 20; t += 0.05) {
+      const before = seat(0), look = way(0);
+      ride.move(0.05, 1, null);
+      const now = seat(0);
+      heights.push(now.y);
+      steps++;
+      if (now.clone().sub(before).dot(look) > 0) forward++;
+      // Nobody flies out over the railing or through the ground
+      expect(Math.hypot(now.x - ride.plan.x, now.z - ride.plan.z)).toBeLessThan(ride.plan.r - 0.6);
+      expect(now.y).toBeGreaterThan(0.4);
+    }
+    expect(Math.max(...heights) - Math.min(...heights)).toBeGreaterThan(1);
+    expect(forward / steps).toBeGreaterThan(0.6);
+    // Sixteen tubs for two; one of every cross is full
+    expect(ride.places).toHaveLength(20);
   });
 
   it('are open by day for a small price', () => {

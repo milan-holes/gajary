@@ -59,21 +59,46 @@ export const chainSeat = (long: number, colour: number): THREE.BufferGeometry =>
   return join(parts);
 };
 
-/** Turning plate of the Calypso with its lit column, and one of the four crosses with four cars. */
+/** Turning plate of the Calypso with its lit column. */
 export const calypsoPlate = (r: number): THREE.BufferGeometry => join([
-  striped(r, 0.6, 0.12, 0.32, [0x31508c, 0x3f66ab], 24), striped(r, r, 0.24, 0.1, [YELLOW, RED, WHITE], 24), striped(0.62, 0.42, 1.9, 0.4, [YELLOW, RED], 12), striped(1.15, 0.1, 0.55, 2.3, [WHITE, BLUE], 12), blob(0.2, 0.2, 0.2, [0, 2.95, 0], YELLOW, 8),
+  striped(r, 0.7, 0.1, 0.3, [0x31508c, 0x3f66ab, 0x31508c, 0x4f7cc4], 32), striped(r, r, 0.26, 0.06, [YELLOW, RED, WHITE, RED], 32),
+  striped(0.72, 0.5, 1.6, 0.36, [YELLOW, RED], 12), striped(0.5, 1.25, 0.5, 1.96, [WHITE, BLUE], 12), striped(1.25, 0.1, 0.5, 2.46, [RED, YELLOW], 12), blob(0.24, 0.24, 0.24, [0, 3.02, 0], YELLOW, 8),
 ]);
+/** One of the four crosses with its four tubs for two, side by side under a high rounded back; they look along the way they fly. */
 export const calypsoCross = (r: number, colour: number): THREE.BufferGeometry => {
-  const parts = [round(0.3, 0.2, 0.42, 0.42, STEEL, 10)];
+  const parts = [round(0.42, 0.3, 0.3, 0.38, STEEL, 12), round(0.34, 0.1, 0.22, 0.68, YELLOW, 12)];
   for (let i = 0; i < 4; i++) {
     const a = (i * Math.PI) / 2, turn = (g: THREE.BufferGeometry) => g.rotateY(-a);
-    parts.push(turn(stick([0, 0.6, 0], [r, 0.6, 0], 0.06, 0.05, STEEL)));
-    // Tub, open towards the front, with a padded back; the one inside looks along +Z
-    parts.push(turn(blob(0.5, 0.32, 0.56, [r, 0.82, 0.02], colour, 12)), turn(blob(0.42, 0.42, 0.12, [r, 1.22, -0.42], colour, 10)), turn(blob(0.34, 0.33, 0.06, [r, 1.22, -0.35], WHITE, 10)));
-    parts.push(turn(stick([r - 0.4, 1.12, 0.32], [r + 0.4, 1.12, 0.32], 0.022, 0.022, STEEL)));
+    for (const e of [-0.13, 0.13]) parts.push(turn(stick([0.2, 0.52, e], [r, 0.52, e], 0.05, 0.045, STEEL)));
+    parts.push(
+      turn(round(0.56, 0.66, 0.34, 0.5, colour, 18).scale(1, 1, 0.92).translate(r, 0, 0)), turn(round(0.67, 0.67, 0.05, 0.84, WHITE, 18).scale(1, 1, 0.92).translate(r, 0, 0)),
+      turn(blob(0.62, 0.62, 0.16, [r, 1.18, -0.5], colour, 16)), turn(blob(0.54, 0.5, 0.08, [r, 1.18, -0.38], DARK, 14)),
+      turn(blob(0.42, 0.2, 0.3, [r, 0.8, 0.52], colour, 12)), turn(box(0.09, 0.2, 0.62, r, 0.84, 0.02, WHITE)),
+      turn(stick([r - 0.56, 1.16, 0.3], [r + 0.56, 1.16, 0.3], 0.028, 0.028, STEEL)),
+    );
+    for (const e of [-0.22, 0.22]) parts.push(turn(blob(0.045, 0.045, 0.03, [r + e, 0.86, 0.8], 0xfff0b0, 6)));
   }
   return join(parts);
 };
+/** What stands still: skirt closing the gap under the tilted plate, steps, and the painted wall behind with its frame. +Z is the low side. */
+export const calypsoStand = (r: number, lean: number, mid: number): THREE.BufferGeometry => {
+  const parts: THREE.BufferGeometry[] = [], n = 32, R = r + 0.12;
+  const at = (i: number): [number, number, number] => { const a = (i / n) * Math.PI * 2; return [Math.cos(a) * R, Math.max(0.06, mid - Math.sin(a) * r * Math.sin(lean)), Math.sin(a) * R * Math.cos(lean)]; };
+  for (let i = 0; i < n; i++) {
+    const [p, q] = [at(i), at(i + 1)], g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute([p[0], 0, p[2], q[0], 0, q[2], q[0], q[1], q[2], p[0], 0, p[2], q[0], q[1], q[2], p[0], p[1], p[2]], 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(12), 2));
+    g.computeVertexNormals();
+    parts.push(paint(g, [RED, YELLOW, BLUE, WHITE][i % 4]));
+  }
+  for (const a of CALYPSO_WALL.posts) {
+    const [x, z] = [Math.cos(a) * (r + 0.42), -Math.sin(a) * (r + 0.42)];
+    parts.push(stick([x, 0, z], [x, CALYPSO_WALL.top + 0.1, z], 0.06, 0.05, STEEL), blob(0.12, 0.12, 0.12, [x, CALYPSO_WALL.top + 0.2, z], YELLOW, 7));
+  }
+  return join(parts);
+};
+/** Painted wall behind the ride: angles of its posts (0 = right, 90° = back), underside and top. */
+export const CALYPSO_WALL = { foot: 1.1, top: 4.3, posts: Array.from({ length: 8 }, (_, i) => Math.PI * (0.12 + (0.76 * i) / 7)) };
 
 /** Dodgem: rubber ring, rounded body, wheel, and the pole up to the live netting. */
 export const dodgem = (colour: number, up: number): THREE.BufferGeometry => {
