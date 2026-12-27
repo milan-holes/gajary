@@ -1,0 +1,109 @@
+import type { Browser, Page } from 'playwright';
+import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+import { openGame } from './open';
+
+/** What there is to do besides driving: the player's own music, supporters, children in the garden, a fight one against one. */
+let browser: Browser, page: Page, faults: string[];
+
+/** Stands in for YouTube: a player that says what it was asked for. */
+const TUBE = `window.asked = []; window.YT = { Player: class {
+  constructor(at, o) {
+    const f = document.createElement('iframe'); at.replaceWith(f); this.o = o; window.tube = this;
+    setTimeout(() => o.events.onReady({ data: 0 }));
+  }
+  say(n) { this.o.events.onStateChange({ data: n }); }
+  loadVideoById(id) { window.asked.push(id); this.id = id; if (id.startsWith('bad')) this.o.events.onError({ data: 150 }); else this.say(1); }
+  loadPlaylist(o) { window.asked.push(o.list); this.say(1); }
+  playVideo() { this.say(1); } pauseVideo() { this.say(2); } setVolume(v) { window.loud = v; } nextVideo() {}
+  getVideoData() { return { title: 'Song ' + this.id }; } getPlaylist() { return null; } getPlaylistIndex() { return -1; }
+} }; window.onYouTubeIframeAPIReady();`;
+
+beforeAll(async () => {
+  ({ browser, page, faults } = await openGame(inject('url'), {}, (p) => p.route('https://www.youtube.com/iframe_api', (r) => r.fulfill({ contentType: 'text/javascript', body: TUBE }))));
+  await page.click('#btn-play');
+});
+afterAll(async () => {
+  await browser?.close();
+});
+
+const asked = () => page.evaluate(() => (window as unknown as { asked?: string[] }).asked ?? null);
+
+describe('the playlist', () => {
+  it('collects links, plays them one after the other and asks YouTube for nothing before', async () => {
+    await page.evaluate(() => document.querySelector<HTMLElement>('.open-settings')!.click());
+    await page.click('#settings-tab-music');
+    await page.fill('#song-link', 'https://example.com/watch?v=aaaaaaaaaaa');
+    await page.click('#song-add');
+    expect(await page.textContent('#song-note')).toContain('nie je odkaz');
+    await page.fill('#song-link', 'https://youtu.be/aaaaaaaaaaa https://www.youtube.com/watch?v=badbadbadba https://music.youtube.com/watch?v=ccccccccccc&list=x');
+    await page.click('#song-add');
+    expect(await page.locator('.songs li').count()).toBe(3);
+    expect(await asked()).toBeNull();
+    await page.click('#song-0');
+    await page.waitForFunction(() => (window as unknown as { asked?: string[] }).asked?.length === 1);
+    // YouTube has told the title, and the picture is as large as it asks for
+    expect(await page.textContent('#song-0')).toContain('Song aaaaaaaaaaa');
+    const size = await page.evaluate(() => { const r = document.querySelector('.tube-screen')!.getBoundingClientRect(); return [r.width, r.height]; });
+    expect(Math.min(...size)).toBeGreaterThanOrEqual(200);
+    await page.click('#btn-close-settings');
+    // The second one may not be played outside YouTube: on to the third
+    await page.evaluate(() => (window as unknown as { tube: { say(n: number): void } }).tube.say(0));
+    await expect.poll(asked).toEqual(['aaaaaaaaaaa', 'badbadbadba', 'ccccccccccc']);
+    await page.click('#tube-pause');
+    expect(await page.textContent('#tube-pause')).toBe('▶');
+    await page.click('#tube-off');
+    expect(await page.isVisible('.tube')).toBe(false);
+  });
+});
+
+describe('people', () => {
+  it('fills the stand when a match begins, and the stand cheers', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, s = g.activities.daily.supporters;
+      g.dayNight.set(11);
+      g.fastTravel(-115, -553, '', 0);
+      window.pass(0.3);
+      const before = s.cast.length;
+      g.match.start();
+      window.pass(0.3);
+      const during = s.cast.length;
+      g.match.goal(1);
+      window.pass(0.3);
+      const up = s.cast.filter((a) => a.act === 'up').length, sad = s.cast.filter((a) => a.act === 'groan').length;
+      g.command('KeyX');
+      window.pass(0.3);
+      return { before, during, up, sad, after: s.cast.length };
+    });
+    expect(r.before).toBeGreaterThan(2);
+    expect(r.during).toBeGreaterThan(30);
+    expect(r.up).toBeGreaterThan(r.during / 2);
+    expect(r.sad).toBeGreaterThan(0);
+    expect(r.after).toBe(r.before);
+  });
+
+  it('lets small children play around the kindergarten by day, whom nobody can hit', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game;
+      g.dayNight.set(10);
+      g.fastTravel(-236, 45, '', 0);
+      window.pass(4);
+      const kids = [...g.activities.daily.guests()].filter((a) => a.child && Math.hypot(a.x + 242, a.z - 52) < 45), first = kids[0];
+      const from = kids.map((k) => [k.x, k.z]);
+      window.pass(2);
+      const moved = kids.filter((k, i) => Math.hypot(k.x - from[i][0], k.z - from[i][1]) > 0.8).length;
+      Object.assign(g.playerPeds.state, { x: kids[8].x + 0.8, z: kids[8].z });
+      g.cameraYaw = -Math.PI / 2;
+      g.command('KeyQ');
+      window.pass(0.5);
+      const hurt = g.wantedLevel;
+      g.dayNight.set(22);
+      window.pass(0.2);
+      return { many: kids.length, moved, hurt, small: first.child, night: [...g.activities.daily.guests()].filter((a) => a.child && Math.hypot(a.x + 242, a.z - 52) < 45).length };
+    });
+    expect(r.many).toBeGreaterThanOrEqual(15);
+    expect(r.moved).toBeGreaterThanOrEqual(8);
+    expect(r.hurt).toBe(0);
+    expect(r.night).toBe(0);
+    expect(faults).toEqual([]);
+  });
+});

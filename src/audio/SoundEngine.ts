@@ -17,6 +17,7 @@ export function revs(speed: number): number {
 
 /** The last station plays what the player has put together, see ui/Playlist.ts. */
 export const OWN = 3;
+export const STATIONS: readonly (readonly [string, string])[] = [['Vypnuté', 'Off'], ['Rádio Záhorie FM', 'Rádio Záhorie FM'], ['Bratislava Beats FM', 'Bratislava Beats FM'], ['Môj playlist', 'My playlist']];
 
 /** What one hears of the surroundings, each 0 … 1. */
 export interface Around { village: number; night: number; wind: number; pub: number; crowd: number }
@@ -35,7 +36,6 @@ export class SoundEngine {
   private wasDriving = false;
   private lastSpeed = 0;
 
-  private readonly stationNames = ['', 'Rádio Záhorie FM', 'Bratislava Beats FM', ''];
 
   /** Silence while the page is in the background. */
   public sleep(hidden: boolean): void {
@@ -85,7 +85,7 @@ export class SoundEngine {
 
   public cycleRadio(): string {
     this.init();
-    this.radioStation = (this.radioStation + 1) % this.stationNames.length;
+    this.radioStation = (this.radioStation + 1) % STATIONS.length;
     this.step = this.due = 0;
     return this.getRadioName();
   }
@@ -96,11 +96,11 @@ export class SoundEngine {
 
   /** The station of the last visit. */
   public tune(station: number): void {
-    this.radioStation = Math.max(0, Math.min(this.stationNames.length - 1, Math.round(station)));
+    this.radioStation = Math.max(0, Math.min(STATIONS.length - 1, Math.round(station)));
   }
 
   public getRadioName(): string {
-    return this.radioStation === OWN ? tr('Môj playlist', 'My playlist') : this.stationNames[this.radioStation] || tr('Vypnuté', 'Off');
+    return tr(...STATIONS[this.radioStation]);
   }
 
   /** `motor`: what the player drives, `null` on foot. `police`: metres to the nearest police car. */

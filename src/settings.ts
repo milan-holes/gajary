@@ -1,4 +1,5 @@
 import { CHOICES, type WeatherChoice } from './gameplay/WeatherRules';
+import { tidySongs, type Song } from './audio/YouTube';
 import { tidyName } from './names';
 
 /** Everything the player can configure, kept in the browser. */
@@ -50,6 +51,9 @@ export interface Settings extends Detail {
   spawn: string;
   /** Radio station, 0 is off. */
   radio: number;
+  /** Songs of the player's own station, and how loud they are, 0 … 1. */
+  playlist: Song[];
+  music: number;
   /** Game days played so far: decides what the village celebrates. */
   day: number;
   /** Rain, snow, sunshine, or what suits the day. */
@@ -107,7 +111,7 @@ function load(): Settings {
   const base: Settings = {
     ...PRESETS[autoPreset()], quality: 'auto', lang: 'zah', langPicked: false, adaptive: true, touch: 'auto', sensitivity: 1, fps: false,
     missionBox: true, nightDrunks: false, camera: 'classic',
-    hero: 'driver', name: '', spawn: 'church', radio: 0, day: 0, weather: 'auto', satellite: true, zoom: 1,
+    hero: 'driver', name: '', spawn: 'church', radio: 0, playlist: [], music: 0.6, day: 0, weather: 'auto', satellite: true, zoom: 1,
     online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestAutocross: 0, bestLap: 0, bestJump: 0, bestBeer: 0, bestShots: '', house: false, survey: false,
   };
   try {
@@ -124,6 +128,8 @@ function load(): Settings {
   if (!VIEWS.includes(base.camera)) base.camera = 'classic';
   if (!CHOICES.includes(base.weather)) base.weather = 'auto';
   base.name = tidyName(base.name);
+  base.playlist = tidySongs(base.playlist);
+  base.music = Math.max(0, Math.min(1, base.music));
   if (!['ask', 'yes', 'no'].includes(base.analytics)) base.analytics = 'ask';
   base.zoom = Math.max(0.55, Math.min(2, base.zoom));
   if (base.quality !== 'custom') Object.assign(base, PRESETS[base.quality === 'auto' ? autoPreset() : base.quality]);

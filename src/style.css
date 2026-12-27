@@ -1632,3 +1632,22 @@ button.card:disabled { cursor: default; }
   .faraon > .faraon-pick { grid-row: 2; }
   .faraon > .faraon-hand { grid-row: 3 / span 2; }
 }
+
+/* ===== MY PLAYLIST ===== */
+/* YouTube asks for a player of at least 200 × 200 pixels that nothing covers */
+.tube { position: fixed; z-index: 60; width: 226px; overflow: hidden; border: 1px solid rgba(246, 196, 78, 0.5); border-radius: 12px; background: #0f1522; }
+.tube.hidden { display: none; }
+.tube-screen { height: 200px; background: #000; }
+.tube-screen iframe { display: block; width: 100%; height: 100%; border: 0; }
+.tube-title { display: block; padding: 4px 8px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #dbe4ef; font-size: 12px; }
+.tube-bar { display: flex; gap: 4px; padding: 5px 6px 6px; }
+.tube-bar .mini-btn { flex: 1; min-width: 0; min-height: 34px; padding: 0; }
+.tube.right { right: calc(12px + env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); }
+.tube.left { left: calc(12px + env(safe-area-inset-left)); top: 50%; transform: translateY(-50%); }
+.tube.top { left: 50%; top: calc(54px + env(safe-area-inset-top)); transform: translateX(-50%); }
+.tube.bottom { left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); transform: translateX(-50%); }
+.songs { margin: 6px 0; padding: 0; list-style: none; }
+.songs li { display: flex; align-items: center; gap: 5px; padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.songs .song { flex: 1; min-width: 0; min-height: 40px; padding: 4px 8px; border: 0; background: none; color: #dbe4ef; font: 600 13px 'Inter', system-ui, sans-serif; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.songs .on .song { color: #ffe28a; }
+.songs .mini-btn { min-width: 40px; min-height: 36px; }

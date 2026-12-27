@@ -17,7 +17,7 @@ interface Game {
   tables: { open(table: unknown): void };
   friendsMatch: unknown;
   invited: { follow(game: string, code: string): Promise<void> };
-  match: { side: number; free: unknown; goal(end: number): void; men: { extra: boolean; wait: number; body: { root: { position: { x: number; z: number } } } }[]; running: boolean; friendly: boolean; left: number; score: [number, number] };
+  match: { side: number; start(): void; free: unknown; goal(end: number): void; men: { extra: boolean; wait: number; body: { root: { position: { x: number; z: number } } } }[]; running: boolean; friendly: boolean; left: number; score: [number, number] };
   world: { range: { stands: { x: number; z: number }[]; yaw: number }; addresses: { find(text: string, most: number): { x: number; z: number }[] }; roadBlocks: { x: number; z: number; yaw: number }[]; resolveCircleCollision(x: number, z: number, r: number): { hit: boolean }; roomAt(x: number, z: number): { id: string } | null; gates: { list: { a: [number, number]; b: [number, number]; swing: number }[] }; bells: { x: number; z: number; gate: boolean }[]; pub: { bar: { x: number; z: number } }; home: { board: { x: number; z: number }; bed: { up: { x: number; z: number } }; fridge: { x: number; z: number }; sofa: { up: { x: number; z: number } } }; bars: { id: string; spots: { x: number; z: number; dish: string }[] }[]; shops: { id: string; till: { x: number; z: number }; spots: { x: number; z: number }[] }[]; doors: { out: { x: number; z: number }; inn: { x: number; z: number }; yaw: number }[]; lakes: { canals: [[number, number], [number, number]][]; waters: { name: string; cx: number; cz: number }[]; under(x: number, z: number): object | null; frozen: boolean } };
   missions: { activeMission: { title: string } | null };
   startMission(): void;
@@ -36,7 +36,7 @@ interface Game {
     drinking: { level: number };
     winter: { skating: boolean; held: boolean; game: { held: boolean; score: [number, number]; left: number } | null };
     klakanica: { mood: string; x: number; z: number; appear(x: number, z: number): void };
-    daily: { open: Set<{ cast: { x: number; z: number; child: boolean; body: { root: { visible: boolean } } }[]; middle: { x: number; z: number } }>; guests(): Iterable<{ x: number; z: number; child: boolean }>; use(x: number, z: number): boolean };
+    daily: { supporters: { cast: { act: string }[] }; open: Set<{ cast: { x: number; z: number; child: boolean; body: { root: { visible: boolean } } }[]; middle: { x: number; z: number } }>; guests(): Iterable<{ x: number; z: number; child: boolean }>; use(x: number, z: number): boolean };
     range: { on: boolean; aiming: boolean; aim: { x: number; y: number }; gun: { id: string; shots: number }; holes: { points: number }[]; choose(n?: number): void; eye: { fov: number } | null };
     market: { isOpen: boolean };
     fields: { plots: { work: string; plot: { x: number; z: number; yaw: number } }[] };

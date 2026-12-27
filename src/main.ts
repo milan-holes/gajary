@@ -30,6 +30,7 @@ import type { Look } from './entities/Humanoid';
 import { FootballFriends, type PitchHost } from './gameplay/FootballFriends';
 import { Friends, invitation, TITLES } from './friends/Friends';
 import { Invitation } from './friends/Invitation';
+import { Playlist } from './ui/Playlist';
 import { TableWindow } from './ui/TableWindow';
 import { Ears, motorOf } from './audio/Ears';
 import { SoundEngine } from './audio/SoundEngine';
@@ -113,6 +114,7 @@ class GtaGajaryGame {
   /** Cards, chess and invitations; and the friends who play along. */
   private tables!: TableWindow;
   private readonly friends = new Friends();
+  private playlist!: Playlist;
   private friendsMatch!: FootballFriends;
   private invited!: Invitation;
   private news!: News;
@@ -176,7 +178,7 @@ class GtaGajaryGame {
 
   constructor() {
     this.setupSplashListeners();
-    this.panel = new SettingsPanel(() => this.started && this.captureMouse(), () => this.online.forget());
+    this.panel = new SettingsPanel(() => this.started && this.captureMouse(), () => this.online.forget(), this.playlist = new Playlist((title, text) => this.hud.showBanner(title, text, 3600)));
     this.news = new News(() => this.started && this.captureMouse());
     this.tables = new TableWindow(() => this.started && this.captureMouse());
     this.invited = new Invitation(this.tables, this.friends, (game) => {
@@ -278,6 +280,7 @@ class GtaGajaryGame {
   }
 
   private applySettings(changed: (keyof Settings)[]): void {
+    if (changed.includes('radio')) this.sound.tune(settings.radio);
     const has = (...k: (keyof Settings)[]) => k.some((x) => changed.includes(x));
     if (has('survey')) document.getElementById('btn-survey')!.classList.toggle('hidden', !settings.survey);
     if (has('lang')) this.translate();
@@ -603,6 +606,7 @@ class GtaGajaryGame {
     if (isTouchDevice()) void this.fullScreen();
 
     this.online.start();
+    this.playlist.start();
     const invited = invitation(location.search);
     if (invited) {
       history.replaceState(null, '', location.pathname);
