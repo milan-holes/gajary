@@ -89,7 +89,18 @@ export function buildBarriers(barriers: BarrierData[], addWall: AddWall): THREE.
             tints.push(dark);
           }
         }
-        if (b.frame) {
+        if (b.frame === 'slabs') {
+          // Concrete slabs on edge between slim posts
+          const n = Math.max(1, Math.round(len / 2)), [post, joint] = [tint.clone().multiplyScalar(1.12), tint.clone().multiplyScalar(0.7)];
+          for (let k = 0; k <= n; k++) {
+            put(inst.wall, x1 + ((x2 - x1) * k) / n, (top + 0.05) / 2, z1 + ((z2 - z1) * k) / n, yaw, 0.14, top + 0.05, 0.17);
+            tints.push(post);
+          }
+          for (let y = 0.5; y < top - 0.1; y += 0.5) {
+            put(inst.wall, mx, y, mz, yaw, len, 0.025, 0.112);
+            tints.push(joint);
+          }
+        } else if (b.frame) {
           // Steel frame round the sheets, or pillars and coping of a block wall
           const n = Math.max(1, Math.round(len / 1.9)), [dark, w, d] = b.frame === 'steel' ? [tint.clone().multiplyScalar(0.7), 0.07, 0.17] : [tint.clone().multiplyScalar(0.86), 0.34, 0.22];
           for (let k = 0; k <= n; k++) {

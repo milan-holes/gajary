@@ -97,6 +97,10 @@ OBSERVED = {
     308338743: {"kind": "commercial"},                          # Pivovar 71
     # The street photo at Záhradná 47 looks past it: small tower of brick and render. Height estimated.
     69871518: {"wall": "#b0765a", "eave": 6.2, "roofColor": "#6d5a50"},   # transformer Ts-1, number 1063
+    # Corner of Skuteckého and Mládežnícka, two street pictures of July 2026 the user put into issue 5; places of the chimneys from the orthophoto
+    69870519: {"wall": "#f0efea", "door": 0, "bays": 3, "roofColor": "#8b857d", "skylight": 2, "blank": "sides", "gable": "#7f8380", "chimney": [-167.6, -384.0, "#a4694f"]},   # Skuteckého 90
+    309097121: {"wall": "#c9c8bb", "roofColor": "#86827a", "chimney": [-158.1, -391.8, "#a8806a"]},                       # Mládežnícka 2
+    309097120: {"wall": "#ece6dd", "roofColor": "#a3614d", "chimney": [-149.0, -401.9, "#d5d5d2"]},                       # Mládežnícka 4
     69872249: {"wall": "#ece9e1", "h": 6.4, "roof": "flat"},    # Skuteckého 46, flat-roofed two-storey cube
 }
 
@@ -108,6 +112,7 @@ OBSERVED_AT = [
     (-229.1, -345.5, {"wall": "#e6e6e3", "roofColor": "#4a4d50"}),      # white and grey building with a dark roof at the Štúrova fork
     (-6.17, -516.01, {"wall": "#f0e3b6", "roof": "mono", "roofColor": "#b98a72"}),   # lean-to of Mládežnícka 21, hidden behind the wall with the door
     (71.5, 118.6, {"wall": "#b7b1a2", "door": 0}),                      # post office behind the municipal office, grey-beige (photo on gajary.sk)
+    (-141.2, -386.5, {"wall": "#ece6dd", "roofColor": "#a3614d"}), (-141.0, -392.5, {"wall": "#ece6dd", "roofColor": "#a3614d"}), (-141.6, -399.0, {"wall": "#ece6dd", "roofColor": "#a3614d"}),   # rear parts of Mládežnícka 4
     (435.1, -11.2, {"wall": "#aba196", "eave": 3.3, "roof": "mono"}),                   # bare concrete garage, Záhorácka 25
 ]
 
@@ -164,6 +169,7 @@ SPLITS = [
 STREET_POLES = [
     [-66.1, -19.9, 0], [-88.7, 2.1, 0], [73.8, 79.0, 0], [65.6, 96.6, 0], [766.5, -206.7, 0], [-632.6, -160.0, 0],
     [-224.9, -346.8, 0], [525.3, -460.7, 1], [510.8, -451.3, 0], [-39.8, -338.3, 0], [483.6, -196.2, 0],
+    [-171.35, -390.4, 1], [-164.35, -395.85, 0],               # corner of Mládežnícka, pictures in issue 5
 ]
 
 # Trees: x, z, crown radius, kind (0 broadleaf, 1 conifer, 2 thuja), height
@@ -418,6 +424,8 @@ SURFACES = [
     # Plot boundaries without a fence in the photos
     {"kind": "open", "pts": [[277.0, 152.0], [297.0, 152.0], [297.0, 173.0], [277.0, 167.0]]},              # Hlavná 72, building land
     {"kind": "open", "pts": [[46.5, -59], [50, -55.5], [59.5, -54.2], [61, -60], [54, -63.5]]},             # Skuteckého 64, terrace of the pub
+    {"kind": "open", "pts": [[-171.2, -388.0], [-163.0, -394.2], [-157.0, -398.0], [-150.4, -401.0], [-151.2, -405.6], [-163.9, -397.0], [-172.5, -390.3]]},   # corner of Mládežnícka, see EXTRA_BARRIERS and SEEN_FENCES
+    {"kind": "concrete", "pts": [[-173.6, -388.0], [-172.4, -388.2], [-170.3, -372.2], [-171.5, -372.0]]},   # path along Skuteckého 90, orthophoto
     {"kind": "open", "pts": [[-34.0, -367.5], [-36.4, -367.5], [-36.4, -370.4], [-34.0, -370.4]]},           # 1. mája 15, brown pickets instead (EXTRA_BARRIERS)
     {"kind": "open", "pts": [[-3.0, -506.6], [-10.6, -510.8], [-11.4, -508.6], [-4.0, -505.0]]},            # Mládežnícka 21, see EXTRA_BARRIERS
     {"kind": "open", "pts": [[-203.4, -602.4], [-199.8, -602.4], [-199.6, -599], [-201.8, -590], [-206.0, -588.3], [-206.0, -590.4], [-203.4, -592.4], [-201.8, -600]]},   # Na Riadku 95
@@ -460,7 +468,19 @@ def spek_water():
 
 
 # Structures missing from OSM, traced from the aerial image.
+# Fences with a gate that opens, seen in a street picture (`gate`: its middle along the line)
+SEEN_FENCES = [
+    {"pts": [[-155.75, -401.8], [-151.9, -404.25]], "s": "Mládežnícka", "front": "high", "gate": 2.28, "colour": "#6d4a35"},   # Mládežnícka 2 and 4, issue 5
+]
+
 EXTRA_BARRIERS = [
+    # Corner of Mládežnícka: line from the orthophoto, kind and height from the pictures in issue 5
+    {"kind": "panel", "color": "#a3a6a5", "h": 2.0, "frame": "slabs", "pts": [[-171.4, -387.6], [-171.86, -389.6], [-163.5, -395.54]]},
+    {"kind": "hedge", "h": 2.7, "pts": [[-170.2, -389.75], [-164.3, -394.0]]},
+    {"kind": "panel", "color": "#a4583a", "h": 0.42, "pts": [[-163.3, -395.7], [-155.9, -401.68]]},
+    {"kind": "railing", "color": "#4a4038", "h": 1.25, "pts": [[-163.3, -395.7], [-155.9, -401.68]]},
+    {"kind": "hedge", "h": 1.7, "pts": [[-162.4, -395.4], [-159.6, -397.65]]},
+    {"kind": "panel", "color": "#ece6dd", "h": 1.8, "pts": [[-151.75, -404.4], [-151.25, -405.35]]},
     {"kind": "wall", "color": "#ffffff", "pts": [[-179.6, -606.5], [-179.6, -551.0]]},   # ŠK Gajary stadium wall, Na Riadku side
     {"kind": "wall", "color": "#ece9e4", "pts": [[-179.4, -612.3], [-135.8, -654.4]]},   # ŠK Gajary stadium wall, north-west side
     {"kind": "wall", "color": "#ffffff", "pts": [[-172.5, -586.6], [-179.4, -590.4]]},   # ŠK Gajary, from the brown fence to the wall
@@ -747,7 +767,7 @@ def apply_seen(buildings):
             continue
         if "wall" not in seen and b["kind"] == "house":
             b["wall"] = measured.get(str(b["id"])) or b["wall"]
-        for key in ("wall", "facade", "dormer", "kind", "storeys", "roofColor", "door", "bays", "base", "balcony", "skylight", "blank"):
+        for key in ("wall", "facade", "dormer", "kind", "storeys", "roofColor", "door", "bays", "gable", "chimney", "base", "balcony", "skylight", "blank"):
             if key in seen:
                 b[key] = seen[key]
         if seen.get("roof") == "mono" and b["roof"] != "mono" and (b.get("wings") or len(b["pts"]) == 4):
@@ -1910,6 +1930,7 @@ def main():
     ways_in(buildings, plot_fences, roads, *owners)
     plot_fences = gates_before(plot_fences, buildings, roads)
     plot_fences = keep_ways_free(plot_fences, buildings, roads)
+    plot_fences += [dict(f) for f in SEEN_FENCES]
     yards_reached(plot_fences, buildings, *owners[:2])
     # Both numbers of the state register: the one along the street is `num`, the one of the village `reg`
     registered = {(t.get("addr:street", ""), t.get("addr:streetnumber") or t["addr:conscriptionnumber"]): t["addr:conscriptionnumber"]

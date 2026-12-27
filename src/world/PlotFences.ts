@@ -180,7 +180,7 @@ export function buildPlotFences(fences: PlotFenceData[], textures: TextureBundle
     // No splinters of fence beside the gate
     if (g0 < 0.7) g0 = 0.1;
     if (length - g1 < 0.7) g1 = length - 0.1;
-    const colour = pick(low ? PICKETS : GATES, 5);
+    const colour = f.colour ? new THREE.Color(f.colour) : pick(low ? PICKETS : GATES, 5);
     // A door for people where there is room beside the gate
     const door = length - g1 > 2.4 ? 1 : g0 > 2.4 ? -1 : 0;
     const [d0, d1] = door > 0 ? [g1 + 0.25, g1 + 1.25] : door < 0 ? [g0 - 1.25, g0 - 0.25] : [0, 0];

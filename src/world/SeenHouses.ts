@@ -173,6 +173,23 @@ export function buildSeenHouses(map: GajaryMapData, kit: Kit, small: Kit, index:
     windowIn(end, 0.15, mint.h + 0.75, 0.42, 0.62, 0x6b5a4a);
   }
 
+  // Skuteckého 90 (pictures in issue 5): bare gable with two small holes under the ridge, damp patches on it and at the foot of the white wall
+  const ninety = byId.get(69870519);
+  const [rough, white] = [ninety && facingWall(ninety, -170, -402, kit), ninety && facingWall(ninety, -182, -379, kit)];
+  if (ninety && rough) {
+    for (const x of [-0.75, 0.75]) rough.box(0.24, 0.32, 0.03, x, ninety.h + 1.15, 0.01, 0x23211f);
+    for (const [x, y, w, h, c] of [[-1.6, 0.5, 1.7, 1.3, 0x858880], [1.1, 1.7, 1.9, 1, 0x7b7f7c], [0.1, 3.3, 1.9, 0.6, 0x868a87], [2, 0.1, 1.2, 1, 0x8c8a80], [-0.6, 2.4, 1, 0.7, 0x74787a]]) rough.box(w, h, 0.012, x, y, 0.006, c).box(w * 0.6, h * 1.4, 0.012, x + w * 0.12, y - h * 0.15, 0.007, c);
+  }
+  if (white) for (const [x, w, h] of [[-6.3, 1.4, 0.75], [-3.6, 1.1, 0.5], [0.4, 1.7, 0.42], [3.4, 1, 0.55], [6.2, 1.5, 0.6]]) white.box(w, h, 0.012, x, 0, 0.012, 0xb59a86);
+
+  // The corner of Mládežnícka: orange pillars of fence and gate, cabinet for the power at the grey wall
+  for (const [x, z, h] of [[-163.35, -395.65, 1.9], [-155.85, -401.72, 1.9], [-151.8, -404.32, 1.9]]) {
+    kit.at(x, z, 0.65).box(0.42, h, 0.42, 0, 0, 0, 0xb4683c).box(0.48, 0.06, 0.48, 0, h, 0, 0x8d5a3e);
+    addWall(x - 0.2, z, x + 0.2, z, 0.4, h);
+  }
+  kit.at(-165.95, -394.3, Math.atan2(-0.58, -0.815)).box(0.85, 1.3, 0.35, 0, 0, 0, 0xc3c4bd).box(0.02, 1.15, 0.36, 0, 0.08, 0, 0x8f918b).box(0.95, 0.06, 0.42, 0, 1.3, 0, 0xa9aaa4);
+  addWall(-166.3, -394.05, -165.6, -394.55, 0.35, 1.3);
+
   // Gagarinova 38: weathered gable with one small dark window
   const worn = byId.get(69871534);
   const bare = worn && facingWall(worn, 847, 15, kit);
