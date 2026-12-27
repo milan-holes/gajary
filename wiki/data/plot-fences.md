@@ -8,7 +8,7 @@ tracks: [scripts/derive_plot_fences.py, scripts/build_gajary_map.py]
 
 # Plot fences from the cadastre
 
-Fences stand on the plot boundaries of the state cadastre ([source](../sources/state-survey-data.md)): 6,811 lines with 1,519 gates (2026-12-27, yard fences
+Fences stand on the plot boundaries of the state cadastre ([source](../sources/state-survey-data.md)): 6,803 lines with 1,518 gates (2026-12-27, yard fences
 included). Earlier versions invented fences between houses, which the user noticed as "walls are off".
 
 - `extract` reads the cadastre file into `gajary_parcels.json`; `fences` writes `gajary_plot_fences.json`.

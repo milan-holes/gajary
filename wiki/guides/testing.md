@@ -13,7 +13,7 @@ tracks: [tests/**/*.ts, eslint.config.js, vitest.config.ts, vitest.browser.confi
 | `npm run typecheck` | TypeScript for the game, the tests and the offline worker | 10 s |
 | `npm run lint` | ESLint with the recommended typed rules plus a few of our own; no rules on layout | 15 s |
 | `npm test` | Unit tests without a browser (`tests/unit`) | 30 to 80 s, by load |
-| `npm run test:browser` | Plays the real game in headless Chromium (`tests/browser`), three files side by side | 60 s |
+| `npm run test:browser` | Plays the real game in headless Chromium (`tests/browser`), the files side by side | 60 s |
 | `npm run check` | All of it | 2 to 3 min |
 
 The browser test needs Chromium once: `npx playwright install chromium`.
@@ -51,6 +51,9 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `browser/feasts` also keeps the ball at the feet, plays hockey on Habán, looks for the children at school, enters the south wing and the canteen, drinks with the group at the church, and is caught by the kľakanica.
 - `browser/village`: a second player on a real connection, a gate, doorbells, gossipers, a fight to the ground, beer and blur, both minigames, news, remembered settings.
 
+- `pub`: rules of faraón and chess, positions counted against published numbers, cards of others stay hidden. `friends`: who gets a seat, what a room refuses. `playlist`: which links are YouTube's. `duel`: blows, blocks, combos and the finish of [na férovku](../architecture/fair-fight.md).
+- `browser/friends`: two real browsers play cards, chess and football with each other; the PeerJS service is a stand-in. `browser/fun`: the playlist with a stand-in for YouTube, supporters, the kindergarten, a fair fight won and one given up.
+
 On the first run they found four fast-travel points inside walls.
 
 ## How they work
@@ -59,7 +62,7 @@ On the first run they found four fast-travel points inside walls.
   village from the church.
 - The browser test refuses the game's wish to catch the mouse. Headless Chromium with a caught mouse keeps its compositor thread at 100 % and grows without end; key presses then take up to a minute (measured 2026-12-25, not a fault of the game).
   A run cut off half-way leaves a `node (vitest` process that keeps a core busy; stop it.
-- `tests/browser/open.ts` opens the game for all three files. It replaces two exact strings in `src/main.ts` to hold the clock, and lets time pass with `window.pass(seconds)`. It starts its own web server and
+- `tests/browser/open.ts` opens the game for all files. It replaces two exact strings in `src/main.ts` to hold the clock, and lets time pass with `window.pass(seconds)`. It starts its own web server and
   loads nothing from the internet.
 
 ## Checks by hand
@@ -76,7 +79,9 @@ render, read the canvas. Not covered by tests: draw calls ([Performance](../arch
 - A test run that is killed can leave a spinning `node (vitest)` or Chromium behind. That makes the next run look like a hang: `pgrep -af vitest`.
 - Do not run the unit tests and the browser tests at the same time: the walks across the village then run out of time.
 - The tests of `browser/game` build on each other. One that failed only now and then was a real fault: whoever was knocked out still reeled after waking up. Look for the cause before adding a wait.
-- `three` and the game share one page: at most three browser runs side by side.
+- `three` and the game share one page: at most three browser runs side by side (`maxWorkers`). With five on 2026-12-27 they starved each other and tests failed by chance.
+- Chance plays along in the browser tests: by day the two teams practise at the football ground and take the ball away, a stray dog or a parked car may come before what `F` was meant for. Clear the police and choose an hour or a place where nobody else is.
+- A friend was once in a while refused right after getting a seat (twice in some fifteen runs). Why the refusal came is **not known**; since then a guest ignores one that comes after the seat (`Room.ts`).
 - Let every unit test file keep its own process: with `isolate: false` the walks across the village did not finish in 100 s.
 - A door 1 m wide needs a grid finer than 0.5 m, else the room behind counts as closed.
 - Look at the time stamp of a picture before judging it; an old one was mistaken for a new one twice.

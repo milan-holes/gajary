@@ -29,3 +29,8 @@ from north-west to south-east (`PITCH` in `Stadium.ts`). Goals have the standard
 - White wall along Na Riadku with the "GAJARANE" mural. The gate carries the lettering "ŠK GAJARY 1932" (`SeenPlaces.ts`).
 
 A ball lies on the pitch, and a match can be played: see [Football](../architecture/people-and-play.md#football).
+
+## Supporters
+
+Wished by the user on 2026-12-27 (`Supporters.ts`). By day a handful sits on the stand; when a match begins the benches of the stand (`standSeats`) and of the fans opposite (`fanSeats`) fill. They clap and chant, jump up at a goal for Gajary and groan at one
+against it; scarves, flags in blue and red, and a drum. A few in grey have come with the guests. How many come, and the chant, are a **guess**.

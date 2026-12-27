@@ -11,6 +11,9 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-27, games and friends:** faraón at U Čermáka, with one card fewer after each lost round, and chess; both and football [with friends](architecture/playing-with-friends.md); [supporters](places/stadium.md#supporters) at the football; sounds that
+  are not robotic ([recordings](sources/sounds.md)); an [own playlist](architecture/people-and-play.md#sound) of YouTube videos; small children at the [kindergarten](architecture/winter-and-night.md#kindergarten); and a fight one against one,
+  [na férovku](architecture/fair-fight.md).
 - **2026-12-27, alerts, siren, reports:** alerts small and not in the middle, so that a chase can be seen on a phone; no stuck siren behind the map; pictures of a [report](architecture/interface.md#noting-what-differs-from-reality) go into the GitHub issue by themselves;
   open issues of the repository are to be fixed (number 5: the corner of [Skuteckého and Mládežnícka](places/streets.md#the-corner-of-skuteckého-and-mládežnícka)).
 - **2026-12-27, updates and football:** look for a [new version](architecture/offline-app.md#an-update) every hour while development is fast, and ask in a window: restart, or close it and keep playing. In the match slide tackle, short and long pass, and

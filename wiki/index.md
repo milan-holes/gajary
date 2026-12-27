@@ -13,12 +13,14 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 ## How the game works
 
 - [Bus line 260](architecture/bus-line-260.md): The red Arriva bus Gajary - Malacky: real stops and streets, the closed driving path, riding along, stopping for people, and what is simplified.
+- [Na férovku](architecture/fair-fight.md): The fight one against one seen from the side: how it starts, blows and combos, opponents, camera, and what stands still meanwhile.
 - [Interface, touch and languages](architecture/interface.md): HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys.
 - [Minigames, beer, gates and gossipers](architecture/minigames.md): Last beer standing, Need for Tractor, autocross, drinking and blurred vision, gates that open, doorbells, and the old ladies on the benches.
 - [Swimming, fishing and animals](architecture/nature.md): Ponds one can swim and fish in, fish, stray dogs, chickens, pigeons, swallows and ducks, and the wild animals of the woods: rules, places, drawing cost, and what is invented.
 - [Installed app, offline play and updates](architecture/offline-app.md): How a build stores itself on the device, how updates are downloaded and applied, what still needs the internet, how to test it.
 - [Online play](architecture/online.md): How players see, meet and hit each other, the counter, what the server stores about them, kick and ban, hosting, limits, and Google Analytics.
-- [People, missions, football, sound](architecture/people-and-play.md): Player's character and name, villagers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and generated sound.
+- [People, missions, football, sound](architecture/people-and-play.md): Player's character and name, villagers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and sound with the own playlist.
+- [Pub games, and playing with friends](architecture/playing-with-friends.md): Faraón and chess at U Čermáka, and how these two and the football match are played with friends straight between browsers: rules, rooms, limits, privacy.
 - [Rendering and performance](architecture/rendering-performance.md): Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls.
 - [Runtime and main loop](architecture/runtime.md): How the page starts, what main.ts owns, the frame loop, keys, saving of settings, and names the test harness relies on.
 - [Vehicles](architecture/vehicles.md): Vehicle kinds, models near and far, traffic, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the tank, boats, autocross cars, the view from the driver's seat, and how parked vehicles are placed.
@@ -62,6 +64,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Source: LLM wiki pattern](sources/llm-wiki-pattern.md): Karpathy's idea file this wiki follows, and how it was put into practice for Codex, Claude Code and Antigravity.
 - [Source: municipality website](sources/municipality-website.md): gajary.sk: which pages were read on 2026-12-25, what was taken from them, and why pictures and names stay out.
 - [Source: OpenStreetMap](sources/openstreetmap.md): Extract of 2026-12-22 for Gajary: what is taken from it, licence, and how it is corrected.
+- [Source: recorded sounds](sources/sounds.md): Which free recordings the game uses since 2026-12-27, their licences and the credit that must be shown, and how the files are made.
 - [Source: state survey data](sources/state-survey-data.md): Lidar, orthophoto and cadastre of Slovakia, plus Esri and Microsoft data: addresses, licences, credits that must be shown.
 - [Source: Google Street View](sources/street-view.md): 16 stored pictures and 932 camera positions of July 2026: how they may be used, how to measure in them, what they cannot tell.
 - [Source: Street View audit](sources/streetview-audit.md): docs/STREETVIEW_AUDIT.md, the record of all accuracy work up to 2026-12-25; how to read it, and where it contradicts itself.

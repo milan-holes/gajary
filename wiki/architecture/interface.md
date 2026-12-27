@@ -51,10 +51,14 @@ so the place is exact: metres of the game, latitude and longitude, direction, ad
 - Pictures are drawn anew and made smaller, which removes place and time the camera wrote into the file.
 - Labels are only set for people with rights in the repository; the label `reality` has to exist there.
 
+## Windows of games
+
+`TableWindow` (`#table-modal`) is one window for faraón, chess, the football lobby and the ladder of [na férovku](fair-fight.md); each game draws only its contents. During a fair fight `body.dueling` hides the usual HUD and shows `#duel`.
+
 ## Parts
 
 - `HudAndStreetView`: radar and full map (drawn once, then reused), money, health, alerts (`showBanner`: a small box in the left column since 2026-12-27, before that large in the middle, where it hid a chase on a phone), fast travel, live Street View panel.
-- `SettingsPanel`: everything in [`settings.ts`](rendering-performance.md), in tabs by purpose (game, character, graphics, controls, online, app, help); online only when the build offers it.
+- `SettingsPanel`: everything in [`settings.ts`](rendering-performance.md), in tabs by purpose (game, character, music, graphics, controls, online, app, help); online only when the build offers it.
   Its last lines name the author with a link to LinkedIn.
 - `HeroPicker`: portraits and name of [the player's character](people-and-play.md#the-players-character), on the start screen and in the settings.
 - `RealityCheckOverlay` (key B): puts the camera where a stored [street picture](../sources/street-view.md) was taken and lays the

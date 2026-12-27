@@ -37,7 +37,7 @@ match, a drinking contest and a tractor race, can quarrel with people, and can e
 | Version, changelog, deploy | [Releasing](guides/releasing.md) |
 | Facts about a street or a building | [Streets](places/streets.md), [Landmarks](places/landmarks.md), [Village](places/village.md) |
 
-## Size of it (2026-12-25)
+## Size of it (2026-12-27)
 
-About 26,000 lines of TypeScript and CSS with server and tests, 217 roads, 3,760 buildings, 6,844 plot fences, 8,611 trees, 1,186 graves. The only
-runtime dependencies are Three.js and, on the server, `ws`. Sources and method of this wiki: [LLM wiki pattern](sources/llm-wiki-pattern.md).
+About 53,000 lines of TypeScript and CSS with server and tests, 217 roads, 3,729 buildings, 6,803 plot fences, 8,611 trees, 1,186 graves. The only
+runtime dependencies are Three.js, `peerjs` for [playing with friends](architecture/playing-with-friends.md) and, on the server, `ws`. Sources and method of this wiki: [LLM wiki pattern](sources/llm-wiki-pattern.md).

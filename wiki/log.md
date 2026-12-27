@@ -102,3 +102,7 @@ Hourly check by the clock, question in a quiet moment, tried with two real build
 ## [2026-12-27] code | Alerts, siren, reports with pictures, issue 5
 
 Alerts moved from the middle into the left column. Engine and siren are silent while the game stands. api/report.ts makes GitHub issues with pictures. Corner of Skuteckého and Mládežnícka after two pictures.
+
+## [2026-12-27] code | Pub games, friends, supporters, recordings, playlist, kindergarten, na férovku
+
+Faraón and chess at U Čermáka; these and football between browsers over WebRTC, host as referee. Recordings instead of computed tones, one collection needs its credit shown. Playlist from YouTube. Kindergarten garden read off the orthophoto; a wrong shed and seven cadastral lines gone. Not tried: the real PeerJS service, real YouTube, and how it all sounds.
