@@ -2,7 +2,7 @@
 title: "Streets"
 type: place
 summary: "All 15 named streets: length, look, landmarks, stored street picture, and what is still missing on each."
-updated: 2026-12-25
+updated: 2026-12-27
 ---
 
 # Streets
@@ -38,7 +38,7 @@ Rebuilt on 2026-12-25 in `src/world/SeenHouses.ts` after the user said they diff
 
 - **1. mája:** gable of number 15 (strip of glass bricks, red side door above the cellar with steps, small windows), gable of 8, brown pickets, driveways with three cars, flower bowl, brick edge,
   dish on 17. The gables of the other pairs on the north side copy number 15: **estimated**, because the pairs are one series.
-- **Mládežnícka:** 21 has a blank cream wall, then coping, brown door, white pillar, orange and grey gate; 23 a weathered gable with one dark hatch and no flowers.
+- **Mládežnícka:** roofs of 7, 13, 14, 15 with its lean-to, 17, 32 and 34 (one roof), 40 and the sheds beside 37, and of Športová 33A, were read on 2026-12-27 from [Esri aerial photos](../sources/state-survey-data.md#esri-world-imagery-over-gajary) (`SEEN_ROOFS`). 21 has a blank cream wall, then coping, brown door, white pillar, orange and grey gate; 23 a weathered gable with one dark hatch and no flowers.
 
 Added on 2026-12-25 from the other pictures, also **observed**: Gagarinova 17 (one window and a small one in the gable), 36 (two windows, juniper), 38
 (weathered gable), grey gate between 36 and 38; Štefánikova 12 (gable with one window, framed brown gate, cellar windows); Hlavná 217 (flower garden instead

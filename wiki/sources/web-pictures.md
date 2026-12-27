@@ -2,7 +2,7 @@
 title: "Source: pictures on the web"
 type: source
 summary: "Photos of the church, the municipal office and the football ground found outside Street View: where they are, what was measured or read from them, how they may be used."
-updated: 2026-12-25
+updated: 2026-12-27
 tracks: [src/world/Church.ts, src/world/TownHall.ts]
 ---
 

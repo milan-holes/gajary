@@ -2,7 +2,7 @@
 title: "Correcting the map"
 type: guide
 summary: "Which list to change when a house, fence, tree, sign or paved area is wrong, and how to rebuild and check."
-updated: 2026-12-25
+updated: 2026-12-27
 ---
 
 # Correcting the map
@@ -17,6 +17,7 @@ Change the inputs in `scripts/build_gajary_map.py`, then rebuild. Never edit `ga
 | House has two storeys | `TWO_STOREY` |
 | One roof drawn as two houses | `ONE_ROOF` in `scripts/lidar_buildings.py`, with the positions in the raw list |
 | Roof hipped instead of gabled, or the ridge wrong | `FORMS` in the same file |
+| Several roof planes, wrong ridge, colour or outline, seen from the air | `SEEN_ROOFS` in the builder: `wings` as in the [map format](../data/map-format.md), `pts`, `rest` for a part split off, `None` removes a building |
 | One outline, two different houses | `SPLITS` |
 | Fence where there is none | `SURFACES` with kind `open`, then the three-step rebuild below |
 | Fence, wall, hedge or gate missing | `EXTRA_BARRIERS` (`panel` with colour, height and `frame`, `wall`, `hedge`, `railing`, `mesh`, `gate`) |

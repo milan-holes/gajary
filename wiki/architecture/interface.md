@@ -3,14 +3,14 @@ title: "Interface, touch and languages"
 type: architecture
 summary: "HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys."
 updated: 2026-12-27
-tracks: [src/ui/HeroPicker.ts, src/ui/HudAndStreetView.ts, src/ui/SettingsPanel.ts, src/ui/TouchControls.ts, src/ui/Icons.ts, src/ui/RealityCheckOverlay.ts, src/i18n.ts, src/style.css, index.html, src/ui/Report.ts, src/ui/News.ts]
+tracks: [src/ui/HeroPicker.ts, src/ui/HudAndStreetView.ts, src/ui/SettingsPanel.ts, src/ui/TouchControls.ts, src/ui/Icons.ts, src/ui/RealityCheckOverlay.ts, src/i18n.ts, src/style.css, index.html, src/ui/Report.ts, src/ui/News.ts, src/ui/FullMap.ts, src/ui/MapView.ts, src/ui/CalendarPanel.ts, src/world/Addresses.ts]
 ---
 
 # Interface, touch and languages
 
 ## Languages
 
-Slovak is the original, English the translation. Záhoráčtina, the local dialect (`zah`), is made from the Slovak text by the dictionary and sound rules in `src/zahoractina.ts`. In code: `tr('Mapa', 'Map')`. In `index.html`: Slovak text plus `data-en`
+Slovak is the original, English the translation. Záhoráčtina, the local dialect (`zah`), is made from the Slovak text by the dictionary and sound rules in `src/zahoractina.ts` ([sources](../sources/zahorie-dialect.md)). In code: `tr('Mapa', 'Map')`. In `index.html`: Slovak text plus `data-en`
 (`data-en-title` for tooltips), applied by `translatePage()`. Texts are read again on a change through `refreshTexts`. The first
 language follows the browser: Slovak for `sk` and `cs`, else English. Signs in the village are not translated.
 
@@ -22,6 +22,14 @@ on touch devices and can be switched with 🎮 (setting `touch`: auto, on, off).
 
 **The use button shows what it does here** (since 2026-12-26; before, it was a door for everything): car, bicycle, bus, rod, beer, gate, bell, dog and so on, a pale hand where there is nothing to do, red when a fish bites.
 Every offer in the game is a `Hint` (`{ use, text }`, `Icons.ts`): the same icon stands on the button and in the hint. A new thing to do needs an `Icon` there. The strike button shows the [korbáč](../places/traditions.md#the-korbáč) while one holds it, and in the [tank](vehicles.md#the-tank) there is one more button to fire. Physical gamepads are not supported.
+
+## The big map
+
+Tab or a click on the radar opens `FullMap` (since 2026-12-27, wishes of the user). It is dragged, and zoomed with the wheel, two fingers or + and −; a tap sets a GPS point. Close up it shows every house number and the names of all places.
+The search takes a street and number ("Hlavná 105") and marks the house. `MapView` is the arithmetic of the window, without drawing.
+
+Numbers are the real ones: `num` is the number in the street, `reg` the one in the register of the village, both from the state register by way of [OpenStreetMap](../sources/openstreetmap.md). The plate on a house shows both ("105/67"). That is why the
+municipal office is Hlavná 105, not 67, U Čermáka Záhorácka 54 and the COOP Záhradná 38; earlier texts mixed the two.
 
 ## Parts
 

@@ -40,7 +40,7 @@ Addresses follow the audit and OSM. The culture house has number 59 in OSM and 4
 municipal office.
 
 **Church:** the levels of front and tower are read from a photo with an error of about 5 %. That gives 50 m to the top of the cross; the municipal board says 60 m. Why the photo
-holds: [Pictures on the web](../sources/web-pictures.md#how-lengths-were-read). Heights of the choir are estimated, the figures of the Calvary much simplified. The churchyard really lies higher than the street; the ground of the game is
+holds: [Pictures on the web](../sources/web-pictures.md#how-lengths-were-read). The inside can be [visited](enterable-buildings.md#the-church). Heights of the choir are estimated, the figures of the Calvary much simplified. The churchyard really lies higher than the street; the ground of the game is
 flat, so a paved ramp leads down behind the gate.
 
 **Municipal office:** two storeys, yellow with white frames, eight axes, small pediment, brown windows, one small plate beside the door. The large signs of earlier versions were invented and are gone, as

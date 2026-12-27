@@ -6,6 +6,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 
 ### New
 
+- You can walk into the Church of the Annunciation: pews, pulpit, organ and a high altar that reaches the vault.
 - On some mornings there is a market by the community hall: apples, grapes, tomatoes, asparagus and honey.
 - There are two fields behind the village: plough them with a tractor, sow, and harvest when ripe; every job pays.
 - U Čermáka pub is open: beer, wine, borovička and Kofola. Whoever overdoes it sees a blurry world and wakes up at home, or on a table in front of the church.
@@ -32,6 +33,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 
 ### Fixed and improved
 
+- The Calypso is what it should be: a leaning plate, crosses turning against it, tubs for two and a painted wall behind.
+- The houses at Mládežnícka 7, 13, 14, 15, 17, 32 and 34 have roofs as in the aerial photos.
 - The Záhorie dialect is corrected: the first word of a sentence is in dialect too, and wrong words are gone.
 - U Čermáka pub, COOP Jednota on Záhradná and the municipal office have their correct addresses.
 - The gamepad button shows what it does at the moment: car, bicycle, bus, fishing rod, beer, gate or dog, not always a door.

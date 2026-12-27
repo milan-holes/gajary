@@ -70,3 +70,7 @@ The user showed eight photographs: the closed house beside the stand (69872333) 
 ## [2026-12-27] code | Shops one can enter
 
 Both COOP shops and the butcher have rooms, shelves and tills (Shops.ts, Shopping.ts, ShopRules.ts). One press at a door leads into every public building. The dark panes of the two shop fronts in HeroLandmarks.ts became real windows. Found on the way: a parked car and a flock of pigeons had their place inside the closed shop and were pushed out by the walls; both now have one in front of it.
+
+## [2026-12-27] code | Ten wishes: numbers, map, church, market, fields, own house
+
+Real house numbers from the register, a big map one can zoom and search (FullMap.ts, MapView.ts, Addresses.ts). Rooms in the church, U Čermáka, Pizzeria Kino and a house for sale with television. Market, two fields, a new Calypso, roofs of Mládežnícka from the aerial photos (SEEN_ROOFS). New pages: home-market-fields, zahorie-dialect. Found by looking: the survey has the sacristy as one strip through the choir, which stood in front of the altar once the church was open. Pages on people, vehicles, plot fences and the runtime are still stale: not compared.

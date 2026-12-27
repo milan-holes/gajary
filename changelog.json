@@ -1,5 +1,8 @@
 {
   "next": [
+    { "type": "feat", "sk": "Do kostola Zvestovania Pána sa dá vojsť: lavice, kazateľnica, organ aj hlavný oltár až po klenbu.", "en": "You can walk into the Church of the Annunciation: pews, pulpit, organ and a high altar that reaches the vault." },
+    { "type": "fix", "sk": "Calypso je také, aké má byť: naklonený tanier, kríže sa točia proti nemu, gondoly pre dvoch a vzadu maľovaná stena.", "en": "The Calypso is what it should be: a leaning plate, crosses turning against it, tubs for two and a painted wall behind." },
+    { "type": "fix", "sk": "Domy na Mládežníckej 7, 13, 14, 15, 17, 32 a 34 majú strechy podľa leteckých snímok.", "en": "The houses at Mládežnícka 7, 13, 14, 15, 17, 32 and 34 have roofs as in the aerial photos." },
     { "type": "fix", "sk": "Záhoráčtina je opravená: aj prvé slovo vety je po záhorácky a zle preložené slová sú preč.", "en": "The Záhorie dialect is corrected: the first word of a sentence is in dialect too, and wrong words are gone." },
     { "type": "feat", "sk": "Pri spoločenskom dome býva v niektoré dopoludnia trh: jablká, hrozno, paradajky, špargľa aj med.", "en": "On some mornings there is a market by the community hall: apples, grapes, tomatoes, asparagus and honey." },
     { "type": "feat", "sk": "Za obcou sú dve polia: traktorom ich pooráš, zaseješ a po dozretí pokosíš, za každú prácu dostaneš peniaze.", "en": "There are two fields behind the village: plough them with a tractor, sow, and harvest when ripe; every job pays." },

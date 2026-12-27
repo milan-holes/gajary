@@ -2,7 +2,7 @@
 title: "Data pipeline"
 type: data
 summary: "Which script makes which file, in which order to run them, what they need, and which inputs are hand-made."
-updated: 2026-12-26
+updated: 2026-12-27
 tracks: [scripts/extend_west.py, scripts/check_buildings.py, scripts/build_gajary_map.py, scripts/derive_aerial_attributes.py, scripts/derive_graves.py]
 ---
 
@@ -72,7 +72,7 @@ x = -818 fence gates were decided on the Esri picture, because the state orthoph
 ## Hand-made knowledge inside the builder
 
 `build_gajary_map.py` also holds what people and agents read from pictures: `OBSERVED` and `OBSERVED_AT` (single houses), `TWO_STOREY`,
-`SPLITS`, `STREET_POLES`, `SEEN_TREES`, `SEEN_LOCKERS`, `PROPS`, `STOP_LOOKS`, `BEDS`, `SURFACES`, `GARAGE_DOORS`,
+`SPLITS`, `SEEN_ROOFS`, `STREET_POLES`, `SEEN_TREES`, `SEEN_LOCKERS`, `PROPS`, `STOP_LOOKS`, `BEDS`, `SURFACES`, `GARAGE_DOORS`,
 `EXTRA_BARRIERS`, and for [Špek](../places/spek.md) `SPEK`, `SPEK_WAYS`, `WOODS`, `NO_FENCES`. `lidar_buildings.py` holds
 `LOOK` (kind and wall of single buildings), `ONE_ROOF` (split outlines under one roof) and `FORMS` (roof forms), read off the aerial photo. How to use them: [Correcting the map](../guides/correcting-the-map.md).
 

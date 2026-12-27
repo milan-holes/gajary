@@ -20,7 +20,7 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 
 ## What the tests hold on to
 
-- `map-data`: 15 streets, sound outlines, buildings that can be entered still at their ids, [Špek](../places/spek.md) in several parts, no tree in the water.
+- `map-data`: 15 streets, sound outlines, buildings that can be entered still at their ids, [Špek](../places/spek.md) in several parts, the roofs of Mládežnícka, no tree in the water.
 - `walking`: from the church one reaches every starting and travel place, every street, every room, every mission step, every bridge and every table in the [shed at the football ground](../places/stadium.md).
 - `driving`: the same by car for streets and missions; [roadblocks](../architecture/world-building.md#roadblocks) close every road out of the map from side to side.
 - `ground`: wheels of every parked vehicle touch the drawn surface, and no bicycle stands in anything. It reads the finished scenery, not the lookup under test.
@@ -29,6 +29,7 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `climbing`: which walls are climbed and which not, never through the wall, and most garden fences of the village in both directions. `floors`: storeys as high as real rooms, and split roofs that stay one house.
 - `match`, `fight`: the rules, that each fist arrives at the face, and eight whole matches with fixed dice in which both sides score; the two kits can be told apart.
 - `street`: cars are solid, bus and cars stop for people, canals and sinking, the whole arrest. `corrections`: what the user found wrong on 2026-12-25 and must not come back: crossing fences, windows, court, office.
+- `venues`: drinks, prices, a night's sleep, the television programme, and the way from the portal of the church to its altar. `farm`: market days and stalls, one plot from plough to harvest. `map-view`: zoom, drag and search on the big map.
 - `shops`: one walks to every shelf and till, every public building has a door with free ground on both sides, the basket adds up.
 - `gates`: gates, doorbells, gossipers, falling beside a wall. `minigames`: drinking, the contest and a whole race. `online`: two players and a real server, kick, ban, delete, what is stored. `release`: versions and changelog.
 - `morava`: the river can be reached by road, boats stay on it and people get ashore, vehicles over the embankment, and a whole autocross race. `podium`: the programme fits the feasts, the ground is free, the bands take turns, dancing pays once.
@@ -39,6 +40,7 @@ The browser test needs Chromium once: `npx playwright install chromium`.
   swim, catch a fish, climb the wall of the football ground, steal a scooter from its rider, see through the character's eyes, hide the mission box, meet the drunks of the night,
   open the report form, switch to English, be arrested, ride into a canal; no error may appear.
 - `browser/feasts`: the seven [traditions](../places/traditions.md), a fight at each (people run, no child is hit, all come back), the whip at Easter, sweets at Halloween, midnight on New Year's Eve, the weather key, a boat on the Morava, the autocross, the podium, a rumour from bench to bench, stealing and firing the tank, and the icon on the use button in six situations.
+- `browser/feasts` also drinks at U Čermáka until the lights go out, buys the house, sleeps and watches television, buys at the market and ploughs a field.
 - `browser/feasts` also goes shopping in the COOP: in through the door, pay, and walk out with an unpaid basket.
 - `browser/village`: a second player on a real connection, a gate, doorbells, gossipers, a fight to the ground, beer and blur, both minigames, news, remembered settings.
 

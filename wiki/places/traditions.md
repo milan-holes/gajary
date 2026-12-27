@@ -2,8 +2,8 @@
 title: "Traditions of the village"
 type: place
 summary: "The seven customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented."
-updated: 2026-12-26
-tracks: [src/gameplay/Calendar.ts, src/gameplay/feasts/*.ts, src/gameplay/Rides.ts, src/gameplay/CoasterRules.ts, src/entities/RideModels.ts, src/world/Fair.ts, src/entities/Masks.ts, src/entities/Fireworks.ts]
+updated: 2026-12-27
+tracks: [src/gameplay/Calendar.ts, src/gameplay/feasts/*.ts, src/gameplay/Rides.ts, src/gameplay/CoasterRules.ts, src/entities/RideModels.ts, src/world/Fair.ts, src/entities/Masks.ts, src/entities/Fireworks.ts, src/entities/Kroj.ts, src/entities/Veterans.ts, src/gameplay/RideRules.ts]
 ---
 
 # Traditions of the village
@@ -60,6 +60,9 @@ Every ride costs €2 every time, also at Hody (wish of the user, 2026-12-26; be
 
 The roller coaster is **invented**, and so are all its measures. `CoasterRules.ts` holds the line of the rail and real mechanics: a chain up to the top, then only gravity, friction and air. Three laps take about a minute; a unit test keeps it below 3.5 g.
 It stands on the only free ground of Templ that is long enough.
+
+**Calypso**, rebuilt on 2026-12-27 because the user found it wrong. [Coasterpedia](https://coasterpedia.net/wiki/Calypso) describes the type: two axes turning in opposite directions, raised at an angle, built by Mack, Schwarzkopf and A.P.E.
+So the plate leans (8.6°, low at the entrance), the four crosses turn against it, and the sixteen tubs seat two. Size (10.3 m), speeds, colours and the painted wall are a **guess**; the pictures on that site could not be opened, and which Calypso comes to Gajary is not known.
 
 ## Fights there
 

@@ -11,6 +11,9 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-27, ten wishes:** real house numbers and a map one can zoom ([Interface](architecture/interface.md#the-big-map)); more places to visit ([church, U Čermáka, Kino](places/enterable-buildings.md)); a better [Záhoráčtina](sources/zahorie-dialect.md);
+  a market, fields to work with a tractor, and an own house with bed, food and television with RTVS, Markíza and JOJ ([page](places/home-market-fields.md)); a proper [Calypso](places/traditions.md#rides-on-templ); true shapes of the houses on
+  [Mládežnícka](places/streets.md); drinks at U Čermáka, and after too many one wakes at home or on the table by the church ([Drinking](architecture/minigames.md#drinking)).
 - **2026-12-27, public buildings:** one can visit the COOP Jednota and the culture house. See [Buildings you can enter](places/enterable-buildings.md).
 - **2026-12-26, football ground:** open shed with tables instead of the closed building, as in the user's photographs; our kit blue and red. The photographs show black shorts; the user asked for
   blue and red ones. See [Stadium](places/stadium.md).

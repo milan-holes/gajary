@@ -2,7 +2,7 @@
 title: "Source: state survey data"
 type: source
 summary: "Lidar, orthophoto and cadastre of Slovakia, plus Esri and Microsoft data: addresses, licences, credits that must be shown."
-updated: 2026-12-25
+updated: 2026-12-27
 ---
 
 # Source: state survey data
@@ -23,3 +23,8 @@ All credits stand on the start screen (`.splash-credits` in `index.html`) and ha
 - Lidar square `-600000_-1260000.geojson` (Slovak grid, EPSG:8353) gave the 276 roofs of the west quarter on 2026-12-25.
 - The lidar survey is older than some houses: 145 buildings are newer and come from OSM.
 - The large downloads are not in the repository, only the extracts in `scripts/*.json`.
+
+## Esri World Imagery over Gajary
+
+Read from the service on 2026-12-27: zoom 19 is a picture by GKU, NLC of 2020-08-22 with 0.25 m a pixel, good for ridges and outlines; up to zoom 18 it is Vantor of 2024-08-23, coarser, good for colours as they are now. Number 37 on Mládežnícka
+has got its red roof between the two. Compare both before calling a colour wrong.

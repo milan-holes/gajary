@@ -35,7 +35,8 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 ## Places in Gajary
 
 - [Cemetery](places/cemetery.md): Village cemetery on Levárska: 1,186 graves measured from the air, paths, wall, gates, opening hours; the Jewish cemetery.
-- [Buildings you can enter](places/enterable-buildings.md): COOP shops and butcher, school and gym, culture house, Dom smútku, Matelko pub and the football ground: what is known about the inside, what is invented, how rooms are built.
+- [Buildings you can enter](places/enterable-buildings.md): Church, U Čermáka, Pizzeria Kino, the house one can buy, COOP shops, school, culture house, Dom smútku, Matelko and the football ground: what is known about the inside, what is invented, how rooms are built.
+- [Own house, market and fields](places/home-market-fields.md): The house in Pivovar one can buy, sleeping, eating and television, the market by the community hall, and ploughing, sowing and reaping with a tractor.
 - [Landmarks](places/landmarks.md): Public buildings, shops and pubs: address, map id, what is special about them and how the game draws them.
 - [River Morava and the autocross](places/morava.md): The land west of the village: river, embankment, harbour with boathouses and boats, cabins, and the autocross track; what is measured and what is invented.
 - [Špek](places/spek.md): The waters in the north of the village: fire-water basin, overgrown pond, channel, dam with footbridges; what is measured and what is guessed.
@@ -60,3 +61,4 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Source: Google Street View](sources/street-view.md): 16 stored pictures and 932 camera positions of July 2026: how they may be used, how to measure in them, what they cannot tell.
 - [Source: Street View audit](sources/streetview-audit.md): docs/STREETVIEW_AUDIT.md, the record of all accuracy work up to 2026-12-25; how to read it, and where it contradicts itself.
 - [Source: pictures on the web](sources/web-pictures.md): Photos of the church, the municipal office and the football ground found outside Street View: where they are, what was measured or read from them, how they may be used.
+- [Source: dialect of Záhorie](sources/zahorie-dialect.md): Word lists behind Záhoráčtina: which were read, which words they confirm, what is only derived, and what could not be read.
