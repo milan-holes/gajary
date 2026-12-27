@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { holes, pitches } from '../../src/gameplay/daily/Anglers';
 import { HAUNTS, nightOwls } from '../../src/gameplay/daily/NightOwls';
 import { WAYS, along, schoolTime } from '../../src/gameplay/daily/SchoolKids';
@@ -117,6 +117,9 @@ describe('hockey', () => {
   });
 
   it('plays without the player too: both teams have the puck and goals are scored', () => {
+    // The same chances every time: with real ones a rare lopsided game failed about one run in eight
+    let seed = 90061;
+    const chance = vi.spyOn(Math, 'random').mockImplementation(() => (seed = (seed * 16807) % 2147483647) / 2147483647);
     const goals = [0, 0], had = [0, 0];
     for (const r of RINKS) {
       const h = new Hockey(r, { hit() {}, whistle() {}, goal(t) { goals[t]++; }, end() {} });
@@ -127,6 +130,7 @@ describe('hockey', () => {
         if (owner) had[owner.team]++;
       }
     }
+    chance.mockRestore();
     expect(goals[0] + goals[1]).toBeGreaterThan(3);
     expect(Math.min(...had) / Math.max(...had)).toBeGreaterThan(0.1);
   });
