@@ -197,6 +197,9 @@ describe('the village', () => {
   it('wins the drinking contest', async () => {
     const r = await page.evaluate(() => {
       const g = window.game, { beer } = g.activities;
+      // Nothing left over from the tests before: neither police nor anybody angry
+      g.wantedLevel = 0;
+      g.playerPeds.calmDown();
       Object.assign(g.playerPeds.state, { x: beer.place.x + 1.3, z: beer.place.z });
       window.pass(0.2);
       const cash = g.cash;
@@ -222,6 +225,9 @@ describe('the village', () => {
     const r = await page.evaluate(() => {
       const g = window.game, { race } = g.activities;
       g.activities.drinking.level = 0;
+      // Nothing left over from the tests before: neither police nor anybody angry
+      g.wantedLevel = 0;
+      g.playerPeds.calmDown();
       const cars = g.vehicleSystem.vehicles.length;
       Object.assign(g.playerPeds.state, { x: race.signUp.x, z: race.signUp.z });
       window.pass(0.2);
@@ -256,6 +262,9 @@ describe('the village', () => {
   it('gives up a race when leaving the tractor', async () => {
     const r = await page.evaluate(() => {
       const g = window.game, { race } = g.activities;
+      // Nothing left over from the tests before: neither police nor anybody angry
+      g.wantedLevel = 0;
+      g.playerPeds.calmDown();
       Object.assign(g.playerPeds.state, { x: race.signUp.x, z: race.signUp.z });
       window.pass(0.2);
       g.command('KeyF');

@@ -178,7 +178,11 @@ describe('the game', () => {
       const g = window.game;
       g.fastTravel(24, 32, 'park');
       window.pass(1);
-      const one = g.riders.list.find((q) => q.v.spec.kind === 'scooter')!, { v } = one, riders = g.riders.list.length;
+      // One with nothing else to get into beside it
+      const alone = (a: { x: number; z: number }) => g.vehicleSystem.vehicles.every((o) => o === a || Math.hypot(o.x - a.x, o.z - a.z) > 7);
+      const scooter = () => g.riders.list.find((q) => q.v.spec.kind === 'scooter' && alone(q.v));
+      for (let i = 0; i < 60 && !scooter(); i++) window.pass(0.5);
+      const one = scooter()!, { v } = one, riders = g.riders.list.length;
       // Straight in its way
       Object.assign(g.playerPeds.state, { x: v.x + Math.sin(v.yaw) * 2, z: v.z + Math.cos(v.yaw) * 2 });
       window.pass(0.1);
@@ -310,7 +314,7 @@ describe('the game', () => {
 
   it('meets drunks after midnight only when they are switched on in the settings', async () => {
     const drunks = () => page.evaluate(() => { window.game.dayNight.set(0.5); window.pass(6); return window.game.playerPeds.others.filter((p) => p.roamer && !p.gone).length; });
-    await page.evaluate(() => window.game.fastTravel(-16, 32, 'church'));
+    await page.evaluate(() => { window.game.wantedLevel = 0; window.game.playerPeds.calmDown(); window.game.fastTravel(-16, 32, 'church'); });
     expect(await drunks()).toBe(0);
     await page.evaluate(() => { window.game.command('KeyO'); document.getElementById('settings-tab-game')!.click(); document.getElementById('set-nightDrunks')!.click(); document.getElementById('btn-close-settings')!.click(); });
     expect(await drunks()).toBeGreaterThan(10);

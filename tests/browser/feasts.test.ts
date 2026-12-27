@@ -125,6 +125,8 @@ describe('customs, rides and what else is new', () => {
         g.fastTravel(gate.x, gate.z, id);
         window.pass(0.2);
         g.command('KeyF');
+        // A stray dog at the gate is stroked first
+        for (let i = 0; i < 3 && !g.activities.rides.on; i++) { window.pass(2); g.command('KeyF'); }
         const on = g.activities.rides.on?.plan.id, paid = before - g.cash;
         let far = 0;
         const from = { x: s.x, y: s.y, z: s.z };
@@ -560,7 +562,8 @@ describe('customs, rides and what else is new', () => {
   it('keeps the ball at the feet, shoots harder the longer the button is held', async () => {
     const r = await page.evaluate(() => {
       const { game: g } = window, b = g.football, s = g.playerPeds.state;
-      Object.assign(g.dayNight, { day: 0 }).set(12);
+      // In the evening: by day the two teams practise here and take the ball away now and then
+      Object.assign(g.dayNight, { day: 0 }).set(20.5);
       // From the middle of the pitch: the tests before leave it anywhere, also at a fence
       b.place(-109.1, -583.8);
       g.playerPeds.calmDown();
