@@ -259,7 +259,7 @@ export class Activities {
     return true;
   }
 
-  /** One too many: hours later at home, or on the table in front of the church. */
+  /** One too many: hours later at home, or on a bench in front of the church. */
   private passOut(): void {
     const { host } = this;
     this.home.blackout(() => {
@@ -270,7 +270,7 @@ export class Activities {
       host.track('blackout');
       host.banner(tr('OKNO', 'BLACKOUT'), settings.house
         ? tr(`${gendered('Zobudil', 'Zobudila')} si sa doma v posteli. Kto ťa priniesol? • -€${lost}`, `You woke up in your own bed. Who carried you here? • -€${lost}`)
-        : tr(`${gendered('Zobudil', 'Zobudila')} si sa na stole pred kostolom • -€${lost}`, `You woke up on the table in front of the church • -€${lost}`), 4600);
+        : tr(`${gendered('Zobudil', 'Zobudila')} si sa na lavičke pred kostolom • -€${lost}`, `You woke up on a bench in front of the church • -€${lost}`), 4600);
     });
   }
 

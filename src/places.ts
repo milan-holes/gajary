@@ -13,8 +13,8 @@ export interface TravelPlace {
 /** Where the player wakes up after a lost fight: in front of the health centre on Skuteckého. */
 export const CLINIC = { x: 65, z: -60, yaw: 0.4 };
 
-/** Table on the square in front of the church, where whoever has no bed wakes up after far too much; `up`: where they get off it. */
-export const BLACKOUT_TABLE = { x: -9.2, z: 41.4, yaw: 1.97, up: { x: -9.4, z: 43 } };
+/** One of the four real benches on the square in front of the church (OpenStreetMap): there whoever has no bed wakes up after far too much. */
+export const BLACKOUT_BENCH = { x: -12.82, z: 37.63 };
 
 /** The buttons on the start screen; `id` is the `data-spawn` of the button in index.html. */
 export const SPAWNS: TravelPlace[] = [

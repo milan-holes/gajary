@@ -34,7 +34,7 @@ export const STATIONS: Station[] = [
   {
     id: 'markiza', name: 'MARKÍZA', colour: '#1f6fc4', shows: [
       { title: 'TELEVÍZNE NOVINY', en: 'TV NEWS', shots: [
-        { on: 'studio', who: [LADY, ANCHOR], says: 0, said: 'Dráma pri krčme: niekto zaspal rovno na stole!', en: 'Drama by the pub: somebody fell asleep right on a table!' },
+        { on: 'studio', who: [LADY, ANCHOR], says: 0, said: 'Dráma pri krčme: niekto zaspal rovno na lavičke!', en: 'Drama by the pub: somebody fell asleep right on a bench!' },
         { on: 'street', who: [NEIGHBOUR], says: 0, said: 'Ja som nič nevidel, ja som len venčil psa.', en: 'I saw nothing, I was only walking the dog.' },
         { on: 'studio', who: [LADY, ANCHOR], says: 1, said: 'A teraz šport: ŠK Gajary opäť trénuje.', en: 'And now sport: ŠK Gajary is training again.' },
       ] },

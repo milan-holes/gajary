@@ -3,7 +3,6 @@ import type { AddWall } from './Fences';
 import { closestOnSegment, pointInPolygon } from './Footprint';
 import type { HouseFront, MapIndex } from './Footprint';
 import type { Kit, Place, Plant } from './Kit';
-import { BLACKOUT_TABLE } from '../places';
 import { bench } from './Cemetery';
 import type { Bell } from '../gameplay/Doorbells';
 
@@ -162,14 +161,6 @@ export function plantBeds(map: GajaryMapData, kit: Kit): void {
 
 /** Statue, church column and cemetery cross that stand where the map data puts them. */
 export function buildMonuments(map: GajaryMapData, kit: Kit, addWall: AddWall): void {
-  // Wooden table between the benches in front of the church. Invented: the user wants to wake up on it
-  {
-    const { x, z, yaw } = BLACKOUT_TABLE, g = kit.at(x, z, yaw), wood = 0x8a5d38;
-    for (const o of [-0.3, 0, 0.3]) g.box(0.27, 0.05, 2.1, o, 0.75, -0.85, wood);
-    for (const e of [-1.55, -0.15]) g.box(0.75, 0.08, 0.1, 0, 0.66, e, 0x5b3a22).box(0.1, 0.68, 0.1, -0.28, 0, e, 0x5b3a22).box(0.1, 0.68, 0.1, 0.28, 0, e, 0x5b3a22);
-    const [p, q] = [g.p(0, 0, 0.1), g.p(0, 0, -1.8)];
-    addWall(p[0], p[2], q[0], q[2], 0.8, 0.8);
-  }
   const stone = 0xcfc8b8, dark = 0xa9a294;
   for (const [x, z, yaw, kind] of map.props ?? []) {
     if (kind !== 'statue' && kind !== 'column' && kind !== 'cross') continue;

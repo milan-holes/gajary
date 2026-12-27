@@ -3,7 +3,8 @@ import type { GajaryWorld } from '../../src/world/GajaryWorld';
 import { MENU, morning } from '../../src/gameplay/BarRules';
 import { Drinking, FLOORED, TIPSY } from '../../src/gameplay/Drinking';
 import { STATIONS, long, onAir } from '../../src/gameplay/Shows';
-import { BLACKOUT_TABLE } from '../../src/places';
+import { alongBench } from '../../src/entities/Drunks';
+import { BLACKOUT_BENCH } from '../../src/places';
 import { reachable, village } from './map';
 
 describe('pub, pizzeria and the house for sale', () => {
@@ -33,9 +34,12 @@ describe('pub, pizzeria and the house for sale', () => {
     expect((Math.sin(h.tv.yaw) * dx + Math.cos(h.tv.yaw) * dz) / d).toBeLessThan(-0.98);
   });
 
-  it('whoever gets off the table in front of the church stands on free ground', () => {
-    expect(near(BLACKOUT_TABLE.up)).toBe(true);
-    expect(world.resolveCircleCollision(BLACKOUT_TABLE.up.x, BLACKOUT_TABLE.up.z, 0.38).hit).toBe(false);
+  it('whoever wakes up in front of the church lies on a bench that really stands there, nobody else does, and gets off it onto free ground', () => {
+    const { x, z } = BLACKOUT_BENCH, { up } = alongBench(world.index, [x, z]);
+    expect(world.mapData.benches).toContainEqual([x, z]);
+    for (const b of world.beds) expect(Math.hypot(b.x - x, b.z - z)).toBeGreaterThan(2);
+    expect(near(up)).toBe(true);
+    expect(world.resolveCircleCollision(up.x, up.z, 0.38).hit).toBe(false);
   });
 });
 

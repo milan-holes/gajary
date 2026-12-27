@@ -464,7 +464,7 @@ describe('customs, rides and what else is new', () => {
     expect(r).toEqual({ outside: 'enter', inside: 'coop', floor: 0.3, taken: 4, till: 'basket', paid: { cash: 94, better: true, left: 0, stars: 0 }, way: 'exit', thief: { room: null, stars: 1 } });
   });
 
-  it('drinks at U Čermáka until the lights go out: on the table by the church, or at home for whoever has bought the house', async () => {
+  it('drinks at U Čermáka until the lights go out: on a bench by the church, or at home for whoever has bought the house', async () => {
     const r = await page.evaluate(() => {
       const g = window.game, s = g.playerPeds.state, { world, activities: a } = g;
       const go = (p: { x: number; z: number }) => { g.fastTravel(p.x, p.z, ''); window.pass(0.4); }, F = (t = 0.3) => { g.command('KeyF'); window.pass(t); };

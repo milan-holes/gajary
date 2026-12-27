@@ -4,7 +4,8 @@ import { tr } from '../i18n';
 import { setSettings, settings, touchOn } from '../settings';
 import type { PanelState } from '../ui/GamePanel';
 import type { Hint } from '../ui/Icons';
-import { BLACKOUT_TABLE } from '../places';
+import { alongBench } from '../entities/Drunks';
+import { BLACKOUT_BENCH } from '../places';
 import type { GajaryWorld } from '../world/GajaryWorld';
 import { Kit } from '../world/Kit';
 import { lettering } from '../world/Lettering';
@@ -34,7 +35,7 @@ export class Home {
   private readonly tv: Television | null = null;
   private readonly board = new THREE.Group();
   private readonly plan: HomePlan | null;
-  /** On the sofa, or lying in bed or on the table in front of the church. */
+  /** On the sofa, or lying in bed or on a bench in front of the church. */
   private doing: 'sofa' | 'lying' | null = null;
   private up = { x: 0, z: 0 };
   /** Falling asleep: what happens while it is dark. */
@@ -146,7 +147,10 @@ export class Home {
     this.sleep(() => {
       done();
       if (settings.house && this.plan) this.lie(this.plan.bed, this.plan.bed.up);
-      else this.lie({ ...BLACKOUT_TABLE, y: this.world.floorHeight(BLACKOUT_TABLE.x, BLACKOUT_TABLE.z) + 0.8 }, BLACKOUT_TABLE.up);
+      else {
+        const bench = alongBench(this.world.index, [BLACKOUT_BENCH.x, BLACKOUT_BENCH.z]);
+        this.lie(bench, bench.up);
+      }
     });
   }
 
