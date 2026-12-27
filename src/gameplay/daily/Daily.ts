@@ -5,8 +5,10 @@ import { RINKS } from '../../world/Ice';
 import type { Feast } from '../Calendar';
 import { Anglers } from './Anglers';
 import type { DailyHost, DailyScene } from './DailyScene';
+import { Kindergarten } from './Kindergarten';
 import { HAUNTS, NightOwls } from './NightOwls';
 import { SchoolKids } from './SchoolKids';
+import { Supporters } from './Supporters';
 
 /** Within this distance nobody appears or vanishes in front of the player. */
 const SEEN = 60;
@@ -15,13 +17,17 @@ const SEEN = 60;
 export class Daily {
   public readonly group = new THREE.Group();
   public readonly scenes: DailyScene[];
+  public readonly supporters: Supporters;
   private readonly open = new Set<DailyScene>();
   private hour = -1;
 
   constructor(host: DailyHost) {
     const ponds = host.world.lakes.waters.filter((w) => (w.name === 'Habán' && w.cx > -1000) || w.name === 'Špek');
+    this.supporters = new Supporters(host);
     this.scenes = [
       new SchoolKids(host),
+      new Kindergarten(host),
+      this.supporters,
       ...ponds.flatMap((w) => [false, true].map((ice) => new Anglers(host, w, ice, RINKS))),
       ...HAUNTS.map((h) => new NightOwls(host, h)),
     ];
@@ -37,7 +43,7 @@ export class Daily {
     this.hour = hour;
     for (const s of this.scenes) {
       const due = s.due(hour, feast), on = this.open.has(s);
-      if (due !== on && (jump || s.away(me) > SEEN)) {
+      if (due !== on && (jump || s.sudden || s.away(me) > SEEN)) {
         if (due) this.open.add(s);
         else {
           this.open.delete(s);

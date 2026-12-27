@@ -201,6 +201,38 @@ export function dressBenches(map: GajaryMapData, index: MapIndex, kit: Kit, free
   });
 }
 
+/** Garden of the kindergarten: what stands where is seen from above (positions within half a metre), which toy exactly it is is a guess. */
+export const GARDEN = { tower: { x: -231, z: 41.4, yaw: 0.66 }, sand: { x: -235.8, z: 40.1, r: 1.5 } } as const;
+
+export function buildKindergarten(kit: Kit, addWall: AddWall): void {
+  const [RED, BLUE, YELLOW, WOOD, WHITE] = [0xd8372f, 0x2f62a8, 0xf2c230, 0x9a6b42, 0xf1f0ea], { tower, sand } = GARDEN;
+  // Little house with a slide, both under red
+  const t = kit.at(tower.x, tower.z, tower.yaw);
+  for (const x of [-0.55, 0.55]) for (const z of [-0.55, 0.55]) t.cyl(0.045, 0.045, 2, x, 0, z, YELLOW, 6);
+  t.box(1.2, 0.07, 1.2, 0, 0.8, 0, WOOD).box(1.2, 0.42, 0.04, 0, 0.9, -0.56, BLUE).box(0.04, 0.42, 1.2, -0.56, 0.9, 0, BLUE);
+  for (const s of [-1, 1]) t.box(0.98, 0.05, 1.5, s * 0.38, 2.15, 0, RED, 0, 0).box(0.05, 0.3, 1.5, s * 0.85, 1.9, 0, RED);
+  for (let i = 0; i < 7; i++) t.box(0.3, 0.04, 0.5, 0.75 + i * 0.27, 0.78 - i * 0.1, 0, RED).box(0.3, 0.14, 0.04, 0.75 + i * 0.27, 0.8 - i * 0.1, 0.26, RED).box(0.3, 0.14, 0.04, 0.75 + i * 0.27, 0.8 - i * 0.1, -0.26, RED);
+  for (let i = 0; i < 3; i++) t.box(0.7, 0.05, 0.16, 0, 0.2 + i * 0.22, 1.05 - i * 0.18, WOOD);
+  const [a, b] = [t.p(-0.6, 0, 0), t.p(0.6, 0, 0)];
+  addWall(a[0], a[2], b[0], b[2], 1.1, 2);
+  // Round sandpit
+  const s = kit.at(sand.x, sand.z, 0);
+  s.flat(Array.from({ length: 20 }, (_, i): Pt => [Math.cos(i * 0.314) * sand.r, -Math.sin(i * 0.314) * sand.r]), 0.12, 0xdcc79a);
+  for (let i = 0; i < 12; i++) s.box(0.8, 0.22, 0.16, Math.cos(i * 0.5236) * sand.r, 0, Math.sin(i * 0.5236) * sand.r, i % 2 ? WHITE : 0x8fb7d6, 0, -i * 0.5236 + Math.PI / 2);
+  for (const [x, z, c] of [[0.3, 0.5, RED], [-0.6, -0.2, BLUE], [0.5, -0.6, YELLOW]]) s.cyl(0.09, 0.07, 0.15, x, 0.12, z, c, 8);
+  // Two toadstools to sit under, and benches along the lawn
+  for (const [x, z] of [[-271.7, 54], [-272, 61.3]]) {
+    const g = kit.at(x, z, 0);
+    g.cyl(0.13, 0.17, 1.1, 0, 0, 0, WHITE, 8).cyl(1, 0.35, 0.5, 0, 1.1, 0, RED, 12).cyl(0.45, 0.45, 0.35, 0, 0, 0, WOOD, 10);
+    for (let i = 0; i < 6; i++) g.box(0.17, 0.05, 0.17, Math.cos(i * 1.047) * 0.68, 1.33, Math.sin(i * 1.047) * 0.68, WHITE);
+  }
+  for (const [x, z, yaw] of [[-234.9, 47, 0.7], [-228.7, 48.1, 0.5], [-270.3, 42.9, 0.7], [-275.6, 47.5, -0.8], [-245.8, 31.8, 0.9]]) {
+    const g = kit.at(x, z, yaw);
+    g.box(0.3, 0.05, 1.9, 0, 0.36, 0, WOOD);
+    for (const e of [-0.7, 0.7]) g.box(0.24, 0.36, 0.08, 0, 0, e, 0x8d9296);
+  }
+}
+
 /** The playground south of the Spoločenský dom. Ground areas and frames are placed from the orthophoto. */
 export function buildPlayground(kit: Kit, addWall: AddWall): void {
   const yaw = -0.242;

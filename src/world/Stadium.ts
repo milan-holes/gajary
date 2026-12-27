@@ -205,7 +205,7 @@ export function buildStadium(kit: Kit, addWall: AddWall, platforms: Platform[], 
     const [a, b] = [g.p(-w / 2, 0, -0.7), g.p(w / 2, 0, -0.7)];
     addWall(a[0], a[2], b[0], b[2], 0.12, 2);
   }
-  buildFans(kit.at(-127.6, -553.6, side), addWall, group);
+  buildFans(kit.at(FANS.x, FANS.z, FANS.yaw), addWall, group);
   const rail = kit.at(PITCH.x, PITCH.z, PITCH.yaw);
   // Corner flags
   for (const u of [-31, 31]) for (const v of [-50.7, 50.7]) rail.cyl(0.02, 0.02, 1.5, u, 0, v, 0xf2e24a, 5).box(0.4, 0.28, 0.02, u + 0.2, 1.2, v, 0xd8232a);
@@ -307,6 +307,31 @@ function buildCourt(
 
 /** Parts of the stand along its front, in metres from the middle, and its levels. Lengths are read from the orthophoto, heights from pictures (error about 0.3 m). */
 export const STAND = { left: -26.4, right: 16, rows: 4, tread: 0.8, floor: 1.5, wall: -6.4, stairs: [-19.5, 10.5] };
+
+/** Place of a spectator: floor under the feet, height of the bench above it. */
+export interface Seat { x: number; y: number; z: number; yaw: number; bench: number; stands: boolean }
+
+const seatAt = (o: { x: number; z: number; yaw: number }, x: number, z: number, y: number, bench: number, stands: boolean): Seat => ({
+  x: o.x + x * Math.cos(o.yaw) + z * Math.sin(o.yaw), z: o.z - x * Math.sin(o.yaw) + z * Math.cos(o.yaw), y, yaw: o.yaw, bench, stands,
+});
+
+/** Where people sit on the three rows of benches, and stand at the rail of the walkway. */
+export function standSeats(): Seat[] {
+  const { left, right, rows, tread, floor, stairs } = STAND, o = { x: (-102.63 - 60.79) / 2, z: (-628.2 - 595.02) / 2, yaw: Math.atan2(-33.18, 41.84) }, out: Seat[] = [];
+  for (let r = 0; r < rows; r++) for (let i = 0; i < 12; i++) {
+    // Never quite in line, and nobody on the stairs
+    const x = left + 2 + ((right - left - 4) * (i + ((r * 5 + i * 3) % 7) * 0.09)) / 11.6;
+    if (stairs.some((s) => Math.abs(x - s) < 1.3)) continue;
+    if (r < rows - 1) out.push(seatAt(o, x, -(r + 0.5) * tread - 0.05, ((r + 1) * floor) / rows, 0.38, false));
+    else if (i % 3 === 1) out.push(seatAt(o, x, -rows * tread - 0.35, floor, 0, true));
+  }
+  return out;
+}
+
+const FANS = { x: -127.6, z: -553.6, yaw: PITCH.yaw + Math.PI / 2 };
+
+/** The three rows of the fans across the pitch. */
+export const fanSeats = (): Seat[] => [0, 1, 2].flatMap((r) => [0, 1, 2, 3].map((i) => seatAt(FANS, -3.3 + i * 2.1 + (r % 2) * 0.6, 0.6 - r * 0.62 + 0.16, r * 0.34, 0.46, false)));
 
 /**
  * Stand of ŠK Gajary (building 69872391): a covered terrace before the changing rooms. Four rows of red benches lead up to a walkway, a

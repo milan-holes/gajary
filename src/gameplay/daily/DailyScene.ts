@@ -4,6 +4,12 @@ import { Scene, type FeastHost } from '../feasts/Scene';
 export interface DailyHost extends FeastHost {
   /** The player drinks something this strong. */
   drink(strong: number): void;
+  /** A child laughs, this many metres away. */
+  giggle(away: number): void;
+  /** The stand reacts. */
+  crowd(what: 'goal' | 'groan' | 'clap', away: number): void;
+  /** What happens on the pitch. */
+  readonly match: { running: boolean; score: readonly [number, number] };
 }
 
 /** Something that goes on in the village on ordinary days too: who is there comes and goes by the clock and not by the calendar. */
@@ -11,6 +17,9 @@ export abstract class DailyScene extends Scene<null> {
   constructor(protected readonly host: DailyHost, middle: { x: number; z: number }, reach = 95) {
     super(host, null, middle, reach);
   }
+
+  /** May they come and go before the eyes of the player? */
+  public readonly sudden: boolean = false;
 
   /** Are they there at this hour? `feast`: what is being celebrated at the moment. */
   public abstract due(hour: number, feast: Feast | null): boolean;

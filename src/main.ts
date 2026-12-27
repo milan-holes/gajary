@@ -1390,6 +1390,7 @@ class GtaGajaryGame {
       get wet() { return game.sinceSwim < 25; },
       get sky() { return game.weather.snow > 0.2 ? 'snow' : game.weather.rain > 0.2 ? 'rain' : 'dry'; },
       get clouds() { return game.weather.sky; },
+      get match() { return game.match; },
       get free() { return !game.activeVehicle && !game.riding && !game.playerPeds.lying && game.playerPeds.arrested === null; },
       get occupied() { return game.match.running || game.missions.activeMission !== null || game.wantedLevel > 0 || game.playerPeds.arrested !== null || game.knockedOut > 0; },
       setHour: (h) => this.dayNight.set(h),
@@ -1487,7 +1488,7 @@ class GtaGajaryGame {
   private listen(dt: number, x: number, z: number, room: string | null, metres: number): void {
     const v = this.activeVehicle, chase = this.vehicleSystem.vehicles.filter((c) => c.isPolice && c !== v).map((c) => Math.hypot(c.x - x, c.z - z));
     this.sound.update(motorOf(v, this.riding !== null), (this.riding ?? v)?.speed ?? 0, this.wantedLevel, Math.min(120, ...chase));
-    const now = { x, z, night: this.dayNight.night, hour: this.dayNight.hour, snow: this.weather.cover, rain: this.weather.rain, indoors: this.dayNight.indoors, room, crowd: 0 };
+    const now = { x, z, night: this.dayNight.night, hour: this.dayNight.hour, snow: this.weather.cover, rain: this.weather.rain, indoors: this.dayNight.indoors, room, crowd: this.activities.daily.supporters.noise({ x, z }) };
     this.ears.listen(dt, now, this.pub);
     if (!v && !this.riding && this.playerPeds.grounded && this.playerPeds.depth < 0.1 && !this.activities.winter.skating) this.ears.walk(metres, metres / dt, now);
   }

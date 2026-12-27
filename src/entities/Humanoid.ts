@@ -1072,6 +1072,25 @@ export class Humanoid {
     }
   }
 
+  /** Squatting over something on the ground, both hands busy: children in the sand. */
+  dig(time: number): void {
+    this.crouch(1);
+    this.rot('spine', 0.42);
+    this.rot('head', 0.2, Math.sin(time * 0.5) * 0.3);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, -0.75 + Math.sin(time * 4 + sign) * 0.22, 0, sign * 0.1);
+      this.rot(`fore${side}`, -0.35);
+    }
+  }
+
+  /** Both hands forward on a handlebar, laid over walking. */
+  steer(): void {
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, -0.62, 0, sign * 0.12);
+      this.rot(`fore${side}`, -0.55);
+    }
+  }
+
   /** Arms spread like the wings of a plane, laid over running. */
   plane(time: number): void {
     const tilt = Math.sin(time * 3.2) * 0.28;

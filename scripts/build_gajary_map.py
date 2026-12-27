@@ -255,7 +255,10 @@ WOODS = [
     [[24, -938], [58, -984], [58, -1042], [20, -1042], [21, -1010], [18, -960]],
 ]
 # Shores and woods where the cadastral lines carry no fence
-NO_FENCES = [[[-203, -789.5], [-186, -783], [-60, -848], [20, -860], [30, -935], [62, -1000], [62, -1050], [-120, -1050], [-120, -905], [-203, -845]]]
+# The garden of the kindergarten is one open lawn on the orthophoto; the cadastral lines across it carry nothing
+NO_FENCES = [[[-275.0, 36.5], [-252.0, 27.5], [-236.5, 31.5], [-227.0, 38.0], [-222.0, 53.0], [-231.0, 65.0], [-244.0, 58.5]]]
+
+NO_FENCES += [[[-203, -789.5], [-186, -783], [-60, -848], [20, -860], [30, -935], [62, -1000], [62, -1050], [-120, -1050], [-120, -905], [-203, -845]]]
 
 # ŠK Gajary: pitch with its surroundings. The plot lines there are no fences; what stands is built in src/world/Stadium.ts.
 NO_FENCES.append([[-196.0, -603.0], [-143.0, -665.0], [-40.0, -589.0], [-46.0, -574.0], [-83.0, -520.0], [-87.4, -522.4]])
@@ -320,7 +323,6 @@ EXTRA_BUILDINGS = [
     ("shed", "gable", SLATE, WHITE, 2.7, [[-491.5, -21.6], [-484.3, -20.0], [-485.6, -10.8], [-492.7, -11.8]]),
     ("shed", "mono", "#5f7180", "#c9cfcd", 2.6, [[-85.2, -52.8], [-79.6, -50.4], [-82.6, -42.5], [-88.2, -44.8]]),
     ("shed", "gable", "#8e3a3f", "#7a5a40", 2.3, [[-875.0, 40.5], [-871.7, 45.1], [-876.8, 49.3], [-879.9, 45.0]]),       # shelter by the bike track, Garáže
-    ("shed", "mono", "#c3cdd2", "#d8d4cb", 2.6, [[-247.5, 15.1], [-224.3, 34.3], [-228.2, 39.3], [-251.4, 20.1]]),        # kindergarten, long light roof towards the garden
     ("shed", "mono", "#a33a3f", "#8a3338", 2.4, [[749.5, 226.0], [759.8, 226.2], [759.7, 229.8], [749.2, 229.7]]),
     ("shed", "mono", "#a9b0b4", "#c9cfcd", 3.6, [[-378.1, -222.6], [-370.0, -219.8], [-375.5, -203.4], [-384.2, -206.0]]),   # Hlavná 154, roof timbers in 2023
 ]
@@ -380,6 +382,9 @@ BEDS = [
 
 # Paved ground outside the carriageways, seen in the frames; outlines from the orthophoto.
 SURFACES = [
+    # Kindergarten: the way behind the building and the one along its side to Hlavná
+    {"kind": "concrete", "pts": [[-248.6, 15.0], [-242.0, 20.6], [-232.0, 28.8], [-216.7, 40.9], [-220.0, 44.4], [-232.7, 34.9], [-242.0, 28.8], [-246.5, 26.0], [-252.5, 16.7]]},
+    {"kind": "concrete", "pts": [[-220.6, 36.3], [-212.5, 25.8], [-204.1, 13.2], [-199.1, 8.5], [-197.5, 10.1], [-201.9, 14.0], [-210.4, 26.6], [-218.2, 38.4]]},
     # School: ways of concrete on the orthophoto of 2020 (gate to lobby, round the corner of the south wing, caretaker's drive, along Hlavná 86)
     {"kind": "concrete", "pts": [[206.4, -13.1], [208.9, -12.5], [207.4, -4.3], [208.3, -1.5], [203.9, -2.7], [204.9, -4.9]]},
     {"kind": "concrete", "pts": [[193.4, 45.9], [195.0, 46.3], [192.4, 53.6], [190.8, 55.8], [188.2, 56.8], [184.6, 56.3], [184.9, 55.0], [187.9, 55.3], [189.6, 54.6], [190.9, 52.9]]},

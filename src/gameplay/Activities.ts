@@ -54,6 +54,8 @@ export interface Host {
   /** Put the player into a vehicle, or on the ground at a place. */
   board(v: Vehicle): void;
   place(x: number, z: number, yaw?: number): void;
+  /** The match on the football ground. */
+  readonly match: { running: boolean; score: readonly [number, number] };
   /** On their own feet, neither in a vehicle nor lying on the ground. */
   readonly free: boolean;
   /** A mission, a match or the police keep the player busy. */
@@ -188,6 +190,9 @@ export class Activities {
         if (what === 'whizz') sound.playWhizz(away);
         else sound.playBang(away, size);
       },
+      giggle: (away) => sound.playGiggle(away),
+      crowd: (what, away) => (what === 'clap' ? sound.playClap(away) : sound.playCrowd(what, away)),
+      get match() { return host.match; },
       drink: (strong) => { sound.playDrink(); if (this.drinking.drink(strong)) this.passOut(); },
     };
     this.feasts = new Feasts(stage);

@@ -27,7 +27,7 @@ export interface FeastHost {
   music(part: Part, semitone: number, away: number): void;
 }
 
-export type Act = 'sip' | 'relax' | 'rod' | 'seesaw' | 'stand' | 'chat' | 'clap' | 'dance' | 'cheer' | 'play' | 'bass' | 'lift' | 'swish' | 'weep' | 'sit' | 'walk' | 'sing' | 'strum' | 'keys' | 'drum';
+export type Act = 'sip' | 'relax' | 'rod' | 'seesaw' | 'stand' | 'chat' | 'clap' | 'dance' | 'cheer' | 'play' | 'bass' | 'lift' | 'swish' | 'weep' | 'sit' | 'walk' | 'sing' | 'strum' | 'keys' | 'drum' | 'dig' | 'steer' | 'up' | 'groan';
 
 /** Metres around a blow within which people run or step in, and how many of them step in. */
 const PANIC = 16, HELPERS = 2;
@@ -245,10 +245,10 @@ export abstract class Scene<F extends Feast | null = Feast> {
       if (a.away) continue;
       const { body } = a, d = Math.hypot(a.x - me.x, a.z - me.z), t = this.time + a.phase;
       body.setDetail(d < 14);
-      if (a.act === 'walk') a.phase += dt * (4 + a.pace);
+      if (a.act === 'walk' || a.act === 'steer') a.phase += dt * (4 + a.pace);
       if (a.act === 'sit') body.sit(t, 0.47, Math.max(0, Math.sin(t * 0.6)), Math.sin(t * 0.4) * 0.6);
       else if (a.act === 'relax' || a.act === 'rod' || a.act === 'seesaw') body.sit(t, a.act === 'rod' ? 0.42 : 0.47, a.act === 'relax' ? Math.max(0, Math.sin(t * 0.7)) : 0, Math.sin(t * 0.37) * 0.6);
-      else body.walk(a.phase, a.act === 'walk' ? a.pace : 0, dt);
+      else body.walk(a.phase, a.act === 'walk' || a.act === 'steer' ? a.pace : 0, dt);
       if (a.act === 'relax' || a.act === 'sip') {
         // Every now and then a mouthful
         const sip = Math.max(0, Math.sin(t * 0.5) - 0.8) * 5;
@@ -267,6 +267,10 @@ export abstract class Scene<F extends Feast | null = Feast> {
       else if (a.act === 'strum') body.strum(t);
       else if (a.act === 'keys') body.keys(t);
       else if (a.act === 'drum') body.drum(t);
+      else if (a.act === 'dig') body.dig(t);
+      else if (a.act === 'steer') body.steer();
+      else if (a.act === 'up') body.dance(t, true);
+      else if (a.act === 'groan') body.weep(t * 0.3);
       body.root.position.set(a.x, a.y, a.z);
       body.root.rotation.set(0, a.yaw, 0);
     }
