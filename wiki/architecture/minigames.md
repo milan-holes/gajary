@@ -2,7 +2,7 @@
 title: "Minigames, beer, gates and gossipers"
 type: architecture
 summary: "Last beer standing, Need for Tractor, autocross, drinking and blurred vision, gates that open, doorbells, and the old ladies on the benches."
-updated: 2026-12-26
+updated: 2026-12-27
 tracks: [src/gameplay/Activities.ts, src/gameplay/Beer.ts, src/gameplay/BeerRules.ts, src/gameplay/Drinking.ts, src/gameplay/Doorbells.ts, src/gameplay/Race.ts, src/gameplay/RaceRules.ts, src/entities/Gossips.ts, src/entities/GossipTales.ts, src/world/Gates.ts, src/ui/GamePanel.ts]
 ---
 
@@ -59,3 +59,7 @@ Since 2026-12-26, a wish of the user, one can join in with F beside a bench:
 - **Village whispers:** after a story they offer a rumour to carry to three more benches, the nearest first, marked on the radar. It changes at every stop, and the last bench pays €60. X forgets it.
 
 All stories and rumours are in `GossipTales.ts`. They are **invented**, name nobody and leave out politics; keep it so.
+
+## Shopping
+
+In the COOP shops and at the butcher: see [Going in and shopping](../places/enterable-buildings.md#going-in-and-shopping). Doors of public buildings come after everything else to do on foot, but before gates and vehicles.

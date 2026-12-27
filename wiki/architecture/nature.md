@@ -2,7 +2,7 @@
 title: "Swimming, fishing and animals"
 type: architecture
 summary: "Ponds one can swim and fish in, fish, stray dogs, chickens, pigeons, swallows and ducks: rules, places, drawing cost, and what is invented."
-updated: 2026-12-26
+updated: 2026-12-27
 tracks: [src/world/Lakes.ts, src/entities/WaterLife.ts, src/entities/FishModels.ts, src/gameplay/Fishing.ts, src/entities/Animals.ts, src/entities/Shapes.ts]
 ---
 
@@ -46,7 +46,7 @@ Kinds, numbers and places are **invented**; nobody counted them. They live only 
 |---|---|---|
 | 9 stray dogs | One by the church, the others spread over the streets | Walk along the verge, sniff, lie down, bark; F strokes one and it follows for a minute; every third follows by itself; run from cars and blows |
 | 62 flocks of chickens with a cock | Free ground beside or behind houses, at least 110 m apart | Peck by day, run from people, dogs and cars; cocks crow at dawn |
-| 7 flocks of pigeons | Squares, shops, school | Fly up and land elsewhere, never on the football ground |
+| 7 flocks of pigeons | Squares, shops, school | Fly up and land elsewhere, never on the football ground or in a shop |
 | 12 swallows | Above the player by day | Circle |
 | 18 ducks | Špek, fire-water basin, Habán | Swim away |
 

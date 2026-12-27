@@ -2,7 +2,7 @@
 title: "Interface, touch and languages"
 type: architecture
 summary: "HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys."
-updated: 2026-12-26
+updated: 2026-12-27
 tracks: [src/ui/HeroPicker.ts, src/ui/HudAndStreetView.ts, src/ui/SettingsPanel.ts, src/ui/TouchControls.ts, src/ui/Icons.ts, src/ui/RealityCheckOverlay.ts, src/i18n.ts, src/style.css, index.html, src/ui/Report.ts, src/ui/News.ts]
 ---
 

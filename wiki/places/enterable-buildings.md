@@ -30,7 +30,7 @@ Outlines and heights are measured. **Layouts and furniture are guesses.** Uses c
 - Leaving with an unpaid basket brings one police star. Being carried off (fast travel, doctor) only empties the basket.
 - The shops are always open; real opening hours are not known here.
 
-**Pictures of the inside:** on 2026-12-27 the user sent Google links for the COOP and the culture house. They could not be opened from the cloud session, and gajary.sk asks for a proof of being human, which agents do not
+**Pictures of the inside:** on 2026-12-27 the user sent Google links for the COOP and the culture house. Google and gajary.sk both ask automated readers for a proof of being human, which agents do not
 get round. Photographs the user puts into the chat are the way to correct both interiors.
 
 ## How a room is built

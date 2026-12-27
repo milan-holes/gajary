@@ -9,7 +9,7 @@
   "src/style.css": "fe22bed57a90cbf4",
   "src/ui/HeroPicker.ts": "661966988f50c69c",
   "src/ui/HudAndStreetView.ts": "416bb8bfd18b8c65",
-  "src/ui/Icons.ts": "d530c7c86e70b211",
+  "src/ui/Icons.ts": "e09e4ef015580f96",
   "src/ui/News.ts": "1c250df5c33d5832",
   "src/ui/RealityCheckOverlay.ts": "22c35360cec306d2",
   "src/ui/Report.ts": "1e619c3bd2661740",
@@ -19,7 +19,7 @@
  "wiki/architecture/minigames.md": {
   "src/entities/GossipTales.ts": "96de607d99edb978",
   "src/entities/Gossips.ts": "e8c390d23f006675",
-  "src/gameplay/Activities.ts": "23e9927e786a07c7",
+  "src/gameplay/Activities.ts": "d9e18d83e61340d3",
   "src/gameplay/Beer.ts": "bcf27d9f5b96c8dc",
   "src/gameplay/BeerRules.ts": "2473c173903fbdaf",
   "src/gameplay/Doorbells.ts": "caeb27743763141f",
@@ -30,7 +30,7 @@
   "src/world/Gates.ts": "6ae17409fbd37254"
  },
  "wiki/architecture/nature.md": {
-  "src/entities/Animals.ts": "3c24abb817fcb3dc",
+  "src/entities/Animals.ts": "f4d6a7f7d0cd4be3",
   "src/entities/FishModels.ts": "0781a017dc303852",
   "src/entities/Shapes.ts": "5dcfd6c29ac86284",
   "src/entities/WaterLife.ts": "a37c205ff3ff626e",
@@ -93,7 +93,7 @@
   "src/entities/Riders.ts": "a59eb0e4b0fad7fd",
   "src/entities/Tank.ts": "17271239ec3a44a4",
   "src/entities/VehicleModels.ts": "bb95c8605d864624",
-  "src/entities/VehicleSystem.ts": "45f368949fc0a7f3",
+  "src/entities/VehicleSystem.ts": "79b817d6fc0e99ff",
   "src/gameplay/Cannon.ts": "08bf3689368952f7"
  },
  "wiki/architecture/weather.md": {
@@ -152,9 +152,9 @@
  },
  "wiki/guides/testing.md": {
   "eslint.config.js": "5519bc85fe16225d",
-  "tests/browser/feasts.test.ts": "0e8b182557865481",
+  "tests/browser/feasts.test.ts": "5a494f999f2337ed",
   "tests/browser/game.test.ts": "d091ac5e8117c86a",
-  "tests/browser/open.ts": "5f9861cb76c00f20",
+  "tests/browser/open.ts": "8d99fb023575a1f5",
   "tests/browser/server.ts": "c86f72e9799fdcf0",
   "tests/browser/village.test.ts": "dfd461d4ee71d6bd",
   "tests/unit/climbing.test.ts": "83d50cd3475772c2",
@@ -169,7 +169,7 @@
   "tests/unit/floors.test.ts": "edabfa76d4e75fac",
   "tests/unit/gates.test.ts": "95e921db2903202c",
   "tests/unit/ground.test.ts": "56def0837b7f6bd2",
-  "tests/unit/map-data.test.ts": "167baff3bf12d144",
+  "tests/unit/map-data.test.ts": "6a94c3f1506c6573",
   "tests/unit/map.ts": "18ccb03df16df3b1",
   "tests/unit/match.test.ts": "7d859e6322c374e3",
   "tests/unit/minigames.test.ts": "29db0df94889b780",
@@ -180,6 +180,7 @@
   "tests/unit/release.test.ts": "d041ac103f62857b",
   "tests/unit/riders.test.ts": "f8856f0c6e4c24f4",
   "tests/unit/setup.ts": "2d09eeb1928a57a0",
+  "tests/unit/shops.test.ts": "ceed6545325f1766",
   "tests/unit/street.test.ts": "66540d014da60b26",
   "tests/unit/tank.test.ts": "5c5c0b4895c5f00f",
   "tests/unit/texts.test.ts": "0d69873817e08d28",
@@ -221,7 +222,7 @@
   "src/world/Water.ts": "cda581a72d70f704"
  },
  "wiki/places/stadium.md": {
-  "src/world/Stadium.ts": "19170fc895e832bb"
+  "src/world/Stadium.ts": "b0ca05dc42f1aa7c"
  },
  "wiki/places/streets.md": {},
  "wiki/places/traditions.md": {

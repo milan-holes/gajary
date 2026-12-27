@@ -2,7 +2,7 @@
 title: "Football ground ŠK Gajary"
 type: place
 summary: "Pitch, court, stand, open shed with tables and club building on Na Riadku and Športová, with exact pitch data, and what was read from which picture."
-updated: 2026-12-26
+updated: 2026-12-27
 tracks: [src/world/Stadium.ts]
 ---
 
