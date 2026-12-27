@@ -189,7 +189,7 @@
   "tests/unit/setup.ts": "2d09eeb1928a57a0",
   "tests/unit/shops.test.ts": "ceed6545325f1766",
   "tests/unit/street.test.ts": "66540d014da60b26",
-  "tests/unit/tank.test.ts": "5c5c0b4895c5f00f",
+  "tests/unit/tank.test.ts": "f61c2dc66bd103d1",
   "tests/unit/texts.test.ts": "0d69873817e08d28",
   "tests/unit/venues.test.ts": "4b3f6de8b534f3ff",
   "tests/unit/walking.test.ts": "ad3a026c4336ead4",
