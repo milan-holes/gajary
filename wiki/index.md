@@ -32,6 +32,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Map file format](data/map-format.md): What is in public/data/gajary-map.json: lists, counts, special values, and id ranges of buildings.
 - [Data pipeline](data/pipeline.md): Which script makes which file, in which order to run them, what they need, and which inputs are hand-made.
 - [Plot fences from the cadastre](data/plot-fences.md): Where fence and garden wall lines come from, how gates and low fronts are decided, and how to remove a wrong fence.
+- [Garages, gates and paths](data/ways-in.md): How garages, gates through houses, driveways and doors on the street are read off the aerial photo, what is only estimated, and how to correct one.
 
 ## Places in Gajary
 

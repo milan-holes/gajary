@@ -32,6 +32,7 @@ hand. The exact fields are in `src/types.ts` (`GajaryMapData`). Points are `[x, 
 - `num` is the number in the street, `reg` the one in the register of the village (súpisné číslo).
 - `h` is the wall (eave) height; roofs come on top as `wings`: four corners, ridge height above the eave, flags.
 - `bays`, `base`, `balcony`, `skylight` are set only where a picture shows them: number of window bays, colour of the ground floor, balcony, roof window.
+- `ways` lists garages, gates and front doors as side, middle, width, kind; `seen` the street walls the photo shows clearly: [Garages, gates and paths](ways-in.md).
 - `front` and `cold` list sides of the outline, by number: those with a named street straight ahead, and those with a neighbour's property within 0.9 m. They decide
   [where windows and doors go](../architecture/world-building.md#windows-and-doors). `door` is 0 or 1 where a picture shows the street side.
 - `blank` (`sides` or `all`) marks walls whose windows are drawn by hand after a picture.

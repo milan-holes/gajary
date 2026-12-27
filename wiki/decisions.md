@@ -11,6 +11,8 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-27, houses:** U Čermáka is entered from [Hlavná](places/enterable-buildings.md#u-čermáka), not from Záhorácka. Everywhere in the village, and first on Mládežnícka: windows where a house has none, no doors where there are none, garages and gates to the yards
+  [as in reality](data/ways-in.md).
 - **2026-12-27, seven wishes:** real [ball control](architecture/people-and-play.md#football) instead of pushing the ball; [skating and hockey](architecture/winter-and-night.md#ice) on Habán and Špek in winter; just a few
   [other anglers](architecture/winter-and-night.md#daily-life) there; children with bags between the school buildings and on the playground by day; [deer, boar, foxes and hamsters](architecture/nature.md#woods-and-banks); the
   [kľakanica](architecture/winter-and-night.md#the-kľakanica), who sometimes hunts the player after midnight; and at night groups who drink, sit and chat, mainly at the church, the culture house and U Čermáka.

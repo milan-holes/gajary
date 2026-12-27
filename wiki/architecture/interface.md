@@ -29,7 +29,7 @@ Tab or a click on the radar opens `FullMap` (since 2026-12-27, wishes of the use
 The search takes a street and number ("Hlavná 105") and leads there; it also knows shops and public places. `MapView` is the arithmetic of the window, without drawing.
 
 Numbers are the real ones: `num` is the number in the street, `reg` the one in the register of the village, both from the state register by way of [OpenStreetMap](../sources/openstreetmap.md). The plate on a house shows both ("105/67"). That is why the
-municipal office is Hlavná 105, not 67, U Čermáka Záhorácka 54 and the COOP Záhradná 38; earlier texts mixed the two.
+municipal office is Hlavná 105, not 67, U Čermáka Hlavná 54 (its [entrance](../places/enterable-buildings.md#u-čermáka); the register says Záhorácka) and the COOP Záhradná 38; earlier texts mixed the two.
 
 ## Directions
 

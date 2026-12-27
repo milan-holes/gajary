@@ -19,13 +19,19 @@ tracks: [src/world/Interiors.ts, src/world/Shell.ts, src/world/Venues.ts, src/wo
 | Shed (`shed`) | Open to the pitch, 18 long tables with benches, stage, counter | [Observed](stadium.md); places of the tables estimated |
 | COOP Jednota, Hlavná and Záhradná (`coop`, `coopEast`) | Shelves, cooled drinks, bread, fruit, tills with a shop assistant | Outline, height, windows and doors; the inside is a **guess** after shops of this kind |
 | Church (`church`) | Entrance under the tower, nave, sanctuary, high altar, side altars, pulpit, pews, organ gallery | See [below](#the-church) |
-| Hostinec U Čermáka (`cermak`) | Counter, tables, landlord; beer, wine, borovička, Kofola, pickled sausage | Outline, height; the inside is a **guess** |
+| Hostinec U Čermáka (`cermak`) | Counter, tables, landlord; beer, wine, borovička, Kofola, pickled sausage | Outline, height, entrance: see [below](#u-čermáka); the inside is a **guess** |
 | Pizzeria Kino (`kino`) | Counter with oven, tables, pizza | Outline, height, former cinema; the inside is a **guess** |
 | House in Pivovar (`home`) | Bed, kitchen, sofa, television, see [Own house](home-market-fields.md) | Outline, height; the inside is a **guess** |
 | Butcher U Býka (`butcher`) | Counter, hanging sausages, butcher | Its sign on the building of the COOP; which door is its own is a **guess** |
 
 Outlines and heights are measured. **Layouts and furniture are guesses.** Uses come from the
 [municipal website](../sources/municipality-website.md), which has no floor plans.
+
+## U Čermáka
+
+The user wrote on 2026-12-27 that one goes in from the other street. The address register of 2021 (through OpenStreetMap) says Záhorácka 54, [Waze](https://www.waze.com/live-map/directions/sk/bratislavsky-kraj/gajary/u-cermaka?to=place.ChIJ5UNnzTHdbEcRfCbI0oEu7R8) says 54 Hlavná.
+**Hlavná holds:** the neighbours are Hlavná 50 and 52, the pub's point in OpenStreetMap lies on the south annex, and the aerial photo of 2020 shows a covered terrace with paved ground and a table with a round shade there, none on Záhorácka. The builder sets it in `STREETS`.
+The annex 7000001719 is now an open terrace (`terrace` in `Venues.ts`) with the door behind it. Its outline, height and red gabled roof are measured; posts, boards, tables and sign are a **guess** until a photograph can be seen. It is open daily 11:00 to 22:00 by Waze; the game does not close it.
 
 ## The church
 

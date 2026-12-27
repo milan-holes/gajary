@@ -51,6 +51,9 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Houses, shops and halls that had no windows now have them.
 - Beside the ŠK Gajary stand there is no closed building any more but the open shed with long tables and benches, as in reality. The Matelko terrace and the fans' small stand are there too.
 - The ŠK Gajary footballers play in the colours of the club, blue and red.
+- You enter U Čermáka pub from Hlavná through a covered terrace with tables, not from Záhorácka.
+- Houses all over the village have garages, gates to the yard and driveways where the aerial photos show them; invented front doors are gone and walls towards the street have windows.
+- Fences no longer stand right in front of windows and doors, and yards whose street fence had no gate can now be entered.
 
 ## 1.1.0 (2026-12-25)
 

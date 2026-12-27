@@ -38,6 +38,7 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | [Plot fence](data/plot-fences.md) lines | Measured | Cadastre | A line may have no fence in reality |
 | Gates in fences | Estimated | Least green spot in the orthophoto | |
 | Fences that close a yard at the house line | Estimated | House corners, cadastre; seen in four pictures | 340 yards |
+| [Garages, gates and paths to houses](data/ways-in.md) | Estimated | Paved ground before the wall in the orthophoto of 2020; nine on Mládežnícka by eye | That one drives in is seen, the door is not; shade and dry grass mislead |
 | Kind, height, colour of fences | **Guess** | Usual look of the street | Real only near the 16 pictures |
 | Trees | Estimated | Detected from the air | Too few in the leafless eastern half |
 | Bus stops and the streets of [line 260](architecture/bus-line-260.md) | Real | OSM, orthophoto, municipal photos | |

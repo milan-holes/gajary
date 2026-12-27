@@ -86,3 +86,7 @@ The user allowed its two hosts. The range was rebuilt after the photographs: blo
 ## [2026-12-27] code | Ball control, ice hockey, daily life, wild animals, kľakanica
 
 Seven wishes of the user. The ball is carried at the feet instead of pushed. Ponds freeze in winter with two rinks. Anglers, school children and night groups are scenes without a feast (DailyScene). New page winter-and-night.md. Encyclopaedia Beliana could not be read, so the looks of the kľakanica are invented.
+
+## [2026-12-27] code | Garages, gates and doors from the aerial photo; U Čermáka from Hlavná
+
+derive_ways_in.py measures paved ground before 1,353 street walls; the builder turns it into garages, gates and doors, clears fences along house fronts and gives every fenced yard a gate. U Čermáka is entered from Hlavná 54 through a covered terrace; the register's Záhorácka 54 is overruled.

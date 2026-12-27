@@ -17,6 +17,7 @@ gajary_wall_colours.json ──────────┤
 derive_aerial_attributes.py ─ gajary_aerial_attributes.json ┤
 derive_plot_fences.py ─ gajary_plot_fences.json ┤
 gajary_parcels.json (yard lines) ───┤
+derive_ways_in.py ─ gajary_ways_in.json ┤
 derive_graves.py ─ gajary_graves.json ─────┘
 
 extend_west.py ─ gajary_osm_west.json, gajary_lidar_west.json ─ the same way as the two raw files
@@ -38,6 +39,7 @@ Without shapely the builder uses the stored result in `gajary_lidar_buildings.js
 |---|---|---|
 | `derive_aerial_attributes.py` | OSM data or aerial imagery changes. Roof colours, trees | pillow, numpy, shapely, network |
 | `derive_plot_fences.py extract`, then `fences` | Houses, `open` areas or the cadastre change. See [Plot fences](plot-fences.md) | cadastre zip, orthophoto |
+| `derive_ways_in.py` | Houses, walls or streets change. See [Garages, gates and paths](ways-in.md) | pillow, numpy, shapely, network |
 | `derive_graves.py` | A newer orthophoto appears | orthophoto, scipy |
 | `extend_west.py` | Only if the west extract has to be made anew | Overpass extract, Freemap lidar square, network |
 | `check_buildings.py` | After a rebuild. Compares with OSM and lists missing, overlapping and doubled buildings; changes nothing | shapely, numpy |
@@ -67,12 +69,13 @@ x = -818 fence gates were decided on the Esri picture, because the state orthoph
 - `tidy_fences` removes fences inside houses, doubles and stubs. See [Plot fences](plot-fences.md).
 - `clear_barriers` ends hand-placed fences and hedges at the walls of buildings.
 - `wall_sides` marks which walls look on a street and which on a neighbour (`front`, `cold`); `properties` finds out which plots belong to the same house. See [Windows and doors](../architecture/world-building.md#windows-and-doors).
+- `ways_in`, `clear_fronts`, `gates_before`, `yards_reached`: garages and gates in walls and fences, see [Garages, gates and paths](ways-in.md).
 - `paint_annexes` colours the walls of annexes. See [Buildings](buildings.md).
 
 ## Hand-made knowledge inside the builder
 
 `build_gajary_map.py` also holds what people and agents read from pictures: `OBSERVED` and `OBSERVED_AT` (single houses), `TWO_STOREY`,
-`SPLITS`, `SEEN_ROOFS`, `STREET_POLES`, `SEEN_TREES`, `SEEN_LOCKERS`, `PROPS`, `STOP_LOOKS`, `BEDS`, `SURFACES`, `GARAGE_DOORS`,
+`SPLITS`, `SEEN_ROOFS`, `WAYS_SEEN`, `STREETS` (entrance on another street than the register says), `STREET_POLES`, `SEEN_TREES`, `SEEN_LOCKERS`, `PROPS`, `STOP_LOOKS`, `BEDS`, `SURFACES`, `GARAGE_DOORS`,
 `EXTRA_BARRIERS`, and for [Špek](../places/spek.md) `SPEK`, `SPEK_WAYS`, `WOODS`, `NO_FENCES`. `lidar_buildings.py` holds
 `LOOK` (kind and wall of single buildings), `ONE_ROOF` (split outlines under one roof) and `FORMS` (roof forms), read off the aerial photo. How to use them: [Correcting the map](../guides/correcting-the-map.md).
 

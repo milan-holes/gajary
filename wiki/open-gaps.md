@@ -41,8 +41,8 @@ was made by searching the code for each item on 2026-12-25; "no trace" means the
 
 ## Questions for someone who knows Gajary
 
-- Which houses on 1. mája and Mládežnícka still look wrong, and how? Roofs of ten on Mládežnícka were corrected from the air on 2026-12-27; their fronts are still by rule, as only [two corners](places/streets.md#the-two-photographed-corners) are on a picture. The report button in the game writes down the place.
-- What does the [church](places/enterable-buildings.md#the-church) look like inside, and U Čermáka and Pizzeria Kino? On which days is the [market](places/home-market-fields.md#market), and what is sold?
+- Which houses on 1. mája and Mládežnícka still look wrong, and how? Roofs of ten on Mládežnícka were corrected from the air on 2026-12-27; garages and gates follow [the paving seen from the air](data/ways-in.md), windows and colours are still by rule, as only [two corners](places/streets.md#the-two-photographed-corners) are on a picture. The report button in the game writes down the place.
+- What does the [church](places/enterable-buildings.md#the-church) look like inside, and U Čermáka and Pizzeria Kino? What does the terrace of U Čermáka look like from the street? On which days is the [market](places/home-market-fields.md#market), and what is sold?
 - What does the [shooting range](places/shooting-range.md) look like today? The pictures end in 2016.
 - Do the words of [Záhoráčtina](sources/zahorie-dialect.md) sound right?
 - Which fish are caught in Špek and Habán, and are there storks, geese or other animals one should meet?
