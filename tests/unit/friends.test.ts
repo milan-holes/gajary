@@ -53,6 +53,16 @@ describe('room with friends', () => {
     expect(why).toBe('lost');
   });
 
+  it('keeps whoever has a seat, even if a refusal comes after it', () => {
+    const host = new Hosting('sach', { name: 'A', hero: '' }), [x, y] = cable(), ended = vi.fn();
+    host.admit(x);
+    const b = new Joining(y, { name: 'B', hero: '' });
+    b.onEnd = ended;
+    x.send({ t: 'no', why: 'full' });
+    expect(ended).not.toHaveBeenCalled();
+    expect(host.people).toHaveLength(2);
+  });
+
   it('moves up before the game, and keeps the seat free during it', () => {
     const host = new Hosting('futbal', { name: 'A', hero: '' }), b = visit(host, 'B'), c = visit(host, 'C'), left: number[] = [];
     host.onLeave = (s) => left.push(s);

@@ -45,7 +45,7 @@ async function open(id: string): Promise<PeerType> {
 /** Wait for friends under this code. Returns what ends the waiting and all connections. */
 export async function listen(code: string, met: (w: Wire) => void): Promise<() => void> {
   const peer = await open(PREFIX + code);
-  peer.on('connection', (c) => c.on('open', () => met(wire(c))));
+  peer.on('connection', (c) => c.once('open', () => met(wire(c))));
   // The meeting place may drop the line; who is already here stays, and new ones need it again
   peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => !peer.destroyed && peer.reconnect(), 3000); });
   peer.on('error', () => undefined);

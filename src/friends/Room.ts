@@ -195,7 +195,10 @@ export class Joining extends Side {
       this.heard = this.now();
       const m = (typeof data === 'object' && data !== null ? data : {}) as Record<string, unknown>;
       if (m.t === 'game') this.onGame(0, m.d);
-      else if (m.t === 'no') this.end(m.why === 'version' ? 'version' : 'full');
+      // Whoever has a seat keeps it: a refusal after that is a stray one
+      else if (m.t === 'no') {
+        if (!this.game) this.end(m.why === 'version' ? 'version' : 'full');
+      }
       else if (m.t === 'bye') this.end('lost');
       else if (m.t === 'room' && Array.isArray(m.people) && typeof m.me === 'number' && typeof m.game === 'string' && m.game in SEATS) {
         this.game = m.game as Together;
