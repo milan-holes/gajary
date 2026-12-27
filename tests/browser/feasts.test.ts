@@ -118,6 +118,8 @@ describe('customs, rides and what else is new', () => {
       g.dayNight.day = 0;
       g.dayNight.set(15);
       g.cash = 50;
+      g.wantedLevel = 0;
+      g.playerPeds.calmDown();
       return g.activities.rides.list.map((ride) => {
         const { gate, id, x, z } = ride.plan, before = g.cash;
         g.fastTravel(gate.x, gate.z, id);
@@ -247,7 +249,7 @@ describe('customs, rides and what else is new', () => {
       g.command('KeyI');
       document.querySelector<HTMLElement>('[data-feast="silvester"]')!.click();
       window.pass(1);
-      const now = g.activities.feasts.now!, eve = g.dayNight.day, banner = () => document.body.textContent;
+      const now = g.activities.feasts.now!, eve = g.dayNight.day;
       Object.assign(g.playerPeds.state, { x: now.battery!.x + 1.2, z: now.battery!.z });
       document.getElementById('btn-gamepad')!.click();
       window.pass(0.2);
@@ -259,10 +261,16 @@ describe('customs, rides and what else is new', () => {
       // Stars left over from the customs before would bring officers, whose shouting covers the wishes
       g.wantedLevel = 0;
       g.dayNight.set(23.95);
-      // Any other message may follow the wishes, so look every second
-      let wished = false;
-      for (let k = 0; k < 6; k++) { window.pass(1); wished ||= /NOVÝ ROK/i.test(banner() ?? ''); }
-      return { hint, paid, own, later: g.dayNight.day - eve, still: g.activities.feasts.now === now, flying: now.works!.flying, banner: wished };
+      // Any other message may follow the wishes at once, so note down all of them
+      const said: string[] = [], { hud } = g, show = hud.showBanner.bind(hud);
+      hud.showBanner = (title, ...more) => {
+        said.push(title);
+        show(title, ...more);
+      };
+      window.pass(6);
+      hud.showBanner = show;
+      const wished = said.some((t) => /NOVÝ ROK/i.test(t));
+      return { hint, paid, own, later: g.dayNight.day - eve, still: g.activities.feasts.now === now, flying: now.works!.flying, banner: wished, said };
     });
     expect(r).toMatchObject({ hint: 'rocket', paid: 5, later: 1, still: true, banner: true });
     expect(r.own).toBeGreaterThanOrEqual(4);
@@ -553,6 +561,9 @@ describe('customs, rides and what else is new', () => {
     const r = await page.evaluate(() => {
       const { game: g } = window, b = g.football, s = g.playerPeds.state;
       Object.assign(g.dayNight, { day: 0 }).set(12);
+      // From the middle of the pitch: the tests before leave it anywhere, also at a fence
+      b.place(-109.1, -583.8);
+      g.playerPeds.calmDown();
       g.fastTravel(b.pos.x, b.pos.z - 0.9, '', 0);
       window.pass(0.2);
       Object.assign(s, { x: b.pos.x, z: b.pos.z - 0.9 });
@@ -615,9 +626,11 @@ describe('customs, rides and what else is new', () => {
         startMatch(): void; abandonMatch(): void; command(c: string): void; cash: number; dayNight: { set(h: number): void };
         match: { running: boolean; theirs: boolean; men: Man[]; score: number[]; player: { along: number; across: number }; free: null; lastTouch: number };
         football: { held: boolean; pos: { x: number; y: number; z: number }; place(x: number, z: number): void; kick(x: number, y: number, z: number): void };
-        playerPeds: { state: { x: number; z: number; yaw: number }; grounded: boolean };
+        playerPeds: { state: { x: number; z: number; yaw: number }; grounded: boolean; calmDown(): void }; wantedLevel: number;
       };
       g.dayNight.set(12);
+      g.wantedLevel = 0;
+      g.playerPeds.calmDown();
       g.startMatch();
       window.pass(0.2);
       const s = g.playerPeds.state, prompt = () => document.getElementById('interaction-prompt')!.textContent, yaw = s.yaw;

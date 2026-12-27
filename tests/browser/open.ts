@@ -6,11 +6,12 @@ export interface Machine { x: number; z: number; yaw: number; speed: number; rid
 export interface Actor { x: number; y: number; z: number; yaw: number; child: boolean; brave: boolean; away: { mood: string; fleeing: number; knockedDown: number } | null }
 /** Private parts of the game the tests look at. */
 interface Game {
-  playerPeds: { state: { x: number; y: number; z: number; yaw: number; hp: number }; others: (Person & { roamer: boolean; gone: boolean; robbed: number })[]; peds: Person[]; swimming: boolean; depth: number; bed: { x: number; z: number } | null; perch: object | null; arrested: number | null };
+  hud: { showBanner(title: string, sub: string, ms?: number): void };
+  playerPeds: { calmDown(): void; state: { x: number; y: number; z: number; yaw: number; hp: number }; others: (Person & { roamer: boolean; gone: boolean; robbed: number })[]; peds: Person[]; swimming: boolean; depth: number; bed: { x: number; z: number } | null; perch: object | null; arrested: number | null };
   fishing: { phase: string; left: number; caught: number; running: boolean };
   keys: Set<string>;
   dayNight: { hour: number; day: number; set(hour: number): void; jump(days: number, hour: number): void };
-  football: { held: boolean; pos: { x: number; y: number; z: number } };
+  football: { held: boolean; pos: { x: number; y: number; z: number }; place(x: number, z: number): void };
   shot: number | null;
   wildlife: { beasts: { kind: string; x: number; z: number; mood: string }[]; settle(who: string[], x: number, z: number): void };
   match: { running: boolean; friendly: boolean; left: number; score: [number, number] };
