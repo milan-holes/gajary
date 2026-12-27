@@ -27,7 +27,7 @@ export const HAUNTS: readonly Haunt[] = [
     ],
   },
   {
-    id: 'cermak', x: 381.2, z: 171.4, benches: [], standing: [[380.35, 170.7], [380.5, 172.4], [381.9, 172.7], [382, 170.4]], barrel: [381.2, 171.5],
+    id: 'cermak', x: 385.8, z: 195.1, benches: [], standing: [[385.42, 195.99], [385.59, 194.13], [386.71, 195.51], [384.87, 194.78]], barrel: [385.83, 195.11],
     words: () => [
       tr('Zavreli, ale my sme ešte nedopili!', 'They have closed, but we have not finished!'), tr('Čermák točí najlepšie pivo v okolí.', 'Čermák pulls the best beer around.'), tr('A on mi na to: to nie je traktor, to je kombajn!', 'And he says to me: that is no tractor, that is a combine!'),
       tr('Ha-ha-ha! Dobre bolo!', 'Ha-ha-ha! That was good!'), tr('Kto platí ďalšie?', 'Who pays for the next one?'), tr('Moja ma dnes domov nepustí.', 'Mine will not let me in tonight.'),

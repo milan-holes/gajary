@@ -101,6 +101,7 @@ OBSERVED = {
 
 # The same for buildings OpenStreetMap does not have, by a point inside them.
 OBSERVED_AT = [
+    (385.4, 189.5, {"kind": "shed", "wall": "#f2efe9", "roofColor": "#a73c42"}),   # covered terrace of U Čermáka: no chimney, red roof like the house (picture of 2024)
     (827.0, 11.5, {"wall": "#dbe6d0", "eave": 3.5, "kind": "house", "blank": "all"}),   # street end of Gagarinova 17, windows in SeenHouses.ts, pale green gable
     (91.9, -500.8, {"wall": "#a87f69"}),                                # brick gable behind the pink wall, Športová
     (-229.1, -345.5, {"wall": "#e6e6e3", "roofColor": "#4a4d50"}),      # white and grey building with a dark roof at the Štúrova fork
@@ -336,6 +337,9 @@ TRAFFIC_GROUND = {
 
 # The library moved into the culture house; OpenStreetMap still has it at Hlavná 86
 NAMES_GONE = {69870721}
+# Streets of houses whose entrance is known to be on another one than the address register of 2021 says. U Čermáka: the register has Záhorácka 54, but its neighbours
+# are Hlavná 50 and 52, no other house on Záhorácka there has such a number, Waze gives "54 Hlavná", and the user (2026-12-27) says one goes in from the other street.
+STREETS = {69871118: "Hlavná"}
 
 # Bus standing at the Garáže terminus in the orthophoto: x, z, yaw
 PARKED_BUS = [-837.6, 26.0, 2.75]
@@ -1636,6 +1640,8 @@ def main():
         reg = registered.get((b["street"], b["num"])) if b["num"] else None
         if reg:
             b["reg"] = reg
+        if b["id"] in STREETS:
+            b["street"] = STREETS[b["id"]]
     with open(GRAVES_PATH, "r", encoding="utf-8") as f:
         graves = json.load(f)
     for stop in bus_stops:

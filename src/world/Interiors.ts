@@ -35,7 +35,7 @@ export interface Room {
 export const ENTERABLE = {
   hall: 69871494, farewell: 7000002366, pub: 7000001441, stand: 69872391, shed: 69872333, coop: 69871708, coopEast: 69871937,
   school: 69871633, schoolLobby: 7000001888, schoolLink: 7000001890, gymChanging: 7000001887, gym: 69871189,
-  cermak: 69871118, kino: 904706064, home: 771889647, church: 69870508,
+  cermak: 69871118, cermakTerrace: 7000001719, kino: 904706064, home: 771889647, church: 69870508,
 } as const;
 export const ENTERABLE_IDS = new Set<number>(Object.values(ENTERABLE));
 

@@ -263,7 +263,7 @@ export class PlayerAndPeds {
       { x: 86, z: -20 },   // Spoločenský dom / Fontána
       { x: 16, z: -42 },   // DHZO Gajary
       { x: -34, z: -603 }, // Na Riadku in front of ŠK Gajary; the ground itself belongs to the footballers
-      { x: 376, z: 180 },  // Pohostinstvo Čermák
+      { x: 385, z: 197 },  // Pohostinstvo Čermák
       { x: -390, z: -380 },// Pohostinstvo Fabiš
       { x: 188, z: -220 }, // RAJA PNEU / Levárska
     ];

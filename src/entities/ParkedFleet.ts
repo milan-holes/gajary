@@ -30,7 +30,7 @@ const RACKS: { x: number; z: number; bikes: number; scooters?: number; moto?: 'j
   { x: 446, z: -175, bikes: 2 }, // COOP, Záhradná
   { x: 152, z: -14, bikes: 4, scooters: 3 }, // ZŠ
   { x: -72, z: -9, bikes: 2, scooters: 1, moto: 'jawa' }, // Pizzeria Kino
-  { x: 386, z: 180, bikes: 2, moto: 'jawa' }, // Pohostinstvo Čermák
+  { x: 392, z: 196, bikes: 2, moto: 'jawa' }, // Pohostinstvo Čermák
   { x: -392, z: -378, bikes: 2, moto: 'babetta' }, // Pohostinstvo Fabiš
   { x: -36, z: -600, bikes: 2, scooters: 2, moto: 'jawa' }, // Matelko, ŠK Gajary
   { x: 92, z: -4, bikes: 2, scooters: 2 }, // Fontána

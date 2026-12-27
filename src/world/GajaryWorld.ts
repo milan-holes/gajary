@@ -1464,7 +1464,7 @@ export class GajaryWorld {
       { x: -76.5, z: -541, label: 'Tribúna ŠK Gajary' },
       { x: -395, z: -644, label: 'WWII Bunker LV/147' },
       { x: 184, z: -992, label: 'WWII Bunker LV/238' },
-      { x: 380, z: 177.3, label: 'Pohostinstvo Čermák' },
+      { x: 389.5, z: 197, label: 'Pohostinstvo Čermák' },
       { x: -386, z: -372.8, label: 'Pohostinstvo Fabiš' },
       { x: 219.8, z: -333.2, label: 'Dom smútku / Levárska' },
     ];

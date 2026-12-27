@@ -4,8 +4,9 @@ import { MENU, morning } from '../../src/gameplay/BarRules';
 import { Drinking, FLOORED, TIPSY } from '../../src/gameplay/Drinking';
 import { STATIONS, long, onAir } from '../../src/gameplay/Shows';
 import { alongBench } from '../../src/entities/Drunks';
-import { BLACKOUT_BENCH } from '../../src/places';
-import { reachable, village } from './map';
+import { BLACKOUT_BENCH, TRAVEL } from '../../src/places';
+import { ENTERABLE } from '../../src/world/Interiors';
+import { map, reachable, village } from './map';
 
 describe('pub, pizzeria and the house for sale', () => {
   let world: GajaryWorld, near: (p: { x: number; z: number }) => boolean;
@@ -22,6 +23,16 @@ describe('pub, pizzeria and the house for sale', () => {
       expect(near(s), `${b.id}: ${s.dish}`).toBe(true);
     }
     expect(world.bars[0].spots.map((s) => s.dish)).toEqual(expect.arrayContaining(['beer', 'wine', 'spirit', 'kofola']));
+  });
+
+  it('one enters U Čermáka from Hlavná, through the terrace, and not from Záhorácka', () => {
+    const doors = world.doors.filter((d) => world.roomAt(d.inn.x, d.inn.z)?.id === 'cermak');
+    expect(doors).toHaveLength(1);
+    expect(world.roomAt(doors[0].out.x, doors[0].out.z)?.id).toBe('cermakTerrace');
+    const pub = TRAVEL.find((t) => t.id === 'cermak')!;
+    expect(near(pub)).toBe(true);
+    expect(world.index.nearestRoad(pub.x, pub.z, 30, (r) => r.name !== '')!.road.name).toBe('Hlavná');
+    expect(map.buildings.find((b) => b.id === ENTERABLE.cermak)).toMatchObject({ street: 'Hlavná', num: '54', reg: '383' });
   });
 
   it('bed, refrigerator, sofa and the board of the house can be reached', () => {
