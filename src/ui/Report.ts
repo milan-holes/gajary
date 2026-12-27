@@ -85,22 +85,31 @@ export interface Finding extends FindingPlace {
   kind: FindingKind;
   text: string;
   sent: boolean;
+  /** Address of the issue the game has made of it. */
+  issue?: string;
   /** Number of pictures, the one of the game included. */
   pictures: number;
 }
 
 export const pictureNames = (f: Finding): string[] => Array.from({ length: f.pictures }, (_, i) => `gajary-${f.id}-${i ? `foto-${i}` : 'hra'}.jpg`);
 
-/** GitHub's form for one place that differs from reality: words for people, and the exact place once more in a block a program can read. */
-export function findingUrl(f: Finding): string {
-  const kind = FINDING_KINDS.find(([id]) => id === f.kind)!, at = `${f.lat.toFixed(6)},${f.lon.toFixed(6)}`, where = f.address || f.street;
+export const findingTitle = (f: Finding): string => {
+  const kind = FINDING_KINDS.find(([id]) => id === f.kind)!;
+  return `${tr('Skutočnosť', 'Reality')}: ${f.address || f.street} — ${tr(kind[1], kind[2]).toLowerCase()}`;
+};
+
+/** One place that differs from reality: words for people, and the exact place once more in a block a program can read. `sent`: the pictures come along. */
+export function findingBody(f: Finding, sent: boolean): string {
+  const kind = FINDING_KINDS.find(([id]) => id === f.kind)!, at = `${f.lat.toFixed(6)},${f.lon.toFixed(6)}`;
   const exact = { x: +f.x.toFixed(2), z: +f.z.toFixed(2), y: +f.y.toFixed(2), lat: +f.lat.toFixed(6), lon: +f.lon.toFixed(6), heading: Math.round(f.heading), address: f.address, street: f.street, building: f.building || null, kind: f.kind, version, noted: f.made };
-  const lines = [
+  return [
     `**${tr('Čo nesedí', 'What is wrong')}:** ${tr(kind[1], kind[2])}`, '', `**${tr('Ako je to v skutočnosti', 'How it is in reality')}**`, '', f.text || '…', '',
-    `**${tr('Obrázky', 'Pictures')}** (${tr('pretiahni ich sem zo stiahnutých súborov', 'drag them here from your downloads')})`, '', ...pictureNames(f).map((n) => `- ${n}`), '', '---',
-    `**${tr('Presné miesto', 'Exact place')}:** ${where}`,
+    ...(sent ? [] : [`**${tr('Obrázky', 'Pictures')}** (${tr('pretiahni ich sem zo stiahnutých súborov', 'drag them here from your downloads')})`, '', ...pictureNames(f).map((n) => `- ${n}`), '']), '---',
+    `**${tr('Presné miesto', 'Exact place')}:** ${f.address || f.street}`,
     `- [OpenStreetMap](https://www.openstreetmap.org/?mlat=${f.lat.toFixed(6)}&mlon=${f.lon.toFixed(6)}#map=19/${f.lat.toFixed(6)}/${f.lon.toFixed(6)})`,
     `- [Street View](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${at}&heading=${Math.round(f.heading)})`, '', '```json', JSON.stringify(exact), '```',
-  ];
-  return `${ISSUES}/new?${new URLSearchParams({ title: `${tr('Skutočnosť', 'Reality')}: ${where} — ${tr(kind[1], kind[2]).toLowerCase()}`, body: lines.join('\n'), labels: 'reality' })}`;
+  ].join('\n');
 }
+
+/** GitHub's own form, filled in. An address cannot carry pictures: the player adds them there. */
+export const findingUrl = (f: Finding): string => `${ISSUES}/new?${new URLSearchParams({ title: findingTitle(f), body: findingBody(f, false), labels: 'reality' })}`;

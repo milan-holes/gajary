@@ -369,6 +369,30 @@ describe('the game', () => {
     expect(exact).toMatchObject({ kind: 'look' });
     expect(Math.abs(Number(exact.lat) - 48.4664)).toBeLessThan(0.01);
     expect(Math.hypot(Number(exact.x) + 27, Number(exact.z) - 40)).toBeLessThan(270);
+    // Where the server can make the issue, the pictures go along and no form opens
+    let got = '';
+    await page.route('**/api/report', async (route) => {
+      if (route.request().method() === 'POST') got = route.request().postDataBuffer()?.toString('latin1') ?? '';
+      await route.fulfill({ status: got ? 201 : 200, json: got ? { url: 'https://github.com/milan-holes/gajary/issues/99', number: 99 } : { ready: true } });
+    });
+    await page.evaluate(() => {
+      window.opened.length = 0;
+      document.getElementById('btn-close-survey')!.click();
+      window.game.command('KeyY');
+    });
+    await page.waitForFunction(() => document.getElementById('survey-send')!.textContent.includes('📤'), null, { timeout: 5000 });
+    await page.setInputFiles('#survey-files', { name: 'dom.png', mimeType: 'image/png', buffer: Buffer.from(picture, 'base64') });
+    await page.waitForSelector('.survey-photos img', { timeout: 5000 });
+    await page.evaluate(() => document.getElementById('survey-send')!.click());
+    await page.waitForSelector('#survey-news a[href$="/issues/99"]', { timeout: 5000 });
+    expect(got.match(/name="picture"/g)).toHaveLength(2);
+    expect(got.match(/\xff\xd8\xff/g)!.length).toBeGreaterThanOrEqual(2);
+    expect(await page.evaluate(() => window.opened.length)).toBe(0);
+    await page.unroute('**/api/report');
+    await page.evaluate(async () => {
+      document.querySelector<HTMLElement>('.survey-row button:last-child')!.click();
+      await new Promise((ok) => setTimeout(ok, 400));
+    });
     const left = await page.evaluate(async () => {
       document.querySelector<HTMLElement>('.survey-row button:last-child')!.click();
       await new Promise((ok) => setTimeout(ok, 400));

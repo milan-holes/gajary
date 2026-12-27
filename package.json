@@ -13,7 +13,7 @@
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "test": "vitest run",
     "test:browser": "vitest run --config vitest.browser.config.ts",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tests && tsc --noEmit -p pwa && tsc --noEmit -p server",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests && tsc --noEmit -p pwa && tsc --noEmit -p server && tsc --noEmit -p api",
     "lint": "eslint .",
     "check": "npm run typecheck && npm run lint && npm test && npm run test:browser"
   },

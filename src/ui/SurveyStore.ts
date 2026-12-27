@@ -38,12 +38,12 @@ export const store = {
 };
 
 /** A picture no larger than needed. Drawing it anew also drops what the camera has written into the file, such as where and when it was taken. */
-export async function shrink(file: Blob, most = 1600): Promise<Blob | null> {
+export async function shrink(file: Blob, most = 1600, quality = 0.86): Promise<Blob | null> {
   const picture = await createImageBitmap(file).catch(() => null);
   if (!picture) return null;
   const k = Math.min(1, most / Math.max(picture.width, picture.height)), c = document.createElement('canvas');
   [c.width, c.height] = [Math.round(picture.width * k), Math.round(picture.height * k)];
   c.getContext('2d')!.drawImage(picture, 0, 0, c.width, c.height);
   picture.close();
-  return new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.86));
+  return new Promise((ok) => c.toBlob(ok, 'image/jpeg', quality));
 }

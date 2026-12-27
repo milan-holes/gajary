@@ -1,5 +1,6 @@
 import { tr } from '../i18n';
 import { FINDING_KINDS, findingUrl, pictureNames, type FindingKind, type FindingPlace } from './Report';
+import { canSend, sendFinding } from './ReportSender';
 import { shrink, store, type Saved } from './SurveyStore';
 
 export interface SurveyHost {
@@ -28,6 +29,11 @@ export class Survey {
   private text = '';
   private photos: Blob[] = [];
   private links: string[] = [];
+  /** The server makes the issue, pictures included; otherwise GitHub's form opens. */
+  private direct = false;
+  private sending = false;
+  /** How the last report ended, shown in the window: the game behind it is covered. */
+  private news: { text: string; url?: string } | null = null;
 
   constructor(private readonly host: SurveyHost) {
     document.getElementById('btn-close-survey')!.addEventListener('click', () => this.close());
@@ -51,7 +57,13 @@ export class Survey {
     this.picture = this.host.shot();
     this.aim(0.5, 0.5);
     this.root.classList.remove('hidden');
+    this.news = null;
     this.draw();
+    void canSend().then((yes) => {
+      if (yes === this.direct) return;
+      this.direct = yes;
+      if (this.isOpen()) this.draw();
+    });
   }
 
   public close(): void {
@@ -134,6 +146,11 @@ export class Survey {
     if (this.photos.length < PHOTOS) photos.append(button('survey-add', tr('📷 Pridať obrázky', '📷 Add pictures'), () => files.click()));
 
     const list = this.node('div', { id: 'survey-list' });
+    const send = button('survey-send', this.sending ? tr('⏳ Odosielam aj s obrázkami…', '⏳ Sending, pictures included…') : this.direct ? tr('📤 Uložiť a odoslať aj s obrázkami', '📤 Save and send with the pictures') : tr('Uložiť a vytvoriť GitHub issue', 'Save and create a GitHub issue'), () => void this.save(true), 'wide go');
+    send.disabled = this.sending;
+    const news = this.node('p', { id: 'survey-news', className: 'app-line' }, this.news?.text ?? '');
+    news.setAttribute('role', 'status');
+    if (this.news?.url) news.append(' ', this.node('a', { href: this.news.url, target: '_blank', rel: 'noopener', textContent: this.news.url.replace('https://github.com/', '') }));
     this.body.replaceChildren(
       this.node('p', { className: 'app-line', textContent: tr('Ťukni do obrázka presne na to, čo nesedí.', 'Tap in the picture exactly on what is wrong.') }), view, where,
       button('survey-here', tr('🧍 Radšej miesto, kde stojím', '🧍 Use the place where I stand instead'), () => {
@@ -144,7 +161,7 @@ export class Survey {
       this.node('h4', { textContent: tr('Čo nesedí', 'What is wrong') }), kinds, text, photos, files,
       this.node('p', { className: 'hint', textContent: tr('Na obrázkoch nech nie sú ľudia ani značky áut.', 'Please no people or number plates in the pictures.') }),
       button('survey-save', tr('💾 Uložiť miesto', '💾 Save the place'), () => void this.save(false), 'wide'),
-      button('survey-send', tr('Uložiť a vytvoriť GitHub issue', 'Save and create a GitHub issue'), () => void this.save(true), 'wide go'), list,
+      send, ...(this.direct ? [this.node('p', { className: 'hint', textContent: tr('Hlásenie aj s obrázkami bude na GitHube verejné.', 'The report and its pictures will be public on GitHub.') })] : []), news, list,
     );
     void this.saved(list, button);
   }
@@ -179,23 +196,45 @@ export class Survey {
 
   private async save(send: boolean): Promise<void> {
     const { place, picture } = this;
-    if (!place || !picture) return;
+    if (!place || !picture || (send && this.sending)) return;
+    const direct = send && this.direct;
     const c = document.createElement('canvas');
     [c.width, c.height] = [picture.width, picture.height];
     this.marked(c);
     const id = Date.now(), finding: Saved = { ...place, id, made: new Date(id).toISOString(), kind: this.kind, text: this.text.trim(), sent: false, pictures: this.photos.length + 1, photos: this.photos, shot: null };
     // Before anything is waited for, or the browser takes the new window for an advertisement
-    if (send) this.issue(finding);
+    if (send && !direct) this.issue(finding);
     finding.shot = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/jpeg', 0.86));
     try {
       await store.put(finding);
     } catch {
       return this.host.said(tr('NEULOŽENÉ', 'NOT SAVED'), tr('Prehliadač nedovolí ukladať.', 'The browser does not allow storing.'));
     }
-    if (send) this.hand(finding);
+    if (send && !direct) this.hand(finding);
     [this.photos, this.text] = [[], ''];
+    this.news = { text: `💾 ${tr('Uložené', 'Saved')}: ${finding.address || finding.street}` };
+    if (direct) return this.post(finding);
     if (this.isOpen()) this.draw();
-    this.host.said(tr('MIESTO ULOŽENÉ', 'PLACE SAVED'), finding.address || finding.street);
+  }
+
+  /** Lets the server make the issue. The place is saved already, so nothing is lost if that fails. */
+  private async post(f: Saved): Promise<void> {
+    if (this.sending) return;
+    this.sending = true;
+    if (this.isOpen()) this.draw();
+    const made = await sendFinding(f);
+    this.sending = false;
+    if (made) {
+      [f.sent, f.issue] = [true, made.url];
+      await store.put(f).catch(() => undefined);
+      this.news = { text: `✅ ${tr('Odoslané aj s obrázkami:', 'Sent with the pictures:')}`, url: made.url };
+    } else {
+      // From now on by the form, which works without the server
+      this.direct = false;
+      this.news = { text: `⚠️ ${tr('Odoslať sa nepodarilo. Miesto je uložené: tlačidlom GitHub pri ňom otvoríš formulár.', 'Sending failed. The place is saved: the GitHub button beside it opens the form.')}` };
+    }
+    if (this.isOpen()) this.draw();
+    else this.host.said(made ? tr('HLÁSENIE ODOSLANÉ', 'REPORT SENT') : tr('HLÁSENIE NEODOSLANÉ', 'REPORT NOT SENT'), f.address || f.street);
   }
 
   private issue(f: Saved): void {
@@ -218,12 +257,14 @@ export class Survey {
     const all = await this.remember();
     if (!all.length || !box.isConnected) return;
     box.append(this.node('h4', { textContent: `${tr('Uložené miesta', 'Saved places')} (${all.length})` }),
-      this.node('p', { className: 'hint', textContent: tr('Sú len v tomto prehliadači. GitHub otvorí vyplnený formulár a obrázky sa stiahnu; pridaj ich do formulára a odošli ho.', 'They are only in this browser. GitHub opens a filled-in form and the pictures are downloaded; add them to the form and submit it.') }));
+      this.node('p', { className: 'hint', textContent: this.direct ? tr('Neodoslané sú len v tomto prehliadači.', 'Those not sent are only in this browser.') : tr('Sú len v tomto prehliadači. GitHub otvorí vyplnený formulár a obrázky sa stiahnu; pridaj ich do formulára a odošli ho.', 'They are only in this browser. GitHub opens a filled-in form and the pictures are downloaded; add them to the form and submit it.') }));
     for (const f of all) {
       const kind = FINDING_KINDS.find(([id]) => id === f.kind)!;
       box.append(this.node('div', { className: 'survey-row' }, ...(f.shot ? [this.image(f.shot)] : []),
         this.node('div', {}, this.node('strong', { textContent: `${f.sent ? '✅ ' : ''}${f.address || f.street}` }), this.node('span', { textContent: `${tr(kind[1], kind[2])}${f.text ? ` — ${f.text.slice(0, 90)}` : ''}` })),
-        button('', 'GitHub', () => {
+        button('', f.issue ? `#${f.issue.split('/').pop()}` : 'GitHub', () => {
+          if (f.issue) return void window.open(f.issue, '_blank', 'noopener');
+          if (this.direct) return void this.post(f);
           this.issue(f);
           this.hand(f);
           void store.put(f).then(() => this.isOpen() && this.draw());
