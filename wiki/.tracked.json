@@ -111,6 +111,7 @@
   "src/world/HeroLandmarks.ts": "31d77fe68d62f7d5",
   "src/world/HouseDetails.ts": "58056b6b1320b98e",
   "src/world/Kit.ts": "19ed2551eb9baca7",
+  "src/world/Lettering.ts": "c525da78436f348b",
   "src/world/Paving.ts": "a2b709019f02d963",
   "src/world/PlotFences.ts": "2770b8efe9f688af",
   "src/world/Ponds.ts": "09efd1592a6dab69",
