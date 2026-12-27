@@ -8,7 +8,7 @@ tracks: [src/gameplay/Home.ts, src/gameplay/Television.ts, src/gameplay/Shows.ts
 
 # Own house, market and fields
 
-Three wishes of the user of 2026-12-27. All prices are **invented**.
+Three wishes of the user of 2026-12-27. All prices are **invented**; those of the market follow the [reputation](../architecture/reputation.md#reputation).
 
 ## Own house
 

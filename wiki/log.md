@@ -106,3 +106,7 @@ Alerts moved from the middle into the left column. Engine and siren are silent w
 ## [2026-12-27] code | Pub games, friends, supporters, recordings, playlist, kindergarten, na férovku
 
 Faraón and chess at U Čermáka; these and football between browsers over WebRTC, host as referee. Recordings instead of computed tones, one collection needs its credit shown. Playlist from YouTube. Kindergarten garden read off the orthophoto; a wrong shed and seven cadastral lines gone. Not tried: the real PeerJS service, real YouTube, and how it all sounds.
+
+## [2026-12-27] code | Saved game, reputation, zabíjačka, firemen, wedding, dance, election
+
+Six of the proposals, chosen by the user. Ten feasts instead of seven, so day numbers in tests moved. New pages reputation and more-feasts. All invented; the pig is pardoned. Played through only by programs, difficulty not tried by people.

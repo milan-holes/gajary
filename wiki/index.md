@@ -20,8 +20,9 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Installed app, offline play and updates](architecture/offline-app.md): How a build stores itself on the device, how updates are downloaded and applied, what still needs the internet, how to test it.
 - [Online play](architecture/online.md): How players see, meet and hit each other, the counter, what the server stores about them, kick and ban, hosting, limits, and Google Analytics.
 - [People, missions, football, sound](architecture/people-and-play.md): Player's character and name, villagers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and sound with the own playlist.
-- [Pub games, and playing with friends](architecture/playing-with-friends.md): Faraón and chess at U Čermáka, and how these two and the football match are played with friends straight between browsers: rules, rooms, limits, privacy.
+- [Pub games, and playing with friends](architecture/playing-with-friends.md): Faraón and chess at U Čermáka, and how these two, football and the fire attack are played with friends straight between browsers: rules, rooms, limits, privacy.
 - [Rendering and performance](architecture/rendering-performance.md): Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls.
+- [Saved game, reputation, courting, election](architecture/reputation.md): What is kept between two visits, what the village thinks of the player and what that changes, the dance in the hall, the parents, and how one becomes mayor.
 - [Runtime and main loop](architecture/runtime.md): How the page starts, what main.ts owns, the frame loop, keys, saving of settings, and names the test harness relies on.
 - [Vehicles](architecture/vehicles.md): Vehicle kinds, models near and far, traffic, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the tank, boats, autocross cars, the view from the driver's seat, and how parked vehicles are placed.
 - [Weather and seasons](architecture/weather.md): Rain, snow, clouds and the seasons: when each comes, how snow is laid over every surface, which material flag keeps it off, and what is guessed.
@@ -43,12 +44,13 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Own house, market and fields](places/home-market-fields.md): The house in Pivovar one can buy, sleeping, eating and television, the market by the community hall, and ploughing, sowing and reaping with a tractor.
 - [Landmarks](places/landmarks.md): Public buildings, shops and pubs: address, map id, what is special about them and how the game draws them.
 - [River Morava and the autocross](places/morava.md): The land west of the village: river, embankment, harbour with boathouses and boats, cabins, and the autocross track; what is measured and what is invented.
+- [Wedding, firemen and pig feast](places/more-feasts.md): Three feasts one plays through step by step: the contest of the firemen (also with friends), a wedding and a zabíjačka. Places, rules, rewards, and what is invented.
 - [Primary school and its grounds](places/school.md): Základná škola on Skuteckého: buildings, rooms, schoolyard, running track, small football pitch and long jump: what was measured from the air, what the web says, what is invented.
 - [Shooting range](places/shooting-range.md): Strelnica Gajary by the wood in the east: where it is, what was measured from the air, what is invented, and how shooting there works.
 - [Špek](places/spek.md): The waters in the north of the village: fire-water basin, overgrown pond, channel, dam with footbridges; what is measured and what is guessed.
 - [Football ground ŠK Gajary](places/stadium.md): Pitch, court, stand, open shed with tables and club building on Na Riadku and Športová, with exact pitch data, and what was read from which picture.
 - [Streets](places/streets.md): All 15 named streets: length, look, landmarks, stored street picture, and what is still missing on each.
-- [Traditions of the village](places/traditions.md): The seven customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented.
+- [Traditions of the village](places/traditions.md): The ten customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented.
 - [Gajary, the village](places/village.md): Location, history in short, recent public works that change how the village looks, and useful Slovak terms.
 
 ## How to

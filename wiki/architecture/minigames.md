@@ -62,6 +62,8 @@ Since 2026-12-26, a wish of the user, one can join in with F beside a bench:
 
 All stories and rumours are in `GossipTales.ts`. They are **invented**, name nobody and leave out politics; keep it so.
 
+Since 2026-12-27 they also talk about the player's [last deed](reputation.md#reputation).
+
 ## Shopping
 
 In the COOP shops and at the butcher: see [Going in and shopping](../places/enterable-buildings.md#going-in-and-shopping). Doors of public buildings come after everything else to do on foot, but before gates and vehicles.

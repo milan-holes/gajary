@@ -1,7 +1,7 @@
 ---
 title: "Pub games, and playing with friends"
 type: architecture
-summary: "Faraón and chess at U Čermáka, and how these two and the football match are played with friends straight between browsers: rules, rooms, limits, privacy."
+summary: "Faraón and chess at U Čermáka, and how these two, football and the fire attack are played with friends straight between browsers: rules, rooms, limits, privacy."
 updated: 2026-12-27
 tracks: [src/gameplay/pub/*.ts, src/friends/*.ts, src/gameplay/FootballFriends.ts, src/ui/TableWindow.ts, src/ui/Dom.ts]
 ---
@@ -28,10 +28,11 @@ One player presses "Pozvať kamaráta" and sends the link (`?hra=<game>-<code>`)
 - **No server of ours.** Browsers talk to each other over WebRTC (`Peer.ts`, library `peerjs`, loaded only when needed). The free PeerJS service only introduces them. This works on Vercel, where the [online server](online.md) does not run.
 - **The host's browser is the referee.** Friends send what they want to do; the host checks it against the rules and tells everybody the result (`Room.ts`). In faraón each gets only their own `View`, so nobody can look into the cards of others.
 - **Football:** the host plays the match and sends its state 15 times a second; friends report where their man is and what he does. On one side against the guests, or against each other. If the host opens a window, the match rests for all.
+- **[Fire attack](../places/more-feasts.md#contest-of-the-firemen):** no shared world, only signal and times; up to 4.
 - What comes in is checked for shape, size and number (`Sieve`, `readReport`, `readPerson`). After 14 s of silence somebody counts as gone; their cards go under the deck, and a chess player who leaves has lost.
 - Different versions of the game do not play together (`VERSION`); they are asked to reload.
 
 **Privacy:** PeerJS and the other players can see the IP address. The invitation says so before anything is connected. Nothing is stored.
 
-**Limits:** some mobile and company networks let no direct connection through; there is no relay (TURN) for them. `tests/browser/friends.test.ts` plays all three games between two real browsers, with a stand-in for the PeerJS service: the
+**Limits:** some mobile and company networks let no direct connection through; there is no relay (TURN) for them. `tests/browser/friends.test.ts` plays all four games between two real browsers, with a stand-in for the PeerJS service: the
 real one has **not been tried**, because it cannot be reached from where the code was written.

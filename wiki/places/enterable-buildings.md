@@ -49,7 +49,7 @@ The fire station, guesthouses and other pubs stay closed until a picture turns u
 ## Going in and shopping
 
 - Doors stand open. `wall()` notes every door it builds (`world.doors`); standing at one, F or the button leads through it (`Activities.pass`), so nobody has to aim. A door comes before vehicles nearby.
-- In a shop F puts what lies there into the basket, F at the till pays. Eating gives strength back when it is paid. Prices are invented (`ShopRules.ts`).
+- In a shop F puts what lies there into the basket, F at the till pays. Eating gives strength back when it is paid. Prices are invented (`ShopRules.ts`); the till, the bars and the market reckon with the [reputation](../architecture/reputation.md#reputation).
 - Leaving with an unpaid basket brings one police star. Being carried off (fast travel, doctor) only empties the basket.
 - The shops are always open; real opening hours are not known here.
 

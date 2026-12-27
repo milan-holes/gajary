@@ -56,6 +56,8 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | [Špek](places/spek.md): waters, dam, two footbridges | Measured | OSM, orthophoto 2020 | Third bridge, plants and depth are a guess |
 | Houses at two corners of 1. mája and Mládežnícka | Observed | [One picture each](places/streets.md#the-two-photographed-corners) | About 0.5 m along the wall |
 | [Gossipers, doorbells, minigames](architecture/minigames.md), what people say | Invented | Wishes of the user | The course of the race runs on real streets |
+| [Wedding, pig feast, contest of the firemen](places/more-feasts.md) | Invented | | General Slovak customs; not known for Gajary. The fire brigade is real |
+| [Reputation, courting, election](architecture/reputation.md) | Invented | | Nothing to do with real people or the real mayor |
 | Police roadblocks, drunks, match | Invented | Part of the game | |
 | Kits of the footballers | Observed, shorts by wish | Photographs of the club, 2019 | Real shorts were black |
 | Openings in fences so that houses can be reached | Estimated | Shortest way through | 73 places |

@@ -36,6 +36,8 @@ player unless the clock itself has jumped.
 - F has a drink with those at night (0.35, see [Drinking](minigames.md#drinking)) or a chat; anglers and children answer.
 - The lamp of each group is one of the lights of `DayNight.lanterns`.
 
+`FireTrack` ([firemen](../places/more-feasts.md)) and `Zabava` ([dance](reputation.md#courting)) are daily scenes too. A scene that keeps the player busy (`busy`) is never closed under their feet.
+
 ## The kľakanica
 
 A bogey of the region. The user pointed to Encyclopaedia Beliana; that entry **could not be read** (the site is not reachable from here). The one source found, the entry

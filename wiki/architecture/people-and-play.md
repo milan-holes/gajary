@@ -68,7 +68,7 @@ through `gendered('Vystúpil', 'Vystúpila')`.
 | `kral_gajar` | Grand tour of the village |
 
 One mission is always **on offer**. It moves on when it is finished or skipped, not when it is started, stopped or lost, so a lost mission can be tried
-again. Skipping a running mission starts the next one; skipping while roaming only changes the offer. Stars that the mission itself gave go
+again, and the offer is [kept](reputation.md#what-is-kept) for the next visit. Skipping a running mission starts the next one; skipping while roaming only changes the offer. Stars that the mission itself gave go
 with it (`missionStars` in `main.ts`), stars the player earned stay.
 
 A new mission needs its English text and checkpoints on open ground; [a test](../guides/testing.md) checks that each can be reached.

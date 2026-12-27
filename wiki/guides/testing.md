@@ -45,14 +45,16 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `browser/game`: start at a chosen place, walk, drive, wake a drunk, lose a fight, hit a villager, play a match, meet a roadblock, start and stop a mission,
   swim, catch a fish, climb the wall of the football ground, steal a scooter from its rider, see through the character's eyes, hide the mission box, meet the drunks of the night,
   open the report form, follow directions to an address, note down a place with a picture, shoot a series at the range, switch to English, be arrested, ride into a canal; no error may appear.
-- `browser/feasts`: the seven [traditions](../places/traditions.md), a fight at each (people run, no child is hit, all come back), the whip at Easter, sweets at Halloween, midnight on New Year's Eve, the weather key, a boat on the Morava, the autocross, the podium, a rumour from bench to bench, stealing and firing the tank, and the icon on the use button in six situations.
+- `browser/feasts`: the [traditions](../places/traditions.md), a fight at each (people run, no child is hit, all come back), the whip at Easter, sweets at Halloween, midnight on New Year's Eve, the weather key, a boat on the Morava, the autocross, the podium, a rumour from bench to bench, stealing and firing the tank, and the icon on the use button in six situations.
 - `browser/feasts` also drinks at U Čermáka until the lights go out, buys the house, sleeps and watches television, buys at the market and ploughs a field.
 - `browser/feasts` also goes shopping in the COOP: in through the door, pay, and walk out with an unpaid basket.
 - `browser/feasts` also keeps the ball at the feet, plays hockey on Habán, looks for the children at school, enters the south wing and the canteen, drinks with the group at the church, and is caught by the kľakanica.
 - `browser/village`: a second player on a real connection, a gate, doorbells, gossipers, a fight to the ground, beer and blur, both minigames, news, remembered settings.
 
 - `pub`: rules of faraón and chess, positions counted against published numbers, cards of others stay hidden. `friends`: who gets a seat, what a room refuses. `playlist`: which links are YouTube's. `duel`: blows, blocks, combos and the finish of [na férovku](../architecture/fair-fight.md).
-- `browser/friends`: two real browsers play cards, chess and football with each other; the PeerJS service is a stand-in. `browser/fun`: the playlist with a stand-in for YouTube, supporters, the kindergarten, a fair fight won and one given up.
+- `browser/friends`: two real browsers play cards, chess and football and run the fire attack with each other; the PeerJS service is a stand-in. `browser/fun`: the playlist with a stand-in for YouTube, supporters, the kindergarten, a fair fight won and one given up.
+
+- `life`: reputation, the shared knacks, fire attack, wedding, decree of the mayor, courting and election. `browser/life` plays the three new feasts, a courtship and a campaign from beginning to end, each with a hand that never misses: it shows that they can be finished, not how hard they are.
 
 On the first run they found four fast-travel points inside walls.
 
@@ -73,6 +75,8 @@ render, read the canvas. Not covered by tests: draw calls ([Performance](../arch
 
 ## Traps
 
+- Days in tests count feasts: with a new feast in `FEASTS` every fixed day number after it moves (`day: 8` is New Year's Eve since 2026-12-27).
+- Prices follow the reputation, which earlier tests of the same page have changed. Set `respect` before counting money.
 - Now and then a picture taken with `page.screenshot` never comes back although the page answers. Take it again, or read the page instead.
 - Without a graphics card blurred panels, animations and frames eat all time; the browser test switches them off. Remove `DISPLAY` and `WAYLAND_DISPLAY` under WSL.
 - A web server inside a test worker hangs. It runs in the global set-up instead.

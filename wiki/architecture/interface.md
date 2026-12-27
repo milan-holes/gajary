@@ -53,11 +53,12 @@ so the place is exact: metres of the game, latitude and longitude, direction, ad
 
 ## Windows of games
 
-`TableWindow` (`#table-modal`) is one window for faraón, chess, the football lobby and the ladder of [na férovku](fair-fight.md); each game draws only its contents. During a fair fight `body.dueling` hides the usual HUD and shows `#duel`.
+`TableWindow` (`#table-modal`) is one window for faraón, chess, the football lobby, the ladder of [na férovku](fair-fight.md), the [parents, the campaign and the reputation](reputation.md); each game draws only its contents. During a fair fight `body.dueling` hides the usual HUD and shows `#duel`.
 
 ## Parts
 
 - `HudAndStreetView`: radar and full map (drawn once, then reused), money, health, alerts (`showBanner`: a small box in the left column since 2026-12-27, before that large in the middle, where it hid a chase on a phone), fast travel, live Street View panel.
+- The badge under the money shows what the village [thinks](reputation.md#reputation), with a short ▲ or ▼ after a deed; it opens "Ty a dedina".
 - `SettingsPanel`: everything in [`settings.ts`](rendering-performance.md), in tabs by purpose (game, character, music, graphics, controls, online, app, help); online only when the build offers it.
   Its last lines name the author with a link to LinkedIn.
 - `HeroPicker`: portraits and name of [the player's character](people-and-play.md#the-players-character), on the start screen and in the settings.
@@ -70,10 +71,11 @@ so the place is exact: metres of the game, latitude and longitude, direction, ad
 - The start screen offers playing alone or online with the number of players, and asks about analytics if the build has an id.
 - Today's tradition has a sign on the radar and the full map; 📅 opens the calendar.
 - Radar and full map show the part of the world the player is in: the village, the land down to the [Morava](../places/morava.md) with the autocross track, or the land by the [shooting range](../places/shooting-range.md). The place to go next, on a race or with a [rumour](minigames.md#gossipers), is a yellow dot.
+- On a phone held sideways `GamePanel` stands under the row of buttons (2026-12-27; before, they covered its numbers).
 - The match panel takes the place of the mission box while a match runs.
 - The start screen carries the credits of the map data. They are a licence condition and must stay.
 
 ## Keys
 
 W A S D or arrows move, Space jumps and [climbs over walls](people-and-play.md#climbing) or, held, winds up a [shot](people-and-play.md#football), F or E gets in and out, N starts the mission on offer, K skips a mission, X stops it or a match, J hides the mission box, F by a pond [fishes](nature.md) and, held, winds the fish in, or puts on [skates](winter-and-night.md#ice) when it is frozen, Q or the left mouse button strikes, passes or fires the [tank](vehicles.md#the-tank), C goes through the four [views](runtime.md#views) (first person is the second), I the calendar of [traditions](../places/traditions.md), H the horn or bell, T time of day, M the [weather](weather.md), V Street View, B comparison,
-L or the right mouse button kicks, U rings a [doorbell](minigames.md#doorbells), P lists the players [online](online.md), 1 to 6 say a phrase to them, G aerial photo, Y [notes what differs from reality](#noting-what-differs-from-reality) if switched on, O settings, R radio, Tab map.
+L or the right mouse button kicks, U rings a [doorbell](minigames.md#doorbells), P lists the players [online](online.md), 1 to 6 say a phrase to them, G aerial photo, Z [the player and the village](reputation.md#what-is-kept), Y [notes what differs from reality](#noting-what-differs-from-reality) if switched on, O settings, R radio, Tab map.
