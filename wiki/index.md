@@ -39,6 +39,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Own house, market and fields](places/home-market-fields.md): The house in Pivovar one can buy, sleeping, eating and television, the market by the community hall, and ploughing, sowing and reaping with a tractor.
 - [Landmarks](places/landmarks.md): Public buildings, shops and pubs: address, map id, what is special about them and how the game draws them.
 - [River Morava and the autocross](places/morava.md): The land west of the village: river, embankment, harbour with boathouses and boats, cabins, and the autocross track; what is measured and what is invented.
+- [Shooting range](places/shooting-range.md): Strelnica Gajary by the wood in the east: where it is, what was measured from the air, what is invented, and how shooting there works.
 - [Špek](places/spek.md): The waters in the north of the village: fire-water basin, overgrown pond, channel, dam with footbridges; what is measured and what is guessed.
 - [Football ground ŠK Gajary](places/stadium.md): Pitch, court, stand, open shed with tables and club building on Na Riadku and Športová, with exact pitch data, and what was read from which picture.
 - [Streets](places/streets.md): All 15 named streets: length, look, landmarks, stored street picture, and what is still missing on each.
@@ -47,6 +48,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 
 ## How to
 
+- [Another village with this engine](guides/another-village.md): Evaluation of 2026-12-27: what of the game works for another village as it is, what is tied to Gajary, a trial with Jakubov, and what to do in which order.
 - [Correcting the map](guides/correcting-the-map.md): Which list to change when a house, fence, tree, sign or paved area is wrong, and how to rebuild and check.
 - [Releasing](guides/releasing.md): Every deploy is a release: where changes are written down, how a version is made, how the game shows the changelog, and what to check.
 - [Testing](guides/testing.md): Lint, unit tests and the browser tests: what each one checks, how to run them, how to add one, and their traps.

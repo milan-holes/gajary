@@ -59,4 +59,4 @@ High at the church: 844 / 785 (four directions). Memory of the page fell from 22
   Clouds, snow and shorter winter days are laid over it, see [weather](weather.md).
   `indoors` switches to warm, brighter light, because rooms were too dark at night.
 
-The aerial photo of the village is fetched at once; that of the land by the [Morava](../places/morava.md) at zoom 17 and only when the eye comes near (`SatelliteGround.near`).
+The aerial photo of the village is fetched at once; that of the land by the [Morava](../places/morava.md) and the [shooting range](../places/shooting-range.md) (the range itself at 18) at zoom 17 and only when the eye comes near (`SatelliteGround.near`).

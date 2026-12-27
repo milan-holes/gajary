@@ -34,7 +34,7 @@ last, because a lap comes close to itself. A player driven by the test needs abo
 
 Beer costs €2 at the bar of Matelko and at the door of the Fabiš pub; [U Čermáka](../places/enterable-buildings.md) has a landlord and a choice of drinks, Pizzeria Kino food as well (`BarRules.ts`). `Drinking.level` rises by 0.4 a beer, 0.5 a wine and 0.7 a
 borovička, and falls by 0.4 in 55 seconds; Kofola and food take a little off. From 0.7 the picture blurs (a CSS filter on the canvas) and sways, walking and steering drift; from 2.3 the game warns. At 3.1 it gets dark (`Home.blackout`): seven hours later the
-player wakes in their own bed, or without a [house](../places/home-market-fields.md) on the wooden table in front of the church (wish of the user, 2026-12-27; the table is invented), and up to €20 are gone. Driving above 0.4, so from the second beer on, costs a star if a
+player wakes in their own bed, or without a [house](../places/home-market-fields.md) on a bench in front of the church (a real one from the map, `BLACKOUT_BENCH`; a table invented for it was taken away on the user's wish, 2026-12-27), and up to €20 are gone. Driving above 0.4, so from the second beer on, costs a star if a
 police car is within 38 m. With "reduce motion" on the device nothing sways.
 
 ## Gates

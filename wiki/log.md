@@ -74,3 +74,7 @@ Both COOP shops and the butcher have rooms, shelves and tills (Shops.ts, Shoppin
 ## [2026-12-27] code | Ten wishes: numbers, map, church, market, fields, own house
 
 Real house numbers from the register, a big map one can zoom and search (FullMap.ts, MapView.ts, Addresses.ts). Rooms in the church, U Čermáka, Pizzeria Kino and a house for sale with television. Market, two fields, a new Calypso, roofs of Mládežnícka from the aerial photos (SEEN_ROOFS). New pages: home-market-fields, zahorie-dialect. Found by looking: the survey has the sacristy as one strip through the choir, which stood in front of the altar once the church was open. Pages on people and plot fences are still stale: not compared.
+
+## [2026-12-27] code | Shooting range, directions, report mode, bench
+
+Third part of the world in the east with the real shooting range, measured on the orthophoto (ShootingRange.ts, Range.ts). MapMeta.river became a list, MapMeta.beyond. Directions along the streets (Routes.ts, Navigator.ts). Report mode with exact place and pictures (Survey.ts). Evaluation of the engine for other villages with a trial on Jakubov: it built without a change, but with our church. Lesson: a road test that measured from a far corner point hid nothing but looked like a missing roadblock; measure along the stretch itself.

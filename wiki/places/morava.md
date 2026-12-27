@@ -2,7 +2,7 @@
 title: "River Morava and the autocross"
 type: place
 summary: "The land west of the village: river, embankment, harbour with boathouses and boats, cabins, and the autocross track; what is measured and what is invented."
-updated: 2026-12-26
+updated: 2026-12-27
 tracks: [src/world/Morava.ts, src/world/Autocross.ts, src/world/Relief.ts, src/world/Bounds.ts, src/entities/Boats.ts, src/entities/Racers.ts, scripts/build_morava.py, public/data/morava.json]
 ---
 
@@ -14,7 +14,7 @@ x from -4960 to -1340, z from -1960 to 1600. One drives there on the real road o
 ## Data
 
 `scripts/build_morava.py` writes `public/data/morava.json` (0.5 MB) from an extract of Overture Maps, which carries [OpenStreetMap](../sources/openstreetmap.md) data. `joinMorava` adds it to the village map
-when the game starts; `gajary-map.json` stays as it is. `Bounds` knows the outline of both parts (`insideWorld`), and holds back whoever walks out of it.
+when the game starts; `gajary-map.json` stays as it is. `MapMeta.beyond` lists the parts outside the village (since 2026-12-27 also the [shooting range](shooting-range.md)); `Bounds` knows their outlines (`insideWorld`), and holds back whoever walks out of it.
 
 | What | State |
 |---|---|

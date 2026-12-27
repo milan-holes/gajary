@@ -56,7 +56,7 @@ Only 16 street pictures exist, so most windows stay a **guess**. The rules below
 ## Roadblocks
 
 `planRoadBlocks` finds every place where a drivable road leaves the map and puts a police roadblock 13 m before it: 25 on 2026-12-25. Named streets get two cars and two officers, paved
-lanes one of each, field tracks only a barrier. They are invented. Roads that go on into the land by the [Morava](../places/morava.md) have none; those at its far edge do. The [bus](bus-line-260.md) turns before them.
+lanes one of each, field tracks only a barrier. They are invented. Roads that go on into the land by the [Morava](../places/morava.md) and to the [shooting range](../places/shooting-range.md) have none; those at the far edges do, and there only main roads get cars and officers. The [bus](bus-line-260.md) turns before them.
 
 ## Helpers
 
