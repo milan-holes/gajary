@@ -1375,8 +1375,8 @@ class GtaGajaryGame {
     if (!this.paused()) {
       this.updateSimulation(dt, elapsed);
       this.updates.update(dt, this.quiet);
-    }
-    else {
+    } else {
+      this.sound.hush();
       this.touch.release();
       this.stride = 0;
     }

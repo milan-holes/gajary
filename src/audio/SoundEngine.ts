@@ -9,6 +9,7 @@ export class SoundEngine {
   private radioStation = 0; // 0 = off, 1 = Záhorie Synth FM, 2 = Bratislava Club FM
   private noise: AudioBuffer | null = null;
   private radioTimer = 0;
+  private quiet = false;
   private radioStep = 0;
 
   private readonly stationNames = ['', 'Rádio Záhorie FM', 'Bratislava Beats FM'];
@@ -17,6 +18,16 @@ export class SoundEngine {
   public sleep(hidden: boolean): void {
     if (hidden) void this.ctx?.suspend();
     else void this.ctx?.resume();
+  }
+
+  /** The game stands still behind a map or a window: no engine and no siren until it goes on, instead of one tone that never ends. */
+  public hush(): void {
+    if (!this.ctx || this.quiet) return;
+    this.quiet = true;
+    for (const g of [this.engineGain, this.sirenGain]) {
+      g?.gain.cancelScheduledValues(this.ctx.currentTime);
+      g?.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
+    }
   }
 
   public init(): void {
@@ -79,6 +90,7 @@ export class SoundEngine {
 
   public update(dt: number, time: number, inVehicle: boolean, speed: number, wantedLevel: number): void {
     if (!this.ctx || this.ctx.state !== 'running') return;
+    this.quiet = false;
 
     if (this.engineOsc && this.engineGain) {
       const targetGain = inVehicle ? 0.045 + Math.min(0.05, Math.abs(speed) * 0.0016) : 0;
