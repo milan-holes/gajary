@@ -15,7 +15,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Bus line 260](architecture/bus-line-260.md): The red Arriva bus Gajary - Malacky: real stops and streets, the closed driving path, riding along, stopping for people, and what is simplified.
 - [Interface, touch and languages](architecture/interface.md): HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys.
 - [Minigames, beer, gates and gossipers](architecture/minigames.md): Last beer standing, Need for Tractor, autocross, drinking and blurred vision, gates that open, doorbells, and the old ladies on the benches.
-- [Swimming, fishing and animals](architecture/nature.md): Ponds one can swim and fish in, fish, stray dogs, chickens, pigeons, swallows and ducks: rules, places, drawing cost, and what is invented.
+- [Swimming, fishing and animals](architecture/nature.md): Ponds one can swim and fish in, fish, stray dogs, chickens, pigeons, swallows and ducks, and the wild animals of the woods: rules, places, drawing cost, and what is invented.
 - [Installed app, offline play and updates](architecture/offline-app.md): How a build stores itself on the device, how updates are downloaded and applied, what still needs the internet, how to test it.
 - [Online play](architecture/online.md): How players see, meet and hit each other, the counter, what the server stores about them, kick and ban, hosting, limits, and Google Analytics.
 - [People, missions, football, sound](architecture/people-and-play.md): Player's character and name, villagers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and generated sound.
@@ -23,6 +23,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Runtime and main loop](architecture/runtime.md): How the page starts, what main.ts owns, the frame loop, keys, saving of settings, and names the test harness relies on.
 - [Vehicles](architecture/vehicles.md): Vehicle kinds, models near and far, traffic, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the tank, boats, autocross cars, the view from the driver's seat, and how parked vehicles are placed.
 - [Weather and seasons](architecture/weather.md): Rain, snow, clouds and the seasons: when each comes, how snow is laid over every surface, which material flag keeps it off, and what is guessed.
+- [Ice, daily life and the kľakanica](architecture/winter-and-night.md): Frozen ponds with skating and hockey, anglers, school children, people with a bottle at night, and the kľakanica: when each is there, where, and what is invented.
 - [World building](architecture/world-building.md): How map data becomes roads, houses, fences, signs and colliders; which file draws what; how collisions and floors work.
 
 ## Map data

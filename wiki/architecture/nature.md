@@ -1,9 +1,9 @@
 ---
 title: "Swimming, fishing and animals"
 type: architecture
-summary: "Ponds one can swim and fish in, fish, stray dogs, chickens, pigeons, swallows and ducks: rules, places, drawing cost, and what is invented."
+summary: "Ponds one can swim and fish in, fish, stray dogs, chickens, pigeons, swallows and ducks, and the wild animals of the woods: rules, places, drawing cost, and what is invented."
 updated: 2026-12-27
-tracks: [src/world/Lakes.ts, src/entities/WaterLife.ts, src/entities/FishModels.ts, src/gameplay/Fishing.ts, src/entities/Animals.ts, src/entities/Shapes.ts]
+tracks: [src/world/Lakes.ts, src/entities/WaterLife.ts, src/entities/FishModels.ts, src/gameplay/Fishing.ts, src/entities/Animals.ts, src/entities/Shapes.ts, src/entities/Wildlife.ts]
 ---
 
 # Swimming, fishing and animals
@@ -22,6 +22,8 @@ banks carry the same colliders as a pond (`closeCanals` in `GajaryWorld.ts`).
 - Whoever comes from land onto a bridge stays dry; whoever is in the water already swims below it (`PlayerAndPeds.depth`).
 
 - The [Morava](../places/morava.md) (`RIVER`) is deeper, up to 3.2 m, and has a `current` that carries swimmers and boats; both a **guess**. Boats use the water mode `boat` of `resolveCircleCollision`: banks stop them, water does not.
+
+- In winter the ponds [freeze](winter-and-night.md#ice): no water, no fishing, no ducks.
 
 ## Fishing
 
@@ -50,7 +52,16 @@ Kinds, numbers and places are **invented**; nobody counted them. They live only 
 | 12 swallows | Above the player by day | Circle |
 | 18 ducks | Špek, fire-water basin, Habán | Swim away |
 
-No animal can be hurt. Every shape is one instanced mesh (`Copies` in `Shapes.ts`), ten for all animals and two for the fish, so the whole menagerie cost about five draw calls in the measured
+### Woods and banks
+
+`Wildlife.ts`, a wish of the user of 2026-12-27. Roe deer (a buck with two does), a red stag, a sow with four piglets, or a fox: at most three such groups at a time, which come into being 50 to 92 m from the player and go beyond 135 m.
+They live inside the woods of the map by the [Morava](../places/morava.md) and by the [shooting range](../places/shooting-range.md), and only where trees really stand (`cover`), because the outlines also hold clearings.
+
+- They notice a walker at 13 to 24 m, somebody who stands still later, a runner or a car earlier; when one starts, the whole group runs. A shell scares all within 120 m.
+- A sow with young ones does not run: within 8 m she charges, and a hit costs health.
+- Three hamsters live at each of the named ponds and vanish in their burrows when one comes near. The user wanted them by the water; in reality the European hamster lives in dry fields. In winter they sleep.
+
+No animal can be hurt. Every shape is one instanced mesh (`Copies` in `Shapes.ts`), ten for the animals of the village, twelve for the wild ones and two for the fish; the village ones together cost about five draw calls in the measured
 views. Voices come from `SoundEngine.playAnimal`.
 
 See also [People](people-and-play.md) and [World building](world-building.md).

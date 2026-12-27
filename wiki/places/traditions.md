@@ -21,7 +21,7 @@ the code on 2026-12-26 and those sources were not read again. Halloween and New 
 | Silvester | 31 December | 20 to 1:30 | In front of the community hall | [Mulled wine, rockets, countdown](#new-years-eve), [podium](#the-podium) |
 | Pochovávanie basy | Shrove Tuesday | 17 to 23 | [Hall of the culture house](enterable-buildings.md) | Weeps, gets a doughnut |
 
-`Feasts` keeps the one that is on; each is a `Scene` with its cast (`Actor`), built the first time it is needed.
+`Feasts` keeps the one that is on; each is a `Scene` with its cast (`Actor`), built the first time it is needed. The children at school, anglers and night groups of [daily life](../architecture/winter-and-night.md#daily-life) are made the same way.
 
 ## The podium
 

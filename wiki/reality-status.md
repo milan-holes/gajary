@@ -2,7 +2,7 @@
 title: "Real or guessed"
 type: overview
 summary: "For every kind of thing in the village: measured, observed, estimated or guessed, with source and typical error."
-updated: 2026-12-25
+updated: 2026-12-27
 ---
 
 # Real or guessed
@@ -48,6 +48,7 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | Rooms: layout, furniture | **Guess** | Only their use is known | |
 | Downpipes, sills, meter boxes, canopies, aerials, balconies | **Guess** | Fixed per house id | Real only on the houses in the pictures |
 | Ponds Habán: outline, name | Real | OSM | Reeds and depth are a guess |
+| [Skating, hockey, anglers, school children, night groups, kľakanica](architecture/winter-and-night.md) | Invented | | Places named by the user; the ponds, school buildings and benches are the real ones |
 | [Animals and fish](architecture/nature.md) | Invented | | Kinds usual in Slovak villages and ponds; numbers and places are a **guess** |
 | [Špek](places/spek.md): waters, dam, two footbridges | Measured | OSM, orthophoto 2020 | Third bridge, plants and depth are a guess |
 | Houses at two corners of 1. mája and Mládežnícka | Observed | [One picture each](places/streets.md#the-two-photographed-corners) | About 0.5 m along the wall |

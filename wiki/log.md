@@ -82,3 +82,7 @@ Third part of the world in the east with the real shooting range, measured on th
 ## [2026-12-27] ingest | Website of the club ŠSK Gajary
 
 The user allowed its two hosts. The range was rebuilt after the photographs: block walls, chipboard panels, ledges, numbered double frames, 30 booths instead of 10, higher mound. The target in the game was called C 200 but always had the rings of the C 50. Found on the way: boards of the nearer rows hid the farther targets; they are now taken away.
+
+## [2026-12-27] code | Ball control, ice hockey, daily life, wild animals, kľakanica
+
+Seven wishes of the user. The ball is carried at the feet instead of pushed. Ponds freeze in winter with two rinks. Anglers, school children and night groups are scenes without a feast (DailyScene). New page winter-and-night.md. Encyclopaedia Beliana could not be read, so the looks of the kľakanica are invented.

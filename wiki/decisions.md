@@ -11,6 +11,9 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-27, seven wishes:** real [ball control](architecture/people-and-play.md#football) instead of pushing the ball; [skating and hockey](architecture/winter-and-night.md#ice) on Habán and Špek in winter; just a few
+  [other anglers](architecture/winter-and-night.md#daily-life) there; children with bags between the school buildings and on the playground by day; [deer, boar, foxes and hamsters](architecture/nature.md#woods-and-banks); the
+  [kľakanica](architecture/winter-and-night.md#the-kľakanica), who sometimes hunts the player after midnight; and at night groups who drink, sit and chat, mainly at the church, the culture house and U Čermáka.
 - **2026-12-27, five wishes:** the real [shooting range](places/shooting-range.md) with a choice of guns; [directions](architecture/interface.md#directions) to a real address, drawn on the map; after too much drink one wakes on furniture that really
   stands before the church, not on an invented table; a [mode](architecture/interface.md#noting-what-differs-from-reality) to note what differs from reality, with exact place, pictures and words, ending in a GitHub issue; and an
   [evaluation](guides/another-village.md) of the engine for other villages (only the evaluation, no rebuild).
