@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { GajaryWorld } from '../world/GajaryWorld';
 import type { TextureBundle } from '../textures';
+import { apart, effort, paceOf, straight, wayFree } from './Overtaking';
 import type { RoadData } from '../types';
 import { BUS, bikeModel, busModel, carModel, carWheel, simpleBike, simpleCar, type BikeKind, type CarBody } from './VehicleModels';
 import { settings } from '../settings';
@@ -11,16 +12,26 @@ import { Damage } from './Damage';
 import { TANK, TANK_PAINT, TankBody } from './Tank';
 import { HELM, HULL, Wake, buildBoat, float, isBoat, type BoatKind } from './Boats';
 import { BUGGY, BUGGY_SEAT, BUGGY_WHEELS, buildBuggy, stripDown } from './Racers';
+import { veteran, type Veteran, type VeteranKind } from './Veterans';
 import { PADDOCK, onClay } from '../world/Autocross';
 
 export type VehicleKind =
   | 'octavia' | 'felicia' | 'sport' | 'tractor' | 'police' | 'firetruck'
-  | 'fabia' | 'golf' | 'suv' | 'van' | 'bus' | 'tank' | 'buggy' | 'autocross'
+  | 'fabia' | 'golf' | 'suv' | 'van' | 'bus' | 'tank' | 'buggy' | 'autocross' | 'taxi'
+  | OldCar
   | BoatKind
   | BikeKind;
 
+/** Vintage cars of the Fičák; the lorry of the strongmen stays where it is. */
+export type OldCar = Exclude<VeteranKind, 'kamion'>;
+const OLD_CARS: string[] = ['tourer', 'saloon', 'beetle', 'hvan'] satisfies OldCar[];
+const isOldCar = (kind: VehicleKind): kind is OldCar => OLD_CARS.includes(kind);
+const oldCars = new Map<string, Veteran>();
+/** Where the driver of the open one sits: on the right, as before the war. */
+const TOURER_SEAT = { saddle: 0.68, seatZ: -0.62, seatX: -0.3, grip: { x: 0.15, y: 1.12, ahead: 0.5 }, pegs: { x: 0.12, y: 0.5, z: 0.72 } };
+
 export const CAR_BODY: Partial<Record<VehicleKind, CarBody>> = {
-  octavia: 'wagon', police: 'wagon', felicia: 'hatch', fabia: 'hatch', golf: 'hatch', sport: 'coupe', suv: 'suv', van: 'van', autocross: 'hatch',
+  octavia: 'wagon', police: 'wagon', felicia: 'hatch', fabia: 'hatch', golf: 'hatch', sport: 'coupe', suv: 'suv', van: 'van', autocross: 'hatch', taxi: 'wagon',
 };
 
 export interface VehicleSpec {
@@ -124,6 +135,12 @@ const SPECS: Record<VehicleKind, VehicleSpec> = {
   tank: { kind: 'tank', name: 'Tank LT vz. 35', maxSpeed: 12.5, accel: 6.5, turnSpeed: 1.15, width: TANK.width, length: TANK.length, height: TANK.height, maxHp: 900, tracks: true },
   buggy: { kind: 'buggy', name: 'Autokrosová bugina', maxSpeed: 34, accel: 22, turnSpeed: 2.9, width: BUGGY.width, length: BUGGY.length, height: BUGGY.height, maxHp: 150, open: true, dirt: true },
   autocross: { kind: 'autocross', name: 'Škoda Felicia — autokros', maxSpeed: 32, accel: 19, turnSpeed: 2.75, width: 1.8, length: 4.1, height: 1.5, maxHp: 170, dirt: true },
+  taxi: { kind: 'taxi', name: 'Bolt taxi — Škoda Octavia', maxSpeed: 32, accel: 16, turnSpeed: 2.35, width: 1.9, length: 4.5, height: 1.45, maxHp: 110 },
+  // About what such cars could do when they were new; not measured on those of the meeting
+  tourer: { kind: 'tourer', name: 'Predvojnový kabriolet', maxSpeed: 22, accel: 8, turnSpeed: 2.1, width: 1.65, length: 3.9, height: 1.5, maxHp: 80, open: true },
+  saloon: { kind: 'saloon', name: 'Predvojnová limuzína', maxSpeed: 21, accel: 7.5, turnSpeed: 2.1, width: 1.65, length: 3.9, height: 1.7, maxHp: 85 },
+  beetle: { kind: 'beetle', name: 'Volkswagen Chrobák', maxSpeed: 27, accel: 10, turnSpeed: 2.4, width: 1.55, length: 4.05, height: 1.5, maxHp: 95 },
+  hvan: { kind: 'hvan', name: 'Citroën H', maxSpeed: 20, accel: 7, turnSpeed: 1.9, width: 1.95, length: 4.6, height: 2.1, maxHp: 130 },
   // About 50 and 20 km/h: usual for such boats, not measured on any
   motorboat: { kind: 'motorboat', name: 'Motorový čln', maxSpeed: 14.5, accel: 6, turnSpeed: 1.05, ...HULL.motorboat, maxHp: 140, boat: true, open: true },
   skiff: { kind: 'skiff', name: 'Rybársky čln s motorom', maxSpeed: 6, accel: 2.6, turnSpeed: 0.95, ...HULL.skiff, maxHp: 90, boat: true, open: true },
@@ -171,6 +188,11 @@ export interface Vehicle {
   aiSegIdx: number;
   aiDir: number;
   aiPauseTimer: number;
+  /** How fast its driver goes on a clear street. */
+  pace: number;
+  /** Whom it is overtaking, and for how long already; negative seconds: waiting before the next try. */
+  passing: Vehicle | null;
+  passTime: number;
   /** Someone from the village rides it (entities/Riders.ts). */
   ridden?: boolean;
   /** Seconds a rider still keeps to the middle of the street, away from something at its edge. */
@@ -196,6 +218,8 @@ export interface Vehicle {
   helm?: { motor: THREE.Object3D; wheel: THREE.Object3D | null };
   /** Somebody in overall and helmet, for the rivals in a race. */
   pilot?: THREE.Object3D;
+  /** Vintage cars: their paint is in the model, this is its colour. */
+  coat?: number;
   /** Turret, gun and tracks. */
   tank?: TankBody;
   /** Burnt out by a shell: seconds since. Nobody drives it until it has been towed away. */
@@ -222,13 +246,16 @@ const MOUNTING = 0.85;
 const DROWNS = 0.55;
 
 /** Vehicle name in the player's language. */
-export function vehicleName(v: Vehicle): string {
+export const vehicleName = (v: Vehicle): string => kindName(v.spec.kind);
+
+export function kindName(kind: VehicleKind): string {
   const en: Partial<Record<VehicleKind, string>> = {
     tractor: 'Zetor 7211 Tractor', police: 'SLOVAK POLICE — Škoda Patrol', firetruck: 'DHZO Gajary — Tatra Fire Engine',
     babetta: 'Babetta 210 Moped', bicycle: 'Bicycle', scooter: 'Electric scooter', bus: 'ARRIVA — line 260', tank: 'LT vz. 35 Tank', buggy: 'Autocross buggy',
     autocross: 'Škoda Felicia — autocross', motorboat: 'Motorboat', skiff: 'Fishing boat with outboard',
+    tourer: 'Pre-war convertible', saloon: 'Pre-war saloon', beetle: 'Volkswagen Beetle',
   };
-  return tr(v.spec.name, en[v.spec.kind] ?? v.spec.name);
+  return tr(SPECS[kind].name, en[kind] ?? SPECS[kind].name);
 }
 
 export const isVehicleKind = (kind: string): kind is VehicleKind => kind in SPECS;
@@ -279,6 +306,25 @@ class PlateSheet {
 }
 
 let policeTex: THREE.CanvasTexture | null = null;
+let boltTex: THREE.CanvasTexture | null = null;
+/** Side of a Bolt taxi: the name in white on a green patch. Lettering of our own. */
+function boltText(): THREE.CanvasTexture {
+  if (boltTex) return boltTex;
+  const c = document.createElement('canvas');
+  [c.width, c.height] = [256, 96];
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#2f9c62';
+  g.fillRect(0, 0, 256, 96);
+  g.fillStyle = '#ffffff';
+  g.font = 'bold 74px Arial, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('Bolt', 128, 52);
+  boltTex = new THREE.CanvasTexture(c);
+  boltTex.colorSpace = THREE.SRGBColorSpace;
+  return boltTex;
+}
+
 function policeText(): THREE.CanvasTexture {
   if (policeTex) return policeTex;
   const c = document.createElement('canvas');
@@ -461,6 +507,15 @@ export class VehicleSystem {
       v.aiDir = i % 2 === 0 ? 1 : -1;
     }
 
+    // Two green taxis among them: a wish of the user, and rare on purpose
+    for (const [i, name] of ['Hlavná', 'Levárska'].entries()) {
+      const road = trafficRoads.find((r) => r.name === name);
+      if (!road) continue;
+      const seg = Math.floor(road.pts.length / 2) - 1, [x1, z1] = road.pts[seg], [x2, z2] = road.pts[seg + 1];
+      const v = this.spawnVehicle('taxi', x1 + (x2 - x1) * 0.25, z1 + (z2 - z1) * 0.25, Math.atan2(x2 - x1, z2 - z1), 0xf4f5f3, `MA-${801 + i}BT`);
+      Object.assign(v, { aiRoad: road, aiSegIdx: seg, aiDir: 1 });
+    }
+
     // 3. Two Slovak POLÍCIA SR Patrol Cars patrolling Gajary!
     const policeStarts = [
       { x: 165, z: 108, yaw: -1.1 },
@@ -551,6 +606,7 @@ export class VehicleSystem {
       }
       return this.register({ spec, mesh: root, bodyMat, wheels, frontWheels, headlights, taillights, x, z, yaw, wheelR: BUGGY.wheelR, pilot });
     }
+    if (isOldCar(kind)) return this.spawnOldCar(kind, root, bodyMat, headlights, taillights, colorHex, x, z, yaw);
     if (kind === 'tractor') {
       // Classic Red Zetor 7211 Tractor!
       const hood = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.05, 2.2), bodyMat);
@@ -599,6 +655,19 @@ export class VehicleSystem {
       add(m.trim, SHARED.trim);
       add(m.head, headlights);
       add(m.tail, taillights);
+
+      if (kind === 'taxi') {
+        const half = m.shape.wid / 2 + 0.008, mat = new THREE.MeshStandardMaterial({ map: boltText(), roughness: 0.4 });
+        for (const side of [1, -1]) {
+          const door = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.32), mat);
+          door.position.set(side * half, 0.66, 0.35);
+          door.rotation.y = (side * Math.PI) / 2;
+          root.add(door);
+        }
+        const sign = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.17, 0.2), mat);
+        sign.position.set(0, m.shape.roof + 0.09, -0.1);
+        root.add(sign);
+      }
 
       // Slovak POLÍCIA SR livery & flashing red/blue lightbar!
       if (kind === 'police') {
@@ -686,6 +755,31 @@ export class VehicleSystem {
     }
 
     return this.register({ spec, mesh: root, bodyMat, wheels, frontWheels, headlights, taillights, beaconRed, beaconBlue, pilot, x, z, yaw, wheelR: carWheels[carWheels.length - 1].r });
+  }
+
+  /** A vintage car as it stands at the meeting, now with an engine that runs. */
+  private spawnOldCar(kind: OldCar, root: THREE.Group, bodyMat: THREE.MeshStandardMaterial, headlights: THREE.MeshBasicMaterial, taillights: THREE.MeshBasicMaterial, coat: number, x: number, z: number, yaw: number): Vehicle {
+    const key = `${kind}${coat}`, m = oldCars.get(key) ?? veteran(kind, coat), body = new THREE.Mesh(m.body, bodyMat), wheels: THREE.Object3D[] = [], frontWheels: THREE.Object3D[] = [];
+    oldCars.set(key, m);
+    bodyMat.vertexColors = true;
+    bodyMat.color.setHex(0xffffff);
+    body.castShadow = true;
+    root.add(body);
+    for (const [wx, wz] of m.wheels) {
+      const pivot = new THREE.Group(), tyre = new THREE.Mesh(carWheel(m.wheelR), SHARED.trim);
+      pivot.position.set(wx, m.wheelR, wz);
+      tyre.scale.x = 0.7;
+      pivot.add(tyre);
+      root.add(pivot);
+      wheels.push(tyre);
+      if (wz > 0) frontWheels.push(pivot);
+    }
+    for (const s of [-1, 1]) {
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), taillights);
+      lamp.position.set(s * m.width * 0.4, 0.62, -m.length / 2);
+      root.add(lamp);
+    }
+    return this.register({ spec: SPECS[kind], mesh: root, bodyMat, wheels, frontWheels, headlights, taillights, x, z, yaw, wheelR: m.wheelR, coat });
   }
 
   private spawnBike(
@@ -826,6 +920,9 @@ export class VehicleSystem {
       aiSegIdx: 0,
       aiDir: 1,
       aiPauseTimer: 0,
+      pace: paceOf(v.spec.kind, this.nextId, v.spec.cruise),
+      passing: null,
+      passTime: 0,
       ...v,
     };
     // A parked two-wheeler rests on its stand.
@@ -931,7 +1028,7 @@ export class VehicleSystem {
   /** Where and how the player sits on a two-wheeler. */
   public riderSeat(v: Vehicle): Seat | null {
     // Both feet stay on the boards, so the figure is told that it rolls along
-    const helm = isBoat(v.spec.kind) ? HELM[v.spec.kind] : v.spec.kind === 'buggy' ? BUGGY_SEAT : null;
+    const helm = isBoat(v.spec.kind) ? HELM[v.spec.kind] : v.spec.kind === 'buggy' ? BUGGY_SEAT : v.spec.kind === 'tourer' ? TOURER_SEAT : null;
     if (helm) return { ...helm, pose: 'moto', crank: 0, steer: v.steerAngle, turn: v.steerAngle * 0.3, frame: v.mesh, speed: 9, mounted: 1 };
     if (!v.spec.bike) return null;
     const m = bikeModel(v.spec.kind as BikeKind);
@@ -1020,7 +1117,7 @@ export class VehicleSystem {
   public repairAndRepaint(v: Vehicle): void {
     v.hp = v.spec.maxHp;
     this.damage.repair(v);
-    if (!v.isPolice && v.spec.kind !== 'firetruck' && !v.tank) {
+    if (!v.isPolice && v.spec.kind !== 'firetruck' && !v.tank && v.coat === undefined) {
       const palette = [0xef4444, 0x3b82f6, 0x22c55e, 0xf59e0b, 0xec4899, 0xf8fafc, 0x8b5cf6];
       const next = palette[Math.floor(Math.random() * palette.length)];
       v.bodyMat.color.setHex(next);
@@ -1417,6 +1514,39 @@ export class VehicleSystem {
     return drifting;
   }
 
+  /** Where to drive to get past somebody slower, in metres to the right of the middle of the street; `null` in one's own lane. */
+  private overtake(v: Vehicle, slower: Vehicle | null, own: number, dt: number, on: { road: RoadData; bx: number; bz: number; ux: number; uz: number; gone: number }): number | null {
+    const { road, bx, bz, ux, uz, gone } = on, right = (o: { x: number; z: number }) => (o.z - bz) * ux - (o.x - bx) * uz;
+    const ahead = (o: Vehicle) => (o.x - v.x) * ux + (o.z - v.z) * uz - (v.spec.length + o.spec.length) / 2;
+    v.passTime = v.passing ? v.passTime + dt : Math.min(0, v.passTime + dt);
+    const o = v.passing ?? (v.passTime < 0 ? null : slower);
+    if (!o) return null;
+    const stop = (wait: number) => {
+      v.passing = null;
+      v.passTime = -wait;
+      return null;
+    };
+    const gap = ahead(o), side = right(o) - apart(v, o);
+    if (v.passing && (gap < -(v.spec.length + o.spec.length) - 2 || v.passTime > 14 || o.parked || o.sunk !== undefined || Math.hypot(o.x - v.x, o.z - v.z) > 45)) return stop(0);
+    // Room enough beside them without leaving one's lane
+    if (side >= own) return v.passing ? own : null;
+    if (!v.passing || gap > 0.5) {
+      // Not yet beside them: only if the way is free, and still is
+      const need = effort(v, o, gap, v.pace), from = { x: v.x, z: v.z, yaw: Math.atan2(ux, uz), speed: v.speed, spec: v.spec }, least = -(road.width / 2 - v.spec.width / 2 + 0.5);
+      if (!need || side < least || !straight(road.pts, v.aiSegIdx, v.aiDir, gone, need.metres + 4) || !wayFree(from, o, need, right(v) - side, this.moving.filter((q) => q !== v), this.people)) return v.passing ? stop(2) : null;
+    }
+    if (!v.passing) [v.passing, v.passTime] = [o, 0];
+    return side;
+  }
+
+  /** Somebody on foot who wants to go somewhere and can pay for it: a taxi that comes by waits for them, but not for ever. */
+  public passenger: { x: number; z: number } | null = null;
+
+  /** A taxi at work, with its driver at the wheel. */
+  public taxiAt(v: Vehicle | null): v is Vehicle {
+    return v !== null && v.spec.kind === 'taxi' && v.aiRoad !== undefined && !v.isPlayer && v.wreck === undefined;
+  }
+
   private updateTrafficAI(v: Vehicle, dt: number): void {
     const road = v.aiRoad;
     if (!road || road.pts.length < 2) return;
@@ -1427,7 +1557,16 @@ export class VehicleSystem {
       v.speed = THREE.MathUtils.lerp(v.speed, 0, Math.min(1, dt * k));
     };
 
-    let limit = Infinity, around = false;
+    if (v.spec.kind === 'taxi') {
+      const near = this.passenger ? Math.hypot(this.passenger.x - v.x, this.passenger.z - v.z) : Infinity;
+      if (near > 30) v.aiPauseTimer = 0;
+      else if (near < 15 && v.aiPauseTimer < 14) {
+        v.aiPauseTimer += dt;
+        return brake(4);
+      }
+    }
+
+    let limit = Infinity;
     // Nobody is run over: stop in front of whoever is in the way, go round them once there is room
     for (const o of this.people) {
       if (Math.abs(o.x - v.x) > 22 || Math.abs(o.z - v.z) > 22) continue;
@@ -1437,21 +1576,18 @@ export class VehicleSystem {
       limit = Math.min(limit, Math.sqrt(2 * 3.2 * Math.max(0, gap - 1.4)));
     }
 
-    // Wait behind the bus at its stop, keep behind or swing round whoever is slower
+    // Keep behind whoever is slower, also behind the bus at its stop, until there is room to overtake
+    let slower: Vehicle | null = null, nearest = 6 + v.speed * 1.3;
     for (const o of this.moving) {
-      if (o === v || Math.abs(o.x - v.x) > 16 || Math.abs(o.z - v.z) > 16) continue;
-      const p = seen(o), side = Math.abs(p.left);
-      if (o.onLine) {
-        if (Math.abs(o.speed) < v.speed + 1 && p.on > 4 && Math.hypot(p.on, p.left) < 15 && side < 2.4) return brake(5);
-        continue;
-      }
-      const gap = p.on - (v.spec.length + o.spec.length) / 2, along = Math.cos(o.yaw - v.yaw) * o.speed;
-      if (p.on < 0.3 || along > v.speed + 0.5) continue;
-      if (o.spec.bike && !v.spec.bike) {
-        // Cars overtake riders in the middle of the street once there is room beside them
-        if (gap < 12 && side < 3.4 && along > -0.5) around = true;
-        if (gap < 4 && side < 1.1) limit = Math.min(limit, Math.max(1.2, along));
-      } else if (gap < 3 + v.speed * 0.25 && side < (v.spec.width + o.spec.width) * 0.5 + 0.15 && Math.cos(o.yaw - v.yaw) > 0.3) limit = Math.min(limit, Math.max(0, along - 0.4));
+      if (o === v || Math.abs(o.x - v.x) > 36 || Math.abs(o.z - v.z) > 36) continue;
+      const p = seen(o), side = Math.abs(p.left), gap = p.on - (v.spec.length + o.spec.length) / 2, same = Math.cos(o.yaw - v.yaw), along = same * o.speed;
+      const touching = (v.spec.width + o.spec.width) / 2 + 0.2;
+      if (p.on < 0.3) continue;
+      // Somebody overtakes towards us
+      if (same < -0.5 && o.passing && side < touching && gap < 32) limit = Math.min(limit, 3 + Math.max(0, gap - 12) * 0.4);
+      if (same < 0.3) continue;
+      if (same > 0.8 && side < 3.6 && gap < nearest && gap > -1 && !o.puppet) [slower, nearest] = [o, gap];
+      if (side < touching && along < v.speed + 0.5) limit = Math.min(limit, gap < 2 ? Math.max(0, along - 0.6) : along + Math.sqrt(2 * 2.2 * (gap - 2)));
     }
 
     const last = road.pts.length - 1;
@@ -1473,7 +1609,9 @@ export class VehicleSystem {
 
     // Aim at a point a little way ahead in the right-hand lane; two-wheelers keep to the edge
     v.shy = Math.max(0, v.shy - dt);
-    const lane = v.spec.bike ? (v.shy > 0 ? 0.5 : Math.max(0.5, road.width / 2 - 0.7)) : around ? -0.3 : Math.min(1.6, road.width / 4);
+    const own = v.spec.bike ? (v.shy > 0 ? 0.5 : Math.max(0.5, road.width / 2 - 0.7)) : Math.min(1.6, road.width / 4);
+    const beside = this.overtake(v, slower, own, dt, { road, bx, bz, ux, uz, gone });
+    const lane = beside ?? own;
     const ahead = Math.min(len, Math.max(gone, 0) + (v.spec.bike ? 3 + v.speed * 0.5 : 6 + v.speed * 0.5));
     let diff = Math.atan2(bx + ux * ahead - uz * lane - v.x, bz + uz * ahead + ux * lane - v.z) - v.yaw;
     diff = Math.atan2(Math.sin(diff), Math.cos(diff));
@@ -1481,7 +1619,7 @@ export class VehicleSystem {
     v.yaw += THREE.MathUtils.clamp(diff, -2.2 * dt, 2.2 * dt);
     if (v.spec.bike) v.steerAngle = THREE.MathUtils.lerp(v.steerAngle, THREE.MathUtils.clamp(diff * 1.6, -1, 1), Math.min(1, dt * 6));
     // Ease off for bends and turns, or the car circles its next waypoint forever
-    const cruise = (v.spec.cruise ?? 11.5) * Math.max(0.22, 1 - Math.abs(diff) * 0.75);
+    const cruise = v.pace * (v.passing ? 1.2 : 1) * Math.max(0.22, 1 - Math.abs(diff) * 0.75);
     v.speed = THREE.MathUtils.lerp(v.speed, Math.min(limit, cruise), Math.min(1, dt * (limit < cruise ? 5 : v.spec.bike ? 1.2 : 2.5)));
 
     const nx = v.x + Math.sin(v.yaw) * v.speed * dt;
@@ -1490,6 +1628,11 @@ export class VehicleSystem {
     v.x = col.x;
     v.z = col.z;
     if (!col.hit) v.stuck = Math.max(0, v.stuck - dt);
+    else if (v.passing) {
+      // No room after all: back behind the other one
+      v.passing = null;
+      v.passTime = -5;
+    }
     else if (v.ridden && v.stuck < 1.5) {
       // Something at the edge of the street: round it
       v.stuck += dt;

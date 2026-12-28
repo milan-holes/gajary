@@ -2,7 +2,7 @@
 title: "Testing"
 type: guide
 summary: "Lint, unit tests and the browser tests: what each one checks, how to run them, how to add one, and their traps."
-updated: 2026-12-27
+updated: 2026-12-28
 tracks: [tests/**/*.ts, eslint.config.js, vitest.config.ts, vitest.browser.config.ts]
 ---
 
@@ -25,6 +25,7 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `driving`: the same by car for streets and missions; [roadblocks](../architecture/world-building.md#roadblocks) close every road out of the map from side to side.
 - `ground`: wheels of every parked vehicle touch the drawn surface, and no bicycle stands in anything. It reads the finished scenery, not the lookup under test.
 - `riders`: 90 seconds of traffic in which bicycles and scooters keep to their streets and every car gets on; theft and accident; hands on the bar of all four two-wheelers for three body heights.
+- `overtaking`: a car gets past a bicycle and a tractor, but waits for oncoming traffic; the bus gets past a cyclist; three minutes in which nobody touches while overtaking; joggers get on, stay out of houses and do not hold up the cars.
 - `nature`: in and out of three ponds, dry over and wet under the bridges, animals stay where they belong, drunks come only when switched on. `fishing`: the rules, and that every fish can be landed by giving way.
 - `climbing`: which walls are climbed and which not, never through the wall, and most garden fences of the village in both directions. `floors`: storeys as high as real rooms, and split roofs that stay one house.
 - `match`, `fight`: the rules, that each fist arrives at the face, and eight whole matches with fixed dice in which both sides score; the two kits can be told apart.
@@ -46,7 +47,8 @@ The browser test needs Chromium once: `npx playwright install chromium`.
   swim, catch a fish, climb the wall of the football ground, steal a scooter from its rider, see through the character's eyes, hide the mission box, meet the drunks of the night,
   open the report form, follow directions to an address, note down a place with a picture, shoot a series at the range, switch to English, be arrested, ride into a canal; no error may appear.
 - `browser/feasts`: the [traditions](../places/traditions.md), a fight at each (people run, no child is hit, all come back), the whip at Easter, sweets at Halloween, midnight on New Year's Eve, the weather key, a boat on the Morava, the autocross, the podium, a rumour from bench to bench, stealing and firing the tank, and the icon on the use button in six situations.
-- `browser/feasts` also drinks at U Čermáka until the lights go out, buys the house, sleeps and watches television, buys at the market and ploughs a field.
+- `strongman`: the pillars, stones and points, that the arena is free, that each prize comes once, and a vintage car stolen with its owner. `browser/feasts` steals one too and takes a taxi.
+- `browser/feasts` also drinks at U Čermáka until the player is an ape and later passes out, buys the house, sleeps and watches television, buys at the market and ploughs a field.
 - `browser/feasts` also goes shopping in the COOP: in through the door, pay, and walk out with an unpaid basket.
 - `browser/feasts` also keeps the ball at the feet, plays hockey on Habán, looks for the children at school, enters the south wing and the canteen, drinks with the group at the church, and is caught by the kľakanica.
 - `browser/village`: a second player on a real connection, a gate, doorbells, gossipers, a fight to the ground, beer and blur, both minigames, news, remembered settings.
@@ -55,6 +57,8 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `browser/friends`: two real browsers play cards, chess and football and run the fire attack with each other; the PeerJS service is a stand-in. `browser/fun`: the playlist with a stand-in for YouTube, supporters, the kindergarten, a fair fight won and one given up.
 
 - `life`: reputation, the shared knacks, fire attack, wedding, decree of the mayor, courting and election. `browser/life` plays the three new feasts, a courtship and a campaign from beginning to end, each with a hand that never misses: it shows that they can be finished, not how hard they are.
+
+- `pace`: simulated machines (weak card, slow processor, 30 Hz screen), names of graphics cards, and that the changed pieces of the three.js shaders are still there.
 
 On the first run they found four fast-travel points inside walls.
 

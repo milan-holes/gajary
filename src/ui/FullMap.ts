@@ -1,3 +1,4 @@
+import type { Estate } from '../gameplay/Home';
 import { LENGTH, PLOTS, WIDTH, fromPlot } from '../gameplay/FieldRules';
 import { tr } from '../i18n';
 import { TRAVEL } from '../places';
@@ -19,6 +20,8 @@ export interface MapHost {
   navigate: (goal: Goal | null) => void;
   /** Places the player has noted down as wrong. */
   findings: () => Spot[];
+  /** Places for sale, and those the player has bought. */
+  estates: () => Estate[];
   travel: (x: number, z: number, label: string, yaw?: number) => void;
 }
 
@@ -144,7 +147,9 @@ export class FullMap {
     canvas.addEventListener('click', (e) => {
       if (this.gone > 6 || this.pinched) return;
       const p = at(e), w = view.world(p.x, p.y);
-      this.host.navigate(this.host.nav.describe(w.x, w.z));
+      // A tap on the sign of a house for sale leads to its door, not to the street behind the sign
+      const sale = this.host.estates().find((q) => Math.abs(view.px(q.x) - p.x) < 60 && p.y - view.py(q.z) > -34 && p.y - view.py(q.z) < 9 && within(this.part, q.x, q.z));
+      this.host.navigate(sale ? { x: sale.x, z: sale.z, label: tr(sale.sk, sale.en) } : this.host.nav.describe(w.x, w.z));
       this.legend();
       this.redraw();
     });
@@ -341,6 +346,23 @@ export class FullMap {
       text(feast.name, mx(feast.x) + 15, mz(feast.z), '#fde68a');
     }
     for (const f of this.host.findings()) dot(f, 5, '#ef4444');
+    for (const e of this.host.estates()) {
+      if (!within(part, e.x, e.z)) continue;
+      // A sign like the board in front of the house, readable from any distance
+      const words = `${e.own ? tr('TVOJ', 'YOURS') : `${tr('NA PREDAJ', 'FOR SALE')} €${e.price}`}`, x = mx(e.x), y = mz(e.z);
+      ctx.font = 'bold 12px Inter, sans-serif';
+      const w = ctx.measureText(words).width + 14, left = Math.max(4, Math.min(view.w - w - 4, x - w / 2));
+      dot(e, 5, e.own ? '#16a34a' : '#b3202c');
+      ctx.fillStyle = e.own ? '#16a34a' : '#b3202c';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(left, y - 31, w, 20, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(words, left + 7, y - 20.5);
+    }
     if (mark) {
       dot(mark, 8, '#ec4899');
       ctx.font = 'bold 13px Inter, sans-serif';
@@ -395,6 +417,12 @@ export class FullMap {
     const houses = asked ? this.addresses.find(asked) : [];
     if (houses.length) title(tr('DOMY', 'HOUSES'));
     for (const a of houses) button(`🏠 ${a.street || tr('súpisné číslo', 'register number')} ${a.num}${a.reg && a.reg !== a.num ? ` (${a.reg})` : ''}`, () => this.aim(this.house(a)));
+    const estates = asked ? [] : this.host.estates();
+    for (const own of [false, true]) {
+      const list = estates.filter((e) => e.own === own);
+      if (list.length) title(own ? tr('TVOJE', 'YOURS') : tr('NA PREDAJ', 'FOR SALE'));
+      for (const e of list) button(`🧭 ${own ? '🏠' : '🏷️'} ${tr(e.sk, e.en)}${this.address(e)}${own ? '' : ` — €${e.price}`}`, () => this.aim({ x: e.x, z: e.z, label: tr(e.sk, e.en) }), 'estate');
+    }
     const bare = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
     const places = TRAVEL.filter((f) => bare(`${f.sk} ${f.en}`).includes(bare(asked)));
     // Shops, pubs and offices of the map; those one can travel to have a line of their own

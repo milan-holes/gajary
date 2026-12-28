@@ -7,7 +7,7 @@ import { openReport } from './Report';
 import { STATIONS } from '../audio/SoundEngine';
 import type { Playlist } from './Playlist';
 import { ONLINE } from '../online/offered';
-import { autoPreset, onSettings, setSettings, settings, type Quality } from '../settings';
+import { autoPreset, graphicsCard, onSettings, setSettings, settings, softwareDrawing, type Quality } from '../settings';
 
 /** Who made the game. */
 const AUTHOR = { name: 'Milan Holes', url: 'https://www.linkedin.com/in/milanholes/' };
@@ -131,6 +131,8 @@ export class SettingsPanel {
       ['auto', `Automaticky (${auto})`, `Automatic (${auto})`], ['low', 'Nízka', 'Low'], ['medium', 'Stredná', 'Medium'], ['high', 'Vysoká', 'High'],
       ...(settings.quality === 'custom' ? [['custom', 'Vlastná', 'Custom'] as Choice] : []),
     ]);
+    if (softwareDrawing()) this.line(tr('⚠️ Prehliadač kreslí bez grafickej karty. Zapni v jeho nastaveniach hardvérovú akceleráciu, hra bude oveľa plynulejšia.', '⚠️ The browser draws without the graphics card. Switch on hardware acceleration in its settings and the game will run far more smoothly.'));
+    else if (graphicsCard()) this.line(`${tr('Grafická karta', 'Graphics card')}: ${graphicsCard()}`);
     this.slider('view', tr('Dohľad — domy a stromy', 'View distance — houses and trees'), 200, 1300, 50, (v) => `${v} m`);
     this.slider('detail', tr('Dohľad — drobnosti a ozdoby', 'View distance — small details'), 40, 300, 10, (v) => `${v} m`);
     this.slider('carDetail', tr('Podrobné autá do', 'Detailed cars up to'), 15, 90, 5, (v) => `${v} m`);
@@ -139,7 +141,7 @@ export class SettingsPanel {
     this.slider('people', tr('Ľudia v obci', 'People in the village'), 0, 60, 4, String);
     this.slider('lights', tr('Skutočné svetlo lámp v noci', 'Real lamp light at night'), 0, 6, 1, String);
     this.check('fineGround', tr('Jemná letecká snímka na zemi', 'Fine aerial photo on the ground'));
-    this.check('adaptive', tr('Znížiť ostrosť, keď hra seká', 'Lower the sharpness when the game stutters'));
+    this.check('adaptive', tr('Znížiť ostrosť a detaily, keď hra seká', 'Lower sharpness and details when the game stutters'));
     this.check('fps', tr('Ukázať počet snímok za sekundu', 'Show frames per second'));
   }
 
@@ -269,7 +271,7 @@ export class SettingsPanel {
       b.addEventListener('click', () => {
         if (key === 'shadows') setSettings({ shadows: +value as 0 | 1 | 2 });
         else if (key === 'radio') setSettings({ radio: +value });
-        else if (key === 'quality') setSettings({ quality: value as Quality });
+        else if (key === 'quality') setSettings({ quality: value as Quality, managed: '' });
         else setSettings({ [key]: value });
       });
       box.appendChild(b);

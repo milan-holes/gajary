@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { blob, join, paint, stick } from './Shapes';
 
 /** Old vehicles as seen at Gajarský Fičák: kinds and colours after pictures in Gajarské noviny, shapes simplified and drawn from memory of the type. */
-export type VeteranKind = 'tourer' | 'saloon' | 'beetle' | 'hvan' | 'army';
+export type VeteranKind = 'tourer' | 'saloon' | 'beetle' | 'hvan' | 'kamion';
 export interface Veteran { body: THREE.BufferGeometry; wheelR: number; wheels: [number, number][]; length: number; width: number; seat: [number, number, number] }
 
 const BLACK = 0x17181b, CHROME = 0xc6cacf, GLASS = 0x3a4852, LEATHER = 0x6b3f28;
@@ -57,18 +57,18 @@ function hvan(colour: number): Veteran {
   return { body: join(parts), wheelR: 0.35, wheels: [[0.84, 1.42], [-0.84, 1.42], [0.84, -1.35], [-0.84, -1.35]], length: 4.6, width: 1.95, seat: [-0.45, 0.6, 1.2] };
 }
 
-/** Army lorry with bonnet and canvas; the strongman pulls it. */
-function army(): Veteran {
-  const G = 0x4c5a38, CANVAS = 0x5f6646, parts = [
-    box(0.9, 0.2, 6.3, 0, 0.75, 0, BLACK), box(1.2, 0.85, 1.25, 0, 0.95, 2.45, G), blob(0.6, 0.16, 0.66, [0, 1.8, 2.42], G, 12), box(1.05, 0.62, 0.06, 0, 1.05, 3.08, BLACK), box(2.1, 0.16, 0.1, 0, 0.72, 3.25, G),
-    box(2.05, 0.95, 1.35, 0, 0.95, 1.15, G), box(1.96, 0.62, 1.2, 0, 1.9, 1.1, GLASS), box(2.08, 0.1, 1.42, 0, 2.5, 1.12, G),
-    box(2.3, 0.65, 3.6, 0, 1.05, -1.5, G), paint(new THREE.CylinderGeometry(1.15, 1.15, 3.55, 14, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateY(Math.PI / 2).scale(1, 0.95, 1).translate(0, 1.7, -1.5), CANVAS),
+/** Lorry with its cab over the engine and a box behind, of the kind that LIAZ built; the strongmen pull it. Drawn from memory of the type. */
+function kamion(): Veteran {
+  const CAB = 0xd8611f, WALL = 0xf0ece0, STRIPE = 0x1f5fa8, parts = [
+    box(0.9, 0.22, 6.3, 0, 0.72, 0, BLACK), box(2.3, 1.15, 1.75, 0, 0.85, 2.3, CAB), box(2.2, 0.78, 1.55, 0, 2, 2.25, GLASS), box(2.3, 0.2, 1.75, 0, 2.76, 2.3, CAB), box(2.1, 0.3, 0.7, 0, 2.94, 1.95, CAB),
+    box(1.5, 0.42, 0.05, 0, 1.18, 3.18, BLACK), box(1.2, 0.09, 0.06, 0, 1.35, 3.2, CHROME), box(2.3, 0.34, 0.14, 0, 0.5, 3.2, 0x3a3d42),
+    box(2.35, 2.5, 4.5, 0, 0.98, -1.1, WALL), box(2.37, 0.5, 4.52, 0, 1.5, -1.1, STRIPE), box(2.39, 0.1, 4.54, 0, 2.1, -1.1, CAB), box(2.2, 0.12, 0.1, 0, 0.6, -3.3, BLACK),
   ];
   for (const s of [-1, 1]) {
-    parts.push(wing(s * 0.92, 2.35, 0.6, G, 2), blob(0.13, 0.13, 0.08, [s * 0.78, 1.35, 3.05], 0xfff6d8, 9), box(0.06, 0.62, 0.1, s * 1, 1.9, 1.72, G), box(0.06, 0.62, 0.1, s * 1, 1.9, 0.5, G), box(0.04, 0.55, 3.6, s * 1.13, 1.7, -1.5, CANVAS));
+    parts.push(wing(s * 0.98, 2.35, 0.6, BLACK, 1.6), box(0.34, 0.2, 0.05, s * 0.86, 0.9, 3.19, 0xfff6d8), box(0.1, 0.8, 0.12, s * 1.08, 2, 3.02, CAB), box(0.1, 0.8, 0.14, s * 1.08, 2, 1.55, CAB), stick([s * 1.15, 2.5, 3.1], [s * 1.36, 2.4, 3.2], 0.02, 0.02, BLACK), box(0.05, 0.42, 0.2, s * 1.38, 1.98, 3.2, BLACK), box(0.02, 0.04, 1, s * 1.16, 1.6, 2.3, BLACK));
   }
   return { body: join(parts), wheelR: 0.52, wheels: [[0.9, 2.35], [-0.9, 2.35], [0.95, -0.9], [-0.95, -0.9], [0.95, -2.15], [-0.95, -2.15]], length: 6.5, width: 2.35, seat: [-0.5, 1.2, 1] };
 }
 
 export const veteran = (kind: VeteranKind, colour: number): Veteran =>
-  kind === 'tourer' ? prewar(colour, true) : kind === 'saloon' ? prewar(colour, false) : kind === 'beetle' ? beetle(colour) : kind === 'hvan' ? hvan(colour) : army();
+  kind === 'tourer' ? prewar(colour, true) : kind === 'saloon' ? prewar(colour, false) : kind === 'beetle' ? beetle(colour) : kind === 'hvan' ? hvan(colour) : kamion();

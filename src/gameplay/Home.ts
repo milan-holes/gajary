@@ -26,6 +26,16 @@ interface Household {
   track(event: string): void;
 }
 
+/** A place the player can buy. Whatever comes to be for sale belongs into `Home.estates`, then both maps show it. */
+export interface Estate {
+  x: number;
+  z: number;
+  sk: string;
+  en: string;
+  price: number;
+  own: boolean;
+}
+
 /** Seconds until the picture is black, and until it is back. */
 const DARK = 0.9, LIGHT = 2.4;
 
@@ -62,6 +72,13 @@ export class Home {
     lettering(this.board, g, ['NA PREDAJ'], 1.5, 0.42, 0, 1.3, 0, '#f4f1e8', '#b3202c');
     lettering(this.board, g, [`€${HOUSE}`], 1.5, 0.36, 0, 0.94, 0, '#b3202c', '#ffffff');
     this.group.add(this.tv.mesh, this.board);
+  }
+
+  /** What there is to buy, or already belongs to the player, for the maps. */
+  public get estates(): Estate[] {
+    if (!this.plan) return [];
+    const { x, z } = this.plan.board;
+    return [{ x, z, sk: 'Dom na Pivovare', en: 'House in Pivovar', price: HOUSE, own: settings.house }];
   }
 
   public get busy(): boolean {
@@ -152,6 +169,11 @@ export class Home {
         this.lie(bench, bench.up);
       }
     });
+  }
+
+  /** The picture goes dark, `then` happens, and it is light again: for a ride nobody has to watch. */
+  public fade(then: () => void): void {
+    this.nap = { t: 0, then };
   }
 
   private sleep(then: () => void): void {

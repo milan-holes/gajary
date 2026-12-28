@@ -29,6 +29,23 @@ afterAll(async () => {
 const asked = () => page.evaluate(() => (window as unknown as { asked?: string[] }).asked ?? null);
 
 describe('the playlist', () => {
+  it('gives up sharpness when the picture stutters, and says so nowhere else', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game as unknown as { keepPace(dt: number): void; pace: { begin(): void; sharpness: number }; resize(): void; renderer: { domElement: HTMLCanvasElement } };
+      const wide = () => g.renderer.domElement.width;
+      g.pace.begin();
+      g.resize();
+      const before = wide();
+      for (let i = 0; i < 30 * 8; i++) g.keepPace(1 / 30);
+      const slow = wide();
+      g.pace.begin();
+      g.resize();
+      return { before, slow, after: wide() };
+    });
+    expect(r.slow).toBeLessThan(r.before);
+    expect(r.after).toBe(r.before);
+  });
+
   it('collects links, plays them one after the other and asks YouTube for nothing before', async () => {
     await page.evaluate(() => document.querySelector<HTMLElement>('.open-settings')!.click());
     await page.click('#settings-tab-music');

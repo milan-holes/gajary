@@ -58,7 +58,6 @@ html, body {
   padding: 32px 36px;
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.72);
   text-align: center;
-  backdrop-filter: blur(12px);
 }
 
 .splash-badge {
@@ -250,7 +249,6 @@ html, body {
 .glass-panel {
   background: rgba(12, 16, 24, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(8px);
   border-radius: 10px;
 }
 
@@ -402,7 +400,6 @@ html, body {
   padding: 6px 10px;
   border-radius: 8px;
   cursor: pointer;
-  backdrop-filter: blur(6px);
   transition: all 0.14s ease;
 }
 
@@ -430,7 +427,6 @@ html, body {
   border-radius: 10px;
   padding: 10px 14px;
   min-width: 215px;
-  backdrop-filter: blur(6px);
 }
 
 .wanted-stars {
@@ -647,7 +643,6 @@ html, body {
   border-radius: 12px;
   padding: 8px 16px;
   min-width: 145px;
-  backdrop-filter: blur(6px);
 }
 
 .speed-val {
@@ -939,7 +934,6 @@ html, body {
   inset: 0;
   z-index: 70;
   background: rgba(6, 9, 15, 0.82);
-  backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1551,6 +1545,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .touch #nav-text { font-size: 12px; }
 .touch #nav-place { font-size: 11px; }
 .touch #hud:has(#nav-box:not(.hidden)) #feed { bottom: auto; top: calc(232px + env(safe-area-inset-top)); }
+.poi-jump-btn.estate { border-color: #e0525e; color: #ffd9dc; }
 .poi-row { display: flex; gap: 5px; }
 .poi-row > :first-child { flex: 1; }
 

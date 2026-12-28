@@ -1,6 +1,7 @@
 import { CHOICES, type WeatherChoice } from './gameplay/WeatherRules';
 import { tidySongs, type Song } from './audio/YouTube';
 import { tidyName } from './names';
+import { cardLevel, lower, type Tier } from './Pace';
 
 /** Everything the player can configure, kept in the browser. */
 export type Quality = 'auto' | 'low' | 'medium' | 'high' | 'custom';
@@ -32,6 +33,8 @@ export interface Settings extends Detail {
   /** The player has picked the language; otherwise it is Záhoráčtina, by the user's wish. */
   langPicked: boolean;
   quality: Quality;
+  /** What this device has turned out to manage in play; '' while nothing speaks against the first guess. */
+  managed: '' | Tier;
   /** Lower the resolution by itself when the picture stutters. */
   adaptive: boolean;
   touch: 'auto' | 'on' | 'off';
@@ -122,18 +125,45 @@ export const PRESETS: Record<'low' | 'medium' | 'high', Detail> = {
 export const isTouchDevice = (): boolean => matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && !matchMedia('(any-pointer: fine)').matches);
 
 /** What suits this device: phones and weak machines get less. */
-export function autoPreset(): 'low' | 'medium' | 'high' {
+export function autoPreset(managed: '' | Tier = settings.managed): Tier {
+  const guess = guessPreset();
+  return managed ? lower(guess, managed) : guess;
+}
+
+function guessPreset(): Tier {
   const memory = (navigator as { deviceMemory?: number }).deviceMemory ?? 8;
   const cores = navigator.hardwareConcurrency ?? 4;
   if (isTouchDevice()) return memory >= 6 && cores >= 8 ? 'medium' : 'low';
-  return memory < 4 || cores < 4 ? 'low' : memory < 8 || cores < 8 ? 'medium' : 'high';
+  const card = cardLevel(graphicsCard());
+  if (card === 'software') return 'low';
+  return lower(card, memory < 4 || cores < 4 ? 'low' : memory < 8 || cores < 8 ? 'medium' : 'high');
 }
+
+let card: string | null = null;
+/** Name of the graphics card the browser uses, '' if it does not say. It is only looked at here and never sent anywhere. */
+export function graphicsCard(): string {
+  if (card !== null) return card;
+  card = '';
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2', { powerPreference: 'high-performance' });
+    if (gl) {
+      const more = gl.getExtension('WEBGL_debug_renderer_info');
+      card = String(gl.getParameter(more ? more.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '');
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    }
+  } catch {
+    // No WebGL to ask: the start of the game says so itself
+  }
+  return card;
+}
+/** The browser draws with the processor: hardware acceleration is off or does not work. */
+export const softwareDrawing = (): boolean => cardLevel(graphicsCard()) === 'software';
 
 const KEY = 'gta-gajary-settings';
 
 function load(): Settings {
   const base: Settings = {
-    ...PRESETS[autoPreset()], quality: 'auto', lang: 'zah', langPicked: false, adaptive: true, touch: 'auto', sensitivity: 1, fps: false,
+    ...PRESETS[guessPreset()], quality: 'auto', managed: '', lang: 'zah', langPicked: false, adaptive: true, touch: 'auto', sensitivity: 1, fps: false,
     missionBox: true, nightDrunks: false, camera: 'classic',
     hero: 'driver', name: '', spawn: 'church', radio: 0, playlist: [], music: 0.6, day: 0, weather: 'auto', satellite: true, zoom: 1,
     online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestAutocross: 0, bestLap: 0, bestJump: 0, bestBeer: 0, bestShots: '', duel: 0, house: false, survey: false,
@@ -162,7 +192,8 @@ function load(): Settings {
   base.love = Math.max(0, Math.min(100, base.love || 0));
   base.support = Math.max(0, Math.min(100, base.support || 0));
   base.zoom = Math.max(0.55, Math.min(2, base.zoom));
-  if (base.quality !== 'custom') Object.assign(base, PRESETS[base.quality === 'auto' ? autoPreset() : base.quality]);
+  if (!['', 'low', 'medium', 'high'].includes(base.managed)) base.managed = '';
+  if (base.quality !== 'custom') Object.assign(base, PRESETS[base.quality === 'auto' ? autoPreset(base.managed) : base.quality]);
   return base;
 }
 
@@ -176,7 +207,7 @@ export const onSettings = (l: Listener): void => void listeners.push(l);
 export function setSettings(patch: Partial<Settings>): void {
   const next = { ...patch };
   if (next.lang) next.langPicked = true;
-  if (next.quality && next.quality !== 'custom') Object.assign(next, PRESETS[next.quality === 'auto' ? autoPreset() : next.quality]);
+  if (next.quality && next.quality !== 'custom') Object.assign(next, PRESETS[next.quality === 'auto' ? autoPreset(next.managed ?? settings.managed) : next.quality]);
   else if (!next.quality && Object.keys(PRESETS.low).some((k) => k in next)) next.quality = 'custom';
   const changed = (Object.keys(next) as (keyof Settings)[]).filter((k) => next[k] !== settings[k]);
   Object.assign(settings, next);

@@ -6,8 +6,8 @@ export interface Machine { x: number; z: number; yaw: number; speed: number; rid
 export interface Actor { x: number; y: number; z: number; yaw: number; child: boolean; brave: boolean; away: { mood: string; fleeing: number; knockedDown: number } | null }
 /** Private parts of the game the tests look at. */
 interface Game {
-  hud: { showBanner(title: string, sub: string, ms?: number): void };
-  playerPeds: { calmDown(): void; state: { x: number; y: number; z: number; yaw: number; hp: number }; others: (Person & { roamer: boolean; gone: boolean; robbed: number })[]; peds: Person[]; swimming: boolean; depth: number; bed: { x: number; z: number } | null; perch: object | null; arrested: number | null };
+  hud: { toggleFullMap(): void; showBanner(title: string, sub: string, ms?: number): void };
+  playerPeds: { calmDown(): void; guise: { ape?: boolean } | null; state: { x: number; y: number; z: number; yaw: number; hp: number }; others: (Person & { roamer: boolean; gone: boolean; robbed: number })[]; peds: Person[]; swimming: boolean; depth: number; bed: { x: number; z: number } | null; perch: object | null; arrested: number | null };
   fishing: { phase: string; left: number; caught: number; running: boolean };
   keys: Set<string>;
   dayNight: { hour: number; day: number; set(hour: number): void; jump(days: number, hour: number): void };
@@ -25,7 +25,7 @@ interface Game {
   stopMission(): void;
   weather: { sky: string; cover: number };
   weatherNow(dt: number, elapsed: number): void;
-  vehicleSystem: { grip: number; damage: { has(v: Machine): boolean }; vehicles: Machine[]; spawnVehicle(kind: string, x: number, z: number, yaw: number, colour: number, plate: string): Machine };
+  vehicleSystem: { passenger: object | null; grip: number; damage: { has(v: Machine): boolean }; vehicles: Machine[]; spawnVehicle(kind: string, x: number, z: number, yaw: number, colour: number, plate: string): Machine };
   riders: { list: { v: Machine; body: { root: { visible: boolean } } }[] };
   activeVehicle: Machine | null;
   activities: {
@@ -33,7 +33,8 @@ interface Game {
     goal: { x: number; z: number } | null;
     prompt(x: number, z: number): { use: string } | null;
     rides: { on: { left: number; plan: { id: string } } | null; list: { plan: { id: string; x: number; z: number; gate: { x: number; z: number } } }[] };
-    feasts: { now: { feast: { id: string }; cast: Actor[]; calls?: { x: number; z: number; done: boolean }[]; doors?: { x: number; z: number; done: boolean }[]; battery?: { x: number; z: number }; works?: { flying: number }; podium: { playing: string | null; dancing: boolean } | null; use(x: number, z: number): boolean } | null };
+    feasts: { now: { feast: { id: string }; cast: Actor[]; cars?: { kind: string; group: { position: { x: number; z: number }; visible: boolean } }[]; calls?: { x: number; z: number; done: boolean }[]; doors?: { x: number; z: number; done: boolean }[]; battery?: { x: number; z: number }; works?: { flying: number }; podium: { playing: string | null; dancing: boolean } | null; use(x: number, z: number): boolean } | null };
+    ape: number | null;
     drinking: { level: number };
     winter: { skating: boolean; held: boolean; game: { held: boolean; score: [number, number]; left: number } | null };
     klakanica: { mood: string; x: number; z: number; appear(x: number, z: number): void };
@@ -51,7 +52,7 @@ interface Game {
   renderer: { domElement: HTMLCanvasElement };
   swim(): void;
   camera: { position: { x: number; y: number; z: number }; near: number; fov: number };
-  navigator: { goal: { label: string } | null; ahead: [number, number][]; left: number; advice: { text: string } | null };
+  navigator: { stop(): void; start(goal: { x: number; z: number; label: string }, me: { x: number; z: number }, walking: boolean): void; goal: { label: string; x: number; z: number } | null; ahead: [number, number][]; left: number; advice: { text: string } | null };
   updateCamera(dt: number): void;
   cash: number;
   wantedLevel: number;

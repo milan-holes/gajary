@@ -4,7 +4,8 @@ import { touchOn, settings, setSettings } from '../settings';
 import { gendered, heroName } from '../entities/Characters';
 import { Gossips } from '../entities/Gossips';
 import type { Guest, PlayerAndPeds, Speech } from '../entities/PlayerAndPeds';
-import type { Vehicle, VehicleSystem } from '../entities/VehicleSystem';
+import { vehicleName, type Vehicle, type VehicleSystem } from '../entities/VehicleSystem';
+import type { Look } from '../entities/Humanoid';
 import type { SoundEngine } from '../audio/SoundEngine';
 import type { Hint } from '../ui/Icons';
 import type { PanelState } from '../ui/GamePanel';
@@ -42,6 +43,10 @@ import { Range } from './Range';
 import { SchoolSports } from './SchoolSports';
 import { Rides, TICKET, fairOpen, type Steering } from './Rides';
 
+/** An hour of the game in our seconds, and what one is during it. */
+export const APE_TIME = 60;
+const APE: Partial<Look> = { ape: true, height: 1.55, girth: 1 };
+
 /** What the activities need from the game around them. */
 export interface Host {
   cash: number;
@@ -60,6 +65,8 @@ export interface Host {
   /** Put the player into a vehicle, or on the ground at a place. */
   board(v: Vehicle): void;
   place(x: number, z: number, yaw?: number): void;
+  /** On the ground and on their own, wherever they are sitting; `false` while a match, a mission or an arrest will not let them. */
+  alight(): boolean;
   /** The window with those who fight one against one. */
   challenge(): void;
   /** One against one with somebody who has a quarrel with the player. */
@@ -215,7 +222,17 @@ export class Activities {
       giggle: (away) => sound.playGiggle(away),
       crowd: (what, away) => (what === 'clap' ? sound.playClap(away) : sound.playCrowd(what, away)),
       get match() { return host.match; },
-      drink: (strong) => { sound.playDrink(); if (this.drinking.drink(strong)) this.passOut(); },
+      drink: (strong) => { sound.playDrink(); if (this.drinking.drink(strong)) this.tooMuch(); },
+      steal: (kind, colour, x, z, yaw, owner) => {
+        const v = vehicles.spawnVehicle(kind, x, z, yaw, colour);
+        deed('theft');
+        sound.playPickup();
+        host.board(v);
+        if (owner) peds.addRider(owner, x + Math.cos(yaw) * 1.7, z - Math.sin(yaw) * 1.7, yaw, true);
+        host.addWanted(1);
+        host.track('veteran_stolen');
+        host.banner(vehicleName(v), tr('Ukradnuté priamo zo zrazu! Majiteľ beží za tebou.', 'Stolen right from the meeting! The owner is running after you.'), 3000);
+      },
     };
     this.feasts = new Feasts(stage);
     this.dating = new Dating(world, tables, {
@@ -370,8 +387,8 @@ export class Activities {
     this.peds.state.hp = Math.min(100, this.peds.state.hp + hp);
     const over = drinking.drink(strong);
     this.bars.served(dish, drinking.level);
-    if (over) this.passOut();
-    else if (strong > 0 && drinking.level > WARNING) host.banner(tr('UŽ TOHO MÁŠ DOSŤ', 'YOU HAVE HAD ENOUGH'), tr('Ešte trochu a zaspíš, kde stojíš…', 'A little more and you will fall asleep where you stand…'), 2200);
+    if (over) this.tooMuch();
+    else if (strong > 0 && drinking.level > WARNING) host.banner(tr('UŽ TOHO MÁŠ DOSŤ', 'YOU HAVE HAD ENOUGH'), tr('Ešte trochu a už nebudeš človek…', 'A little more and you will not be human any more…'), 2200);
     else if (strong > 0 && drinking.blur(true) > 0) host.banner(`${tr('NA ZDRAVIE!', 'CHEERS!')} ${icon}`, tr('Nejako sa to všetko hýbe…', 'Somehow everything is moving…'), 1700);
     else host.banner(strong > 0 ? `${tr('NA ZDRAVIE!', 'CHEERS!')} ${icon}` : `${tr(sk, en).toUpperCase()} ${icon}`, `- €${price}${hp ? ` • ❤️ + ${hp}` : ''}`, 1200);
     return true;
@@ -395,6 +412,27 @@ export class Activities {
     });
   }
 
+  /** Seconds left as a chimpanzee, `null` for a human being. */
+  public ape: number | null = null;
+
+  /** One too many. In Slovak whoever is drunk "has an ape": here they become one, for an hour of the game, and then the lights go out. */
+  private tooMuch(): void {
+    if (this.ape !== null) return this.sleepItOff();
+    this.ape = APE_TIME;
+    this.drinking.level = 1.3;
+    this.peds.guise = APE;
+    this.peds.changePlayer();
+    this.sound.playScream();
+    this.host.track('ape');
+    this.host.banner(tr('MÁŠ OPICU! 🐒', 'YOU ARE AN APE! 🐒'), tr('A poriadnu. O hodinu odpadneš…', 'One glass too many. In an hour you will pass out…'), 4200);
+  }
+
+  /** Back to human while it is dark. */
+  private sleepItOff(): void {
+    this.ape = null;
+    this.passOut();
+  }
+
   /** One too many: hours later at home, or on a bench in front of the church. */
   private passOut(): void {
     const { host } = this;
@@ -403,6 +441,8 @@ export class Activities {
       const lost = Math.min(host.cash, 20);
       host.cash -= lost;
       this.drinking.level = 1;
+      this.peds.guise = null;
+      this.peds.changePlayer();
       host.setHour(host.hour + 7);
       host.track('blackout');
       host.banner(tr('OKNO', 'BLACKOUT'), settings.house
@@ -500,6 +540,10 @@ export class Activities {
     this.elapsed += dt;
     Object.assign(this.keys, steering);
     this.drinking.update(dt);
+    if (this.ape !== null) {
+      this.ape = Math.max(0, this.ape - dt);
+      if (this.ape === 0 && !this.busy && this.host.alight()) this.sleepItOff();
+    }
     this.peds.drunk = this.drinking.wobble;
     const { host } = this;
     this.world.gates.update(dt, me.x, me.z);
@@ -625,8 +669,14 @@ export class Activities {
     return [...this.bells.speeches().filter((s) => Math.hypot(s.x - me.x, s.z - me.z) < 30), ...this.gossips.speeches(me), ...this.dating.speeches(me), ...this.feasts.speeches(me), ...this.daily.speeches(me), ...this.beer.speeches(), ...this.shopping.speeches(), ...this.range.speeches(), ...this.market.speeches(), ...this.bars.speeches()];
   }
 
+  private apePanel(): PanelState | null {
+    if (this.ape === null) return null;
+    const left = Math.ceil(this.ape);
+    return { title: `🐒 ${tr('Šimpanz', 'Chimpanzee')}`, line: tr(`Odpadneš o ${left} min`, `You pass out in ${left} min`), note: tr('Ujo, ujo! Banány majú v Jednote.', 'Ook, ook! They have bananas at the Jednota.') };
+  }
+
   public panel(): PanelState | null {
-    return this.home.panel() ?? this.winter.panel() ?? this.sports.panel() ?? this.range.panel() ?? this.beer.panel(touchOn()) ?? this.race.panel(touchOn()) ?? this.fields.panel() ?? this.daily.panel() ?? this.gossips.panel() ?? this.rides.panel() ?? this.feasts.panel() ?? this.election.panel();
+    return this.home.panel() ?? this.winter.panel() ?? this.sports.panel() ?? this.range.panel() ?? this.beer.panel(touchOn()) ?? this.race.panel(touchOn()) ?? this.fields.panel() ?? this.daily.panel() ?? this.gossips.panel() ?? this.rides.panel() ?? this.feasts.panel() ?? this.election.panel() ?? this.apePanel();
   }
 
   /** Tables, benches and tractors in the list of places to travel to. */

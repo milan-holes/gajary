@@ -57,8 +57,8 @@ export const FEASTS: Feast[] = [
   {
     id: 'ficak', icon: '🏁', sk: 'Gajarský Fičák', en: 'Gajarský Fičák', dateSk: 'sobota v septembri', dateEn: 'a Saturday in September', from: 9, to: 19, season: 'autumn',
     placeSk: 'pred spoločenským domom', placeEn: 'in front of the community hall', x: 69, z: -13, yaw: -1.2,
-    whatSk: 'Zraz veteránov, o 11:00 spanilá jazda obcou, popoludní Gajarský silák ťahá nákladiak a na pódiu hrajú Duo Yamaha, Tip Top Band a Ilona Csáková. Nasadni do veterána alebo si zmeraj sily.',
-    whatEn: 'A meeting of vintage cars, a parade through the village at 11:00, and in the afternoon the strongman of Gajary pulls a lorry while Duo Yamaha, Tip Top Band and Ilona Csáková play on the podium. Take a seat in a vintage car, or try your strength.',
+    whatSk: 'Zraz veteránov, o 11:00 spanilá jazda obcou, popoludní súťaž Gajarský silák: ťahanie kamióna, Herkulove stĺpy a kamene. Na pódiu hrajú Duo Yamaha, Tip Top Band a Ilona Csáková. Nasadni do veterána, ukradni si ho alebo si zmeraj sily.',
+    whatEn: 'A meeting of vintage cars, a parade through the village at 11:00, and in the afternoon the Strongman of Gajary: pulling a lorry, the pillars of Hercules and stones. Duo Yamaha, Tip Top Band and Ilona Csáková play on the podium. Take a seat in a vintage car, steal one, or try your strength.',
   },
   {
     id: 'svadba', icon: '💍', sk: 'Svadba', en: 'A wedding', dateSk: 'sobota v októbri', dateEn: 'a Saturday in October', from: 13, to: 24, season: 'autumn', sun: [6.9, 18],

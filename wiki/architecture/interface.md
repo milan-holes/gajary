@@ -2,7 +2,7 @@
 title: "Interface, touch and languages"
 type: architecture
 summary: "HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys."
-updated: 2026-12-27
+updated: 2026-12-28
 tracks: [src/ui/HeroPicker.ts, src/ui/HudAndStreetView.ts, src/ui/SettingsPanel.ts, src/ui/TouchControls.ts, src/ui/Icons.ts, src/ui/RealityCheckOverlay.ts, src/i18n.ts, src/style.css, index.html, src/ui/Report.ts, src/ui/News.ts, src/ui/FullMap.ts, src/ui/MapView.ts, src/ui/CalendarPanel.ts, src/gameplay/Navigator.ts, src/gameplay/Routes.ts, src/ui/Survey.ts, src/ui/SurveyStore.ts, src/ui/ReportSender.ts, api/report.ts, server/report.ts, src/world/Addresses.ts]
 ---
 
@@ -30,6 +30,9 @@ The search takes a street and number ("Hlavná 105") and leads there; it also kn
 
 Numbers are the real ones: `num` is the number in the street, `reg` the one in the register of the village, both from the state register by way of [OpenStreetMap](../sources/openstreetmap.md). The plate on a house shows both ("105/67"). That is why the
 municipal office is Hlavná 105, not 67, U Čermáka Hlavná 54 (its [entrance](../places/enterable-buildings.md#u-čermáka); the register says Záhorácka) and the COOP Záhradná 38; earlier texts mixed the two.
+
+**For sale:** `Home.estates` lists what the player can buy, so far the [house in Pivovar](../places/home-market-fields.md). It has a red board with the price on the map, a red € on the radar when it is near, and the first row of the list; a tap leads
+there. Once bought it is green. Wish of the user of 2026-12-28; whatever comes to be for sale later belongs into the same list.
 
 ## Directions
 

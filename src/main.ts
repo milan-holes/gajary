@@ -15,6 +15,7 @@ import { Animals } from './entities/Animals';
 import { Wildlife } from './entities/Wildlife';
 import { Cockpit } from './entities/Cockpit';
 import { Riders } from './entities/Riders';
+import { Runners } from './entities/Runners';
 import { WaterLife } from './entities/WaterLife';
 import { BusLine, type LineStop } from './entities/BusLine';
 import { Football, WINDUP, shotAfter } from './gameplay/Football';
@@ -66,17 +67,21 @@ import { CLINIC, SPAWNS } from './places';
 import { MARKET } from './gameplay/MarketRules';
 import { app, install, later, onApp, restart, startOffline } from './offline';
 import { UpdateWindow } from './ui/UpdateWindow';
+import { fareFor, hoursFor } from './gameplay/Taxi';
 import { CHOICES, SIGN } from './gameplay/WeatherRules';
 import { joinMorava, type MoravaData } from './world/Morava';
 import { joinRange, type RangeData } from './world/ShootingRange';
+import { thriftyLights } from './world/LightShader';
 import { Weather, letItSnow } from './world/Weather';
-import { isTouchDevice, onSettings, setSettings, settings, touchOn, VIEWS, type Settings } from './settings';
+import { lower, Pace, pixelRatio, tierOf } from './Pace';
+import { autoPreset, isTouchDevice, onSettings, setSettings, settings, softwareDrawing, touchOn, VIEWS, type Settings } from './settings';
 
 /** Sign of a vehicle on the button that takes it. */
 const vehicleIcon = (v: Vehicle): Icon => (v.spec.boat ? 'boat' : v.spec.kind === 'buggy' || v.spec.kind === 'autocross' ? 'flag' : v.spec.bike === 'bicycle' || v.spec.bike === 'scooter' ? v.spec.bike : v.spec.bike ? 'motorbike' : v.spec.kind === 'bus' || v.spec.kind === 'tractor' || v.spec.kind === 'tank' ? v.spec.kind : 'car');
 
 // Before the first material is compiled
 letItSnow();
+thriftyLights();
 
 class GtaGajaryGame {
   private renderer!: THREE.WebGLRenderer;
@@ -91,6 +96,7 @@ class GtaGajaryGame {
   private playerPeds!: PlayerAndPeds;
   private bus!: BusLine;
   private riders!: Riders;
+  private runners!: Runners;
   private police!: Police;
   private impacts = new Impacts();
   private cannon!: Cannon;
@@ -146,8 +152,10 @@ class GtaGajaryGame {
   private lastFoot = { x: 0, z: 0 };
   private jumpHeld = false;
   /** Share of the configured resolution that this machine can keep up with. */
-  private sharpness = 1;
-  private pace = { time: 0, frames: 0, slow: 0, fast: 0 };
+  private readonly pace = new Pace();
+  private readonly frames = { time: 0, count: 0 };
+  /** The game itself is changing the quality, not the player. */
+  private adjusting = false;
   private frame = 0;
   private ready = false;
   private missions!: MissionSystem;
@@ -312,7 +320,7 @@ class GtaGajaryGame {
     document.getElementById('fps')!.classList.toggle('hidden', !settings.fps);
     if (!this.renderer) return;
     if (has('pixels', 'adaptive', 'quality')) {
-      this.sharpness = 1;
+      if (!this.adjusting) this.pace.begin();
       this.resize();
     }
     if (has('view')) {
@@ -368,6 +376,8 @@ class GtaGajaryGame {
       const progress = (share: number) => (playBtn.textContent = `${tr('NAČÍTAVAM MAPU...', 'LOADING MAP...')} ${Math.round(share * 90)} %`);
       await this.world.build(progress);
       this.scene.add(this.world.group);
+      // Neither ever moves; what is in them still does
+      this.scene.matrixAutoUpdate = this.world.group.matrixAutoUpdate = false;
 
       this.ears = new Ears(this.sound, this.world);
       this.pub = this.world.bars.find((b) => b.id === 'cermak')?.keeper ?? this.pub;
@@ -385,6 +395,7 @@ class GtaGajaryGame {
       this.playerPeds.addDrunks(this.world.beds);
       this.playerPeds.addOfficers(this.world.roadBlocks.flatMap((b) => b.officers));
       this.riders = new Riders(this.world, this.vehicleSystem, (...who) => this.playerPeds.addRider(...who));
+      this.runners = new Runners(this.world, this.playerPeds);
       this.scene.add(this.playerPeds.group, this.riders.group);
       this.animals = new Animals(this.world, (what, distance) => this.sound.playAnimal(what, distance));
       this.wildlife = new Wildlife(this.world, (what, distance) => this.sound.playAnimal(what, distance), (from) => {
@@ -471,6 +482,8 @@ class GtaGajaryGame {
       mark.classList.toggle('hidden', !settings.survey);
       mark.addEventListener('click', () => this.command('KeyY'));
       this.hud = new HudAndStreetView(mapData, this.world.addresses, this.navigator, {
+        // The map is built before the house is
+        estates: () => (this.activities as Activities | undefined)?.home.estates ?? [],
         onStartMission: () => this.startMission(),
         onSkipMission: () => this.skipMission(),
         onStopMission: () => this.stopMission(),
@@ -543,7 +556,7 @@ class GtaGajaryGame {
 
   private initThree(): void {
     const container = document.getElementById('game-container')!;
-    this.renderer = new THREE.WebGLRenderer({ antialias: !(settings.pixels < 1.3 && window.devicePixelRatio > 2), powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ antialias: !(settings.pixels < 1.3 && window.devicePixelRatio > 2) && !softwareDrawing(), powerPreference: 'high-performance' });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -593,7 +606,7 @@ class GtaGajaryGame {
     // Upright phones would otherwise see a narrow slit
     this.camera.fov = this.fov();
     this.camera.updateProjectionMatrix();
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, settings.pixels) * this.sharpness);
+    this.renderer.setPixelRatio(pixelRatio(w, h, window.devicePixelRatio, settings.pixels, settings.adaptive ? tierOf(settings.quality, autoPreset) : null) * this.pace.sharpness);
     this.renderer.setSize(w, h);
   }
 
@@ -601,33 +614,28 @@ class GtaGajaryGame {
     return (window.innerHeight > window.innerWidth ? 74 : 62) + (settings.camera === 'first' ? 6 : 0);
   }
 
-  /** Count frames, and give up some sharpness while the picture stutters. */
+  /** Count frames, and give up sharpness and details while the picture stutters. */
   private keepPace(dt: number): void {
     if (dt > 0.4) return;
-    const p = this.pace;
+    const p = this.frames;
     p.time += dt;
-    p.frames++;
+    p.count++;
     if (p.time < 1) return;
-    const fps = p.frames / p.time;
-    p.time = p.frames = 0;
-    if (settings.fps) document.getElementById('fps')!.textContent = `${Math.round(fps)} fps · ${this.renderer.info.render.calls} · ${Math.round(this.renderer.info.render.triangles / 1000)}k`;
+    const fps = p.count / p.time;
+    p.time = p.count = 0;
+    if (settings.fps) document.getElementById('fps')!.textContent = `${Math.round(fps)} fps · ${this.renderer.info.render.calls} · ${Math.round(this.renderer.info.render.triangles / 1000)}k · ${this.renderer.domElement.width}×${this.renderer.domElement.height}`;
     if (!settings.adaptive || document.hidden) return;
-    p.slow = fps < 38 ? p.slow + 1 : 0;
-    p.fast = fps > 56 ? p.fast + 1 : 0;
-    if (p.slow >= 3) {
-      p.slow = 0;
-      if (this.sharpness > 0.6) {
-        this.sharpness = Math.max(0.6, this.sharpness * 0.85);
-        this.resize();
-      } else if (settings.quality === 'auto' && fps < 26 && settings.view > 320) {
-        setSettings({ quality: settings.view > 600 ? 'medium' : 'low' });
-        this.hud.showBanner(tr('NIŽŠIE DETAILY', 'LOWER DETAILS'), tr('Hra sekala — zmeníš to v nastaveniach', 'The game stuttered — change it in the settings'), 2600);
-      }
-    } else if (p.fast >= 12 && this.sharpness < 1) {
-      p.fast = 0;
-      this.sharpness = Math.min(1, this.sharpness / 0.92);
-      this.resize();
+    const tier = tierOf(settings.quality, autoPreset) ?? 'low';
+    const advice = this.pace.note(fps, tier, settings.quality === 'auto');
+    if (!advice) return;
+    if (advice.tier) {
+      const less = lower(advice.tier, tier) === advice.tier;
+      this.adjusting = true;
+      setSettings({ quality: 'auto', managed: advice.tier });
+      this.adjusting = false;
+      if (less && this.started) this.hud.showBanner(tr('NIŽŠIE DETAILY', 'LOWER DETAILS'), tr('Hra sekala — zmeníš to v nastaveniach', 'The game stuttered — change it in the settings'), 2600);
     }
+    this.resize();
   }
 
   private startGame(): void {
@@ -635,6 +643,10 @@ class GtaGajaryGame {
     // The start screen has offered the new version already
     if (app.status === 'update') later();
     this.started = true;
+    this.pace.begin();
+    this.resize();
+    // After the welcome, which would cover it
+    if (softwareDrawing()) window.setTimeout(() => this.hud.showBanner(tr('PREHLIADAČ KRESLÍ BEZ GRAFICKEJ KARTY', 'NO GRAPHICS CARD IN USE'), tr('Zapni v prehliadači hardvérovú akceleráciu, inak bude hra sekať', 'Switch on hardware acceleration in the browser, or the game will stutter'), 9000), 5000);
     document.getElementById('splash-screen')!.classList.add('hidden');
     document.getElementById('hud')!.classList.remove('hidden');
 
@@ -1400,6 +1412,34 @@ class GtaGajaryGame {
     return bank ?? { x: v.x - Math.cos(v.yaw) * 1.5, z: v.z + Math.sin(v.yaw) * 1.5 };
   }
 
+  /** What a taxi asks for the way to the goal on the map; `null` without a goal, or without the money. */
+  private get fare(): number | null {
+    if (!this.navigator.goal || this.activeVehicle || this.riding || this.wantedLevel > 0) return null;
+    const euros = fareFor(this.navigator.left);
+    return this.navigator.left > 60 && this.cash >= euros ? euros : null;
+  }
+
+  /** In at the back and out at the goal: nobody has to watch the way, but it takes its time. */
+  private takeTaxi(): void {
+    const { goal, left } = this.navigator, euros = this.fare;
+    if (!goal || euros === null || this.activities.home.busy) return;
+    this.stopMission();
+    this.sound.playPickup();
+    this.activities.home.fade(() => {
+      this.cash -= euros;
+      this.dayNight.set(this.dayNight.hour + hoursFor(left));
+      // Set down at the edge of the street, on the side of the house
+      const on = this.world.index.nearestRoad(goal.x, goal.z, 60, (r) => r.drivable), d = on ? Math.hypot(goal.x - on.x, goal.z - on.z) || 1 : 1, k = on ? Math.min(1, (on.road.width / 2 + 0.7) / d) : 0;
+      const to = on ? this.world.resolveCircleCollision(on.x + (goal.x - on.x) * k, on.z + (goal.z - on.z) * k, 0.5) : this.world.resolveCircleCollision(goal.x, goal.z, 0.5);
+      Object.assign(this.playerPeds.state, { x: to.x, y: this.world.floorHeight(to.x, to.z), z: to.z, yaw: Math.atan2(goal.x - to.x, goal.z - to.z) });
+      this.cameraYaw = this.playerPeds.state.yaw;
+      this.lastFoot = { x: to.x, z: to.z };
+      this.navigator.stop();
+      track('taxi');
+      this.hud.showBanner('BOLT 🚕', `${goal.label} • - €${euros} • ${tr('Päť hviezdičiek!', 'Five stars!')}`, 3000);
+    });
+  }
+
   private toggleEnterExitVehicle(): void {
     if (this.playerPeds.arrested !== null) return;
     if (this.riding) {
@@ -1437,6 +1477,7 @@ class GtaGajaryGame {
       this.playerPeds.state.z,
       6.0
     );
+    if (this.vehicleSystem.taxiAt(nearest) && this.fare) return this.takeTaxi();
     if (nearest) {
       nearest.isPlayer = true;
       const robbed = nearest.ridden === true, stolen = nearest.parked || robbed;
@@ -1496,6 +1537,12 @@ class GtaGajaryGame {
         this.cameraYaw = v.yaw;
         this.sinceLook = 99;
       },
+      alight: () => {
+        if (this.match.running || this.playerPeds.arrested !== null || this.playerPeds.lying || this.knockedOut > 0) return false;
+        this.leaveBus(null);
+        if (this.activeVehicle) this.toggleEnterExitVehicle();
+        return true;
+      },
       challenge: () => this.tables.open(this.duelTable),
       duel: (foe, ended) => this.fightWith(foe, ended),
       place: (x, z, yaw) => {
@@ -1510,7 +1557,7 @@ class GtaGajaryGame {
   private whereabouts(): Place {
     const s = this.playerPeds.state, v = this.activeVehicle ?? this.riding;
     const mode = this.riding ? Mode.bus : v ? Mode.vehicle : this.playerPeds.lying ? Mode.lying : this.playerPeds.chair ? Mode.seated : this.playerPeds.swimming ? Mode.water : Mode.foot;
-    return { x: s.x, y: s.y, z: s.z, yaw: s.yaw, speed: v ? v.speed : this.stride, mode, car: v ? v.spec.kind : '', colour: v ? v.bodyMat.color.getHex() : 0 };
+    return { x: s.x, y: s.y, z: s.z, yaw: s.yaw, speed: v ? v.speed : this.stride, mode, car: v ? v.spec.kind : '', colour: v ? (v.coat ?? v.bodyMat.color.getHex()) : 0 };
   }
 
   /** Speed on foot, metres per second. */
@@ -1590,10 +1637,9 @@ class GtaGajaryGame {
   }
 
   private draw(): void {
-    // The near, soft shadows are renewed every other frame, the wide ones always
-    const soft = settings.shadows === 1;
-    this.renderer.shadowMap.autoUpdate = !soft;
-    if (soft && this.frame++ % 2 === 0) this.renderer.shadowMap.needsUpdate = true;
+    // Shadows are renewed every other frame: drawing them costs as much as half the picture
+    this.renderer.shadowMap.autoUpdate = false;
+    if (this.frame++ % 2 === 0) this.renderer.shadowMap.needsUpdate = true;
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -1664,6 +1710,7 @@ class GtaGajaryGame {
 
     // Whom traffic and bus must not run over
     const onFoot = !this.activeVehicle && !this.riding;
+    this.vehicleSystem.passenger = this.fare === null ? null : this.playerPeds.state;
     this.vehicleSystem.people = [...this.playerPeds.inStreet(onFoot), ...this.online.everybody()];
     this.bus.update(dt, { x: playerX, z: playerZ }, this.riding, {
       horn: () => this.sound.playHorn(),
@@ -1756,6 +1803,8 @@ class GtaGajaryGame {
         if (onGround(playerX, playerZ)) this.hud.showBanner(tr('GÓL!', 'GOAL!'), `ŠK Gajary ${this.match.score[0]} : ${this.match.score[1]} ${tr('Hostia', 'Guests')}`, 2000);
         return;
       }
+      // A ball that rolls in by itself is nobody's goal at the other end of the village
+      if (Math.hypot(playerX - PITCH.x, playerZ - PITCH.z) > 95) return;
       this.glory = 3.4;
       this.cash += 20;
       this.sound.playMissionComplete();
@@ -1782,6 +1831,7 @@ class GtaGajaryGame {
     this.animals.update(dt, around);
     this.wildlife.update(dt, around);
     this.playerPeds.updateNight(dt, this.dayNight.hour);
+    this.runners.update(dt, this.dayNight.hour);
 
     // Wounds close once nobody hits you any more
     this.sinceHurt += dt;
@@ -1886,6 +1936,7 @@ class GtaGajaryGame {
       else if (wet) prompt = this.playerPeds.swimming ? `🏊 ${touchOn() ? tr('Plávaš — beh = rýchlejšie', 'Swimming — run = faster') : tr('Plávaš — [Shift] rýchlejšie', 'Swimming — [Shift] faster')}` : null;
       else if (here) prompt = offer(here.use, here.text);
       else if (standing) prompt = offer('bus', `${tr('Nastúpiť do autobusu 260', 'Board bus 260')} → ${standing.out ? 'Malacky' : 'Garáže'}`);
+      else if (this.vehicleSystem.taxiAt(nearCar) && this.fare !== null) prompt = offer('car', `Bolt → ${this.navigator.goal?.label ?? ''} — €${this.fare}`);
       else if (nearCar) prompt = offer(vehicleIcon(nearCar), `${nearCar.ridden ? tr('Zhodiť jazdca a ukradnúť', 'Pull the rider off and steal') : nearCar.parked ? tr('Ukradnúť', 'Steal') : tr('Nastúpiť', 'Get in')}: ${vehicleName(nearCar)}`);
       else if (this.football.held || this.football.near(playerX, playerZ, 1.3)) {
         jump = shoot;

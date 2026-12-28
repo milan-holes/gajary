@@ -1,9 +1,9 @@
 ---
 title: "People, missions, football, sound"
 type: architecture
-summary: "Player's character and name, villagers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and sound with the own playlist."
-updated: 2026-12-27
-tracks: [src/audio/YouTube.ts, src/ui/Playlist.ts, src/entities/Climbing.ts, src/entities/Stunts.ts, src/entities/Characters.ts, src/entities/Humanoid.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts, src/entities/Drunks.ts, src/gameplay/Fight.ts, src/gameplay/Police.ts, src/entities/Impact.ts, src/gameplay/FootballMatch.ts, src/gameplay/MatchRules.ts, src/ui/Speech.ts]
+summary: "Player's character and name, villagers, joggers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and sound with the own playlist."
+updated: 2026-12-28
+tracks: [src/audio/YouTube.ts, src/ui/Playlist.ts, src/entities/Climbing.ts, src/entities/Stunts.ts, src/entities/Characters.ts, src/entities/Runners.ts, src/entities/Humanoid.ts, src/entities/Ape.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts, src/entities/Drunks.ts, src/gameplay/Fight.ts, src/gameplay/Police.ts, src/entities/Impact.ts, src/gameplay/FootballMatch.ts, src/gameplay/MatchRules.ts, src/ui/Speech.ts]
 ---
 
 # People, missions, football, sound
@@ -16,6 +16,11 @@ rejected the earlier blocky figures.
 
 `PlayerAndPeds` moves the player and the villagers. Height comes from `world.floorHeight`; steps above 0.5 m stop a walker.
 The number of villagers follows the [quality setting](rendering-performance.md). Some also [ride bicycles and scooters](vehicles.md#riders); one who loses theirs goes on as a walker and is removed 130 m away. In ponds the player [swims](nature.md), and in winter [skates](winter-and-night.md#ice).
+
+### Joggers
+
+Wish of the user of 2026-12-28. `Runners` keeps up to five around the player from about 6 to 21 o'clock, fewer at noon and with fewer villagers; how many there are and who they are is a **guess**. They run at 2.7 to 4.3 m/s on the left, 0.75 m beside the
+carriageway, turn into other streets where one ends, and go round an obstacle on the street. Otherwise they are villagers like all others: solid, and one can speak or fight with them. They appear and vanish out of sight, like [riders](vehicles.md#riders).
 
 ## Fights and the drunks in the park
 
@@ -54,6 +59,9 @@ A setting (`nightDrunks`), **off** unless the player switches it on. From 0:00 t
 real people of the village. The choice and the name (at most 20 characters) are settings and stay in the browser. An empty name shows the type.
 With [online play](online.md) the others see both. `drawPortraits` photographs all of them with the game's own renderer at start, so there are no image files. Slovak texts about the player go
 through `gendered('Vystúpil', 'Vystúpila')`.
+
+`Look.ape` turns a figure into a chimpanzee (`Ape.ts`): another body on the same bones, so sitting, driving and fighting go on working, and `knuckle` instead of the usual walk. `PlayerAndPeds.guise` lays it over the chosen character;
+villagers nearby comment on it. When it happens: [drinking](minigames.md#drinking).
 
 ## Missions
 

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Humanoid } from '../../entities/Humanoid';
 import type { Guest, Pedestrian, PlayerAndPeds, Speech } from '../../entities/PlayerAndPeds';
-import type { VehicleSystem } from '../../entities/VehicleSystem';
+import type { VehicleKind, VehicleSystem } from '../../entities/VehicleSystem';
 import type { ColliderBox } from '../../types';
 import type { Hint } from '../../ui/Icons';
 import type { PanelState } from '../../ui/GamePanel';
@@ -27,6 +27,8 @@ export interface FeastHost {
   readonly keys: { x: number; z: number; space: boolean };
   /** One against one with somebody of the feast. */
   duel(foe: Foe, ended: (won: boolean) => void): void;
+  /** The player drives off in this vehicle, which belongs to somebody of the feast; `owner` climbs out and runs after it. */
+  steal(kind: VehicleKind, colour: number, x: number, z: number, yaw: number, owner: Humanoid | null): void;
   /** A mouthful this strong. */
   drink(strong: number): void;
   /** A rocket goes up or bursts there. */
@@ -54,6 +56,8 @@ export interface Actor extends Guest {
   /** Walking speed for the picture. */
   pace: number;
   phase: number;
+  /** Last word on how they hold themselves, after `act`. */
+  pose?: (body: Humanoid, time: number) => unknown;
   /** How far they lean to their right, radians. */
   lean?: number;
 }
@@ -336,6 +340,7 @@ export abstract class Scene<F extends Feast | null = Feast> {
       else if (a.act === 'steer') body.steer();
       else if (a.act === 'up') body.dance(t, true);
       else if (a.act === 'groan') body.weep(t * 0.3);
+      a.pose?.(body, t);
       body.root.position.set(a.x, a.y, a.z);
       body.root.rotation.set(0, a.yaw, a.lean ?? 0);
     }

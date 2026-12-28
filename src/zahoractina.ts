@@ -6,6 +6,10 @@
  * spelling; the written `u` for hard `l` (byua, huava) follows those sources. A native speaker has not read it.
  */
 const WORDS = `
+hviezdičiek=hvjezdiček poslanca=poslanca majiteľ=majitel poriadnu=porádnú hodinu=hodzinu buldozér=buldozér medveď=medvjed kladivo=kuadzivo nakláňaj=nakuáňaj silnejšiemu=silnejšímu stĺpu=stuupu zdvihnúť=zdvihnút
+sila=síua herkulove=herkulove stĺpy=stuupy šesťdesiat=šedesát kíl=kil zabrať=zabrat
+pondelka=pondzelka nestíham=nestíhám jaterniciach=jaternicách predaj=predaj tvoj=tvój tvoje=tvoje
+akceleráciu=akceleráciju sekať=sekat oveľa=ovela plynulejšia=plynulejšá
 podať=podat súťaž=súťaž požiarny=požární hadice=hadzice prúdnicou=prúdnicú čiaru=čáru zhoď=zhoď prúdom=prúdem súťažiť=súťažit zatiahni=zatáhni svadobčanom=svadebčanom únoscami=únoscama odprevaď=odprovoď
 povie=povjé vianocami=vánocama milosť=milost dovezie=dovezé mäsiara=rezníka miešaj=míchaj plň=pluň každému=každému zastavil=zastaviu dediny=dzedziny grázel=grázel grázelka=grázelka chlapec=kuuk
 mami=mami odíď=odejdzi slovo=suovo odtiaľto=odeťto česť=čest napísať=napsat nechcel=nescéu pomáhal=pomáhau pomáhala=pomáhaua nevidí=nevidzí naháňal=naháňau naháňala=naháňaua bláznivá=bláznivá

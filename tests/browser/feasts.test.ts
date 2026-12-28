@@ -480,6 +480,20 @@ describe('customs, rides and what else is new', () => {
     expect(r).toEqual({ outside: 'enter', inside: 'coop', floor: 0.3, taken: 4, till: 'basket', paid: { cash: 94, better: true, left: 0, stars: 0 }, way: 'exit', thief: { room: null, stars: 1 } });
   });
 
+  it('shows on the map what is for sale and leads there', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, row = () => { g.hud.toggleFullMap(); const b = document.querySelector('#fullmap-pois .estate') as HTMLElement, first = document.querySelector('#fullmap-pois button'); return { b, first: first === b, text: b.textContent }; };
+      const sale = row(), { x, z } = g.world.home.board;
+      sale.b.click();
+      const goal = g.navigator.goal!, way = Math.hypot(goal.x - x, goal.z - z);
+      g.navigator.stop();
+      g.hud.toggleFullMap();
+      return { first: sale.first, text: sale.text, way };
+    });
+    expect(r).toMatchObject({ first: true, way: 0 });
+    expect(r.text).toContain('1200');
+  });
+
   it('drinks at U Čermáka until the lights go out: on a bench by the church, or at home for whoever has bought the house', async () => {
     const r = await page.evaluate(() => {
       const g = window.game, s = g.playerPeds.state, { world, activities: a } = g;
@@ -489,11 +503,15 @@ describe('customs, rides and what else is new', () => {
         a.drinking.level = 0;
         go(world.bars[0].spots.find((q) => q.dish === 'spirit')!);
         let glasses = 0, blurred = false;
-        while (!a.home.busy && glasses < 20) { F(); glasses++; blurred ||= g.renderer.domElement.style.filter.includes('blur'); g.swim(); }
-        window.pass(3);
+        while (a.ape === null && glasses < 20) { F(); glasses++; blurred ||= g.renderer.domElement.style.filter.includes('blur'); g.swim(); }
+        const ape = g.playerPeds.guise?.ape === true && !a.home.busy;
+        // An hour of the game later the lights go out
+        window.pass(50);
+        const still = a.ape !== null && g.playerPeds.bed === null;
+        window.pass(15);
         const bed = g.playerPeds.bed, where = world.roomAt(s.x, s.z)?.id ?? null, hour = Math.round(g.dayNight.hour);
         F();
-        return { glasses, blurred, asleep: bed !== null, where, hour, church: Math.hypot(s.x, s.z - 20) < 30, up: g.playerPeds.bed === null && !a.home.busy };
+        return { glasses, blurred, ape, still, human: g.playerPeds.guise === null, asleep: bed !== null, where, hour, church: Math.hypot(s.x, s.z - 20) < 30, up: g.playerPeds.bed === null && !a.home.busy };
       };
       g.cash = 100;
       go(world.home.board);
@@ -522,8 +540,8 @@ describe('customs, rides and what else is new', () => {
       return { poor, table, bought, fed, tv, morning, home: round() };
     });
     expect(r).toEqual({
-      poor: 100, table: { glasses: 5, blurred: true, asleep: true, where: null, hour: 22, church: true, up: true }, bought: 300, fed: true,
-      tv: [true, 'RTVS', 'MARKÍZA'], morning: [1, 7, 100], home: { glasses: 5, blurred: true, asleep: true, where: 'home', hour: 22, church: false, up: true },
+      poor: 100, table: { glasses: 5, blurred: true, ape: true, still: true, human: true, asleep: true, where: null, hour: 23, church: true, up: true }, bought: 300, fed: true,
+      tv: [true, 'RTVS', 'MARKÍZA'], morning: [1, 7, 100], home: { glasses: 5, blurred: true, ape: true, still: true, human: true, asleep: true, where: 'home', hour: 23, church: false, up: true },
     });
   });
 
@@ -751,4 +769,56 @@ describe('customs, rides and what else is new', () => {
   });
 
   it('did all this without an error', () => expect(faults).toEqual([]));
+
+  it('lets the player steal a vintage car from the Fičák, with its owner running behind', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, s = g.playerPeds.state;
+      g.command('KeyI');
+      document.querySelector<HTMLElement>('[data-feast="ficak"]')!.click();
+      g.dayNight.set(14);
+      window.pass(1);
+      const cars = g.activities.feasts.now!.cars!, beetle = cars.find((c) => c.kind === 'beetle')!, { x, z } = beetle.group.position;
+      Object.assign(s, { x: x - 2, z });
+      window.pass(0.3);
+      const hint = g.activities.prompt(s.x, s.z)?.use;
+      g.command('KeyF');
+      window.pass(0.5);
+      const out = { hint, kind: g.activeVehicle?.spec.kind, gone: !beetle.group.visible, stars: g.wantedLevel, owner: g.playerPeds.others.some((p) => p.robbed > 0) };
+      g.keys.add('KeyW');
+      window.pass(2);
+      g.keys.clear();
+      const v = g.activeVehicle!, fast = v.speed > 3;
+      v.speed = 0;
+      g.command('KeyF');
+      g.wantedLevel = 0;
+      g.playerPeds.calmDown();
+      window.pass(0.5);
+      return { ...out, fast, foot: g.activeVehicle === null };
+    });
+    expect(r).toEqual({ hint: 'car', kind: 'beetle', gone: true, stars: 1, owner: true, fast: true, foot: true });
+  });
+
+  it('takes a Bolt taxi to the goal on the map: rare, it stops, and it costs money and time', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, s = g.playerPeds.state, taxis = g.vehicleSystem.vehicles.filter((v) => v.spec.kind === 'taxi'), [taxi] = taxis;
+      const at = (side: number) => ({ x: taxi.x + Math.cos(taxi.yaw) * side, z: taxi.z - Math.sin(taxi.yaw) * side });
+      g.dayNight.set(12);
+      g.cash = 100;
+      // Whichever is further away from where the taxi happens to be
+      const house = [{ x: 385, z: 197, label: 'U Čermáka' }, { x: -390, z: -380, label: 'Fabiš' }].sort((a, b) => Math.hypot(b.x - taxi.x, b.z - taxi.z) - Math.hypot(a.x - taxi.x, a.z - taxi.z))[0];
+      Object.assign(s, at(4));
+      window.pass(0.2);
+      const idle = g.vehicleSystem.passenger;
+      g.navigator.start(house, s, true);
+      Object.assign(s, at(4));
+      window.pass(2);
+      Object.assign(s, at(2.2));
+      window.pass(0.5);
+      const waits = Math.abs(taxi.speed) < 0.6, hour = g.dayNight.hour;
+      g.command('KeyF');
+      window.pass(2.5);
+      return { many: taxis.length, idle, waits, paid: g.cash <= 97 && g.cash > 80, later: g.dayNight.hour > hour + 0.3, near: Math.hypot(s.x - house.x, s.z - house.z) < 45, goal: g.navigator.goal, foot: g.activeVehicle === null, taxi: taxi.isPlayer };
+    });
+    expect(r).toEqual({ many: 2, idle: null, waits: true, paid: true, later: true, near: true, goal: null, foot: true, taxi: false });
+  });
 });

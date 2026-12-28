@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { heroName } from '../../entities/Characters';
 import { Humanoid, villagerLook } from '../../entities/Humanoid';
 import { accordion, bass, inKroj } from '../../entities/Kroj';
 import { join, stick } from '../../entities/Shapes';
+import { kindName } from '../../entities/VehicleSystem';
 import { carWheel } from '../../entities/VehicleModels';
 import { veteran, type Veteran, type VeteranKind } from '../../entities/Veterans';
 import { tr } from '../../i18n';
@@ -15,18 +15,19 @@ import { Course, routeAlong, type P2 } from '../RaceRules';
 import { bunting, grill, tent } from './Props';
 import { fromStage } from './Podium';
 import { Scene, type Actor, type FeastHost } from './Scene';
+import { NAMES, Strongmen, strongLook } from './Strongmen';
 
 /** The lane between the church park and the community hall, where the vehicles stand, from Hlavná to Skuteckého. */
 const LANE: P2[] = [{ x: 50.6, z: 63 }, { x: 52, z: 57.3 }, { x: 66.4, z: -8.4 }, { x: 74.8, z: -47 }];
 /** The drive through the village: out onto Skuteckého, down Gráfova past the church, and back along Hlavná. Streets are real, the route is a guess. */
 const VIA: P2[] = [{ x: 81.7, z: -45.4 }, { x: -20, z: -120 }, { x: 49, z: 68 }];
 /** Colours and kinds as seen in the pictures of the years 2019 to 2023. */
-const CARS: [VeteranKind, number][] = [['tourer', 0x6e1f2a], ['saloon', 0x1c1d21], ['saloon', 0x9a2f38], ['beetle', 0x2f6b46], ['hvan', 0xa9b3b7]];
+const CARS: [Exclude<VeteranKind, 'kamion'>, number][] = [['tourer', 0x6e1f2a], ['saloon', 0x1c1d21], ['saloon', 0x9a2f38], ['beetle', 0x2f6b46], ['hvan', 0xa9b3b7]];
 /** Hour of the drive, and metres between the cars on it. */
 export const DRIVE = 11;
 const GAP = 10.5, PACE = 6.2;
-/** The lorry: metres to pull, hours in which the strongmen are at it, prize, and the time one has to stay under for it. */
-export const PULL = { far: 10, from: 13, to: 18, prize: 120, limit: 30 };
+/** The lorry: metres to pull, and the hours in which the strongmen are at it. */
+export const PULL = { far: 10, from: 13, to: 18 };
 
 export function parade(roads: Parameters<typeof routeAlong>[0]): Course {
   return new Course([...LANE.slice(1), ...routeAlong(roads, VIA), ...LANE]);
@@ -34,7 +35,8 @@ export function parade(roads: Parameters<typeof routeAlong>[0]): Course {
 
 export class Ficak extends Scene {
   public readonly course: Course;
-  private readonly cars: { group: THREE.Group; wheels: THREE.Object3D[]; model: Veteran; s: number; home: { x: number; z: number; yaw: number }; seat: THREE.Object3D; driver: Humanoid | null }[] = [];
+  public readonly cars: { group: THREE.Group; wheels: THREE.Object3D[]; model: Veteran; s: number; home: { x: number; z: number; yaw: number }; seat: THREE.Object3D; driver: Humanoid | null; kind: Exclude<VeteranKind, 'kamion'>; colour: number; gone: boolean }[] = [];
+  public readonly strongmen: Strongmen;
   private readonly lorry = new THREE.Group();
   private readonly lorryWheels: THREE.Object3D[] = [];
   private readonly grip = new THREE.Object3D();
@@ -72,11 +74,11 @@ export class Ficak extends Scene {
       const s0 = this.lane(FRONT) - i * ROW, p = this.course.point(s0, 3.3);
       const home = { x: p.x, z: p.z, yaw: p.yaw };
       this.group.add(group);
-      this.cars.push({ group, wheels, model, s: s0, home, seat, driver: null });
+      this.cars.push({ group, wheels, model, s: s0, home, seat, driver: null, kind, colour, gone: false });
       const s = Math.sin(home.yaw), c = Math.cos(home.yaw), l = model.length / 2 - 0.3;
       this.wall(home.x - s * l, home.z - c * l, home.x + s * l, home.z + c * l, model.width - 0.1, 1.5);
     });
-    this.lorryWheels.push(...build(veteran('army', 0), this.lorry));
+    this.lorryWheels.push(...build(veteran('kamion', 0), this.lorry));
     const at = this.course.point(this.lane(12), -2.4);
     this.lorry.position.set(at.x, 0, at.z);
     this.lorry.rotation.y = at.yaw;
@@ -103,6 +105,11 @@ export class Ficak extends Scene {
     });
     this.group.add(kit.build(1, true));
     this.raisePodium();
+    this.strongmen = new Strongmen(host, {
+      actor: (...a) => this.actor(...a), wall: (...a) => this.wall(...a), hold: (...a) => this.hold(...a), free: () => this.free(), reward: (title, text, euros) => this.reward(title, text, euros),
+      open: () => host.hour >= PULL.from && host.hour < PULL.to,
+    });
+    this.group.add(this.strongmen.group);
   }
 
   /** Where the first car comes to rest again: the same spot, one lap later. */
@@ -144,8 +151,10 @@ export class Ficak extends Scene {
     v(10, 72.8, -22, -1.6, 'chat');
     v(11, 70.6, -8.6, -2.2, 'clap');
     const s = this.start;
-    this.strong = this.actor(new Humanoid({ ...villagerLook(620), height: 1.9, girth: 1.35, top: 0x1d1f24, sleeves: 'short', bottoms: 0x30343a, lower: 'shorts', hairStyle: 'bald', beard: true }), s.x, s.z, s.yaw, 'stand');
+    this.strong = this.actor(strongLook(0), s.x, s.z, s.yaw, 'stand');
+    this.strongmen.people();
     for (const [i, c] of this.cars.entries()) {
+      if (c.gone) continue;
       c.driver = new Humanoid({ ...villagerLook(630 + i * 2), hairStyle: 'cap', lap: true });
       c.driver.root.position.set(c.model.seat[0], c.model.seat[1], c.model.seat[2]);
       c.group.add(c.driver.root);
@@ -185,9 +194,10 @@ export class Ficak extends Scene {
     this.host.place(to.x, to.z, yaw);
   }
 
-  protected step(dt: number, hour: number): void {
+  protected step(dt: number, hour: number, me: { x: number; z: number }): void {
     if (!this.cast.length) {
       this.strong = null;
+      this.strongmen.gone();
       for (const c of this.cars) if (c.driver) {
         c.group.remove(c.driver.root);
         c.driver.dispose();
@@ -197,19 +207,23 @@ export class Ficak extends Scene {
     if (!this.driven && hour >= DRIVE && hour < DRIVE + 1) this.depart();
     if (this.out !== null) this.out += dt;
     let coming = 0;
+    let front: (typeof this.cars)[number] | null = null;
     this.cars.forEach((c, i) => {
+      if (c.gone) return;
+      const before = front;
+      front = c;
       let at = { ...c.home }, speed = 0;
       if (this.out !== null) {
         // One after the other: each waits until the one in front is far enough ahead
         const go = Math.max(0, this.out - i * 0.9), left = this.finishAt - i * ROW - c.s;
-        speed = Math.min(PACE * Math.min(1, go / 3), Math.max(0, i ? (this.cars[i - 1].s - c.s - GAP * 0.62) * 1.2 : PACE), Math.max(0, left * 0.9 + 0.05));
+        speed = Math.min(PACE * Math.min(1, go / 3), Math.max(0, before ? (before.s - c.s - GAP * 0.62) * 1.2 : PACE), Math.max(0, left * 0.9 + 0.05));
         if (left > 0.3) coming++;
         c.s += speed * dt;
         // Out of the row and back into it; on the streets in the right-hand lane
         const k = Math.min(1, go / 4), end = Math.max(0, Math.min(1, 1 - left / 18));
         at = this.course.point(c.s, 3.3 * (1 - k) + -1.35 * k * (1 - end) + 3.3 * end);
-        const before = this.course.point(c.s - 1.6), after = this.course.point(c.s + 2.2);
-        at.yaw = Math.atan2(after.x - before.x, after.z - before.z);
+        const tail = this.course.point(c.s - 1.6), nose = this.course.point(c.s + 2.2);
+        at.yaw = Math.atan2(nose.x - tail.x, nose.z - tail.z);
       }
       c.group.position.set(at.x, this.host.world.floorHeight(at.x, at.z), at.z);
       const turn = Math.atan2(Math.sin(at.yaw - c.group.rotation.y), Math.cos(at.yaw - c.group.rotation.y));
@@ -224,8 +238,9 @@ export class Ficak extends Scene {
         this.walls[i].off = false;
       }
     }
-    for (const w of this.walls.slice(0, this.cars.length)) if (this.out !== null) w.off = true;
+    this.cars.forEach((c, i) => (this.walls[i].off = this.out !== null || c.gone));
     this.haul(dt, hour);
+    this.strongmen.update(dt, me);
   }
 
   /** The lorry. When the player is not at it, the strongman pulls it out and it is rolled back again. */
@@ -241,7 +256,7 @@ export class Ficak extends Scene {
       mine.far = Math.min(PULL.far, mine.far + mine.v * dt);
       [far, v] = [mine.far, mine.v];
       if (mine.far >= PULL.far) this.finish(mine.time);
-      else if (mine.time > 75) this.finish(null);
+      else if (mine.time > 60) this.finish(null);
     } else if (hour >= PULL.from && hour < PULL.to) {
       far = show < 22 ? (show / 22) * PULL.far : show < 30 ? PULL.far : Math.max(0, 1 - (show - 30) / 8) * PULL.far;
       v = idle ? 0 : show < 22 ? 0.45 : show < 30 ? 0 : -1.2;
@@ -262,11 +277,7 @@ export class Ficak extends Scene {
     this.host.peds.perched = null;
     const s = Math.sin(this.start.yaw), c = Math.cos(this.start.yaw), to = this.host.world.resolveCircleCollision(this.start.x + s * 18.5 - c, this.start.z + c * 18.5 + s, 0.5);
     this.host.place(to.x, to.z, this.start.yaw);
-    if (time === null) return this.host.banner(tr('NEPOHOL SA…', 'IT WOULD NOT MOVE…'), tr('Skús to znova po porcii guláša', 'Try again after a plate of goulash'), 2600);
-    const won = time <= PULL.limit;
-    if (won) this.host.earn(PULL.prize);
-    this.host.sound(won ? 'done' : 'chime');
-    this.host.banner(won ? tr('GAJARSKÝ SILÁK! 💪', 'STRONGMAN OF GAJARY! 💪') : tr('DOTIAHNUTÉ!', 'PULLED ALL THE WAY!'), `${heroName()} · ${time.toFixed(1)} s${won ? ` • + €${PULL.prize}` : ` • ${tr(`na cenu treba pod ${PULL.limit} s`, `the prize is for less than ${PULL.limit} s`)}`}`, 4000);
+    this.strongmen.finish('truck', time);
   }
 
   private atRope(x: number, z: number): boolean {
@@ -274,14 +285,33 @@ export class Ficak extends Scene {
     return this.pull === null && this.host.hour >= PULL.from && this.host.hour < PULL.to && Math.hypot(p.x - x, p.z - z) < 3.4;
   }
 
+  /** The first car takes a passenger along on the parade. */
   private atCar(x: number, z: number): boolean {
     const p = this.cars[0].group.position;
-    return !this.driven && Math.hypot(p.x - x, p.z - z) < 3.6;
+    return !this.driven && !this.cars[0].gone && Math.hypot(p.x - x, p.z - z) < 3.6;
+  }
+
+  /** Any of them can be stolen, also out of the parade; from the first one only once it has been round. */
+  private loot(x: number, z: number): (typeof this.cars)[number] | null {
+    return this.cars.find((c, i) => !c.gone && (i > 0 || this.driven) && Math.hypot(c.group.position.x - x, c.group.position.z - z) < 3.2) ?? null;
+  }
+
+  private steal(c: (typeof this.cars)[number]): void {
+    // Out of the row at once: between two parked cars nobody gets away
+    const { x, z } = this.out === null ? this.course.point(c.s, 0.5) : c.group.position, owner = c.driver;
+    c.gone = true;
+    c.group.visible = false;
+    if (owner) c.group.remove(owner.root);
+    c.driver = null;
+    this.walls[this.cars.indexOf(c)].off = true;
+    this.host.steal(c.kind, c.colour, x, z, c.group.rotation.y, owner);
   }
 
   public prompt(x: number, z: number): Hint | null {
     if (this.atRope(x, z)) return { use: 'muscle', text: tr('Gajarský silák — potiahnuť nákladiak', 'Strongman of Gajary — pull the lorry') };
-    return this.atCar(x, z) ? { use: 'car', text: tr('Nasadnúť a ísť na spanilú jazdu', 'Get in and join the parade') } : null;
+    if (this.atCar(x, z)) return { use: 'car', text: tr('Nasadnúť a ísť na spanilú jazdu', 'Get in and join the parade') };
+    const c = this.loot(x, z);
+    return c ? { use: 'car', text: `${tr('Ukradnúť veterána', 'Steal the vintage car')}: ${kindName(c.kind)}` } : this.strongmen.prompt(x, z);
   }
 
   public use(x: number, z: number): boolean {
@@ -304,7 +334,12 @@ export class Ficak extends Scene {
       this.host.banner(tr('GAJARSKÝ SILÁK', 'STRONGMAN OF GAJARY'), touchOn() ? tr('Ťukaj na skok, ako vládzeš!', 'Tap jump as fast as you can!') : tr('Stláčaj [Space], ako vládzeš!', 'Hit [Space] as fast as you can!'), 2600);
       return true;
     }
-    if (!this.atCar(x, z)) return false;
+    const c = this.atCar(x, z) ? null : this.loot(x, z);
+    if (c) {
+      this.steal(c);
+      return true;
+    }
+    if (!this.atCar(x, z)) return this.strongmen.use(x, z);
     this.aboard = true;
     this.host.peds.perch = this.cars[0].seat;
     this.depart();
@@ -314,28 +349,29 @@ export class Ficak extends Scene {
 
   /** Space or the jump button. */
   public heave(): void {
-    if (!this.pull) return;
+    if (!this.pull) return this.strongmen.press();
     this.pull.v = Math.min(1.1, this.pull.v + 0.17);
     if (Math.random() < 0.25) this.host.sound('heave');
   }
 
   public get pressing(): Hint | null {
-    return this.pull && { use: 'muscle', text: tr('Ťahať', 'Pull') };
+    return this.pull ? { use: 'muscle', text: tr('Ťahať', 'Pull') } : this.strongmen.pressing;
   }
 
   public get busy(): boolean {
-    return this.aboard || this.pull !== null;
+    return this.aboard || this.pull !== null || this.strongmen.active;
   }
 
   public leave(): void {
     if (this.aboard) this.getOff();
     if (this.pull) this.finish(null);
+    if (this.strongmen.active) this.strongmen.stop(true);
   }
 
   public panel(): PanelState | null {
     const key = touchOn() ? '🚪' : '[F]';
-    if (this.pull) return { title: `💪 ${tr('Gajarský silák', 'Strongman of Gajary')}`, line: `${this.pull.far.toFixed(1)} / ${PULL.far} m · ${this.pull.time.toFixed(1)} s`, note: `${touchOn() ? tr('Ťukaj na skok!', 'Tap jump!') : tr('Stláčaj [Space]!', 'Hit [Space]!')} · ${key} ${tr('vzdať', 'give up')}` };
-    if (!this.aboard) return null;
+    if (this.pull) return { title: `🚚 ${tr(...NAMES.truck)}`, line: `${this.pull.far.toFixed(1)} / ${PULL.far} m · ${this.pull.time.toFixed(1)} s`, note: `${touchOn() ? tr('Ťukaj na skok!', 'Tap jump!') : tr('Stláčaj [Space]!', 'Hit [Space]!')} · ${key} ${tr('vzdať', 'give up')}` };
+    if (!this.aboard) return this.strongmen.panel();
     return { title: `🚗 ${tr('Spanilá jazda', 'The parade')}`, line: `${Math.max(0, Math.round(this.finishAt - this.cars[0].s))} m`, note: `${tr('Mávaj Gajaranom', 'Wave to the villagers')} · ${key} ${tr('vystúpiť', 'get off')}` };
   }
 
@@ -346,15 +382,20 @@ export class Ficak extends Scene {
       { who: trader, text: tr('Paprika, paradajky, všetko z našej záhrady!', 'Peppers, tomatoes, all from our own garden!') }, { who: cook, text: tr('Guláš je hotový, kto si dá?', 'The goulash is ready, who wants some?') },
       { who: this.cast[14], text: hour < DRIVE ? tr('O jedenástej ide spanilá jazda!', 'The parade sets off at eleven!') : tr('Tá Praga má viac rokov ako môj dedo!', 'That Praga is older than my grandfather!') },
       { who: this.cast[15], text: hour < PULL.from ? tr('Poobede sa ťahá nákladiak.', 'They pull the lorry in the afternoon.') : tr('Ťahaj! Ťahaj!', 'Pull! Pull!') },
+      ...(hour >= PULL.from && hour < PULL.to ? this.strongmen.lines() : []),
     ].filter((l) => l.who);
   }
 
   public close(): void {
     this.leave();
+    this.strongmen.close();
     if (this.out !== null) this.host.vehicles.closeStreets(false);
     Object.assign(this, { out: null, driven: false, pull: null });
     for (const [i, c] of this.cars.entries()) {
       c.s = this.lane(FRONT) - i * ROW;
+      // Whoever lost their car has another one next year
+      c.gone = false;
+      c.group.visible = true;
       if (!c.driver) continue;
       c.group.remove(c.driver.root);
       c.driver.dispose();

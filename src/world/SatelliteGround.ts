@@ -26,6 +26,20 @@ function tileYToLat(ty: number, z: number): number {
 /** From this far on a block of the photograph is fetched; what lies outside the village is only loaded for whoever goes there. */
 const FETCH = 700;
 
+/** Blocks whose picture has to go to the graphics card. One at a time: each is four megabytes, and dozens at once stop the game. */
+const uploads: (() => void)[] = [];
+let sending = 0;
+function send(upload: () => void): void {
+  uploads.push(upload);
+  if (sending) return;
+  sending = window.setInterval(() => {
+    uploads.shift()?.();
+    if (uploads.length) return;
+    clearInterval(sending);
+    sending = 0;
+  }, 70);
+}
+
 export class SatelliteGround {
   public readonly group = new THREE.Group();
   private tilesLoaded = 0;
@@ -140,13 +154,17 @@ export class SatelliteGround {
     // and a block without any gives way to the drawn ground beneath.
     let timer = 0;
     const refresh = () => {
-      if (timer) return;
+      if (timer && left > 0) return;
+      window.clearTimeout(timer);
+      // A slow connection shows what is there after a while; otherwise the block goes up once, when it is complete
       timer = window.setTimeout(() => {
         timer = 0;
-        tex.needsUpdate = true;
-        // Complete: once it is on the graphics card, the copy in main memory can go
-        if (left === 0) tex.onUpdate = () => { canvas.width = canvas.height = 1; };
-      }, 400);
+        send(() => {
+          tex.needsUpdate = true;
+          // Complete: once it is on the graphics card, the copy in main memory can go
+          if (left === 0) tex.onUpdate = () => { canvas.width = canvas.height = 1; };
+        });
+      }, left > 0 ? 2500 : 0);
     };
     for (let i = 0; i < block; i++) {
       for (let j = 0; j < block; j++) {

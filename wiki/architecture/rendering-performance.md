@@ -2,8 +2,8 @@
 title: "Rendering and performance"
 type: architecture
 summary: "Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls."
-updated: 2026-12-27
-tracks: [src/world/StaticScene.ts, src/world/SatelliteGround.ts, src/world/DayNight.ts, src/settings.ts]
+updated: 2026-12-28
+tracks: [src/world/StaticScene.ts, src/world/SatelliteGround.ts, src/world/DayNight.ts, src/world/LightShader.ts, src/settings.ts, src/Pace.ts]
 ---
 
 # Rendering and performance
@@ -22,7 +22,7 @@ memory; as a result geometry can no longer be read back.
 
 ## Presets
 
-`src/settings.ts` holds `PRESETS` (low, medium, high) and `autoPreset()`: phones get low or medium, computers by memory and cores.
+`src/settings.ts` holds `PRESETS` (low, medium, high) and `autoPreset()`: phones get low or medium, computers by graphics card, memory and cores.
 Changing a single value makes the quality "custom". Settings are stored under `gta-gajary-settings` in the browser.
 
 | | Low | Medium | High |
@@ -30,8 +30,26 @@ Changing a single value makes the quality "custom". Settings are stored under `g
 | View distance | 320 m | 600 m | 1,300 m |
 | Small things | 70 m | 130 m | 260 m |
 | Shadows | off | near, soft | wide, fine |
+| Most pixels, if adjusting is on | 1.44 M | 2.3 M | 3.69 M |
 | Lamps that really shine | 0 | 2 | 4 |
 | Villagers | 16 | 28 | 36 |
+
+## Keeping the pace
+
+The user reported on 2026-12-28 that the game was not fluent on a desktop computer; which computer is not known. Found then:
+
+- Any machine with 8 cores got "high", also one with graphics inside the processor. Now `cardLevel` reads the name of the card (Intel, Radeon without a number: medium at most; drawing by the processor: low, with a notice). The name stays on the device; the settings show it.
+- A 4K monitor meant 8.3 million pixels. `pixelRatio` limits them by level, not for "custom" and not if adjusting is off.
+- Help came only below 38 frames per second. `Pace` acts below 48 after two seconds: first sharpness, then the level, and it takes back whatever brings nothing (slow processor, or a screen with 30 pictures a second).
+  The level found is remembered as `managed`; the quality stays "automatic". Until then the first step down ended the automatic.
+- The wide shadows were drawn anew in every frame: 180 to 400 of the draw calls and up to half of the triangles. Now every other frame, as the near ones.
+- Every pixel reckoned all street lamps, also by day: `thriftyLights` lets it leave early. Taking the lamps away by day is no way out, because their number is built into some 150 shaders. People have a plain material now.
+- Panels over the picture blurred it (`backdrop-filter`), which the browser repeats in each frame. Do not bring that back over a moving picture.
+- three.js multiplied the matrices of the whole village in each frame, because a parent that updates itself forces its children: `matrixAutoUpdate = false` on scene, world and `StaticScene`.
+- The blocks of the aerial photo went to the card again with each few tiles; now once when complete, one after the other.
+
+Time of one picture on high at the church, drawn by the processor (SwiftShader), so only the proportion counts: 639 to 570 ms at 1920 × 1080, 501 on medium; 1,889 to 888 ms at 3840 × 2160. Processor time per frame fell by some 10 %.
+**Not measured:** frames per second on a real graphics card, and what the blurred panels cost there. "Show frames per second" in the settings gives frames, calls, triangles and picture size.
 
 ## Measured on 2026-12-25
 
