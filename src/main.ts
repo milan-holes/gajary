@@ -67,6 +67,7 @@ import { CLINIC, SPAWNS } from './places';
 import { MARKET } from './gameplay/MarketRules';
 import { app, install, later, onApp, restart, startOffline } from './offline';
 import { UpdateWindow } from './ui/UpdateWindow';
+import { fareFor, hoursFor } from './gameplay/Taxi';
 import { CHOICES, SIGN } from './gameplay/WeatherRules';
 import { joinMorava, type MoravaData } from './world/Morava';
 import { joinRange, type RangeData } from './world/ShootingRange';
@@ -1411,6 +1412,34 @@ class GtaGajaryGame {
     return bank ?? { x: v.x - Math.cos(v.yaw) * 1.5, z: v.z + Math.sin(v.yaw) * 1.5 };
   }
 
+  /** What a taxi asks for the way to the goal on the map; `null` without a goal, or without the money. */
+  private get fare(): number | null {
+    if (!this.navigator.goal || this.activeVehicle || this.riding || this.wantedLevel > 0) return null;
+    const euros = fareFor(this.navigator.left);
+    return this.navigator.left > 60 && this.cash >= euros ? euros : null;
+  }
+
+  /** In at the back and out at the goal: nobody has to watch the way, but it takes its time. */
+  private takeTaxi(): void {
+    const { goal, left } = this.navigator, euros = this.fare;
+    if (!goal || euros === null || this.activities.home.busy) return;
+    this.stopMission();
+    this.sound.playPickup();
+    this.activities.home.fade(() => {
+      this.cash -= euros;
+      this.dayNight.set(this.dayNight.hour + hoursFor(left));
+      // Set down at the edge of the street, on the side of the house
+      const on = this.world.index.nearestRoad(goal.x, goal.z, 60, (r) => r.drivable), d = on ? Math.hypot(goal.x - on.x, goal.z - on.z) || 1 : 1, k = on ? Math.min(1, (on.road.width / 2 + 0.7) / d) : 0;
+      const to = on ? this.world.resolveCircleCollision(on.x + (goal.x - on.x) * k, on.z + (goal.z - on.z) * k, 0.5) : this.world.resolveCircleCollision(goal.x, goal.z, 0.5);
+      Object.assign(this.playerPeds.state, { x: to.x, y: this.world.floorHeight(to.x, to.z), z: to.z, yaw: Math.atan2(goal.x - to.x, goal.z - to.z) });
+      this.cameraYaw = this.playerPeds.state.yaw;
+      this.lastFoot = { x: to.x, z: to.z };
+      this.navigator.stop();
+      track('taxi');
+      this.hud.showBanner('BOLT 🚕', `${goal.label} • - €${euros} • ${tr('Päť hviezdičiek!', 'Five stars!')}`, 3000);
+    });
+  }
+
   private toggleEnterExitVehicle(): void {
     if (this.playerPeds.arrested !== null) return;
     if (this.riding) {
@@ -1448,6 +1477,7 @@ class GtaGajaryGame {
       this.playerPeds.state.z,
       6.0
     );
+    if (this.vehicleSystem.taxiAt(nearest) && this.fare) return this.takeTaxi();
     if (nearest) {
       nearest.isPlayer = true;
       const robbed = nearest.ridden === true, stolen = nearest.parked || robbed;
@@ -1507,6 +1537,12 @@ class GtaGajaryGame {
         this.cameraYaw = v.yaw;
         this.sinceLook = 99;
       },
+      alight: () => {
+        if (this.match.running || this.playerPeds.arrested !== null || this.playerPeds.lying || this.knockedOut > 0) return false;
+        this.leaveBus(null);
+        if (this.activeVehicle) this.toggleEnterExitVehicle();
+        return true;
+      },
       challenge: () => this.tables.open(this.duelTable),
       duel: (foe, ended) => this.fightWith(foe, ended),
       place: (x, z, yaw) => {
@@ -1521,7 +1557,7 @@ class GtaGajaryGame {
   private whereabouts(): Place {
     const s = this.playerPeds.state, v = this.activeVehicle ?? this.riding;
     const mode = this.riding ? Mode.bus : v ? Mode.vehicle : this.playerPeds.lying ? Mode.lying : this.playerPeds.chair ? Mode.seated : this.playerPeds.swimming ? Mode.water : Mode.foot;
-    return { x: s.x, y: s.y, z: s.z, yaw: s.yaw, speed: v ? v.speed : this.stride, mode, car: v ? v.spec.kind : '', colour: v ? v.bodyMat.color.getHex() : 0 };
+    return { x: s.x, y: s.y, z: s.z, yaw: s.yaw, speed: v ? v.speed : this.stride, mode, car: v ? v.spec.kind : '', colour: v ? (v.coat ?? v.bodyMat.color.getHex()) : 0 };
   }
 
   /** Speed on foot, metres per second. */
@@ -1674,6 +1710,7 @@ class GtaGajaryGame {
 
     // Whom traffic and bus must not run over
     const onFoot = !this.activeVehicle && !this.riding;
+    this.vehicleSystem.passenger = this.fare === null ? null : this.playerPeds.state;
     this.vehicleSystem.people = [...this.playerPeds.inStreet(onFoot), ...this.online.everybody()];
     this.bus.update(dt, { x: playerX, z: playerZ }, this.riding, {
       horn: () => this.sound.playHorn(),
@@ -1766,6 +1803,8 @@ class GtaGajaryGame {
         if (onGround(playerX, playerZ)) this.hud.showBanner(tr('GÓL!', 'GOAL!'), `ŠK Gajary ${this.match.score[0]} : ${this.match.score[1]} ${tr('Hostia', 'Guests')}`, 2000);
         return;
       }
+      // A ball that rolls in by itself is nobody's goal at the other end of the village
+      if (Math.hypot(playerX - PITCH.x, playerZ - PITCH.z) > 95) return;
       this.glory = 3.4;
       this.cash += 20;
       this.sound.playMissionComplete();
@@ -1897,6 +1936,7 @@ class GtaGajaryGame {
       else if (wet) prompt = this.playerPeds.swimming ? `🏊 ${touchOn() ? tr('Plávaš — beh = rýchlejšie', 'Swimming — run = faster') : tr('Plávaš — [Shift] rýchlejšie', 'Swimming — [Shift] faster')}` : null;
       else if (here) prompt = offer(here.use, here.text);
       else if (standing) prompt = offer('bus', `${tr('Nastúpiť do autobusu 260', 'Board bus 260')} → ${standing.out ? 'Malacky' : 'Garáže'}`);
+      else if (this.vehicleSystem.taxiAt(nearCar) && this.fare !== null) prompt = offer('car', `Bolt → ${this.navigator.goal?.label ?? ''} — €${this.fare}`);
       else if (nearCar) prompt = offer(vehicleIcon(nearCar), `${nearCar.ridden ? tr('Zhodiť jazdca a ukradnúť', 'Pull the rider off and steal') : nearCar.parked ? tr('Ukradnúť', 'Steal') : tr('Nastúpiť', 'Get in')}: ${vehicleName(nearCar)}`);
       else if (this.football.held || this.football.near(playerX, playerZ, 1.3)) {
         jump = shoot;

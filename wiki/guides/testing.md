@@ -47,7 +47,8 @@ The browser test needs Chromium once: `npx playwright install chromium`.
   swim, catch a fish, climb the wall of the football ground, steal a scooter from its rider, see through the character's eyes, hide the mission box, meet the drunks of the night,
   open the report form, follow directions to an address, note down a place with a picture, shoot a series at the range, switch to English, be arrested, ride into a canal; no error may appear.
 - `browser/feasts`: the [traditions](../places/traditions.md), a fight at each (people run, no child is hit, all come back), the whip at Easter, sweets at Halloween, midnight on New Year's Eve, the weather key, a boat on the Morava, the autocross, the podium, a rumour from bench to bench, stealing and firing the tank, and the icon on the use button in six situations.
-- `browser/feasts` also drinks at U Čermáka until the lights go out, buys the house, sleeps and watches television, buys at the market and ploughs a field.
+- `strongman`: the pillars, stones and points, that the arena is free, that each prize comes once, and a vintage car stolen with its owner. `browser/feasts` steals one too and takes a taxi.
+- `browser/feasts` also drinks at U Čermáka until the player is an ape and later passes out, buys the house, sleeps and watches television, buys at the market and ploughs a field.
 - `browser/feasts` also goes shopping in the COOP: in through the door, pay, and walk out with an unpaid basket.
 - `browser/feasts` also keeps the ball at the feet, plays hockey on Habán, looks for the children at school, enters the south wing and the canteen, drinks with the group at the church, and is caught by the kľakanica.
 - `browser/village`: a second player on a real connection, a gate, doorbells, gossipers, a fight to the ground, beer and blur, both minigames, news, remembered settings.

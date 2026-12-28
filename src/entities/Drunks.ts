@@ -88,5 +88,7 @@ export const LINES = {
   jog: () => one([tr('Uf… ešte jedno kolo!', 'Phew… one more round!'), tr('Od pondelka behám!', 'I have been running since Monday!'), tr('Dobrý! Nestíham!', 'Hello! No time!'), tr('Po tých jaterniciach treba!', 'After all those sausages one has to!')]),
   way: () => one([tr('Z cesty!', 'Out of the way!'), tr('Cink-cink!', 'Ding-ding!'), tr('Uhni, prosím ťa!', 'Move over, please!')]),
   home: () => one([tr('Už svitá… idem domov.', 'It is getting light… I am off home.'), tr('Idem spať.', 'Off to bed.')]),
+  ape: () => one([tr('Ježišmária, opica!', 'Good heavens, an ape!'), tr('Volajte zoo do Bratislavy!', 'Call the zoo in Bratislava!'), tr('To je od Čermáka, tam býva plno.', 'That one is from Čermák, the place is full of them.'), tr('Už nikdy nepijem!', 'I will never drink again!'), tr('Má starosta nového poslanca?', 'Has the mayor got a new councillor?'), tr('Banán nemám, choď do Jednoty!', 'I have no banana, go to the Jednota!')]),
+  apeKid: () => one([tr('Mami, opica!', 'Mum, an ape!'), tr('Môžem si ju nechať?', 'Can I keep it?'), tr('Dáš si banán?', 'Do you want a banana?')]),
   snore: () => 'Zzz…',
 };

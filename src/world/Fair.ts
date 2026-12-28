@@ -3,6 +3,7 @@ import type { TextureBundle } from '../textures';
 import type { Kit, Place } from './Kit';
 import type { Platform } from './Interiors';
 import type { AddWall } from './Fences';
+import { CALYPSO } from '../entities/RideModels';
 import { LAP, TOP, posts, rail } from '../gameplay/CoasterRules';
 
 /**
@@ -26,14 +27,14 @@ export interface RidePlan {
   gate: { x: number; z: number };
 }
 
-const plan = (id: RideId, sk: string, en: string, sign: string, x: number, z: number, r: number, towards: [number, number]): RidePlan => {
+const plan = (id: RideId, sk: string, en: string, sign: string, x: number, z: number, r: number, towards: [number, number], out = 1.1): RidePlan => {
   const dx = towards[0] - x, dz = towards[1] - z, d = Math.hypot(dx, dz);
-  return { id, sk, en, sign, x, z, r, gate: { x: x + (dx / d) * (r + 1.1), z: z + (dz / d) * (r + 1.1) } };
+  return { id, sk, en, sign, x, z, r, gate: { x: x + (dx / d) * (r + out), z: z + (dz / d) * (r + out) } };
 };
 
 export const RIDES: RidePlan[] = [
   plan('chains', 'Reťazový kolotoč', 'Chain carousel', 'REŤAZÁK', -19.5, -200, 7.1, [-24, -184]),
-  plan('calypso', 'Calypso', 'Calypso', 'CALYPSO', -20, -164, 6, [-27, -172]),
+  plan('calypso', 'Calypso', 'Calypso', 'CALYPSO', -20, -164, 6, [-27, -172], CALYPSO.steps - 5.3),
   plan('swans', 'Labute', 'Swans', 'LABUTE', -46, -161, 5.3, [-37, -171]),
   { id: 'cars', sk: 'Autodróm', en: 'Dodgems', sign: 'AUTODRÓM', x: -14.1, z: -179.2, r: 8, gate: { x: -14.1 - 0.906 * 6.2, z: -179.2 - 0.42 * 6.2 } },
   { id: 'coaster', sk: 'Horská dráha', en: 'Roller coaster', sign: 'HORSKÁ DRÁHA', x: -35, z: -152, r: 11, gate: { x: -36.5, z: -160.6 } },
@@ -44,6 +45,9 @@ export const COASTER = { x: -35, z: -152, yaw: -0.75 * Math.PI, w: 22, l: 12 };
 
 /** The floor of the dodgems: its long side runs along the worn track beside it. */
 export const TRACK = { x: -14.1, z: -179.2, yaw: Math.atan2(0.42, -0.906), w: 10, l: 16, floor: 0.3 };
+
+/** Candy floss, where it does not hide the front of the Calypso. */
+const SWEETS = { x: -31.5, z: -191, yaw: 0.5 };
 
 const RED = 0xc62f2c, WHITE = 0xf4f1e8, BLUE = 0x2f62ad, YELLOW = 0xf0b92c, STEEL = 0xb4bac0;
 
@@ -60,6 +64,17 @@ function railing(kit: Kit, addWall: AddWall, p: RidePlan): void {
     } else for (const [y, col] of [[0.95, i % 2 ? RED : WHITE], [0.55, STEEL]] as const) g.bar([a[0], y, a[1]], [b[0], y, b[1]], y > 0.9 ? 0.035 : 0.018, col);
     addWall(p.x + a[0], p.z + a[1], p.x + b[0], p.z + b[1], 0.1, 1);
   }
+}
+
+/** What nobody walks through at the Calypso: its stage, the steps and the cash box. All of it is drawn by gameplay/Rides.ts. */
+function calypsoWalls(kit: Kit, addWall: AddWall, p: RidePlan): void {
+  const { to, half, steps, booth: b, deck } = CALYPSO, g = kit.at(p.x, p.z, Math.atan2(p.gate.x - p.x, p.gate.z - p.z)), n = 24;
+  const wall = (a: [number, number], c: [number, number], high: number) => { const [q, r] = [g.p(a[0], 0, a[1]), g.p(c[0], 0, c[1])]; addWall(q[0], q[2], r[0], r[2], 0.1, high); };
+  const at = (i: number): [number, number] => [Math.cos((i / n) * Math.PI * 2) * to, Math.sin((i / n) * Math.PI * 2) * to];
+  for (let i = 0; i < n; i++) wall(at(i), at(i + 1), deck + 1);
+  const box = (x0: number, x1: number, z0: number, z1: number, high: number) => { const c: [number, number][] = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]; c.forEach((q, i) => wall(q, c[(i + 1) % 4], high)); };
+  box(-half, half, to - 0.4, steps - 0.1, deck);
+  box(b.x - b.w / 2, b.x + b.w / 2, b.z - b.d / 2, b.z + b.d / 2, 2.4);
 }
 
 /** Track, posts, platform and fence of the roller coaster. The train is drawn by gameplay/Rides.ts. */
@@ -138,6 +153,11 @@ export function buildFair(kit: Kit, addWall: AddWall, platforms: Platform[], lam
 
   for (const p of RIDES) {
     if (p.id === 'cars' || p.id === 'coaster') continue;
+    if (p.id === 'calypso') {
+      calypsoWalls(kit, addWall, p);
+      lamps.push({ x: p.x, y: 4.2, z: p.z });
+      continue;
+    }
     railing(kit, addWall, p);
     // Arch with the name over the way in
     const g = kit.at(p.x, p.z, Math.atan2(p.gate.x - p.x, p.gate.z - p.z)), side = Math.sin(Math.PI / 20) * p.r;
@@ -156,8 +176,6 @@ export function buildFair(kit: Kit, addWall: AddWall, platforms: Platform[], lam
   const c = kit.at(RIDES[0].x, RIDES[0].z, 0);
   c.cyl(1.5, 1.4, 0.35, 0, 0, 0, 0x565c62, 16);
   for (let i = 0; i < 6; i++) c.box(0.22, 0.14, 3.4, 0, 0.02, 0, 0x6d7379, 0, (i * Math.PI) / 6);
-  const y = kit.at(RIDES[1].x, RIDES[1].z, 0);
-  y.cyl(4.75, 4.75, 0.16, 0, 0, 0, 0x7b5a3a, 24);
   const s = kit.at(RIDES[2].x, RIDES[2].z, 0);
   s.cyl(4.7, 4.7, 0.12, 0, 0, 0, 0x3f78ad, 24).cyl(4.4, 4.4, 0.02, 0, 0.12, 0, 0x5b9bd0, 24);
 
@@ -190,12 +208,12 @@ export function buildFair(kit: Kit, addWall: AddWall, platforms: Platform[], lam
     for (let i = 0; i < 4; i++) p.ball(0.17, -1.4 + i * 0.95, 1.24, -0.6, [0x9a6a3c, 0xe8b0c4, 0x6f8fc0, 0xc9a26a][i], 1.15, 6).ball(0.12, -1.4 + i * 0.95, 1.52, -0.6, [0x9a6a3c, 0xe8b0c4, 0x6f8fc0, 0xc9a26a][i], 1, 6);
     for (const e of [-0.9, 0.4]) p.bar([e, 1.13, 1.2], [e + 0.1, 1.13, 0.3], 0.022, 0x3a2d22);
   });
-  stall(kit, addWall, -27.6, -174, -1.1, 2.4, 0xd98aa8, (p) => {
+  stall(kit, addWall, SWEETS.x, SWEETS.z, SWEETS.yaw, 2.4, 0xd98aa8, (p) => {
     p.cyl(0.32, 0.36, 0.2, 0.55, 1.09, 0.3, STEEL, 12);
     for (let i = 0; i < 5; i++) p.bar([-0.9 + i * 0.28, 1.1, 0.55], [-0.9 + i * 0.28, 1.45, 0.55], 0.008, WHITE, 4).ball(0.14, -0.9 + i * 0.28, 1.6, 0.55, i % 2 ? 0xf4b6cf : 0xf7eef0, 1.25, 7);
   });
   sign('STRELNICA', -40.5 + Math.sin(1.2) * 1.12, 2.72, -183.5 + Math.cos(1.2) * 1.12, 1.2, 2, '#2f5c39');
-  sign('CUKROVÁ VATA', -27.6 + Math.sin(-1.1) * 1.12, 2.72, -174 + Math.cos(-1.1) * 1.12, -1.1, 1.7, '#a8486c');
+  sign('CUKROVÁ VATA', SWEETS.x + Math.sin(SWEETS.yaw) * 1.12, 2.72, SWEETS.z + Math.cos(SWEETS.yaw) * 1.12, SWEETS.yaw, 1.7, '#a8486c');
   const m = kit.at(-51.5, -177, 0.72);
   m.box(2.3, 2, 5.2, 0, 0.55, 0, 0xe6e0d0).box(2.32, 0.3, 5.22, 0, 1.0, 0, 0x5a7f9c).box(2.4, 0.1, 5.3, 0, 2.55, 0, 0xc9c4b6);
   for (const e of [-1.4, 0.9]) m.box(0.05, 0.65, 0.9, 1.15, 1.45, e, 0x2f3a44).box(0.05, 0.65, 0.9, -1.15, 1.45, e, 0x2f3a44);

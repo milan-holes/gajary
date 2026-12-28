@@ -3,7 +3,7 @@ export interface Mover { x: number; z: number; yaw: number; speed: number; spec:
 
 /** What drivers keep to on a clear street, m/s. The limit in the village is 50 km/h, 13.9 m/s; a tractor does 25. How fast who drives is a guess. */
 const USUAL: Record<string, number> = {
-  tractor: 6.8, van: 10.6, felicia: 10.2, fabia: 11.6, golf: 12.8, octavia: 12.4, suv: 12, sport: 13.6, police: 12.2, jawa: 12.4, babetta: 8.4, bicycle: 4.7, scooter: 6,
+  tractor: 6.8, van: 10.6, felicia: 10.2, fabia: 11.6, golf: 12.8, octavia: 12.4, suv: 12, sport: 13.6, police: 12.2, taxi: 13, jawa: 12.4, babetta: 8.4, bicycle: 4.7, scooter: 6,
 };
 
 /** Everybody has a speed of their own: that of the kind of vehicle, and up to a sixth more or less by who drives it. */

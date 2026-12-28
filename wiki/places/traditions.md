@@ -2,8 +2,8 @@
 title: "Traditions of the village"
 type: place
 summary: "The ten customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented."
-updated: 2026-12-27
-tracks: [src/gameplay/Calendar.ts, src/gameplay/feasts/Feasts.ts, src/gameplay/feasts/Scene.ts, src/gameplay/feasts/Podium.ts, src/gameplay/feasts/Easter.ts, src/gameplay/feasts/Maypole.ts, src/gameplay/feasts/Hody.ts, src/gameplay/feasts/Ficak.ts, src/gameplay/feasts/Halloween.ts, src/gameplay/feasts/Silvester.ts, src/gameplay/feasts/Basa.ts, src/gameplay/feasts/Props.ts, src/gameplay/Rides.ts, src/gameplay/CoasterRules.ts, src/entities/RideModels.ts, src/world/Fair.ts, src/entities/Masks.ts, src/entities/Fireworks.ts, src/entities/Kroj.ts, src/entities/Veterans.ts, src/gameplay/RideRules.ts]
+updated: 2026-12-28
+tracks: [src/gameplay/Calendar.ts, src/gameplay/feasts/Feasts.ts, src/gameplay/feasts/Scene.ts, src/gameplay/feasts/Podium.ts, src/gameplay/feasts/Easter.ts, src/gameplay/feasts/Maypole.ts, src/gameplay/feasts/Hody.ts, src/gameplay/feasts/Ficak.ts, src/gameplay/feasts/StrongRules.ts, src/gameplay/feasts/Strongmen.ts, src/gameplay/feasts/Halloween.ts, src/gameplay/feasts/Silvester.ts, src/gameplay/feasts/Basa.ts, src/gameplay/feasts/Props.ts, src/gameplay/Rides.ts, src/gameplay/CoasterRules.ts, src/entities/RideModels.ts, src/world/Fair.ts, src/entities/Masks.ts, src/entities/Fireworks.ts, src/entities/Kroj.ts, src/entities/Veterans.ts, src/gameplay/RideRules.ts]
 ---
 
 # Traditions of the village
@@ -17,7 +17,7 @@ the code on 2026-12-26 and those sources were not read again. Halloween and New 
 | Stavanie mája | 30 April | 15 to 21 | Lawn between church and community hall | Helps to raise the maypole |
 | [Hasičská súťaž](more-feasts.md#contest-of-the-firemen) | A Saturday in June | 9 to 18 | Green along Hlavná, west of the church | Fire attack against three teams or friends |
 | Hody | Last Sunday in August | 12 to 22 | Templ | [Rides](#rides-on-templ), €2 each |
-| Gajarský Fičák | A Saturday in September | 9 to 19 | In front of the community hall | Rides in a vintage car, pulls the lorry, dances at the [podium](#the-podium) |
+| Gajarský Fičák | A Saturday in September | 9 to 19 | In front of the community hall | Rides in a vintage car or steals one, [strongman](#strongman-of-gajary), dances at the [podium](#the-podium) |
 | [Svadba](more-feasts.md#wedding) | A Saturday in October | 13 to 24 | Lane before the community hall, and the hall | Ransom, guarding the bride, dance, uncle, brawl |
 | Halloween | 31 October | 17 to 22 | Streets all over the village | [Trick or treat](#halloween) |
 | [Zabíjačka](more-feasts.md#pig-feast) | The Saturday before Christmas | 9 to 16 | Park by the church | Catches the pig, cauldron, sausages, slivovica |
@@ -64,8 +64,27 @@ Every ride costs €2 every time, also at Hody (wish of the user, 2026-12-26; be
 The roller coaster is **invented**, and so are all its measures. `CoasterRules.ts` holds the line of the rail and real mechanics: a chain up to the top, then only gravity, friction and air. Three laps take about a minute; a unit test keeps it below 3.5 g.
 It stands on the only free ground of Templ that is long enough.
 
-**Calypso**, rebuilt on 2026-12-27 because the user found it wrong. [Coasterpedia](https://coasterpedia.net/wiki/Calypso) describes the type: two axes turning in opposite directions, raised at an angle, built by Mack, Schwarzkopf and A.P.E.
-So the plate leans (8.6°, low at the entrance), the four crosses turn against it, and the sixteen tubs seat two. Size (10.3 m), speeds, colours and the painted wall are a **guess**; the pictures on that site could not be opened, and which Calypso comes to Gajary is not known.
+**Calypso**, rebuilt on 2026-12-28 after three pictures the user sent (kept out of the repository, they show people). They take precedence over the version of 2026-12-27, which followed the description on
+[Coasterpedia](https://coasterpedia.net/wiki/Calypso) and had crosses of tubs on a plate. **Observed** in the pictures: a leaning cone with white and sea-green rays; one row of cars all round its rim, each with a painted scroll panel and a red and yellow
+parasol; a stage with red posts and steel rails; the name in fat yellow letters on a magenta band with stars; yellow steps with coloured spots, a cash box with coloured letters above it, stars on poles; a young man who rides the middle standing.
+**Estimated:** its size (12 m). **Guess:** fourteen cars, a lean of 9.7°, the speeds. `CALYPSO` in `RideModels.ts` holds all of it, also for the walls in `Fair.ts`.
+
+## Strongman of Gajary
+
+Until 2026-12-28 there was only a lorry to pull; the user then asked for a competition with more disciplines. 13:00 to 18:00 at the Fičák. That the Fičák has a strongman is from the sources of the calendar; disciplines beyond the lorry, rivals, results and the spot are **invented**.
+
+| Discipline | Where | How |
+|---|---|---|
+| Pulling the lorry (10 m) | Before the community hall | Tap Space |
+| Pillars of Hercules | `ARENA`, on the lawn beside the first vintage car | Lean left or right against the stronger pillar; longest hold wins |
+| Five stones onto stands (80 to 160 kg) | `ARENA` | Space while the needle is in the green |
+
+`StrongRules.ts` holds rules and rivals without drawing. Each discipline pays €120, €60 or €30 by place, once a feast; whoever has done all three and leads on points takes the cup and €300. While nobody plays, the strongmen show how it is done.
+
+## Vintage cars
+
+Every car of the meeting can be stolen, also with its owner in it, who climbs out and runs after the thief (wish of 2026-12-28). The first car takes the player along on the parade at 11:00 and can be stolen after it. `Ficak` then hands the car over to `VehicleSystem`
+(`FeastHost.steal`), see [vehicles](../architecture/vehicles.md#vintage-cars-and-taxis). At the next Fičák all five stand there again. The lorry cannot be stolen.
 
 ## Fights there
 

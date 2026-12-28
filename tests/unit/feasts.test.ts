@@ -107,7 +107,7 @@ describe('rides', () => {
     b.cars.forEach((c, i) => expect(Math.hypot(c.x - before[i][0], c.z - before[i][1])).toBeLessThan(0.1));
   });
 
-  it('the Calypso turns its crosses against its plate, and leans', () => {
+  it('the cars of the Calypso fly round the leaning cone, up on one side and down on the other', () => {
     const rides = new Rides({ thud: () => {}, note: () => {}, clack: () => {}, scream: () => {} }), ride = rides.list.find((r) => r.plan.id === 'calypso')!;
     const seat = (i: number) => { ride.group.updateMatrixWorld(true); return ride.places[i].at.getWorldPosition(new THREE.Vector3()); };
     const way = (i: number) => ride.places[i].at.getWorldDirection(new THREE.Vector3());
@@ -121,13 +121,13 @@ describe('rides', () => {
       steps++;
       if (now.clone().sub(before).dot(look) > 0) forward++;
       // Nobody flies out over the railing or through the ground
-      expect(Math.hypot(now.x - ride.plan.x, now.z - ride.plan.z)).toBeLessThan(ride.plan.r - 0.6);
-      expect(now.y).toBeGreaterThan(0.4);
+      expect(Math.hypot(now.x - ride.plan.x, now.z - ride.plan.z)).toBeLessThan(ride.plan.r - 1);
+      expect(now.y).toBeGreaterThan(1);
     }
     expect(Math.max(...heights) - Math.min(...heights)).toBeGreaterThan(1);
-    expect(forward / steps).toBeGreaterThan(0.6);
-    // Sixteen tubs for two; one of every cross is full
-    expect(ride.places).toHaveLength(20);
+    expect(forward / steps).toBeGreaterThan(0.98);
+    // Fourteen cars for two; every other one is full
+    expect(ride.places).toHaveLength(21);
   });
 
   it('are open by day for a small price', () => {

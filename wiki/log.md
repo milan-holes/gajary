@@ -118,3 +118,7 @@ Quality by graphics card, limit on pixels, Pace instead of a threshold of 38 fps
 ## [2026-12-28] code | Overtaking, own speeds, joggers, places for sale on the map
 
 Cars and the bus overtake slower ones by common rules (src/entities/Overtaking.ts); every vehicle has a pace; Runners keeps joggers around the player; Home.estates feeds radar and map.
+
+## [2026-12-28] decision | Strongman, vintage cars, Calypso, Bolt taxis, chimpanzee
+
+Five wishes of the user: a strongman competition of three disciplines at the Fičák, vintage cars that can be stolen, the Calypso rebuilt after three pictures the user sent, two Bolt taxis in the traffic, and whoever drinks too much is a chimpanzee for an hour of the game before passing out. The pictures show people and are not in the repository.

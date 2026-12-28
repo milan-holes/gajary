@@ -65,6 +65,10 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Cars and the bus overtake cyclists, tractors and slower drivers when nothing comes towards them.
 - Every vehicle has a speed of its own, by its kind and by its driver.
 - Joggers run through the village, most of them in the morning and towards evening.
+- The Gajarský Fičák has a strongman competition: pulling a lorry, the pillars of Hercules and stones onto stands. Join in and win the cup.
+- The vintage cars at the Fičák can be stolen and driven. Their owner will run after you.
+- Two Bolt taxis drive through the village: set a goal on the map, wait until one stops, and let it take you there.
+- Whoever drinks too much turns into a chimpanzee. An hour later they pass out and wake up human.
 
 ### Fixed and improved
 
@@ -85,6 +89,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - The siren and the engine no longer get stuck on one tone when you open the map during a chase.
 - The corner of Skuteckého and Mládežnícka looks as in reality: house number 90 with its grey gable, the concrete wall, the brick fence with a gate and the loudspeaker post.
 - The game runs more smoothly on computers: it picks the quality by the graphics card, a large monitor no longer slows it down, and it reacts to stutter within seconds.
+- The Calypso looks like the real one: a leaning cone, cars with parasols all round it, steps, a cash box and big letters.
+- A ball that rolls into the goal by itself no longer pays you at the other end of the village.
 
 ## 1.1.0 (2026-12-25)
 

@@ -75,7 +75,13 @@
     { "type": "feat", "sk": "Čo sa dá kúpiť, je na mape aj na radare označené a je na vrchu zoznamu: ťukni a navigácia ťa tam dovedie.", "en": "Whatever is for sale is marked on the map and the radar and tops the list: tap it and the directions take you there." },
     { "type": "feat", "sk": "Autá aj autobus predbiehajú cyklistov, traktory a pomalších, keď nič nejde oproti.", "en": "Cars and the bus overtake cyclists, tractors and slower drivers when nothing comes towards them." },
     { "type": "feat", "sk": "Každé vozidlo ide svojou rýchlosťou, podľa druhu aj podľa vodiča.", "en": "Every vehicle has a speed of its own, by its kind and by its driver." },
-    { "type": "feat", "sk": "Po dedine behajú bežci, najviac ráno a podvečer.", "en": "Joggers run through the village, most of them in the morning and towards evening." }
+    { "type": "feat", "sk": "Po dedine behajú bežci, najviac ráno a podvečer.", "en": "Joggers run through the village, most of them in the morning and towards evening." },
+    { "type": "feat", "sk": "Na Gajarskom Fičáku je súťaž silákov: ťahanie kamióna, Herkulove stĺpy a kamene na stojany. Zapoj sa a vyhraj pohár.", "en": "The Gajarský Fičák has a strongman competition: pulling a lorry, the pillars of Hercules and stones onto stands. Join in and win the cup." },
+    { "type": "feat", "sk": "Veterány na Fičáku sa dajú ukradnúť a jazdiť na nich. Majiteľ pobeží za tebou.", "en": "The vintage cars at the Fičák can be stolen and driven. Their owner will run after you." },
+    { "type": "feat", "sk": "Po dedine jazdia dva taxíky Bolt: nastav si cieľ na mape, počkaj, kým zastane, a nechaj sa odviezť.", "en": "Two Bolt taxis drive through the village: set a goal on the map, wait until one stops, and let it take you there." },
+    { "type": "feat", "sk": "Kto to preženie s pitím, zmení sa na šimpanza. O hodinu odpadne a zobudí sa ako človek.", "en": "Whoever drinks too much turns into a chimpanzee. An hour later they pass out and wake up human." },
+    { "type": "fix", "sk": "Calypso vyzerá ako naozaj: naklonený kužeľ, autíčka s dáždnikmi po obvode, schody, pokladňa a veľké nápisy.", "en": "The Calypso looks like the real one: a leaning cone, cars with parasols all round it, steps, a cash box and big letters." },
+    { "type": "fix", "sk": "Za loptu, ktorá sa do bránky dokotúľala sama, už nedostaneš peniaze na druhom konci dediny.", "en": "A ball that rolls into the goal by itself no longer pays you at the other end of the village." }
   ],
   "releases": [
     {

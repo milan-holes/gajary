@@ -1,9 +1,9 @@
 ---
 title: "Vehicles"
 type: architecture
-summary: "Vehicle kinds, models near and far, traffic and overtaking, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the tank, boats, autocross cars, the view from the driver's seat, and how parked vehicles are placed."
+summary: "Vehicle kinds, models near and far, traffic and overtaking, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the tank, boats, autocross cars, vintage cars, taxis, the view from the driver's seat, and how parked vehicles are placed."
 updated: 2026-12-28
-tracks: [src/entities/VehicleSystem.ts, src/entities/Overtaking.ts, src/entities/VehicleModels.ts, src/entities/ParkedFleet.ts, src/entities/Riders.ts, src/entities/Cockpit.ts, src/entities/Tank.ts, src/gameplay/Cannon.ts, src/entities/Damage.ts]
+tracks: [src/entities/VehicleSystem.ts, src/entities/Overtaking.ts, src/entities/VehicleModels.ts, src/entities/ParkedFleet.ts, src/entities/Riders.ts, src/entities/Cockpit.ts, src/entities/Tank.ts, src/gameplay/Cannon.ts, src/entities/Damage.ts, src/gameplay/Taxi.ts]
 ---
 
 # Vehicles
@@ -92,6 +92,15 @@ Motorboat (52 km/h) and fishing boat (22 km/h) on the [Morava](../places/morava.
 ## Autocross cars
 
 `Racers` builds the buggy and strips a Felicia of its glass and lamps. `spec.dirt` gives grip on clay, where everything else slides, and dust. On humps and the embankment `hop` lets any vehicle leave the ground, and it lies along the slope when it is down.
+
+## Vintage cars and taxis
+
+Wishes of the user of 2026-12-28.
+
+- **Vintage cars** (`tourer`, `saloon`, `beetle`, `hvan`) become vehicles when they are stolen from the [Fičák](../places/traditions.md#vintage-cars). Their colours are in the model (`Veterans.ts`), so the material stays white, `coat` keeps the colour for players online, and they are neither
+  dented nor repainted. The driver of the open one stays visible. Speeds are a **guess** for the type.
+- **Bolt taxis:** two in the whole traffic, rare on purpose; white Octavias with green lettering of our own. With a goal set on the map, on foot, without stars and with the money, a taxi within 15 m stops for up to 14 s (`passenger`), and the door button takes
+  the player there: the picture goes dark, minutes pass, and they stand at the edge of the street by the goal. Without a goal the taxi can be stolen like any car. Fares (`Taxi.ts`, €2 and €4 a km) are a **guess**. Which taxis really drive in Gajary is not known.
 
 ## The driver's seat
 

@@ -171,6 +171,11 @@ export class Home {
     });
   }
 
+  /** The picture goes dark, `then` happens, and it is light again: for a ride nobody has to watch. */
+  public fade(then: () => void): void {
+    this.nap = { t: 0, then };
+  }
+
   private sleep(then: () => void): void {
     this.nap = { t: 0, then: () => { this.host.sober(); this.peds.state.hp = 100; then(); } };
   }

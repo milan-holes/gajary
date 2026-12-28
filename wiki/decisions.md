@@ -11,6 +11,8 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-28, Fičák, Calypso, taxis, ape:** a [strongman competition](places/traditions.md#strongman-of-gajary) one can take part in; the vintage cars can be [stolen](places/traditions.md#vintage-cars); the Calypso as in the user's pictures; Bolt
+  [taxis](architecture/vehicles.md#vintage-cars-and-taxis), but rare; and whoever [drinks too much](architecture/minigames.md#drinking) becomes a real chimpanzee, passes out after an hour of the game and wakes up.
 - **2026-12-28, map and traffic:** what can be bought is [highlighted on the map](architecture/interface.md#the-big-map) with directions to it; cars and the bus [overtake](architecture/vehicles.md#speeds-and-overtaking) cyclists and slower vehicles; every
   vehicle has a speed of its own; [joggers](architecture/people-and-play.md#joggers).
 - **2026-12-27, six of the proposals:** [saved game and reputation](architecture/reputation.md); [zabíjačka, contest of the firemen, wedding](places/more-feasts.md); [courting](architecture/reputation.md#courting) and [election of the mayor](architecture/reputation.md#election).

@@ -245,10 +245,13 @@ export class PlayerAndPeds {
     return this.body.root;
   }
 
+  /** Whatever the player has been turned into; laid over their own look until it is taken away again. */
+  public guise: Partial<Look> | null = null;
+
   /** The player picked another character: same place, new body. */
   public changePlayer(kit?: Partial<Look>): void {
     const old = this.body;
-    this.body = new Humanoid({ ...hero().look, ...kit });
+    this.body = new Humanoid({ ...hero().look, ...kit, ...this.guise });
     this.body.setDetail(true);
     this.body.root.position.copy(old.root.position);
     this.body.root.rotation.copy(old.root.rotation);
@@ -772,7 +775,7 @@ export class PlayerAndPeds {
     this.body.eyes(out);
     if (this.state.inVehicle || this.perch) return out;
     if (this.swimming) return out.setY(Math.max(out.y, WATER_LEVEL + 0.2));
-    return out.lerp(EYES.set(x, this.playerMesh.position.y + 1.66 * size, z), 0.65);
+    return out.lerp(EYES.set(x, this.playerMesh.position.y + (this.guise?.ape ? 1.22 : 1.66) * size, z), 0.65);
   }
 
   private climbing: { wall: Climb; k: number; from: { x: number; y: number; z: number }; at: [number, number] } | null = null;
@@ -1164,6 +1167,8 @@ export class PlayerAndPeds {
 
     let spd = 0, aside = 0;
     const drunk = p.role === 'drunk';
+    // An ape in the village street
+    if (this.guise?.ape && away < 9 && p.saying <= 0 && p.knockedDown <= 0 && p.mood !== 'asleep' && Math.random() < dt * 0.22) this.say(p, p.child ? LINES.apeKid() : LINES.ape(), 3);
     this.shove(p, dt);
     p.hop = Math.max(0, p.hop - dt);
     if (p.chase && p.mood !== 'angry') {

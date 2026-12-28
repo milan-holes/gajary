@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Move } from '../gameplay/Fight';
+import { apeParts } from './Ape';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
@@ -28,6 +29,8 @@ export interface Look {
   socks?: number;
   beard?: boolean;
   glasses?: boolean;
+  /** Not a person at all but a chimpanzee, see Ape.ts; clothes and hair do not matter then. */
+  ape?: boolean;
   /** Skirt that follows the thighs, for somebody who sits. */
   lap?: boolean;
 }
@@ -37,6 +40,8 @@ export interface Seat {
   pose: 'moto' | 'bicycle' | 'scooter';
   saddle: number;
   seatZ: number;
+  /** Metres to the left of the middle. */
+  seatX?: number;
   /** Left end of the handlebar, see `BikeModel.grip`; the right one mirrors it. */
   grip: { x: number; y: number; ahead: number };
   crank: number;
@@ -97,7 +102,7 @@ const PARENT: Partial<Record<BoneName, BoneName>> = {
   thighL: 'hips', shinL: 'thighL', thighR: 'hips', shinR: 'thighR',
 };
 
-interface Ring {
+export interface Ring {
   x?: number;
   y: number;
   z?: number;
@@ -187,6 +192,9 @@ function blob(
   return s;
 }
 
+export type Loft = typeof loft;
+export type Blob = typeof blob;
+
 const shade = (c: THREE.Color, k: number) => c.clone().multiplyScalar(k);
 
 function buildGeometry(l: Look): THREE.BufferGeometry {
@@ -200,6 +208,7 @@ function buildGeometry(l: Look): THREE.BufferGeometry {
   const belt = new THREE.Color(0x2a211b);
   const f = l.build === 'f';
   const g = l.girth;
+  if (l.ape) return merge(apeParts(loft, blob, B));
   const parts: THREE.BufferGeometry[] = [];
 
   // Torso: shoulders, chest, waist, hips. A short hem overlaps the trousers.
@@ -386,6 +395,10 @@ function buildGeometry(l: Look): THREE.BufferGeometry {
     parts.push(loft([T(1.522, 0.07, 0.07, -0.012, shade(top, 0.88), 0), T(1.49, 0.078, 0.076, -0.012, shade(top, 0.88), 0), T(1.465, 0.085, 0.072, -0.01, top, 0)], 14));
   }
 
+  return merge(parts);
+}
+
+function merge(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
   // Lips, eyelids, zips: nobody sees them from across the street
   const flat = (coarse ? parts.filter((p) => { p.computeBoundingSphere(); return p.boundingSphere!.radius > 0.03; }) : parts).map((p) => (p.index ? p.toNonIndexed() : p));
   const merged = mergeGeometries(flat, false);
@@ -483,6 +496,7 @@ export class Humanoid {
     const target = Math.min(1, speed / 1.3);
     this.blend += (target - this.blend) * Math.min(1, dt * 9);
     const k = this.blend;
+    if (this.look.ape) return this.knuckle(phase, k);
     const run = THREE.MathUtils.clamp((speed - 2.4) / 3.5, 0, 1) * k;
     const swing = (0.42 + run * 0.42) * k;
     const s = Math.sin(phase);
@@ -504,6 +518,27 @@ export class Humanoid {
     this.rot('hips', 0, s * 0.07 * k, Math.cos(phase) * 0.025 * k);
     this.bones[B.hips].position.y = JOINT.hips[1] - 0.012 * k + Math.abs(Math.cos(phase)) * (0.022 + run * 0.03) * k;
     this.bones[B.hips].position.z = 0;
+  }
+
+  /** On all fours, on the knuckles, as chimpanzees go; `k` 0 standing … 1 going. Feet and hands are put where they belong and the joints follow. */
+  private knuckle(phase: number, k: number): void {
+    const s = Math.sin(phase), breathe = Math.sin(performance.now() * 0.0021) * 0.01, bob = Math.abs(Math.cos(phase)) * 0.03 * k;
+    const drop = 0.3, lean = 0.92 + breathe, hips = JOINT.hips[1] - drop + bob;
+    this.bones[B.hips].position.set(0, hips, -0.16);
+    this.rot('hips', 0, s * 0.1 * k, Math.cos(phase) * 0.05 * k);
+    this.rot('spine', lean, -s * 0.06 * k);
+    this.rot('head', -0.82 - breathe, k ? 0 : Math.sin(performance.now() * 0.0009) * 0.5);
+    const shoulder = { y: hips + 0.11 + 0.36 * Math.cos(lean), z: 0.36 * Math.sin(lean) };
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      // Leg and arm of one side go against each other
+      const step = s * sign * k, lift = (v: number) => Math.max(0, Math.cos(phase) * v) * k;
+      const [leg, knee] = reach(0.42, 0.44, step * 0.28 + 0.1, -(hips - 0.09 - lift(sign) * 0.12));
+      this.rot(`thigh${side}`, -(leg + knee), sign * 0.25, sign * 0.1);
+      this.rot(`shin${side}`, bend(0.42, 0.44, step * 0.28 + 0.1, -(hips - 0.09 - lift(sign) * 0.12)));
+      const z = 0.2 - step * 0.26, y = -(shoulder.y - 0.03 - lift(-sign) * 0.12), [arm, elbow] = reach(0.285, 0.58, z, y);
+      this.rot(`arm${side}`, -(arm - elbow) - lean, 0, sign * 0.1);
+      this.rot(`fore${side}`, -bend(0.285, 0.58, z, y));
+    }
   }
 
   /**
@@ -927,6 +962,35 @@ export class Humanoid {
     this.bones[B.hips].position.y = JOINT.hips[1] - 0.07 + heave * 0.03;
   }
 
+  /** Arms stretched out to the sides, knees a little bent: whoever keeps the balance, or holds two pillars. `lean` to the left, `strain` 0 … 1 trembles. */
+  spread(time: number, lean: number, strain: number): void {
+    const shiver = Math.sin(time * 31) * 0.025 * strain;
+    this.rot('hips', 0, 0, -lean * 0.25);
+    this.rot('spine', 0.08 + shiver, 0, -lean * 0.4);
+    this.rot('head', -0.12 * strain, 0, lean * 0.3);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, -0.12, 0, sign * (1.42 + shiver) + lean * 0.2);
+      this.rot(`fore${side}`, -0.1, 0, sign * 0.1);
+      this.rot(`thigh${side}`, -0.28, 0, sign * 0.2);
+      this.rot(`shin${side}`, 0.42);
+    }
+    this.bones[B.hips].position.y = JOINT.hips[1] - 0.06;
+  }
+
+  /** Bent down to something heavy on the ground at 0, upright with it before the chest at 1. */
+  bear(k: number, time: number): void {
+    const low = 1 - k, shiver = Math.sin(time * 28) * 0.02 * Math.min(1, low * 3);
+    this.rot('spine', 0.95 * low - 0.12 * k + shiver);
+    this.rot('head', -0.55 * low);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`thigh${side}`, -1.35 * low - 0.06, 0, sign * (0.12 + 0.2 * low));
+      this.rot(`shin${side}`, 1.75 * low + 0.1);
+      this.rot(`arm${side}`, -0.95 * low - 0.75 * k, 0, sign * 0.12);
+      this.rot(`fore${side}`, -0.25 * low - 1.05 * k, 0, -sign * 0.35);
+    }
+    this.bones[B.hips].position.y = JOINT.hips[1] - 0.42 * low;
+  }
+
   /** Folk dance: hands on the hips, a hop on every beat, knees up in turn. Arms up while `cheer`. */
   dance(time: number, cheer = false): void {
     const beat = time * 7.2, hop = Math.abs(Math.sin(beat / 2)), left = Math.sin(beat / 2) > 0;
@@ -1115,7 +1179,7 @@ export class Humanoid {
     else this.ride(seat, rest);
     if (on < 1) this.swingOver(on, seat);
     this.holdOn(seat);
-    const side = (1 - THREE.MathUtils.smoothstep(on, 0.25, 0.95)) * 0.5;
+    const side = (1 - THREE.MathUtils.smoothstep(on, 0.25, 0.95)) * 0.5 + (seat.seatX ?? 0);
     this.root.position.set(side, 0, seat.seatZ).applyEuler(seat.frame.rotation).add(seat.frame.position);
     this.root.rotation.copy(seat.frame.rotation);
   }

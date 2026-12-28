@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { tr } from '../i18n';
 import { settings, touchOn } from '../settings';
 import { Humanoid, villagerLook } from '../entities/Humanoid';
-import { bulbs, calypsoCross, calypsoPlate, calypsoStand, CALYPSO_WALL, chainSeat, coasterCar, crown, dodgem, mast, swan, swanArm, swanHub } from '../entities/RideModels';
+import { bulbs, calypsoCar, calypsoCone, calypsoStand, CALYPSO, chainSeat, coasterCar, crown, dodgem, mast, swan, swanArm, swanHub } from '../entities/RideModels';
 import { COASTER, RIDES, TRACK, type RideId, type RidePlan } from '../world/Fair';
 import type { PanelState } from '../ui/GamePanel';
 import { Bumpers, SWING, tilt } from './RideRules';
@@ -37,42 +37,62 @@ interface Ride {
 const COLOURS = [0xd6402f, 0x2f6fc0, 0xe9b32a, 0x3c9a55, 0x8a4aa8, 0xe5782a, 0x2aa3a8, 0xc83a78];
 const EMPTY = new THREE.Vector3();
 
-/** Painted wall of the Calypso: sea, sun, palms and the name, as such rides have it. Invented, not a copy of one. */
-function seaside(): THREE.CanvasTexture {
+const sheet = (w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] => {
   const c = document.createElement('canvas');
-  c.width = 1536;
-  c.height = 336;
-  const g = c.getContext('2d')!, sky = g.createLinearGradient(0, 0, 0, 336);
-  sky.addColorStop(0, '#2a3f9a'); sky.addColorStop(0.45, '#e2577a'); sky.addColorStop(0.68, '#f8b64a');
-  g.fillStyle = sky;
-  g.fillRect(0, 0, 1536, 336);
-  g.fillStyle = '#fff0a8';
-  g.beginPath(); g.arc(768, 222, 120, Math.PI, 0); g.fill();
-  for (let k = 0; k < 5; k++) {
-    g.fillStyle = ['#1c7fa8', '#2394b8', '#1a6f9a', '#2ba5bf', '#175f88'][k];
-    g.beginPath(); g.moveTo(0, 336);
-    for (let x = 0; x <= 1536; x += 16) g.lineTo(x, 224 + k * 22 + Math.sin(x / 34 + k * 2) * 7);
-    g.lineTo(1536, 336); g.fill();
-  }
-  for (const x of [90, 250, 1290, 1450]) {
-    g.strokeStyle = '#3a2418'; g.lineWidth = 13; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(x, 336); g.quadraticCurveTo(x + 6, 200, x + 26, 96); g.stroke();
-    g.strokeStyle = '#1f6a3a'; g.lineWidth = 11;
-    for (let k = 0; k < 7; k++) { const a = Math.PI * (k / 6); g.beginPath(); g.moveTo(x + 26, 96); g.quadraticCurveTo(x + 26 + Math.cos(a) * 50, 60 - Math.sin(a) * 30, x + 26 + Math.cos(a) * 92, 110 - Math.sin(a) * 52); g.stroke(); }
-  }
-  g.font = 'italic 900 190px Georgia, serif';
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.lineWidth = 26; g.strokeStyle = '#8a1430'; g.strokeText('CALYPSO', 768, 160);
-  g.lineWidth = 10; g.strokeStyle = '#ffffff'; g.strokeText('CALYPSO', 768, 160);
-  g.fillStyle = '#ffd23a'; g.fillText('CALYPSO', 768, 160);
+  [c.width, c.height] = [w, h];
+  return [c, c.getContext('2d')!];
+};
+const picture = (c: HTMLCanvasElement): THREE.CanvasTexture => {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
-  // The wall is seen from its hollow side, where the picture would be the wrong way round
-  t.wrapS = THREE.RepeatWrapping;
-  t.repeat.x = -1;
   return t;
+};
+
+/** Front of the Calypso's stage: the name in fat yellow letters on a magenta night full of stars, yellow edges. After a picture sent by the user, painted anew. */
+function calypsoBand(): THREE.CanvasTexture {
+  const [c, g] = sheet(1024, 160), night = g.createLinearGradient(0, 0, 1024, 160);
+  for (const [at, col] of [[0, '#5a1f8a'], [0.25, '#c01f7e'], [0.5, '#e03a6a'], [0.75, '#b01f86'], [1, '#5a1f8a']] as const) night.addColorStop(at, col);
+  g.fillStyle = night;
+  g.fillRect(0, 0, 1024, 160);
+  for (let i = 0; i < 90; i++) {
+    const x = (i * 397) % 1024, y = (i * 211) % 160, r = 1 + (i % 4) * 0.9;
+    g.fillStyle = i % 3 ? '#ffd9f2' : '#8fe0ff';
+    g.fillRect(x - r * 2.4, y - 0.7, r * 4.8, 1.4);
+    g.fillRect(x - 0.7, y - r * 2.4, 1.4, r * 4.8);
+  }
+  const gold = g.createLinearGradient(0, 36, 0, 126);
+  gold.addColorStop(0, '#fff27a'); gold.addColorStop(0.55, '#ffd21f'); gold.addColorStop(1, '#f59a1c');
+  g.font = 'italic 900 112px "Arial Black", Impact, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.lineJoin = 'round';
+  g.lineWidth = 16; g.strokeStyle = '#4a1460'; g.strokeText('CALYPSO', 512, 84, 860);
+  g.fillStyle = gold; g.fillText('CALYPSO', 512, 84, 860);
+  g.fillStyle = '#ffd21f';
+  g.fillRect(0, 0, 1024, 13);
+  g.fillRect(0, 147, 1024, 13);
+  g.fillRect(0, 0, 9, 160);
+  return picture(c);
+}
+
+/** The name above the cash box: every letter on its own in another colour, along an arc. */
+function calypsoLetters(): THREE.CanvasTexture {
+  const [c, g] = sheet(512, 192);
+  g.font = '900 92px "Arial Black", Impact, sans-serif';
+  g.textAlign = 'center';
+  g.lineWidth = 12;
+  g.lineJoin = 'round';
+  [...'CALYPSO'].forEach((letter, i) => {
+    const a = (i - 3) * 0.17;
+    g.save();
+    g.translate(256 + Math.sin(a) * 400, 505 - Math.cos(a) * 400);
+    g.rotate(a);
+    g.strokeStyle = '#2b2340'; g.strokeText(letter, 0, 30);
+    g.fillStyle = ['#e8362c', '#f5a11c', '#3cae5a', '#2fa3d8', '#e84a9a', '#f5d11c', '#8a4aa8'][i]; g.fillText(letter, 0, 30);
+    g.restore();
+  });
+  return picture(c);
 }
 
 /** The rides on Templ: villagers ride them all day, and the player can too. */
@@ -159,13 +179,10 @@ export class Rides {
     };
   }
 
-  /**
-   * Leaning plate with four crosses of four tubs. The plate turns one way and the crosses the other, so a tub flies out over the low side and swings back
-   * (Coasterpedia: two axes, opposite directions, raised at an angle, two to a car).
-   */
+  /** Leaning cone with a car behind the other along its rim, rising and falling as they fly round: the ride in the pictures of the user, see `CALYPSO`. */
   private calypso(group: THREE.Group, places: Place[]): Ride['move'] {
-    const R = 5.15, lean = 0.15, mid = 0.95, gate = RIDES.find((r) => r.id === 'calypso')!;
-    const all = new THREE.Group(), base = new THREE.Group(), rotor = new THREE.Group(), crosses: THREE.Group[] = [];
+    const { r, seat, cars, lean, mid, deck, to, half, booth } = CALYPSO, gate = RIDES.find((q) => q.id === 'calypso')!;
+    const all = new THREE.Group(), base = new THREE.Group(), rotor = new THREE.Group(), kinds = Array.from({ length: 6 }, (_, i) => calypsoCar(i)), swings: THREE.Group[] = [];
     // The low side is where one gets on
     all.rotation.y = Math.atan2(gate.gate.x - gate.x, gate.gate.z - gate.z);
     group.add(all);
@@ -173,44 +190,43 @@ export class Rides {
     base.position.y = mid;
     all.add(base);
     base.add(rotor);
-    this.mesh(calypsoStand(R, lean, mid), all);
-    this.mesh(this.backdrop(R + 0.42), all, false).material = new THREE.MeshLambertMaterial({ map: seaside(), side: THREE.DoubleSide });
-    this.lights(mergeGeometries(CALYPSO_WALL.posts.flatMap((a, i) => (i === CALYPSO_WALL.posts.length - 1 ? [] : [0, 0.25, 0.5, 0.75].map((t) => {
-      const b = a + (CALYPSO_WALL.posts[i + 1] - a) * t;
-      return new THREE.IcosahedronGeometry(0.06, 0).translate(Math.cos(b) * (R + 0.36), CALYPSO_WALL.top + 0.04, -Math.sin(b) * (R + 0.36));
-    })))), all);
-    this.mesh(calypsoPlate(R), rotor);
-    this.lights(bulbs(R + 0.02, 0.24, 44), rotor);
-    this.lights(bulbs(1.27, 2.46, 16), rotor);
-    for (let i = 0; i < 4; i++) {
-      const a = (i * Math.PI) / 2, g = new THREE.Group();
-      g.position.set(Math.cos(a) * 3.0, 0, Math.sin(a) * 3.0);
-      this.mesh(calypsoCross(1.42, [0xd6402f, 0xe9b32a, 0x2aa3a8, 0x8a4aa8][i]), g);
+    this.mesh(calypsoStand(), all);
+    const gap = Math.asin(half / to), band = calypsoBand(), letters = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.86), new THREE.MeshLambertMaterial({ map: calypsoLetters(), alphaTest: 0.5, side: THREE.DoubleSide }));
+    band.wrapS = THREE.RepeatWrapping;
+    band.repeat.x = 6;
+    this.mesh(new THREE.CylinderGeometry(to, to, deck - 0.06, 60, 1, true, gap, Math.PI * 2 - gap * 2).translate(0, deck / 2 + 0.03, 0), all).material = new THREE.MeshLambertMaterial({ map: band });
+    letters.position.set(booth.x, 2.82, booth.z + booth.d / 2);
+    all.add(letters);
+    this.lights(mergeGeometries(Array.from({ length: 9 }, (_, i) => new THREE.IcosahedronGeometry(0.05, 0).translate(booth.x - booth.w / 2 + (i * booth.w) / 8, 2.2, booth.z + booth.d / 2 + 0.17))), all);
+    this.mesh(calypsoCone(), rotor);
+    this.lights(bulbs(r + 0.03, 0.07, 42, 0.05), rotor);
+    for (let i = 0; i < cars; i++) {
+      const a = (i / cars) * Math.PI * 2, g = new THREE.Group(), swing = new THREE.Group();
+      g.position.set(Math.cos(a) * seat, 0.12, Math.sin(a) * seat);
+      g.rotation.y = -a;
+      this.mesh(kinds[i % 6], swing);
+      g.add(swing);
       rotor.add(g);
-      crosses.push(g);
-      for (let k = 0; k < 4; k++) {
-        const q = new THREE.Group();
-        q.rotation.y = (-k * Math.PI) / 2;
-        g.add(q);
-        this.seat(q, places, 1.42 - 0.27, 0.42, -0.08);
-        if (k === 0) this.seat(q, places, 1.42 + 0.27, 0.42, -0.08);
-      }
+      swings.push(swing);
+      this.seat(swing, places, 0.27, 0.08, -0.12);
+      if (i % 2 === 0) this.seat(swing, places, -0.27, 0.08, -0.12);
     }
+    // The young man who rides the middle of the cone standing, as in the picture
+    this.surfer.at.position.set(0.12, 1.13, 0);
+    rotor.add(this.surfer.at);
     let turn = 0;
     return (dt, speed) => {
       turn += speed * dt;
-      rotor.rotation.y = turn * 0.85;
-      // Against the plate, so that the tubs fly the way they look
-      for (const c of crosses) c.rotation.y = -turn * 2.7;
+      rotor.rotation.y = -turn * 1.12;
+      swings.forEach((g, i) => (g.rotation.z = speed * (0.05 + 0.05 * Math.sin(turn * 2.4 + i * 1.8))));
+      const { at, body } = this.surfer;
+      at.rotation.y = Math.sin(turn * 0.6) * 0.8;
+      body?.walk(0, 0, dt);
+      body?.spread(this.time, 0.1 + 0.25 * speed, speed);
     };
   }
 
-  /** Curved wall along the posts of the Calypso. */
-  private backdrop(r: number): THREE.BufferGeometry {
-    const { posts, foot, top } = CALYPSO_WALL, first = posts[0], span = posts[posts.length - 1] - first;
-    // Cylinders count their angle from +Z towards +X; seen from the front the picture must run from left to right
-    return new THREE.CylinderGeometry(r, r, top - foot, 28, 1, true, Math.PI / 2 + first, span).translate(0, (foot + top) / 2, 0);
-  }
+  private readonly surfer: { at: THREE.Object3D; body: Humanoid | null } = { at: new THREE.Object3D(), body: null };
 
   private swans(group: THREE.Group, places: Place[]): Ride['move'] {
     this.mesh(swanHub(), group);
@@ -339,6 +355,15 @@ export class Rides {
   private man(on: boolean): void {
     if (this.manned === on) return;
     this.manned = on;
+    const { surfer } = this;
+    if (on) {
+      surfer.body = new Humanoid({ ...villagerLook(214), build: 'm', height: 1.78, girth: 0.92, hairStyle: 'short', top: 0xd9a582, skin: 0xd9a582, sleeves: 'short', bottoms: 0xe6e81c, lower: 'shorts', beard: false });
+      surfer.at.add(surfer.body.root);
+    } else if (surfer.body) {
+      surfer.at.remove(surfer.body.root);
+      surfer.body.dispose();
+      surfer.body = null;
+    }
     let n = 0;
     for (const r of this.list) r.places.forEach((p, i) => {
       const taken = i > 0 && (r.plan.id === 'cars' ? i !== 5 : r.plan.id === 'coaster' ? i % 4 !== 3 : (i * 7) % 5 < 2);
