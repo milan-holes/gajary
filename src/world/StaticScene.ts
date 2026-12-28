@@ -69,6 +69,9 @@ export class StaticScene {
       last = performance.now();
     }
     this.flush();
+    // Nothing here moves as a whole: otherwise three.js reckons the place of every wall anew in every frame
+    this.group.updateMatrixWorld(true);
+    this.group.matrixAutoUpdate = false;
     await pause(1);
   }
 

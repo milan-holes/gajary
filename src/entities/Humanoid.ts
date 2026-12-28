@@ -393,7 +393,7 @@ function buildGeometry(l: Look): THREE.BufferGeometry {
   return merged;
 }
 
-const sharedMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0, side: THREE.DoubleSide });
+const sharedMaterial = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
 
 // People brush the snow off
 sharedMaterial.userData.bare = 1;

@@ -80,6 +80,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Alerts, such as those about the police, are small and on the left, so that you can see where you are running, on a phone too.
 - The siren and the engine no longer get stuck on one tone when you open the map during a chase.
 - The corner of Skuteckého and Mládežnícka looks as in reality: house number 90 with its grey gable, the concrete wall, the brick fence with a gate and the loudspeaker post.
+- The game runs more smoothly on computers: it picks the quality by the graphics card, a large monitor no longer slows it down, and it reacts to stutter within seconds.
 
 ## 1.1.0 (2026-12-25)
 

@@ -69,14 +69,17 @@ import { UpdateWindow } from './ui/UpdateWindow';
 import { CHOICES, SIGN } from './gameplay/WeatherRules';
 import { joinMorava, type MoravaData } from './world/Morava';
 import { joinRange, type RangeData } from './world/ShootingRange';
+import { thriftyLights } from './world/LightShader';
 import { Weather, letItSnow } from './world/Weather';
-import { isTouchDevice, onSettings, setSettings, settings, touchOn, VIEWS, type Settings } from './settings';
+import { lower, Pace, pixelRatio, tierOf } from './Pace';
+import { autoPreset, isTouchDevice, onSettings, setSettings, settings, softwareDrawing, touchOn, VIEWS, type Settings } from './settings';
 
 /** Sign of a vehicle on the button that takes it. */
 const vehicleIcon = (v: Vehicle): Icon => (v.spec.boat ? 'boat' : v.spec.kind === 'buggy' || v.spec.kind === 'autocross' ? 'flag' : v.spec.bike === 'bicycle' || v.spec.bike === 'scooter' ? v.spec.bike : v.spec.bike ? 'motorbike' : v.spec.kind === 'bus' || v.spec.kind === 'tractor' || v.spec.kind === 'tank' ? v.spec.kind : 'car');
 
 // Before the first material is compiled
 letItSnow();
+thriftyLights();
 
 class GtaGajaryGame {
   private renderer!: THREE.WebGLRenderer;
@@ -146,8 +149,10 @@ class GtaGajaryGame {
   private lastFoot = { x: 0, z: 0 };
   private jumpHeld = false;
   /** Share of the configured resolution that this machine can keep up with. */
-  private sharpness = 1;
-  private pace = { time: 0, frames: 0, slow: 0, fast: 0 };
+  private readonly pace = new Pace();
+  private readonly frames = { time: 0, count: 0 };
+  /** The game itself is changing the quality, not the player. */
+  private adjusting = false;
   private frame = 0;
   private ready = false;
   private missions!: MissionSystem;
@@ -312,7 +317,7 @@ class GtaGajaryGame {
     document.getElementById('fps')!.classList.toggle('hidden', !settings.fps);
     if (!this.renderer) return;
     if (has('pixels', 'adaptive', 'quality')) {
-      this.sharpness = 1;
+      if (!this.adjusting) this.pace.begin();
       this.resize();
     }
     if (has('view')) {
@@ -368,6 +373,8 @@ class GtaGajaryGame {
       const progress = (share: number) => (playBtn.textContent = `${tr('NAČÍTAVAM MAPU...', 'LOADING MAP...')} ${Math.round(share * 90)} %`);
       await this.world.build(progress);
       this.scene.add(this.world.group);
+      // Neither ever moves; what is in them still does
+      this.scene.matrixAutoUpdate = this.world.group.matrixAutoUpdate = false;
 
       this.ears = new Ears(this.sound, this.world);
       this.pub = this.world.bars.find((b) => b.id === 'cermak')?.keeper ?? this.pub;
@@ -543,7 +550,7 @@ class GtaGajaryGame {
 
   private initThree(): void {
     const container = document.getElementById('game-container')!;
-    this.renderer = new THREE.WebGLRenderer({ antialias: !(settings.pixels < 1.3 && window.devicePixelRatio > 2), powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ antialias: !(settings.pixels < 1.3 && window.devicePixelRatio > 2) && !softwareDrawing(), powerPreference: 'high-performance' });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -593,7 +600,7 @@ class GtaGajaryGame {
     // Upright phones would otherwise see a narrow slit
     this.camera.fov = this.fov();
     this.camera.updateProjectionMatrix();
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, settings.pixels) * this.sharpness);
+    this.renderer.setPixelRatio(pixelRatio(w, h, window.devicePixelRatio, settings.pixels, settings.adaptive ? tierOf(settings.quality, autoPreset) : null) * this.pace.sharpness);
     this.renderer.setSize(w, h);
   }
 
@@ -601,33 +608,28 @@ class GtaGajaryGame {
     return (window.innerHeight > window.innerWidth ? 74 : 62) + (settings.camera === 'first' ? 6 : 0);
   }
 
-  /** Count frames, and give up some sharpness while the picture stutters. */
+  /** Count frames, and give up sharpness and details while the picture stutters. */
   private keepPace(dt: number): void {
     if (dt > 0.4) return;
-    const p = this.pace;
+    const p = this.frames;
     p.time += dt;
-    p.frames++;
+    p.count++;
     if (p.time < 1) return;
-    const fps = p.frames / p.time;
-    p.time = p.frames = 0;
-    if (settings.fps) document.getElementById('fps')!.textContent = `${Math.round(fps)} fps · ${this.renderer.info.render.calls} · ${Math.round(this.renderer.info.render.triangles / 1000)}k`;
+    const fps = p.count / p.time;
+    p.time = p.count = 0;
+    if (settings.fps) document.getElementById('fps')!.textContent = `${Math.round(fps)} fps · ${this.renderer.info.render.calls} · ${Math.round(this.renderer.info.render.triangles / 1000)}k · ${this.renderer.domElement.width}×${this.renderer.domElement.height}`;
     if (!settings.adaptive || document.hidden) return;
-    p.slow = fps < 38 ? p.slow + 1 : 0;
-    p.fast = fps > 56 ? p.fast + 1 : 0;
-    if (p.slow >= 3) {
-      p.slow = 0;
-      if (this.sharpness > 0.6) {
-        this.sharpness = Math.max(0.6, this.sharpness * 0.85);
-        this.resize();
-      } else if (settings.quality === 'auto' && fps < 26 && settings.view > 320) {
-        setSettings({ quality: settings.view > 600 ? 'medium' : 'low' });
-        this.hud.showBanner(tr('NIŽŠIE DETAILY', 'LOWER DETAILS'), tr('Hra sekala — zmeníš to v nastaveniach', 'The game stuttered — change it in the settings'), 2600);
-      }
-    } else if (p.fast >= 12 && this.sharpness < 1) {
-      p.fast = 0;
-      this.sharpness = Math.min(1, this.sharpness / 0.92);
-      this.resize();
+    const tier = tierOf(settings.quality, autoPreset) ?? 'low';
+    const advice = this.pace.note(fps, tier, settings.quality === 'auto');
+    if (!advice) return;
+    if (advice.tier) {
+      const less = lower(advice.tier, tier) === advice.tier;
+      this.adjusting = true;
+      setSettings({ quality: 'auto', managed: advice.tier });
+      this.adjusting = false;
+      if (less && this.started) this.hud.showBanner(tr('NIŽŠIE DETAILY', 'LOWER DETAILS'), tr('Hra sekala — zmeníš to v nastaveniach', 'The game stuttered — change it in the settings'), 2600);
     }
+    this.resize();
   }
 
   private startGame(): void {
@@ -635,6 +637,10 @@ class GtaGajaryGame {
     // The start screen has offered the new version already
     if (app.status === 'update') later();
     this.started = true;
+    this.pace.begin();
+    this.resize();
+    // After the welcome, which would cover it
+    if (softwareDrawing()) window.setTimeout(() => this.hud.showBanner(tr('PREHLIADAČ KRESLÍ BEZ GRAFICKEJ KARTY', 'NO GRAPHICS CARD IN USE'), tr('Zapni v prehliadači hardvérovú akceleráciu, inak bude hra sekať', 'Switch on hardware acceleration in the browser, or the game will stutter'), 9000), 5000);
     document.getElementById('splash-screen')!.classList.add('hidden');
     document.getElementById('hud')!.classList.remove('hidden');
 
@@ -1590,10 +1596,9 @@ class GtaGajaryGame {
   }
 
   private draw(): void {
-    // The near, soft shadows are renewed every other frame, the wide ones always
-    const soft = settings.shadows === 1;
-    this.renderer.shadowMap.autoUpdate = !soft;
-    if (soft && this.frame++ % 2 === 0) this.renderer.shadowMap.needsUpdate = true;
+    // Shadows are renewed every other frame: drawing them costs as much as half the picture
+    this.renderer.shadowMap.autoUpdate = false;
+    if (this.frame++ % 2 === 0) this.renderer.shadowMap.needsUpdate = true;
     this.renderer.render(this.scene, this.camera);
   }
 

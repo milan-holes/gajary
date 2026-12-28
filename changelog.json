@@ -70,7 +70,8 @@
     { "type": "feat", "sk": "Hasičská súťaž pri Hlavnej: spoj hadice, bež s prúdnicou a zhoď terče. Trénovať sa dá každý deň a s kamarátmi si dáte preteky na čas.", "en": "Contest of the firemen by Hlavná: couple the hoses, run with the nozzle and knock down the targets. You can train every day, and race against the clock with friends." },
     { "type": "feat", "sk": "Svadba: zatiahni cestu a pýtaj výkupné, stráž nevestu, zatancuj si redový, odveď strýka na stoličku a vybav si to s krstným z druhej strany.", "en": "A wedding: block the road and ask for a ransom, guard the bride, dance with her, walk the uncle to his chair and settle it with the godfather of the other side." },
     { "type": "feat", "sk": "V spoločenskom dome je večer zábava. Zapôsob tancom a kyticou z cudzej záhrady — a potom prežiť obed u rodičov.", "en": "There is a dance in the community hall in the evening. Impress somebody with your steps and a bouquet from a stranger’s garden — and then survive lunch with the parents." },
-    { "type": "feat", "sk": "Kandiduj za starostu: sľubuj, var guláš a podávaj ruky. Ako starosta máš plat a rozhoduješ, čo sa bude zajtra sláviť.", "en": "Run for mayor: promise, cook goulash and shake hands. As mayor you have a salary and decide what is celebrated tomorrow." }
+    { "type": "feat", "sk": "Kandiduj za starostu: sľubuj, var guláš a podávaj ruky. Ako starosta máš plat a rozhoduješ, čo sa bude zajtra sláviť.", "en": "Run for mayor: promise, cook goulash and shake hands. As mayor you have a salary and decide what is celebrated tomorrow." },
+    { "type": "fix", "sk": "Hra je na počítači plynulejšia: kvalitu zvolí podľa grafickej karty, veľký monitor ju nespomalí a pri sekaní zareaguje do pár sekúnd.", "en": "The game runs more smoothly on computers: it picks the quality by the graphics card, a large monitor no longer slows it down, and it reacts to stutter within seconds." }
   ],
   "releases": [
     {
