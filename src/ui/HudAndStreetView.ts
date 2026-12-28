@@ -1,4 +1,5 @@
 import { rank, rankName } from '../gameplay/Standing';
+import type { Estate } from '../gameplay/Home';
 import type { GajaryMapData, MissionDef, MissionStep, MapBounds } from '../types';
 import type { Addresses } from '../world/Addresses';
 import { LAP, TRACK_WIDTH } from '../world/Autocross';
@@ -29,6 +30,8 @@ export interface HudCallbacks {
   onFastTravel: (x: number, z: number, label: string, yaw?: number) => void;
   /** Ask for the way to an address; `null` gives it up. */
   onNavigate: (goal: Goal | null) => void;
+  /** Places for sale or already bought. */
+  estates: () => Estate[];
   findings: () => { x: number; z: number }[];
 }
 
@@ -96,6 +99,7 @@ export class HudAndStreetView {
       nav,
       navigate: (goal) => this.cb.onNavigate(goal),
       findings: () => this.cb.findings(),
+      estates: () => this.cb.estates(),
       travel: (x, z, label, yaw) => this.cb.onFastTravel(x, z, label, yaw),
     });
     this.bindUI();
@@ -574,6 +578,24 @@ export class HudAndStreetView {
       ctx.arc(ox, oy, far > 1 ? 3 : 4.4, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+    }
+
+    // What is for sale, once it is near enough to be on the radar
+    for (const e of this.cb.estates()) {
+      const [ex, ey] = [toMX(e.x), toMY(e.z)];
+      if (Math.hypot(ex, ey) > cx - 8) continue;
+      ctx.fillStyle = e.own ? '#16a34a' : '#b3202c';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(ex, ey, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(e.own ? '⌂' : '€', ex, ey + 0.5);
     }
 
     // Today's feast: its sign, at the edge when it is further away

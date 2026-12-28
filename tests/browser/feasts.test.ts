@@ -480,6 +480,20 @@ describe('customs, rides and what else is new', () => {
     expect(r).toEqual({ outside: 'enter', inside: 'coop', floor: 0.3, taken: 4, till: 'basket', paid: { cash: 94, better: true, left: 0, stars: 0 }, way: 'exit', thief: { room: null, stars: 1 } });
   });
 
+  it('shows on the map what is for sale and leads there', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, row = () => { g.hud.toggleFullMap(); const b = document.querySelector('#fullmap-pois .estate') as HTMLElement, first = document.querySelector('#fullmap-pois button'); return { b, first: first === b, text: b.textContent }; };
+      const sale = row(), { x, z } = g.world.home.board;
+      sale.b.click();
+      const goal = g.navigator.goal!, way = Math.hypot(goal.x - x, goal.z - z);
+      g.navigator.stop();
+      g.hud.toggleFullMap();
+      return { first: sale.first, text: sale.text, way };
+    });
+    expect(r).toMatchObject({ first: true, way: 0 });
+    expect(r.text).toContain('1200');
+  });
+
   it('drinks at U Čermáka until the lights go out: on a bench by the church, or at home for whoever has bought the house', async () => {
     const r = await page.evaluate(() => {
       const g = window.game, s = g.playerPeds.state, { world, activities: a } = g;

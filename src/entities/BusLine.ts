@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { apart, effort, wayFree } from './Overtaking';
 import { SETBACK } from '../world/RoadBlocks';
 import type { GajaryWorld } from '../world/GajaryWorld';
 import type { Vehicle, VehicleSystem } from './VehicleSystem';
@@ -9,6 +10,8 @@ type Pt = [number, number];
 const RED = 0xc8102e;
 const CRUISE = 12.5;
 const DWELL = 9;
+/** So far out of its lane the bus goes at most, metres: then it is well in the other half of Hlavná. */
+const ROOM = 3.1;
 
 export interface LineStop {
   name: string;
@@ -30,6 +33,11 @@ interface Run {
   /** Seconds until it comes back from Malacky, or a replacement leaves the garage. */
   away: number;
   doors: boolean;
+  /** This driver's speed on a clear street. */
+  cruise: number;
+  /** Whom it is overtaking, and how far to the left of its lane it is now, in metres. */
+  passing: Vehicle | null;
+  left: number;
 }
 
 /**
@@ -115,7 +123,7 @@ export class BusLine {
       this.stops.push({ name, s, out, x: p.x, z: p.z });
     }
 
-    for (const start of [0.02, 0.52]) this.runs.push({ bus: this.spawn(start * total), s: start * total, next: this.after(start * total), wait: 0, blocked: 0, away: 0, doors: false });
+    for (const [i, start] of [0.02, 0.52].entries()) this.runs.push({ bus: this.spawn(start * total), s: start * total, next: this.after(start * total), wait: 0, blocked: 0, away: 0, doors: false, cruise: i ? 11 : CRUISE, passing: null, left: 0 });
 
     const parked = world.mapData.parkedBus;
     if (parked) {
@@ -216,6 +224,8 @@ export class BusLine {
         r.away = 75;
         r.s = 0;
         r.next = 0;
+        r.passing = null;
+        r.left = 0;
       }
       if (r.away > 0) {
         r.away -= dt;
@@ -241,11 +251,13 @@ export class BusLine {
       }
       const toStop = (stop.s - r.s + this.length) % this.length;
       // Brake in time for the stop, for bends and for whatever stands in the lane
-      let want = Math.min(CRUISE, Math.sqrt(2 * 1.5 * Math.max(0, toStop)) + 0.25);
+      let want = Math.min(r.cruise, Math.sqrt(2 * 1.5 * Math.max(0, toStop)) + 0.25);
       const i0 = Math.floor(((r.s % this.length) / this.length) * this.at.length);
       for (let k = 0; k < 40; k += 4) want = Math.min(want, Math.sqrt(this.limit[(i0 + k) % this.limit.length] ** 2 + 2 * 1.4 * Math.max(0, k - 6)));
-      const person = this.personAhead(r.s), ahead = Math.min(this.clear(v), person);
-      want = Math.min(want, Math.sqrt(2 * 2.4 * Math.max(0, ahead - 2.4)));
+      const before = r.left;
+      this.overtake(r, v, toStop, dt);
+      const person = this.personAhead(r.s, r.left);
+      want = Math.min(want, Math.sqrt(2 * 2.4 * Math.max(0, person - 2.4)), this.behind(v, this.point(r.s).yaw));
       if (want < 0.4 && toStop > 1) {
         r.blocked += dt;
         const patience = person < 6 ? 1.2 : 3;
@@ -271,46 +283,85 @@ export class BusLine {
         v.speed = 6;
         r.s += 14;
       }
-      this.place(v, r.s, dt);
+      const sway = v.speed > 1 ? Math.atan2(r.left - before, v.speed * dt) : 0;
+      this.place(v, r.s, dt, r.left, sway);
     }
   }
 
-  private place(v: Vehicle, s: number, dt: number): void {
+  private place(v: Vehicle, s: number, dt: number, left = 0, sway = 0): void {
     const p = this.point(s);
     v.steerAngle = THREE.MathUtils.lerp(v.steerAngle, THREE.MathUtils.clamp(angle(this.point(s + 5).yaw - p.yaw) * 1.6, -1, 1), Math.min(1, dt * 4));
-    v.x = p.x;
-    v.z = p.z;
-    v.yaw = p.yaw;
+    v.x = p.x + Math.cos(p.yaw) * left;
+    v.z = p.z - Math.sin(p.yaw) * left;
+    v.yaw = p.yaw + sway;
     v.y = 0;
   }
 
   /** Metres from the front bumper to the first person standing where the bus is about to drive. It looks along its own path, also round bends. */
-  private personAhead(s: number): number {
+  private personAhead(s: number, left: number): number {
     const at = this.point(s), close = this.fleet.people.filter((p) => Math.abs(p.x - at.x) < 45 && Math.abs(p.z - at.z) < 45);
     if (close.length) for (let k = 0; k < 34; k += 1) {
-      const q = this.point(s + 6 + k);
-      if (close.some((p) => Math.hypot(p.x - q.x, p.z - q.z) < 1.75)) return k;
+      const q = this.point(s + 6 + k), x = q.x + Math.cos(q.yaw) * left, z = q.z - Math.sin(q.yaw) * left;
+      if (close.some((p) => Math.hypot(p.x - x, p.z - z) < 1.75)) return k;
     }
     return Infinity;
   }
 
-  private gap(v: Vehicle, x: number, z: number, half: number): number {
+  private gap(v: { x: number; z: number; yaw: number }, x: number, z: number, half: number): number {
     const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw);
     const along = (x - v.x) * fx + (z - v.z) * fz;
     const across = Math.abs((x - v.x) * fz - (z - v.z) * fx);
     return along > 4 && across < half ? along - 6 : Infinity;
   }
 
-  /** Free metres to the next vehicle ahead of the front bumper. */
-  private clear(v: Vehicle): number {
-    let d = Infinity;
+  /** Highest speed with which it does not run into the vehicle ahead. */
+  private behind(v: Vehicle, yaw: number): number {
+    let most = Infinity;
     for (const o of this.fleet.vehicles) {
-      if (o === v || Math.abs(o.x - v.x) > 24 || Math.abs(o.z - v.z) > 24) continue;
+      const same = Math.cos(o.yaw - yaw), far = same > 0.5 ? 40 : 24;
+      if (o === v || Math.abs(o.x - v.x) > far || Math.abs(o.z - v.z) > far) continue;
       // Oncoming traffic in the other lane does not count
-      const reach = o.spec.length / 2 * Math.abs(Math.cos(o.yaw - v.yaw));
-      d = Math.min(d, this.gap(v, o.x, o.z, 0.9 + o.spec.width / 2) - reach);
+      const slower = same > 0.5 && o.speed > 0.5;
+      const d = this.gap({ x: v.x, z: v.z, yaw }, o.x, o.z, (slower ? v.spec.width / 2 + 0.2 : 0.9) + o.spec.width / 2) - (o.spec.length / 2) * Math.abs(same);
+      most = Math.min(most, (same > 0.5 ? Math.max(0, same * o.speed) : 0) + Math.sqrt(2 * 2.4 * Math.max(0, d - 2.4)));
     }
-    return d;
+    return most;
+  }
+
+  /** Out of the lane, past somebody slower and back again, if street, stop and oncoming traffic allow it. */
+  private overtake(r: Run, v: Vehicle, toStop: number, dt: number): void {
+    // Along the street, not along the nose, which swings out with every change of lane
+    const { yaw } = this.point(r.s), s = Math.sin(yaw), c = Math.cos(yaw), from = { x: v.x, z: v.z, yaw, speed: v.speed, spec: v.spec };
+    const ahead = (o: Vehicle) => (o.x - v.x) * s + (o.z - v.z) * c - (v.spec.length + o.spec.length) / 2;
+    /** How far to the left of the lane the bus has to be beside them. */
+    const beside = (o: Vehicle) => (o.x - v.x) * c - (o.z - v.z) * s + r.left + apart(v, o) + 0.1;
+    let o = r.passing;
+    if (o && (ahead(o) < -(v.spec.length + o.spec.length) - 1.5 || o.parked || ahead(o) > 40)) o = r.passing = null;
+    if (!o) {
+      let best = 8 + v.speed * 1.4;
+      for (const q of this.fleet.vehicles) {
+        if (q === v || q.parked || q.sunk !== undefined || q.puppet || Math.cos(q.yaw - yaw) < 0.85) continue;
+        const gap = ahead(q), side = beside(q);
+        if (gap > 0 && gap < best && side > 0.1 && side < ROOM) [o, best] = [q, gap];
+      }
+    }
+    if (o && (!r.passing || ahead(o) > 0.5)) {
+      const need = effort(v, o, ahead(o), r.cruise), to = beside(o);
+      // Beside them in time, at the pace at which it changes lanes
+      const late = !r.passing && ((to - r.left) / 1.9 + 0.4) * Math.max(0, v.speed - o.speed) > ahead(o);
+      if (!need || late || to > ROOM || need.metres + 14 > toStop || !this.even(r.s, need.metres + 6) || !wayFree(from, o, need, to - r.left, this.fleet.vehicles.filter((q) => q !== v && !q.parked), this.fleet.people)) o = null;
+    }
+    r.passing = o;
+    const goal = o ? Math.min(ROOM, Math.max(0, beside(o))) : 0;
+    r.left += THREE.MathUtils.clamp(goal - r.left, -1.5 * dt, 1.9 * dt) * Math.min(1, v.speed / 4);
+  }
+
+  /** No bend and not the end of the map for so many metres. */
+  private even(s: number, metres: number): boolean {
+    const yaw = this.point(s).yaw;
+    if (s < this.edge && s + metres > this.edge - 10) return false;
+    for (let k = 10; k < metres; k += 10) if (Math.cos(this.point(s + k).yaw - yaw) < 0.955) return false;
+    return true;
   }
 }
 

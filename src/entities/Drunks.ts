@@ -85,6 +85,7 @@ export const LINES = {
   robbed: () => one([tr('Hej! To je moje!', 'Hey! That is mine!'), tr('Zlodej!', 'Thief!'), tr('Čo robíš?! Pusti!', 'What are you doing?! Let go!')]),
   chase: () => one([tr('Vráť mi to!', 'Give it back!'), tr('Stoj, zlodej!', 'Stop, thief!'), tr('Chyťte zlodeja!', 'Catch the thief!')]),
   lost: () => one([tr('Však ja si ťa nájdem!', 'I will find you!'), tr('No nič, idem pešo…', 'Oh well, I will walk…')]),
+  jog: () => one([tr('Uf… ešte jedno kolo!', 'Phew… one more round!'), tr('Od pondelka behám!', 'I have been running since Monday!'), tr('Dobrý! Nestíham!', 'Hello! No time!'), tr('Po tých jaterniciach treba!', 'After all those sausages one has to!')]),
   way: () => one([tr('Z cesty!', 'Out of the way!'), tr('Cink-cink!', 'Ding-ding!'), tr('Uhni, prosím ťa!', 'Move over, please!')]),
   home: () => one([tr('Už svitá… idem domov.', 'It is getting light… I am off home.'), tr('Idem spať.', 'Off to bed.')]),
   snore: () => 'Zzz…',

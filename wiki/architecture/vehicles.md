@@ -1,9 +1,9 @@
 ---
 title: "Vehicles"
 type: architecture
-summary: "Vehicle kinds, models near and far, traffic, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the tank, boats, autocross cars, the view from the driver's seat, and how parked vehicles are placed."
-updated: 2026-12-27
-tracks: [src/entities/VehicleSystem.ts, src/entities/VehicleModels.ts, src/entities/ParkedFleet.ts, src/entities/Riders.ts, src/entities/Cockpit.ts, src/entities/Tank.ts, src/gameplay/Cannon.ts, src/entities/Damage.ts]
+summary: "Vehicle kinds, models near and far, traffic and overtaking, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the tank, boats, autocross cars, the view from the driver's seat, and how parked vehicles are placed."
+updated: 2026-12-28
+tracks: [src/entities/VehicleSystem.ts, src/entities/Overtaking.ts, src/entities/VehicleModels.ts, src/entities/ParkedFleet.ts, src/entities/Riders.ts, src/entities/Cockpit.ts, src/entities/Tank.ts, src/gameplay/Cannon.ts, src/entities/Damage.ts]
 ---
 
 # Vehicles
@@ -27,10 +27,20 @@ Rain and snow take grip from the player's car: it starts, brakes and turns more 
 ## Traffic
 
 `updateTrafficAI` leads cars and riders to and fro along named streets. They aim at a point a few metres ahead in their lane, so they hold it on long straight pieces: cars in the middle of
-the right half, two-wheelers 0.7 m from the edge. Cars slow down behind a rider and swing round to the left. A rider who meets something at the edge keeps to the middle for a while; only when that does not help do they
+the right half, two-wheelers 0.7 m from the edge. A rider who meets something at the edge keeps to the middle for a while; only when that does not help do they
 turn back. Cars stop for a player nearby, riders only for one who stands in their way.
 
 Since 2026-12-25 cars also stop for any person standing in their lane (`people`, set each frame), not only for the player.
+
+### Speeds and overtaking
+
+Wishes of the user of 2026-12-28. `Overtaking.ts` holds the rules, without drawing.
+
+- `paceOf` gives every vehicle a `pace` of its own: by its kind (tractor 6.8 m/s, van 10.6, Octavia 12.4), and up to 16 % more or less by its driver. The figures are a **guess**, kept near the limit of 50 km/h.
+- Whoever comes up behind somebody slower follows them, and overtakes if it is worth it, if the street runs straight and wide enough for so long, and if nobody comes towards them, overtakes from behind or walks there (`wayFree`). If somebody
+  comes after all before the two are side by side, they drop back.
+- The [bus](bus-line-260.md#overtaking) follows the same rules.
+- Directions are measured along the street, never along the vehicle's nose: the nose swings out when changing lanes, and at first the bus gave up every second frame because of that.
 
 `closeStreets` empties the streets for the [tractor race](minigames.md#need-for-tractor). A vehicle with `puppet` is moved by somebody else, a rival or another [player](online.md): the traffic code leaves it alone and it cannot be stolen.
 
@@ -53,7 +63,7 @@ bend, and one foot goes to the ground when standing. A scooter is pushed off wit
 ## Riders
 
 `Riders` puts villagers on bicycles and scooters: a quarter of the number of villagers plus one, twelve at most, two in five on a scooter. They stay between about 25 and 190 m around the player; whoever is left behind
-appears in another street, at least 95 m away, where nobody sees it. How many ride in the real village is a **guess**; that they are there is a wish of the user.
+appears in another street, at least 95 m away, where nobody sees it. Each has a speed of their own. How many ride in the real village is a **guess**; that they are there is a wish of the user.
 
 - **Stealing:** F within about 3 m pulls the rider off. They get up, run after the thief for 14 seconds and shout; about six in ten attack once the player gets off. It gives no star, like taking a car.
 - **Knocking one down** with a vehicle does give a star, and the bicycle stays lying there, free to take.

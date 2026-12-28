@@ -2,7 +2,7 @@
 title: "Own house, market and fields"
 type: place
 summary: "The house in Pivovar one can buy, sleeping, eating and television, the market by the community hall, and ploughing, sowing and reaping with a tractor."
-updated: 2026-12-27
+updated: 2026-12-28
 tracks: [src/gameplay/Home.ts, src/gameplay/Television.ts, src/gameplay/Shows.ts, src/gameplay/Market.ts, src/gameplay/MarketRules.ts, src/gameplay/Fields.ts, src/gameplay/FieldRules.ts]
 ---
 
@@ -12,7 +12,7 @@ Three wishes of the user of 2026-12-27. All prices are **invented**; those of th
 
 ## Own house
 
-A house in Pivovar (map id 771889647, near (-602, 19)) carries a board NA PREDAJ and costs €1200. It really stands there and has no address in the register; **it is not really for sale**. The setting `house` remembers the purchase.
+A house in Pivovar (map id 771889647, near (-602, 19)) carries a board NA PREDAJ and costs €1200. It really stands there and has no address in the register; **it is not really for sale**. The setting `house` remembers the purchase. Map and radar [mark it](../architecture/interface.md#the-big-map) (`estates`).
 
 - **Bed:** sleep until seven in the morning. **Refrigerator:** three meals a day, 35 health each.
 - **Sofa:** the camera moves to the set; Space changes the station. RTVS, Markíza and JOJ and the names of the shows are real, among them "Farmár hľadá ženu".

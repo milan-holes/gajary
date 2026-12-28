@@ -15,6 +15,7 @@ import { Animals } from './entities/Animals';
 import { Wildlife } from './entities/Wildlife';
 import { Cockpit } from './entities/Cockpit';
 import { Riders } from './entities/Riders';
+import { Runners } from './entities/Runners';
 import { WaterLife } from './entities/WaterLife';
 import { BusLine, type LineStop } from './entities/BusLine';
 import { Football, WINDUP, shotAfter } from './gameplay/Football';
@@ -94,6 +95,7 @@ class GtaGajaryGame {
   private playerPeds!: PlayerAndPeds;
   private bus!: BusLine;
   private riders!: Riders;
+  private runners!: Runners;
   private police!: Police;
   private impacts = new Impacts();
   private cannon!: Cannon;
@@ -392,6 +394,7 @@ class GtaGajaryGame {
       this.playerPeds.addDrunks(this.world.beds);
       this.playerPeds.addOfficers(this.world.roadBlocks.flatMap((b) => b.officers));
       this.riders = new Riders(this.world, this.vehicleSystem, (...who) => this.playerPeds.addRider(...who));
+      this.runners = new Runners(this.world, this.playerPeds);
       this.scene.add(this.playerPeds.group, this.riders.group);
       this.animals = new Animals(this.world, (what, distance) => this.sound.playAnimal(what, distance));
       this.wildlife = new Wildlife(this.world, (what, distance) => this.sound.playAnimal(what, distance), (from) => {
@@ -478,6 +481,8 @@ class GtaGajaryGame {
       mark.classList.toggle('hidden', !settings.survey);
       mark.addEventListener('click', () => this.command('KeyY'));
       this.hud = new HudAndStreetView(mapData, this.world.addresses, this.navigator, {
+        // The map is built before the house is
+        estates: () => (this.activities as Activities | undefined)?.home.estates ?? [],
         onStartMission: () => this.startMission(),
         onSkipMission: () => this.skipMission(),
         onStopMission: () => this.stopMission(),
@@ -1787,6 +1792,7 @@ class GtaGajaryGame {
     this.animals.update(dt, around);
     this.wildlife.update(dt, around);
     this.playerPeds.updateNight(dt, this.dayNight.hour);
+    this.runners.update(dt, this.dayNight.hour);
 
     // Wounds close once nobody hits you any more
     this.sinceHurt += dt;

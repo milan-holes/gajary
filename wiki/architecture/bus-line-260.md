@@ -1,8 +1,8 @@
 ---
 title: "Bus line 260"
 type: architecture
-summary: "The red Arriva bus Gajary - Malacky: real stops and streets, the closed driving path, riding along, stopping for people, and what is simplified."
-updated: 2026-12-25
+summary: "The red Arriva bus Gajary - Malacky: real stops and streets, the closed driving path, riding along, stopping for people, overtaking, and what is simplified."
+updated: 2026-12-28
 tracks: [src/entities/BusLine.ts, src/world/BusStops.ts]
 ---
 
@@ -32,6 +32,11 @@ at Garáže can be driven.
 
 `personAhead` looks 34 m along its own path, round bends too. The bus brakes with up to 7.5 m/s² for a person, sounds the horn after 1.2 seconds and waits as long as they stand there. An abandoned car
 it shoves aside after seven seconds, never a person. Until 2026-12-25 it only looked for vehicles and drove through people.
+
+## Overtaking
+
+Since 2026-12-28 (wish of the user) it no longer crawls behind a cyclist or a tractor. `overtake` moves it up to 3.1 m to the left of its path and back, by the [rules for cars](vehicles.md#speeds-and-overtaking), and only if it is done before the next stop
+and there is no bend. The two drivers go at different speeds. In the test it gets past a cyclist at 11 of 12 places on the line and keeps at least 0.9 m away.
 
 ## Simplified
 

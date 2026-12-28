@@ -25,6 +25,7 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `driving`: the same by car for streets and missions; [roadblocks](../architecture/world-building.md#roadblocks) close every road out of the map from side to side.
 - `ground`: wheels of every parked vehicle touch the drawn surface, and no bicycle stands in anything. It reads the finished scenery, not the lookup under test.
 - `riders`: 90 seconds of traffic in which bicycles and scooters keep to their streets and every car gets on; theft and accident; hands on the bar of all four two-wheelers for three body heights.
+- `overtaking`: a car gets past a bicycle and a tractor, but waits for oncoming traffic; the bus gets past a cyclist; three minutes in which nobody touches while overtaking; joggers get on, stay out of houses and do not hold up the cars.
 - `nature`: in and out of three ponds, dry over and wet under the bridges, animals stay where they belong, drunks come only when switched on. `fishing`: the rules, and that every fish can be landed by giving way.
 - `climbing`: which walls are climbed and which not, never through the wall, and most garden fences of the village in both directions. `floors`: storeys as high as real rooms, and split roofs that stay one house.
 - `match`, `fight`: the rules, that each fist arrives at the face, and eight whole matches with fixed dice in which both sides score; the two kits can be told apart.

@@ -6,7 +6,7 @@ export interface Machine { x: number; z: number; yaw: number; speed: number; rid
 export interface Actor { x: number; y: number; z: number; yaw: number; child: boolean; brave: boolean; away: { mood: string; fleeing: number; knockedDown: number } | null }
 /** Private parts of the game the tests look at. */
 interface Game {
-  hud: { showBanner(title: string, sub: string, ms?: number): void };
+  hud: { toggleFullMap(): void; showBanner(title: string, sub: string, ms?: number): void };
   playerPeds: { calmDown(): void; state: { x: number; y: number; z: number; yaw: number; hp: number }; others: (Person & { roamer: boolean; gone: boolean; robbed: number })[]; peds: Person[]; swimming: boolean; depth: number; bed: { x: number; z: number } | null; perch: object | null; arrested: number | null };
   fishing: { phase: string; left: number; caught: number; running: boolean };
   keys: Set<string>;
@@ -51,7 +51,7 @@ interface Game {
   renderer: { domElement: HTMLCanvasElement };
   swim(): void;
   camera: { position: { x: number; y: number; z: number }; near: number; fov: number };
-  navigator: { goal: { label: string } | null; ahead: [number, number][]; left: number; advice: { text: string } | null };
+  navigator: { stop(): void; goal: { label: string; x: number; z: number } | null; ahead: [number, number][]; left: number; advice: { text: string } | null };
   updateCamera(dt: number): void;
   cash: number;
   wantedLevel: number;

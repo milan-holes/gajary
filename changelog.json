@@ -71,7 +71,11 @@
     { "type": "feat", "sk": "Svadba: zatiahni cestu a pýtaj výkupné, stráž nevestu, zatancuj si redový, odveď strýka na stoličku a vybav si to s krstným z druhej strany.", "en": "A wedding: block the road and ask for a ransom, guard the bride, dance with her, walk the uncle to his chair and settle it with the godfather of the other side." },
     { "type": "feat", "sk": "V spoločenskom dome je večer zábava. Zapôsob tancom a kyticou z cudzej záhrady — a potom prežiť obed u rodičov.", "en": "There is a dance in the community hall in the evening. Impress somebody with your steps and a bouquet from a stranger’s garden — and then survive lunch with the parents." },
     { "type": "feat", "sk": "Kandiduj za starostu: sľubuj, var guláš a podávaj ruky. Ako starosta máš plat a rozhoduješ, čo sa bude zajtra sláviť.", "en": "Run for mayor: promise, cook goulash and shake hands. As mayor you have a salary and decide what is celebrated tomorrow." },
-    { "type": "fix", "sk": "Hra je na počítači plynulejšia: kvalitu zvolí podľa grafickej karty, veľký monitor ju nespomalí a pri sekaní zareaguje do pár sekúnd.", "en": "The game runs more smoothly on computers: it picks the quality by the graphics card, a large monitor no longer slows it down, and it reacts to stutter within seconds." }
+    { "type": "fix", "sk": "Hra je na počítači plynulejšia: kvalitu zvolí podľa grafickej karty, veľký monitor ju nespomalí a pri sekaní zareaguje do pár sekúnd.", "en": "The game runs more smoothly on computers: it picks the quality by the graphics card, a large monitor no longer slows it down, and it reacts to stutter within seconds." },
+    { "type": "feat", "sk": "Čo sa dá kúpiť, je na mape aj na radare označené a je na vrchu zoznamu: ťukni a navigácia ťa tam dovedie.", "en": "Whatever is for sale is marked on the map and the radar and tops the list: tap it and the directions take you there." },
+    { "type": "feat", "sk": "Autá aj autobus predbiehajú cyklistov, traktory a pomalších, keď nič nejde oproti.", "en": "Cars and the bus overtake cyclists, tractors and slower drivers when nothing comes towards them." },
+    { "type": "feat", "sk": "Každé vozidlo ide svojou rýchlosťou, podľa druhu aj podľa vodiča.", "en": "Every vehicle has a speed of its own, by its kind and by its driver." },
+    { "type": "feat", "sk": "Po dedine behajú bežci, najviac ráno a podvečer.", "en": "Joggers run through the village, most of them in the morning and towards evening." }
   ],
   "releases": [
     {

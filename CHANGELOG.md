@@ -61,6 +61,10 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - A wedding: block the road and ask for a ransom, guard the bride, dance with her, walk the uncle to his chair and settle it with the godfather of the other side.
 - There is a dance in the community hall in the evening. Impress somebody with your steps and a bouquet from a stranger’s garden — and then survive lunch with the parents.
 - Run for mayor: promise, cook goulash and shake hands. As mayor you have a salary and decide what is celebrated tomorrow.
+- Whatever is for sale is marked on the map and the radar and tops the list: tap it and the directions take you there.
+- Cars and the bus overtake cyclists, tractors and slower drivers when nothing comes towards them.
+- Every vehicle has a speed of its own, by its kind and by its driver.
+- Joggers run through the village, most of them in the morning and towards evening.
 
 ### Fixed and improved
 

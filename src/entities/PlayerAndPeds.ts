@@ -8,6 +8,7 @@ import { LINES, lateHour, roamer, type Bed } from './Drunks';
 import { stick } from './Shapes';
 import { SKATE, glide } from '../gameplay/HockeyRules';
 import { BLADE } from './Skaters';
+import { jogOn, type Jog } from './Runners';
 import { SWIM_DEPTH, WATER_LEVEL } from '../world/Lakes';
 import { VAULT_TOP, climbAt, wallAhead, type Climb } from './Climbing';
 import { Arms, BLOCKED, MOVES, anger, pursue, reel, stepIn, takeHit, target, turnTo, type Fighter, type Move } from '../gameplay/Fight';
@@ -84,6 +85,8 @@ export interface Pedestrian extends Fighter {
   passer: boolean;
   /** Officers on duty: where they run to and how close they want to get. See gameplay/Police.ts. */
   chase: { x: number; z: number; stop: number; pace: number } | null;
+  /** Out for a run, see entities/Runners.ts. */
+  jog: Jog | null;
   /** Came from a feast: panics more loudly, and the feast decides where they go afterwards. */
   guest: boolean;
   /** Nobody can hit a child; it only runs away. */
@@ -292,6 +295,20 @@ export class PlayerAndPeds {
     this.say(p, robbed ? LINES.robbed() : LINES.hurt());
   }
 
+  public addRunner(look: Look, x: number, z: number, jog: Jog): Pedestrian {
+    const p = this.person('villager', look, x, z, 0);
+    Object.assign(p, { jog, idle: 0, brave: Math.random() < 0.3 });
+    p.yaw = jogOn(jog, x, z, this.world.mapData.roads, 0);
+    this.others.push(p);
+    return p;
+  }
+
+  /** Somebody goes out of the village, out of sight. */
+  public leave(p: Pedestrian): void {
+    this.discharge(p);
+    p.body.dispose();
+  }
+
   /** A grown-up villager within reach who has nothing against the player. */
   public grownUpAt(x: number, z: number, reach = 1.7): Pedestrian | null {
     const near = (p: Pedestrian) => p.role === 'villager' && !p.child && !p.gone && p.mood === 'calm' && p.knockedDown <= 0 && p.fleeing <= 0 && !p.robbed && Math.hypot(p.x - x, p.z - z) < reach;
@@ -340,7 +357,7 @@ export class PlayerAndPeds {
       fleeing: 0, knockedDown: 0, hp: 100, mood: 'calm', temper: 0, cooldown: 0, stagger: 0, guard: 0, move: null, wind: 0, retreat: 0, side: Math.random() < 0.5 ? -1 : 1,
       brave: role !== 'villager', swing: 9, striking: 'jab', hitBy: 'jab', px: 0, pz: 0, fallen: 9, rising: 0,
       bed: null, post: null, says: '', saying: 0, roamer: false, gone: false, company: 0, robbed: 0, passer: false, guest: false, child: false,
-      chase: null, held: 0, trail: [x, z], detour: 0, hop: 0,
+      chase: null, jog: null, held: 0, trail: [x, z], detour: 0, hop: 0,
     };
   }
 
@@ -1217,6 +1234,23 @@ export class PlayerAndPeds {
         anger(p, 16);
         this.say(p, LINES.shove());
       }
+    } else if (p.jog) {
+      const j = p.jog;
+      p.idle = Math.max(0, p.idle - dt);
+      p.yaw += turnTo(p.yaw, jogOn(j, p.x, p.z, this.world.mapData.roads, dt)) * Math.min(1, dt * 5);
+      spd = p.idle > 0 ? 0 : j.pace;
+      if (spd) {
+        // A parked car, a pole or a hedge at the edge: past it on the street, and if that does not help, back
+        const got = Math.hypot(p.x - p.trail[0], p.z - p.trail[1]);
+        p.trail = [p.x, p.z];
+        j.held = got < spd * dt * 0.5 ? j.held + dt : Math.max(0, j.held - dt);
+        if (j.held > 0.35 && j.dodge <= 0) j.dodge = 3;
+        else if (j.held > 1.8) {
+          [j.seg, j.dir] = [j.seg + j.dir, -j.dir as 1 | -1];
+          j.held = j.dodge = 0;
+        }
+      }
+      if (away < 9 && p.saying <= 0 && Math.random() < dt * 0.06) this.say(p, LINES.jog());
     } else {
       if (p.roamer && p.saying <= 0 && away < 24 && Math.random() < dt * 0.09) this.say(p, LINES.roam(), 3);
       p.turnTimer -= dt;
@@ -1260,7 +1294,7 @@ export class PlayerAndPeds {
       }
       p.x = col.x;
       p.z = col.z;
-      if (col.hit && p.mood !== 'angry' && !p.chase) {
+      if (col.hit && p.mood !== 'angry' && !p.chase && (!p.jog || p.fleeing > 0)) {
         p.yaw += p.bed || p.post ? 0.9 : Math.PI * 0.7;
         if (p.guest) p.detour = 0.7;
       }
@@ -1268,7 +1302,8 @@ export class PlayerAndPeds {
     }
     p.swing += dt;
     if (p.mesh.visible) {
-      p.body.walk(p.phase, Math.hypot(spd, aside), dt);
+      // A jogger is no faster than somebody in a hurry, but bends the arms and lifts the knees
+      p.body.walk(p.phase, Math.hypot(spd, aside) + (p.jog && spd > 0 && p.mood === 'calm' ? 2 : 0), dt);
       // Same stretch of time as in `pursue`: slower at the start, so that it can be seen coming
       const { time, lands } = MOVES[p.striking], pace = p.swing < lands + 0.2 ? (p.swing * lands) / (lands + 0.2) : p.swing - 0.2;
       if (p.stagger > 0) p.body.hurt(p.stagger / reel(p.hitBy), p.hitBy);

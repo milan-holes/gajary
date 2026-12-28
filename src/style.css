@@ -1545,6 +1545,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .touch #nav-text { font-size: 12px; }
 .touch #nav-place { font-size: 11px; }
 .touch #hud:has(#nav-box:not(.hidden)) #feed { bottom: auto; top: calc(232px + env(safe-area-inset-top)); }
+.poi-jump-btn.estate { border-color: #e0525e; color: #ffd9dc; }
 .poi-row { display: flex; gap: 5px; }
 .poi-row > :first-child { flex: 1; }
 

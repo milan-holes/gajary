@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { GajaryWorld } from '../world/GajaryWorld';
 import type { TextureBundle } from '../textures';
+import { apart, effort, paceOf, straight, wayFree } from './Overtaking';
 import type { RoadData } from '../types';
 import { BUS, bikeModel, busModel, carModel, carWheel, simpleBike, simpleCar, type BikeKind, type CarBody } from './VehicleModels';
 import { settings } from '../settings';
@@ -171,6 +172,11 @@ export interface Vehicle {
   aiSegIdx: number;
   aiDir: number;
   aiPauseTimer: number;
+  /** How fast its driver goes on a clear street. */
+  pace: number;
+  /** Whom it is overtaking, and for how long already; negative seconds: waiting before the next try. */
+  passing: Vehicle | null;
+  passTime: number;
   /** Someone from the village rides it (entities/Riders.ts). */
   ridden?: boolean;
   /** Seconds a rider still keeps to the middle of the street, away from something at its edge. */
@@ -826,6 +832,9 @@ export class VehicleSystem {
       aiSegIdx: 0,
       aiDir: 1,
       aiPauseTimer: 0,
+      pace: paceOf(v.spec.kind, this.nextId, v.spec.cruise),
+      passing: null,
+      passTime: 0,
       ...v,
     };
     // A parked two-wheeler rests on its stand.
@@ -1417,6 +1426,31 @@ export class VehicleSystem {
     return drifting;
   }
 
+  /** Where to drive to get past somebody slower, in metres to the right of the middle of the street; `null` in one's own lane. */
+  private overtake(v: Vehicle, slower: Vehicle | null, own: number, dt: number, on: { road: RoadData; bx: number; bz: number; ux: number; uz: number; gone: number }): number | null {
+    const { road, bx, bz, ux, uz, gone } = on, right = (o: { x: number; z: number }) => (o.z - bz) * ux - (o.x - bx) * uz;
+    const ahead = (o: Vehicle) => (o.x - v.x) * ux + (o.z - v.z) * uz - (v.spec.length + o.spec.length) / 2;
+    v.passTime = v.passing ? v.passTime + dt : Math.min(0, v.passTime + dt);
+    const o = v.passing ?? (v.passTime < 0 ? null : slower);
+    if (!o) return null;
+    const stop = (wait: number) => {
+      v.passing = null;
+      v.passTime = -wait;
+      return null;
+    };
+    const gap = ahead(o), side = right(o) - apart(v, o);
+    if (v.passing && (gap < -(v.spec.length + o.spec.length) - 2 || v.passTime > 14 || o.parked || o.sunk !== undefined || Math.hypot(o.x - v.x, o.z - v.z) > 45)) return stop(0);
+    // Room enough beside them without leaving one's lane
+    if (side >= own) return v.passing ? own : null;
+    if (!v.passing || gap > 0.5) {
+      // Not yet beside them: only if the way is free, and still is
+      const need = effort(v, o, gap, v.pace), from = { x: v.x, z: v.z, yaw: Math.atan2(ux, uz), speed: v.speed, spec: v.spec }, least = -(road.width / 2 - v.spec.width / 2 + 0.5);
+      if (!need || side < least || !straight(road.pts, v.aiSegIdx, v.aiDir, gone, need.metres + 4) || !wayFree(from, o, need, right(v) - side, this.moving.filter((q) => q !== v), this.people)) return v.passing ? stop(2) : null;
+    }
+    if (!v.passing) [v.passing, v.passTime] = [o, 0];
+    return side;
+  }
+
   private updateTrafficAI(v: Vehicle, dt: number): void {
     const road = v.aiRoad;
     if (!road || road.pts.length < 2) return;
@@ -1427,7 +1461,7 @@ export class VehicleSystem {
       v.speed = THREE.MathUtils.lerp(v.speed, 0, Math.min(1, dt * k));
     };
 
-    let limit = Infinity, around = false;
+    let limit = Infinity;
     // Nobody is run over: stop in front of whoever is in the way, go round them once there is room
     for (const o of this.people) {
       if (Math.abs(o.x - v.x) > 22 || Math.abs(o.z - v.z) > 22) continue;
@@ -1437,21 +1471,18 @@ export class VehicleSystem {
       limit = Math.min(limit, Math.sqrt(2 * 3.2 * Math.max(0, gap - 1.4)));
     }
 
-    // Wait behind the bus at its stop, keep behind or swing round whoever is slower
+    // Keep behind whoever is slower, also behind the bus at its stop, until there is room to overtake
+    let slower: Vehicle | null = null, nearest = 6 + v.speed * 1.3;
     for (const o of this.moving) {
-      if (o === v || Math.abs(o.x - v.x) > 16 || Math.abs(o.z - v.z) > 16) continue;
-      const p = seen(o), side = Math.abs(p.left);
-      if (o.onLine) {
-        if (Math.abs(o.speed) < v.speed + 1 && p.on > 4 && Math.hypot(p.on, p.left) < 15 && side < 2.4) return brake(5);
-        continue;
-      }
-      const gap = p.on - (v.spec.length + o.spec.length) / 2, along = Math.cos(o.yaw - v.yaw) * o.speed;
-      if (p.on < 0.3 || along > v.speed + 0.5) continue;
-      if (o.spec.bike && !v.spec.bike) {
-        // Cars overtake riders in the middle of the street once there is room beside them
-        if (gap < 12 && side < 3.4 && along > -0.5) around = true;
-        if (gap < 4 && side < 1.1) limit = Math.min(limit, Math.max(1.2, along));
-      } else if (gap < 3 + v.speed * 0.25 && side < (v.spec.width + o.spec.width) * 0.5 + 0.15 && Math.cos(o.yaw - v.yaw) > 0.3) limit = Math.min(limit, Math.max(0, along - 0.4));
+      if (o === v || Math.abs(o.x - v.x) > 36 || Math.abs(o.z - v.z) > 36) continue;
+      const p = seen(o), side = Math.abs(p.left), gap = p.on - (v.spec.length + o.spec.length) / 2, same = Math.cos(o.yaw - v.yaw), along = same * o.speed;
+      const touching = (v.spec.width + o.spec.width) / 2 + 0.2;
+      if (p.on < 0.3) continue;
+      // Somebody overtakes towards us
+      if (same < -0.5 && o.passing && side < touching && gap < 32) limit = Math.min(limit, 3 + Math.max(0, gap - 12) * 0.4);
+      if (same < 0.3) continue;
+      if (same > 0.8 && side < 3.6 && gap < nearest && gap > -1 && !o.puppet) [slower, nearest] = [o, gap];
+      if (side < touching && along < v.speed + 0.5) limit = Math.min(limit, gap < 2 ? Math.max(0, along - 0.6) : along + Math.sqrt(2 * 2.2 * (gap - 2)));
     }
 
     const last = road.pts.length - 1;
@@ -1473,7 +1504,9 @@ export class VehicleSystem {
 
     // Aim at a point a little way ahead in the right-hand lane; two-wheelers keep to the edge
     v.shy = Math.max(0, v.shy - dt);
-    const lane = v.spec.bike ? (v.shy > 0 ? 0.5 : Math.max(0.5, road.width / 2 - 0.7)) : around ? -0.3 : Math.min(1.6, road.width / 4);
+    const own = v.spec.bike ? (v.shy > 0 ? 0.5 : Math.max(0.5, road.width / 2 - 0.7)) : Math.min(1.6, road.width / 4);
+    const beside = this.overtake(v, slower, own, dt, { road, bx, bz, ux, uz, gone });
+    const lane = beside ?? own;
     const ahead = Math.min(len, Math.max(gone, 0) + (v.spec.bike ? 3 + v.speed * 0.5 : 6 + v.speed * 0.5));
     let diff = Math.atan2(bx + ux * ahead - uz * lane - v.x, bz + uz * ahead + ux * lane - v.z) - v.yaw;
     diff = Math.atan2(Math.sin(diff), Math.cos(diff));
@@ -1481,7 +1514,7 @@ export class VehicleSystem {
     v.yaw += THREE.MathUtils.clamp(diff, -2.2 * dt, 2.2 * dt);
     if (v.spec.bike) v.steerAngle = THREE.MathUtils.lerp(v.steerAngle, THREE.MathUtils.clamp(diff * 1.6, -1, 1), Math.min(1, dt * 6));
     // Ease off for bends and turns, or the car circles its next waypoint forever
-    const cruise = (v.spec.cruise ?? 11.5) * Math.max(0.22, 1 - Math.abs(diff) * 0.75);
+    const cruise = v.pace * (v.passing ? 1.2 : 1) * Math.max(0.22, 1 - Math.abs(diff) * 0.75);
     v.speed = THREE.MathUtils.lerp(v.speed, Math.min(limit, cruise), Math.min(1, dt * (limit < cruise ? 5 : v.spec.bike ? 1.2 : 2.5)));
 
     const nx = v.x + Math.sin(v.yaw) * v.speed * dt;
@@ -1490,6 +1523,11 @@ export class VehicleSystem {
     v.x = col.x;
     v.z = col.z;
     if (!col.hit) v.stuck = Math.max(0, v.stuck - dt);
+    else if (v.passing) {
+      // No room after all: back behind the other one
+      v.passing = null;
+      v.passTime = -5;
+    }
     else if (v.ridden && v.stuck < 1.5) {
       // Something at the edge of the street: round it
       v.stuck += dt;

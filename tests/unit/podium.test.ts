@@ -14,6 +14,7 @@ const peds = { perch: null, perched: null } as unknown as PlayerAndPeds;
 const host = (): FeastHost => ({
   world, peds, vehicles: { closeStreets: () => undefined } as unknown as VehicleSystem, hour: 12, setHour: () => undefined, earn: (e) => (earned += e), heal: () => undefined, banner: () => undefined, place: () => undefined,
   sound: () => undefined, bang: () => undefined, music: (part, semitone) => notes.push(`${part}${semitone}`),
+  keys: { x: 0, z: 0, space: false }, duel: () => undefined, drink: () => undefined,
 });
 beforeAll(async () => {
   ({ world } = await village());
