@@ -114,3 +114,7 @@ Six of the proposals, chosen by the user. Ten feasts instead of seven, so day nu
 ## [2026-12-28] code | Game not fluent on desktop
 
 Quality by graphics card, limit on pixels, Pace instead of a threshold of 38 fps, shadows every other frame, lamps left early, no backdrop-filter. No real graphics card was at hand to measure.
+
+## [2026-12-28] code | Overtaking, own speeds, joggers, places for sale on the map
+
+Cars and the bus overtake slower ones by common rules (src/entities/Overtaking.ts); every vehicle has a pace; Runners keeps joggers around the player; Home.estates feeds radar and map.
