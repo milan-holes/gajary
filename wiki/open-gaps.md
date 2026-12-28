@@ -36,7 +36,7 @@ was made by searching the code for each item on 2026-12-25; "no trace" means the
 - Two crossing fences and eight doubled ones are left of 266. See [Plot fences](data/plot-fences.md).
 - Height of the church tower: 50 m from a photo, 60 m on the municipal board. See [Pictures on the web](sources/web-pictures.md).
 - Installing the game has not been tried on a real phone. See [Offline app](architecture/offline-app.md).
-- Frame rate on a real phone has never been measured, only [draw calls](architecture/rendering-performance.md).
+- Frame rate on a real phone or a real desktop graphics card has never been measured, only [draw calls](architecture/rendering-performance.md).
 - 32 of about 2,000 sheds and annexes stand so close to other buildings that their door leads into a gap one cannot stand in; 22 more behind a fence. 26 houses have two windows or fewer, because their free walls are short.
 
 ## Questions for someone who knows Gajary

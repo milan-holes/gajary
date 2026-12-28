@@ -2,7 +2,7 @@
 title: "Source: dialect of Záhorie"
 type: source
 summary: "Word lists behind Záhoráčtina: which were read, which words they confirm, what is only derived, and what could not be read."
-updated: 2026-12-27
+updated: 2026-12-28
 tracks: [src/zahoractina.ts]
 ---
 

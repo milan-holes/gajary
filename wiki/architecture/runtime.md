@@ -2,7 +2,7 @@
 title: "Runtime and main loop"
 type: architecture
 summary: "How the page starts, what main.ts owns, the frame loop, keys, saving of settings, and names the test harness relies on."
-updated: 2026-12-27
+updated: 2026-12-28
 tracks: [src/main.ts, src/vite-env.d.ts, vite.config.ts, src/config/mapsKey.ts, src/places.ts]
 ---
 
@@ -40,7 +40,7 @@ On the sofa of the [own house](../places/home-market-fields.md#own-house) the ca
 
 ## Things worth knowing
 
-- `keepPace` lowers the resolution when the picture stutters, then the quality preset if that was on automatic.
+- `keepPace` counts frames once a second and asks [`Pace`](rendering-performance.md#keeping-the-pace) what to give up.
 - When a phone takes the graphics memory away (`webglcontextlost`) the page reloads, at most three times, on low quality from the
   second time. Geometry is not kept in main memory, so it cannot be restored.
 - `command(code)` is the one entry for actions; keyboard and [touch buttons](interface.md) both use it.
