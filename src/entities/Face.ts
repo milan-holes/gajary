@@ -198,8 +198,8 @@ export function facePieces(l: Look, blob: Blob, b: Bones): THREE.BufferGeometry[
   return parts;
 }
 
-/** Cuts; the look says long, bun, cap or bald, chance the rest. */
-type Cut = 'crop' | 'part' | 'back' | 'fringe';
+/** Cuts; the look says long, bun, cap or bald, chance the rest. The first four grow on everybody; the others one has to ask the barber for. */
+export type Cut = 'crop' | 'part' | 'back' | 'fringe' | 'mohawk' | 'mullet';
 
 const noise = (a: number, b: number): number => Math.sin(a * 12.9 + b * 4.1) * 0.5 + Math.sin(a * 31.7 - b * 9.3) * 0.3 + Math.sin(a * 67 + b * 2.7) * 0.2;
 
@@ -250,9 +250,9 @@ export function hairPieces(l: Look, blob: Blob, b: Bones, hat = false): THREE.Bu
   const strands = (out: THREE.Color, along: number, across: number): THREE.Color => out.copy(hair).multiplyScalar(0.98 + noise(across, along) * 0.24);
   const style = l.hairStyle;
   if (style !== 'scarf') {
-    const cut: Cut = female ? (style === 'short' ? (['fringe', 'part'] as const)[pick % 2] : 'part') : (['crop', 'part', 'back', 'fringe'] as const)[pick], bald = style === 'bald', cap = style === 'cap' || hat, long = style === 'long', bun = style === 'bun';
+    const cut: Cut = l.cut ?? (female ? (style === 'short' ? (['fringe', 'part'] as const)[pick % 2] : 'part') : (['crop', 'part', 'back', 'fringe'] as const)[pick]), bald = style === 'bald', cap = style === 'cap' || hat, long = style === 'long', bun = style === 'bun';
     const front = (female ? 1.727 : 1.723) + (female ? 0 : f.old * 0.012) - (cut === 'fringe' && !cap ? 0.022 : 0), side = pick % 2 ? 1 : -1;
-    const depthAt = bald ? 0.005 : cut === 'crop' ? 0.0055 : bun ? 0.008 : cut === 'back' ? 0.013 : 0.0145;
+    const comb = cut === 'mohawk' && !cap && !bald, depthAt = bald ? 0.005 : comb ? 0.0016 : cut === 'crop' ? 0.0055 : bun ? 0.008 : cut === 'back' ? 0.013 : 0.0145;
     parts.push(layer(f, b, every(1.787, female && style === 'short' ? 1.585 : 1.592, 0.0048), (y, a) => {
       const k = Math.abs(a), start = hairline(a, front, female ? 0.004 : 0.007 + f.old * 0.012, female && style === 'short' ? 1.59 : 1.603);
       let cover = smooth(start - 0.004, start + 0.006, y);
@@ -261,6 +261,8 @@ export function hairPieces(l: Look, blob: Blob, b: Bones, hat = false): THREE.Bu
       if (cap) cover *= smooth(1.735, 1.72, y) * smooth(0.95, 1.15, k);
       const top = smooth(1.7, 1.765, y);
       let t = depthAt * (0.45 + 0.75 * top);
+      // The comb: from the forehead over the crown down to the nape, everything beside it is shaved
+      if (comb) { const x = Math.abs(onSkin(f, y, a, P).x); t += smooth(0.019, 0.011, x) * (0.03 + 0.014 * top) * smooth(1.6, 1.66, y); }
       if (cut === 'back') t *= 1 + 0.55 * smooth(1.2, 0.2, k) * top;
       // A parting: a groove from the forehead backwards, more hair on one side of it
       if (cut === 'part' && !cap && !bald) { const at = side * (0.62 + top * 0.25); t *= 1 - 0.55 * bell(a - at, 0.07) * smooth(1.71, 1.74, y) + 0.22 * smooth(at * side, at * side - 0.5, a * side) * top; }
@@ -268,13 +270,15 @@ export function hairPieces(l: Look, blob: Blob, b: Bones, hat = false): THREE.Bu
       return -0.004 + cover * (t + 0.004) + cover * noise(cut === 'back' ? a * 3 : a * 2 + y * 60, y * 40) * (bald || cut === 'crop' ? 0.0004 : 0.0013);
     }, (y, a, out) => {
       strands(out, y * 30, cut === 'back' || bun ? a * 2.6 : a * 2.2 + (y - 1.7) * side * 26);
+      if (comb && Math.abs(onSkin(f, y, a, P).x) > 0.017) out.lerp(skin, 0.45);
       if (cut === 'crop' || bald) out.lerp(skin, bald ? 0.3 : 0.2 * smooth(1.71, 1.65, y));
     }));
-    if (long) {
-      // Falls from the temples over ears and shoulders
+    if (long || (cut === 'mullet' && !cap && !bald)) {
+      // Falls from the temples over ears and shoulders; a mullet only down the neck
+      const from = long ? 0.98 : 1.95;
       const rows = every(1.735, 1.44, 0.011), n = 40, pos: number[] = [], col: number[] = [], idx: number[] = [], c = new THREE.Color();
       for (const y of rows) for (let i = 0; i <= n; i++) {
-        const a = 0.98 + (i / n) * (Math.PI - 0.98) * 2, yy = Math.max(y, 1.64), [rx, rz, mid] = skull(yy), low = smooth(1.64, 1.45, y), body = 0.0125 + 0.006 * smooth(1.73, 1.66, y) + noise(a * 2.4, y * 9) * 0.0022;
+        const a = from + (i / n) * (Math.PI - from) * 2, yy = Math.max(y, 1.64), [rx, rz, mid] = skull(yy), low = smooth(1.64, 1.45, y), body = 0.0125 + 0.006 * smooth(1.73, 1.66, y) + noise(a * 2.4, y * 9) * 0.0022;
         const w = f.wide * (1 - low * 0.1), edge = smooth(0, 0.08, Math.min(i, n - i) / n), t = body * (0.35 + 0.65 * edge);
         pos.push(Math.sin(a) * (rx + t) * w, y, mid - low * 0.022 + Math.cos(a) * (rz + t) * (1 - low * 0.12));
         strands(c, y * 6, a * 3.1).multiplyScalar(1 - low * 0.12);

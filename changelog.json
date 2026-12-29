@@ -106,7 +106,17 @@
     { "type": "fix", "sk": "Autá parkujú vo dvoroch za bránou a na parkoviskách, nie v parku, v múre či na chodníku, a v zákrutách ostávajú na ceste.", "en": "Cars are parked in driveways and car parks, not in parks, walls or on pavements, and they stay on the street in bends." },
     { "type": "feat", "sk": "Na šibačku máš korbáč stále v ruke a namiesto pästí ním šibeš, aj ženy na ulici.", "en": "At Easter you keep the korbáč in your hand and swish it instead of using your fists, at women in the street as well." },
     { "type": "feat", "sk": "Keď prší, ľudia vytiahnu dáždniky.", "en": "People take out umbrellas when it rains." },
-    { "type": "feat", "sk": "Keď sneží, ľudia si oblečú bundy, čiapky, šály a rukavice. Ty tiež.", "en": "When it snows, people put on jackets, hats, scarves and gloves. So do you." }
+    { "type": "feat", "sk": "Keď sneží, ľudia si oblečú bundy, čiapky, šály a rukavice. Ty tiež.", "en": "When it snows, people put on jackets, hats, scarves and gloves. So do you." },
+    { "type": "feat", "sk": "Nová postava Svalovec: tielko v každom počasí a bicepsy, ktoré si nemôže prestať napínať.", "en": "A new character, the Muscleman: a tank top in any weather, and biceps he cannot stop flexing." },
+    { "type": "feat", "sk": "V školskej jedálni sa cez týždeň obeduje: segedínsky so šúľancami, rybie prsty, buchtičky s krémom a ďalšie klasiky, polievka a dupľa k tomu.", "en": "The school canteen serves lunch on weekdays: Szeged goulash, fish fingers, little buns with custard and other classics, with soup and a second helping." },
+    { "type": "feat", "sk": "V triedach sa počas vyučovania učí: deti v laviciach, učiteľka pri tabuli, a voľná lavica čaká na teba.", "en": "There are lessons in the classrooms: children at the desks, a teacher at the blackboard, and a spare desk for you." },
+    { "type": "feat", "sk": "Keď leží sneh, dá sa nabrať, guľovať sa s ľuďmi a postaviť snehuliaka, ktorý zostane, kým sa neroztopí.", "en": "When there is snow you can pick it up, throw snowballs at people, and build a snowman that stays until the thaw." },
+    { "type": "feat", "sk": "V nedeľu ide pol dediny do kostola na omšu a po nej domov. Môžeš si sadnúť medzi nich.", "en": "On Sunday people from the village walk to church for mass and home again. You can sit down among them." },
+    { "type": "feat", "sk": "Holičstvo U Fuča namiesto potravín U Krtka: sadni si do kresla a vyber si strih, farbu a bradu.", "en": "Barber U Fuča in place of the grocery U Krtka: sit down in the chair and choose a cut, a colour and a beard." },
+    { "type": "feat", "sk": "Na cintoríne sa dá zapáliť sviečka na hrobe a položiť kvety.", "en": "At the cemetery you can light a candle on a grave and lay flowers." },
+    { "type": "feat", "sk": "Baterka na noc: zapneš ju klávesom H alebo v batohu.", "en": "A torch for the night: switch it on with H or in the backpack." },
+    { "type": "feat", "sk": "Po toho, koho zrazíš alebo zložíš, príde záchranka: siréna, dvaja záchranári, nosidlá a odvoz. Sanitka sa dá aj ukradnúť.", "en": "An ambulance comes for whoever you knock out or run over: siren, two paramedics, a stretcher and a ride. It can be stolen, too." },
+    { "type": "fix", "sk": "Pri kostole už cez deň nespia štyria opilci, ale najviac jeden.", "en": "No more four drunks asleep by the church during the day, one at most." }
   ],
   "releases": [
     {

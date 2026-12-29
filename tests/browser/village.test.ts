@@ -228,7 +228,8 @@ describe('the village', () => {
       // Nothing left over from the tests before: neither police nor anybody angry
       g.wantedLevel = 0;
       g.playerPeds.calmDown();
-      const cars = g.vehicleSystem.vehicles.length;
+      // An ambulance may still be about for whoever was hit in the tests before
+      const count = () => g.vehicleSystem.vehicles.filter((v) => v.spec.kind !== 'ambulance').length, cars = count();
       Object.assign(g.playerPeds.state, { x: race.signUp.x, z: race.signUp.z });
       window.pass(0.2);
       const prompt = document.getElementById('interaction-prompt')!.textContent;
@@ -248,7 +249,7 @@ describe('the village', () => {
       const p = race.course.point(race.course.length - 2);
       Object.assign(me.v, { x: p.x, z: p.z });
       window.pass(0.3);
-      return { prompt, started, gone, line, over: !race.running, earned: g.cash - cash, title: document.getElementById('banner-title')!.textContent, left: g.vehicleSystem.vehicles.length - cars, far: g.vehicleSystem.vehicles.filter((v) => v.x > 4000).length };
+      return { prompt, started, gone, line, over: !race.running, earned: g.cash - cash, title: document.getElementById('banner-title')!.textContent, left: count() - cars, far: g.vehicleSystem.vehicles.filter((v) => v.x > 4000).length };
     });
     expect(r.prompt).toMatch(/Need for Tractor/);
     expect(r.started).toBe('tractor');

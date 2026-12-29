@@ -3,7 +3,7 @@ import type { GajaryWorld } from '../world/GajaryWorld';
 import { onGround } from '../world/Stadium';
 import { settings } from '../settings';
 import { hero } from './Characters';
-import { Humanoid, villagerLook, type Look, type RodPose, type Seat } from './Humanoid';
+import { FLEX, Humanoid, villagerLook, type Look, type RodPose, type Seat } from './Humanoid';
 import { LINES, lateHour, roamer, type Bed } from './Drunks';
 import { stick } from './Shapes';
 import { SKATE, glide } from '../gameplay/HockeyRules';
@@ -79,6 +79,11 @@ export interface Pedestrian extends Fighter {
   roamer: boolean;
   /** Not in the village at the moment. */
   gone: boolean;
+  /** Lies there until the ambulance has come, see gameplay/Ambulance.ts; `carried`: on its stretcher, height above the ground and all. */
+  tended: boolean;
+  carried: { x: number; y: number; z: number; yaw: number } | null;
+  /** In the ambulance: nobody sees them. */
+  aboard: boolean;
   /** Seconds spent next to the player. */
   company: number;
   /** Seconds left of running after the player who took their bicycle or scooter. */
@@ -308,12 +313,26 @@ export class PlayerAndPeds {
     }
   }
 
+  /** The player has knocked somebody down, with fists, a car or a gun. */
+  public onDown: ((p: Pedestrian) => void) | null = null;
+
+  /** Up again, wherever they were set down. */
+  public mend(p: Pedestrian, at?: { x: number; z: number; yaw: number }): void {
+    if (at) Object.assign(p, { x: at.x, z: at.z, yaw: at.yaw, homeX: at.x, homeZ: at.z, knockedDown: 0, fallen: 9, idle: 6 });
+    Object.assign(p, { tended: false, carried: null, aboard: false, hp: 100 });
+    if (!at) return;
+    p.mesh.rotation.set(0, at.yaw, 0);
+    p.mesh.position.set(at.x, this.world.floorHeight(at.x, at.z), at.z);
+    this.say(p, LINES.mended(), 4);
+  }
+
   /** Someone who has just come off a bicycle or scooter, with the body they rode it with. */
   public addRider(body: Humanoid, x: number, z: number, yaw: number, robbed: boolean): void {
     const p = this.person('villager', body, x, z, yaw);
     Object.assign(p, { passer: true, knockedDown: robbed ? 1.2 : 5.5, robbed: robbed ? 14 : 0, brave: Math.random() < 0.6, idle: 0 });
     this.others.push(p);
     this.say(p, robbed ? LINES.robbed() : LINES.hurt());
+    if (!robbed) this.onDown?.(p);
   }
 
   public addRunner(look: Look, x: number, z: number, jog: Jog): Pedestrian {
@@ -377,7 +396,7 @@ export class PlayerAndPeds {
       phase: Math.random() * 6, idle: Math.random() < 0.4 ? Math.random() * 8 : 0, speed: 1.1 + Math.random() * 0.5, turnTimer: 1 + Math.random() * 4,
       fleeing: 0, knockedDown: 0, hp: 100, mood: 'calm', temper: 0, cooldown: 0, stagger: 0, guard: 0, move: null, wind: 0, retreat: 0, side: Math.random() < 0.5 ? -1 : 1,
       brave: role !== 'villager', swing: 9, striking: 'jab', hitBy: 'jab', px: 0, pz: 0, fallen: 9, rising: 0,
-      bed: null, post: null, says: '', saying: 0, roamer: false, gone: false, company: 0, robbed: 0, passer: false, guest: false, child: false,
+      bed: null, post: null, says: '', saying: 0, roamer: false, gone: false, tended: false, carried: null, aboard: false, company: 0, robbed: 0, passer: false, guest: false, child: false,
       chase: null, jog: null, held: 0, trail: [x, z], detour: 0, hop: 0,
     };
   }
@@ -723,6 +742,7 @@ export class PlayerAndPeds {
       // They fall away from the fist
       p.yaw = this.roomToFall(p.x, p.z, yaw + Math.PI);
       this.say(p, p.role === 'drunk' ? LINES.beaten() : LINES.hurt());
+      this.onDown?.(p);
     } else if (p.role === 'officer') {
       // On an arrest they do not box, they come again
       if (!p.chase) anger(p, 40);
@@ -995,6 +1015,8 @@ export class PlayerAndPeds {
     else if (this.carrying) this.body.carry(this.carrying);
     else if (this.act && (len < 0.05 || this.act.walking) && !this.inAir) this.act.pose(this.body, this.clock);
     else if (this.fists > 0 && len < 0.05) this.body.guard(this.clock);
+    else if (this.lit !== null) this.body.shine(this.lit);
+    else this.boast();
     if (this.act && ((this.act.left -= dt) <= 0 || (len > 0.05 && !this.act.walking))) this.act = null;
 
     this.playerMesh.position.set(state.x, state.y + (this.skates ? BLADE : 0), state.z);
@@ -1023,6 +1045,27 @@ export class PlayerAndPeds {
     if (Math.abs(p.x - this.state.x) > 0.001) this.drift.x = 0;
     if (Math.abs(p.z - this.state.z) > 0.001) this.drift.z = 0;
     Object.assign(this.state, { x: p.x, z: p.z });
+  }
+
+  /** Holds a torch, so many radians below the horizon. */
+  public lit: number | null = null;
+  private boasted = 0;
+
+  /** Whoever has such arms cannot stand about for long without showing them. */
+  private boast(): void {
+    if (this.body.style.tank && this.still > 4 && this.clock > this.boasted) this.flex();
+  }
+
+  /** Both biceps. False for whoever has none, or is busy. */
+  public flex(): boolean {
+    if (!this.body.style.tank || this.act || this.inAir || this.depth > 0.3 || this.state.inVehicle) return false;
+    let t = 0, last = this.clock;
+    this.boasted = this.clock + FLEX + 7 + Math.random() * 6;
+    this.act = { left: FLEX, pose: (body, time) => { t += time - last; last = time; body.flex(t); } };
+    // Somebody always has an opinion about it
+    const { x, z } = this.state, near = [...this.everybody()].filter((p) => p.mood === 'calm' && p.saying <= 0 && Math.hypot(p.x - x, p.z - z) < 9)[0];
+    if (near) this.say(near, near.child ? LINES.muscleKid() : LINES.muscles(), 3);
+    return true;
   }
 
   /** Skates, a stick or something else the player wears; it goes with the body, so it has to be put on again after a change of clothes. */
@@ -1148,10 +1191,10 @@ export class PlayerAndPeds {
     onPedestrianHit: () => void, onPlayerHurt: (damage: number, by: Pedestrian, move: Move) => void
   ): void {
     const away = Math.hypot(p.x - this.state.x, p.z - this.state.z);
-    const seen = this.watch ? Math.hypot(p.x - this.watch.x, p.z - this.watch.z) : away, shown = present && !p.gone && seen < reach;
+    const seen = this.watch ? Math.hypot(p.x - this.watch.x, p.z - this.watch.z) : away, shown = present && !p.gone && !p.aboard && seen < reach;
     if (p.mesh.visible !== shown) p.mesh.visible = shown;
     // Out of sight they only take a step now and then
-    if (!present || p.gone || (!shown && (this.tick + i) % 6)) return;
+    if (!present || p.gone || p.aboard || (!shown && (this.tick + i) % 6)) return;
     if (!p.guest) p.body.outside = p.role !== 'officer' && !p.bed;
     p.body.handsFull = p.mood !== 'calm' || p.fleeing > 0 || p.jog !== null || p.child;
     if (shown) p.body.setDetail(seen < 13);
@@ -1176,7 +1219,15 @@ export class PlayerAndPeds {
     if (this.captive?.by === p) return;
     if (p.knockedDown > 0) {
       if (p.fallen === 9) p.fallen = 0;
-      p.knockedDown -= dt;
+      if (p.carried) {
+        const { x, y, z, yaw } = p.carried;
+        Object.assign(p, { x, z, yaw });
+        p.mesh.quaternion.setFromEuler(EULER.set(-Math.PI / 2, 0, yaw));
+        p.mesh.position.set(x + Math.sin(yaw) * 0.88, y, z + Math.cos(yaw) * 0.88);
+        if (shown) p.body.stretched();
+        return;
+      }
+      p.knockedDown = Math.max(p.tended ? 1 : -1, p.knockedDown - dt);
       p.fallen += dt;
       this.shove(p, dt);
       // Down with a thud, up again slowly
@@ -1409,6 +1460,7 @@ export class PlayerAndPeds {
       if (d < r && !p.child && p.knockedDown <= 0) {
         const push = 3 + 6 * (1 - d / r);
         Object.assign(p, { knockedDown: 6.5, px: (dx / d) * push, pz: (dz / d) * push, move: null, wind: 0 });
+        this.onDown?.(p);
         down++;
       } else if (d < earshot && p.mood !== 'asleep' && p.role !== 'officer') this.alarm(p, false);
     }
@@ -1420,5 +1472,6 @@ export class PlayerAndPeds {
     if (p.child) return;
     const push = Math.min(9, 2 + Math.abs(by.v.speed) * 0.45);
     Object.assign(p, { knockedDown: 5.5, px: by.nx * push, pz: by.nz * push, move: null, wind: 0 });
+    if (by.v.isPlayer) this.onDown?.(p);
   }
 }

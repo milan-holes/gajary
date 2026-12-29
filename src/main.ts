@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { climate } from './entities/Climate';
+import { Torch } from './entities/Torch';
 import { buildPeople } from './entities/Humanoid';
 import { SatelliteGround } from './world/SatelliteGround';
 import './fonts/fonts.css';
@@ -349,7 +350,7 @@ class GtaGajaryGame {
     if (has('camera')) this.cameraPitch = settings.camera === 'first' ? 0.06 : 0.28;
     if (has('shadows', 'lights')) this.dayNight.configure();
     if (has('fineGround')) this.world.satellite.reload();
-    if (has('hero')) this.playerPeds.changePlayer(this.match.running ? this.kit : undefined);
+    if (has('hero') || has('cuts')) this.playerPeds.changePlayer(this.match.running ? this.kit : undefined);
     if (has('people')) this.playerPeds.spawnVillagers();
     if (has('satellite')) this.showSatellite();
   }
@@ -1270,6 +1271,7 @@ class GtaGajaryGame {
       const bike = this.activeVehicle?.spec.bike;
       if (bike === 'bicycle' || bike === 'scooter') this.sound.playBell();
       else if (this.activeVehicle) this.sound.playHorn();
+      else this.switchTorch();
     } else if (code === 'KeyN') {
       this.startMission();
     } else if (code === 'KeyK') {
@@ -1387,6 +1389,7 @@ class GtaGajaryGame {
       if (this.football.held && free) return this.longPass();
       const other = free ? this.opponent() : null;
       if (other) return this.challenge(other);
+      if (free && this.activities.snow.use(x, z)) return;
     }
     this.toggleEnterExitVehicle();
   }
@@ -1672,7 +1675,13 @@ class GtaGajaryGame {
       sound: (what) => ({ crash: () => sound.playCrash(0.4), shutter: () => sound.playPiece(true), done: () => sound.playMissionComplete(), beep: () => sound.playBeep(false) })[what](),
       hum: (volume, effort) => sound.setRotors(volume, effort),
       track,
-    }, () => this.unbound);
+    }, () => this.unbound, () => [
+      {
+        id: 'torch', icon: 'torch', key: 'H', name: tr('Baterka', 'Torch'), what: tr('Po zotmení, keď obec šetrí na lampách.', 'For after dark, when the municipality saves on street lamps.'),
+        button: this.torch.on ? tr('Zhasnúť', 'Switch off') : tr('Zasvietiť', 'Switch on'), use: () => this.switchTorch(),
+      },
+      ...(this.playerPeds.figure.style.tank ? [{ id: 'flex', icon: 'muscle', key: '', name: 'Biceps', what: tr('Dva kusy. Nosíš ich stále so sebou.', 'Two of them. You carry them everywhere.'), button: tr('Ukázať', 'Show off'), use: () => void this.playerPeds.flex() }] : []),
+    ]);
     this.scene.add(bag.group);
     return bag;
   }
@@ -1689,6 +1698,7 @@ class GtaGajaryGame {
       get day() { return game.dayNight.day; },
       get wet() { return game.sinceSwim < 25; },
       get sky() { return game.weather.snow > 0.2 ? 'snow' : game.weather.rain > 0.2 ? 'rain' : 'dry'; },
+      get cover() { return game.weather.cover; },
       get clouds() { return game.weather.sky; },
       get match() { return game.match; },
       get free() { return !game.activeVehicle && !game.riding && !game.playerPeds.lying && game.playerPeds.arrested === null; },
@@ -1778,7 +1788,8 @@ class GtaGajaryGame {
     const { weather: w, dayNight: d } = this, room = d.indoors, wheel = (this.activeVehicle !== null && !this.activeVehicle.spec.bike && !this.activeVehicle.spec.open) || this.riding !== null;
     w.update(dt, elapsed, d.day, d.hour, this.camera.position, 1 - d.night, room, wheel && settings.camera === 'first');
     Object.assign(d.weather, { sky: w.sky, cloud: w.cloud, falling: Math.max(w.rain * 0.7, w.snow), cover: w.cover });
-    d.lanterns = [...this.activities.feasts.lanterns, ...this.activities.daily.lamps];
+    d.lanterns = [...this.activities.feasts.lanterns, ...this.activities.daily.lamps, ...this.activities.graves.lamps];
+    this.shine();
     // No flashing for whoever has asked the system for a calm picture
     d.flash = this.activities.feasts.flash * (this.calm.matches ? 0.2 : 1);
     climate.rain = w.rain;
@@ -1789,10 +1800,33 @@ class GtaGajaryGame {
     this.hud.updateWeather(SIGN[w.sky], settings.weather === 'auto');
   }
 
+  private readonly torch = new Torch();
+
+  /** H on foot, the button at night, or out of the backpack. */
+  private switchTorch(): void {
+    if (this.riding || this.activeVehicle) return;
+    this.torch.on = !this.torch.on;
+    this.sound.playBoard('pop');
+    if (this.torch.on && this.dayNight.night < 0.2 && !this.dayNight.indoors) this.hud.showBanner(tr('BATERKA SVIETI', 'THE TORCH IS ON'), tr('Lenže je deň. Počkaj do večera.', 'But it is daytime. Wait for the evening.'), 1800);
+  }
+
+  /** The beam goes where the eyes look; whoever needs both hands puts the torch away meanwhile. */
+  private shine(): void {
+    const p = this.playerPeds, { x, y, z } = p.state, d = this.dayNight, down = settings.camera === 'first' ? this.cameraPitch : this.cameraPitch - 0.2;
+    const lit = this.torch.on && !this.activeVehicle && !this.riding && !p.lying && !p.chair && !p.perch && p.arrested === null && p.depth < 0.6 && !p.guise && !p.carrying && !this.bag.busy;
+    this.torch.carry(lit && !p.act ? p.figure : null);
+    p.lit = lit ? down : null;
+    if (!lit) return void (d.torch = null);
+    const s = Math.sin(this.cameraYaw), c = Math.cos(this.cameraYaw);
+    d.torch ??= { from: new THREE.Vector3(), to: new THREE.Vector3() };
+    d.torch.from.set(x + s * 0.55 - c * 0.22, y + 1.25, z + c * 0.55 + s * 0.22);
+    d.torch.to.set(x + s * 12 * Math.cos(down), y + 1.25 - 12 * Math.sin(down), z + c * 12 * Math.cos(down));
+  }
+
   /** Engine, siren, steps and everything around. */
   private listen(dt: number, x: number, z: number, room: string | null, metres: number): void {
     const v = this.activeVehicle, chase = this.vehicleSystem.vehicles.filter((c) => c.isPolice && c !== v).map((c) => Math.hypot(c.x - x, c.z - z));
-    this.sound.update(motorOf(v, this.riding !== null), (this.riding ?? v)?.speed ?? 0, this.wantedLevel, Math.min(120, ...chase));
+    this.sound.update(motorOf(v, this.riding !== null), (this.riding ?? v)?.speed ?? 0, this.wantedLevel, Math.min(120, ...chase), this.activities.ambulance.siren(x, z));
     const now = { x, z, night: this.dayNight.night, hour: this.dayNight.hour, snow: this.weather.cover, rain: this.weather.rain, indoors: this.dayNight.indoors, room, crowd: this.activities.daily.supporters.noise({ x, z }) };
     this.ears.listen(dt, now, this.pub);
     if (!v && !this.riding && this.playerPeds.grounded && this.playerPeds.depth < 0.1 && !this.activities.winter.skating && !this.bag.skating.rider) this.ears.walk(metres, metres / dt, now);
@@ -1823,6 +1857,7 @@ class GtaGajaryGame {
     stick.setMode(this.riding ? 'bus' : this.activeVehicle ? 'car' : 'foot');
     stick.offer('turbo', this.activities.race.running && this.activities.race.boosts);
     stick.offer('fire', Boolean(this.activeVehicle?.tank));
+    stick.offer('torch', !this.activeVehicle && !this.riding && (this.torch.on || this.dayNight.night > 0.3));
     if (this.duel.running) {
       stick.setMode('foot');
       const fierce: Hint = { use: 'muscle', text: tr('Špeciál', 'Special') };
@@ -2136,8 +2171,9 @@ class GtaGajaryGame {
         prompt = touchOn() ? jump.text : `[Space] ${jump.text}`;
       }
       else {
-        const due = this.bus.arrival(playerX, playerZ);
-        if (due && due.seconds < 900) {
+        const snow = wet ? null : this.activities.snow.prompt(playerX, playerZ), due = snow ? null : this.bus.arrival(playerX, playerZ);
+        if (snow) prompt = offer(snow.use, snow.text);
+        else if (due && due.seconds < 900) {
           const when = due.seconds < 5 ? tr('práve prichádza', 'arriving now') : `${tr('o', 'in')} ${Math.floor(due.seconds / 60)}:${String(Math.floor((due.seconds % 60) / 5) * 5).padStart(2, '0')}`;
           prompt = `${due.name} · 260 → ${due.out ? 'Malacky' : 'Garáže'} · ${when}`;
         }

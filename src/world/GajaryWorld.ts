@@ -5,7 +5,7 @@ import type { TextureBundle, WallStyle } from '../textures';
 import type { Feast } from '../gameplay/Calendar';
 import { SatelliteGround } from './SatelliteGround';
 import { HERO_BUILDING_IDS, OWN_FRONT_IDS, ownFrontOf, buildPhase2HeroLandmarks } from './HeroLandmarks';
-import type { BarPlan, HomePlan } from './Venues';
+import type { BarberPlan, BarPlan, HomePlan } from './Venues';
 import { Addresses } from './Addresses';
 import { MapIndex, MeshBucket, addBuilding, closestOnSegment, plateOf, pointInPolygon, type HouseFront } from './Footprint';
 import { buildBarriers, type AddWall } from './Fences';
@@ -55,6 +55,7 @@ const HERO_SIGNED_POIS = new Set([
   'Spoločenský dom', 'Fontána',
   'Zdravotné stredisko',
   'KOVIAN, s.r.o.',
+  'Barber U Fuča',
 ]);
 
 /** Let the browser draw and answer to touches. */
@@ -140,6 +141,7 @@ export class GajaryWorld {
   /** Counters where drinks are sold, and the house one can buy. */
   public bars: BarPlan[] = [];
   public home: HomePlan | null = null;
+  public barber: BarberPlan | null = null;
   /** Shops with shelves and a till. */
   public shops: ShopPlan[] = [];
   /** Doors of the houses one can enter. */
@@ -1116,6 +1118,7 @@ export class GajaryWorld {
     this.shops = inside.shops;
     this.bars = inside.bars;
     this.home = inside.home;
+    this.barber = inside.barber;
     this.doors = inside.doors;
     this.group.add(inside.signs);
     this.platforms.push(...inside.platforms);

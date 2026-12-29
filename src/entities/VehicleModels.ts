@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-export type CarBody = 'wagon' | 'hatch' | 'coupe' | 'suv' | 'van';
+export type CarBody = 'wagon' | 'hatch' | 'coupe' | 'suv' | 'van' | 'transporter';
 export type BikeKind = 'jawa' | 'babetta' | 'bicycle' | 'scooter';
 
 /** Merged geometry per material. Built once per model and shared by every vehicle of that kind. */
@@ -136,6 +136,8 @@ interface CarShape {
   roof: number;
   /** z of: windscreen base, roof front, roof rear, rear screen base. */
   cab: [number, number, number, number];
+  /** Width of the roof as a share of the width; 0.7 on ordinary cars. */
+  top?: number;
   /** Height of the deck at the tail. */
   tail: number;
   wheelR: number;
@@ -148,6 +150,7 @@ const SHAPES: Record<CarBody, CarShape> = {
   coupe: { len: 4.4, wid: 1.84, ground: 0.16, hood: 0.76, belt: 0.86, roof: 1.27, cab: [0.72, -0.12, -0.9, -1.75], tail: 0.93, wheelR: 0.34, axle: [1.36, -1.3] },
   suv: { len: 4.55, wid: 1.86, ground: 0.27, hood: 1.02, belt: 1.1, roof: 1.68, cab: [0.95, 0.28, -1.72, -2.12], tail: 1.12, wheelR: 0.37, axle: [1.38, -1.32] },
   van: { len: 4.45, wid: 1.85, ground: 0.22, hood: 1.02, belt: 1.12, roof: 1.84, cab: [1.3, 0.55, -2.02, -2.16], tail: 1.12, wheelR: 0.33, axle: [1.45, -1.35] },
+  transporter: { len: 5.9, wid: 2, ground: 0.24, hood: 1.24, belt: 1.36, roof: 2.62, cab: [2.32, 1.5, -2.72, -2.76], tail: 1.38, wheelR: 0.35, axle: [1.95, -1.75], top: 0.86 },
 };
 
 const cache = new Map<string, ModelParts & { wheels: WheelSpec[] }>();
@@ -175,7 +178,7 @@ export function carModel(kind: CarBody): ModelParts & { wheels: WheelSpec[]; sha
   ], [{ z: s.axle[0], r: arch }, { z: s.axle[1], r: arch }])];
 
   // Greenhouse: glass prism between belt and roof, painted pillars and roof on top
-  const wb = w * 0.9, wr = w * 0.7;
+  const closed = kind === 'van' || kind === 'transporter', wb = w * (s.top ? 0.96 : 0.9), wr = w * (s.top ?? 0.7);
   const yb = s.belt - 0.02, yr = s.roof - 0.05;
   const rowB = (z: number, side: number): P3 => [side * wb, yb, z];
   const rowR = (z: number, side: number): P3 => [side * wr, yr, z];
@@ -214,11 +217,11 @@ export function carModel(kind: CarBody): ModelParts & { wheels: WheelSpec[]; sha
     paint.push(tube(rowB(c0 + 0.02, side), rowR(c1, side), 0.034, paintC, 6), tube(rowB(c3, side), rowR(c2, side), 0.05, paintC, 6));
     paint.push(tube(rowR(c1, side), rowR(c2, side), 0.034, paintC, 6));
     // B pillar (and C pillar on long cabins), black
-    const split = kind === 'coupe' ? [0.62] : kind === 'hatch' ? [0.42, 0.8] : [0.36, 0.68];
+    const split = kind === 'transporter' ? [0.24] : kind === 'coupe' ? [0.62] : kind === 'hatch' ? [0.42, 0.8] : [0.36, 0.68];
     for (const t of split) {
       const zB = c0 + (c3 - c0) * (0.12 + t * 0.78);
       const zR = c1 + (c2 - c1) * t;
-      if (kind === 'van' && t > 0.5) {
+      if (closed && (t > 0.5 || kind === 'transporter')) {
         // Panel van: closed rear quarter
         const o = 0.012 * side;
         paint.push(face(([rowB(zB, side), rowR(zR, side), rowR(c2, side), rowB(c3, side)] as P3[]).map(([x, y, z]) => [x + o, y, z] as P3), paintC));
@@ -239,6 +242,7 @@ export function carModel(kind: CarBody): ModelParts & { wheels: WheelSpec[]; sha
       if (kind === 'suv') trim.push(paintAll(new THREE.TorusGeometry(arch, 0.03, 5, 14, Math.PI).rotateY(Math.PI / 2).translate(side * (w - 0.01), 0.33, az), PLASTIC));
     }
   }
+  if (kind === 'transporter') paint.push(face(([rowB(c3, -1), rowR(c2, -1), rowR(c2, 1), rowB(c3, 1)] as P3[]).map(([x, y, z]) => [x, y, z - 0.012] as P3), paintC));
   // Nose and tail furniture
   trim.push(
     box(s.wid * 0.5, 0.11, 0.05, 0, s.hood - 0.26, f - 0.03, BLACK),
@@ -262,7 +266,7 @@ export function carModel(kind: CarBody): ModelParts & { wheels: WheelSpec[]; sha
   for (const side of [1, -1]) {
     head.push(ball(0.19, 0.075, 0.1, side * w * 0.67, s.hood - 0.2, f - 0.09, white));
     trim.push(ball(0.205, 0.088, 0.1, side * w * 0.67, s.hood - 0.2, f - 0.103, BLACK));
-    const th = kind === 'van' || kind === 'suv' || kind === 'wagon' ? 0.14 : 0.1;
+    const th = closed || kind === 'suv' || kind === 'wagon' ? 0.14 : 0.1;
     tail.push(ball(0.13, th, 0.07, side * w * 0.8, s.tail - 0.14, -f + 0.07, white));
   }
 

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { tidyName } from '../names';
 import { settings } from '../settings';
+import { readCuts, withHair } from './Haircuts';
 import { Humanoid, PLAYER_LOOK, type Look } from './Humanoid';
 
 /** Someone the player can be. All of them are invented types, not people from the village. */
@@ -20,6 +21,10 @@ export const HEROES: Hero[] = [
   {
     id: 'fireman', sk: 'Hasič', en: 'Firefighter',
     look: { build: 'm', height: 1.86, girth: 1.08, skin: 0xe3b594, hair: 0x1c1614, hairStyle: 'cap', top: 0x1d2b4d, accent: 0xc8281e, sleeves: 'long', bottoms: 0x1a2338, lower: 'trousers', shoes: 0x141416 },
+  },
+  {
+    id: 'muscle', sk: 'Svalovec', en: 'Muscleman',
+    look: { build: 'm', height: 1.84, girth: 1, skin: 0xc98f66, hair: 0x2a1d15, hairStyle: 'short', cut: 'crop', top: 0xf2f1ec, accent: 0x1b1b1d, sleeves: 'short', bottoms: 0x2b3036, lower: 'trousers', shoes: 0xe8e6e0, tank: true },
   },
   {
     id: 'winegrower', sk: 'Vinár', en: 'Winegrower',
@@ -43,12 +48,16 @@ export const HEROES: Hero[] = [
   },
 ];
 
-export const hero = (): Hero => HEROES.find((h) => h.id === settings.hero) ?? HEROES[0];
+/** Who the player is, before any barber. */
+const born = (): Hero => HEROES.find((h) => h.id === settings.hero) ?? HEROES[0];
+/** With the hair the barber left on them. */
+const styled = (h: Hero): Hero => ({ ...h, look: withHair(h.look, readCuts(settings.cuts)[h.id]) });
+export const hero = (): Hero => (settings.cuts ? styled(born()) : born());
 
-/** The name the player typed, or else the kind of character. */
 /** The look of a character by its id; the first one if this version does not know it. */
 export const lookOf = (id: string): Look => (HEROES.find((h) => h.id === id) ?? HEROES[0]).look;
 
+/** The name the player typed, or else the kind of character. */
 export const heroName = (): string => tidyName(settings.name) || (settings.lang === 'en' ? hero().en : hero().sk);
 
 /** Slovak past tense and adjectives follow the character: `gendered('Vystúpil', 'Vystúpila')`. */
@@ -59,11 +68,10 @@ const pictures = new Map<string, string>();
 /** Portrait of a character as an image address; empty until `drawPortraits` has run. */
 export const portrait = (id: string): string => pictures.get(id) ?? '';
 
-/**
- * Photograph every character with the game's own renderer. Call it before the picture is shown to
- * the player: it draws over the canvas and leaves it blank.
- */
-export function drawPortraits(renderer: THREE.WebGLRenderer): void {
+let studio: THREE.WebGLRenderer | null = null;
+
+/** Pictures of people, one after the other, with the game's own renderer: it draws over the canvas and leaves it blank. */
+function shoot(renderer: THREE.WebGLRenderer, looks: { look: Look; turn: number; close: boolean }[]): string[] {
   const [w, h] = [96, 128];
   const size = renderer.getSize(new THREE.Vector2());
   const ratio = renderer.getPixelRatio();
@@ -81,22 +89,32 @@ export function drawPortraits(renderer: THREE.WebGLRenderer): void {
   const copy = document.createElement('canvas');
   [copy.width, copy.height] = [w * 2, h * 2];
   const ctx = copy.getContext('2d')!;
-  for (const hero of HEROES) {
-    const body = new Humanoid(hero.look);
+  const out = looks.map(({ look, turn, close }) => {
+    const body = new Humanoid(look);
     body.setDetail(true, true);
     body.walk(0.7, 0.35, 0.1);
-    body.root.rotation.y = 0.32;
+    body.root.rotation.y = turn;
     scene.add(body.root);
-    // From the hips up, everyone's eyes at the same height in the picture
-    const eyes = hero.look.height * 0.94;
-    camera.position.set(0, eyes - 0.05, 2.05);
-    camera.lookAt(0, eyes - 0.24, 0);
+    // From the hips up, everyone's eyes at the same height in the picture; at the barber's only the head
+    const eyes = look.height * 0.94;
+    camera.position.set(0, eyes - (close ? 0 : 0.05), close ? 1.15 : 2.05);
+    camera.lookAt(0, eyes - (close ? 0.03 : 0.24), 0);
     renderer.render(scene, camera);
     ctx.drawImage(renderer.domElement, 0, 0);
-    pictures.set(hero.id, copy.toDataURL('image/webp', 0.85));
     scene.remove(body.root);
     body.dispose();
-  }
+    return copy.toDataURL('image/webp', 0.85);
+  });
   renderer.setPixelRatio(ratio);
   renderer.setSize(size.x, size.y);
+  return out;
 }
+
+/** Photograph every character; call it before the picture is shown to the player. */
+export function drawPortraits(renderer: THREE.WebGLRenderer): void {
+  studio = renderer;
+  shoot(renderer, HEROES.map((h) => ({ look: styled(h).look, turn: 0.32, close: false }))).forEach((p, i) => pictures.set(HEROES[i].id, p));
+}
+
+/** Head of somebody with this look, for the barber; empty before `drawPortraits`. */
+export const photograph = (look: Look, turn: number): string => (studio ? shoot(studio, [{ look, turn, close: true }])[0] : '');

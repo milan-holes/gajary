@@ -3,6 +3,9 @@
 /** Day 0 of a new game is a Friday, so that the first Sunday is not far away. */
 export const WEEKDAYS: [sk: string, en: string][] = [['piatok', 'Friday'], ['sobota', 'Saturday'], ['nedeľa', 'Sunday'], ['pondelok', 'Monday'], ['utorok', 'Tuesday'], ['streda', 'Wednesday'], ['štvrtok', 'Thursday']];
 export const weekday = (day: number): number => ((Math.floor(day) % 7) + 7) % 7;
+/** No school and no canteen. */
+export const isWeekend = (day: number): boolean => weekday(day) === 1 || weekday(day) === SUNDAY;
+export const isSunday = (day: number): boolean => weekday(day) === SUNDAY;
 const SUNDAY = 2, TRAINING = [4, 6];
 
 /** Training begins at this hour. Every other match is played in the evening, under the lights. */

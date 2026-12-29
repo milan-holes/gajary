@@ -4,10 +4,14 @@ import type { Hint } from '../../ui/Icons';
 import { RINKS } from '../../world/Ice';
 import type { Feast } from '../Calendar';
 import { Anglers } from './Anglers';
+import { Barber } from './Barber';
+import { Canteen } from './Canteen';
 import { Challengers } from './Challengers';
 import type { DailyHost, DailyScene } from './DailyScene';
 import { Kindergarten } from './Kindergarten';
+import { Mass } from './Mass';
 import { HAUNTS, NightOwls } from './NightOwls';
+import { CLASSROOMS, Lesson } from './Lessons';
 import { SchoolKids } from './SchoolKids';
 import { Supporters } from './Supporters';
 import { Zabava } from './Zabava';
@@ -36,6 +40,10 @@ export class Daily {
     this.scenes = [
       new SchoolKids(host),
       new Kindergarten(host),
+      ...CLASSROOMS.map((r, i) => new Lesson(host, r, i)),
+      ...[Canteen.of(host)].flatMap((c) => (c ? [c] : [])),
+      ...[Mass.of(host)].flatMap((m) => (m ? [m] : [])),
+      ...(host.world.barber ? [new Barber(host, host.world.barber, tables)] : []),
       new Challengers(host),
       this.supporters,
       this.track,

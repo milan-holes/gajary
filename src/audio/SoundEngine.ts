@@ -103,14 +103,14 @@ export class SoundEngine {
     return tr(...STATIONS[this.radioStation]);
   }
 
-  /** `motor`: what the player drives, `null` on foot. `police`: metres to the nearest police car. */
-  public update(motor: Motor | null, speed: number, wantedLevel: number, police = 40): void {
+  /** `motor`: what the player drives, `null` on foot. `police`: metres to the nearest police car, `rescue` to an ambulance on its way. */
+  public update(motor: Motor | null, speed: number, wantedLevel: number, police = 40, rescue = Infinity): void {
     if (!this.ctx || !this.on) return;
     this.quiet = false;
     this.engine(motor, speed);
     // Nearer and nearer: that is what makes one run
-    const siren = wantedLevel > 0 ? 0.05 + 0.32 * Math.max(0, 1 - police / 170) ** 2 : 0;
-    this.level('siren', siren, 0.25, 3200);
+    const siren = wantedLevel > 0 ? 0.05 + 0.32 * Math.max(0, 1 - police / 170) ** 2 : 0, help = 0.24 * Math.max(0, 1 - rescue / 190) ** 2;
+    this.level('siren', Math.max(siren, help), 0.25, 3200);
     if (motor && this.radioStation > 0 && this.radioStation < OWN) this.radio();
     else this.due = 0;
   }
@@ -470,6 +470,24 @@ export class SoundEngine {
   /** Clapping in time, one beat. */
   public playClap(distance: number): void {
     for (let i = 0; i < 5; i++) this.play('snare', { volume: 0.12 * Math.max(0, 1 - distance / 90), after: Math.random() * 0.05, spread: 0.2, away: distance * 0.5 });
+  }
+
+  /** Scissors. */
+  public playSnip(): void {
+    if (!this.on) return;
+    const ctx = this.ctx!, now = ctx.currentTime;
+    for (const [at, f] of [[0, 5200], [0.07, 6800]]) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'square';
+      o.frequency.setValueAtTime(f, now + at);
+      o.frequency.exponentialRampToValueAtTime(f * 0.6, now + at + 0.03);
+      g.gain.setValueAtTime(0.018, now + at);
+      g.gain.exponentialRampToValueAtTime(0.0002, now + at + 0.045);
+      o.connect(g);
+      this.out(g, 0.15);
+      o.start(now + at);
+      o.stop(now + at + 0.06);
+    }
   }
 
   /** One note of the fairground organ, `semitone` above C4: two reeds that beat against each other. */

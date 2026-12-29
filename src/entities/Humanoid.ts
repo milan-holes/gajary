@@ -4,7 +4,7 @@ import type { Part } from './Gestures';
 import { groove, type Pose } from './Moves';
 import type { Move } from '../gameplay/Fight';
 import { apeParts } from './Ape';
-import { FACE_JOINTS, facePieces, hairPieces } from './Face';
+import { type Cut, FACE_JOINTS, facePieces, hairPieces } from './Face';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
@@ -33,6 +33,10 @@ export interface Look {
   socks?: number;
   beard?: boolean;
   glasses?: boolean;
+  /** Tank top over a body built in a cellar: broad shoulders, bare arms, and no jacket in any weather. */
+  tank?: boolean;
+  /** Cut by the barber; without it the features decide. */
+  cut?: Cut;
   /** Not a person at all but a chimpanzee, see Ape.ts; clothes and hair do not matter then. */
   ape?: boolean;
   /** Skirt that follows the thighs, for somebody who sits. */
@@ -173,6 +177,30 @@ function loft(rings: Ring[], corners = 14): THREE.BufferGeometry {
   return finish(pos, col, si, sw, idx);
 }
 
+/** Strap of a tank top, laid over the rings of the chest from the front over the shoulder to the back. */
+function strap(rings: Ring[], side: 1 | -1, color: THREE.Color): THREE.BufferGeometry {
+  // Height, inner and outer edge
+  const front = [[1.355, 0.02, 0.2], [1.372, 0.05, 0.178], [1.39, 0.066, 0.16], [1.415, 0.075, 0.146], [1.44, 0.079, 0.137], [1.464, 0.081, 0.131]];
+  const rows = [...front.map((r) => [...r, 1]), [1.482, 0.082, 0.128, 0], ...[...front].reverse().map((r) => [...r, -1])];
+  const pos: number[] = [], col: number[] = [], si: number[] = [], sw: number[] = [], idx: number[] = [], n = 5;
+  for (const [y, x0, x1, face] of rows) {
+    const k = Math.max(1, rings.findIndex((r) => r.y <= y)), a = rings[k - 1], b = rings[k], t = (a.y - y) / (a.y - b.y || 1), mix = (p: number, q: number) => p + (q - p) * t;
+    const rx = mix(a.rx, b.rx) + 0.007, rz = mix(a.rz, b.rz) + 0.007, zc = mix(a.z ?? 0, b.z ?? 0);
+    for (let i = 0; i < n; i++) {
+      const x = x0 + ((x1 - x0) * i) / (n - 1);
+      pos.push(side * x, y + (face ? 0.004 : 0.008 - Math.max(0, x - 0.1) * 0.35), zc + face * rz * Math.sqrt(Math.max(0, 1 - (x / rx) ** 2)));
+      col.push(color.r, color.g, color.b);
+      si.push(B.spine, 0, 0, 0);
+      sw.push(1, 0, 0, 0);
+    }
+  }
+  for (let r = 0; r + 1 < rows.length; r++) for (let i = 0; i + 1 < n; i++) {
+    const a = r * n + i, b = a + 1, c = a + n, d = c + 1;
+    idx.push(...(side > 0 ? [a, b, c, b, d, c] : [a, c, b, b, c, d]));
+  }
+  return finish(pos, col, si, sw, idx);
+}
+
 /** Ellipsoid (or part of one) bound to a single bone. */
 function blob(
   bone: number, color: THREE.Color, x: number, y: number, z: number, rx: number, ry: number, rz: number,
@@ -212,6 +240,9 @@ export function wrapped(l: Look): Look {
   };
 }
 
+/** Seconds of `flex`. */
+export const FLEX = 5;
+
 /** Colours of knitted hats and scarves. */
 const WOOL = [0xb3262e, 0x24406e, 0xe6dfd0, 0x3a5f43, 0xc98a2b, 0x5a5f68, 0x7a3b6b];
 
@@ -230,11 +261,24 @@ function buildGeometry(l: Look, warm = false): THREE.BufferGeometry {
   if (l.ape) return merge(apeParts(loft, blob, B));
   const parts: THREE.BufferGeometry[] = [];
 
+  const m = l.tank ?? false;
+
   // Torso: shoulders, chest, waist, hips. A short hem overlaps the trousers.
   const T = (y: number, rx: number, rz: number, z: number, color: THREE.Color, w: number): Ring => ({
     y, rx, rz, z, color, skin: [B.spine, B.hips, w],
   });
-  parts.push(loft([
+  if (m) {
+    const chest = [
+      T(1.52, 0.058, 0.06, -0.014, skin, 0), T(1.492, 0.092, 0.074, -0.018, skin, 0), T(1.466, 0.15, 0.084, -0.014, skin, 0), T(1.436, 0.206, 0.1, -0.008, skin, 0),
+      T(1.402, 0.228, 0.122, 0.002, skin, 0), T(1.372, 0.23, 0.133, 0.008, skin, 0), T(1.37, 0.231, 0.135, 0.008, top, 0), T(1.325, 0.228, 0.142, 0.014, top, 0), T(1.285, 0.216, 0.138, 0.012, top, 0.05), T(1.235, 0.196, 0.121, 0.004, top, 0.1), T(1.13, 0.166, 0.106, 0.002, top, 0.45),
+    ];
+    parts.push(loft([
+      ...chest, T(1.03, 0.16, 0.106, 0, top, 0.8), T(0.955, 0.17, 0.118, 0, top, 1), T(0.93, 0.172, 0.121, 0, shade(top, 0.72), 1), T(0.928, 0.166, 0.115, 0, belt, 1), T(0.9, 0.168, 0.117, 0, bottoms, 1),
+      T(0.835, 0.15, 0.098, 0, bottoms, 1), T(0.8, 0.07, 0.05, 0, shade(bottoms, 0.8), 1),
+    ], 22));
+    // Straps over the shoulders, wide where they leave the shirt, and the back that no jacket fits
+    for (const s of [1, -1] as const) parts.push(strap(chest, s, top), blob(B.spine, top, s * 0.125, 1.28, -0.05, 0.085, 0.095, 0.07, { seg: 12 }));
+  } else parts.push(loft([
     T(1.505, 0.056, 0.058, -0.012, skin, 0),
     T(1.482, 0.066, 0.066, -0.012, shade(top, 0.8), 0),
     T(1.462, 0.105, 0.076, -0.01, top, 0),
@@ -254,7 +298,7 @@ function buildGeometry(l: Look, warm = false): THREE.BufferGeometry {
 
   // Neck
   const N = (y: number, r: number, z: number, w: number): Ring => ({ y, rx: r, rz: r, z, color: skin, skin: [B.spine, B.head, w] });
-  parts.push(loft([N(1.6, f ? 0.045 : 0.053, 0.002, 1), N(1.54, f ? 0.044 : 0.053, -0.004, 0.7), N(1.475, f ? 0.046 : 0.054, -0.012, 0)], 12));
+  parts.push(loft([N(1.6, f ? 0.045 : 0.053, 0.002, 1), N(1.54, f ? 0.044 : 0.053, -0.004, 0.7), N(1.475, f ? 0.046 : m ? 0.072 : 0.054, -0.012, 0)], 12));
 
   // Head: from across the street only its shape, close by a face
   const H = (y: number, rx: number, rz: number, z: number): Ring => ({ y, rx, rz, z, color: skin, skin: [B.head, 0, 0] });
@@ -272,10 +316,12 @@ function buildGeometry(l: Look, warm = false): THREE.BufferGeometry {
   if (!coarse) parts.push(...hairPieces(l, blob, { head: B.head, lids: B.lids, gaze: B.gaze, jaw: B.jaw }, warm));
   else if (l.hairStyle === 'bald') {
     parts.push(blob(B.head, hair, 0, 1.66, -0.03, 0.0785, 0.045, 0.076, { seg: 14, phi: [Math.PI, Math.PI], theta: [0.9, 1.3] }));
+  } else if (l.cut === 'mohawk' && l.hairStyle === 'short') {
+    parts.push(blob(B.head, hair, 0, 1.76, -0.03, 0.016, 0.062, 0.1, { seg: 14 }));
   } else if (l.hairStyle !== 'scarf') {
     parts.push(crown(hair, 1.12, 1.6));
     parts.push(blob(B.head, hair, 0, 1.66, -0.034, 0.0815, f ? 0.088 : 0.07, 0.078, { seg: 14 }));
-    if (l.hairStyle === 'long') {
+    if (l.hairStyle === 'long' || l.cut === 'mullet') {
       parts.push(
         blob(B.head, hair, 0, 1.58, -0.058, 0.088, 0.135, 0.048, { seg: 14 }),
         blob(B.head, hair, 0.074, 1.62, -0.01, 0.017, 0.095, 0.045), blob(B.head, hair, -0.074, 1.62, -0.01, 0.017, 0.095, 0.045)
@@ -310,7 +356,15 @@ function buildGeometry(l: Look, warm = false): THREE.BufferGeometry {
     const A = (y: number, x: number, r: number, color: THREE.Color, a: number, b: number, w: number, z = 0): Ring => ({
       x: s * x, y, z, rx: r * slim, rz: r * slim * 1.08, color, skin: [a, b, w],
     });
-    parts.push(loft([
+    if (m) {
+      parts.push(loft([
+        A(1.462, 0.178, 0.026, skin, up, B.spine, 0.75), A(1.446, 0.2, 0.05, skin, up, B.spine, 0.5), A(1.41, 0.222, 0.07, skin, up, B.spine, 0.2), A(1.36, 0.236, 0.071, skin, up, lo, 0),
+        A(1.31, 0.236, 0.064, skin, up, lo, 0), A(1.26, 0.236, 0.067, skin, up, lo, 0), A(1.2, 0.236, 0.062, skin, up, lo, 0.1), A(1.135, 0.238, 0.05, skin, up, lo, 0.5), A(1.07, 0.242, 0.056, skin, up, lo, 0.9),
+        A(1.0, 0.244, 0.05, skin, up, lo, 1), A(0.905, 0.247, 0.032, skin, up, lo, 1), A(0.86, 0.247, 0.028, skin, up, lo, 1),
+      ], 14));
+      // The biceps; it shows on top once the forearm is up
+      parts.push(blob(up, skin, s * 0.262, 1.262, 0.014, 0.05, 0.072, 0.052, { seg: 12 }));
+    } else parts.push(loft([
       A(1.456, 0.16, 0.022, top, up, B.spine, 0.75),
       A(1.442, 0.178, 0.04, top, up, B.spine, 0.5),
       A(1.41, 0.194, 0.052, top, up, B.spine, 0.2),
@@ -646,7 +700,7 @@ export class Humanoid {
 
   /** Face, fingers and round limbs only for those who stand close. They come within a few frames, with `now` at once. */
   setDetail(near: boolean, now = false): void {
-    if (this.outside && this.warm !== climate.winter && !this.look.ape && !this.worn) this.change();
+    if (this.outside && this.warm !== climate.winter && !this.look.ape && !this.look.tank && !this.worn) this.change();
     if (near === this.near && (near ? this.full : this.simple)) return;
     this.near = near;
     if (near ? this.full : this.simple) return this.show();
@@ -1285,6 +1339,110 @@ export class Humanoid {
     if (!box) this.rot('spine', 0.2);
   }
 
+  /** The right hand holds a torch where the eyes look, `down` radians below the horizon. Laid over walking. */
+  shine(down: number): void {
+    this.rot('armR', -0.32, 0, -0.1);
+    this.rot('foreR', -1.22 + Math.max(-0.5, Math.min(0.5, down)));
+  }
+
+  /** A snowball: `t` 0 … 1 from behind the ear over the shoulder. Laid over walking. */
+  pitch(t: number): void {
+    const back = Math.min(1, t / 0.4), over = THREE.MathUtils.smoothstep(t, 0.4, 0.65), rest = THREE.MathUtils.smoothstep(t, 0.75, 1);
+    this.rot('spine', -0.14 * back + 0.42 * over - 0.28 * rest, (-0.45 * back + 0.85 * over) * (1 - rest));
+    this.rot('armR', (-1.9 * back - 0.25 * over) * (1 - rest * 0.85), 0, -0.55 * back * (1 - over));
+    this.rot('foreR', (-1.85 * back + 1.6 * over) * (1 - rest));
+    this.rot('armL', (-0.9 * back + 1.2 * over) * (1 - rest), 0, 0.15);
+  }
+
+  /** Me, me, me! Laid over sitting. */
+  handUp(time: number): void {
+    this.rot('armR', -2.95 + Math.sin(time * 7) * 0.08, 0, -0.12);
+    this.rot('foreR', -0.12);
+    this.rot('spine', -0.02, 0, 0.05);
+  }
+
+  /** Pen on the exercise book, eyes on it. Laid over sitting. */
+  write(time: number): void {
+    this.rot('spine', 0.24);
+    this.rot('head', 0.3, Math.sin(time * 0.6) * 0.12);
+    this.rot('armR', -0.85 + Math.sin(time * 5) * 0.02, 0, 0.12 + Math.sin(time * 0.9) * 0.08);
+    this.rot('foreR', -0.95 + Math.sin(time * 7.3) * 0.03, 0, 0.35);
+    this.rot('armL', -0.8, 0, -0.1);
+    this.rot('foreL', -1.02, 0, -0.55);
+  }
+
+  /** Writes on a board at eye level. Laid over standing. */
+  chalk(time: number): void {
+    this.rot('armR', -1.75 + Math.sin(time * 6) * 0.06, 0, 0.1 - Math.sin(time * 0.8) * 0.3);
+    this.rot('foreR', -0.55 + Math.sin(time * 9) * 0.05);
+    this.rot('head', -0.12);
+  }
+
+  /** From the plate to the mouth and back, `k` 0 … 1. Laid over sitting. */
+  spoon(k: number): void {
+    const up = Math.sin(Math.min(1, k * 1.25) * Math.PI);
+    this.rot('spine', 0.2 - up * 0.04);
+    this.rot('head', 0.26 - up * 0.2);
+    this.rot('armR', -0.62 - up * 0.3, 0, 0.05 + up * 0.3);
+    this.rot('foreR', -0.95 - up * 1.2, 0, 0.3 + up * 0.35);
+    this.rot('armL', -0.72, 0, -0.05);
+    this.rot('foreL', -1.05, 0, -0.5);
+  }
+
+  /** Scissors and comb around the head of whoever sits in front. Laid over standing. */
+  snip(time: number): void {
+    const round = Math.sin(time * 0.9) * 0.25;
+    this.rot('spine', 0.14, round * 0.4);
+    this.rot('head', 0.3);
+    this.rot('armR', -1.1 + Math.sin(time * 2.1) * 0.08, 0, 0.1 + round);
+    this.rot('foreR', -0.75 + Math.sin(time * 9) * 0.06, 0, 0.25);
+    this.rot('armL', -1.05, 0, -0.1 + round);
+    this.rot('foreL', -0.8 + Math.sin(time * 2.1) * 0.12, 0, -0.3);
+  }
+
+  /** Flat on a stretcher, hands on the belly. The root is laid down by whoever carries it. */
+  stretched(): void {
+    this.blend = 0;
+    this.bones[B.hips].position.set(0, JOINT.hips[1], 0);
+    for (const b of ['hips', 'spine', 'thighL', 'thighR', 'shinL', 'shinR'] as const) this.rot(b, 0);
+    this.rot('head', 0.1);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, 0.12, 0, sign * 0.2);
+      this.rot(`fore${side}`, -0.6, 0, sign * -0.85);
+    }
+  }
+
+  /** Both hands down at the handles of a stretcher. Laid over walking. */
+  porter(): void {
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, 0.06, 0, sign * 0.1);
+      this.rot(`fore${side}`, -0.22);
+    }
+  }
+
+  /** Stirs the pot and fills plates. Laid over standing. */
+  ladle(time: number): void {
+    this.rot('spine', 0.16);
+    this.rot('head', 0.12, Math.sin(time * 0.5) * 0.4);
+    this.rot('armR', -0.75 + Math.sin(time * 1.7) * 0.14, 0, 0.1 + Math.cos(time * 1.7) * 0.16);
+    this.rot('foreR', -0.75);
+    this.rot('armL', -0.5, 0, 0.05);
+    this.rot('foreL', -1, 0, -0.3);
+  }
+
+  /** Look at these: both biceps, then one after the other, then the fists together in front of the belly. `t` in seconds from the beginning, over in `FLEX`. Laid over standing. */
+  flex(t: number): void {
+    const k = Math.min(1, t * 3.5, Math.max(0, FLEX - t) * 3.5), pump = Math.sin(t * 9) * 0.09, turn = t > 1.7 && t < 3.3 ? Math.sin((t - 1.7) * 3.9) : 0, low = THREE.MathUtils.smoothstep(t, 3.3, 3.6);
+    this.rot('spine', -0.08 * k + low * 0.3 * k, turn * 0.4 * k);
+    this.rot('head', -0.06 * k, turn * 0.75 * k);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      // The one he looks at goes up, the other rests on the hip
+      const rest = Math.max(0, -turn * sign), up = (1 - rest) * (1 - low);
+      this.rot(`arm${side}`, (-0.12 - low * 0.55) * k, 0, sign * k * (1.62 * up + 0.75 * rest + 0.5 * low));
+      this.rot(`fore${side}`, -low * 0.9 * k, 0, sign * k * ((1.85 + pump) * up - 1.7 * rest - (1.25 + pump) * low));
+    }
+  }
+
   /** Folk dance: hands on the hips, a hop on every beat, knees up in turn. Arms up while `cheer`. */
   dance(time: number, cheer = false): void {
     const beat = time * 7.2, hop = Math.abs(Math.sin(beat / 2)), left = Math.sin(beat / 2) > 0;
@@ -1445,6 +1603,27 @@ export class Humanoid {
       this.rot(`shin${side}`, 1.62 * k + 0.05);
       this.rot(`arm${side}`, -2.5 * k, 0, sign * 0.55 * k);
       this.rot(`fore${side}`, -0.25);
+    }
+  }
+
+  /** Hands folded, head bowed; `knees`: in the pew, on the kneeler. */
+  pray(knees: boolean): void {
+    if (knees) this.kneel(1);
+    this.rot('hips', 0);
+    this.rot('spine', 0.1);
+    this.rot('head', 0.3);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, -0.62, 0, sign * -0.06);
+      this.rot(`fore${side}`, -1.35, 0, sign * -0.62);
+    }
+  }
+
+  /** The priest at the altar: arms open, now and then raised. */
+  bless(time: number): void {
+    const up = Math.max(0, Math.sin(time * 0.35)) * 0.5;
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, -0.75 - up, 0, sign * 0.42);
+      this.rot(`fore${side}`, -1.05 + up * 0.4, 0, sign * 0.1);
     }
   }
 

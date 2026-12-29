@@ -263,7 +263,7 @@ export class BusLine {
         const patience = person < 6 ? 1.2 : 3;
         if (r.blocked > patience && r.blocked - dt <= patience) hooks.horn();
         // It cannot wait for ever: it shoves an abandoned car aside, but never a person
-        if (r.blocked > 7 && person > 9) want = 1.6;
+        if (r.blocked > 7 && person > 9 && !this.fleet.vehicles.some((o) => o.working && Math.hypot(o.x - v.x, o.z - v.z) < 14)) want = 1.6;
       } else if (v.speed > 2.5) r.blocked = 0;
       // Full braking for a person who steps out in front of it
       v.speed += THREE.MathUtils.clamp(want - v.speed, (person < 14 ? -7.5 : -4.5) * dt, 1.35 * dt);

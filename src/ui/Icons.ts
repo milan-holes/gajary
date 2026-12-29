@@ -1,7 +1,7 @@
 /** What the button for "use" does at the moment, and what the others change to. */
 export type Icon =
   | 'board' | 'rollers' | 'drone' | 'bag' | 'photo' | 'dart' | 'pizza' | 'bin' | 'target' | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'longPass' | 'tackle' | 'party' | 'dog' | 'wake'
-  | 'heart' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag' | 'dance' | 'talk' | 'basket' | 'enter' | 'key' | 'tv' | 'skate' | 'puck' | 'cards' | 'chess' | 'duel' | 'pig' | 'pot' | 'hose' | 'flower' | 'ring' | 'vote' | 'water' |
+  | 'heart' | 'candle' | 'torch' | 'snowman' | 'scissors' | 'ambulance' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag' | 'dance' | 'talk' | 'basket' | 'enter' | 'key' | 'tv' | 'skate' | 'puck' | 'cards' | 'chess' | 'duel' | 'pig' | 'pot' | 'hose' | 'flower' | 'ring' | 'vote' | 'water' |
   'fist' | 'kick' | 'turbo' | 'radio' | 'bass' | 'church' | 'school' | 'house' | 'office' | 'tree' | 'grave' | 'wrench' | 'swim' | 'map' | 'calendar' | 'gear' | 'bug' | 'ruler' | 'compare' | 'pin' | 'satellite' | 'pencil' | 'sun' | 'cloud' | 'rain' | 'snow' | 'moon' | 'dusk' | 'update' | 'people' | 'news' | 'gamepad' | 'trophy' | 'done' | 'todo' | 'jump' | 'less' | 'more' | 'wine' | 'play' | 'pause' | 'back' | 'next' | 'move' | 'close' | 'route' | 'search' | 'ahead' | 'left' | 'right' | 'turn' | 'alone' | 'lock' | 'trash' | 'here';
 
 /**
@@ -9,6 +9,11 @@ export type Icon =
  * with the keyboard. Kept side by side so that button and hint always show the same thing.
  */
 export const ICONS: Record<Icon, string> = {
+  candle: '<path d="M8 11h8v10H8zM12 11V8.5M12 8.5c-1.7 0-2.4-1.4-1.6-2.8L12 3l1.6 2.7c.8 1.4.1 2.8-1.6 2.8zM6 21h12"/>',
+  torch: '<path d="M3 9.5h9l4-3v11l-4-3H3zM6.5 9.5v5M19 12h3M18.5 8l2.5-1.5M18.5 16l2.5 1.5"/>',
+  snowman: '<circle cx="12" cy="16.5" r="5"/><circle cx="12" cy="8" r="3.5"/><path d="M8.5 5h7M10 5V2.5h4V5M12 8.3l3.5.9M12 15v.01M12 18v.01M7.5 14.5 3.5 12M16.5 14.5l4-2.5"/>',
+  scissors: '<circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M7.5 15.8 17 3M16.5 15.8 7 3"/>',
+  ambulance: '<path d="M2 17V7h12v10M14 10h4l4 4v3h-2M2 17h2M9 17h6M8 9v5M5.5 11.5h5"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/>',
   board: '<path d="M2 8.5c1 2.5 2 3.5 4.5 3.5h11c2.5 0 3.5-1 4.5-3.5M7.5 12v2M16.5 12v2"/><circle cx="7.5" cy="16" r="2"/><circle cx="16.5" cy="16" r="2"/>',
   rollers: '<path d="M7 3v9l-2 1.5V16h14c0-2.5-1.5-3.5-4-4l-2.5-1V3zM9.5 6h3M9.5 8.5h3"/><circle cx="7" cy="19.5" r="1.7"/><circle cx="12" cy="19.5" r="1.7"/><circle cx="17" cy="19.5" r="1.7"/>',
   drone: '<path d="M9 11h6v3.5H9zM9 11 5.5 7.5M15 11l3.5-3.5M9 14.5 6 17M15 14.5l3 2.5M2.5 7h6M15.5 7h6M4 17.5h4M16 17.5h4"/><circle cx="12" cy="16.5" r="1.2"/>',

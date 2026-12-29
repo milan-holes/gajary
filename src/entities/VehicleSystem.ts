@@ -19,7 +19,7 @@ import { PADDOCK, onClay } from '../world/Autocross';
 
 export type VehicleKind =
   | 'octavia' | 'felicia' | 'sport' | 'tractor' | 'police' | 'firetruck'
-  | 'fabia' | 'golf' | 'suv' | 'van' | 'bus' | 'tank' | 'buggy' | 'autocross' | 'taxi' | 'garbage'
+  | 'fabia' | 'golf' | 'suv' | 'van' | 'bus' | 'tank' | 'buggy' | 'autocross' | 'taxi' | 'garbage' | 'ambulance'
   | OldCar
   | BoatKind
   | BikeKind;
@@ -33,7 +33,7 @@ const oldCars = new Map<string, Veteran>();
 const TOURER_SEAT = { saddle: 0.68, seatZ: -0.62, seatX: -0.3, grip: { x: 0.15, y: 1.12, ahead: 0.5 }, pegs: { x: 0.12, y: 0.5, z: 0.72 } };
 
 export const CAR_BODY: Partial<Record<VehicleKind, CarBody>> = {
-  octavia: 'wagon', police: 'wagon', felicia: 'hatch', fabia: 'hatch', golf: 'hatch', sport: 'coupe', suv: 'suv', van: 'van', autocross: 'hatch', taxi: 'wagon',
+  octavia: 'wagon', police: 'wagon', felicia: 'hatch', fabia: 'hatch', golf: 'hatch', sport: 'coupe', suv: 'suv', van: 'van', autocross: 'hatch', taxi: 'wagon', ambulance: 'transporter',
 };
 
 export interface VehicleSpec {
@@ -137,6 +137,8 @@ const SPECS: Record<VehicleKind, VehicleSpec> = {
   tank: { kind: 'tank', name: 'Tank LT vz. 35', maxSpeed: 12.5, accel: 6.5, turnSpeed: 1.15, width: TANK.width, length: TANK.length, height: TANK.height, maxHp: 900, tracks: true },
   buggy: { kind: 'buggy', name: 'Autokrosová bugina', maxSpeed: 34, accel: 22, turnSpeed: 2.9, width: BUGGY.width, length: BUGGY.length, height: BUGGY.height, maxHp: 150, open: true, dirt: true },
   autocross: { kind: 'autocross', name: 'Škoda Felicia — autokros', maxSpeed: 32, accel: 19, turnSpeed: 2.75, width: 1.8, length: 4.1, height: 1.5, maxHp: 170, dirt: true },
+  // A van of the kind the rescue service drives; livery of our own
+  ambulance: { kind: 'ambulance', name: 'Záchranka 155', maxSpeed: 34, cruise: 14, accel: 17, turnSpeed: 2.1, width: 2, length: 5.9, height: 2.7, maxHp: 200 },
   taxi: { kind: 'taxi', name: 'Bolt taxi — Škoda Octavia', maxSpeed: 32, accel: 16, turnSpeed: 2.35, width: 1.9, length: 4.5, height: 1.45, maxHp: 110 },
   garbage: { kind: 'garbage', name: 'Smetiarske auto', maxSpeed: 23, accel: 8, turnSpeed: 1.6, width: GARBAGE.width, length: GARBAGE.length, height: GARBAGE.height, maxHp: 280 },
   // About what such cars could do when they were new; not measured on those of the meeting
@@ -208,6 +210,9 @@ export interface Vehicle {
   onLine?: boolean;
   /** Moved by somebody else: a rival in the race, or a player on another computer. */
   puppet?: boolean;
+  /** Blue light and siren on, for the ambulance; `working`: its crew is out, nobody shoves it aside. */
+  siren?: boolean;
+  working?: boolean;
   /** Seconds since the player began to get on. */
   mounted?: number;
   /** Metres it has gone down in the water. */
@@ -258,7 +263,7 @@ export function kindName(kind: VehicleKind): string {
     tractor: 'Zetor 7211 Tractor', police: 'SLOVAK POLICE — Škoda Patrol', firetruck: 'DHZO Gajary — Tatra Fire Engine',
     babetta: 'Babetta 210 Moped', bicycle: 'Bicycle', scooter: 'Electric scooter', bus: 'ARRIVA — line 260', tank: 'LT vz. 35 Tank', buggy: 'Autocross buggy',
     autocross: 'Škoda Felicia — autocross', motorboat: 'Motorboat', skiff: 'Fishing boat with outboard',
-    garbage: 'Bin lorry',
+    garbage: 'Bin lorry', ambulance: 'Ambulance 155',
     tourer: 'Pre-war convertible', saloon: 'Pre-war saloon', beetle: 'Volkswagen Beetle',
   };
   return tr(SPECS[kind].name, en[kind] ?? SPECS[kind].name);
@@ -334,6 +339,35 @@ function boltText(): THREE.CanvasTexture {
   return boltTex;
 }
 
+let rescueTex: THREE.CanvasTexture | null = null;
+/** Side of the ambulance: what it is and the number to call. Lettering of our own. */
+function rescueText(): THREE.CanvasTexture {
+  if (rescueTex) return rescueTex;
+  const c = document.createElement('canvas');
+  [c.width, c.height] = [768, 128];
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#f4e21a';
+  g.fillRect(0, 0, 768, 128);
+  g.fillStyle = '#1f4fa3';
+  for (const a of [0, Math.PI / 3, -Math.PI / 3]) {
+    g.save();
+    g.translate(64, 64);
+    g.rotate(a);
+    g.fillRect(-13, -46, 26, 92);
+    g.restore();
+  }
+  g.fillStyle = '#c81824';
+  g.font = 'bold 66px Arial, sans-serif';
+  g.textBaseline = 'middle';
+  g.fillText('ZÁCHRANKA', 130, 68, 440);
+  g.font = 'bold 92px Arial, sans-serif';
+  g.fillText('155', 590, 68, 160);
+  rescueTex = new THREE.CanvasTexture(c);
+  rescueTex.colorSpace = THREE.SRGBColorSpace;
+  rescueTex.anisotropy = 4;
+  return rescueTex;
+}
+
 function policeText(): THREE.CanvasTexture {
   if (policeTex) return policeTex;
   const c = document.createElement('canvas');
@@ -401,7 +435,7 @@ export class VehicleSystem {
     for (const v of this.vehicles) {
       const kind = v.spec.kind;
       const d = Math.hypot(v.x - eye.x, v.z - eye.z);
-      const big = kind === 'garbage' || kind === 'tractor' || kind === 'firetruck' || kind === 'bus' || kind === 'police' || kind === 'tank' || v.spec.boat;
+      const big = kind === 'garbage' || kind === 'tractor' || kind === 'firetruck' || kind === 'bus' || kind === 'police' || kind === 'ambulance' || kind === 'tank' || v.spec.boat;
       const full = v.isPlayer || d < (big ? Math.max(near * 2, 70) : v.spec.bike ? near * 0.8 : near) || (kind === 'bus' && d < 260);
       if (full) {
         if (!v.mesh.parent) this.group.add(v.mesh);
@@ -676,6 +710,27 @@ export class VehicleSystem {
         const sign = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.17, 0.2), mat);
         sign.position.set(0, m.shape.roof + 0.09, -0.1);
         root.add(sign);
+      }
+
+      if (kind === 'ambulance') {
+        const half = m.shape.wid / 2 + 0.006, text = new THREE.MeshStandardMaterial({ map: rescueText(), roughness: 0.4 }), red = new THREE.MeshStandardMaterial({ color: 0xd3202c, roughness: 0.4 });
+        for (const side of [1, -1]) {
+          const band = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.16, 3.1), red), sign = new THREE.Mesh(new THREE.PlaneGeometry(3, 0.5), text);
+          band.position.set(side * half, 0.92, 0.1);
+          sign.position.set(side * (half - 0.05), 1.86, -0.85);
+          sign.rotation.set(0, (side * Math.PI) / 2, 0);
+          sign.rotateX(-0.075);
+          root.add(band, sign);
+        }
+        const back = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.25), text), seam = new THREE.Mesh(new THREE.BoxGeometry(0.02, 1.9, 0.01), darkMat);
+        back.position.set(0, 1.75, -2.775);
+        back.rotation.y = Math.PI;
+        seam.position.set(0, 1.55, -2.78);
+        beaconBlue = new THREE.MeshBasicMaterial({ color: 0x112255 });
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.13, 0.28), beaconBlue), rear = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.11, 0.16), beaconBlue);
+        bar.position.set(0, 2.7, 1.2);
+        rear.position.set(0, 2.69, -2.5);
+        root.add(back, seam, bar, rear);
       }
 
       // Slovak POLÍCIA SR livery & flashing red/blue lightbar!
@@ -1150,7 +1205,7 @@ export class VehicleSystem {
   public repairAndRepaint(v: Vehicle): void {
     v.hp = v.spec.maxHp;
     this.damage.repair(v);
-    if (!v.isPolice && v.spec.kind !== 'firetruck' && !v.tank && v.coat === undefined) {
+    if (!v.isPolice && v.spec.kind !== 'firetruck' && v.spec.kind !== 'ambulance' && !v.tank && v.coat === undefined) {
       const palette = [0xef4444, 0x3b82f6, 0x22c55e, 0xf59e0b, 0xec4899, 0xf8fafc, 0x8b5cf6];
       const next = palette[Math.floor(Math.random() * palette.length)];
       v.bodyMat.color.setHex(next);
@@ -1162,7 +1217,7 @@ export class VehicleSystem {
     let bestD = maxDist * maxDist;
     for (const v of this.vehicles) {
       // Measured from the bodywork, so a bicycle beside a car can still be picked
-      const d = Math.max(0, Math.hypot(v.x - x, v.z - z) - v.spec.length * 0.35) ** 2;
+      const away = Math.hypot(v.x - x, v.z - z), d = Math.max(0, away - v.spec.length * 0.35) ** 2 + away * 0.001;
       // Other players and rivals in a race keep their seats
       if (v.puppet || v.sunk !== undefined || v.wreck !== undefined) continue;
       // A rider has to be caught by the sleeve
@@ -1245,7 +1300,7 @@ export class VehicleSystem {
         v.beaconRed.color.setHex(active && flash ? 0xff2222 : 0x551111);
         v.beaconBlue.color.setHex(active && !flash ? 0x2288ff : 0x112255);
       } else if (v.beaconBlue) {
-        v.beaconBlue.color.setHex(flash ? 0x3b82f6 : 0x1e3a8a);
+        v.beaconBlue.color.setHex(flash && (v.spec.kind !== 'ambulance' || v.siren || v.isPlayer) ? 0x3b82f6 : 0x1e3a8a);
       }
 
       if (v.isPlayer && playerControls) {

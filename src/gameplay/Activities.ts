@@ -23,6 +23,7 @@ import { ENTRY } from './BeerRules';
 import { Doorbells } from './Doorbells';
 import { BEER, Drinking, LIMIT, WARNING, WINE } from './Drinking';
 import { MENU } from './BarRules';
+import { Ambulance } from './Ambulance';
 import { Bars } from './Bars';
 import type { Friends } from '../friends/Friends';
 import type { TableWindow } from '../ui/TableWindow';
@@ -39,6 +40,8 @@ import type { DailyHost } from './daily/DailyScene';
 import { Feasts } from './feasts/Feasts';
 import { Klakanica } from './Klakanica';
 import { Winter } from './Winter';
+import { Graves } from './outdoors/Graves';
+import { Snow } from './outdoors/Snow';
 import { Range } from './Range';
 import { SchoolSports } from './SchoolSports';
 import { Rides, TICKET, fairOpen, type Steering } from './Rides';
@@ -55,6 +58,8 @@ export interface Host {
   /** Just out of the water, and what falls from the sky. */
   readonly wet: boolean;
   readonly sky: 'dry' | 'rain' | 'snow';
+  /** 0 … 1 how much of the ground is white. */
+  readonly cover: number;
   /** The weather for the forecast on television. */
   readonly clouds: string;
   /** Game day, see Calendar.ts. */
@@ -95,6 +100,9 @@ export class Activities {
   public readonly daily: Daily;
   public readonly winter: Winter;
   public readonly klakanica: Klakanica;
+  public readonly graves: Graves;
+  public readonly snow: Snow;
+  public readonly ambulance: Ambulance;
   public readonly shopping: Shopping;
   public readonly bars: Bars;
   /** Cards and chess in U Čermáka. */
@@ -201,6 +209,10 @@ export class Activities {
     const stage: DailyHost = {
       world, vehicles, peds,
       get hour() { return host.hour; },
+      get day() { return host.day; },
+      pay: (euros) => host.cash >= euros && ((host.cash -= euros), true),
+      snip: () => sound.playSnip(),
+      organ: (semitone, away) => sound.playOrgan(semitone, away),
       setHour: (h) => host.setHour(h),
       earn: (euros) => (host.cash = Math.max(0, host.cash + euros)),
       heal: (hp) => (peds.state.hp = Math.min(100, peds.state.hp + hp)),
@@ -264,6 +276,25 @@ export class Activities {
       sound: (what) => (what === 'hit' ? sound.playClack(0) : what === 'whistle' ? sound.playWhistle() : what === 'lace' ? sound.playPickup() : sound.playMissionComplete()),
       track: (event, data) => host.track(event, data),
     });
+    this.graves = new Graves(world.mapData.graves, peds, {
+      get cash() { return host.cash; },
+      set cash(v) { host.cash = v; },
+      get day() { return host.day; },
+      get hour() { return host.hour; },
+      banner: (title, text, ms) => host.banner(title, text, ms),
+      sound: (what) => (what === 'match' ? sound.playCard('play') : sound.playStep('grass', false)),
+      track: (event, data) => host.track(event, data),
+    }, (x, z) => world.floorHeight(x, z));
+    const people = () => [...peds.everybody(), ...this.guests()];
+    this.ambulance = new Ambulance({ world, vehicles, peds, banner: (title, text, ms) => host.banner(title, text, ms) });
+    this.snow = new Snow(world, peds, people, {
+      get cover() { return host.cover; },
+      addWanted: (stars) => host.addWanted(stars),
+      banner: (title, text, ms) => host.banner(title, text, ms),
+      sound: (what) => ({ scrape: () => sound.playStep('snow', true), throw: () => sound.playSwish(), splat: () => sound.playStep('snow', false), done: () => sound.playMissionComplete(), giggle: () => sound.playGiggle(6) })[what](),
+      car: (x, z) => vehicles.keepOff(x, z, 0.05) !== null,
+      track: (event, data) => host.track(event, data),
+    });
     this.klakanica = new Klakanica({
       comes: () => {
         sound.playBells();
@@ -275,7 +306,7 @@ export class Activities {
       gone: (escaped) => escaped && host.banner(tr('JE PREČ', 'SHE IS GONE'), tr('Kľakanica ťa nechala tak. Na dnes.', 'The kľakanica has let you go. For tonight.'), 2600),
       caught: () => this.carriedOff(),
     });
-    this.group.add(this.dating.group, this.beer.group, this.shopping.group, this.bars.group, this.pub.group, this.home.group, this.market.group, this.fields.group, this.range.group, ...this.races.map((r) => r.group), this.gossips.group, this.rides.group, this.feasts.group, this.daily.group, this.winter.group, this.klakanica.group);
+    this.group.add(this.ambulance.group, this.graves.group, this.snow.group, this.dating.group, this.beer.group, this.shopping.group, this.bars.group, this.pub.group, this.home.group, this.market.group, this.fields.group, this.range.group, ...this.races.map((r) => r.group), this.gossips.group, this.rides.group, this.feasts.group, this.daily.group, this.winter.group, this.klakanica.group);
     this.vehicles = vehicles;
   }
 
@@ -299,6 +330,7 @@ export class Activities {
     if (this.range.use(x, z)) return true;
     if (this.daily.busy) return this.daily.use(x, z);
     if (this.feasts.use(x, z) || this.daily.use(x, z) || this.winter.use(x, z)) return true;
+    if (this.graves.use(x, z)) return true;
     if (this.sports.use(x, z) || this.dating.use(x, z) || this.election.use(x, z)) return true;
     const ride = this.rides.near(x, z);
     if (ride) return this.getOn(ride);
@@ -519,7 +551,7 @@ export class Activities {
 
   /** X with nothing else going on: the player no longer feels like spreading rumours. */
   public forget(): boolean {
-    return this.gossips.forget();
+    return this.snow.drop() || this.gossips.forget();
   }
 
   /** X, or something else has carried the player away. */
@@ -574,6 +606,9 @@ export class Activities {
     if (!this.feasts.now) this.news = null;
     this.daily.update(dt, host.hour, me, this.feasts.now?.feast ?? null);
     this.winter.update(dt, { ...me, yaw: this.peds.state.yaw }, host.hour, host.free);
+    this.graves.update(dt, me);
+    this.ambulance.update(dt, me);
+    this.snow.update(dt, host.free && !this.busy);
     this.klakanica.update(dt, host.day, host.hour, { ...me, yaw: this.peds.state.yaw, outside: host.free && !this.world.roomAt(me.x, me.z), busy: this.busy || host.occupied || this.feasts.now !== null });
     this.sports.update(dt, me, this.peds.state.y - this.world.floorHeight(me.x, me.z), host.free);
     this.shopping.update(dt, me);
@@ -626,7 +661,7 @@ export class Activities {
       const house = ring && this.world.addresses.near(ring.x, ring.z, undefined, 16);
       return ring ? { use: 'bell', text: `${tr('Zazvoniť', 'Ring the bell')}${house ? ` — ${house.street} ${house.num}` : ''}` } : null;
     }
-    const feast = this.feasts.prompt(x, z) ?? this.range.prompt(x, z) ?? this.daily.prompt(x, z) ?? this.winter.prompt(x, z) ?? this.sports.prompt(x, z) ?? this.dating.prompt(x, z) ?? this.election.prompt(x, z);
+    const feast = this.feasts.prompt(x, z) ?? this.range.prompt(x, z) ?? this.daily.prompt(x, z) ?? this.winter.prompt(x, z) ?? this.graves.prompt(x, z) ?? this.sports.prompt(x, z) ?? this.dating.prompt(x, z) ?? this.election.prompt(x, z);
     if (feast) return feast;
     const ride = this.rides.near(x, z);
     if (ride) return { use: ride.plan.id === 'coaster' ? 'coaster' : 'ride', text: `${tr(ride.plan.sk, ride.plan.en)} — ${fairOpen(this.host.hour) ? tr('odviezť sa (€2)', 'have a ride (€2)') : tr('otvorené 10:00 – 22:00', 'open 10:00 – 22:00')}` };
@@ -654,11 +689,11 @@ export class Activities {
 
   /** Q, the left mouse button or the fist on the gamepad where it is no blow: the whip at Easter. */
   public swinging(x: number, z: number, yaw: number): Hint | null {
-    return this.busy ? null : this.feasts.now?.swinging(x, z, yaw) ?? null;
+    return this.busy ? null : this.feasts.now?.swinging(x, z, yaw) ?? this.snow.swinging;
   }
 
   public swing(x: number, z: number, yaw: number): boolean {
-    return !this.busy && (this.feasts.now?.swing(x, z, yaw) ?? false);
+    return !this.busy && ((this.feasts.now?.swing(x, z, yaw) ?? false) || this.snow.swing(yaw));
   }
 
   /** The player's fists were out here. */
@@ -667,7 +702,7 @@ export class Activities {
   }
 
   public speeches(me: { x: number; z: number }): Speech[] {
-    return [...this.bells.speeches().filter((s) => Math.hypot(s.x - me.x, s.z - me.z) < 30), ...this.gossips.speeches(me), ...this.dating.speeches(me), ...this.feasts.speeches(me), ...this.daily.speeches(me), ...this.beer.speeches(), ...this.shopping.speeches(), ...this.range.speeches(), ...this.market.speeches(), ...this.bars.speeches()];
+    return [...this.ambulance.speeches(), ...this.snow.speeches(), ...this.bells.speeches().filter((s) => Math.hypot(s.x - me.x, s.z - me.z) < 30), ...this.gossips.speeches(me), ...this.dating.speeches(me), ...this.feasts.speeches(me), ...this.daily.speeches(me), ...this.beer.speeches(), ...this.shopping.speeches(), ...this.range.speeches(), ...this.market.speeches(), ...this.bars.speeches()];
   }
 
   private apePanel(): PanelState | null {

@@ -767,13 +767,14 @@ describe('customs, rides and what else is new', () => {
   it('has children at school by day, and people with a bottle at the church by night who hit back or run', async () => {
     const r = await page.evaluate(() => {
       const { game: g } = window, a = g.activities;
-      Object.assign(g.dayNight, { day: 2 }).set(10);
+      // A Monday: at the weekend the school is shut
+      Object.assign(g.dayNight, { day: 3 }).set(10);
       g.fastTravel(150, -12, '');
       window.pass(8);
       const near = (x: number, z: number, far: number) => [...a.daily.guests()].filter((q) => Math.hypot(q.x - x, q.z - z) < far);
       const kids = near(128, 4, 60).filter((q) => q.child).length;
 
-      Object.assign(g.dayNight, { day: 2 }).set(22.6);
+      Object.assign(g.dayNight, { day: 3 }).set(22.6);
       g.fastTravel(-17, 45, '');
       window.pass(1);
       const owls = near(-17, 38.2, 7), school = near(128, 4, 60).length, [one] = owls;

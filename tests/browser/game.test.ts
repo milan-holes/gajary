@@ -69,7 +69,8 @@ describe('the game', () => {
       for (; t < 25 && Math.hypot(s.x - 65, s.z + 60) > 3; t += 0.5) { window.pass(0.5); least = Math.min(least, s.hp); }
       return { sleepers, prompt, mood, lost: Math.hypot(s.x - 65, s.z + 60) < 3, hp: s.hp, banner: document.getElementById('banner-title')!.textContent };
     });
-    expect(r.sleepers).toBeGreaterThanOrEqual(4);
+    // One, not a whole park full of them
+    expect(r.sleepers).toBe(1);
     expect(r.prompt).toMatch(/zobud/i);
     expect(r.mood).toBe('angry');
     expect(r).toMatchObject({ lost: true, hp: 100 });
@@ -318,6 +319,8 @@ describe('the game', () => {
   it('meets drunks after midnight only when they are switched on in the settings', async () => {
     const drunks = () => page.evaluate(() => { window.game.dayNight.set(0.5); window.pass(6); return window.game.playerPeds.others.filter((p) => p.roamer && !p.gone).length; });
     await page.evaluate(() => { window.game.wantedLevel = 0; window.game.playerPeds.calmDown(); window.game.fastTravel(-16, 32, 'church'); });
+    // Kľakanica comes by chance, and whoever she catches wakes in the morning
+    await page.evaluate(() => { window.game.activities.klakanica.appear = () => undefined; });
     expect(await drunks()).toBe(0);
     await page.evaluate(() => { window.game.command('KeyO'); document.getElementById('settings-tab-game')!.click(); document.getElementById('set-nightDrunks')!.click(); document.getElementById('btn-close-settings')!.click(); });
     expect(await drunks()).toBeGreaterThan(10);
