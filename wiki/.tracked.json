@@ -277,6 +277,13 @@
  },
  "wiki/decisions.md": {},
  "wiki/guides/correcting-the-map.md": {},
+ "wiki/guides/online-server.md": {
+  ".dockerignore": "a07c06bc1eab6d4c",
+  "Dockerfile": "7785f77198106616",
+  "deploy/Caddyfile": "9a565e62fe50fdfe",
+  "deploy/compose.yaml": "611b4ec927da39fd",
+  "deploy/start.sh": "e952830fa36a30b1"
+ },
  "wiki/guides/releasing.md": {
   "scripts/release.mjs": "7655998f7ef2087a",
   "src/changelog.ts": "daf8320a12810934",
@@ -302,6 +309,7 @@
   "tests/unit/daily.test.ts": "5db10794e6e1a95a",
   "tests/unit/damage.test.ts": "59215b4024fcc098",
   "tests/unit/dialect.test.ts": "fff33d20529099b1",
+  "tests/unit/docker.test.ts": "59edc839f5be1ca0",
   "tests/unit/driving.test.ts": "f07a39d8b5739f57",
   "tests/unit/drone.test.ts": "db6d6fba821dc3cd",
   "tests/unit/duel.test.ts": "d68f90977097796e",

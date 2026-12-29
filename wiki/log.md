@@ -170,3 +170,7 @@ The user could not get it down or back on a phone, and the preview of a photo ne
 ## [2026-12-29] code | Tank destroys, drivers are thrown out
 
 A shell blows cars up and kills whoever stands next to the hit; stealing a vehicle with somebody in it shows how the driver is thrown out. Both wishes of the user of 2026-12-29.
+
+## [2026-12-29] decision | Docker and a guide for the online server
+
+One image with the game and the server, Caddy for https, tried with two browsers.

@@ -44,6 +44,8 @@ Names with times are personal data all the same: whoever runs the server is resp
 
 ## Running it
 
+Step by step, with Docker and https: [Online server](../guides/online-server.md).
+
 - `npm start` serves `dist/` with online play on port 8080 (`PORT`). It reads `.env.local`; `.env.example` explains the settings.
 - `npm run players -- list | kick ID | ban ID | unban ID | rename ID NAME | delete ID` needs `ONLINE_ADMIN_KEY`, at least 16 characters. From elsewhere set `ONLINE_SERVER`.
 - A hosting service for plain files (GitHub Pages and the like) cannot run the server. Then host the server elsewhere, build with `VITE_ONLINE_URL` and set `ONLINE_ORIGINS`.

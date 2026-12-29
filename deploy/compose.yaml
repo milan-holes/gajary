@@ -1,0 +1,54 @@
+# Game, online part and https on one machine. Settings: copy .env.example to .env in this folder.
+# Step by step: wiki/guides/online-server.md
+name: gajary
+
+services:
+  game:
+    build:
+      context: ..
+      args:
+        # Without a value here they are taken from .env, and left out if they are not in there
+        - VITE_ONLINE=on
+        - VITE_GOOGLE_MAPS_API_KEY
+        - VITE_GA_ID
+    image: gajary
+    restart: unless-stopped
+    environment:
+      ONLINE_ADMIN_KEY: ${ONLINE_ADMIN_KEY:?set it in deploy/.env}
+      ONLINE_ORIGINS: ${ONLINE_ORIGINS:-}
+      ONLINE_MAX: ${ONLINE_MAX:-60}
+      # Caddy is in front and says who is calling
+      ONLINE_PROXY: "1"
+      GITHUB_REPORT_TOKEN: ${GITHUB_REPORT_TOKEN:-}
+      GITHUB_REPORT_REPO: ${GITHUB_REPORT_REPO:-}
+    volumes:
+      - players:/data
+    # Only for a look from the machine itself; everybody else comes through Caddy
+    ports:
+      - "127.0.0.1:8080:8080"
+    security_opt:
+      - no-new-privileges:true
+    logging: &logs
+      options: { max-size: 10m, max-file: "3" }
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - game
+    environment:
+      DOMAIN: ${DOMAIN:?set it in deploy/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy:/config
+    logging: *logs
+
+volumes:
+  players:
+  certificates:
+  caddy:
