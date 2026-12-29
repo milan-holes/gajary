@@ -962,20 +962,21 @@ function addCutRoof(b: BuildingData, n: number, w: number[], ring: Pt[], edge: P
   });
   // Ends of the roof that stand inside the outline get their own gable (or high wall, on a lean-to)
   const inside = (p: Pt): boolean => { const g = world(p, 0); return pointInPolygon(g[0], g[2], ring); };
-  const close = (p: Pt, r: Pt) => {
+  const end = n === 0 && b.gable ? new THREE.Color(b.gable) : wall;
+  const close = (p: Pt, r: Pt, tone = end) => {
     const parts = Math.max(2, Math.ceil(Math.hypot(r[0] - p[0], r[1] - p[1]) / 0.5)) & ~1 || 2;
     const at = (t: number): Pt => [p[0] + ((r[0] - p[0]) * t) / parts, p[1] + ((r[1] - p[1]) * t) / parts];
     for (let t = 0; t < parts; t++) {
       const [e, f] = [at(t), at(t + 1)];
       if (!inside(at(t + 0.5))) continue;
       const [ye, yf] = [Math.max(0, height(e)), Math.max(0, height(f))];
-      if (Math.max(ye, yf) > 0.04) out.plain.quad(world(e, 0), world(f, 0), world(f, yf), world(e, ye), 0.5 / WINDOW_BAY, 0.5, 0.9, wall);
+      if (Math.max(ye, yf) > 0.04) out.plain.quad(world(e, 0), world(f, 0), world(f, yf), world(e, ye), 0.5 / WINDOW_BAY, 0.5, 0.9, tone);
     }
   };
   if (!inset) {
     close([0, -span], [0, span]);
     close([length, -span], [length, span]);
-    if (b.roof === 'mono') close([0, span], [length, span]);
+    if (b.roof === 'mono') close([0, span], [length, span], wall);
     // Attic windows where the ridge meets an outer wall
     if (b.roof !== 'mono') ring.forEach((p, i) => {
       const a = local(p), c = local(ring[(i + 1) % ring.length]);
