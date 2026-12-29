@@ -51,6 +51,27 @@ The user reported on 2026-12-28 that the game was not fluent on a desktop comput
 Time of one picture on high at the church, drawn by the processor (SwiftShader), so only the proportion counts: 639 to 570 ms at 1920 × 1080, 501 on medium; 1,889 to 888 ms at 3840 × 2160. Processor time per frame fell by some 10 %.
 **Not measured:** frames per second on a real graphics card, and what the blurred panels cost there. "Show frames per second" in the settings gives frames, calls, triangles and picture size.
 
+## Stutter and memory
+
+The user reported on 2026-12-29 that moving stutters and that the game takes more than 800 MB. Found and changed:
+
+- **People** were built in the very frame in which they came near, up to 180 ms. `buildPeople` makes them in a queue with 3 ms a frame, at most 40 keep the detailed shape, and their data take half the room (`pack`). Whoever needs a person at once passes `setDetail(near, true)`.
+- **Painted textures** (signs, façades) stayed in memory as canvases, 223 MB. `StaticScene.hangUp` sends them to the card while loading and shrinks the canvas; it cannot be painted again afterwards.
+- **Baking** grouped growing lists of numbers and kept its sources. Now typed arrays that grow, one shared scratch sheet, and `clearAway` lets go of each source as soon as it is baked.
+- **The aerial photo** has 16 instead of 32 bits a pixel (RGB565, sRGB decoded in the shader). Compared by eye: no steps to be seen.
+- three.js asked after each new shader whether it was all right, which makes the browser wait; only the development server still does.
+
+Old and new version on the same walk of 776 frames through the village on high, no graphics card, development server:
+
+| | Before | After |
+|---|---|---|
+| Frames above 30 ms | 7 | 0 |
+| Longest | 89 ms | 25 ms |
+| Memory of the page | 1,221 MB | 681 MB |
+| Peak while loading | 3,289 MB | 1,529 MB |
+
+The time without the drawing itself. **Not measured:** the same on a computer with a graphics card.
+
 ## Measured on 2026-12-25
 
 Draw calls / thousand triangles, averaged over eight directions:

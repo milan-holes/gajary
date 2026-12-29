@@ -41,7 +41,7 @@ police car is within 38 m. With "reduce motion" on the device nothing sways.
 
 ## Gates
 
-Every gate of the [plot fences](../data/plot-fences.md) opens with F, 2,714 of them; the leaves turn away from the player. An open gate shuts by itself once the player is 70 m away. A baked fence cannot move,
+Every gate of the [plot fences](../data/plot-fences.md) opens with F, 2,714 of them; the leaves turn away from the player. An open gate shuts by itself once the player is 70 m away, except where a [car stands behind it](vehicles.md#parking). A baked fence cannot move,
 so `Gates` draws them as instances, only those nearby.
 
 **Trap of 2026-12-25:** all gates were black. three.js uploads the colours of instances once per frame number, and in frames without shadows it skips meshes that got theirs only now.

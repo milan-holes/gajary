@@ -3,14 +3,14 @@ title: "Vehicles"
 type: architecture
 summary: "Vehicle kinds, models near and far, traffic and overtaking, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the tank, boats, autocross cars, vintage cars, taxis, the view from the driver's seat, and how parked vehicles are placed."
 updated: 2026-12-29
-tracks: [src/entities/VehicleSystem.ts, src/entities/Overtaking.ts, src/entities/VehicleModels.ts, src/entities/ParkedFleet.ts, src/entities/Riders.ts, src/entities/Cockpit.ts, src/entities/Tank.ts, src/gameplay/Cannon.ts, src/entities/Damage.ts, src/gameplay/Taxi.ts]
+tracks: [src/entities/VehicleSystem.ts, src/entities/RoadNet.ts, src/entities/Overtaking.ts, src/entities/VehicleModels.ts, src/entities/ParkedFleet.ts, src/entities/Riders.ts, src/entities/Cockpit.ts, src/entities/Tank.ts, src/gameplay/Cannon.ts, src/entities/Damage.ts, src/gameplay/Taxi.ts]
 ---
 
 # Vehicles
 
 - `VehicleSystem` owns every vehicle: specification, driving, traffic, police, number plates and what is drawn at which distance.
 - `VehicleModels` builds the shapes: five car bodies, a Jawa motorbike, a Babetta moped, a bicycle, an electric scooter (kolobežka) and the [bus](bus-line-260.md).
-- `ParkedFleet` plans what stands around: about 180 vehicles, all of which can be taken.
+- `ParkedFleet` plans what stands around: about 200 vehicles, all of which can be taken.
 
 ## Near and far
 
@@ -29,6 +29,9 @@ Rain and snow take grip from the player's car: it starts, brakes and turns more 
 `updateTrafficAI` leads cars and riders to and fro along named streets. They aim at a point a few metres ahead in their lane, so they hold it on long straight pieces: cars in the middle of
 the right half, two-wheelers 0.7 m from the edge. A rider who meets something at the edge keeps to the middle for a while; only when that does not help do they
 turn back. Cars stop for a player nearby, riders only for one who stands in their way.
+
+At junctions `RoadNet` leads on: streets joined where they meet, dead ends left out, so that cars turn into other streets instead of turning round on the verge. They meet the other lane where the two lanes cross, brake before the
+bend and let whoever came first go. Whoever is stuck for long is put back into the lane. Measured on 2026-12-29 over 150 s with 18 cars: a corner of the car more than 0.4 m off the street for 1 % of the time instead of 10 %. `lanes` holds that.
 
 Since 2026-12-25 cars also stop for any person standing in their lane (`people`, set each frame), not only for the player.
 
@@ -112,6 +115,9 @@ eyes are at the very front. All of it is invented.
 A place is used only if a vehicle fits: no wall, not on the carriageway, not in a room (`world.roomAt`), not in a garden closed by a
 hedge, not in a service zone, not among the [ramps](skate-and-drone.md#on-wheels). `RACKS` lists where bicycles, scooters and mopeds lean; `SEEN` holds two cars seen in
 [street pictures](../sources/street-view.md), a dark Golf on Na Riadku and a white Rifter on Hlavná; `SEEN_ON_DRIVES` three on the driveways of 1. mája. Police cars with flashing beacons stand at the [roadblocks](world-building.md#roadblocks). A green tractor waits by the [fields](../places/home-market-fields.md#fields), a red one by the bunker. The rest is a **guess**.
+
+Until 2026-12-29 the rest stood on the verge along the streets: 142 of 193 on grass, 37 touching a footpath, 5 in a wall; the user found them in parks, walls and on pavements. Now they stand in driveways, behind real gates of the
+[plot fences](../data/plot-fences.md) that are left open (`Gate.host`), and in the car parks of OSM. Five still touch the edge of a footpath with a corner. Which houses have a car is a **guess**.
 
 A bin lorry (`garbage`) waits near the fire station, for the [dustman](jobs.md#dustman) or a thief.
 

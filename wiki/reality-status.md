@@ -66,7 +66,7 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | Transformer tower Ts-1 | Observed | Audit note, OSM outline | Which building it is and its height are estimated |
 | Solar panels on the gym and municipal office | Real | Municipality | Number and layout **guessed** |
 | Decorations at house fronts | **Guess** | Fixed per house id | |
-| Parked vehicles | **Guess** | Five cars were seen in photos | |
+| Parked vehicles | **Guess** | In driveways behind real gates and in car parks; five cars were seen in photos | |
 | People on bicycles and scooters | **Guess** | Wish of the user; number, looks and ways invented | |
 | Traffic signs | Mostly **guess** | Placed by Slovak practice; crossings and `GAJARY` signs are from OSM | |
 

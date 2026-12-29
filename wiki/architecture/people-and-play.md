@@ -12,7 +12,7 @@ tracks: [src/audio/YouTube.ts, src/ui/Playlist.ts, src/entities/Climbing.ts, src
 
 `Humanoid` is one skinned mesh per person with a small skeleton (knees, elbows), a modelled face and colours in the vertices, so
 all share one material. Bind pose: 1.78 m, facing +Z. `setDetail(near)` switches to a coarse shape far away. The user had
-rejected the earlier blocky figures.
+rejected the earlier blocky figures. Shapes are made in a [queue](rendering-performance.md#stutter-and-memory), and people [dress for the weather](weather.md#how-people-dress).
 
 `PlayerAndPeds` moves the player and the villagers. Height comes from `world.floorHeight`; steps above 0.5 m stop a walker.
 The number of villagers follows the [quality setting](rendering-performance.md). Some also [ride bicycles and scooters](vehicles.md#riders); one who loses theirs goes on as a walker and is removed 130 m away. In ponds the player [swims](nature.md), and in winter [skates](winter-and-night.md#ice).
@@ -61,6 +61,8 @@ or the fist button strikes, L, the right button or the boot kicks. The rules are
 1. Within 15 m, or 60 m when the car is stuck, two officers get out and run at 7 m/s: faster than jogging, slower than a sprint. They climb fences and go round cars and houses.
 2. From a car that stands still they pull the player out after 1.1 seconds.
 3. At arm's length one seizes the player: turned round, hands behind the back, handcuffs after 1.35 s, led to the car, fine of up to €150 after 5 s (`ARREST`).
+
+Once nobody is wanted any more, a crew still braking stays in the car (until 2026-12-29 they got out and shouted).
 
 One gets away by sprinting, driving off, knocking them down or getting further than 50 m. Officers at a [roadblock](world-building.md#roadblocks) join in within 22 m of their post. Speeds and distances are invented.
 

@@ -146,3 +146,7 @@ Personality, Gestures, Manners: eight invented characters, 24 gestures, chats, s
 ## [2026-12-29] code | Skateboard, drone, faces, darts, oko, real cards
 
 New page skate-and-drone; darts, oko and the Tell pattern of the cards in playing-with-friends, with sources read on i-p-c-s.org, wopc.co.uk and cs.wikipedia.org. The first version of oko paid the player 25 cents on each euro; the rules of the bank were tightened after a simulation.
+
+## [2026-12-29] code | Less stutter and memory, cars off the grass, umbrellas, winter clothes, whip
+
+People are built in a queue, painted canvases let go after loading; cars park in driveways and turn at junctions (RoadNet); people dress for rain and snow; the korbáč replaces the fist all through the Šibačka. A crew that was still braking no longer gets out once nobody is wanted.

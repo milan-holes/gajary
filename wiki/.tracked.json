@@ -6,7 +6,7 @@
  "wiki/architecture/fair-fight.md": {
   "src/gameplay/daily/Challengers.ts": "1ad614f5381dfae9",
   "src/gameplay/duel/DuelRules.ts": "8078da9f979c20f4",
-  "src/gameplay/duel/DuelScene.ts": "713a2d9ca033dcc9",
+  "src/gameplay/duel/DuelScene.ts": "694c5e45ec7b2c88",
   "src/gameplay/duel/DuelTable.ts": "e154d8b84b19e409",
   "src/gameplay/duel/Fighters.ts": "3be587385a9cbd5e"
  },
@@ -55,20 +55,20 @@
   "src/gameplay/jobs/Job.ts": "6010289b35aa2e34",
   "src/gameplay/jobs/JobRules.ts": "95609d358c233129",
   "src/gameplay/jobs/Jobs.ts": "cea142f032e14ebc",
-  "src/gameplay/jobs/Pizza.ts": "2d9ab3e7ff2a5ac6"
+  "src/gameplay/jobs/Pizza.ts": "5be4d570b30b68b7"
  },
  "wiki/architecture/minigames.md": {
   "src/entities/GossipTales.ts": "96de607d99edb978",
-  "src/entities/Gossips.ts": "b0c2dd12d13d187f",
+  "src/entities/Gossips.ts": "b368c8c4d907dd7b",
   "src/gameplay/Activities.ts": "bded093ea8585f5e",
-  "src/gameplay/Beer.ts": "5d8e867d2e3360aa",
+  "src/gameplay/Beer.ts": "edf144b4e56a75fc",
   "src/gameplay/BeerRules.ts": "2473c173903fbdaf",
   "src/gameplay/Doorbells.ts": "caeb27743763141f",
   "src/gameplay/Drinking.ts": "c12f16ab70c71237",
   "src/gameplay/Race.ts": "c6613c911628a663",
   "src/gameplay/RaceRules.ts": "9d1f6bf447b16003",
   "src/ui/GamePanel.ts": "fac9beb6fde1040e",
-  "src/world/Gates.ts": "6ae17409fbd37254"
+  "src/world/Gates.ts": "7a6bd73713e37112"
  },
  "wiki/architecture/nature.md": {
   "src/entities/Animals.ts": "684322cf5b92059d",
@@ -106,16 +106,16 @@
   "src/audio/SoundEngine.ts": "af4125066e4f6ab8",
   "src/audio/YouTube.ts": "c7e3e9cf520ea68e",
   "src/entities/Ape.ts": "486159c069664fd5",
-  "src/entities/Characters.ts": "53fb0fed0a316af8",
+  "src/entities/Characters.ts": "d29db13672693948",
   "src/entities/Climbing.ts": "d6d1fe0b4e5d97bb",
   "src/entities/Drunks.ts": "91a1976e1903e786",
-  "src/entities/Face.ts": "b45ecaf8393c3a0f",
+  "src/entities/Face.ts": "1ccf3a7962458e9b",
   "src/entities/Gestures.ts": "3f968e8779b261f0",
-  "src/entities/Humanoid.ts": "951ef07cd7a25cd3",
+  "src/entities/Humanoid.ts": "7222039c638ea0b8",
   "src/entities/Impact.ts": "fbf228ad69e09bf6",
-  "src/entities/Manners.ts": "07e68cdbf24fa585",
+  "src/entities/Manners.ts": "4c2041dfa9c73d6c",
   "src/entities/Personality.ts": "6081443027fe3f5d",
-  "src/entities/PlayerAndPeds.ts": "6013757824066855",
+  "src/entities/PlayerAndPeds.ts": "9776b7c0b6d742d3",
   "src/entities/Runners.ts": "8bded1f68892cf93",
   "src/entities/Stunts.ts": "d3d5cb7a04588555",
   "src/gameplay/Fight.ts": "2460a8abb96c2baa",
@@ -124,7 +124,7 @@
   "src/gameplay/Greetings.ts": "1a672bd638979ff5",
   "src/gameplay/MatchRules.ts": "bec6f88eecbcefad",
   "src/gameplay/MissionSystem.ts": "b0b16e4304639022",
-  "src/gameplay/Police.ts": "56365f5ef5f0ef0c",
+  "src/gameplay/Police.ts": "05492663f51c4789",
   "src/ui/Playlist.ts": "83d3842ab5b2f815",
   "src/ui/Speech.ts": "a4a6f294fcd4974c"
  },
@@ -153,8 +153,8 @@
   "src/settings.ts": "e79e6773160b92a5",
   "src/world/DayNight.ts": "ecb4b23bcab060ee",
   "src/world/LightShader.ts": "5b06002aab8cbf1e",
-  "src/world/SatelliteGround.ts": "57c6111b8e94d8cc",
-  "src/world/StaticScene.ts": "e4fabb3020c180af"
+  "src/world/SatelliteGround.ts": "1d580c211241eef0",
+  "src/world/StaticScene.ts": "92ef96039663d73b"
  },
  "wiki/architecture/reputation.md": {
   "src/gameplay/Greetings.ts": "1a672bd638979ff5",
@@ -171,7 +171,7 @@
  },
  "wiki/architecture/runtime.md": {
   "src/config/mapsKey.ts": "bd0ab616410b646a",
-  "src/main.ts": "d3489e1c0a7e7efd",
+  "src/main.ts": "263a86d22332325c",
   "src/places.ts": "66cdc78e46a5b75b",
   "src/vite-env.d.ts": "23648902a77cd453",
   "vite.config.ts": "08c3f9ade92efbc2"
@@ -189,15 +189,17 @@
   "src/entities/Cockpit.ts": "c8d39ea8f200075d",
   "src/entities/Damage.ts": "f71c5c70559e3325",
   "src/entities/Overtaking.ts": "6a260e13e6cfd1c3",
-  "src/entities/ParkedFleet.ts": "b04ee564582cff37",
-  "src/entities/Riders.ts": "a59eb0e4b0fad7fd",
+  "src/entities/ParkedFleet.ts": "6762ca3bb4877ba2",
+  "src/entities/Riders.ts": "a0a8d808135489d9",
+  "src/entities/RoadNet.ts": "de6c60fd00900e6c",
   "src/entities/Tank.ts": "17271239ec3a44a4",
   "src/entities/VehicleModels.ts": "bb95c8605d864624",
-  "src/entities/VehicleSystem.ts": "e8a618499c883366",
+  "src/entities/VehicleSystem.ts": "074541573052a022",
   "src/gameplay/Cannon.ts": "08bf3689368952f7",
   "src/gameplay/Taxi.ts": "9ba0ed9f8ca8fe65"
  },
  "wiki/architecture/weather.md": {
+  "src/entities/Climate.ts": "b185117990f374dd",
   "src/gameplay/WeatherRules.ts": "7f0e1719be2b4493",
   "src/world/Weather.ts": "a6bc053d7243881f"
  },
@@ -207,14 +209,14 @@
   "src/gameplay/HockeyRules.ts": "d4086092e8d4c237",
   "src/gameplay/Klakanica.ts": "d6403b0bf9989ccf",
   "src/gameplay/Winter.ts": "728effed91c295a4",
-  "src/gameplay/daily/Anglers.ts": "f5b629f34036b0e9",
+  "src/gameplay/daily/Anglers.ts": "1ffd7e7eb0aab145",
   "src/gameplay/daily/Challengers.ts": "1ad614f5381dfae9",
   "src/gameplay/daily/Daily.ts": "de146f66187c3962",
   "src/gameplay/daily/DailyScene.ts": "1a783da51b682a6a",
-  "src/gameplay/daily/Kindergarten.ts": "141d3e09043b414f",
-  "src/gameplay/daily/NightOwls.ts": "fa446d305beb856b",
-  "src/gameplay/daily/SchoolKids.ts": "f8ef04835443a6fc",
-  "src/gameplay/daily/Supporters.ts": "d1b7a9222f967053",
+  "src/gameplay/daily/Kindergarten.ts": "2af12eebf567dd3e",
+  "src/gameplay/daily/NightOwls.ts": "b132e120e00c5d25",
+  "src/gameplay/daily/SchoolKids.ts": "90a66ff83f731a7e",
+  "src/gameplay/daily/Supporters.ts": "15009ed7a712198e",
   "src/gameplay/daily/Zabava.ts": "df5d78a6475d8e30",
   "src/world/Ice.ts": "e98e61adfe651b9e"
  },
@@ -275,10 +277,10 @@
  },
  "wiki/guides/testing.md": {
   "eslint.config.js": "95d8092120443926",
-  "tests/browser/feasts.test.ts": "da900c0c0cb2ae14",
+  "tests/browser/feasts.test.ts": "7d79cdda940e78f2",
   "tests/browser/friends.test.ts": "8447c38252bf8bee",
   "tests/browser/fun.test.ts": "b629ddd6ce392ea8",
-  "tests/browser/game.test.ts": "042ad77053c1d5ef",
+  "tests/browser/game.test.ts": "459574021337e1b7",
   "tests/browser/leisure.test.ts": "3c955bc7b2185c19",
   "tests/browser/life.test.ts": "3bc3cc58a3486a7b",
   "tests/browser/open.ts": "9caae3b5ed524ea7",
@@ -303,6 +305,7 @@
   "tests/unit/gates.test.ts": "b6070a30998d63e0",
   "tests/unit/ground.test.ts": "56def0837b7f6bd2",
   "tests/unit/jobs.test.ts": "042a588b5441cf99",
+  "tests/unit/lanes.test.ts": "9725d1b4169ed421",
   "tests/unit/league.test.ts": "cd83b580e54a9257",
   "tests/unit/life.test.ts": "9ebf665d7d908a58",
   "tests/unit/manners.test.ts": "dedb576c3d1c45d7",
@@ -331,13 +334,14 @@
   "tests/unit/shops.test.ts": "ceed6545325f1766",
   "tests/unit/skate.test.ts": "f662e769dcbf3ad9",
   "tests/unit/sound.test.ts": "3849306b7cfa79ac",
-  "tests/unit/street.test.ts": "66540d014da60b26",
+  "tests/unit/street.test.ts": "c5ae11355ca57f6e",
   "tests/unit/strongman.test.ts": "48a2740bf6089876",
   "tests/unit/tank.test.ts": "f61c2dc66bd103d1",
   "tests/unit/texts.test.ts": "6d7d6998b4115a2f",
   "tests/unit/updates.test.ts": "09bea6fe8351b828",
   "tests/unit/venues.test.ts": "58078caa757012d5",
   "tests/unit/walking.test.ts": "ff2d4e0e1ec8b93a",
+  "tests/unit/weather-clothes.test.ts": "1f4fe52ba4fb10eb",
   "tests/unit/weather.test.ts": "9dc39eb1931dd2c9",
   "tests/unit/windows.test.ts": "9cdcb6fdd78d8fc1",
   "vitest.browser.config.ts": "f17977a9ded2680a",
@@ -366,7 +370,7 @@
   "src/gameplay/FieldRules.ts": "9014a2b972354dee",
   "src/gameplay/Fields.ts": "8edae40feb062526",
   "src/gameplay/Home.ts": "22ab1ed896045387",
-  "src/gameplay/Market.ts": "1a7e8f56158aea18",
+  "src/gameplay/Market.ts": "b9797559712e5142",
   "src/gameplay/MarketRules.ts": "461360743db6c42c",
   "src/gameplay/Shows.ts": "63c2e25568d0cb07",
   "src/gameplay/Television.ts": "d83aef84caf0fd30"
@@ -432,7 +436,7 @@
   "src/gameplay/RideRules.ts": "b609b3ae6b95f89e",
   "src/gameplay/Rides.ts": "bcef4dd5f9a9cafd",
   "src/gameplay/feasts/Basa.ts": "c1f40431ebbd82ae",
-  "src/gameplay/feasts/Easter.ts": "ac3579f5a5b89f38",
+  "src/gameplay/feasts/Easter.ts": "b43ee0f928945c1e",
   "src/gameplay/feasts/Feasts.ts": "c0630ce5c4afd218",
   "src/gameplay/feasts/Ficak.ts": "954ae2832d7c5797",
   "src/gameplay/feasts/Halloween.ts": "12bcda3966d9aebb",
@@ -440,7 +444,7 @@
   "src/gameplay/feasts/Maypole.ts": "aaed894697cc0f40",
   "src/gameplay/feasts/Podium.ts": "28c576fc3c1df372",
   "src/gameplay/feasts/Props.ts": "02863736e1743ab3",
-  "src/gameplay/feasts/Scene.ts": "6358cfa7132d4003",
+  "src/gameplay/feasts/Scene.ts": "0d2057d40c461be9",
   "src/gameplay/feasts/Silvester.ts": "cc3f402bb321f67f",
   "src/gameplay/feasts/StrongRules.ts": "94932e8d3f9aff5e",
   "src/gameplay/feasts/Strongmen.ts": "f3ab0c8469315e40",
@@ -485,6 +489,6 @@
   "src/world/TownHall.ts": "62753e5755f57819"
  },
  "wiki/sources/zahorie-dialect.md": {
-  "src/zahoractina.ts": "0a83ca59404ff457"
+  "src/zahoractina.ts": "edc38c57926f596d"
  }
 }
