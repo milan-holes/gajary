@@ -1,0 +1,5 @@
+# Gets and renews the certificate by itself, passes on the WebSocket, and keeps the Host the server checks
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy game:8080
+}

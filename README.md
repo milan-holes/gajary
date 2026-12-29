@@ -64,6 +64,7 @@ The browser tests need Chromium once: `npx playwright install chromium`. Do not 
 |---|---|
 | `src/` | The game: `world/`, `entities/`, `gameplay/`, `online/`, `ui/`, `audio/` |
 | `server/` | Web server, online play, player administration |
+| `Dockerfile`, `deploy/` | Container with the game and the server; https with Caddy |
 | `pwa/` | Service worker and the Vite plugin for offline play |
 | `public/data/gajary-map.json` | The compiled village; generated, never edit it by hand |
 | `scripts/` | Map data, the Python scripts that compile it, and the release script |
@@ -158,10 +159,22 @@ This serves the game and online play on one port. To run it on a machine without
 `npm ci --omit=dev` there:
 
 ```
-dist/  server/  src/names.ts  src/online/protocol.ts  package.json  package-lock.json  .env.local
+dist/  server/  api/  src/names.ts  src/online/protocol.ts  package.json  package-lock.json  .env.local
 ```
 
 Leave out your local `server/data/`; it holds the player records of your development server.
+
+### With Docker
+
+The `Dockerfile` builds the game with online play and the server into one image, for any host that runs containers:
+
+```bash
+docker build -t gajary .
+docker run -d --name gajary --restart unless-stopped -p 8080:8080 -v gajary-players:/data -e ONLINE_ADMIN_KEY=... gajary
+```
+
+`deploy/compose.yaml` adds Caddy, which gets the https certificate by itself. Every step from an empty machine to the first player, also for the game on
+Vercel: [Online server](wiki/guides/online-server.md).
 
 If the game stays on static hosting and only the server runs elsewhere, build with `VITE_ONLINE_URL` as well and set `ONLINE_ORIGINS` on the server.
 

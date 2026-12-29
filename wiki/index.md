@@ -62,6 +62,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 
 - [Another village with this engine](guides/another-village.md): Evaluation of 2026-12-27: what of the game works for another village as it is, what is tied to Gajary, a trial with Jakubov, and what to do in which order.
 - [Correcting the map](guides/correcting-the-map.md): Which list to change when a house, fence, tree, sign or paved area is wrong, and how to rebuild and check.
+- [Online server, step by step](guides/online-server.md): How to switch on playing with others: a server in Docker with https, the game on Vercel connected to it, a check, updates, backup and what to do when it fails.
 - [Releasing](guides/releasing.md): Every deploy is a release: where changes are written down, how a version is made, how the game shows the changelog, and what to check.
 - [Testing](guides/testing.md): Lint, unit tests and the browser tests: what each one checks, how to run them, how to add one, and their traps.
 

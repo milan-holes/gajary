@@ -1,0 +1,20 @@
+# Only what the build needs; above all no secrets and no player records
+.git
+node_modules
+dist
+server/data
+**/.env
+**/.env.*
+!.env.production
+.agents
+.claude
+.codex
+deploy/*
+!deploy/start.sh
+docs
+raw
+references
+scripts
+tests
+wiki
+*.md

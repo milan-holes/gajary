@@ -11,6 +11,7 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-29, online play on a server of its own:** the user wants a step-by-step guide for switching on playing with others and the game in Docker, so that it can be deployed anywhere: [Online server](guides/online-server.md). Until that server runs, the game on Vercel stays without online play.
 - **2026-12-29, tank and stealing:** a [shell](architecture/vehicles.md#the-tank) has to blow up cars and kill or scatter people; before that everybody got up again. When stealing one wants to see how the [driver is thrown out](architecture/vehicles.md#throwing-the-driver-out). Children and animals stay unharmed (our choice).
 - **2026-12-29, Športová 38:** the [crossing before KOVIAN](places/kovian-crossing.md) has to look as in the user's four pictures.
 - **2026-12-29, FUČO:** the [barber](places/village-days.md#fučo-barber-studio) has to look as in the user's three pictures, with the door on Športová.
