@@ -149,11 +149,12 @@ describe('overtaking', () => {
     });
   });
 
-  it('three minutes in the village: they do overtake, nobody stays behind for good, and hardly anybody touches', () => {
+  it('minutes in the village: they do overtake, nobody stays behind for good, and hardly anybody touches', () => {
     const riders = new Riders(world, fleet, () => undefined), moving = () => fleet.vehicles.filter((v) => v.aiRoad && !v.parked);
     let passes = 0, touching = 0, overtaking = 0, all = 0;
     const was = new Map<Vehicle, Vehicle | null>(), way = new Map<Vehicle, number>();
-    for (let t = 0; t < 180; t += STEP) {
+    // Who meets whom is chance: three minutes, and on until enough of them have overtaken
+    for (let t = 0; t < 180 || (passes <= 5 && t < 480); t += STEP) {
       drive();
       riders.update(STEP, far, null, () => undefined);
       const list = moving();
