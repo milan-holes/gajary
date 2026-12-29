@@ -74,7 +74,10 @@ const TUMBLE = 1.7, PARTY_TIME = 5.5;
 /** Where the player signs up: by the touchline on the side of the stand. */
 export const SIGN_UP = fromPitch(8, -28.4);
 
-/** Six against six on the real pitch: by day the teams play for themselves, and the player can join for a match of three minutes. The opponents are invented and simply called guests. */
+/** A real opponent from the league, in colours of its own. */
+export interface Rival { name: string; kit: Partial<Look>; strength: number }
+
+/** Six against six on the real pitch: by day the teams play for themselves, and the player can join for a match of three minutes. Outside the league the opponents are invented and simply called guests. */
 export class FootballMatch {
   public readonly group = new THREE.Group();
   public running = false;
@@ -112,9 +115,18 @@ export class FootballMatch {
     return !this.running && Math.hypot(x - SIGN_UP.x, z - SIGN_UP.z) < 3;
   }
 
+  /** Club that plays against us in the league; `null` for the nameless guests. */
+  public rival: Rival | null = null;
+  /** The player sits on the bench and somebody else plays in their place. */
+  public benched = false;
+  /** The player has shot the last goal themselves. */
+  public own = false;
+
   /** Begin; returns where the player lines up. */
-  public start(friends: FriendIn[] = []): { x: number; z: number; yaw: number } {
+  public start(friends: FriendIn[] = [], rival: Rival | null = null, bench = false): { x: number; z: number; yaw: number } {
     if (!this.men.length) this.recruit();
+    this.invite(rival);
+    this.benched = bench;
     this.side = 0;
     this.shown = null;
     this.names.clear();
@@ -130,6 +142,23 @@ export class FootballMatch {
     this.on.whistle();
     const p = fromPitch(-2, 0);
     return { ...p, yaw: PITCH.yaw };
+  }
+
+  /** Put the other side into the shirts of this club. */
+  private invite(rival: Rival | null): void {
+    if (rival === this.rival) return;
+    this.rival = rival;
+    for (const m of this.men) if (m.side === 1 && !m.seat) this.dress(m, this.lookFor(1, m.index));
+  }
+
+  /** The trainer has called: off goes the one who has played instead. Returns where the player comes on. */
+  public sendOn(): { x: number; z: number; yaw: number } {
+    this.benched = false;
+    const sub = this.men.find((m) => m.extra)!;
+    if (this.ball.holder === null && this.lastMan === sub) this.lastMan = null;
+    sub.body.root.visible = false;
+    this.on.whistle();
+    return { ...fromPitch(10, -29), yaw: PITCH.yaw + Math.PI / 2 };
   }
 
   /** The man a friend plays gets their looks and listens to them. */
@@ -239,7 +268,7 @@ export class FootballMatch {
     this.ball.ask = null;
     this.side = 0;
     this.ball.friends = [];
-    this.running = false;
+    this.running = this.benched = false;
     this.ring.visible = true;
     for (const m of this.men) m.body.root.visible = false;
     this.ball.kickOff();
@@ -249,6 +278,7 @@ export class FootballMatch {
   public watch(on: boolean): void {
     if (this.running || on === this.friendly) return;
     this.friendly = on;
+    if (on) this.invite(null);
     if (!on) {
       for (const m of this.men) m.body.root.visible = false;
       return;
@@ -264,7 +294,7 @@ export class FootballMatch {
 
   /** Those who are on the pitch now. */
   private get squad(): Footballer[] {
-    return this.friendly ? this.men : this.men.filter((m) => !m.extra);
+    return this.friendly || this.benched ? this.men : this.men.filter((m) => !m.extra);
   }
 
   private recruit(): void {
@@ -277,7 +307,7 @@ export class FootballMatch {
 
   private lookFor(side: Side, index: number): Look {
     const look = villagerLook(200 + side * 40 + index * 2);
-    return { ...look, height: 1.72 + ((index * 5 + side * 3) % 7) * 0.025, girth: 0.97, hairStyle: look.hairStyle === 'cap' ? 'short' : look.hairStyle, ...(side === 0 ? HOME_KIT : GUEST_KIT), ...(index === 0 ? KEEPERS[side] : {}) };
+    return { ...look, height: 1.72 + ((index * 5 + side * 3) % 7) * 0.025, girth: 0.97, hairStyle: look.hairStyle === 'cap' ? 'short' : look.hairStyle, ...(side === 0 ? HOME_KIT : this.rival?.kit ?? GUEST_KIT), ...(index === 0 ? KEEPERS[side] : {}) };
   }
 
   private lineUp(): void {
@@ -287,7 +317,7 @@ export class FootballMatch {
       m.across = f.across * d;
       m.yaw = PITCH.yaw + (m.side ? Math.PI : 0);
       m.wait = m.kicking = m.speed = m.tumble = 0;
-      m.body.root.visible = this.friendly || !m.extra;
+      m.body.root.visible = this.friendly || this.benched || !m.extra;
     }
     this.party = null;
     this.ball.place(PITCH.x, PITCH.z);
@@ -307,6 +337,7 @@ export class FootballMatch {
   public goal(end: 1 | -1): void {
     const by: Side = end > 0 ? 0 : 1;
     this.score[by]++;
+    this.own = by === this.side && !this.benched && this.lastMan === null;
     this.kickOffFor = by === 0 ? 1 : 0;
     this.party = { side: by, hero: this.lastMan?.side === by ? this.lastMan : null };
     // An own goal is nobody's glory: they gather round the first in the attack
@@ -402,7 +433,7 @@ export class FootballMatch {
   public update(dt: number, player: { x: number; z: number; mover?: Mover }): void {
     this.ring.scale.setScalar(1 + Math.sin(performance.now() * 0.004) * 0.05);
     if (!this.running && !this.friendly) return;
-    this.player = onPitch(player.x, player.z);
+    this.player = this.benched ? { along: 999, across: 999 } : onPitch(player.x, player.z);
     if (this.shown) return this.mirror(dt, player);
     const ball = onPitch(this.ball.pos.x, this.ball.pos.z);
     if (this.ball.celebrating) {
@@ -523,7 +554,7 @@ export class FootballMatch {
       } else if (chasers[m.side] === m) {
         goal = toBall < 3 ? ball : ahead;
         // Beaten in a tackle: a few slow steps before the chase goes on
-        pace = m.wait > 0.95 ? 2.4 : m.side === 0 ? 7.4 : 7.1;
+        pace = m.wait > 0.95 ? 2.4 : m.side === 0 ? 7.4 : 6.75 + (this.rival?.strength ?? 0.6) * 0.6;
       } else if (this.free && this.free.side !== m.side && toBall < 7) {
         goal = { along: m.along + (m.along - ball.along), across: m.across + (m.across - ball.across) };
       }
@@ -556,7 +587,7 @@ export class FootballMatch {
 
   private draw(m: Footballer, dt: number, joy: boolean, slides: boolean): void {
     const p = fromPitch(m.along, m.across);
-    m.body.setDetail(Math.hypot(m.along - this.player.along, m.across - this.player.across) < 13);
+    m.body.setDetail(!this.benched && Math.hypot(m.along - this.player.along, m.across - this.player.across) < 13);
     m.body.root.position.set(p.x, GRASS, p.z);
     m.body.root.rotation.set(0, m.yaw, 0, 'YXZ');
     if (m.tumble) {
@@ -628,7 +659,7 @@ export class FootballMatch {
     m.wait = 0.45;
     const foes = this.squad.filter((o) => o.side !== m.side).map((o): Spot => o);
     const mates = this.squad.filter((o) => o.side === m.side && o !== m).map((o): Spot => o);
-    if (this.running) (m.side === 0 ? mates : foes).push(this.player);
+    if (this.running && !this.benched) (m.side === 0 ? mates : foes).push(this.player);
     const toGoal = Math.hypot(d * PITCH.halfLength - ball.along, ball.across);
     const pressed = foes.some((f) => Math.hypot(f.along - m.along, f.across - m.across) < 3.2);
     if (m.index === 0) {

@@ -88,6 +88,8 @@ export async function openGame(url: string, settings: Record<string, unknown> = 
   page.on('pageerror', (e) => faults.push(e.message));
   page.on('console', (m) => m.type() === 'error' && faults.push(m.text()));
   await page.route((url) => url.hostname !== '127.0.0.1', (r) => r.fulfill({ contentType: 'image/png', body: PIXEL, headers: { 'access-control-allow-origin': '*' } }));
+  // The test must not ask Futbalnet
+  await page.route('**/api/league', (r) => r.fulfill({ json: { at: '2027-04-05', rows: ['ŠK Gajary', 'FK Studienka', 'FKM Stupava', 'FC Suchohrad'].map((name, i) => ({ name, played: 12, won: 12 - i, drawn: 0, lost: i, scored: 40, against: 9, points: 36 - 3 * i })) } }));
   await page.route('**/src/main.ts*', async (r) => {
     const answer = await r.fetch();
     const code = await answer.text();

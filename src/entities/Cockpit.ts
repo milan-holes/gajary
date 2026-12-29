@@ -27,6 +27,7 @@ function placeOf(v: Vehicle, passenger: boolean): Place {
   // The commander looks out of the hatch, over the gun
   if (kind === 'tank') return { eye: [0.2, 2.72, 0.02], dash: [0, 0, 0, 0], glass: false };
   if (kind === 'tractor') return { eye: [0, 2.2, -0.55], wheel: [0, 1.78, -0.1], dash: [0.5, 1.7, 0.1, -0.12], glass: false };
+  if (kind === 'garbage') return { eye: [0.5, 2.25, 3.15], wheel: [0.5, 1.75, 3.5], dash: [1.1, 1.66, 3.85, 3.5], glass: false };
   if (kind === 'saloon' || kind === 'beetle') return { eye: [0, 1.36, 0.62], wheel: [0, 1.05, 1], dash: [0.62, 1.02, 1.3, 1.05], glass: false };
   if (kind === 'hvan') return { eye: [0.4, 1.75, 2.05], wheel: [0.4, 1.3, 2.4], dash: [0.9, 1.25, 2.75, 2.45], glass: false };
   return { eye: [0.6, 1.98, length / 2 + 0.1], wheel: [0.6, 1.45, length / 2 + 0.52], dash: [1.1, 1.38, length / 2 + 0.95, length / 2 + 0.55], glass: false };

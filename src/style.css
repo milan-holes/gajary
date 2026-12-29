@@ -1732,3 +1732,13 @@ body.dueling #hud > :not(#duel), body.dueling .pad-view, body.dueling .pad-run, 
 .table-ask { margin: 14px 0 8px; font-size: 17px; line-height: 1.35; }
 .table-said { padding: 8px 12px; border-left: 3px solid #fbbf24; background: rgba(251, 191, 36, 0.09); }
 #table-body .mini-btn.on:disabled { opacity: 1; filter: none; border-color: #fbbf24; background: rgba(251, 191, 36, 0.28); }
+
+/* The club window */
+.trust-bar { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.14); overflow: hidden; margin: 4px 0 10px; }
+.trust-bar i { display: block; height: 100%; background: linear-gradient(90deg, #d0242b, #f6c44e, #22c55e); }
+.league-trust { margin: 0; }
+.league { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+.league th, .league td { padding: 4px 5px; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.league th:nth-child(2), .league td.club { text-align: left; }
+.league .us, .life-list li.us { color: #f6c44e; font-weight: 700; }
+@media (max-width: 480px) { .league { font-size: 11.5px; } .league th, .league td { padding: 3px 2px; } }

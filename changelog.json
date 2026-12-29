@@ -81,7 +81,14 @@
     { "type": "feat", "sk": "Po dedine jazdia dva taxíky Bolt: nastav si cieľ na mape, počkaj, kým zastane, a nechaj sa odviezť.", "en": "Two Bolt taxis drive through the village: set a goal on the map, wait until one stops, and let it take you there." },
     { "type": "feat", "sk": "Kto to preženie s pitím, zmení sa na šimpanza. O hodinu odpadne a zobudí sa ako človek.", "en": "Whoever drinks too much turns into a chimpanzee. An hour later they pass out and wake up human." },
     { "type": "fix", "sk": "Calypso vyzerá ako naozaj: naklonený kužeľ, autíčka s dáždnikmi po obvode, schody, pokladňa a veľké nápisy.", "en": "The Calypso looks like the real one: a leaning cone, cars with parasols all round it, steps, a cash box and big letters." },
-    { "type": "fix", "sk": "Za loptu, ktorá sa do bránky dokotúľala sama, už nedostaneš peniaze na druhom konci dediny.", "en": "A ball that rolls into the goal by itself no longer pays you at the other end of the village." }
+    { "type": "fix", "sk": "Za loptu, ktorá sa do bránky dokotúľala sama, už nedostaneš peniaze na druhom konci dediny.", "en": "A ball that rolls into the goal by itself no longer pays you at the other end of the village." },
+    { "type": "feat", "sk": "ŠK Gajary hľadá posily: podpíš u trénera profesionálnu zmluvu a každú nedeľu hraj zápas VII. ligy proti skutočným súperom. Tabuľka rastie s tvojou sezónou.", "en": "ŠK Gajary is looking for players: sign a professional contract with the trainer and play a match of the 7th league against its real clubs every Sunday. The table grows with your season." },
+    { "type": "feat", "sk": "V klube vidíš aj skutočnú tabuľku ligy, ktorá sa sama obnovuje.", "en": "The club also shows the real table of the league, which keeps itself up to date." },
+    { "type": "feat", "sk": "Profesionáli trénujú v utorok a vo štvrtok: slalom medzi kužeľmi a strely na bránu. Kto príde po pive, sedí na lavičke a čaká, či ho tréner zavolá.", "en": "Professionals train on Tuesday and Thursday: a slalom round the cones and shots at the goal. Whoever has been at the beer sits on the bench and waits for the trainer to call." },
+    { "type": "feat", "sk": "Na zápasoch sú náhradníci, tréneri a rozhodca, ktorému trochu chýba dych. Po zotmení svietia na štadióne reflektory.", "en": "Matches have substitutes, trainers and a referee who is a little short of breath. After dark the floodlights of the ground are on." },
+    { "type": "feat", "sk": "Nová práca: rozvoz pizze z Kina na skutočné adresy. Čím je teplejšia, tým lepšie prepitné.", "en": "New job: delivering pizza from the Kino to real addresses. The hotter it is, the better the tip." },
+    { "type": "feat", "sk": "Nová práca: smetiar. Jazdi na smetiarskom aute, ber smetiaky spred domov a vysypávaj ich.", "en": "New job: dustman. Drive the bin lorry, take the bins from in front of the houses and empty them." },
+    { "type": "feat", "sk": "Na zábavách sa už naozaj tancuje: twist, kopy, otočky, hand jive aj ruka k oblohe.", "en": "People really dance at parties now: twist, kicks, spins, hand jive and an arm to the sky." }
   ],
   "releases": [
     {

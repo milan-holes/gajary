@@ -145,10 +145,11 @@ export class HudAndStreetView {
   private others: { x: number; z: number; name: string }[] = [];
   private feast: { x: number; z: number; icon: string; name: string; on: boolean } | null = null;
 
-  public updateMatch(m: { score: readonly [number, number]; left: number } | null): void {
+  public updateMatch(m: { score: readonly [number, number]; left: number; guests: string } | null): void {
     this.toggle('match-panel', m === null);
     if (!m) return;
     const s = Math.max(0, Math.ceil(m.left));
+    this.text('match-guests', m.guests);
     this.text('match-score', `${m.score[0]} : ${m.score[1]}`);
     this.text('match-time', `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
   }

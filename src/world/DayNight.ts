@@ -86,6 +86,10 @@ export class DayNight {
   public lanterns: { x: number; y: number; z: number }[] = [];
   /** Light of fireworks on the village, 0 … 1. */
   public flash = 0;
+  /** The floodlights of the football ground, 0 … 1: they borrow the one beam that otherwise belongs to the headlights, because every lamp more costs everywhere. */
+  public flood = 0;
+  /** Where that beam stands and points then. */
+  public readonly mast = { from: new THREE.Vector3(), to: new THREE.Vector3() };
   /** The player stands in a lit room. */
   public indoors = false;
 
@@ -266,8 +270,15 @@ export class DayNight {
       });
     }
     for (const p of this.pool) p.intensity = this.night * 34;
-    this.beam.intensity = car ? this.night * 85 : 0;
-    if (car) {
+    const { flood, beam } = this;
+    beam.angle = flood ? 0.86 : 0.52;
+    beam.decay = flood ? 0 : 1.1;
+    beam.distance = flood ? 0 : 60;
+    beam.intensity = flood ? flood * 2.6 : car ? this.night * 85 : 0;
+    if (flood) {
+      beam.position.copy(this.mast.from);
+      beam.target.position.copy(this.mast.to);
+    } else if (car) {
       const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
       this.beam.position.set(car.x + fx * 1.4, car.y + car.height, car.z + fz * 1.4);
       this.beam.target.position.set(car.x + fx * 20, car.y - 0.4, car.z + fz * 20);

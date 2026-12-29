@@ -96,5 +96,5 @@ export function rumourOf(what: string): string | null {
 /** Everything one has earned or done, back to the first morning. Records, songs and settings stay. */
 export function startAgain(): void {
   today.clear();
-  setSettings({ cash: POCKET, respect: 0, lastDeed: '', crowns: '', mission: 0, house: false, duel: 0, sweet: '', love: 0, pair: false, wooed: -1, run: -1, support: 0, pledges: '', mayor: -1, decree: '', paid: -1 });
+  setSettings({ cash: POCKET, respect: 0, lastDeed: '', crowns: '', mission: 0, house: false, duel: 0, sweet: '', love: 0, pair: false, wooed: -1, run: -1, support: 0, pledges: '', mayor: -1, decree: '', paid: -1, pro: -1, season: -1, scores: '', trust: 0, drilled: -1, proGoals: 0, drankAt: -1000 });
 }

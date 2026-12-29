@@ -1,6 +1,6 @@
 /** What the button for "use" does at the moment, and what the others change to. */
 export type Icon =
-  | 'target' | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'longPass' | 'tackle' | 'party' | 'dog' | 'wake'
+  | 'pizza' | 'bin' | 'target' | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'longPass' | 'tackle' | 'party' | 'dog' | 'wake'
   | 'heart' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag' | 'dance' | 'talk' | 'basket' | 'enter' | 'key' | 'tv' | 'skate' | 'puck' | 'cards' | 'chess' | 'duel' | 'pig' | 'pot' | 'hose' | 'flower' | 'ring' | 'vote' | 'water';
 
 /**
@@ -8,6 +8,8 @@ export type Icon =
  * with the keyboard. Kept side by side so that button and hint always show the same thing.
  */
 export const ICONS: Record<Icon, { sign: string; draw: string }> = {
+  pizza: { sign: '🍕', draw: '<path d="M12 21 3.500 6.500c5-3.500 12-3.500 17 0zM5 9c4.500-2.500 9.500-2.500 14 0"/><circle cx="10" cy="12" r="1.200"/><circle cx="14" cy="11.500" r="1.200"/><circle cx="12" cy="15.500" r="1.200"/>' },
+  bin: { sign: '🗑️', draw: '<path d="M5 7h14M9 7V4.500h6V7M6.500 7l1 14h9l1-14M10 10.500v7M14 10.500v7"/>' },
   pig: { sign: '🐖', draw: '<path d="M4 12c0-3 3-5 8-5 2 0 3.500.300 5 1l2.500-1.500V9.500l1.500 2v3h-2l-1.500 2V19h-2.500v-2h-6v2H6.500v-3C5 15 4 14 4 12zM4 12c-1.500 0-2-1-1.500-2.500"/><path d="M16.500 11h.01"/>' },
   pot: { sign: '🍲', draw: '<path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM2.500 10h19M13 10l5.500-7"/><path d="M8 3c-1 1.300 1 2 0 3.500M11.500 2.500c-1 1.300 1 2 0 3.500"/>' },
   hose: { sign: '🚒', draw: '<circle cx="8.500" cy="14" r="5.500"/><circle cx="8.500" cy="14" r="2.200"/><path d="M8.500 8.500H16M16 6.500v4l4-.800V7.300zM21.500 8.500h1"/>' },

@@ -188,6 +188,8 @@ export class PlayerAndPeds {
   /** Asleep on the back in a bed or on a table: where the feet are, how high it is, and which way they point. */
   public bed: { x: number; y: number; z: number; yaw: number } | null = null;
   /** How they hold themselves there; sitting if nothing is said. */
+  /** What the player has in both hands. Nobody runs fast with a bin. */
+  public carrying: 'box' | 'bin' | null = null;
   public perched: ((body: Humanoid, time: number) => void) | null = null;
   /** Dances, pushes or weeps for so many seconds; the first step ends it. */
   public act: { pose: (body: Humanoid, time: number) => void; left: number } | null = null;
@@ -935,6 +937,7 @@ export class PlayerAndPeds {
     else if (this.arms.move) this.body.blow(this.arms.t / this.arms.time, this.arms.move);
     else if (this.staggered > 0) this.body.hurt(this.staggered / this.reeling, this.hitBy);
     else if (this.kicking > 0) this.body.kick(1 - this.kicking / 0.32);
+    else if (this.carrying) this.body.carry(this.carrying);
     else if (this.act && len < 0.05 && !this.inAir) this.act.pose(this.body, this.clock);
     else if (this.fists > 0 && len < 0.05) this.body.guard(this.clock);
     if (this.act && ((this.act.left -= dt) <= 0 || len > 0.05)) this.act = null;

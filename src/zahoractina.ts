@@ -6,6 +6,12 @@
  * spelling; the written `u` for hard `l` (byua, huava) follows those sources. A native speaker has not read it.
  */
 const WORDS = `
+vedel=vjedzeu žltá=žutá vymyslel=vymysleu veľké=velké pomalšie=pomalší krídlo=kríduo vedľajšej=vedlejšej klobásu=kuobásu sedím=sedzím tieni=sťínu futbalová=fotbalová smetiar=smeciar zavesiť=zavjesit vysypať=vysypat vziať=vzít smetiak=kýbel smeti=smeci
+smetiarska=smeciarská smetiaku=kýbla zelenou=zelenú šípkou=šipkú radím=radzím šupkami=šupkama prémia=prémija smetiakov=kýblú jednou=jednú rukou=rukú formula=formule smetí=smecí fľaše=fuaše triediť=trídzit triedia=trídzá smrdí=smrdzí piatku=pátku chcela=scéua
+najčistejšie=najčiščejší povolanie=povouání smetiakom=kýblem smetiaky=kýble vracia=vrací odovzdať=odevzdat väčšie=vječí letel=lecel vlažná=vuažná syrom=sýrem studená=studzená dedkove=dzedovy mikrovlnky=mikrovlnky dal=dau mohla=mohua upiecť=upéct
+šiestej=šestej podpísať=podepsat profesionála=profesijonála tabuľka=tabulka tabuľke=tabulce dôvera=dúvjera počkať=počkat rozviazať=rozvázat najbližšie=najbližší profesionál=profesijonál profesionálka=profesijonálka rozviazaná=rozvázaná vzdychol=vzdychu
+išiel=išéu vidíš=vidzíš slalom=slalom striel=strel dalo=dauo podpaľovať=podpalovat zďaleka=zdaleka základe=zákuadze videli=vidzeli lavičky=uavičky lavička=uavička nebol=nebyu nebola=nebyua povzbudzovať=fandzit povzbudení=fandzení vidí=vidzí zavolal=zavouau zavolá=zavouá utiekol=ucéku utiekla=ucékua
+kontumácia=kontumace nezapískal=nezapískau strely=strely lopta=balón chytil=chyciu nájdeme=najdzeme zmeškal=zmeškau zmeškala=zmeškaua zapísal=zapsau roztrhal=roztrhau nevidím=nevidzím seď=sedz rozmýšľam=rozmýšlám posily=posily kužeľov=kuželú dlhšie=dýl hral=hráu hrala=hráua
 hviezdičiek=hvjezdiček poslanca=poslanca majiteľ=majitel poriadnu=porádnú hodinu=hodzinu buldozér=buldozér medveď=medvjed kladivo=kuadzivo nakláňaj=nakuáňaj silnejšiemu=silnejšímu stĺpu=stuupu zdvihnúť=zdvihnút
 sila=síua herkulove=herkulove stĺpy=stuupy šesťdesiat=šedesát kíl=kil zabrať=zabrat
 pondelka=pondzelka nestíham=nestíhám jaterniciach=jaternicách predaj=predaj tvoj=tvój tvoje=tvoje

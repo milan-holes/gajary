@@ -54,7 +54,7 @@ export class Supporters extends DailyScene {
   }
 
   public due(hour: number): boolean {
-    return this.host.match.running || (hour >= 10 && hour < 20);
+    return this.host.match.running || (hour >= 10 && hour < 22);
   }
 
   protected people(): void {

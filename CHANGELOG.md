@@ -69,6 +69,13 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - The vintage cars at the Fičák can be stolen and driven. Their owner will run after you.
 - Two Bolt taxis drive through the village: set a goal on the map, wait until one stops, and let it take you there.
 - Whoever drinks too much turns into a chimpanzee. An hour later they pass out and wake up human.
+- ŠK Gajary is looking for players: sign a professional contract with the trainer and play a match of the 7th league against its real clubs every Sunday. The table grows with your season.
+- The club also shows the real table of the league, which keeps itself up to date.
+- Professionals train on Tuesday and Thursday: a slalom round the cones and shots at the goal. Whoever has been at the beer sits on the bench and waits for the trainer to call.
+- Matches have substitutes, trainers and a referee who is a little short of breath. After dark the floodlights of the ground are on.
+- New job: delivering pizza from the Kino to real addresses. The hotter it is, the better the tip.
+- New job: dustman. Drive the bin lorry, take the bins from in front of the houses and empty them.
+- People really dance at parties now: twist, kicks, spins, hand jive and an arm to the sky.
 
 ### Fixed and improved
 
