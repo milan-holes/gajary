@@ -29,6 +29,7 @@ function bike(colour: number): THREE.Mesh {
 
 /** The small ones in the garden of the kindergarten: on balance bikes on the traffic ground, in the sand, on the slide, chasing each other. Two grown-ups mind them. */
 export class Kindergarten extends DailyScene {
+  protected override readonly outdoor = true;
   private readonly circuit: readonly Pt[];
   private readonly long: number;
   private riders: { a: Actor; s: number; pace: number }[] = [];

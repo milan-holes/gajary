@@ -351,7 +351,7 @@ const WINDOW_AT: Record<WallStyle, [number, number]> = {
   raisedWhite: [0.58, 0.473], raisedBrown: [0.58, 0.473], civic: [0.4, 0.4],
 };
 
-const WINDOW_BAY = 3.1;
+export const WINDOW_BAY = 3.1;
 
 /**
  * Windows in one storey of a street front. Counted in the stored pictures: fronts of 9 to 12.4 m have two, one of 13.7 m has three
@@ -366,7 +366,7 @@ export function wallSide(b: Pick<BuildingData, 'front' | 'cold'>, side: number):
 }
 
 const DARK = new THREE.Color(0x2b3036);
-const tone = (h: number) => new THREE.Color(h);
+export const tone = (h: number) => new THREE.Color(h);
 const DOORS = [0x6b4128, 0x4d3222, 0xe9e7e0, 0x7c5434, 0x3f4a44, 0x8a6a45].map(tone);
 const GUTTERS = [0x8d9296, 0x6d4a35, 0xe6e4de, 0x9a5f40].map(tone);
 const CHIMNEYS = [0x9a5240, 0x8a4a3a, 0xb8b2a6, 0xa9a297].map(tone);
@@ -492,7 +492,9 @@ export function addBuilding(
   /** Where a front modelled elsewhere looks: the walls that look another way get windows. `null` with `ownFront`: every wall is modelled. */
   modelled: readonly [number, number] | null = null,
   /** A fence stands here, so nobody could walk through a door. */
-  fenced: (x: number, z: number) => boolean = () => false
+  fenced: (x: number, z: number) => boolean = () => false,
+  /** Its roof is drawn elsewhere (Fuco.ts). */
+  ownRoof = false
 ): void {
   const pts = b.pts;
   let signed = 0;
@@ -713,7 +715,7 @@ export function addBuilding(
           for (const [w, o, colour] of [[0.42, 0.03, CAP], [0.34, 0.045, GLASS]] as const) panel(c - w, c + w, 1.24 - w * 0.2, 1.24 + w * 1.5, o, colour);
         }
       }
-      if (!party && b.kind === 'industrial' && len > 3.4 && b.h > 2.2) {
+      if (!party && b.kind === 'industrial' && b.blank !== 'all' && len > 3.4 && b.h > 2.2) {
         const n = Math.max(1, Math.round(len / 5.2)), top = b.h - Math.min(0.7, (b.h - 1.8) * 0.5);
         for (let k = 0; k < n; k++) {
           const l = ((k + 0.5) / n - 0.5) * len;
@@ -746,6 +748,8 @@ export function addBuilding(
     const y = Math.min(1.95, b.h - 0.38);
     out.addresses.quad(at(-0.21, y), at(0.21, y), at(0.21, y + 0.26), at(-0.21, y + 0.26), u1 - u0, v0, v1, tone(0xffffff), u0);
   }
+
+  if (ownRoof) return;
 
   // Eave-level cap in the roof colour: the whole roof when flat, a gap-filler under pitched ones.
   // Under a pitched roof it stays inside the walls, or its edge would show as a line across the gables.
@@ -933,7 +937,8 @@ function addCutRoof(b: BuildingData, n: number, w: number[], ring: Pt[], edge: P
   // wing, so they follow the roof as far as it reaches, not only to the wing's own edge.
   const from = w[9] & 1 ? -0.06 : -o, to = length + (w[9] & 2 ? 0.06 : o);
   ring.forEach((p, i) => {
-    const a = local(p), c = local(ring[(i + 1) % ring.length]);
+    const q = ring[(i + 1) % ring.length], a = local(p), c = local(q), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+    const own = gableTone(b, -(q[1] - p[1]) / l, (q[0] - p[0]) / l) ?? wall;
     const lerp = (t: number): Pt => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t];
     const stops = [0, 1];
     const cross = (fa: number, fc: number) => { if ((fa < 0) !== (fc < 0)) stops.push(fa / (fa - fc)); };
@@ -952,25 +957,26 @@ function addCutRoof(b: BuildingData, n: number, w: number[], ring: Pt[], edge: P
       if (m[0] < from - 1e-3 || m[0] > to + 1e-3 || Math.abs(m[1]) > span + o) continue;
       const [ye, yf] = [Math.max(0, height(e) + 0.025), Math.max(0, height(f) + 0.025)];
       if (Math.max(ye, yf) < 0.04) continue;
-      out.plain.quad(world(e, 0), world(f, 0), world(f, yf), world(e, ye), Math.hypot(f[0] - e[0], f[1] - e[1]) / WINDOW_BAY, 0.5, 0.9, wall);
+      out.plain.quad(world(e, 0), world(f, 0), world(f, yf), world(e, ye), Math.hypot(f[0] - e[0], f[1] - e[1]) / WINDOW_BAY, 0.5, 0.9, own);
     }
   });
   // Ends of the roof that stand inside the outline get their own gable (or high wall, on a lean-to)
   const inside = (p: Pt): boolean => { const g = world(p, 0); return pointInPolygon(g[0], g[2], ring); };
-  const close = (p: Pt, r: Pt) => {
+  const end = n === 0 && b.gable ? new THREE.Color(b.gable) : wall;
+  const close = (p: Pt, r: Pt, tone = end) => {
     const parts = Math.max(2, Math.ceil(Math.hypot(r[0] - p[0], r[1] - p[1]) / 0.5)) & ~1 || 2;
     const at = (t: number): Pt => [p[0] + ((r[0] - p[0]) * t) / parts, p[1] + ((r[1] - p[1]) * t) / parts];
     for (let t = 0; t < parts; t++) {
       const [e, f] = [at(t), at(t + 1)];
       if (!inside(at(t + 0.5))) continue;
       const [ye, yf] = [Math.max(0, height(e)), Math.max(0, height(f))];
-      if (Math.max(ye, yf) > 0.04) out.plain.quad(world(e, 0), world(f, 0), world(f, yf), world(e, ye), 0.5 / WINDOW_BAY, 0.5, 0.9, wall);
+      if (Math.max(ye, yf) > 0.04) out.plain.quad(world(e, 0), world(f, 0), world(f, yf), world(e, ye), 0.5 / WINDOW_BAY, 0.5, 0.9, tone);
     }
   };
   if (!inset) {
     close([0, -span], [0, span]);
     close([length, -span], [length, span]);
-    if (b.roof === 'mono') close([0, span], [length, span]);
+    if (b.roof === 'mono') close([0, span], [length, span], wall);
     // Attic windows where the ridge meets an outer wall
     if (b.roof !== 'mono') ring.forEach((p, i) => {
       const a = local(p), c = local(ring[(i + 1) % ring.length]);

@@ -2,7 +2,7 @@
 title: "Primary school and its grounds"
 type: place
 summary: "Základná škola on Skuteckého: buildings, rooms, schoolyard, running track, small football pitch and long jump: what was measured from the air, what the web says, what is invented."
-updated: 2026-12-27
+updated: 2026-12-29
 tracks: [src/world/School.ts, src/world/SchoolRooms.ts, src/world/SchoolGrounds.ts, src/gameplay/SchoolSports.ts]
 ---
 
@@ -39,4 +39,5 @@ Only ground floors: the ground has one height at each place, so the stairs end b
 feet come down; taking off behind the board is a foul. Best lap and best jump are kept in the settings of the player. The second ball lies on the small pitch; `Pitch` tells `Football` which goals count.
 The lap in the game is as long as its middle lane was measured, a few metres more than the 120 m of the municipality, which are run on the inside.
 
+On weekdays there are [lessons and lunch](village-days.md#school-and-canteen).
 By day [children](../architecture/winter-and-night.md#daily-life) go between the wings, run on the track and play in the yard.

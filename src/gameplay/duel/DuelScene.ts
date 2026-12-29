@@ -108,7 +108,7 @@ export class DuelScene {
       b.root.rotation.y = Math.atan2(arena.x - x, arena.z - z);
     });
     for (const b of [...this.bodies, ...this.crowd]) {
-      b.setDetail(true);
+      b.setDetail(true, true);
       this.group.add(b.root);
     }
     this.sides[0].name.textContent = me.name;

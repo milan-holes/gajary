@@ -47,6 +47,16 @@ def to_xz(lat: float, lon: float):
 # Only what is visible in a frame belongs here: wall colour, eave height, roof form.
 # "eave" is measured in the frame with the map outlines laid over it and overrides the lidar height.
 OBSERVED = {
+    # Crossing on Športová before KOVIAN, four Street View pictures of July 2026 sent by the user; what is on the walls is in src/world/Sportova.ts
+    69871286: {"wall": "#55585e", "blank": "all"},                             # KOVIAN, number 40, anthracite cladding
+    69871178: {"wall": "#c9c1b1", "blank": "all"},                             # Športová 38, block of flats, grey-beige render
+    69871069: {"wall": "#f1efea", "blank": "all", "roofColor": "#b8553a"},     # Športová 36, white and salmon, orange tiles
+    308004697: {"wall": "#c9a05e", "blank": "all", "roofColor": "#9a5846"},    # Športová 33, ochre
+    69871664: {"wall": "#ecd2c2", "gable": "#ba8b84", "roofColor": "#8b766f", "base": "#b0604a", "bays": 3, "blank": "sides"},   # Športová 42, cream street wall, pink gable
+    # Corner of Športová and Skuteckého, three Street View pictures of July 2026 sent by the user; roofs and details in src/world/Fuco.ts
+    69872383: {"wall": "#f0eee4", "roofColor": "#c4553a", "blank": "all"},     # FUČO Barber Studio
+    7000001997: {"wall": "#ece9df", "roofColor": "#cf6f49"},                   # east part of the same row, under the same ridge
+    69870841: {"wall": "#dd938b", "gable": "#b7a9a2", "facade": "wideWhite", "eave": 4.1, "roofColor": "#8b9196"},   # Športová 16A, pink
     309092432: {"wall": "#ebe7dd", "door": 0, "facade": "raisedBrown", "eave": 4.7, "roofColor": "#8a7268"},  # 1. mája 10, white, raised on a dark brick plinth
     # "blank": walls without generated windows, their real openings are in SeenHouses.ts; "sides" leaves the street front alone
     69870262: {"wall": "#dfa892", "eave": 5.4, "storeys": 1, "blank": "sides"},   # 1. mája 8, peach
@@ -106,6 +116,9 @@ OBSERVED = {
 
 # The same for buildings OpenStreetMap does not have, by a point inside them.
 OBSERVED_AT = [
+    (140.3, -532.0, {"wall": "#3c4046", "blank": "all"}),               # KOVIAN, glazed corner block
+    (182.7, -510.7, {"wall": "#55585e", "blank": "all"}),               # KOVIAN, east end of the front
+    (127.0, -455.1, {"blank": "all", "door": 0}),                       # yard side of Mládežnícka 37, stands behind the wall on Športová
     (385.4, 189.5, {"kind": "shed", "wall": "#f2efe9", "roofColor": "#a73c42"}),   # covered terrace of U Čermáka: no chimney, red roof like the house (picture of 2024)
     (827.0, 11.5, {"wall": "#dbe6d0", "eave": 3.5, "kind": "house", "blank": "all"}),   # street end of Gagarinova 17, windows in SeenHouses.ts, pale green gable
     (91.9, -500.8, {"wall": "#a87f69"}),                                # brick gable behind the pink wall, Športová
@@ -122,6 +135,14 @@ OBSERVED_AT = [
 _REAR_13 = [-85.3, -495.0, -97.0, -506.3, -104.2, -498.8, -92.5, -487.5, 3.1, 1]
 _ROOF_32 = [84.5, -454.0, 99.5, -443.2, 93.4, -434.7, 78.4, -445.5, 2.9, 0]
 SEEN_ROOFS = {
+    # FUČO: the gable is 9.45 m wide on the orthophoto, 0.8 m more than the survey gave; the roof itself is drawn in src/world/Fuco.ts. Heights: ridge line and doors in
+    # the pictures, which agree with the 8.9 m the survey has for the top of the tower. What the survey took for a shed between the houses is the south end of 16A.
+    69872383: {"roof": "gable", "h": 3.8, "pts": [[162.47, -42.72], [175.43, -39.25], [177.61, -47.37], [175.72, -47.88], [175.4, -49.05], [164.91, -51.85]],
+               "wings": [[164.91, -51.85, 177.9, -48.35, 175.43, -39.25, 162.47, -42.72, 4.1, 12]]},
+    7000001995: None,
+    7000001997: {"h": 3.8, "wings": [[182.73, -36.77, 175.35, -38.75, 178.29, -49.77, 185.68, -47.8, 4.1, 72]]},
+    69870841: {"h": 4.1, "pts": [[165.37, -51.71], [170.81, -50.26], [174.87, -64.44], [175.17, -64.36], [175.42, -65.37], [169.44, -66.92]],
+               "wings": [[175.16, -65.44, 170.81, -50.26, 165.37, -51.71, 169.44, -66.92, 3.1, 40]]},
     7000001268: {"roof": "flat", "h": 2.7, "roofColor": "#d9d8d2"},                                                    # white flat annex of 11
     69870540: {"roof": "gable", "wings": [[-137.2, -447.4, -128.0, -457.0, -120.7, -449.35, -130.4, -440.2, 2.9, 0]]},   # 7: one ridge along the street
     7000001218: {"wings": [[-132.02, -450.32, -146.68, -463.16, -142.01, -468.49, -127.35, -455.65, 2.82, 1]]},         # its rear wing
@@ -143,6 +164,15 @@ SEEN_ROOFS = {
     69872313: {"roofColor": "#7c6158", "roof": "mono", "wings": [[104.9, -452.9, 116.2, -445.8, 119.2, -450.9, 107.9, -458.0, 0.9, 0]]},   # brown building beside 37
     7000002474: {"roof": "mono", "wings": [[104.3, -483.1, 101.2, -478.5, 107.3, -474.6, 110.3, -479.2, 1.0, 0]]},
     69871214: {"roofColor": "#ae7560"},                                                                                # 40
+    # Crossing before KOVIAN, pictures of July 2026: the front was rebuilt after the survey. Roofs of 36 and 33 are drawn in src/world/Sportova.ts
+    7000002501: {"roof": "flat", "h": 6.3, "roofColor": "#9a9da1", "pts": [[136.3, -525.6], [142.5, -526.7], [144.3, -537.5], [138.2, -538.6]]},
+    7000002504: None,
+    7000002507: {"h": 7.7},
+    308004697: {"h": 3.1, "roof": "gable"},
+    69871664: {"wings": [[106.92, -523.62, 118.32, -517.1, 113.8, -509.14, 102.4, -515.66, 3.0, 0], [100.31, -521.12, 105.1, -518.4, 103.3, -515.2, 98.48, -517.89, 2.0, 2]]},   # 42: one ridge along the street up to the gable
+    69871069: {"h": 2.4},
+    69871178: {"pts": [[172.55, -474.6], [183.23, -473.5], [184.3, -484.71], [186.78, -484.44], [187.05, -487.08], [184.57, -487.33], [185.69, -498.04], [175.12, -499.15]],
+               "rest": {"h": 4.2, "wall": "#f1efea", "roofColor": "#cfcfca", "blank": "all"}},   # the white annex with a flat roof belongs to 36
 }
 
 # The satellite looks slightly from the south, so south walls show as a bright strip whose width
@@ -167,6 +197,8 @@ SPLITS = [
 # Street View frames: poles and trees placed where the photo rays meet the ground (within about a metre).
 # Poles: x, z, 1 = low brown steel post with a loudspeaker instead of a wooden or concrete line pole.
 STREET_POLES = [
+    [132.7, -467.9, 0], [124.2, -503.2, 0],                    # Športová before KOVIAN
+    [160.2, -37.1, 0],                                         # corner at FUČO, with a loudspeaker (src/world/Fuco.ts)
     [-66.1, -19.9, 0], [-88.7, 2.1, 0], [73.8, 79.0, 0], [65.6, 96.6, 0], [766.5, -206.7, 0], [-632.6, -160.0, 0],
     [-224.9, -346.8, 0], [525.3, -460.7, 1], [510.8, -451.3, 0], [-39.8, -338.3, 0], [483.6, -196.2, 0],
     [-171.35, -390.4, 1], [-164.35, -395.85, 0],               # corner of Mládežnícka, pictures in issue 5
@@ -174,6 +206,9 @@ STREET_POLES = [
 
 # Trees: x, z, crown radius, kind (0 broadleaf, 1 conifer, 2 thuja), height
 SEEN_TREES = [
+    [169.0, -486.6, 2.3, 1, 9], [169.0, -461.2, 0.95, 0, 3.0], [123.2, -487.6, 1.3, 0, 4.4],                  # crossing before KOVIAN: spruce at 38, clipped balls at 36 and 33
+    [127.4, -472.8, 0.6, 2, 3], [126.7, -475.4, 0.65, 2, 3.2], [126.0, -478.6, 0.6, 2, 2.9], [125.4, -480.6, 0.6, 2, 2.9],   # thujas behind the grey wall
+    [176.6, -36.4, 1.1, 2, 2.4], [179.4, -35.6, 1.2, 2, 2.6],   # two round thujas beside FUČO, places estimated from the picture
     [77.5, -1.5, 3.2, 1, 14],
     [101.2, -34.7, 3.3, 1, 12], [109.2, -29.6, 3.1, 1, 11],    # north of the culture house: places from the orthophoto, heights estimated
     [60.1, 174.0, 5.2, 1, 11], [76.4, 164.5, 3.4, 1, 9],       # yard and verge on Športová: places and width from the orthophoto, heights estimated
@@ -271,6 +306,11 @@ NO_FENCES += [
 
 # Named places without a building: name, kind, x, z
 PLACES = [("Špek", "water", -120.0, -790.0)]
+
+# Named in OpenStreetMap but something else by now, told by the user on 2026-12-29: name there -> name today, kind
+CHANGED = {
+    "Krtek": ("FUČO Barber Studio", "barber"),      # grocery on Skuteckého; name read off the gable in the user's pictures of July 2026
+}
 
 # Aerial detections that are no buildings
 NOT_BUILDINGS = {
@@ -382,6 +422,20 @@ BEDS = [
 
 # Paved ground outside the carriageways, seen in the frames; outlines from the orthophoto.
 SURFACES = [
+    # Crossing before KOVIAN, pictures of July 2026: the carriageway widened round the new island (edges within about a metre), the car park now of asphalt
+    {"kind": "asphalt", "pts": [[149.0, -455.0], [147.4, -472.2], [146.7, -480.4], [146.5, -486.0], [145.7, -490.2], [144.5, -493.6], [142.3, -497.1], [140.5, -500.6], [139.0, -503.8], [138.3, -507.0],
+                                [137.6, -513.0], [133.2, -514.0], [128.2, -512.0], [127.6, -503.5], [125.6, -501.6], [121.0, -502.6], [119.0, -499.9], [128.2, -494.5], [131.3, -487.8], [132.6, -482.4], [133.8, -477.0], [135.2, -471.4], [137.4, -465.0], [141.0, -457.6], [146.0, -450.0]]},
+    {"kind": "asphalt", "pts": [[174.21, -501.54], [138.4, -506.0], [137.6, -513.0], [138.0, -519.0], [142.18, -518.32], [142.97, -521.56], [175.88, -515.49]]},
+    {"kind": "concrete", "pts": [[121.3, -490.8], [122.3, -486.2], [126.7, -487.5], [127.4, -489.6], [126.0, -492.2], [122.8, -493.2]]},   # drive of 33
+    {"kind": "open", "pts": [[142.5, -501.8], [142.0, -488.0], [146.5, -470.0], [150.5, -455.0], [165.0, -455.0], [171.7, -468.0], [171.7, -499.0]]},   # the trees of 2020 are gone
+    {"kind": "open", "pts": [[120.3, -492.6], [125.5, -491.8], [133.0, -469.0], [125.0, -466.5], [120.8, -488.0]]},   # wall instead of the fences of 33
+    {"kind": "open", "pts": [[131.4, -459.0], [134.6, -460.4], [138.2, -447.6], [137.0, -444.0], [131.0, -443.5]]},   # clipped hedge, not single trees
+    {"kind": "open", "pts": [[171.0, -496.8], [179.5, -496.8], [179.5, -507.5], [171.0, -507.5]]},   # open ground between 38 and KOVIAN
+    {"kind": "open", "pts": [[113.0, -514.0], [122.0, -511.0], [125.5, -506.0], [123.0, -502.0], [113.0, -508.5]]},   # walls of 42
+    # FUČO: concrete slabs between the gable and Športová, grass pavers on the corner side (pictures of July 2026, extent estimated)
+    {"kind": "concrete", "pts": [[162.3, -42.0], [164.95, -52.0], [160.2, -53.2], [157.4, -42.6]]},
+    {"kind": "open", "pts": [[162.6, -53.2], [164.4, -53.2], [164.4, -54.5], [162.6, -54.5]]},     # no fence before 16A
+    {"kind": "concrete", "pts": [[162.77, -42.6], [170.6, -40.5], [169.5, -36.7], [161.7, -38.8]]},
     # Kindergarten: the way behind the building and the one along its side to Hlavná
     {"kind": "concrete", "pts": [[-248.6, 15.0], [-242.0, 20.6], [-232.0, 28.8], [-216.7, 40.9], [-220.0, 44.4], [-232.7, 34.9], [-242.0, 28.8], [-246.5, 26.0], [-252.5, 16.7]]},
     {"kind": "concrete", "pts": [[-220.6, 36.3], [-212.5, 25.8], [-204.1, 13.2], [-199.1, 8.5], [-197.5, 10.1], [-201.9, 14.0], [-210.4, 26.6], [-218.2, 38.4]]},
@@ -475,10 +529,22 @@ def spek_water():
 # Structures missing from OSM, traced from the aerial image.
 # Fences with a gate that opens, seen in a street picture (`gate`: its middle along the line)
 SEEN_FENCES = [
+    {"pts": [[118.5, -506.9], [121.3, -505.55]], "s": "Športová", "front": "high", "gate": 1.55, "colour": "#cc4a3c"},   # Športová 42, red gate
     {"pts": [[-155.75, -401.8], [-151.9, -404.25]], "s": "Mládežnícka", "front": "high", "gate": 2.28, "colour": "#6d4a35"},   # Mládežnícka 2 and 4, issue 5
 ]
 
 EXTRA_BARRIERS = [
+    # Crossing before KOVIAN, pictures of July 2026. The old grey wall gets its stains in src/world/Sportova.ts
+    {"kind": "panel", "color": "#a39d92", "h": 2.05, "pts": [[131.3, -469.5], [126.85, -487.0], [122.4, -485.2]]},
+    {"kind": "panel", "color": "#7a3f30", "h": 1.65, "pts": [[133.5, -461.8], [133.9, -460.2]]},
+    {"kind": "panel", "color": "#cfcdc6", "h": 1.6, "frame": "slabs", "pts": [[133.9, -460.2], [137.6, -448.4]]},
+    {"kind": "hedge", "h": 3.4, "pts": [[133.1, -459.6], [136.7, -448.2]]},
+    {"kind": "panel", "color": "#ecd2c2", "h": 1.8, "pts": [[113.95, -509.07], [118.5, -506.9]]},
+    {"kind": "panel", "color": "#ecd2c2", "h": 1.8, "pts": [[121.3, -505.55], [124.5, -504.0], [124.7, -505.2]]},
+    {"kind": "panel", "color": "#d6d0c7", "h": 2.0, "frame": "steel", "pts": [[124.7, -505.2], [125.95, -513.0], [126.1, -524.5]]},
+    {"kind": "panel", "color": "#5a3a30", "h": 2.0, "pts": [[126.1, -524.5], [126.2, -527.0]]},
+    {"kind": "panel", "color": "#a8693f", "h": 1.9, "ribs": 1, "pts": [[126.2, -527.0], [126.3, -531.1]]},
+    {"kind": "hedge", "h": 1.1, "pts": [[160.2, -494.0], [159.9, -480.4]]}, {"kind": "hedge", "h": 1.1, "pts": [[159.9, -479.0], [159.4, -463.0]]},
     # Corner of Mládežnícka: line from the orthophoto, kind and height from the pictures in issue 5
     {"kind": "panel", "color": "#a3a6a5", "h": 2.0, "frame": "slabs", "pts": [[-171.4, -387.6], [-171.86, -389.6], [-163.5, -395.54]]},
     {"kind": "hedge", "h": 2.7, "pts": [[-170.2, -389.75], [-164.3, -394.0]]},
@@ -1857,6 +1923,8 @@ def main():
             poi_kind = "clinic"
             label = label or "Veterina Gajary"
 
+        if label in CHANGED:
+            label, poi_kind = CHANGED[label]
         locker = SEEN_LOCKERS.get((poi_kind, x, z))
         if locker:
             x, z = locker[:2]
@@ -1935,6 +2003,8 @@ def main():
     ways_in(buildings, plot_fences, roads, *owners)
     plot_fences = gates_before(plot_fences, buildings, roads)
     plot_fences = keep_ways_free(plot_fences, buildings, roads)
+    # Once more: cutting leaves short remains
+    plot_fences = [f for f in plot_fences if not any(s["kind"] == "open" and inside(*middle(f["pts"]), s["pts"]) for s in SURFACES)]
     plot_fences += [dict(f) for f in SEEN_FENCES]
     yards_reached(plot_fences, buildings, *owners[:2])
     # Both numbers of the state register: the one along the street is `num`, the one of the village `reg`

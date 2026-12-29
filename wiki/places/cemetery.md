@@ -2,7 +2,7 @@
 title: "Cemetery"
 type: place
 summary: "Village cemetery on Levárska: 1,186 graves measured from the air, paths, wall, gates, opening hours; the Jewish cemetery."
-updated: 2026-12-25
+updated: 2026-12-29
 tracks: [src/world/Cemetery.ts, scripts/gajary_graves.json]
 ---
 
@@ -14,6 +14,8 @@ orthophoto, each with place, width and shade; all lie square to the main path. `
 - **Measured:** places, widths, shades, paths, the outer wall, the white cross on the forecourt.
 - **Guess:** shape and height of the headstones.
 - **No names:** the stones stay blank on purpose, see [Decisions](../decisions.md).
+
+One can light a [candle or lay flowers](village-days.md#cemetery-and-torch) on every grave.
 
 Until 2026-12-25 the game had 48 invented gravestones, a green overlay and a wall with thujas made up in code; these were removed.
 

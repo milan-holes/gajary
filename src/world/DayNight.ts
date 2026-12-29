@@ -89,6 +89,8 @@ export class DayNight {
   public flash = 0;
   /** The floodlights of the football ground, 0 … 1: they borrow the one beam that otherwise belongs to the headlights, because every lamp more costs everywhere. */
   public flood = 0;
+  /** A torch in the hand of somebody on foot; it borrows the same beam. */
+  public torch: { from: THREE.Vector3; to: THREE.Vector3 } | null = null;
   /** Where that beam stands and points then. */
   public readonly mast = { from: new THREE.Vector3(), to: new THREE.Vector3() };
   /** The player stands in a lit room. */
@@ -271,14 +273,17 @@ export class DayNight {
       });
     }
     for (const p of this.pool) p.intensity = this.night * 34;
-    const { flood, beam } = this;
-    beam.angle = flood ? 0.86 : 0.52;
+    const { flood, beam } = this, torch = flood || car ? null : this.torch;
+    beam.angle = flood ? 0.86 : torch ? 0.36 : 0.52;
     beam.decay = flood ? 0 : 1.1;
     beam.distance = flood ? 0 : 60;
-    beam.intensity = flood ? flood * 2.6 : car ? this.night * 85 : 0;
+    beam.intensity = flood ? flood * 2.6 : car ? this.night * 85 : torch ? 14 + this.night * 60 : 0;
     if (flood) {
       beam.position.copy(this.mast.from);
       beam.target.position.copy(this.mast.to);
+    } else if (torch) {
+      beam.position.copy(torch.from);
+      beam.target.position.copy(torch.to);
     } else if (car) {
       const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
       this.beam.position.set(car.x + fx * 1.4, car.y + car.height, car.z + fz * 1.4);

@@ -124,7 +124,7 @@ kbd {
 .spawn-pill.active { background: #fff; color: #000; }
 .hint { margin-top: 8px; color: var(--dim); font-size: 13px; line-height: 1.4; }
 
-.hero-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
+.hero-row { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; }
 .hero-card { position: relative; overflow: hidden; background: #2b2f31; color: #fff; font-weight: 600; font-size: 12px; }
 .hero-card img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; opacity: 0.66; }
 .hero-card:hover img { opacity: 0.9; }
@@ -457,6 +457,13 @@ body:has(:is(#settings-modal, #fullmap-modal):not(.hidden)) :is(#hud, #touch) { 
 .poll i { height: 14px; background: #6b6f72; }
 .poll .me i { background: #fff; }
 .poll b { text-align: right; }
+.barber { display: grid; grid-template-columns: 150px 1fr; gap: 16px; }
+.barber-side { display: flex; flex-direction: column; gap: 6px; }
+.barber-face { display: block; width: 100%; aspect-ratio: 3 / 4; }
+.barber-picks > .table-ask { margin-top: 0; }
+.barber-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.barber-dye { width: 40px; height: 40px; border: 2px solid rgba(255, 255, 255, 0.25); cursor: pointer; }
+.barber-dye.on { border-color: #fff; box-shadow: 0 0 0 2px #000, 0 0 0 4px #fff; }
 .table-ask { margin: 14px 0 8px; font: 700 23px/1.2 var(--head); }
 .table-said { padding: 8px 12px; background: rgba(255, 255, 255, 0.08); }
 .trust-bar { height: 14px; margin: 4px 0 10px; background: #3a3d3f; }
@@ -521,6 +528,7 @@ body:has(:is(#settings-modal, #fullmap-modal):not(.hidden)) :is(#hud, #touch) { 
 .pad-fist { right: 146px; bottom: 58px; width: 54px; height: 54px; }
 .pad-radio { right: 148px; bottom: 62px; width: 50px; height: 50px; font-size: 20px; }
 .pad-kick { right: 164px; bottom: 0; width: 48px; height: 48px; }
+.pad-torch { right: 74px; bottom: 146px; width: 46px; height: 46px; }
 .pad-bell, .pad-turbo, .pad-fire { right: 136px; bottom: 120px; width: 52px; height: 52px; border-color: var(--gold); }
 
 /* With the gamepad the thumbs own the lower corners: the radar moves up */
@@ -617,7 +625,7 @@ body:has(:is(#settings-modal, #fullmap-modal):not(.hidden)) :is(#hud, #touch) { 
   .splash-credits { margin-top: 5px; font-size: 9px; }
   .splash-pick { justify-content: flex-start; gap: 12px; padding: 12px 16px; }
   .splash-part h3 { margin-bottom: 5px; font-size: 18px; }
-  .hero-row { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .hero-row { grid-template-columns: repeat(9, minmax(0, 1fr)); }
   .hero-card { font-size: 11px; }
   #settings-modal > .settings-card { grid-template-columns: 150px minmax(0, 1fr); gap: 0 14px; padding-block: calc(8px + env(safe-area-inset-top)) 8px; padding-inline: calc(14px + env(safe-area-inset-left)) calc(14px + env(safe-area-inset-right)); }
   #settings-modal .fullmap-header { padding-bottom: 6px; }
@@ -780,6 +788,7 @@ button.card:disabled { cursor: default; }
 /* A phone lying down: the table on the left, the hand on the right */
 @media (max-height: 560px) and (min-width: 600px) {
   .table-card { width: 100%; }
+  .barber { grid-template-columns: 96px 1fr; gap: 10px; }
   .table-card .fullmap-header { padding-block: 4px; }
   .faraon { display: grid; grid-template-columns: 1fr 1.25fr; grid-auto-rows: min-content; align-items: start; }
   .faraon-others, .faraon-middle, .faraon-log { grid-column: 1; }

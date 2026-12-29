@@ -6,7 +6,7 @@ import { buildChurchInterior } from './ChurchInterior';
 import { Kit, type Place } from './Kit';
 import { buildSchool } from './School';
 import { buildShops, type ShopPlan } from './Shops';
-import { buildVenues, type BarPlan, type HomePlan } from './Venues';
+import { buildVenues, type BarPlan, type BarberPlan, type HomePlan } from './Venues';
 
 type Pt = [number, number];
 
@@ -36,7 +36,7 @@ export const ENTERABLE = {
   hall: 69871494, farewell: 7000002366, pub: 7000001441, stand: 69872391, shed: 69872333, coop: 69871708, coopEast: 69871937,
   school: 69871633, schoolLobby: 7000001888, schoolLink: 7000001890, gymChanging: 7000001887, gym: 69871189,
   schoolSouth: 69870351, schoolSouthDoor: 7000001885, schoolWalk: 7000001891, canteen: 1459934438,
-  cermak: 69871118, cermakTerrace: 7000001719, kino: 904706064, home: 771889647, church: 69870508,
+  cermak: 69871118, cermakTerrace: 7000001719, kino: 904706064, home: 771889647, church: 69870508, barber: 69872383,
 } as const;
 export const ENTERABLE_IDS = new Set<number>(Object.values(ENTERABLE));
 
@@ -129,9 +129,9 @@ export function wall(out: Kit, inn: Kit, addWall: AddWall, a: Pt, b: Pt, h: numb
       for (const [s, l] of o.w > 1.3 ? [[-1, l0], [1, l1]] : [[-1, l0]]) {
         const m = [at(l + s * 0.04, 0, thick + 0.02), at(l + s * (leaf * 0.35), 0, thick + leaf * 0.9)];
         const P = (k: number, y: number) => [m[k][0], y, m[k][2]];
-        inn.quad(P(0, 0.05), P(1, 0.05), P(1, 0.9), P(0, 0.9), f);
+        inn.quad(P(0, o.y0 + 0.05), P(1, o.y0 + 0.05), P(1, o.y0 + 0.9), P(0, o.y0 + 0.9), f);
         inn.quad(P(0, o.y1 - 0.2), P(1, o.y1 - 0.2), P(1, o.y1 - 0.08), P(0, o.y1 - 0.08), f);
-        inn.pane(P(0, 0.9), P(1, 0.9), P(1, o.y1 - 0.2), P(0, o.y1 - 0.2), 0xb8c8d0);
+        inn.pane(P(0, o.y0 + 0.9), P(1, o.y0 + 0.9), P(1, o.y1 - 0.2), P(0, o.y1 - 0.2), 0xb8c8d0);
       }
       continue;
     }
@@ -192,7 +192,7 @@ export function block(g: Place, addWall: AddWall, w: number, h: number, d: numbe
  * photographs where those show them. What is known from inside: the hall has a stage where balls are held, a kitchen
  * renovated in grey tiles and steel, and the village library; how they lie inside the walls is a reconstruction.
  */
-export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x: number; y: number; z: number }[]): { kits: { kit: Kit; near: boolean }[]; rooms: Room[]; platforms: Platform[]; pub: PubPlan | null; doors: Door[]; shops: ShopPlan[]; bars: BarPlan[]; home: HomePlan | null; signs: THREE.Group } {
+export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x: number; y: number; z: number }[]): { kits: { kit: Kit; near: boolean }[]; rooms: Room[]; platforms: Platform[]; pub: PubPlan | null; doors: Door[]; shops: ShopPlan[]; bars: BarPlan[]; home: HomePlan | null; barber: BarberPlan | null; signs: THREE.Group } {
   doors = [];
   const signs = new THREE.Group();
   const out = new Kit(), inn = new Kit(true);
@@ -222,14 +222,14 @@ export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x:
   if (shed) rooms.push({ id: 'shed', sk: 'Prístrešok ŠK Gajary', en: 'ŠK Gajary shed', pts: shed, top: 3.9 });
   rooms.push(...buildSchool(out, inn, addWall, lamps, outline));
   const { rooms: shopRooms, shops } = buildShops(map, out, inn, addWall, lamps, signs);
-  const venues = buildVenues({ map, out, inn, addWall, signs }, lamps);
+  const venues = buildVenues({ map, out, inn, addWall, signs }, lamps, platforms);
   rooms.push(...shopRooms, ...venues.rooms);
   const church = buildChurchInterior(map, inn, addWall, platforms, lamps, signs);
   if (church) {
     rooms.push(church.room);
     doors.push(church.door);
   }
-  return { kits: [{ kit: out, near: false }, { kit: inn, near: true }], rooms, platforms, pub: plan, doors, shops, bars: venues.bars, home: venues.home, signs };
+  return { kits: [{ kit: out, near: false }, { kit: inn, near: true }], rooms, platforms, pub: plan, doors, shops, bars: venues.bars, home: venues.home, barber: venues.barber, signs };
 }
 
 /** Spoločenský dom, Skuteckého 59. Local frame: X from the west gable eastwards, Z from the north side southwards. */

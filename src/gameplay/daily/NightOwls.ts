@@ -45,6 +45,7 @@ const bottle = (): THREE.Mesh => new THREE.Mesh((flask ??= join([stick([0, -0.36
 
 /** Four or five people with a bottle who sit, stand and talk half the night. */
 export class NightOwls extends DailyScene {
+  protected override readonly outdoor = true;
   private wait = 0;
 
   constructor(host: DailyHost, private readonly haunt: Haunt) {

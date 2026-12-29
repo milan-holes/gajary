@@ -1,6 +1,7 @@
 import type { GajaryWorld } from '../world/GajaryWorld';
 import { closestOnSegment, pointInPolygon } from '../world/Footprint';
 import type { VehicleKind } from './VehicleSystem';
+import type { Gate } from '../world/Gates';
 import { amongRamps } from '../world/SkatePark';
 
 export interface ParkedSpot {
@@ -39,7 +40,7 @@ const RACKS: { x: number; z: number; bikes: number; scooters?: number; moto?: 'j
   { x: 72, z: 112, bikes: 2 }, // Post office
   { x: 98, z: -96, bikes: 2, moto: 'babetta' }, // Ajka
   { x: 184, z: -222, bikes: 0, moto: 'jawa' }, // RAJA PNEU
-  { x: 165, z: -30, bikes: 1, scooters: 1 }, // Krtek
+  { x: 158, z: -51, bikes: 1, scooters: 1 }, // FUČO Barber Studio
 ];
 
 const CAR_KINDS: VehicleKind[] = ['octavia', 'fabia', 'golf', 'suv', 'felicia', 'octavia', 'van', 'fabia', 'golf'];
@@ -75,6 +76,19 @@ export function planParkedFleet(world: GajaryWorld): ParkedSpot[] {
       const pz = z + Math.cos(yaw) * o;
       return free(px, pz, 1.1) && !onRoad(px, pz, roadMargin);
     });
+  /** Some part of a car stands on a footpath. */
+  const onFoot = (x: number, z: number, yaw: number): boolean => [-2.2, 0, 2.2].some((a) => world.index.nearestRoad(x + Math.sin(yaw) * a, z + Math.cos(yaw) * a, 5, (r) => !r.drivable, 1) !== null);
+  /** The whole outline of a car clear of walls, streets, pavements and other cars; `gate` is open. */
+  const stands = (x: number, z: number, yaw: number, gate?: Gate): boolean => {
+    const s = Math.sin(yaw), c = Math.cos(yaw), was = gate?.wall.off;
+    if (gate) gate.wall.off = true;
+    const ok = !closed.some((b) => pointInPolygon(x, z, b.pts)) && spots.every((o) => Math.hypot(o.x - x, o.z - z) > 4.8) && [-2.3, -1.2, 0, 1.2, 2.3].every((a) => {
+      const px = x + s * a, pz = z + c * a;
+      return !world.resolveCircleCollision(px, pz, 1.05).hit && !world.roomAt(px, pz) && world.index.nearestRoad(px, pz, 6, () => true, 1) === null;
+    });
+    if (gate) gate.wall.off = was;
+    return ok;
+  };
   const car = (x: number, z: number, yaw: number, kind = pick(CAR_KINDS), color = pick(CAR_COLOURS)) => spots.push({ kind, x, z, yaw, color, plate: plate() });
 
   for (const s of SEEN) {
@@ -106,37 +120,35 @@ export function planParkedFleet(world: GajaryWorld): ParkedSpot[] {
         const x = lot.cx + ux * a - uz * b;
         const z = lot.cz + uz * a + ux * b;
         if (!pointInPolygon(x, z, pts) || pts.some((p, i) => closestOnSegment(x, z, p, pts[(i + 1) % pts.length]).d < 1.4)) continue;
-        if (rand() > 0.42 || !fits(x, z, yaw, 0.2) || amongRamps(x, z)) continue;
+        if (rand() > 0.6 || !fits(x, z, yaw, 0.2) || amongRamps(x, z) || onFoot(x, z, yaw)) continue;
         car(x, z, yaw + (rand() < 0.5 ? Math.PI : 0) + (rand() - 0.5) * 0.06);
         n++;
       }
     }
   }
 
-  // Along the streets, on the verge in front of the houses
-  for (const r of world.drivableRoads) {
-    if (!r.name) continue;
-    let since = rand() * 80;
-    for (let i = 0; i < r.pts.length - 1; i++) {
-      const [x1, z1] = r.pts[i];
-      const [x2, z2] = r.pts[i + 1];
-      const len = Math.hypot(x2 - x1, z2 - z1);
-      const dx = (x2 - x1) / len, dz = (z2 - z1) / len;
-      for (let s = 3; s < len - 3; s += 4) {
-        since += 4;
-        if (since < 92) continue;
-        const side = rand() < 0.5 ? 1 : -1;
-        const off = r.width / 2 + 1.65;
-        const x = x1 + dx * s - dz * side * off;
-        const z = z1 + dz * s + dx * side * off;
-        const yaw = Math.atan2(dx, dz) + (side < 0 ? Math.PI : 0);
-        // Only outside homes, never in front of open country
-        if (!world.index.nearestBuilding(x, z, 13) || !fits(x, z, yaw, 0.55)) continue;
-        car(x, z, yaw + (rand() - 0.5) * 0.07);
-        since = rand() * 30;
-      }
-    }
+  // In the driveways: behind a real gate of the cadastre, which stands open for it. Until 2026-12-29 they stood on the verge of the street,
+  // that is on pavements and lawns
+  const drives = world.gates.list.filter((g) => g.leaves === 2);
+  let since = 3;
+  for (const g of drives) {
+    since++;
+    if (since < 7 || rand() < 0.4) continue;
+    const mx = (g.a[0] + g.b[0]) / 2, mz = (g.a[1] + g.b[1]) / 2, road = world.index.nearestRoad(mx, mz, 30, (r) => r.drivable && r.name !== '');
+    if (!road) continue;
+    const l = Math.hypot(g.b[0] - g.a[0], g.b[1] - g.a[1]);
+    let nx = -(g.b[1] - g.a[1]) / l, nz = (g.b[0] - g.a[0]) / l;
+    if (nx * (road.x - mx) + nz * (road.z - mz) > 0) [nx, nz] = [-nx, -nz];
+    const kind = pick(CAR_KINDS), yaw = Math.atan2(nx, nz);
+    // As far in as there is room, the gate leaves turned in beside it
+    const at = [3.4, 3, 2.7].map((d) => ({ x: mx + nx * d, z: mz + nz * d })).find((p) => stands(p.x, p.z, yaw, g));
+    if (!at) continue;
+    car(at.x, at.z, yaw + (rand() < 0.3 ? Math.PI : 0) + (rand() - 0.5) * 0.04, kind);
+    g.host = { x: -nx, z: -nz };
+    since = 0;
   }
+
+  world.gates.leaveOpen();
 
   for (const k of RACKS) {
     const at = world.resolveCircleCollision(k.x, k.z, 1.2);

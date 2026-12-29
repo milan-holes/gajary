@@ -6,11 +6,13 @@ import { tr } from '../../i18n';
 import type { Hint } from '../../ui/Icons';
 import type { Actor } from '../feasts/Scene';
 import { lapAt, placeAt } from '../../world/SchoolGrounds';
+import { isWeekend } from '../league/LeagueRules';
 import { DailyScene, type DailyHost } from './DailyScene';
 
 type Pt = [number, number];
 /** The frame of the school (world/School.ts): X along the wings, Z from the street into the grounds. */
-const at = (x: number, z: number): Pt => [159.04 + x * 0.9595 - z * 0.2818, -12.48 + x * 0.2818 + z * 0.9595];
+export const atSchool = (x: number, z: number): Pt => [159.04 + x * 0.9595 - z * 0.2818, -12.48 + x * 0.2818 + z * 0.9595];
+const at = atSchool;
 /**
  * Between the buildings of the school: from the west door of the north wing past the corner of the dining hall and across the yard. The doors are those
  * of world/SchoolRooms.ts, so their places are a guess, the timetable as well.
@@ -86,6 +88,7 @@ interface Class { way: readonly Pt[]; back: boolean; s: number; inside: number; 
 
 /** By day classes with bags on their backs cross from one school building to the other, and some children play on the playground. */
 export class SchoolKids extends DailyScene {
+  protected override readonly outdoor = true;
   private readonly classes: Class[];
   private slider: Actor | null = null;
   private down = 0;
@@ -102,7 +105,7 @@ export class SchoolKids extends DailyScene {
   }
 
   public due(hour: number): boolean {
-    return schoolTime(hour);
+    return schoolTime(hour) && !isWeekend(this.host.day);
   }
 
   protected people(): void {

@@ -12,7 +12,7 @@ tracks: [src/audio/YouTube.ts, src/ui/Playlist.ts, src/entities/Climbing.ts, src
 
 `Humanoid` is one skinned mesh per person with a small skeleton (knees, elbows), a modelled face and colours in the vertices, so
 all share one material. Bind pose: 1.78 m, facing +Z. `setDetail(near)` switches to a coarse shape far away. The user had
-rejected the earlier blocky figures.
+rejected the earlier blocky figures. Shapes are made in a [queue](rendering-performance.md#stutter-and-memory), and people [dress for the weather](weather.md#how-people-dress).
 
 `PlayerAndPeds` moves the player and the villagers. Height comes from `world.floorHeight`; steps above 0.5 m stop a walker.
 The number of villagers follows the [quality setting](rendering-performance.md). Some also [ride bicycles and scooters](vehicles.md#riders); one who loses theirs goes on as a walker and is removed 130 m away. In ponds the player [swims](nature.md), and in winter [skates](winter-and-night.md#ice).
@@ -40,7 +40,7 @@ no real person is meant. Further away the simple head is used (`coarse`).
 
 ## Fights and the drunks in the park
 
-Four invented men sleep in the park by the church (`Drunks.ts`): three on real benches, one in the grass. F wakes them, and they get angry. Q, the left mouse button
+One invented man sleeps on a real bench by the church (`Drunks.ts`); there were four until 2026-12-29, too many for the user. F wakes him, and he gets angry. Q, the left mouse button
 or the fist button strikes, L, the right button or the boot kicks. The rules are in `Fight.ts`, without any drawing, so that tests can use them.
 
 - Punches follow each other: jab, cross, hook, uppercut. Each has its own reach, force and time, and lands a moment after it starts, so one can step away. The whole series puts a fresh person down; a pause starts it again.
@@ -62,6 +62,8 @@ or the fist button strikes, L, the right button or the boot kicks. The rules are
 2. From a car that stands still they pull the player out after 1.1 seconds.
 3. At arm's length one seizes the player: turned round, hands behind the back, handcuffs after 1.35 s, led to the car, fine of up to €150 after 5 s (`ARREST`).
 
+Once nobody is wanted any more, a crew still braking stays in the car (until 2026-12-29 they got out and shouted).
+
 One gets away by sprinting, driving off, knocking them down or getting further than 50 m. Officers at a [roadblock](world-building.md#roadblocks) join in within 22 m of their post. Speeds and distances are invented.
 
 ## Drunks after midnight
@@ -71,9 +73,9 @@ A setting (`nightDrunks`), **off** unless the player switches it on. From 0:00 t
 
 ## The player's character
 
-`Characters.ts` lists eight invented types (`HEROES`: driver, footballer, firefighter, winegrower, student, waitress, cyclist, granny). They are no
+`Characters.ts` lists nine invented types (`HEROES`: driver, footballer, firefighter, winegrower, student, waitress, cyclist, granny, and the muscleman, who wears a tank top in any weather and flexes when he stands). They are no
 real people of the village. The choice and the name (at most 20 characters) are settings and stay in the browser. An empty name shows the type.
-With [online play](online.md) the others see both. `drawPortraits` photographs all of them with the game's own renderer at start, so there are no image files. Slovak texts about the player go
+The [barber](../places/village-days.md#fučo-barber-studio) changes hair and beard. With [online play](online.md) the others see both. `drawPortraits` photographs all of them with the game's own renderer at start, so there are no image files. Slovak texts about the player go
 through `gendered('Vystúpil', 'Vystúpila')`.
 
 `Look.ape` turns a figure into a chimpanzee (`Ape.ts`): another body on the same bones, so sitting, driving and fighting go on working, and `knuckle` instead of the usual walk. `PlayerAndPeds.guise` lays it over the chosen character;

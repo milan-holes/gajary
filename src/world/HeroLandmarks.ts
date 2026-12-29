@@ -528,8 +528,8 @@ export function buildPhase2HeroLandmarks(
     group.add(kg);
   }
 
-  // 9. KOVIAN, s.r.o. (exact OSM footprints + modern dark-grey cladding + red cornice band + totem)
-  for (const kid of [69872363, 69871286]) {
+  // 9. Halls of KOVIAN, s.r.o.; the front building on Športová is in Sportova.ts
+  for (const kid of [69872363]) {
     const kb = byId.get(kid);
     if (!kb) continue;
     const roadPt = findNearestRoadPoint(mapData, kb.cx, kb.cz);

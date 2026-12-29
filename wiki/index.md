@@ -45,6 +45,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Cemetery](places/cemetery.md): Village cemetery on Levárska: 1,186 graves measured from the air, paths, wall, gates, opening hours; the Jewish cemetery.
 - [Buildings you can enter](places/enterable-buildings.md): Church, U Čermáka, Pizzeria Kino, the house one can buy, COOP shops, school, culture house, Dom smútku, Matelko and the football ground: what is known about the inside, what is invented, how rooms are built.
 - [Own house, market and fields](places/home-market-fields.md): The house in Pivovar one can buy, sleeping, eating and television, the market by the community hall, and ploughing, sowing and reaping with a tractor.
+- [Crossing before KOVIAN](places/kovian-crossing.md): Športová 33, 36, 38, 42 and the front of KOVIAN after four pictures of 2026: what is measured, what changed since the survey, how traffic passes the island.
 - [Landmarks](places/landmarks.md): Public buildings, shops and pubs: address, map id, what is special about them and how the game draws them.
 - [River Morava and the autocross](places/morava.md): The land west of the village: river, embankment, harbour with boathouses and boats, cabins, and the autocross track; what is measured and what is invented.
 - [Wedding, firemen and pig feast](places/more-feasts.md): Three feasts one plays through step by step: the contest of the firemen (also with friends), a wedding and a zabíjačka. Places, rules, rewards, and what is invented.
@@ -54,6 +55,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Football ground ŠK Gajary](places/stadium.md): Pitch, court, stand, open shed with tables and club building on Na Riadku and Športová, with exact pitch data, and what was read from which picture.
 - [Streets](places/streets.md): All 15 named streets: length, look, landmarks, stored street picture, and what is still missing on each.
 - [Traditions of the village](places/traditions.md): The ten customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented.
+- [Lunch, mass, barber, candles, snow, ambulance](places/village-days.md): Lessons and lunch at the school, Sunday mass, FUČO Barber Studio with haircuts, candles and flowers on graves, the torch, snowballs and snowmen, and the ambulance: when, where, how it works, what is invented.
 - [Gajary, the village](places/village.md): Location, history in short, recent public works that change how the village looks, and useful Slovak terms.
 
 ## How to

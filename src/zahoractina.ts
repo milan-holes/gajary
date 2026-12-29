@@ -6,6 +6,13 @@
  * spelling; the written `u` for hard `l` (byua, huava) follows those sources. A native speaker has not read it.
  */
 const WORDS = `
+studio=studio lampách=lampách zhasnúť=zhasnút zasvietiť=zasvícit svalovec=svalovec hlavu=huavu jesť=jest halušiek=halušek svaly=svaly porúbať=porúbat nepríde=nepríde vojnou=vojnú pútcom=púcem gélom=gélem ofinou=ofinú dlhé=duhé drdola=drdola dohola=dohoua blond=blond šedivá=šedzivá drogérie=drogérije vytočil=vytočiu pozeranie=dzívání prstov=prstú bolt=bolt
+vyzerať=vypadat vlastná=vuastná bradou=bradú hviezda=hvjezda sadnúť=sednút ostrihať=ostríhat kľud=klid vlasy=vuasy posedieť=posedzet najedený=najedzený mlada=muada dupľa=dupla chutilo=chuciuo dupľu=duplu radosť=radost lyžica=lžica tanier=talér obedov=objedú zlatko=zuatko vedela=vjedzeua prídeš=prídeš zjesť=zjest
+segedínsky=segedínský knedľou=knedlú šúľance=šúlance rybie=rybí zemiakovou=zemákovú kašou=kašú kakaom=kakaem buchtičky=buchtičky krémom=krémem kuracie=kurací vajcom=vajcem zemiakmi=zemákama guľky=knedle kôprová=koprová čučoriedkami=borúfkama jabĺk=jabuk slová=suova diktáte=diktáce slov=suov kobyla=kobyua ypsilon=ypsilon
+dávať=dávat bocian=čáp sťahovavý=sťahovavý učiteľka=učitelka zmienka=zmínka hovoril=povídau zvonenia=zvonjení lavicu=uavicu vypadol=vypadeu lavice=uavice žiakov=žákú ospravedlniť=omuuvit meškanie=meškání neodišli=neodešli ťahák=ťahák rodičovské=rodzičovské nedeľná=nedzelná kľačí=klečí odsedené=odsedzené nedeľný=nedzelný
+kostolník=kostelník zazerať=zazerat svedomie=svjedomí zapla=zapua mladý=muadý zapáliť=zapálit sviečku=svíčku položiť=pouožit tichu=cichu sviečka=svíčka spomenul=zpomenuu spomenula=zpomenuua golier=límec vyváľam=vyválám činiteľa=činitela uhlie=uhlí konárov=konárú postaviť=postavit snehuliaka=snehuláka narobiť=narobit
+snehuliak=snehulák rovnejšie=rovnejší guľu=kuľu
+dievčatami=dzífčatama pomýlil=popletu budem=budem
 pentia=pentija kolieskové=kolečkové salto=salto sliepky=slepice strechou=strechú nelieta=nelítá starosti=starosci letí=lecí kopnutie=kopnucí fotí=fotí pristáť=pristát ospravedlnenie=omuuva batéria=baterka signál=signál slabý=suabý bližšie=blíž slabá=suabá
 víťaz=vícez zavrel=zavreu prehodil=prehodziu prehodila=prehodziua prievan=prúvan osemdesiat=osmdesát obloženie=obuožení hodiť=hodzit prstom=prstem šípkami=šipkama prehral=prohráu ziskom=ziskem stratou=strátú dlh=duh šťastie=ščescí dvadsaťjeden=dvacetjeden
 prebral=prebrau prebrala=prebraua zarobil=vydzeuau svojom=svojem beriem=beru pustiť=puscit desiatka=desítka platia=puacá dolník=dolník začiatku=začátku rovnakom=stejném prevziať=prevzít stola=stoua decká=dzecka suchom=suchém pusť=pusc ollie=ollie manual=manual

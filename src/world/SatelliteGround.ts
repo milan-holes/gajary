@@ -41,6 +41,8 @@ function send(upload: () => void): void {
 }
 
 export class SatelliteGround {
+  /** Who sends the photograph to the graphics card; without one (tests) it stays where it is. */
+  public static renderer: THREE.WebGLRenderer | null = null;
   public readonly group = new THREE.Group();
   private tilesLoaded = 0;
   /** Some tiles could not be fetched. */
@@ -130,7 +132,11 @@ export class SatelliteGround {
     ctx.fillStyle = '#7f8a5c';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
+    // Two bytes per pixel instead of four: the photograph is by far the largest thing in memory. Such pictures are not decoded by the card,
+    // so the shader below does it. three.js 0.170 has no constant for this kind, but passes on the name.
+    tex.format = THREE.RGBFormat;
+    tex.type = 'UNSIGNED_SHORT_5_6_5' as unknown as THREE.TextureDataType;
+    tex.internalFormat = 'RGB565';
     tex.anisotropy = settings.fineGround ? 8 : 4;
     let left = block * block;
     let failed = 0;
@@ -141,7 +147,7 @@ export class SatelliteGround {
       weathered(shader, mat);
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <map_fragment>',
-        '#include <map_fragment>\n diffuseColor.rgb = pow(diffuseColor.rgb, vec3(0.72)) * 0.86 + vec3(0.035, 0.036, 0.02);'
+        'vec4 photo = texture2D(map, vMapUv);\n diffuseColor.rgb *= sRGBTransferEOTF(photo).rgb;\n diffuseColor.rgb = pow(diffuseColor.rgb, vec3(0.72)) * 0.86 + vec3(0.035, 0.036, 0.02);'
       );
     };
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), mat);
@@ -161,8 +167,11 @@ export class SatelliteGround {
         timer = 0;
         send(() => {
           tex.needsUpdate = true;
-          // Complete: once it is on the graphics card, the copy in main memory can go
-          if (left === 0) tex.onUpdate = () => { canvas.width = canvas.height = 1; };
+          // Complete: once it is on the graphics card, the copy in main memory can go. Not waiting until somebody looks that way
+          const card = SatelliteGround.renderer;
+          if (left > 0 || !card) return;
+          card.initTexture(tex);
+          canvas.width = canvas.height = 1;
         });
       }, left > 0 ? 2500 : 0);
     };

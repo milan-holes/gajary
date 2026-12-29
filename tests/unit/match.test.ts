@@ -93,13 +93,16 @@ describe('the ground on a day without a match of the player', () => {
     expect(match.running).toBe(false);
     const players = visible();
     expect(players).toBe(FORMATION.length * 2);
-    const from = { ...ball };
+    const { pos } = ball, from = { x: pos.x, z: pos.z };
+    let far = 0;
     // Somebody watching from the stand
     for (let t = 0; t < 40; t += 1 / 30) {
       ball.update(1 / 30, { x: PITCH.x + 60, z: PITCH.z + 60, vx: 0, vz: 0, r: 0.38, y: 0, yaw: 0, feet: true }, () => undefined, (_, e) => scored.push(e));
       match.update(1 / 30, { x: PITCH.x + 60, z: PITCH.z + 60 });
+      far = Math.max(far, Math.hypot(ball.pos.x - from.x, ball.pos.z - from.z));
     }
-    expect(ball).not.toEqual(from);
+    // On the way, not at the end: after a goal it lies in the middle again
+    expect(far).toBeGreaterThan(5);
     match.watch(false);
     expect(visible()).toBe(players - FORMATION.length * 2);
   });

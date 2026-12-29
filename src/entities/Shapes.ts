@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /** Small painted solids for animals and tackle, merged into one geometry with vertex colours. White takes the colour of the instance. */
-type P3 = [number, number, number];
+export type P3 = [number, number, number];
 
 export function paint(g: THREE.BufferGeometry, colour: number): THREE.BufferGeometry {
   const flat = g.index ? g.toNonIndexed() : g;

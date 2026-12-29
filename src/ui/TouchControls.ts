@@ -35,6 +35,7 @@ const BUTTONS: Button[] = [
   { id: 'brake', icon: '<circle cx="12" cy="12" r="9"/><path d="M9.5 17V7h3.2a2.9 2.9 0 0 1 0 5.8H9.5"/>', sk: 'Ručná brzda', en: 'Handbrake', kind: 'hold', modes: ['car'] },
   { id: 'run', icon: '<circle cx="15" cy="4" r="1.7"/><path d="M7 9.5 11 7l3 2-2.5 5 3 2.5-1 5M11.5 14 9 17H4.5M14 9l2 2.5h3.5"/>', sk: 'Beh', en: 'Run', kind: 'switch', modes: ['foot'] },
   { id: 'horn', icon: '<path d="M4 10v4h3l7 5V5L7 10zM17.5 9a4 4 0 0 1 0 6M20 6.5a8 8 0 0 1 0 11"/>', sk: 'Klaksón', en: 'Horn', kind: 'tap', code: 'KeyH', modes: ['car'] },
+  { id: 'torch', icon: ICONS.torch, sk: 'Baterka', en: 'Torch', kind: 'tap', code: 'KeyH', modes: ['foot'], extra: true },
   { id: 'radio', icon: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="m7 8 10-5M14 12h4M14 16h4"/><circle cx="8" cy="14" r="2.6"/>', sk: 'Rádio', en: 'Radio', kind: 'tap', code: 'KeyR', modes: ['car'] },
   { id: 'view', icon: '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 11 6-3.5v9L15 13"/>', sk: 'Pohľad kamery', en: 'Camera view', kind: 'tap', code: 'KeyC', modes: ['foot', 'car', 'bus'] },
 ];
@@ -134,7 +135,7 @@ export class TouchControls {
   }
 
   /** Show or hide a button that is not always of use. */
-  public offer(id: 'bell' | 'turbo' | 'fire', on: boolean): void {
+  public offer(id: 'bell' | 'turbo' | 'fire' | 'torch', on: boolean): void {
     if (this.offered.has(id) === on) return;
     if (on) this.offered.add(id);
     else {

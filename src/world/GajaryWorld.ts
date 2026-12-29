@@ -5,10 +5,12 @@ import type { TextureBundle, WallStyle } from '../textures';
 import type { Feast } from '../gameplay/Calendar';
 import { SatelliteGround } from './SatelliteGround';
 import { HERO_BUILDING_IDS, OWN_FRONT_IDS, ownFrontOf, buildPhase2HeroLandmarks } from './HeroLandmarks';
-import type { BarPlan, HomePlan } from './Venues';
+import type { BarberPlan, BarPlan, HomePlan } from './Venues';
 import { Addresses } from './Addresses';
 import { MapIndex, MeshBucket, addBuilding, closestOnSegment, plateOf, pointInPolygon, type HouseFront } from './Footprint';
 import { buildBarriers, type AddWall } from './Fences';
+import { addFucoRoofs, ownRoof } from './Fuco';
+import { addSportovaRoofs, buildSportova, ownSaddle } from './Sportova';
 import { StaticScene } from './StaticScene';
 import { settings } from '../settings';
 import { tr } from '../i18n';
@@ -49,12 +51,14 @@ import type { Gates } from './Gates';
 /** POIs whose hero model already carries its own sign. */
 const HERO_SIGNED_POIS = new Set([
   'COOP Jednota',
+  'Kovian',
   'Slovenská pošta / Obecný úrad',
   'Pizzeria Kino',
   'DHZO Gajary',
   'Spoločenský dom', 'Fontána',
   'Zdravotné stredisko',
   'KOVIAN, s.r.o.',
+  'FUČO Barber Studio',
 ]);
 
 /** Let the browser draw and answer to touches. */
@@ -140,6 +144,7 @@ export class GajaryWorld {
   /** Counters where drinks are sold, and the house one can buy. */
   public bars: BarPlan[] = [];
   public home: HomePlan | null = null;
+  public barber: BarberPlan | null = null;
   /** Shops with shelves and a till. */
   public shops: ShopPlan[] = [];
   /** Doors of the houses one can enter. */
@@ -925,8 +930,10 @@ export class GajaryWorld {
       const front = (b.street ? this.index.nearestRoad(b.cx, b.cz, 60, (r) => r.drivable && r.name === b.street) : null)
         ?? this.index.nearestRoad(b.cx, b.cz, 60, (r) => r.drivable && r.name !== '');
       addBuilding(b, front, buckets, (x, z) => { const o = this.index.buildingAt(x, z); return o !== null && o !== b; }, OWN_FRONT_IDS.has(b.id), ENTERABLE_IDS.has(b.id),
-        OWN_FRONT_IDS.has(b.id) ? ownFrontOf(this.mapData, b) : null, (x, z) => this.index.fenceNear(x, z, 0.35));
+        OWN_FRONT_IDS.has(b.id) ? ownFrontOf(this.mapData, b) : null, (x, z) => this.index.fenceNear(x, z, 0.35), ownRoof(b.id) || ownSaddle(b.id));
     }
+    addFucoRoofs(this.mapData, buckets);
+    addSportovaRoofs(this.mapData, buckets);
 
     const t = this.textures;
     const mat = (map: THREE.Texture | null) =>
@@ -1116,6 +1123,7 @@ export class GajaryWorld {
     this.shops = inside.shops;
     this.bars = inside.bars;
     this.home = inside.home;
+    this.barber = inside.barber;
     this.doors = inside.doors;
     this.group.add(inside.signs);
     this.platforms.push(...inside.platforms);
@@ -1173,6 +1181,7 @@ export class GajaryWorld {
       this.group.add(m);
     }, (x, z) => this.hills.at(x, z));
     buildSeenHouses(map, places, small, index, addWall);
+    buildSportova(map, places, small, this.group, addWall);
     buildSeenPlaces(map, places, small, this.textures, index, addWall, this.group);
     this.group.add(places.build(1), small.build(2, true));
   }

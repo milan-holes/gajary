@@ -2,7 +2,7 @@
 title: "Open gaps"
 type: overview
 summary: "What is known to be missing or wrong, checked against the code, and which questions only the user can answer."
-updated: 2026-12-27
+updated: 2026-12-29
 ---
 
 # Open gaps
@@ -55,4 +55,5 @@ was made by searching the code for each item on 2026-12-25; "no trace" means the
 - Do real friends get together through PeerJS, and do real YouTube videos play? Both were only tried with stand-ins.
 - What kind of fence do the school, the kindergarten and the tennis court have, and where are the gates?
 - Is the white block of flats beside the culture house three or four storeys high? The audit says three, the map data four.
+- What does [FUČO](places/village-days.md#fučo-barber-studio) look like inside, and which other shops on the map are gone? When is [mass](places/village-days.md#sunday) on Sunday?
 - Which windows and doors are typical on a street no picture shows?

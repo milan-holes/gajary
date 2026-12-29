@@ -2,7 +2,7 @@
 title: "Map file format"
 type: data
 summary: "What is in public/data/gajary-map.json: lists, counts, special values, and id ranges of buildings."
-updated: 2026-12-27
+updated: 2026-12-29
 tracks: [src/types.ts, public/data/gajary-map.json]
 ---
 
@@ -19,11 +19,11 @@ hand. The exact fields are in `src/types.ts` (`GajaryMapData`). Points are `[x, 
 | `plotFences` | 6,803 | [Cadastre lines](plot-fences.md); `front` low or high on the street side, `gate` in metres along the line |
 | `barriers` | 88 | Fences, walls, hedges from OSM, pictures or orthophoto |
 | `trees` | 8,609 | `[x, z, crown radius, kind?, height?]`; kind 0 broadleaf, 1 conifer, 2 thuja |
-| `surfaces` | 48 | Paved ground. Kind `open` draws nothing, it only keeps generated fences, poles and trees away |
+| `surfaces` | 51 | Paved ground. Kind `open` draws nothing, it only keeps generated fences, poles and trees away |
 | `spek` | 1 | Dam, gaps, footbridges and concrete panels of [Špek](../places/spek.md) |
 | `graves` | 1,186 slabs | [Cemetery](../places/cemetery.md) |
 | `busStops`, `parkedBus` | 8, 3 | [Line 260](../architecture/bus-line-260.md) |
-| `pois`, `beds`, `props`, `benches`, `crossings`, `powerPoles`, `streetPoles`, `parkings`, `areas`, `waterways` | 42, 20, 5, 16, 8, 85, 13, 9, 28, 10 | `areas` of kind `water` are ponds |
+| `pois`, `beds`, `props`, `benches`, `crossings`, `powerPoles`, `streetPoles`, `parkings`, `areas`, `waterways` | 42, 20, 5, 16, 8, 85, 14, 9, 28, 10 | `areas` of kind `water` are ponds |
 
 ## Buildings
 

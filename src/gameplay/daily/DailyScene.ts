@@ -2,6 +2,14 @@ import type { Feast } from '../Calendar';
 import { Scene, type FeastHost } from '../feasts/Scene';
 
 export interface DailyHost extends FeastHost {
+  /** Game day, see Calendar.ts. */
+  readonly day: number;
+  /** Takes the money, if there is enough. */
+  pay(euros: number): boolean;
+  /** The scissors close. */
+  snip(): void;
+  /** One note of the organ in the church. */
+  organ(semitone: number, away: number): void;
   /** Somebody wants to fight one against one. */
   challenge(): void;
   /** A child laughs, this many metres away. */

@@ -42,8 +42,8 @@ A wish of the user of 2026-12-26. At the Fičák and on New Year's Eve bands pla
 
 ## The korbáč
 
-Since 2026-12-26, a wish of the user. Near the houses of the Šibačka the player holds a plaited whip. Q (or the use button) lashes the nearest girl in front, before anybody else who stands there, so it never turns into a fight by mistake: no star,
-she squeals and laughs. Two girls stand at each house. Each house gives eggs and €5 once, all of them together €60. A female hero is doused with water as before, but can use the whip too. Lashing is the real custom; numbers and words are **invented**.
+Since 2026-12-26, a wish of the user. All through the morning the player holds a plaited whip, everywhere in the village (since 2026-12-29, wish of the user: whip instead of fists). Q swishes it, also into the air. The nearest girl at the houses comes first; women in the street
+squeal and give an egg (€1, once each), men protest. No star, nobody is hurt, children are left alone. Fists return when somebody attacks or another player stands there; the kick stays a kick. A new game begins on this very morning. Two girls stand at each house. Each house gives eggs and €5 once, all of them together €60. A female hero is doused with water as before, but can use the whip too. Lashing is the real custom; numbers and words are **invented**.
 
 ## Halloween
 

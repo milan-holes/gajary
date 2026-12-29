@@ -331,5 +331,5 @@ export class Damage {
 }
 
 const BODY: Partial<Record<Vehicle['spec']['kind'], CarBody>> = {
-  octavia: 'wagon', police: 'wagon', felicia: 'hatch', fabia: 'hatch', golf: 'hatch', sport: 'coupe', suv: 'suv', van: 'van', taxi: 'wagon',
+  octavia: 'wagon', police: 'wagon', felicia: 'hatch', fabia: 'hatch', golf: 'hatch', sport: 'coupe', suv: 'suv', van: 'van', taxi: 'wagon', ambulance: 'transporter',
 };

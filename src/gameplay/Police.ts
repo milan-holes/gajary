@@ -97,6 +97,12 @@ export class Police {
     const car = !v.isPlayer && this.vehicles.vehicles.includes(v);
     let out = false;
     if (car && !crew.length && v.crewOut) {
+      if (wanted <= 0) {
+        // Called off while the car was still braking: nobody gets out and shouts
+        this.crews.delete(v);
+        v.crewOut = false;
+        return false;
+      }
       if (Math.abs(v.speed) > 1.5) return false;
       for (const side of [1, -1]) {
         const at = door(side);

@@ -88,6 +88,18 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - The sedmové karty look like the real ones: seasons on the aces, kings on horseback, William Tell as the horník of acorns.
 - People have real faces: everybody their own, they blink, look at you and move their mouths when they speak.
 - The game now starts in Slovak. The dialect of Záhorie and English are in the settings.
+- At Easter you keep the korbáč in your hand and swish it instead of using your fists, at women in the street as well.
+- People take out umbrellas when it rains.
+- When it snows, people put on jackets, hats, scarves and gloves. So do you.
+- A new character, the Muscleman: a tank top in any weather, and biceps he cannot stop flexing.
+- The school canteen serves lunch on weekdays: Szeged goulash, fish fingers, little buns with custard and other classics, with soup and a second helping.
+- There are lessons in the classrooms: children at the desks, a teacher at the blackboard, and a spare desk for you.
+- When there is snow you can pick it up, throw snowballs at people, and build a snowman that stays until the thaw.
+- On Sunday people from the village walk to church for mass and home again. You can sit down among them.
+- FUČO Barber Studio in place of the grocery U Krtka, on the corner of Športová and Skuteckého with its door, gable and little tower as in reality: sit down in the chair and choose a cut, a colour and a beard.
+- At the cemetery you can light a candle on a grave and lay flowers.
+- A torch for the night: switch it on with H or in the backpack.
+- An ambulance comes for whoever you knock out or run over: siren, two paramedics, a stretcher and a ride. It can be stolen, too.
 
 ### Fixed and improved
 
@@ -111,6 +123,11 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - The Calypso looks like the real one: a leaning cone, cars with parasols all round it, steps, a cash box and big letters.
 - A ball that rolls into the goal by itself no longer pays you at the other end of the village.
 - Faraón by the rules: several cards of one rank at once, four of a kind let you go again, and the red seven brings back whoever has just finished.
+- The game no longer stutters on a computer while you move, and it takes much less memory.
+- Cars are parked in driveways and car parks, not in parks, walls or on pavements, and they stay on the street in bends.
+- No more four drunks asleep by the church during the day, one at most.
+- The crossing on Športová by KOVIAN looks as it really does: the flats at 38 with their balconies, number 36 with its salmon gable, the new front of KOVIAN, the red island and black and white kerbs.
+- Runners no longer get stuck in the wall by the church.
 
 ## 1.1.0 (2026-12-25)
 

@@ -2,7 +2,7 @@
 title: "Bus line 260"
 type: architecture
 summary: "The red Arriva bus Gajary - Malacky: real stops and streets, the closed driving path, riding along, stopping for people, overtaking, and what is simplified."
-updated: 2026-12-28
+updated: 2026-12-29
 tracks: [src/entities/BusLine.ts, src/world/BusStops.ts]
 ---
 

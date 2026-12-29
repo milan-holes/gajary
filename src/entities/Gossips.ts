@@ -147,6 +147,7 @@ export class Gossips {
       const ladies: Lady[] = [];
       const add = (x: number, z: number, yaw: number, sits: boolean, side: number) => {
         const p = at(x, z), body = new Humanoid({ ...LOOKS[(i * 2 + ladies.length) % LOOKS.length], lap: sits });
+        body.outside = true;
         const floor = world.floorHeight(p.x, p.z);
         body.root.position.set(p.x, floor, p.z);
         body.root.rotation.y = yaw;

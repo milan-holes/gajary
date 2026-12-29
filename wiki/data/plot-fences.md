@@ -2,7 +2,7 @@
 title: "Plot fences from the cadastre"
 type: data
 summary: "Where fence and garden wall lines come from, how gates and low fronts are decided, and how to remove a wrong fence."
-updated: 2026-12-27
+updated: 2026-12-29
 tracks: [scripts/derive_plot_fences.py, scripts/build_gajary_map.py]
 ---
 
@@ -37,5 +37,5 @@ All gates can be [opened in the game](../architecture/minigames.md#gates).
 73 fences were opened by hand of a script so that every house can be reached: [the west quarter](pipeline.md#the-west-quarter).
 
 A boundary is not always a fence. To remove one, add an `open` area: see
-[Correcting the map](../guides/correcting-the-map.md). The builder also drops every fence whose middle lies in an `open` area; that
+[Correcting the map](../guides/correcting-the-map.md). The builder also drops every fence whose middle lies in an `open` area, once more at the end for remains of cutting; that
 removed two lines across the turning place at Garáže.

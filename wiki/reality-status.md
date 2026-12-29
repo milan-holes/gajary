@@ -58,6 +58,8 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | [Gossipers, doorbells, minigames](architecture/minigames.md), what people say | Invented | Wishes of the user | The course of the race runs on real streets |
 | [Wedding, pig feast, contest of the firemen](places/more-feasts.md) | Invented | | General Slovak customs; not known for Gajary. The fire brigade is real |
 | [Reputation, courting, election](architecture/reputation.md) | Invented | | Nothing to do with real people or the real mayor |
+| [Lunch, lessons, mass, snowmen, ambulance](places/village-days.md) | Invented | Wishes of the user | Hour of the mass, menu and prices are a **guess** |
+| [FUČO Barber Studio](places/village-days.md#fučo-barber-studio) | Name, doors, windows, colours, roofs: pictures of July 2026 from the user; width and ridge: orthophoto | Heights ± 0.4 m | Inside, prices and hours are a **guess** |
 | Police roadblocks, drunks, match | Invented | Part of the game | |
 | Kits of the footballers | Observed, shorts by wish | Photographs of the club, 2019 | Real shorts were black |
 | [League](architecture/football-career.md): clubs and real table | Measured | Futbalnet, asked hourly | Colours and strength of the clubs are a guess, results of the player's season invented |
@@ -66,7 +68,7 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | Transformer tower Ts-1 | Observed | Audit note, OSM outline | Which building it is and its height are estimated |
 | Solar panels on the gym and municipal office | Real | Municipality | Number and layout **guessed** |
 | Decorations at house fronts | **Guess** | Fixed per house id | |
-| Parked vehicles | **Guess** | Five cars were seen in photos | |
+| Parked vehicles | **Guess** | In driveways behind real gates and in car parks; five cars were seen in photos | |
 | People on bicycles and scooters | **Guess** | Wish of the user; number, looks and ways invented | |
 | Traffic signs | Mostly **guess** | Placed by Slovak practice; crossings and `GAJARY` signs are from OSM | |
 

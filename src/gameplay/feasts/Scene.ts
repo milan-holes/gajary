@@ -178,11 +178,16 @@ export abstract class Scene<F extends Feast | null = Feast> {
     this.walls.push(this.host.world.addWall(...a));
   }
 
+  /** Ordinary clothes under the open sky: they dress for the weather. */
+  protected readonly outdoor: boolean = false;
+
   protected actor(body: Humanoid, x: number, z: number, yaw: number, act: Act = 'stand', y?: number): Actor {
     const n = this.cast.length, child = body.root.scale.y < 0.85;
     const a: Actor = { body, x, z, y: y ?? this.host.world.floorHeight(x, z), yaw, act, pace: 0, phase: n * 1.37, brave: !child && n % 5 < 2, child, thing: null, away: null, calm: 0 };
     this.cast.push(a);
     this.group.add(body.root);
+    body.outside = this.outdoor;
+    body.handsFull = child;
     return a;
   }
 

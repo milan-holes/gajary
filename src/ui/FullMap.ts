@@ -29,7 +29,7 @@ export interface MapHost {
 
 const CLAY = '#a2622f', PAPER = '#1d2122';
 /** Kinds of places named from the start; the others appear closer up. */
-const KEY = new Set(['harbour', 'autocross', 'church', 'restaurant', 'pub', 'car_repair', 'stadium', 'bunker', 'post_office', 'fire_station']);
+const KEY = new Set(['barber', 'harbour', 'autocross', 'church', 'restaurant', 'pub', 'car_repair', 'stadium', 'bunker', 'post_office', 'fire_station']);
 /** Pixels per metre from which on house numbers can be read, and all places are named. */
 const NUMBERS = 2.4, ALL = 1.5;
 

@@ -24,6 +24,8 @@ export interface Gate extends GateSpec {
   wanted: 0 | 1;
   /** Side the opener stood on; the leaves turn away from them. */
   side: number;
+  /** A car stands behind it: it is left open. The way towards the street, from where it was opened. */
+  host?: { x: number; z: number };
 }
 
 /** Leaves turn a little further than a right angle. */
@@ -109,9 +111,19 @@ export class Gates {
     return true;
   }
 
+  /** Leave those open behind which a car stands, so that it gets out. */
+  public leaveOpen(): void {
+    for (const g of this.list) {
+      if (!g.host || g.wanted) continue;
+      const mx = (g.a[0] + g.b[0]) / 2, mz = (g.a[1] + g.b[1]) / 2;
+      this.toggle(g, mx + g.host.x, mz + g.host.z);
+      g.swing = 1;
+    }
+  }
+
   public update(dt: number, x: number, z: number): void {
     for (const g of this.open) {
-      if (g.wanted && Math.hypot(g.wall.cx - x, g.wall.cz - z) > FORGOTTEN) this.toggle(g, x, z);
+      if (g.wanted && !g.host && Math.hypot(g.wall.cx - x, g.wall.cz - z) > FORGOTTEN) this.toggle(g, x, z);
     }
     for (const g of this.moving) {
       g.swing = THREE.MathUtils.clamp(g.swing + (g.wanted ? dt : -dt) * 1.8, 0, 1);

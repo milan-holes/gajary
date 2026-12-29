@@ -7,13 +7,13 @@ import { setSettings, settings } from '../settings';
  * kind counts only so much a day, and bad blood fades by itself.
  */
 export type Deed =
-  | 'mission' | 'custom' | 'pig' | 'fire' | 'wedding' | 'match' | 'duel' | 'dog' | 'rumour' | 'charm' | 'parents' | 'shake'
+  | 'mission' | 'custom' | 'pig' | 'fire' | 'wedding' | 'match' | 'duel' | 'dog' | 'rumour' | 'charm' | 'parents' | 'shake' | 'candle' | 'mass'
   | 'crime' | 'blow' | 'theft' | 'arrest' | 'drunk' | 'flowers' | 'rude';
 
 /** Points for one deed, and the most that kind counts for on one day. */
 export const WORTH: Record<Deed, { points: number; most: number }> = {
   mission: { points: 5, most: 15 }, custom: { points: 3, most: 9 }, pig: { points: 8, most: 8 }, fire: { points: 6, most: 6 }, wedding: { points: 4, most: 16 }, match: { points: 3, most: 6 },
-  duel: { points: 2, most: 6 }, dog: { points: 1, most: 2 }, rumour: { points: 3, most: 6 }, charm: { points: 2, most: 4 }, parents: { points: 6, most: 6 }, shake: { points: 0.5, most: 3 },
+  duel: { points: 2, most: 6 }, dog: { points: 1, most: 2 }, rumour: { points: 3, most: 6 }, charm: { points: 2, most: 4 }, parents: { points: 6, most: 6 }, shake: { points: 0.5, most: 3 }, candle: { points: 2, most: 4 }, mass: { points: 4, most: 4 },
   crime: { points: -4, most: 20 }, blow: { points: -3, most: 12 }, theft: { points: -2, most: 6 }, arrest: { points: -5, most: 10 }, drunk: { points: -3, most: 3 }, flowers: { points: -2, most: 6 }, rude: { points: -2, most: 6 },
 };
 /** Money of somebody who begins, and how far bad blood fades from one day to the next. */

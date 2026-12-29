@@ -130,6 +130,9 @@ describe('villagers', () => {
 
   it('turn their head to the player, but never like an owl', () => {
     const [p] = only([0, 3]);
+    // Whoever reads a message looks up at nobody
+    Object.assign(p.manner, { next: 99, doing: null });
+    p.soul!.kind = 'chatty';
     let most = 0;
     for (const yaw of [0, 1, 2, 3, 4, 5, 6]) {
       p.yaw = yaw;
