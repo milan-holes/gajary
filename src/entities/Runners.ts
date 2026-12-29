@@ -104,7 +104,8 @@ export class Runners {
       }
       const p = pts[seg], q = pts[seg + 1], len = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, side = (on.road.width / 2 + BESIDE) * dir;
       const at = this.world.resolveCircleCollision(on.x + ((q[1] - p[1]) / len) * side, on.z - ((q[0] - p[0]) / len) * side, 0.5);
-      if (this.world.roomAt(at.x, at.z)) continue;
+      // Pushed out of a wall on its far side, or still in it: they would never get out
+      if (this.world.roomAt(at.x, at.z) || Math.hypot(at.x - on.x, at.z - on.z) > on.road.width / 2 + BESIDE + 0.3 || this.world.resolveCircleCollision(at.x, at.z, 0.35).hit) continue;
       return { x: at.x, z: at.z, road: on.road, seg: dir > 0 ? seg : seg + 1, dir };
     }
     return null;
