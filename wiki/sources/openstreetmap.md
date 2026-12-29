@@ -2,7 +2,7 @@
 title: "Source: OpenStreetMap"
 type: source
 summary: "Extract of 2026-12-22 for Gajary: what is taken from it, licence, and how it is corrected."
-updated: 2026-12-26
+updated: 2026-12-29
 tracks: [scripts/gajary_osm_raw.json, scripts/gajary_osm_west.json, scripts/gajary_road_adjustments.json, scripts/gajary_osm_water.json]
 ---
 

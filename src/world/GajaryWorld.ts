@@ -10,6 +10,7 @@ import { Addresses } from './Addresses';
 import { MapIndex, MeshBucket, addBuilding, closestOnSegment, plateOf, pointInPolygon, type HouseFront } from './Footprint';
 import { buildBarriers, type AddWall } from './Fences';
 import { addFucoRoofs, ownRoof } from './Fuco';
+import { addSportovaRoofs, buildSportova, ownSaddle } from './Sportova';
 import { StaticScene } from './StaticScene';
 import { settings } from '../settings';
 import { tr } from '../i18n';
@@ -50,6 +51,7 @@ import type { Gates } from './Gates';
 /** POIs whose hero model already carries its own sign. */
 const HERO_SIGNED_POIS = new Set([
   'COOP Jednota',
+  'Kovian',
   'Slovenská pošta / Obecný úrad',
   'Pizzeria Kino',
   'DHZO Gajary',
@@ -928,9 +930,10 @@ export class GajaryWorld {
       const front = (b.street ? this.index.nearestRoad(b.cx, b.cz, 60, (r) => r.drivable && r.name === b.street) : null)
         ?? this.index.nearestRoad(b.cx, b.cz, 60, (r) => r.drivable && r.name !== '');
       addBuilding(b, front, buckets, (x, z) => { const o = this.index.buildingAt(x, z); return o !== null && o !== b; }, OWN_FRONT_IDS.has(b.id), ENTERABLE_IDS.has(b.id),
-        OWN_FRONT_IDS.has(b.id) ? ownFrontOf(this.mapData, b) : null, (x, z) => this.index.fenceNear(x, z, 0.35), ownRoof(b.id));
+        OWN_FRONT_IDS.has(b.id) ? ownFrontOf(this.mapData, b) : null, (x, z) => this.index.fenceNear(x, z, 0.35), ownRoof(b.id) || ownSaddle(b.id));
     }
     addFucoRoofs(this.mapData, buckets);
+    addSportovaRoofs(this.mapData, buckets);
 
     const t = this.textures;
     const mat = (map: THREE.Texture | null) =>
@@ -1178,6 +1181,7 @@ export class GajaryWorld {
       this.group.add(m);
     }, (x, z) => this.hills.at(x, z));
     buildSeenHouses(map, places, small, index, addWall);
+    buildSportova(map, places, small, this.group, addWall);
     buildSeenPlaces(map, places, small, this.textures, index, addWall, this.group);
     this.group.add(places.build(1), small.build(2, true));
   }

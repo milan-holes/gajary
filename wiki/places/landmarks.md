@@ -2,7 +2,7 @@
 title: "Landmarks"
 type: place
 summary: "Public buildings, shops and pubs: address, map id, what is special about them and how the game draws them."
-updated: 2026-12-27
+updated: 2026-12-29
 ---
 
 # Landmarks
@@ -27,7 +27,7 @@ updated: 2026-12-27
 | Kindergarten ([garden](../architecture/winter-and-night.md#kindergarten)) | Hlavná 147 | 69872187 | data |
 | Dom smútku, funeral hall | Levárska 19A | 7000002366 | rooms |
 | Stand; shed with tables; Matelko pub | [Stadium](stadium.md) | 69872391; 69872333; 7000001441 | rooms |
-| KOVIAN, s.r.o. | North end of Športová | 69872363, 69871286 | front, red and white totem at Športová 18 |
+| KOVIAN, s.r.o. | North end of Športová | 69872363, 69871286 | [front, flags and red totem](kovian-crossing.md) after pictures of 2026, another totem at Športová 18 |
 | Transformer tower Ts-1, red-brown | Záhradná, near 75 | 69871518, estimated | data and `SeenPlaces.ts` |
 | Company yard: gabions, digger, solar panels | Továrenská 15 | | `SeenPlaces.ts`, layout estimated |
 | Building supplies, store and shop | Levárska 94 | 904706072, 69870857 | data and signs |

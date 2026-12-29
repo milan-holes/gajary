@@ -27,7 +27,7 @@ Rain and snow take grip from the player's car: it starts, brakes and turns more 
 ## Traffic
 
 `updateTrafficAI` leads cars and riders to and fro along named streets. They aim at a point a few metres ahead in their lane, so they hold it on long straight pieces: cars in the middle of
-the right half, two-wheelers 0.7 m from the edge. A rider who meets something at the edge keeps to the middle for a while; only when that does not help do they
+the right half, two-wheelers 0.7 m from the edge. Beside a [traffic island](../places/kovian-crossing.md#traffic-and-the-island) both lanes run further out. A rider who meets something at the edge keeps to the middle for a while; only when that does not help do they
 turn back. Cars stop for a player nearby, riders only for one who stands in their way.
 
 At junctions `RoadNet` leads on: streets joined where they meet, dead ends left out, so that cars turn into other streets instead of turning round on the verge. They meet the other lane where the two lanes cross, brake before the

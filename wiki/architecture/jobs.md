@@ -17,7 +17,7 @@ tip follows the heat and the way. The bell of the house is the door: the custome
 
 ## Dustman
 
-- **Bins:** about 900 for 1267 addresses with a street, "almost each house" as the user wished: beside the carriageway, never on it, in a building or before a neighbour's gate. They are instanced and drawn within 130 m. They stand outside on Wednesdays from
+- **Bins:** about 900 for 1267 addresses with a street, "almost each house" as the user wished: beside the carriageway, never on it, on other asphalt, in a building or before a neighbour's gate. They are instanced and drawn within 130 m. They stand outside on Wednesdays from
   5 to 13 o'clock, and always during a round. The real days are **not known**: a guess.
 - **The lorry** (`GarbageTruck.ts`, vehicle kind `garbage`) has a lift at the back. It waits near the fire station (place a **guess**). It is an ordinary vehicle and can be stolen too.
 - **A round** is ten bins, each the nearest to the last (`chain`). Stop, get out, take the bin (one walks slower with it), hook it in at the back; the lift tips and shakes it. The mate Fero, an invented person, rides on the step and carries the empty bin back.

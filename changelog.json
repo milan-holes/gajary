@@ -116,7 +116,9 @@
     { "type": "feat", "sk": "Na cintoríne sa dá zapáliť sviečka na hrobe a položiť kvety.", "en": "At the cemetery you can light a candle on a grave and lay flowers." },
     { "type": "feat", "sk": "Baterka na noc: zapneš ju klávesom H alebo v batohu.", "en": "A torch for the night: switch it on with H or in the backpack." },
     { "type": "feat", "sk": "Po toho, koho zrazíš alebo zložíš, príde záchranka: siréna, dvaja záchranári, nosidlá a odvoz. Sanitka sa dá aj ukradnúť.", "en": "An ambulance comes for whoever you knock out or run over: siren, two paramedics, a stretcher and a ride. It can be stolen, too." },
-    { "type": "fix", "sk": "Pri kostole už cez deň nespia štyria opilci, ale najviac jeden.", "en": "No more four drunks asleep by the church during the day, one at most." }
+    { "type": "fix", "sk": "Pri kostole už cez deň nespia štyria opilci, ale najviac jeden.", "en": "No more four drunks asleep by the church during the day, one at most." },
+    { "type": "fix", "sk": "Križovatka na Športovej pri KOVIANe vyzerá ako naozaj: bytovka 38 s balkónmi, dom 36 s lososovým štítom, nová fasáda KOVIANu, červený ostrovček a obrubníky v čiernej a bielej.", "en": "The crossing on Športová by KOVIAN looks as it really does: the flats at 38 with their balconies, number 36 with its salmon gable, the new front of KOVIAN, the red island and black and white kerbs." },
+    { "type": "fix", "sk": "Bežci sa už nezasekávajú v múre pri kostole.", "en": "Runners no longer get stuck in the wall by the church." }
   ],
   "releases": [
     {

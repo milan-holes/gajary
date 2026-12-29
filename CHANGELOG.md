@@ -126,6 +126,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - The game no longer stutters on a computer while you move, and it takes much less memory.
 - Cars are parked in driveways and car parks, not in parks, walls or on pavements, and they stay on the street in bends.
 - No more four drunks asleep by the church during the day, one at most.
+- The crossing on Športová by KOVIAN looks as it really does: the flats at 38 with their balconies, number 36 with its salmon gable, the new front of KOVIAN, the red island and black and white kerbs.
+- Runners no longer get stuck in the wall by the church.
 
 ## 1.1.0 (2026-12-25)
 

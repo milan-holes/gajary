@@ -16,6 +16,7 @@ import { BUGGY, BUGGY_SEAT, BUGGY_WHEELS, buildBuggy, stripDown } from './Racers
 import { GARBAGE, garbageBody } from './GarbageTruck';
 import { veteran, type Veteran, type VeteranKind } from './Veterans';
 import { PADDOCK, onClay } from '../world/Autocross';
+import { lanesApart } from '../world/Islands';
 
 export type VehicleKind =
   | 'octavia' | 'felicia' | 'sport' | 'tractor' | 'police' | 'firetruck'
@@ -1717,8 +1718,9 @@ export class VehicleSystem {
 
     // Aim at a point a little way ahead in the right-hand lane; two-wheelers keep to the edge
     const beside = this.overtake(v, slower, own, dt, { road, bx, bz, ux, uz, gone });
-    const lane = beside ?? own;
     const reach = Math.max(gone, 0) + (v.spec.bike ? 3 + v.speed * 0.5 : 4.5 + v.speed * 0.5), ahead = Math.min(meet, reach), over = sharp || !next ? 0 : Math.max(0, reach - meet);
+    // An island in the middle pushes both lanes outwards
+    const lane = beside ?? own + lanesApart(bx + ux * ahead, bz + uz * ahead);
     const ax = bx + ux * ahead - uz * lane + vx * over, az = bz + uz * ahead + ux * lane + vz * over;
     let diff = Math.atan2(ax - v.x, az - v.z) - v.yaw;
     diff = Math.atan2(Math.sin(diff), Math.cos(diff));

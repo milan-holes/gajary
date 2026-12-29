@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { VehicleSystem, type Vehicle } from '../../src/entities/VehicleSystem';
 import { createTextureBundle } from '../../src/textures';
 import { pointInPolygon } from '../../src/world/Footprint';
+import { ISLANDS } from '../../src/world/Islands';
 import type { GajaryWorld } from '../../src/world/GajaryWorld';
 import { cellOf } from '../../src/world/StreetDetails';
 import { village } from './map';
@@ -57,4 +58,30 @@ describe('where cars are', () => {
     expect(far / all).toBeLessThan(0.002);
     for (const [v, m] of way) expect(m, v.spec.kind).toBeGreaterThan(300);
   }, 40_000);
+});
+
+describe('traffic island on Športová', () => {
+  const island = ISLANDS[0], road = () => world.mapData.roads.find((r) => r.id === 726923056)!;
+
+  it('has asphalt all round and nothing standing on it or on the carriageway', () => {
+    const asphalt = world.mapData.surfaces!.filter((s) => s.kind === 'asphalt');
+    for (const [x, z] of island.pts) expect(asphalt.some((s) => pointInPolygon(x, z, s.pts)), `${x} ${z}`).toBe(true);
+    const widened = asphalt.find((s) => pointInPolygon(island.x, island.z, s.pts))!;
+    for (const [x, z] of world.mapData.trees!) expect(pointInPolygon(x, z, widened.pts), `tree at ${x} ${z}`).toBe(false);
+  });
+
+  it.each([1, -1])('is passed on the right by cars, direction %i', (dir) => {
+    const r = road(), last = r.pts.length - 1, from = dir > 0 ? last - 6 : last - 1;
+    const [a, b] = [r.pts[from], r.pts[from + dir]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l;
+    fleet.vehicles.length = 0;
+    const v = fleet.spawnVehicle('octavia', a[0] - uz * 1.6, a[1] + ux * 1.6, Math.atan2(ux, uz), 0xffffff, 'MA-000AA');
+    Object.assign(v, { aiRoad: r, aiSegIdx: from, aiDir: dir });
+    let beside = 0;
+    for (let i = 0; i < 600 && v.aiRoad === r; i++) {
+      (fleet as unknown as { updateTrafficAI(car: Vehicle, dt: number): void }).updateTrafficAI(v, 1 / 30);
+      for (const c of corners(v)) expect(pointInPolygon(c[0], c[1], island.pts), `on the island at ${v.x.toFixed(1)} ${v.z.toFixed(1)}`).toBe(false);
+      if (Math.hypot(v.x - island.x, v.z - island.z) < 6) beside++;
+    }
+    expect(beside).toBeGreaterThan(5);
+  });
 });

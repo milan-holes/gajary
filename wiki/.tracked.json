@@ -51,7 +51,7 @@
  },
  "wiki/architecture/jobs.md": {
   "src/entities/GarbageTruck.ts": "149a22471bc68cbc",
-  "src/gameplay/jobs/Garbage.ts": "0d05417675a5d093",
+  "src/gameplay/jobs/Garbage.ts": "f81064db553b83d9",
   "src/gameplay/jobs/Job.ts": "6010289b35aa2e34",
   "src/gameplay/jobs/JobRules.ts": "95609d358c233129",
   "src/gameplay/jobs/Jobs.ts": "cea142f032e14ebc",
@@ -116,7 +116,7 @@
   "src/entities/Manners.ts": "4c2041dfa9c73d6c",
   "src/entities/Personality.ts": "6081443027fe3f5d",
   "src/entities/PlayerAndPeds.ts": "c16b71d66f2ad1c0",
-  "src/entities/Runners.ts": "8bded1f68892cf93",
+  "src/entities/Runners.ts": "7f760501b7aafb35",
   "src/entities/Stunts.ts": "d3d5cb7a04588555",
   "src/gameplay/Fight.ts": "2460a8abb96c2baa",
   "src/gameplay/Football.ts": "d6472c0298749e71",
@@ -194,7 +194,7 @@
   "src/entities/RoadNet.ts": "de6c60fd00900e6c",
   "src/entities/Tank.ts": "17271239ec3a44a4",
   "src/entities/VehicleModels.ts": "b5941c339b7d2191",
-  "src/entities/VehicleSystem.ts": "32d02f83a19cc211",
+  "src/entities/VehicleSystem.ts": "6494c093eec62941",
   "src/gameplay/Cannon.ts": "08bf3689368952f7",
   "src/gameplay/Taxi.ts": "9ba0ed9f8ca8fe65"
  },
@@ -230,10 +230,10 @@
   "src/world/Church.ts": "34aef05d7520a5ac",
   "src/world/Decorations.ts": "e1ce6a427f6898b6",
   "src/world/Fences.ts": "de8b599cf02f8d4a",
-  "src/world/Footprint.ts": "e0977d8f1600f4cd",
-  "src/world/GajaryWorld.ts": "fd02d283cbd7780d",
+  "src/world/Footprint.ts": "ac517636ae9632f3",
+  "src/world/GajaryWorld.ts": "977f92169165a5e6",
   "src/world/Hedge.ts": "fd6cf8f634b21963",
-  "src/world/HeroLandmarks.ts": "a7d23fe058f2a112",
+  "src/world/HeroLandmarks.ts": "9434d79f57ed1fc2",
   "src/world/HouseDetails.ts": "067fd5af1e0ba616",
   "src/world/Kit.ts": "19ed2551eb9baca7",
   "src/world/Lettering.ts": "c525da78436f348b",
@@ -255,18 +255,18 @@
   "scripts/lidar_buildings.py": "e2ce5cdbd8477339"
  },
  "wiki/data/map-format.md": {
-  "public/data/gajary-map.json": "1795d49e23088c36",
+  "public/data/gajary-map.json": "fb339ca3b7ddc32a",
   "src/types.ts": "6dde716231d231ae"
  },
  "wiki/data/pipeline.md": {
-  "scripts/build_gajary_map.py": "4fa9dfeef9bd0906",
+  "scripts/build_gajary_map.py": "05d3c3ef71d906c6",
   "scripts/check_buildings.py": "0f46c51c3e376f7c",
   "scripts/derive_aerial_attributes.py": "b418837fc04898b3",
   "scripts/derive_graves.py": "499e0b6270906fba",
   "scripts/extend_west.py": "d5f370ae45d28f09"
  },
  "wiki/data/plot-fences.md": {
-  "scripts/build_gajary_map.py": "4fa9dfeef9bd0906",
+  "scripts/build_gajary_map.py": "05d3c3ef71d906c6",
   "scripts/derive_plot_fences.py": "5658c70145822d58"
  },
  "wiki/data/ways-in.md": {
@@ -311,7 +311,7 @@
   "tests/unit/gates.test.ts": "b6070a30998d63e0",
   "tests/unit/ground.test.ts": "56def0837b7f6bd2",
   "tests/unit/jobs.test.ts": "042a588b5441cf99",
-  "tests/unit/lanes.test.ts": "9725d1b4169ed421",
+  "tests/unit/lanes.test.ts": "eca3277a2d25162e",
   "tests/unit/league.test.ts": "cd83b580e54a9257",
   "tests/unit/life.test.ts": "9ebf665d7d908a58",
   "tests/unit/manners.test.ts": "d5c356efbafd36bb",
@@ -383,6 +383,10 @@
   "src/gameplay/MarketRules.ts": "461360743db6c42c",
   "src/gameplay/Shows.ts": "63c2e25568d0cb07",
   "src/gameplay/Television.ts": "d83aef84caf0fd30"
+ },
+ "wiki/places/kovian-crossing.md": {
+  "src/world/Islands.ts": "7dc7cdc67de42cc1",
+  "src/world/Sportova.ts": "b4558838620e8219"
  },
  "wiki/places/landmarks.md": {},
  "wiki/places/morava.md": {
@@ -462,7 +466,7 @@
  "wiki/places/village-days.md": {
   "src/entities/Haircuts.ts": "212cf6fa63d05a28",
   "src/entities/Torch.ts": "af621a2d63c80792",
-  "src/gameplay/Ambulance.ts": "2338bec0b0d23b8c",
+  "src/gameplay/Ambulance.ts": "7b96cce9ca87b27d",
   "src/gameplay/AmbulanceRules.ts": "0ebbbd466927cf42",
   "src/gameplay/daily/Barber.ts": "84c4cfca581ce577",
   "src/gameplay/daily/Canteen.ts": "868f58a2675e785f",
@@ -489,7 +493,7 @@
   "scripts/gajary_osm_raw.json": "18414684ac0d7601",
   "scripts/gajary_osm_water.json": "bbcdacb059519572",
   "scripts/gajary_osm_west.json": "a99d2b3a0c3534bd",
-  "scripts/gajary_road_adjustments.json": "fd017cace2afcec0"
+  "scripts/gajary_road_adjustments.json": "4d988e3eb34b7072"
  },
  "wiki/sources/sounds.md": {
   "scripts/make_sounds.py": "77b3330c35c1b779",

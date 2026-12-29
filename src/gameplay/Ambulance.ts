@@ -5,6 +5,7 @@ import { join, paint, stick } from '../entities/Shapes';
 import type { Vehicle, VehicleSystem } from '../entities/VehicleSystem';
 import { tr } from '../i18n';
 import type { GajaryWorld } from '../world/GajaryWorld';
+import { lanesApart } from '../world/Islands';
 import { lineOf, pickUpWay, type Line } from './AmbulanceRules';
 import { Routes } from './Routes';
 
@@ -146,7 +147,7 @@ export class Ambulance {
   private drive(dt: number, me: { x: number; z: number }): void {
     const v = this.car!, road = this.road!, out = this.phase === 'leaving', end = out ? road.length : road.length - 5;
     const s = Math.sin(v.yaw), c = Math.cos(v.yaw);
-    let limit = FAST / (1 + 2.6 * Math.abs(road.bend(this.s + 3, this.s + 12))), lane = 1.5;
+    let limit = FAST / (1 + 2.6 * Math.abs(road.bend(this.s + 3, this.s + 12))), lane = 1.5 + lanesApart(v.x, v.z);
     limit = Math.min(limit, Math.sqrt(2 * 5.5 * Math.max(0, end - this.s)) + 0.4);
     const ahead = (x: number, z: number, speed: number, person: boolean) => {
       const on = (x - v.x) * s + (z - v.z) * c, left = (x - v.x) * c - (z - v.z) * s;

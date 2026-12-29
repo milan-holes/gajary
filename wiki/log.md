@@ -158,3 +158,7 @@ New page village-days. Lessons and lunch at the school, seven couples walking to
 ## [2026-12-29] code | FUČO Barber Studio after the user's pictures
 
 Door on Športová, gable, tower and colours in Fuco.ts; page village-days corrected.
+
+## [2026-12-29] decision | Crossing at Športová 38 after four pictures
+
+Places read by fitting the camera to known corners; KOVIAN, the island and the wider road are newer than the orthophoto of 2020. Runners start clear of walls.

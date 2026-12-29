@@ -11,6 +11,7 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-29, Športová 38:** the [crossing before KOVIAN](places/kovian-crossing.md) has to look as in the user's four pictures.
 - **2026-12-29, FUČO:** the [barber](places/village-days.md#fučo-barber-studio) has to look as in the user's three pictures, with the door on Športová.
 - **2026-12-29, days in the village:** [lunch and lessons](places/village-days.md) at the school, snowballs and snowmen, people walking to Sunday mass, FUČO Barber Studio in place of a grocery that is gone, candles and flowers on graves, a torch, an ambulance for
   whoever is knocked down, a muscleman in a tank top as a character, and one drunk at most by the church in the daytime.

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BIN_COLOURS, REAR, binBody } from '../../entities/GarbageTruck';
+import { pointInPolygon } from '../../world/Footprint';
 import { Humanoid, villagerLook } from '../../entities/Humanoid';
 import type { Speech } from '../../entities/PlayerAndPeds';
 import type { Vehicle } from '../../entities/VehicleSystem';
@@ -71,6 +72,8 @@ export class Garbage {
       for (const side of [2.2, -2.2, 3.6, -3.6, 0]) {
         const x = r.x + nx * off - nz * side, z = r.z + nz * off + nx * side;
         if (off > r.d - 0.5 || world.index.buildingAt(x, z, 0.4) || world.resolveCircleCollision(x, z, 0.4).hit || cars.some((v) => Math.hypot(v.x - x, v.z - z) < 2.8) || out.some((b) => Math.abs(b.x - x) < 1 && Math.abs(b.z - z) < 1)) continue;
+        // Nor on asphalt beside it
+        if (world.mapData.surfaces?.some((s) => s.kind === 'asphalt' && pointInPolygon(x, z, s.pts))) continue;
         // Not in the middle of another street
         const other = world.index.nearestRoad(x, z, 5, (q) => q.drivable && q !== r.road, 0.3);
         if (other) continue;

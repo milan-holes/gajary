@@ -25,6 +25,7 @@ tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, 
 | Roadblocks | Barriers, cones and boards at the edge of the map | `RoadBlocks.ts` |
 | Photographed houses | Walls of single houses on 1. mája and Mládežnícka as the pictures show them | `SeenHouses.ts` |
 | FUČO | Roofs of the corner row, tower, letters and door of the [barber](../places/village-days.md#fučo-barber-studio); `addBuilding` leaves these roofs out | `Fuco.ts` |
+| Crossing before KOVIAN | Fronts, saddle roofs that are not even, island, painted kerbs, totem and flags [on Športová](../places/kovian-crossing.md); `addBuilding` leaves the roofs of `SADDLES` out | `Sportova.ts`, `Islands.ts` |
 | Single places | What street or aerial photos show at one spot: signs, transformer tower, company yard, gazebo, decorated bicycles | `SeenPlaces.ts` |
 | Service zones, ramps, packages | Gameplay points | `GajaryWorld.ts` |
 

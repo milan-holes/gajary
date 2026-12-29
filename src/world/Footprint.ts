@@ -715,7 +715,7 @@ export function addBuilding(
           for (const [w, o, colour] of [[0.42, 0.03, CAP], [0.34, 0.045, GLASS]] as const) panel(c - w, c + w, 1.24 - w * 0.2, 1.24 + w * 1.5, o, colour);
         }
       }
-      if (!party && b.kind === 'industrial' && len > 3.4 && b.h > 2.2) {
+      if (!party && b.kind === 'industrial' && b.blank !== 'all' && len > 3.4 && b.h > 2.2) {
         const n = Math.max(1, Math.round(len / 5.2)), top = b.h - Math.min(0.7, (b.h - 1.8) * 0.5);
         for (let k = 0; k < n; k++) {
           const l = ((k + 0.5) / n - 0.5) * len;
@@ -937,7 +937,8 @@ function addCutRoof(b: BuildingData, n: number, w: number[], ring: Pt[], edge: P
   // wing, so they follow the roof as far as it reaches, not only to the wing's own edge.
   const from = w[9] & 1 ? -0.06 : -o, to = length + (w[9] & 2 ? 0.06 : o);
   ring.forEach((p, i) => {
-    const a = local(p), c = local(ring[(i + 1) % ring.length]);
+    const q = ring[(i + 1) % ring.length], a = local(p), c = local(q), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+    const own = gableTone(b, -(q[1] - p[1]) / l, (q[0] - p[0]) / l) ?? wall;
     const lerp = (t: number): Pt => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t];
     const stops = [0, 1];
     const cross = (fa: number, fc: number) => { if ((fa < 0) !== (fc < 0)) stops.push(fa / (fa - fc)); };
@@ -956,7 +957,7 @@ function addCutRoof(b: BuildingData, n: number, w: number[], ring: Pt[], edge: P
       if (m[0] < from - 1e-3 || m[0] > to + 1e-3 || Math.abs(m[1]) > span + o) continue;
       const [ye, yf] = [Math.max(0, height(e) + 0.025), Math.max(0, height(f) + 0.025)];
       if (Math.max(ye, yf) < 0.04) continue;
-      out.plain.quad(world(e, 0), world(f, 0), world(f, yf), world(e, ye), Math.hypot(f[0] - e[0], f[1] - e[1]) / WINDOW_BAY, 0.5, 0.9, wall);
+      out.plain.quad(world(e, 0), world(f, 0), world(f, yf), world(e, ye), Math.hypot(f[0] - e[0], f[1] - e[1]) / WINDOW_BAY, 0.5, 0.9, own);
     }
   });
   // Ends of the roof that stand inside the outline get their own gable (or high wall, on a lean-to)
