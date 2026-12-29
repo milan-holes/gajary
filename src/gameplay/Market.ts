@@ -65,6 +65,8 @@ export class Market {
     });
     const person = (seed: number, a: number, b: number, turn: number, talks: number, apron?: number) => {
       const look = villagerLook(seed), body = new Humanoid(apron === undefined ? look : { ...look, accent: apron, lower: look.build === 'f' ? 'skirt' : 'trousers' });
+      // Warm clothes yes, but under the roof of the stall nobody needs an umbrella
+      body.outside = body.handsFull = true;
       const at = place(a, b), y = this.world.floorHeight(at.x, at.z), yaw = MARKET.yaw + turn;
       body.root.position.set(at.x, y, at.z);
       body.root.rotation.y = yaw;

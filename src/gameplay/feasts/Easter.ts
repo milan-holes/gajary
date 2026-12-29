@@ -1,4 +1,5 @@
 import { gendered } from '../../entities/Characters';
+import type { Pedestrian } from '../../entities/PlayerAndPeds';
 import { basket, inKroj, whip } from '../../entities/Kroj';
 import { Humanoid, villagerLook } from '../../entities/Humanoid';
 import { tr } from '../../i18n';
@@ -27,7 +28,7 @@ export function pickHouses(doors: { x: number; z: number; gate: boolean }[], fro
 /** Easter Monday: boys with willow whips go from house to house. Everything is done gently and ends with painted eggs. */
 export class Easter extends Scene {
   public readonly calls: Call[];
-  /** The player's own whip, plaited of willow, in the hand as long as there are houses to call at. */
+  /** The player's own whip, plaited of willow, in the hand all through the morning. */
   private armed = false;
   /** Seconds by the houses until the player is told about the whip, once. */
   private tell = 4;
@@ -68,10 +69,10 @@ export class Easter extends Scene {
 
   protected step(dt: number, _hour: number, me: { x: number; z: number }): void {
     this.wait = Math.max(0, this.wait - dt);
-    const { peds } = this.host, close = this.calls.some((c) => c.girl && Math.hypot(c.x - me.x, c.z - me.z) < (this.armed ? 60 : 32)) && !peds.state.inVehicle;
-    if (close !== this.armed) this.arm(close);
+    const { peds } = this.host, close = this.calls.some((c) => c.girl && Math.hypot(c.x - me.x, c.z - me.z) < 32), free = !peds.state.inVehicle && !peds.swimming;
+    if (free !== this.armed) this.arm(free);
     // Only once one has been there a moment: arriving, or waking at the health centre, has a message of its own
-    if (close && this.tell > 0 && !this.visited && (this.tell -= dt) <= 0) this.host.banner(tr('MÁŠ KORBÁČ!', 'YOU HAVE A KORBÁČ!'), tr('Upletený z vŕbového prútia. Choď k dievčatám pred domom a šibaj!', 'Plaited of willow twigs. Go to the girls at the door and swish!'), 3600);
+    if (close && free && this.tell > 0 && !this.visited && (this.tell -= dt) <= 0) this.host.banner(tr('MÁŠ KORBÁČ!', 'YOU HAVE A KORBÁČ!'), tr('Upletený z vŕbového prútia. Choď k dievčatám pred domom a šibaj!', 'Plaited of willow twigs. Go to the girls at the door and swish!'), 3600);
     for (const c of this.calls) {
       c.fun = Math.max(0, c.fun - dt);
       if (!c.girl) continue;
@@ -83,6 +84,17 @@ export class Easter extends Scene {
   private arm(on: boolean): void {
     this.armed = on;
     this.host.peds.hold(on ? whip() : null);
+  }
+
+  /** Somebody walking by, in front of the player. Children and whoever is angry are left alone. */
+  private passerby(x: number, z: number, yaw: number): Pedestrian | null {
+    let best = 2.6, found: Pedestrian | null = null;
+    for (const p of this.host.peds.everybody()) {
+      const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz);
+      if (p.child || p.role !== 'villager' || p.mood !== 'calm' || p.knockedDown > 0 || !p.mesh.visible || d >= best || (d > 0.6 && (dx * Math.sin(yaw) + dz * Math.cos(yaw)) / d < 0.4)) continue;
+      [best, found] = [d, p];
+    }
+    return found;
   }
 
   /** The nearest girl in front of the player. With the whip in hand she comes before anybody else there: a fist is not what one came for. */
@@ -98,28 +110,71 @@ export class Easter extends Scene {
     return found;
   }
 
-  public swinging(x: number, z: number, yaw: number): Hint | null {
-    return this.inReach(x, z, yaw) ? { use: 'whip', text: tr('Šibať korbáčom', 'Swish the korbáč') } : null;
+  public swinging(): Hint | null {
+    return this.armed && !this.fighting() ? { use: 'whip', text: tr('Šibať korbáčom', 'Swish the korbáč') } : null;
   }
 
   public swing(x: number, z: number, yaw: number): boolean {
+    // On this morning nobody hits with the fist, unless somebody else has begun
+    if (!this.armed || this.fighting()) return false;
+    if (this.wait > 0) return true;
     const hit = this.inReach(x, z, yaw);
-    if (!hit) return false;
-    if (this.wait <= 0) this.lash(hit.call, hit.girl);
+    if (hit) {
+      this.lash(hit.call, hit.girl);
+      return true;
+    }
+    const p = this.passerby(x, z, yaw);
+    this.swish(p ? Math.atan2(p.x - x, p.z - z) : yaw);
+    this.host.sound('swish');
+    if (p) this.meet(p);
     return true;
   }
 
-  /** One swish at the skirt. Nobody is hurt, and nobody calls the police for it. */
-  private lash(c: Call, girl: Actor): void {
-    const { peds } = this.host, { x, z } = peds.state;
+  /** Somebody is angry with the player, or another player stands before them: then fists are fists. */
+  private fighting(): boolean {
+    const { peds } = this.host;
+    return peds.underAttack || peds.rivals.some((r) => Math.hypot(r.x - peds.state.x, r.z - peds.state.z) < 3);
+  }
+
+  /** The arm with the whip. */
+  private swish(yaw: number): void {
+    const { peds } = this.host;
     this.wait = PAUSE;
     let t = 0, last = -1;
-    peds.state.yaw = Math.atan2(girl.x - x, girl.z - z);
-    peds.act = { left: PAUSE, pose: (body, time) => {
+    peds.state.yaw = yaw;
+    peds.act = { left: PAUSE, walking: true, pose: (body, time) => {
       t += last < 0 ? 0 : (time - last) / PAUSE;
       last = time;
       body.swish(t);
     } };
+  }
+
+  /** Women thank for it with an egg, once each; men find it funny. Nobody is hurt or angry. */
+  private meet(p: Pedestrian): void {
+    const { peds } = this.host, n = this.met.size;
+    this.host.sound('lash');
+    p.yaw = Math.atan2(peds.state.x - p.x, peds.state.z - p.z);
+    if (p.body.style.build === 'm') {
+      peds.speak(p, [tr('Mňa nie! Choď za dievčatami!', 'Not me! Go and find the girls!'), tr('Pomýlil sa ti kalendár? Chlapi sa nešibú!', 'Mixed up your calendar? Men are not whipped!')][n % 2]);
+      return;
+    }
+    this.host.sound('squeal');
+    const first = !this.met.has(p);
+    this.met.add(p);
+    peds.speak(p, first ? [tr('Jáj! Budem zdravá celý rok! Tu máš vajíčko.', 'Ow! I shall be healthy all year! Here is an egg.'), tr('Ihíí! Konečne niekto! Na, koláč.', 'Eek! At last somebody! Here, some cake.')][n % 2]
+      : tr('Už som vyšibaná dosť!', 'I have been whipped enough!'));
+    if (!first) return;
+    this.host.earn(1);
+    this.host.banner(tr('MAĽOVANÉ VAJCE', 'A PAINTED EGG'), '+ €1', 1600);
+  }
+
+  /** Women in the street who have had theirs. */
+  private readonly met = new Set<Pedestrian>();
+
+  /** One swish at the skirt. Nobody is hurt, and nobody calls the police for it. */
+  private lash(c: Call, girl: Actor): void {
+    const { peds } = this.host, { x, z } = peds.state;
+    this.swish(Math.atan2(girl.x - x, girl.z - z));
     if (c.lashes >= ENOUGH) {
       if (c.mother) this.say(c.mother, tr('No, už stačilo! Choďte aj k susedom!', 'Now, that is enough! Go and see the neighbours too!'));
       return;
@@ -195,6 +250,7 @@ export class Easter extends Scene {
   public close(): void {
     if (this.armed) this.arm(false);
     super.close();
+    this.met.clear();
     for (const c of this.calls) Object.assign(c, { done: false, fun: 0, lashes: 0, boys: [], girl: null, sister: null, mother: null });
   }
 }

@@ -53,6 +53,7 @@ function spread(all: Pitch[]): Pitch[] {
 
 /** Men and women with rods who sit at a pond by day; once it is frozen they sit on the ice at holes. The places, the gear and the talk are invented. */
 export class Anglers extends DailyScene {
+  protected override readonly outdoor = true;
   public readonly pitches: Pitch[];
 
   constructor(host: DailyHost, private readonly water: AreaData, private readonly ice: boolean, rinks: readonly Rink[]) {

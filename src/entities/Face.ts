@@ -245,12 +245,12 @@ function hairline(a: number, front: number, temples: number, nape: number): numb
 }
 
 /** Hair and beard for those who stand close. */
-export function hairPieces(l: Look, blob: Blob, b: Bones): THREE.BufferGeometry[] {
+export function hairPieces(l: Look, blob: Blob, b: Bones, hat = false): THREE.BufferGeometry[] {
   const f = features(l), hair = new THREE.Color(l.hair), skin = new THREE.Color(l.skin), female = l.build === 'f', parts: THREE.BufferGeometry[] = [], pick = Math.floor((f.nose * 971 + f.jaw * 577) * 10) % 4;
   const strands = (out: THREE.Color, along: number, across: number): THREE.Color => out.copy(hair).multiplyScalar(0.98 + noise(across, along) * 0.24);
   const style = l.hairStyle;
   if (style !== 'scarf') {
-    const cut: Cut = female ? (style === 'short' ? (['fringe', 'part'] as const)[pick % 2] : 'part') : (['crop', 'part', 'back', 'fringe'] as const)[pick], bald = style === 'bald', cap = style === 'cap', long = style === 'long', bun = style === 'bun';
+    const cut: Cut = female ? (style === 'short' ? (['fringe', 'part'] as const)[pick % 2] : 'part') : (['crop', 'part', 'back', 'fringe'] as const)[pick], bald = style === 'bald', cap = style === 'cap' || hat, long = style === 'long', bun = style === 'bun';
     const front = (female ? 1.727 : 1.723) + (female ? 0 : f.old * 0.012) - (cut === 'fringe' && !cap ? 0.022 : 0), side = pick % 2 ? 1 : -1;
     const depthAt = bald ? 0.005 : cut === 'crop' ? 0.0055 : bun ? 0.008 : cut === 'back' ? 0.013 : 0.0145;
     parts.push(layer(f, b, every(1.787, female && style === 'short' ? 1.585 : 1.592, 0.0048), (y, a) => {

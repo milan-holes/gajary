@@ -197,7 +197,7 @@ export class PlayerAndPeds {
   public carrying: 'box' | 'bin' | null = null;
   public perched: ((body: Humanoid, time: number) => void) | null = null;
   /** Dances, pushes or weeps for so many seconds; the first step ends it. */
-  public act: { pose: (body: Humanoid, time: number) => void; left: number } | null = null;
+  public act: { pose: (body: Humanoid, time: number) => void; left: number; walking?: boolean } | null = null;
   /** Slide tackle or celebration on the pitch. */
   private stunt: { what: Stunt; t: number; yaw: number } | null = null;
   /** Sways and walks in curves, 0 … 1. */
@@ -246,7 +246,7 @@ export class PlayerAndPeds {
       animTime: 0,
     };
 
-    this.body.setDetail(true);
+    this.body.setDetail(true, true);
     this.playerMesh.position.set(this.state.x, 0, this.state.z);
     this.group.add(this.playerMesh);
 
@@ -260,11 +260,15 @@ export class PlayerAndPeds {
   /** Whatever the player has been turned into; laid over their own look until it is taken away again. */
   public guise: Partial<Look> | null = null;
 
+  /** In the colours of the club or turned into something else: no winter clothes over that. */
+  private costume = false;
+
   /** The player picked another character: same place, new body. */
   public changePlayer(kit?: Partial<Look>): void {
     const old = this.body;
     this.body = new Humanoid({ ...hero().look, ...kit, ...this.guise });
-    this.body.setDetail(true);
+    this.costume = Boolean(kit ?? this.guise);
+    this.body.setDetail(true, true);
     this.body.root.position.copy(old.root.position);
     this.body.root.rotation.copy(old.root.rotation);
     this.body.root.visible = old.root.visible;
@@ -688,7 +692,7 @@ export class PlayerAndPeds {
     return target<Pedestrian | Guest | Rival>(this.state, [...[...this.everybody()].filter((p) => !p.child), ...guests, ...this.rivals], reach);
   }
 
-  private *everybody(): Iterable<Pedestrian> {
+  public *everybody(): Iterable<Pedestrian> {
     for (const p of this.others) if (p.mesh.visible) yield p;
     for (let i = 0; i < Math.min(this.peds.length, settings.people); i++) if (this.peds[i].mesh.visible) yield this.peds[i];
   }
@@ -840,6 +844,9 @@ export class PlayerAndPeds {
     this.playerMesh.visible = true;
 
     const { state } = this;
+    this.body.outside = !this.costume && this.world.roomAt(state.x, state.z) === null;
+    this.body.handsFull = this.fists > 0 || this.arms.busy || Boolean(this.held ?? this.rod ?? this.carrying ?? this.skates ?? this.act ?? this.glide) || this.faceCamera || this.inAir || this.depth > 0.3 || this.dribbling;
+    this.body.setDetail(true);
     if (this.down > 0 || this.captive || this.perch || this.bed || this.chair) this.stunt = null;
     if (this.down > 0) return this.lie(dt);
     if (this.captive && this.led(dt)) return;
@@ -986,9 +993,9 @@ export class PlayerAndPeds {
     else if (this.staggered > 0) this.body.hurt(this.staggered / this.reeling, this.hitBy);
     else if (this.kicking > 0) this.body.kick(1 - this.kicking / 0.32);
     else if (this.carrying) this.body.carry(this.carrying);
-    else if (this.act && len < 0.05 && !this.inAir) this.act.pose(this.body, this.clock);
+    else if (this.act && (len < 0.05 || this.act.walking) && !this.inAir) this.act.pose(this.body, this.clock);
     else if (this.fists > 0 && len < 0.05) this.body.guard(this.clock);
-    if (this.act && ((this.act.left -= dt) <= 0 || len > 0.05)) this.act = null;
+    if (this.act && ((this.act.left -= dt) <= 0 || (len > 0.05 && !this.act.walking))) this.act = null;
 
     this.playerMesh.position.set(state.x, state.y + (this.skates ? BLADE : 0), state.z);
     this.playerMesh.rotation.set(0, state.yaw, this.drunk * Math.sin(this.clock * 1.7) * 0.12);
@@ -1145,6 +1152,8 @@ export class PlayerAndPeds {
     if (p.mesh.visible !== shown) p.mesh.visible = shown;
     // Out of sight they only take a step now and then
     if (!present || p.gone || (!shown && (this.tick + i) % 6)) return;
+    if (!p.guest) p.body.outside = p.role !== 'officer' && !p.bed;
+    p.body.handsFull = p.mood !== 'calm' || p.fleeing > 0 || p.jog !== null || p.child;
     if (shown) p.body.setDetail(seen < 13);
     const dt = shown ? step : step * 6;
     if (p.saying > 0) p.saying -= dt;

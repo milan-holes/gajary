@@ -79,6 +79,9 @@ describe('the game', () => {
   it('a punched villager minds, and the police hear of it', async () => {
     const r = await page.evaluate(() => {
       const g = window.game, s = g.playerPeds.state;
+      // A new game begins on Easter morning, when there is a whip in the hand instead of a fist
+      g.dayNight.set(13.5);
+      window.pass(0.2);
       const v = g.playerPeds.peds.find((p) => p.role === 'villager' && p.mood === 'calm' && !p.knockedDown)!;
       Object.assign(s, { x: v.x + 0.9, z: v.z });
       window.pass(0.05);

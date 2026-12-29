@@ -6,6 +6,7 @@
  * spelling; the written `u` for hard `l` (byua, huava) follows those sources. A native speaker has not read it.
  */
 const WORDS = `
+dievčatami=dzífčatama pomýlil=popletu budem=budem
 pentia=pentija kolieskové=kolečkové salto=salto sliepky=slepice strechou=strechú nelieta=nelítá starosti=starosci letí=lecí kopnutie=kopnucí fotí=fotí pristáť=pristát ospravedlnenie=omuuva batéria=baterka signál=signál slabý=suabý bližšie=blíž slabá=suabá
 víťaz=vícez zavrel=zavreu prehodil=prehodziu prehodila=prehodziua prievan=prúvan osemdesiat=osmdesát obloženie=obuožení hodiť=hodzit prstom=prstem šípkami=šipkama prehral=prohráu ziskom=ziskem stratou=strátú dlh=duh šťastie=ščescí dvadsaťjeden=dvacetjeden
 prebral=prebrau prebrala=prebraua zarobil=vydzeuau svojom=svojem beriem=beru pustiť=puscit desiatka=desítka platia=puacá dolník=dolník začiatku=začátku rovnakom=stejném prevziať=prevzít stola=stoua decká=dzecka suchom=suchém pusť=pusc ollie=ollie manual=manual

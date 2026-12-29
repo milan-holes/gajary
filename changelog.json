@@ -101,7 +101,12 @@
     { "type": "feat", "sk": "U Čermáka sa hrá oko o peniaze. Kto má 21, môže prevziať bank.", "en": "Oko for money at U Čermáka. Whoever has 21 may take over the bank." },
     { "type": "feat", "sk": "Sedmové karty vyzerajú ako naozajstné: ročné obdobia na esách, králi na koňoch, Viliam Tell ako žaluďový horník.", "en": "The sedmové karty look like the real ones: seasons on the aces, kings on horseback, William Tell as the horník of acorns." },
     { "type": "feat", "sk": "Ľudia majú skutočné tváre: každý inú, žmurkajú, pozerajú sa po tebe a pri reči hýbu ústami.", "en": "People have real faces: everybody their own, they blink, look at you and move their mouths when they speak." },
-    { "type": "feat", "sk": "Hra sa teraz spúšťa po slovensky. Záhoráčtina a angličtina sú v nastaveniach.", "en": "The game now starts in Slovak. The dialect of Záhorie and English are in the settings." }
+    { "type": "feat", "sk": "Hra sa teraz spúšťa po slovensky. Záhoráčtina a angličtina sú v nastaveniach.", "en": "The game now starts in Slovak. The dialect of Záhorie and English are in the settings." },
+    { "type": "fix", "sk": "Hra na počítači pri pohybe neseká a berie podstatne menej pamäte.", "en": "The game no longer stutters on a computer while you move, and it takes much less memory." },
+    { "type": "fix", "sk": "Autá parkujú vo dvoroch za bránou a na parkoviskách, nie v parku, v múre či na chodníku, a v zákrutách ostávajú na ceste.", "en": "Cars are parked in driveways and car parks, not in parks, walls or on pavements, and they stay on the street in bends." },
+    { "type": "feat", "sk": "Na šibačku máš korbáč stále v ruke a namiesto pästí ním šibeš, aj ženy na ulici.", "en": "At Easter you keep the korbáč in your hand and swish it instead of using your fists, at women in the street as well." },
+    { "type": "feat", "sk": "Keď prší, ľudia vytiahnu dáždniky.", "en": "People take out umbrellas when it rains." },
+    { "type": "feat", "sk": "Keď sneží, ľudia si oblečú bundy, čiapky, šály a rukavice. Ty tiež.", "en": "When it snows, people put on jackets, hats, scarves and gloves. So do you." }
   ],
   "releases": [
     {

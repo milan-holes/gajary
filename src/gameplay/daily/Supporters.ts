@@ -40,6 +40,7 @@ const JOY = 6;
  * at a goal for Gajary, and a few have come with the guests. How many come is a guess.
  */
 export class Supporters extends DailyScene {
+  protected override readonly outdoor = true;
   /** The benches fill at the whistle, wherever the player is. */
   public readonly sudden = true;
   private fans: Fan[] = [];
@@ -71,6 +72,8 @@ export class Supporters extends DailyScene {
     const body = new Humanoid({ ...look, ...(shirt ? { top: guest ? GREY : i % 2 ? BLUE : RED, accent: guest ? ORANGE : i % 2 ? RED : BLUE } : {}) });
     if (ultra || i % 2 === 0) body.attach('spine', guest ? scarf(ORANGE, GREY) : scarf(BLUE, RED));
     const a = this.actor(body, seat.x, seat.z, seat.yaw, 'stand', seat.y);
+    // Under the roof of the stand
+    body.handsFull = true;
     if (ultra && i % 4 === 1) body.hold(flag());
     if (ultra && i % 9 === 4) body.attach('spine', drum());
     this.fans.push({ a, seat, guest, ultra, late: this.full && i % 5 !== 0 });

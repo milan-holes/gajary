@@ -202,7 +202,7 @@ export class Manners {
         m.next = 6 + Math.random() * 10;
         if (p.saying <= 0 && Math.random() < 0.3) this.speak(p, say(MANNERS.rain()));
       }
-      return { yaw: null, speed: p.speed * 1.7 };
+      return { yaw: null, speed: p.speed * (p.body.dry ? 1.15 : 1.7) };
     }
     if (p.idle > 0.5 && m.next <= 0 && !m.doing) {
       m.next = 1.5 + Math.random() * 5;
@@ -217,7 +217,7 @@ export class Manners {
     if (!soul) return;
     const c = CHARACTERS[soul.kind], calm = this.free(p);
     // The way they hold themselves while they stroll; whoever runs swings the arms
-    const habit = calm && !m.doing && speed > 0.2 && speed < 2.4 ? (this.rain && p.body.style.hairStyle !== 'cap' ? 'cover' : c.stroll) : null;
+    const habit = calm && !m.doing && speed > 0.2 && speed < 2.4 ? (this.rain && !p.body.dry && p.body.style.hairStyle !== 'cap' ? 'cover' : c.stroll) : null;
     m.held += ((habit ? 1 : 0) - m.held) * Math.min(1, dt * 4);
     if (soul.old) body.gesture({ spine: [0.13, 0, 0] }, 0.8);
     if (habit && m.held > 0.02) body.gesture(gesture(habit, p.phase * 0.3), m.held * 0.92);

@@ -61,7 +61,7 @@ export class Beer {
     this.peds.chair = { x: mine.x, z: mine.z, y: FLOOR, yaw: mine.yaw, sip: 0 };
     this.guests = theirs.map((seat, i) => {
       const body = new Humanoid(GUESTS[i]);
-      body.setDetail(true);
+      body.setDetail(true, true);
       body.root.position.set(seat.x, FLOOR, seat.z);
       body.root.rotation.y = seat.yaw;
       this.group.add(body.root);

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { climate, umbrella, WET } from './Climate';
 import type { Part } from './Gestures';
 import { groove, type Pose } from './Moves';
 import type { Move } from '../gameplay/Fight';
@@ -203,7 +204,19 @@ export type Blob = typeof blob;
 
 const shade = (c: THREE.Color, k: number) => c.clone().multiplyScalar(k);
 
-function buildGeometry(l: Look): THREE.BufferGeometry {
+/** Dressed for snow: jacket, long trousers, boots; hat, scarf and gloves are added in `buildGeometry`. */
+export function wrapped(l: Look): Look {
+  return {
+    ...l, sleeves: 'long', lower: l.lower === 'skirt' ? 'skirt' : 'trousers', girth: Math.min(1.4, l.girth + 0.07), hairStyle: l.hairStyle === 'cap' ? 'short' : l.hairStyle,
+    top: new THREE.Color(l.top).lerp(new THREE.Color(0x2c3038), 0.28).getHex(), shoes: 0x2a2320, trim: undefined, socks: undefined,
+  };
+}
+
+/** Colours of knitted hats and scarves. */
+const WOOL = [0xb3262e, 0x24406e, 0xe6dfd0, 0x3a5f43, 0xc98a2b, 0x5a5f68, 0x7a3b6b];
+
+/** `warm`: with a knitted hat, scarf and gloves. */
+function buildGeometry(l: Look, warm = false): THREE.BufferGeometry {
   const skin = new THREE.Color(l.skin);
   const hair = new THREE.Color(l.hair);
   const top = new THREE.Color(l.top);
@@ -256,7 +269,7 @@ function buildGeometry(l: Look): THREE.BufferGeometry {
   // Hair, headgear, beard
   const crown = (c: THREE.Color, k: number, from: number, lift = 0) =>
     blob(B.head, c, 0, 1.688 + lift, -0.006, 0.0775 * k, 0.1 * k, 0.1 * k, { seg: 26, theta: [0, from], rot: [-0.36, 0, 0] });
-  if (!coarse) parts.push(...hairPieces(l, blob, { head: B.head, lids: B.lids, gaze: B.gaze, jaw: B.jaw }));
+  if (!coarse) parts.push(...hairPieces(l, blob, { head: B.head, lids: B.lids, gaze: B.gaze, jaw: B.jaw }, warm));
   else if (l.hairStyle === 'bald') {
     parts.push(blob(B.head, hair, 0, 1.66, -0.03, 0.0785, 0.045, 0.076, { seg: 14, phi: [Math.PI, Math.PI], theta: [0.9, 1.3] }));
   } else if (l.hairStyle !== 'scarf') {
@@ -314,16 +327,17 @@ function buildGeometry(l: Look): THREE.BufferGeometry {
       A(0.86, 0.247, 0.025, skin, up, lo, 1),
     ], 12));
     // Hands with thumb and curled fingers
+    const hand = warm ? new THREE.Color(0x2b2d33) : skin;
     parts.push(
-      blob(lo, skin, s * 0.248, 0.832, 0.004, 0.019, 0.046, 0.037, { seg: 10 }),
-      blob(lo, shade(skin, 0.96), s * 0.243, 0.785, 0.009, 0.0165, 0.036, 0.032, { seg: 8, rot: [-0.25, 0, 0] }),
-      blob(lo, skin, s * 0.238, 0.828, 0.04, 0.0105, 0.032, 0.0125, { seg: 8, rot: [-0.45, 0, 0] })
+      blob(lo, hand, s * 0.248, 0.832, 0.004, 0.019, 0.046, 0.037, { seg: 10 }),
+      blob(lo, shade(hand, 0.96), s * 0.243, 0.785, 0.009, 0.0165, 0.036, 0.032, { seg: 8, rot: [-0.25, 0, 0] }),
+      blob(lo, hand, s * 0.238, 0.828, 0.04, 0.0105, 0.032, 0.0125, { seg: 8, rot: [-0.45, 0, 0] })
     );
 
     // Legs
     const th = s > 0 ? B.thighL : B.thighR;
     const sh = s > 0 ? B.shinL : B.shinR;
-    const knee = l.lower === 'trousers' ? bottoms : skin;
+    const knee = l.lower === 'trousers' ? bottoms : warm ? new THREE.Color(0x2b2d33) : skin;
     const lowerCol = l.socks === undefined ? knee : new THREE.Color(l.socks);
     const loose = l.lower === 'trousers' ? 1 : 0.82;
     const L = (y: number, x: number, r: number, color: THREE.Color, a: number, b: number, w: number, z = 0): Ring => ({
@@ -352,6 +366,16 @@ function buildGeometry(l: Look): THREE.BufferGeometry {
       blob(sh, shoes, s * 0.098, 0.045, 0.062, 0.042, 0.035, 0.104, { seg: 12 }),
       blob(sh, shoes, s * 0.096, 0.06, -0.018, 0.04, 0.05, 0.055, { seg: 12 })
     );
+  }
+
+  if (warm) {
+    const n = Math.abs(l.top ^ (l.hair >> 3) ^ Math.round(l.height * 100)), wool = new THREE.Color(WOOL[n % WOOL.length]), knit = shade(wool, 0.8);
+    if (l.hairStyle !== 'scarf') {
+      parts.push(crown(wool, 1.29, 1.5, 0.006), loft([1.752, 1.738, 1.712, 1.7].map((y, i) => ({ y, z: -0.012, rx: [0.09, 0.101, 0.103, 0.092][i], rz: [0.112, 0.124, 0.127, 0.114][i], color: knit, skin: [B.head, 0, 0] as [number, number, number] })), 16));
+      if (n % 3) parts.push(blob(B.head, knit, 0, 1.838, -0.03, 0.033, 0.033, 0.033, { seg: 8 }));
+    }
+    parts.push(loft([T(1.555, 0.062, 0.066, 0, knit, 0), T(1.545, 0.083, 0.086, 0, wool, 0), T(1.505, 0.094, 0.094, 0, wool, 0), T(1.468, 0.088, 0.086, 0, knit, 0)], 14));
+    parts.push(blob(B.spine, wool, 0.045, 1.37, 0.118 * g, 0.032, 0.12, 0.014, { seg: 8 }));
   }
 
   if (l.lower === 'skirt') {
@@ -385,16 +409,53 @@ function buildGeometry(l: Look): THREE.BufferGeometry {
 
 function merge(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
   // Lips, eyelids, zips: nobody sees them from across the street
-  const flat = (coarse ? parts.filter((p) => { p.computeBoundingSphere(); return p.boundingSphere!.radius > 0.03; }) : parts).map((p) => (p.index ? p.toNonIndexed() : p));
+  const flat = coarse ? parts.filter((p) => { p.computeBoundingSphere(); return p.boundingSphere!.radius > 0.03; }) : parts;
+  for (const p of flat) if (!p.index) p.setIndex([...Array(p.attributes.position.count).keys()]);
   const merged = mergeGeometries(flat, false);
   parts.forEach((p) => p.dispose());
-  return merged;
+  return pack(merged);
+}
+
+/** A sixth of the memory: shared corners, and small whole numbers for all that needs no more. */
+function pack(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const { normal, color, skinIndex, skinWeight } = g.attributes, n = normal.count;
+  const nor = new Int8Array(n * 4), col = new Uint16Array(n * 4), bone = new Uint8Array(n * 4), weight = new Uint8Array(n * 4);
+  const part = (v: number, top: number) => Math.round(THREE.MathUtils.clamp(v, -1, 1) * top);
+  for (let i = 0; i < n; i++) {
+    nor.set([part(normal.getX(i), 127), part(normal.getY(i), 127), part(normal.getZ(i), 127)], i * 4);
+    col.set([part(color.getX(i), 65535), part(color.getY(i), 65535), part(color.getZ(i), 65535), 65535], i * 4);
+    bone.set([skinIndex.getX(i), skinIndex.getY(i), skinIndex.getZ(i), skinIndex.getW(i)], i * 4);
+    const y = part(skinWeight.getY(i), 255), z = part(skinWeight.getZ(i), 255), w = part(skinWeight.getW(i), 255);
+    weight.set([255 - y - z - w, y, z, w], i * 4);
+  }
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 4, true));
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(bone, 4));
+  g.setAttribute('skinWeight', new THREE.BufferAttribute(weight, 4, true));
+  return g;
+}
+
+/** People whose shape is still to be made. Making one takes milliseconds, and a feast has dozens: they come one after the other. */
+const waiting: Humanoid[] = [];
+/** Those with a face, the longest known first; `FACES` of them are kept. */
+const detailed: Humanoid[] = [];
+const FACES = 40;
+
+/** Make some of the people that are waiting, for about so many milliseconds. Once per frame. */
+export function buildPeople(budget = 3): void {
+  const end = performance.now() + budget;
+  while (waiting.length) {
+    waiting.shift()!.make();
+    if (performance.now() > end) return;
+  }
 }
 
 const sharedMaterial = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
 
 // People brush the snow off
 sharedMaterial.userData.bare = 1;
+
+const NOTHING = new THREE.BufferGeometry();
 
 let headlessMaterial: THREE.Material | null = null;
 
@@ -414,7 +475,17 @@ export class Humanoid {
   public readonly root = new THREE.Group();
   private readonly bones: THREE.Bone[];
   private readonly mesh: THREE.SkinnedMesh;
-  private readonly simple: THREE.BufferGeometry;
+  private simple: THREE.BufferGeometry | null = null;
+  private near = false;
+  private queued = false;
+  private gone = false;
+  /** Outside in the weather: puts on winter clothes in the snow and opens an umbrella in the rain. Whoever wears a costume or a uniform does not. */
+  public outside = false;
+  /** Both hands are needed: no umbrella for now. */
+  public handsFull = false;
+  private warm = false;
+  private cover = 0;
+  private brolly: THREE.Mesh | null = null;
   private full: THREE.BufferGeometry | null = null;
   private blend = 0;
   private headless = false;
@@ -432,10 +503,11 @@ export class Humanoid {
       this.bones[i].position.set(x - px, y - py, z - pz);
       if (p) this.bones[B[p]].add(this.bones[i]);
     });
-    coarse = true;
-    this.simple = buildGeometry(look);
-    coarse = false;
-    this.mesh = new THREE.SkinnedMesh(this.simple, sharedMaterial);
+    this.mesh = new THREE.SkinnedMesh(NOTHING, sharedMaterial);
+    // Until the shape is there
+    this.mesh.visible = false;
+    // Otherwise three.js reckons it from every corner of the skin
+    this.mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.6);
     this.mesh.add(this.bones[B.hips]);
     this.mesh.bind(new THREE.Skeleton(this.bones));
     this.mesh.castShadow = true;
@@ -445,6 +517,108 @@ export class Humanoid {
     this.mesh.onBeforeRender = () => this.live(performance.now() / 1000);
     this.root.add(this.mesh);
     this.root.scale.setScalar(look.height / 1.78);
+    this.ask();
+  }
+
+  private ask(first = false): void {
+    if (this.queued) return;
+    this.queued = true;
+    if (first) waiting.unshift(this);
+    else waiting.push(this);
+  }
+
+  /** Build the shape that is wanted now, and show it. */
+  make(): void {
+    this.queued = false;
+    if (this.gone) return;
+    if (this.near && !this.full) {
+      this.full = this.build();
+      detailed.push(this);
+      const old = detailed.length > FACES ? detailed.findIndex((h) => !h.near) : -1;
+      if (old >= 0) detailed.splice(old, 1)[0].forget();
+    } else if (!this.near && !this.simple) {
+      this.simple = this.build(true);
+    }
+    this.show();
+  }
+
+  private build(rough = false): THREE.BufferGeometry {
+    coarse = rough;
+    const g = this.warm ? buildGeometry(wrapped(this.look), true) : buildGeometry(this.look);
+    coarse = false;
+    return g;
+  }
+
+  /** The weather has turned: other clothes, as soon as they are made. Until then the old ones stay on. */
+  private change(): void {
+    this.warm = !this.warm;
+    const old = this.mesh.geometry, both = [this.simple, this.full];
+    this.simple = this.full = null;
+    const i = detailed.indexOf(this);
+    if (i >= 0) detailed.splice(i, 1);
+    for (const g of both) if (g && g !== old) g.dispose();
+    this.worn = old === NOTHING ? null : old;
+    this.ask();
+  }
+
+  private worn: THREE.BufferGeometry | null = null;
+
+  /** Do they stand dry under an umbrella? */
+  get dry(): boolean {
+    return this.cover > 0.5;
+  }
+
+  /** Umbrella up or down, and the left arm that holds it. Laid over whatever the arms do. `pace` in m/s. */
+  private shelter(dt: number, pace: number): void {
+    const want = this.outside && !this.handsFull && climate.rain > WET && pace < 3 && !this.look.ape;
+    if (!want && !this.brolly) return;
+    this.cover = THREE.MathUtils.clamp(this.cover + (want ? dt : -dt) * 2.4, 0, 1);
+    const n = Math.abs(this.look.top ^ this.look.hair);
+    this.brolly ??= umbrella(n);
+    if (this.cover <= 0) {
+      this.brolly.removeFromParent();
+      this.brolly = null;
+      return;
+    }
+    if (!this.brolly.parent) this.root.add(this.brolly);
+    this.raise();
+    // The hand is in front of the left shoulder; the shaft leans a little over the head
+    this.brolly.position.set(0.17, this.bones[B.hips].position.y + 0.33, 0.27);
+    this.brolly.rotation.set(-0.22, 0, 0.16);
+    const open = 0.12 + 0.88 * this.cover;
+    this.brolly.scale.set(open, 0.6 + 0.4 * this.cover, open);
+  }
+
+  /** Away with the umbrella at once: on a bicycle, in the water, on the ground. */
+  private fold(): void {
+    this.cover = 0;
+    this.brolly?.removeFromParent();
+    this.brolly = null;
+  }
+
+  private raise(): void {
+    if (this.cover <= 0) return;
+    this.rot('armL', -0.42, 0, -0.02);
+    this.rot('foreL', -1.62, 0, -0.12);
+  }
+
+  private show(): void {
+    const shape = (this.near ? this.full : this.simple) ?? this.simple ?? this.full;
+    if (!shape) return;
+    if (this.worn && this.worn !== shape) this.worn.dispose();
+    this.worn = null;
+    this.mesh.geometry = shape;
+    this.mesh.visible = true;
+  }
+
+  /** Give the face back; it is made anew when somebody comes close. */
+  private forget(): void {
+    if (!this.simple) {
+      this.simple = this.build(true);
+    }
+    this.full?.dispose();
+    this.full = null;
+    this.show();
   }
 
   /** Is saying something: the mouth moves. */
@@ -470,10 +644,14 @@ export class Humanoid {
     return this.look;
   }
 
-  /** Face, fingers and round limbs only for those who stand close. */
-  setDetail(near: boolean): void {
-    if (near) this.full ??= buildGeometry(this.look);
-    this.mesh.geometry = near ? this.full! : this.simple;
+  /** Face, fingers and round limbs only for those who stand close. They come within a few frames, with `now` at once. */
+  setDetail(near: boolean, now = false): void {
+    if (this.outside && this.warm !== climate.winter && !this.look.ape && !this.worn) this.change();
+    if (near === this.near && (near ? this.full : this.simple)) return;
+    this.near = near;
+    if (near ? this.full : this.simple) return this.show();
+    if (now) this.make();
+    else this.ask(near);
   }
 
   /** Leave the head out of the picture, for looking through these eyes. The shadow keeps it. */
@@ -490,8 +668,12 @@ export class Humanoid {
   }
 
   dispose(): void {
-    this.simple.dispose();
+    this.gone = true;
+    const i = detailed.indexOf(this);
+    if (i >= 0) detailed.splice(i, 1);
+    this.simple?.dispose();
     this.full?.dispose();
+    this.worn?.dispose();
     this.mesh.skeleton.dispose();
   }
 
@@ -527,6 +709,7 @@ export class Humanoid {
     this.rot('hips', 0, s * 0.07 * k, Math.cos(phase) * 0.025 * k);
     this.bones[B.hips].position.y = JOINT.hips[1] - 0.012 * k + Math.abs(Math.cos(phase)) * (0.022 + run * 0.03) * k;
     this.bones[B.hips].position.x = this.bones[B.hips].position.z = 0;
+    this.shelter(dt, speed);
   }
 
   /** On all fours, on the knuckles, as chimpanzees go; `k` 0 standing … 1 going. Feet and hands are put where they belong and the joints follow. */
@@ -574,6 +757,7 @@ export class Humanoid {
 
   /** On skates: knees bent, one leg after the other pushes out to the side and back. `push` 0 … 1: how hard, 0 is gliding along. `armed`: both hands hold a stick low in front. */
   skate(phase: number, push: number, dt: number, armed: boolean): void {
+    if (this.brolly) this.fold();
     this.blend += (Math.min(1, push) - this.blend) * Math.min(1, dt * 5);
     const k = this.blend, s = Math.sin(phase), deep = armed ? 1 : 0.55 + k * 0.45;
     this.bones[B.hips].position.set(s * -0.05 * k, JOINT.hips[1] - 0.1 * deep, -0.04 * deep);
@@ -719,6 +903,7 @@ export class Humanoid {
    * `out` = 1 are solved so that the fist is on the middle line at the height of the other's face; a test holds on to that.
    */
   blow(t: number, move: Move): void {
+    if (this.brolly) this.fold();
     if (move === 'kick') return this.boot(t);
     this.guard();
     const back = Math.sin(Math.min(1, t / 0.26) * Math.PI);
@@ -818,6 +1003,7 @@ export class Humanoid {
       const r = this.bones[B[bone]].rotation;
       r.set(r.x + (x - r.x) * k, r.y + (y - r.y) * k, r.z + (z - r.z) * k);
     }
+    this.raise();
   }
 
   private mobile: THREE.Mesh | null = null;
@@ -882,6 +1068,7 @@ export class Humanoid {
 
   /** On the way to the ground and lying there; `k` 0 … 1 is how far down, the root is tipped by the caller. */
   fall(k: number): void {
+    if (this.brolly) this.fold();
     this.blend = 0;
     this.bones[B.hips].position.z = 0;
     const fly = Math.sin(k * Math.PI), lie = k * k;
@@ -900,6 +1087,7 @@ export class Humanoid {
 
   /** Asleep on the back: root is tipped over by the caller. One hand on the belly, one knee up, slow breath. */
   sleep(time: number): void {
+    if (this.brolly) this.fold();
     this.asleep = true;
     const breath = Math.sin(time * 1.5) * 0.02;
     this.blend = 0;
@@ -921,6 +1109,7 @@ export class Humanoid {
    * per stroke: forward through the water, back over it.
    */
   swim(phase: number, flat: number): void {
+    if (this.brolly) this.fold();
     this.blend = 0;
     const s = Math.sin(phase), up = 1 - flat;
     this.rot('hips', 0, s * 0.2 * flat);
@@ -999,6 +1188,7 @@ export class Humanoid {
       this.rot(`arm${side}`, -0.5 - up * 0.35, 0, sign * 0.1);
       this.rot(`fore${side}`, -0.95 - up * 0.75, 0, -sign * 0.55 * (1 - up));
     }
+    this.shelter(0.016, 0);
   }
 
   /** The glass goes to the mouth, 0 … 1. Laid over sitting or standing. */
@@ -1027,6 +1217,7 @@ export class Humanoid {
     this.rot('foreR', -1.1 - talk * 0.5);
     this.rot('armL', -0.45, 0, 0.1);
     this.rot('foreL', -1.35, 0, -0.45);
+    this.raise();
   }
 
   /** Put something into the right hand. */
@@ -1187,10 +1378,12 @@ export class Humanoid {
 
   /** One soft swing of the willow whip at the skirt or the legs, `t` 0 … 1. Laid over standing. */
   swish(t: number): void {
-    const out = Math.sin(Math.min(1, t) * Math.PI);
-    this.rot('armR', -0.95 + out * 0.6, -0.35 + out * 0.6, -0.3);
-    this.rot('foreR', -1.1 + out * 0.75);
-    this.rot('spine', 0.06 + out * 0.08, out * 0.25);
+    // Back over the shoulder, down in a fifth of the time, and softly to rest
+    const ease = (from: number, to: number) => THREE.MathUtils.smoothstep(t, from, to);
+    const back = ease(0, 0.3) * (1 - ease(0.3, 0.48)), down = ease(0.3, 0.48) * (1 - ease(0.6, 1));
+    this.rot('armR', -0.95 - back * 1.35 + down * 0.35, -0.35 + down * 0.75, -0.3 - back * 0.25);
+    this.rot('foreR', -1.1 - back * 0.75 + down * 0.95);
+    this.rot('spine', 0.06 - back * 0.1 + down * 0.2, -back * 0.4 + down * 0.35);
   }
 
   /** Clapping the hands. Laid over standing. */
@@ -1286,6 +1479,7 @@ export class Humanoid {
 
   /** Sit or stand on a two-wheeler and move with it. */
   mount(seat: Seat): void {
+    if (this.brolly) this.fold();
     this.blend = 0;
     this.bones[B.hips].position.set(0, JOINT.hips[1], 0);
     // Standing still, one foot is on the ground

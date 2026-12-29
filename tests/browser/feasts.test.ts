@@ -188,6 +188,37 @@ describe('customs, rides and what else is new', () => {
     expect([r.fist, r.stars]).toEqual(['whip', 0]);
   });
 
+  it('swishes the whip instead of punching all through the Easter morning, also at women in the street', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, peds = g.playerPeds;
+      g.command('KeyI');
+      document.querySelector<HTMLElement>('[data-feast="sibacka"]')!.click();
+      window.pass(1);
+      const c = g.activities.feasts.now!.calls![0];
+      // Far from every girl who waits at a gate
+      Object.assign(peds.state, { x: c.x + 60, z: c.z + 60 });
+      interface Lady { x: number; z: number; mood: string; hp: number; idle: number; body: { style: { build: string } }; role: string; child: boolean }
+      const woman = (peds.peds as unknown as Lady[]).find((p) => p.body.style.build === 'f' && !p.child && p.role === 'villager')!;
+      for (const p of peds.peds) if ((p as unknown) !== woman) Object.assign(p, { x: 900, z: 900 });
+      window.pass(0.3);
+      const body = peds as unknown as { arms: { busy: boolean }; act: object | null }, punched = () => body.arms.busy, before = g.cash, seen: boolean[] = [];
+      Object.assign(woman, { x: 900, z: 900 });
+      g.command('KeyQ');
+      seen.push(punched(), body.act !== null);
+      window.pass(1.5);
+      for (let i = 0; i < 2; i++) {
+        Object.assign(woman, { x: peds.state.x + Math.sin(g.cameraYaw) * 1.3, z: peds.state.z + Math.cos(g.cameraYaw) * 1.3, mood: 'calm', idle: 5 });
+        g.command('KeyQ');
+        seen.push(punched(), body.act !== null);
+        window.pass(1.5);
+      }
+      return { seen, egg: g.cash - before, mood: woman.mood, hp: woman.hp, stars: g.wantedLevel };
+    });
+    expect(r.seen).toEqual([false, true, false, true, false, true]);
+    // One egg each, however often
+    expect(r).toMatchObject({ egg: 1, mood: 'calm', hp: 100, stars: 0 });
+  });
+
   it('lets the player steal the tank by the bunker, drive it and shoot a car to pieces', async () => {
     const r = await page.evaluate(() => {
       const g = window.game, tank = g.vehicleSystem.vehicles.find((v) => v.spec.kind === 'tank')!;
@@ -399,7 +430,8 @@ describe('customs, rides and what else is new', () => {
         Object.assign(s, { x: at.x, z: at.z, yaw: at.yaw, hp: 100 });
         g.cameraYaw = at.yaw;
         g.wantedLevel = 0;
-        g.command('KeyQ');
+        // With the whip in the hand only a kick is meant badly
+        g.command(f === 'sibacka' ? 'KeyL' : 'KeyQ');
         window.pass(0.5);
         const away = cast.filter((a) => a.away);
         const out = { stars: g.wantedLevel, away: away.length, running: away.filter((a) => a.away!.fleeing > 0).length, angry: away.filter((a) => a.away!.mood === 'angry').length, children: away.filter((a) => a.child && (a.away!.knockedDown > 0 || a.away!.mood === 'angry')).length };

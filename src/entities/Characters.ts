@@ -83,7 +83,7 @@ export function drawPortraits(renderer: THREE.WebGLRenderer): void {
   const ctx = copy.getContext('2d')!;
   for (const hero of HEROES) {
     const body = new Humanoid(hero.look);
-    body.setDetail(true);
+    body.setDetail(true, true);
     body.walk(0.7, 0.35, 0.1);
     body.root.rotation.y = 0.32;
     scene.add(body.root);

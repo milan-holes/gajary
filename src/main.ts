@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { climate } from './entities/Climate';
+import { buildPeople } from './entities/Humanoid';
+import { SatelliteGround } from './world/SatelliteGround';
 import './fonts/fonts.css';
 import './style.css';
 import type { GajaryMapData } from './types';
@@ -556,6 +559,8 @@ class GtaGajaryGame {
       this.showSatellite();
       this.bindControls();
 
+      buildPeople(Infinity);
+      await this.world.scenery.hangUp(this.renderer, () => new Promise((done) => setTimeout(done)));
       // Prepare the shaders now; otherwise the first steps in the village would stutter
       this.dayNight.update(0, 0, { x: 0, z: 0 }, null);
       this.world.cull(0, 0);
@@ -578,6 +583,9 @@ class GtaGajaryGame {
   private initThree(): void {
     const container = document.getElementById('game-container')!;
     this.renderer = new THREE.WebGLRenderer({ antialias: !(settings.pixels < 1.3 && window.devicePixelRatio > 2) && !softwareDrawing(), powerPreference: 'high-performance' });
+    SatelliteGround.renderer = this.renderer;
+    // Asking for errors makes the browser wait for each new shader in the middle of the game
+    this.renderer.debug.checkShaderErrors = import.meta.env.DEV;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1773,6 +1781,8 @@ class GtaGajaryGame {
     d.lanterns = [...this.activities.feasts.lanterns, ...this.activities.daily.lamps];
     // No flashing for whoever has asked the system for a calm picture
     d.flash = this.activities.feasts.flash * (this.calm.matches ? 0.2 : 1);
+    climate.rain = w.rain;
+    climate.winter = w.snow > 0.1 || w.cover > 0.4;
     this.world.setSeason(w.cover > 0.5 ? 'winter' : feastOn(d.day).season);
     this.vehicleSystem.grip = w.grip;
     this.sound.setRain(w.rain * (room || wheel ? 0.4 : 1));
@@ -1797,6 +1807,7 @@ class GtaGajaryGame {
   }
 
   private updateSimulation(dt: number, elapsed: number): void {
+    buildPeople();
     this.world.updateVisuals(elapsed);
     if (this.serviceCooldown > 0) this.serviceCooldown -= dt;
 

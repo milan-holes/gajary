@@ -186,7 +186,7 @@ export class Pizza {
     if (this.said && (this.said.left -= dt) <= 0) this.said = null;
     if (c) {
       c.time += dt;
-      c.body.setDetail(true);
+      c.body.setDetail(true, true);
       c.body.root.rotation.y = c.at.yaw;
       c.body.walk(0, 0, dt);
       c.body.chat(c.time, c.time < 3.5 ? 1 : 0);

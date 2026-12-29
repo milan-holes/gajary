@@ -86,6 +86,7 @@ interface Class { way: readonly Pt[]; back: boolean; s: number; inside: number; 
 
 /** By day classes with bags on their backs cross from one school building to the other, and some children play on the playground. */
 export class SchoolKids extends DailyScene {
+  protected override readonly outdoor = true;
   private readonly classes: Class[];
   private slider: Actor | null = null;
   private down = 0;

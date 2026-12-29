@@ -88,6 +88,9 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - The sedmové karty look like the real ones: seasons on the aces, kings on horseback, William Tell as the horník of acorns.
 - People have real faces: everybody their own, they blink, look at you and move their mouths when they speak.
 - The game now starts in Slovak. The dialect of Záhorie and English are in the settings.
+- At Easter you keep the korbáč in your hand and swish it instead of using your fists, at women in the street as well.
+- People take out umbrellas when it rains.
+- When it snows, people put on jackets, hats, scarves and gloves. So do you.
 
 ### Fixed and improved
 
@@ -111,6 +114,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - The Calypso looks like the real one: a leaning cone, cars with parasols all round it, steps, a cash box and big letters.
 - A ball that rolls into the goal by itself no longer pays you at the other end of the village.
 - Faraón by the rules: several cards of one rank at once, four of a kind let you go again, and the red seven brings back whoever has just finished.
+- The game no longer stutters on a computer while you move, and it takes much less memory.
+- Cars are parked in driveways and car parks, not in parks, walls or on pavements, and they stay on the street in bends.
 
 ## 1.1.0 (2026-12-25)
 

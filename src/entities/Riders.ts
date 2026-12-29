@@ -124,6 +124,7 @@ export class Riders {
     v.ridden = true;
     v.roll = 0;
     const body = new Humanoid(riderLook(i, scooter));
+    body.outside = true;
     this.group.add(body.root);
     this.list.push({ v, body, says: '', saying: 0 });
     this.put(v, at);
