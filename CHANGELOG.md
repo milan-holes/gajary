@@ -78,6 +78,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - People really dance at parties now: twist, kicks, spins, hand jive and an arm to the sky.
 - The game has a new look: start screen, settings and map like in a proper gangster game, a round radar, a speedometer with a needle and street names on blue signs.
 - The settings can be walked through with the arrow keys as well.
+- Villagers have characters of their own: chatty, grumpy, jokers, shy, nosy, and some who never have time. Each walks, gestures and reacts to a bump in their own way.
+- You can have a chat with people in the street, they stop to talk to each other too, hurry in the rain, and whoever you have hit remembers it.
 
 ### Fixed and improved
 
@@ -100,6 +102,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - The game runs more smoothly on computers: it picks the quality by the graphics card, a large monitor no longer slows it down, and it reacts to stutter within seconds.
 - The Calypso looks like the real one: a leaning cone, cars with parasols all round it, steps, a cash box and big letters.
 - A ball that rolls into the goal by itself no longer pays you at the other end of the village.
+- Faraón by the rules: several cards of one rank at once, four of a kind let you go again, and the red seven brings back whoever has just finished.
 
 ## 1.1.0 (2026-12-25)
 

@@ -90,7 +90,10 @@
     { "type": "feat", "sk": "Nová práca: smetiar. Jazdi na smetiarskom aute, ber smetiaky spred domov a vysypávaj ich.", "en": "New job: dustman. Drive the bin lorry, take the bins from in front of the houses and empty them." },
     { "type": "feat", "sk": "Na zábavách sa už naozaj tancuje: twist, kopy, otočky, hand jive aj ruka k oblohe.", "en": "People really dance at parties now: twist, kicks, spins, hand jive and an arm to the sky." },
     { "type": "feat", "sk": "Hra má nový vzhľad: úvodná obrazovka, nastavenia a mapa ako v poriadnej gangsterke, okrúhly radar, ručičkový tachometer a názvy ulíc na modrých tabuľkách.", "en": "The game has a new look: start screen, settings and map like in a proper gangster game, a round radar, a speedometer with a needle and street names on blue signs." },
-    { "type": "feat", "sk": "Nastavenia sa dajú prejsť aj šípkami na klávesnici.", "en": "The settings can be walked through with the arrow keys as well." }
+    { "type": "feat", "sk": "Nastavenia sa dajú prejsť aj šípkami na klávesnici.", "en": "The settings can be walked through with the arrow keys as well." },
+    { "type": "feat", "sk": "Dedinčania majú svoje povahy: ukecaní, frfľoši, vtipkári, hanbliví, zvedaví aj takí, čo nikdy nestíhajú. Každý inak kráča, gestikuluje a reaguje, keď doň vrazíš.", "en": "Villagers have characters of their own: chatty, grumpy, jokers, shy, nosy, and some who never have time. Each walks, gestures and reacts to a bump in their own way." },
+    { "type": "feat", "sk": "S ľuďmi na ulici sa dá pokecať, zastavujú sa aj medzi sebou, v daždi sa ponáhľajú domov a kto od teba dostal, ten si to pamätá.", "en": "You can have a chat with people in the street, they stop to talk to each other too, hurry in the rain, and whoever you have hit remembers it." },
+    { "type": "fix", "sk": "Faraón podľa pravidiel: viac kariet rovnakej hodnoty naraz, štyri rovnaké sú spálená a ideš ešte raz, červená sedma vracia do hry toho, kto práve dohral.", "en": "Faraón by the rules: several cards of one rank at once, four of a kind let you go again, and the red seven brings back whoever has just finished." }
   ],
   "releases": [
     {

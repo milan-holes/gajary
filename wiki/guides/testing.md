@@ -53,6 +53,7 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `browser/feasts` also keeps the ball at the feet, plays hockey on Habán, looks for the children at school, enters the south wing and the canteen, drinks with the group at the church, and is caught by the kľakanica.
 - `browser/village`: a second player on a real connection, a gate, doorbells, gossipers, a fight to the ground, beer and blur, both minigames, news, remembered settings, arrow keys in the settings, key caps.
 
+- `manners`: gestures stay within what a body can do and put the hands where they belong; chats, stories, grudges, bumps, rain, and heads that turn no further than a neck allows.
 - `pub`: rules of faraón and chess, positions counted against published numbers, cards of others stay hidden. `friends`: who gets a seat, what a room refuses. `playlist`: which links are YouTube's. `duel`: blows, blocks, combos and the finish of [na férovku](../architecture/fair-fight.md).
 - `browser/friends`: two real browsers play cards, chess and football and run the fire attack with each other; the PeerJS service is a stand-in. `browser/fun`: the playlist with a stand-in for YouTube, supporters, the kindergarten, a fair fight won and one given up.
 

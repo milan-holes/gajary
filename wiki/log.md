@@ -134,3 +134,11 @@ Read on 2026-12-29 from the public page: seven clubs, table after the autumn hal
 ## [2026-12-29] code | New look of the interface
 
 Start screen, HUD, settings, map and windows redrawn after games: flat, blue street plates, needle dial, steppers, own drawings instead of emoji, Barlow fonts. New in code: src/ui/Rich.ts. The browser test of the ball failed now and then because the teams play until ten since the floodlights; it runs at half past ten now.
+
+## [2026-12-29] ingest | Rules of faraón checked online
+
+dnes.top and perfishry: several cards of one rank at once, four of a kind, the red seven. What no source settles is marked as a guess in the table on playing-with-friends.
+
+## [2026-12-29] code | Villagers with characters and gestures
+
+Personality, Gestures, Manners: eight invented characters, 24 gestures, chats, stories, grudges. F talks first, the fair fight is offered afterwards. The three minutes test of overtaking failed by chance in one of nine runs, before and after; it now watches until it has seen enough.

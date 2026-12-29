@@ -16,6 +16,21 @@ The user asked on 2026-12-27 for card games at [U Čermáka](../places/enterable
 `FaraonRules.ts` holds the rules, `FaraonTable.ts` the window, `Cards.ts` our own drawings of the 32 German-suited cards. Descriptions of the game differ from pub to pub, so the comment at the top of the rules says which are used here; they
 are also in the window. Whoever loses a round is dealt one card fewer from then on, starting from five; with none left one is out. Stake €5, only against regulars, never with friends. A regular (`choose`) sees only their own cards.
 
+The user noticed on 2026-12-29 that several cards of one rank could not be laid together, and asked to check the rules online. Read on that day: [dnes.top](https://dnes.top) (full pub rules) and [perfishry.webnode.sk](https://perfishry.webnode.sk) (a simpler
+computer version); faraongame.eu did not answer and viesako.sk no longer has its page.
+
+| Rule | Where from |
+|---|---|
+| Cards of one rank go down together, whatever their suits | dnes.top. That the first has to fit and the last lies on top is a **guess** |
+| Seven: the next one draws 3, two at once 6 | dnes.top; perfishry says 2 per seven. We keep 3 |
+| Four of a kind are "spálená": the same player goes on | dnes.top. That they cancel everything and anything may follow is a **guess** |
+| Horník on anything, names a suit; ace stops the next one, who may answer with an ace | dnes.top |
+| Green dolník on anything, and anything on it; takes back the sevens | dnes.top; the sevens from search results only |
+| Red seven brings back whoever has just finished, for 3 cards | dnes.top. Only the very next player can do it, also as the last one with cards: **guess** |
+| Several aces at once stop one player only | **guess**, no source says anything |
+
+Touching a card that has mates of its rank in the hand lifts it, so that they can be added; a single one goes down at once. The messages between browsers have changed with this, so `VERSION` in `Room.ts` is 2: both friends need the same version of the game.
+
 ## Chess
 
 `ChessRules.ts` knows every rule: castling, en passant, promotion, stalemate, threefold repetition, fifty moves, too few pieces. The number of positions from known starting points is checked against published counts in `tests/unit/pub.test.ts`.

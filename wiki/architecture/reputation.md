@@ -29,7 +29,7 @@ points of bad blood are forgiven (`newDay`).
 | Slušný chlapec, Slušné dievča | 12 | as marked | |
 | Pýcha Gajár | 50 | - 20 % | Whoever is broke drinks on the house |
 
-`Greetings` lets the nearest calm grown-up say hello about every nine seconds; the [old ladies](minigames.md#gossipers) talk about the last deed (`rumourOf`). In the COOP the shelf shows the usual price and the till the player's own.
+`Greetings` lets the nearest calm grown-up say hello about every nine seconds, in [their own way](people-and-play.md#characters-and-gestures) while they think nothing special of the player; the [old ladies](minigames.md#gossipers) talk about the last deed (`rumourOf`). In the COOP the shelf shows the usual price and the till the player's own.
 
 ## Courting
 
