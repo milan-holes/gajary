@@ -47,6 +47,10 @@ def to_xz(lat: float, lon: float):
 # Only what is visible in a frame belongs here: wall colour, eave height, roof form.
 # "eave" is measured in the frame with the map outlines laid over it and overrides the lidar height.
 OBSERVED = {
+    # Corner of Športová and Skuteckého, three Street View pictures of July 2026 sent by the user; roofs and details in src/world/Fuco.ts
+    69872383: {"wall": "#f0eee4", "roofColor": "#c4553a", "blank": "all"},     # FUČO Barber Studio
+    7000001997: {"wall": "#ece9df", "roofColor": "#cf6f49"},                   # east part of the same row, under the same ridge
+    69870841: {"wall": "#dd938b", "gable": "#b7a9a2", "facade": "wideWhite", "eave": 4.1, "roofColor": "#8b9196"},   # Športová 16A, pink
     309092432: {"wall": "#ebe7dd", "door": 0, "facade": "raisedBrown", "eave": 4.7, "roofColor": "#8a7268"},  # 1. mája 10, white, raised on a dark brick plinth
     # "blank": walls without generated windows, their real openings are in SeenHouses.ts; "sides" leaves the street front alone
     69870262: {"wall": "#dfa892", "eave": 5.4, "storeys": 1, "blank": "sides"},   # 1. mája 8, peach
@@ -122,6 +126,14 @@ OBSERVED_AT = [
 _REAR_13 = [-85.3, -495.0, -97.0, -506.3, -104.2, -498.8, -92.5, -487.5, 3.1, 1]
 _ROOF_32 = [84.5, -454.0, 99.5, -443.2, 93.4, -434.7, 78.4, -445.5, 2.9, 0]
 SEEN_ROOFS = {
+    # FUČO: the gable is 9.45 m wide on the orthophoto, 0.8 m more than the survey gave; the roof itself is drawn in src/world/Fuco.ts. Heights: ridge line and doors in
+    # the pictures, which agree with the 8.9 m the survey has for the top of the tower. What the survey took for a shed between the houses is the south end of 16A.
+    69872383: {"roof": "gable", "h": 3.8, "pts": [[162.47, -42.72], [175.43, -39.25], [177.61, -47.37], [175.72, -47.88], [175.4, -49.05], [164.91, -51.85]],
+               "wings": [[164.91, -51.85, 177.9, -48.35, 175.43, -39.25, 162.47, -42.72, 4.1, 12]]},
+    7000001995: None,
+    7000001997: {"h": 3.8, "wings": [[182.73, -36.77, 175.35, -38.75, 178.29, -49.77, 185.68, -47.8, 4.1, 72]]},
+    69870841: {"h": 4.1, "pts": [[165.37, -51.71], [170.81, -50.26], [174.87, -64.44], [175.17, -64.36], [175.42, -65.37], [169.44, -66.92]],
+               "wings": [[175.16, -65.44, 170.81, -50.26, 165.37, -51.71, 169.44, -66.92, 3.1, 40]]},
     7000001268: {"roof": "flat", "h": 2.7, "roofColor": "#d9d8d2"},                                                    # white flat annex of 11
     69870540: {"roof": "gable", "wings": [[-137.2, -447.4, -128.0, -457.0, -120.7, -449.35, -130.4, -440.2, 2.9, 0]]},   # 7: one ridge along the street
     7000001218: {"wings": [[-132.02, -450.32, -146.68, -463.16, -142.01, -468.49, -127.35, -455.65, 2.82, 1]]},         # its rear wing
@@ -167,6 +179,7 @@ SPLITS = [
 # Street View frames: poles and trees placed where the photo rays meet the ground (within about a metre).
 # Poles: x, z, 1 = low brown steel post with a loudspeaker instead of a wooden or concrete line pole.
 STREET_POLES = [
+    [160.2, -37.1, 0],                                         # corner at FUČO, with a loudspeaker (src/world/Fuco.ts)
     [-66.1, -19.9, 0], [-88.7, 2.1, 0], [73.8, 79.0, 0], [65.6, 96.6, 0], [766.5, -206.7, 0], [-632.6, -160.0, 0],
     [-224.9, -346.8, 0], [525.3, -460.7, 1], [510.8, -451.3, 0], [-39.8, -338.3, 0], [483.6, -196.2, 0],
     [-171.35, -390.4, 1], [-164.35, -395.85, 0],               # corner of Mládežnícka, pictures in issue 5
@@ -174,6 +187,7 @@ STREET_POLES = [
 
 # Trees: x, z, crown radius, kind (0 broadleaf, 1 conifer, 2 thuja), height
 SEEN_TREES = [
+    [176.6, -36.4, 1.1, 2, 2.4], [179.4, -35.6, 1.2, 2, 2.6],   # two round thujas beside FUČO, places estimated from the picture
     [77.5, -1.5, 3.2, 1, 14],
     [101.2, -34.7, 3.3, 1, 12], [109.2, -29.6, 3.1, 1, 11],    # north of the culture house: places from the orthophoto, heights estimated
     [60.1, 174.0, 5.2, 1, 11], [76.4, 164.5, 3.4, 1, 9],       # yard and verge on Športová: places and width from the orthophoto, heights estimated
@@ -274,7 +288,7 @@ PLACES = [("Špek", "water", -120.0, -790.0)]
 
 # Named in OpenStreetMap but something else by now, told by the user on 2026-12-29: name there -> name today, kind
 CHANGED = {
-    "Krtek": ("Barber U Fuča", "barber"),           # grocery on Skuteckého
+    "Krtek": ("FUČO Barber Studio", "barber"),      # grocery on Skuteckého; name read off the gable in the user's pictures of July 2026
 }
 
 # Aerial detections that are no buildings
@@ -387,6 +401,10 @@ BEDS = [
 
 # Paved ground outside the carriageways, seen in the frames; outlines from the orthophoto.
 SURFACES = [
+    # FUČO: concrete slabs between the gable and Športová, grass pavers on the corner side (pictures of July 2026, extent estimated)
+    {"kind": "concrete", "pts": [[162.3, -42.0], [164.95, -52.0], [160.2, -53.2], [157.4, -42.6]]},
+    {"kind": "open", "pts": [[162.6, -53.2], [164.4, -53.2], [164.4, -54.5], [162.6, -54.5]]},     # no fence before 16A
+    {"kind": "concrete", "pts": [[162.77, -42.6], [170.6, -40.5], [169.5, -36.7], [161.7, -38.8]]},
     # Kindergarten: the way behind the building and the one along its side to Hlavná
     {"kind": "concrete", "pts": [[-248.6, 15.0], [-242.0, 20.6], [-232.0, 28.8], [-216.7, 40.9], [-220.0, 44.4], [-232.7, 34.9], [-242.0, 28.8], [-246.5, 26.0], [-252.5, 16.7]]},
     {"kind": "concrete", "pts": [[-220.6, 36.3], [-212.5, 25.8], [-204.1, 13.2], [-199.1, 8.5], [-197.5, 10.1], [-201.9, 14.0], [-210.4, 26.6], [-218.2, 38.4]]},
@@ -1942,6 +1960,8 @@ def main():
     ways_in(buildings, plot_fences, roads, *owners)
     plot_fences = gates_before(plot_fences, buildings, roads)
     plot_fences = keep_ways_free(plot_fences, buildings, roads)
+    # Once more: cutting leaves short remains
+    plot_fences = [f for f in plot_fences if not any(s["kind"] == "open" and inside(*middle(f["pts"]), s["pts"]) for s in SURFACES)]
     plot_fences += [dict(f) for f in SEEN_FENCES]
     yards_reached(plot_fences, buildings, *owners[:2])
     # Both numbers of the state register: the one along the street is `num`, the one of the village `reg`

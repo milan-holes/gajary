@@ -23,7 +23,7 @@ class HairTable implements Table {
   constructor(private readonly window: TableWindow, private readonly pay: (euros: number, hair: Hair) => boolean, private readonly closed: () => void) {}
 
   public get title(): string {
-    return 'Barber U Fuča';
+    return 'FUČO Barber Studio';
   }
 
   public open(): void {
@@ -139,7 +139,7 @@ export class Barber extends DailyScene {
 
   public override panel(): PanelState | null {
     if (!this.job || !this.held) return null;
-    return { title: 'Barber U Fuča', line: tr('Nehýb sa…', 'Hold still…'), note: tr('Uši zatiaľ zostávajú.', 'The ears stay on so far.') };
+    return { title: 'FUČO Barber Studio', line: tr('Nehýb sa…', 'Hold still…'), note: tr('Uši zatiaľ zostávajú.', 'The ears stay on so far.') };
   }
 
   private near(x: number, z: number): boolean {

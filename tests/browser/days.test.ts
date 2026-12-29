@@ -13,7 +13,7 @@ interface Days {
     snow: { balls: number; men: unknown[] };
     ambulance: { at: { phase: string; car: { isPlayer: boolean; siren?: boolean; spec: { kind: string } } | null; patients: number }; call(p: Patient): void; siren(x: number, z: number): number };
   };
-  world: { barber: { yaw: number; chairs: Spot[] }; mapData: { graves: { yaw: number; slabs: [number, number][] } } };
+  world: { barber: { yaw: number; chairs: Spot[] }; mapData: { graves: { yaw: number; slabs: [number, number][] }; pois: { kind: string; name: string }[] }; resolveCircleCollision(x: number, z: number, r: number): { hit: boolean }; floorHeight(x: number, z: number): number };
   playerPeds: { peds: Patient[]; carrying: string | null };
 }
 let browser: Browser, page: Page, faults: string[];
@@ -71,6 +71,29 @@ describe('days in the village', () => {
     expect(r.people).toBeGreaterThanOrEqual(12);
     expect(r.text).toBeTruthy();
     expect(r.line).toBeTruthy();
+  });
+
+  it('walks into FUČO by the steps on Športová, not from Skuteckého', async () => {
+    const r = await page.evaluate(() => {
+      const w = (window.game as unknown as Days).world, [ax, az, ux, uz] = [0.9659, 0.2588, 0.2588, -0.9659];
+      // Metres along Skuteckého and along Športová from the corner of the house
+      const go = (from: [number, number], to: [number, number]) => {
+        let hits = 0;
+        const floors: number[] = [];
+        for (let i = 0; i <= 40; i++) {
+          const d = from[0] + ((to[0] - from[0]) * i) / 40, t = from[1] + ((to[1] - from[1]) * i) / 40, x = 162.47 + ax * d + ux * t, z = -42.72 + az * d + uz * t;
+          if (w.resolveCircleCollision(x, z, 0.3).hit) hits++;
+          floors.push(w.floorHeight(x, z));
+        }
+        return { hits, up: Math.max(...floors.slice(1).map((y, i) => y - floors[i])), end: floors[40] };
+      };
+      return { door: go([-3, 1.68], [2, 1.68]), corner: go([4.5, -3], [4.5, 1.5]), name: w.mapData.pois.find((p) => p.kind === 'barber')?.name };
+    });
+    expect(r.door.hits).toBe(0);
+    expect(r.door.up).toBeLessThan(0.25);
+    expect(r.door.end).toBeCloseTo(0.55, 2);
+    expect(r.corner.hits).toBeGreaterThan(0);
+    expect(r.name).toBe('FUČO Barber Studio');
   });
 
   it('gets a mohawk at the barber and keeps it', async () => {

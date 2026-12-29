@@ -54,7 +54,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Football ground ŠK Gajary](places/stadium.md): Pitch, court, stand, open shed with tables and club building on Na Riadku and Športová, with exact pitch data, and what was read from which picture.
 - [Streets](places/streets.md): All 15 named streets: length, look, landmarks, stored street picture, and what is still missing on each.
 - [Traditions of the village](places/traditions.md): The ten customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented.
-- [Lunch, mass, barber, candles, snow, ambulance](places/village-days.md): Lessons and lunch at the school, Sunday mass, Barber U Fuča with haircuts, candles and flowers on graves, the torch, snowballs and snowmen, and the ambulance: when, where, how it works, what is invented.
+- [Lunch, mass, barber, candles, snow, ambulance](places/village-days.md): Lessons and lunch at the school, Sunday mass, FUČO Barber Studio with haircuts, candles and flowers on graves, the torch, snowballs and snowmen, and the ambulance: when, where, how it works, what is invented.
 - [Gajary, the village](places/village.md): Location, history in short, recent public works that change how the village looks, and useful Slovak terms.
 
 ## How to

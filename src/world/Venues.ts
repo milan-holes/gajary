@@ -1,7 +1,8 @@
-import { ENTERABLE, chair, partition, type Opening, type Room } from './Interiors';
+import { ENTERABLE, chair, partition, type Opening, type Platform, type Room } from './Interiors';
 import type { Kit, Place } from './Kit';
 import { lettering } from './Lettering';
-import { RED, STEEL, openHouse, type Fitter, type Site } from './Shell';
+import { FLOOR, FRONT, SOUTH, buildFuco } from './Fuco';
+import { Fitter, RED, STEEL, openHouse, type Site } from './Shell';
 
 type Spot = { x: number; z: number };
 
@@ -134,7 +135,7 @@ function terrace(site: Site, g: Place, yaw: number, h: number): void {
  * Pub U Čermáka, Pizzeria Kino and the house one can buy. Outlines and heights are measured; of the rooms inside no picture could be looked at, so everything in
  * them is invented after places of this kind. The house for sale really stands there, has no address in the register, and is not really for sale.
  */
-export function buildVenues(site: Site, lamps: (Spot & { y: number })[]): { rooms: Room[]; bars: BarPlan[]; home: HomePlan | null; barber: BarberPlan | null } {
+export function buildVenues(site: Site, lamps: (Spot & { y: number })[], platforms: Platform[]): { rooms: Room[]; bars: BarPlan[]; home: HomePlan | null; barber: BarberPlan | null } {
   const rooms: Room[] = [], bars: BarPlan[] = [];
   const { inn, addWall, signs } = site;
   const lamp = (fit: Fitter, x: number, z: number, y: number) => lamps.push({ ...fit.at(x, z), y });
@@ -223,13 +224,16 @@ export function buildVenues(site: Site, lamps: (Spot & { y: number })[]): { room
     rooms.push({ id: 'kino', sk: 'Pizzeria Kino', en: 'Pizzeria Kino', pts: b.pts, top: 2.75 });
   }
 
-  // The window for the street and the door are where the shop had them by the map; which part of the house it takes and everything in it is invented
+  // Doors and windows as in the user's pictures of July 2026 (Fuco.ts); how the inside is laid out is invented
   let barber: BarberPlan | null = null;
-  const cuts = openHouse(site, ENTERABLE.barber, { x: 166, z: -30 }, F, { out: 0xe6e4d5, inn: 0xe9e6de, plinth: 0x3a3d42 }, 2.75,
-    [window(-5.2, 1.7, 0.9, 2.2, 0x24262a), window(-3.1, 1.5, 0.9, 2.2, 0x24262a), { at: -1.3, w: 1.1, y0: 0, y1: 2.2, door: true, frame: 0x24262a }, window(2, 1.4, 1, 2.2), window(4.7, 1.4, 1, 2.2)], { y0: 1, y1: 2.2, no: [3, 5] }, 0xd9d6cd, 0xf1efe9);
+  const B = FLOOR, half = 4.72, pane = (o: { at: number; w: number }, door: boolean): Opening => ({ at: half - o.at, w: o.w, y0: B, y1: FRONT.top, door, frame: 0xa3adb4 });
+  const cuts = openHouse(site, ENTERABLE.barber, { x: 150, z: -50 }, B, { out: 0xf0eee4, inn: 0xe9e6de, plinth: 0x8d8c8a }, B + 2.75,
+    [pane(FRONT.door, true), pane(FRONT.panes, false)], { y0: 1, y1: 2.2, no: [1, 2, 3, 4], own: { 0: SOUTH } }, 0xd9d6cd, 0xf1efe9);
   if (cuts) {
-    const { up: g, g: o, fit, yaw, b } = cuts, C = 2.75 - F, W = -6.45, E = -0.4, BLACK = 0x24262a, OAK = 0x9a6a3e;
-    partition(inn, g, addWall, [E + 0.08, -4.15], [E + 0.08, 4.1], C, 0xe9e6de);
+    // The room takes the front of the house; its frame is that of the furniture, from the wall with the mirrors (W) to the windows on Skuteckého (E)
+    const { yaw, b } = cuts, C = 2.75, W = -6.45, E = -0.4, [ox, oz] = cuts.world(4.87, 2.34), g = inn.at(ox, oz, yaw, B), fit = new Fitter(g, B, addWall, signs), BLACK = 0x24262a, OAK = 0x9a6a3e;
+    partition(inn, g, addWall, [W - 0.08, -4.15], [W - 0.08, 4.1], C, 0xe9e6de);
+    partition(inn, g, addWall, [W - 0.1, -4.2], [E + 0.1, -4.2], C, 0xe9e6de);
     for (let i = 0; i < 11; i++) for (let k = 0; k < 15; k++) if ((i + k) % 2) g.flat([[W + i * 0.55, -4.1 + k * 0.55], [W + (i + 1) * 0.55, -4.1 + k * 0.55], [W + (i + 1) * 0.55, -4.1 + (k + 1) * 0.55], [W + i * 0.55, -4.1 + (k + 1) * 0.55]], 0.008, 0x3a3d42);
     // Mirrors with a shelf below, one for each chair
     g.box(0.03, 1.1, 5.6, W + 0.03, 0, -0.6, OAK);
@@ -260,15 +264,10 @@ export function buildVenues(site: Site, lamps: (Spot & { y: number })[]): { room
     for (const x of [-5.1, -2.4]) for (const z of [-2, 1.6]) { g.box(0.14, 0.05, 1.6, x, C - 0.06, z, 0xffffff); }
     lamp(fit, -4.6, -1.8, 2.4);
     lamp(fit, -3.4, 1.8, 2.4);
-    // Board over the windows and the striped pole
-    lettering(signs, o, ['BARBER U FUČA'], 4.6, 0.62, -3.7, 2.98, 4.53, '#1d1e21', '#f0e6d0');
-    const out = site.out.at(cuts.world(0, 0)[0], cuts.world(0, 0)[1], yaw);
-    out.box(4.7, 0.72, 0.1, -3.7, 2.62, 4.42, 0x1d1e21);
-    out.cyl(0.07, 0.07, 0.06, -0.5, 1.42, 4.55, 0xc9ced2, 12).cyl(0.07, 0.07, 0.06, -0.5, 2.08, 4.55, 0xc9ced2, 12).box(0.04, 0.05, 0.2, -0.5, 1.44, 4.46, 0x24262a).box(0.04, 0.05, 0.2, -0.5, 2.08, 4.46, 0x24262a);
-    for (let i = 0; i < 10; i++) out.cyl(0.06, 0.06, 0.06, -0.5, 1.48 + i * 0.06, 4.55, [0xf4f3ee, 0xc8281e, 0xf4f3ee, 0x2f62a8][i % 4], 14);
-    out.box(1.5, 0.1, 0.7, -1.3, 0, 4.7, 0xb6b2a8);
+    buildFuco(site.out, signs, addWall, platforms);
+    platforms.push({ ...fit.at((W + E) / 2, 0), yaw, hw: 3.15, hd: 4.3, y0: B, y1: B });
     barber = { chairs: [fit.at(W + 1.35, -2), fit.at(W + 1.35, 0.8)], yaw: yaw - Math.PI / 2, bench: { ...fit.at(E - 0.4, -1), yaw: yaw - Math.PI / 2 } };
-    rooms.push({ id: 'barber', sk: 'Barber U Fuča', en: 'Barber U Fuča', pts: b.pts, top: 2.75 });
+    rooms.push({ id: 'barber', sk: 'FUČO Barber Studio', en: 'FUČO Barber Studio', pts: b.pts, top: B + 2.75 });
   }
 
   let home: HomePlan | null = null;

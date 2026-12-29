@@ -37,5 +37,5 @@ All gates can be [opened in the game](../architecture/minigames.md#gates).
 73 fences were opened by hand of a script so that every house can be reached: [the west quarter](pipeline.md#the-west-quarter).
 
 A boundary is not always a fence. To remove one, add an `open` area: see
-[Correcting the map](../guides/correcting-the-map.md). The builder also drops every fence whose middle lies in an `open` area; that
+[Correcting the map](../guides/correcting-the-map.md). The builder also drops every fence whose middle lies in an `open` area, once more at the end for remains of cutting; that
 removed two lines across the turning place at Garáže.

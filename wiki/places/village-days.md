@@ -1,9 +1,9 @@
 ---
 title: "Lunch, mass, barber, candles, snow, ambulance"
 type: place
-summary: "Lessons and lunch at the school, Sunday mass, Barber U Fuča with haircuts, candles and flowers on graves, the torch, snowballs and snowmen, and the ambulance: when, where, how it works, what is invented."
+summary: "Lessons and lunch at the school, Sunday mass, FUČO Barber Studio with haircuts, candles and flowers on graves, the torch, snowballs and snowmen, and the ambulance: when, where, how it works, what is invented."
 updated: 2026-12-29
-tracks: [src/gameplay/daily/Lessons.ts, src/gameplay/daily/Canteen.ts, src/gameplay/daily/CanteenRules.ts, src/gameplay/daily/Mass.ts, src/gameplay/daily/Barber.ts, src/entities/Haircuts.ts, src/gameplay/outdoors/*.ts, src/entities/Torch.ts, src/gameplay/Ambulance.ts, src/gameplay/AmbulanceRules.ts]
+tracks: [src/world/Fuco.ts, src/gameplay/daily/Lessons.ts, src/gameplay/daily/Canteen.ts, src/gameplay/daily/CanteenRules.ts, src/gameplay/daily/Mass.ts, src/gameplay/daily/Barber.ts, src/entities/Haircuts.ts, src/gameplay/outdoors/*.ts, src/entities/Torch.ts, src/gameplay/Ambulance.ts, src/gameplay/AmbulanceRules.ts]
 ---
 
 # Lunch, mass, barber, candles, snow, ambulance
@@ -29,10 +29,15 @@ Wishes of the user of 2026-12-29. Whatever is not marked otherwise is **invented
 `waysToChurch` takes houses around with a walk of 35 to 175 m along the streets, `onTheWay` says for every hour where a couple is, so the clock can be moved freely. The hour of the real mass was not found: 10:00 is a **guess**.
 Staying to the end is a good [deed](../architecture/reputation.md), once a Sunday. No real priest is meant.
 
-## Barber U Fuča
+## FUČO Barber Studio
 
-The user says that the grocery at this place (`Krtek` in OpenStreetMap) is gone and the barber "U Fuča" is there. The booking service Bookio lists a barber studio of a similar name, without an address we could confirm: **which house it is follows the grocery and is a guess**.
-The builder renames the place (`CHANGED` in `build_gajary_map.py`). Shop front, room, prices and hours are invented.
+The grocery at this place (`Krtek` in OpenStreetMap) is gone (the user). Three Street View pictures of July 2026 from the user show the shop: the letters "FUČO" and "BARBER STUDIO" on the grey gable, and the **door in the gable on Športová**, not on Skuteckého as the game first had it.
+`Fuco.ts` draws the outside from them:
+
+- Observed: glass front with the door as its right pane, three steps, second white door (shut in the game) on a landing, small window, five tall windows on Skuteckého with grey fields between, little tower with a hipped roof, striped pole, table and chairs, loudspeaker on the pole.
+- Measured on the orthophoto: gable 9.45 m wide, ridge 3.9 m from Skuteckého, one ridge for the whole row. The lidar gave a hipped roof with an eave of 5.28 m: that mixes the tower (8.9 m) with the low walls, so the pictures hold.
+- Estimated: heights (from the height of a door and the tower), the yard side, the raised eave of the pink 16A next door. The "shed" 7000001995 was the south end of 16A.
+- **Guess**: the room, prices and hours. The square code on the glass leads nowhere, and the text on the poster is ours.
 
 `Haircuts.ts` has nine cuts, eight colours and the beard; only what changes is paid. A haircut belongs to one character and is kept in the setting `cuts`. **Players online do not see it**: the wire carries only the character.
 

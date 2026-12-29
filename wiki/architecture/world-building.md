@@ -24,6 +24,7 @@ tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, 
 | Ponds | Shore, water, reeds; a collider along the shore; dam and bridges of [Špek](../places/spek.md) | `Ponds.ts`, `Water.ts` |
 | Roadblocks | Barriers, cones and boards at the edge of the map | `RoadBlocks.ts` |
 | Photographed houses | Walls of single houses on 1. mája and Mládežnícka as the pictures show them | `SeenHouses.ts` |
+| FUČO | Roofs of the corner row, tower, letters and door of the [barber](../places/village-days.md#fučo-barber-studio); `addBuilding` leaves these roofs out | `Fuco.ts` |
 | Single places | What street or aerial photos show at one spot: signs, transformer tower, company yard, gazebo, decorated bicycles | `SeenPlaces.ts` |
 | Service zones, ramps, packages | Gameplay points | `GajaryWorld.ts` |
 

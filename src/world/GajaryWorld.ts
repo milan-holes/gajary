@@ -9,6 +9,7 @@ import type { BarberPlan, BarPlan, HomePlan } from './Venues';
 import { Addresses } from './Addresses';
 import { MapIndex, MeshBucket, addBuilding, closestOnSegment, plateOf, pointInPolygon, type HouseFront } from './Footprint';
 import { buildBarriers, type AddWall } from './Fences';
+import { addFucoRoofs, ownRoof } from './Fuco';
 import { StaticScene } from './StaticScene';
 import { settings } from '../settings';
 import { tr } from '../i18n';
@@ -55,7 +56,7 @@ const HERO_SIGNED_POIS = new Set([
   'Spoločenský dom', 'Fontána',
   'Zdravotné stredisko',
   'KOVIAN, s.r.o.',
-  'Barber U Fuča',
+  'FUČO Barber Studio',
 ]);
 
 /** Let the browser draw and answer to touches. */
@@ -927,8 +928,9 @@ export class GajaryWorld {
       const front = (b.street ? this.index.nearestRoad(b.cx, b.cz, 60, (r) => r.drivable && r.name === b.street) : null)
         ?? this.index.nearestRoad(b.cx, b.cz, 60, (r) => r.drivable && r.name !== '');
       addBuilding(b, front, buckets, (x, z) => { const o = this.index.buildingAt(x, z); return o !== null && o !== b; }, OWN_FRONT_IDS.has(b.id), ENTERABLE_IDS.has(b.id),
-        OWN_FRONT_IDS.has(b.id) ? ownFrontOf(this.mapData, b) : null, (x, z) => this.index.fenceNear(x, z, 0.35));
+        OWN_FRONT_IDS.has(b.id) ? ownFrontOf(this.mapData, b) : null, (x, z) => this.index.fenceNear(x, z, 0.35), ownRoof(b.id));
     }
+    addFucoRoofs(this.mapData, buckets);
 
     const t = this.textures;
     const mat = (map: THREE.Texture | null) =>

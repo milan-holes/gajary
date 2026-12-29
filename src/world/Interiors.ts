@@ -129,9 +129,9 @@ export function wall(out: Kit, inn: Kit, addWall: AddWall, a: Pt, b: Pt, h: numb
       for (const [s, l] of o.w > 1.3 ? [[-1, l0], [1, l1]] : [[-1, l0]]) {
         const m = [at(l + s * 0.04, 0, thick + 0.02), at(l + s * (leaf * 0.35), 0, thick + leaf * 0.9)];
         const P = (k: number, y: number) => [m[k][0], y, m[k][2]];
-        inn.quad(P(0, 0.05), P(1, 0.05), P(1, 0.9), P(0, 0.9), f);
+        inn.quad(P(0, o.y0 + 0.05), P(1, o.y0 + 0.05), P(1, o.y0 + 0.9), P(0, o.y0 + 0.9), f);
         inn.quad(P(0, o.y1 - 0.2), P(1, o.y1 - 0.2), P(1, o.y1 - 0.08), P(0, o.y1 - 0.08), f);
-        inn.pane(P(0, 0.9), P(1, 0.9), P(1, o.y1 - 0.2), P(0, o.y1 - 0.2), 0xb8c8d0);
+        inn.pane(P(0, o.y0 + 0.9), P(1, o.y0 + 0.9), P(1, o.y1 - 0.2), P(0, o.y1 - 0.2), 0xb8c8d0);
       }
       continue;
     }
@@ -222,7 +222,7 @@ export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x:
   if (shed) rooms.push({ id: 'shed', sk: 'Prístrešok ŠK Gajary', en: 'ŠK Gajary shed', pts: shed, top: 3.9 });
   rooms.push(...buildSchool(out, inn, addWall, lamps, outline));
   const { rooms: shopRooms, shops } = buildShops(map, out, inn, addWall, lamps, signs);
-  const venues = buildVenues({ map, out, inn, addWall, signs }, lamps);
+  const venues = buildVenues({ map, out, inn, addWall, signs }, lamps, platforms);
   rooms.push(...shopRooms, ...venues.rooms);
   const church = buildChurchInterior(map, inn, addWall, platforms, lamps, signs);
   if (church) {

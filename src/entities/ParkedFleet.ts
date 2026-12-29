@@ -40,7 +40,7 @@ const RACKS: { x: number; z: number; bikes: number; scooters?: number; moto?: 'j
   { x: 72, z: 112, bikes: 2 }, // Post office
   { x: 98, z: -96, bikes: 2, moto: 'babetta' }, // Ajka
   { x: 184, z: -222, bikes: 0, moto: 'jawa' }, // RAJA PNEU
-  { x: 165, z: -30, bikes: 1, scooters: 1 }, // Barber U Fuča
+  { x: 158, z: -51, bikes: 1, scooters: 1 }, // FUČO Barber Studio
 ];
 
 const CAR_KINDS: VehicleKind[] = ['octavia', 'fabia', 'golf', 'suv', 'felicia', 'octavia', 'van', 'fabia', 'golf'];

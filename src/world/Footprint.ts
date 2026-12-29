@@ -351,7 +351,7 @@ const WINDOW_AT: Record<WallStyle, [number, number]> = {
   raisedWhite: [0.58, 0.473], raisedBrown: [0.58, 0.473], civic: [0.4, 0.4],
 };
 
-const WINDOW_BAY = 3.1;
+export const WINDOW_BAY = 3.1;
 
 /**
  * Windows in one storey of a street front. Counted in the stored pictures: fronts of 9 to 12.4 m have two, one of 13.7 m has three
@@ -366,7 +366,7 @@ export function wallSide(b: Pick<BuildingData, 'front' | 'cold'>, side: number):
 }
 
 const DARK = new THREE.Color(0x2b3036);
-const tone = (h: number) => new THREE.Color(h);
+export const tone = (h: number) => new THREE.Color(h);
 const DOORS = [0x6b4128, 0x4d3222, 0xe9e7e0, 0x7c5434, 0x3f4a44, 0x8a6a45].map(tone);
 const GUTTERS = [0x8d9296, 0x6d4a35, 0xe6e4de, 0x9a5f40].map(tone);
 const CHIMNEYS = [0x9a5240, 0x8a4a3a, 0xb8b2a6, 0xa9a297].map(tone);
@@ -492,7 +492,9 @@ export function addBuilding(
   /** Where a front modelled elsewhere looks: the walls that look another way get windows. `null` with `ownFront`: every wall is modelled. */
   modelled: readonly [number, number] | null = null,
   /** A fence stands here, so nobody could walk through a door. */
-  fenced: (x: number, z: number) => boolean = () => false
+  fenced: (x: number, z: number) => boolean = () => false,
+  /** Its roof is drawn elsewhere (Fuco.ts). */
+  ownRoof = false
 ): void {
   const pts = b.pts;
   let signed = 0;
@@ -746,6 +748,8 @@ export function addBuilding(
     const y = Math.min(1.95, b.h - 0.38);
     out.addresses.quad(at(-0.21, y), at(0.21, y), at(0.21, y + 0.26), at(-0.21, y + 0.26), u1 - u0, v0, v1, tone(0xffffff), u0);
   }
+
+  if (ownRoof) return;
 
   // Eave-level cap in the roof colour: the whole roof when flat, a gap-filler under pitched ones.
   // Under a pitched roof it stays inside the walls, or its edge would show as a line across the gables.

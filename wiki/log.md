@@ -154,3 +154,7 @@ People are built in a queue, painted canvases let go after loading; cars park in
 ## [2026-12-29] code | Lunch, mass, barber, candles, snow, ambulance
 
 New page village-days. Lessons and lunch at the school, seven couples walking to Sunday mass, Barber U Fuča in place of the grocery Krtek (CHANGED in the map builder), candles and flowers on graves, torch, snowballs and snowmen, an ambulance for whoever the player knocks down, a muscleman as character. One drunk by the church instead of four. A browser test that failed by chance was the kľakanica catching the player.
+
+## [2026-12-29] code | FUČO Barber Studio after the user's pictures
+
+Door on Športová, gable, tower and colours in Fuco.ts; page village-days corrected.

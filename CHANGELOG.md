@@ -96,7 +96,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - There are lessons in the classrooms: children at the desks, a teacher at the blackboard, and a spare desk for you.
 - When there is snow you can pick it up, throw snowballs at people, and build a snowman that stays until the thaw.
 - On Sunday people from the village walk to church for mass and home again. You can sit down among them.
-- Barber U Fuča in place of the grocery U Krtka: sit down in the chair and choose a cut, a colour and a beard.
+- FUČO Barber Studio in place of the grocery U Krtka, on the corner of Športová and Skuteckého with its door, gable and little tower as in reality: sit down in the chair and choose a cut, a colour and a beard.
 - At the cemetery you can light a candle on a grave and lay flowers.
 - A torch for the night: switch it on with H or in the backpack.
 - An ambulance comes for whoever you knock out or run over: siren, two paramedics, a stretcher and a ride. It can be stolen, too.
