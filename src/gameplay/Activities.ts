@@ -130,13 +130,15 @@ export class Activities {
       track: (event, data) => host.track(event, data),
     });
     this.bars = new Bars(world);
+    const { drinking } = this;
     this.pub = new PubGames(world, tables, friends, {
       get cash() { return host.cash; },
       set cash(v) { host.cash = v; },
+      get drunk() { return drinking.level; },
       banner: (title, text, ms) => host.banner(title, text, ms),
       sound: (what) => ({
         draw: () => sound.playCard('draw'), play: () => sound.playCard('play'), shuffle: () => sound.playCard('shuffle'), won: () => sound.playMissionComplete(), lost: () => sound.playLost(),
-        piece: () => sound.playPiece(false), taken: () => sound.playPiece(true), clink: () => sound.playClink(),
+        piece: () => sound.playPiece(false), taken: () => sound.playPiece(true), clink: () => sound.playClink(), dart: () => sound.playBoard('pop'),
       })[what](),
       track: (event, data) => host.track(event, data),
     });
@@ -168,7 +170,6 @@ export class Activities {
       sound: (what) => (what === 'done' ? sound.playMissionComplete() : undefined),
       track: (event) => host.track(event),
     }, (x, z) => world.groundUnder(x, z));
-    const { drinking } = this;
     this.range = new Range(world, peds, {
       get cash() { return host.cash; },
       set cash(v) { host.cash = v; },

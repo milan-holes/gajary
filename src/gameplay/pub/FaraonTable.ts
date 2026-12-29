@@ -7,8 +7,10 @@ import { act, alive, deal, HORNIK, leave, mayLay, mayPlay, newGame, rankOf, thin
 
 export interface PubHost {
   cash: number;
+  /** 0 sober, about 0.4 for every beer (`Drinking.level`). */
+  readonly drunk: number;
   banner(title: string, text: string, ms: number): void;
-  sound(what: 'draw' | 'play' | 'shuffle' | 'won' | 'lost' | 'piece' | 'taken' | 'clink'): void;
+  sound(what: 'draw' | 'play' | 'shuffle' | 'won' | 'lost' | 'piece' | 'taken' | 'clink' | 'dart'): void;
   track(event: string, data?: Record<string, string | number>): void;
 }
 

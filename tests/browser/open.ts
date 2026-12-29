@@ -29,7 +29,7 @@ interface Game {
   riders: { list: { v: Machine; body: { root: { visible: boolean } } }[] };
   activeVehicle: Machine | null;
   activities: {
-    pub: { spots: { id: string; x: number; z: number }[]; chess: unknown; faraon: unknown };
+    pub: { spots: { id: string; x: number; z: number }[]; chess: unknown; faraon: unknown; darts: { leg: { left: number[]; before: number; darts: unknown[] } | null; lands(x: number, y: number, mine: boolean): void }; oko: { round: { net: number[] } | null } };
     goal: { x: number; z: number } | null;
     prompt(x: number, z: number): { use: string } | null;
     rides: { on: { left: number; plan: { id: string } } | null; list: { plan: { id: string; x: number; z: number; gate: { x: number; z: number } } }[] };
@@ -51,6 +51,7 @@ interface Game {
   online: { on: boolean; update(dt: number): void; everybody(): { x: number; z: number; name: string }[] };
   renderer: { domElement: HTMLCanvasElement };
   swim(): void;
+  bag: { skating: { rider: { v: number; rail: object | null } | null; panel(): { line?: string } | null }; flying: { on: boolean; drone: { y: number } | null } };
   camera: { position: { x: number; y: number; z: number }; near: number; fov: number };
   navigator: { stop(): void; start(goal: { x: number; z: number; label: string }, me: { x: number; z: number }, walking: boolean): void; goal: { label: string; x: number; z: number } | null; ahead: [number, number][]; left: number; advice: { text: string } | null };
   updateCamera(dt: number): void;
