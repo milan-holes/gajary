@@ -2,7 +2,7 @@
 title: "Saved game, reputation, courting, election"
 type: architecture
 summary: "What is kept between two visits, what the village thinks of the player and what that changes, the dance in the hall, the parents, and how one becomes mayor."
-updated: 2026-12-27
+updated: 2026-12-29
 tracks: [src/gameplay/Standing.ts, src/gameplay/Greetings.ts, src/gameplay/Knacks.ts, src/ui/LifeTable.ts, src/gameplay/dating/*.ts, src/gameplay/election/*.ts, src/gameplay/daily/Zabava.ts]
 ---
 
@@ -13,7 +13,7 @@ characters of our own: no names, quotes, music or faces from films, nobody from 
 
 ## What is kept
 
-Money, found crowns, the mission on offer, reputation, love and office are fields of [`settings`](rendering-performance.md) and so in the browser only, like house and best results. A mission that is running is not kept.
+Money, found crowns, the mission on offer, reputation, love, office and the [contract with ŠK Gajary](football-career.md) are fields of [`settings`](rendering-performance.md) and so in the browser only, like house and best results. A mission that is running is not kept.
 "Začať odznova" in the window "Ty a dedina" (Z, or the badge under the money) asks twice, then `startAgain()` puts everything back except settings, songs and best times, and loads the page anew.
 
 ## Reputation

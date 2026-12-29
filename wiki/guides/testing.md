@@ -2,7 +2,7 @@
 title: "Testing"
 type: guide
 summary: "Lint, unit tests and the browser tests: what each one checks, how to run them, how to add one, and their traps."
-updated: 2026-12-28
+updated: 2026-12-29
 tracks: [tests/**/*.ts, eslint.config.js, vitest.config.ts, vitest.browser.config.ts]
 ---
 
@@ -56,6 +56,8 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `pub`: rules of faraón and chess, positions counted against published numbers, cards of others stay hidden. `friends`: who gets a seat, what a room refuses. `playlist`: which links are YouTube's. `duel`: blows, blocks, combos and the finish of [na férovku](../architecture/fair-fight.md).
 - `browser/friends`: two real browsers play cards, chess and football and run the fire attack with each other; the PeerJS service is a stand-in. `browser/fun`: the playlist with a stand-in for YouTube, supporters, the kindergarten, a fair fight won and one given up.
 
+- `league`: fixtures, table, week, bench and wages, a career from contract to dismissal, and reading the real table from a page in the form of 2026-12-29. `jobs`: tips, and that bins stand beside the street in nobody's way. `moves`: figures differ, no jumps, hands down most of the time.
+- `browser/work`: contract, bench, being called in, training, the real table with a stand-in for our server, floodlights, a pizza and a bin.
 - `life`: reputation, the shared knacks, fire attack, wedding, decree of the mayor, courting and election. `browser/life` plays the three new feasts, a courtship and a campaign from beginning to end, each with a hand that never misses: it shows that they can be finished, not how hard they are.
 
 - `pace`: simulated machines (weak card, slow processor, 30 Hz screen), names of graphics cards, and that the changed pieces of the three.js shaders are still there.

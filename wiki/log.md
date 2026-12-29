@@ -122,3 +122,11 @@ Cars and the bus overtake slower ones by common rules (src/entities/Overtaking.t
 ## [2026-12-28] decision | Strongman, vintage cars, Calypso, Bolt taxis, chimpanzee
 
 Five wishes of the user: a strongman competition of three disciplines at the Fičák, vintage cars that can be stolen, the Calypso rebuilt after three pictures the user sent, two Bolt taxis in the traffic, and whoever drinks too much is a chimpanzee for an hour of the game before passing out. The pictures show people and are not in the repository.
+
+## [2026-12-29] code | Professional footballer, league, two jobs, dancing
+
+Contract with ŠK Gajary, fixtures against the real clubs of the VII. liga, their live table through api/league.ts, training, bench, referee and substitutes, floodlights; pizza delivery and dustman; Moves.ts instead of raised hands. New pages: football-career, jobs.
+
+## [2026-12-29] ingest | Futbalnet: table of MEVA Sport VII. liga S7V
+
+Read on 2026-12-29 from the public page: seven clubs, table after the autumn half, three points taken from Stupava.

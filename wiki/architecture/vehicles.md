@@ -2,7 +2,7 @@
 title: "Vehicles"
 type: architecture
 summary: "Vehicle kinds, models near and far, traffic and overtaking, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the tank, boats, autocross cars, vintage cars, taxis, the view from the driver's seat, and how parked vehicles are placed."
-updated: 2026-12-28
+updated: 2026-12-29
 tracks: [src/entities/VehicleSystem.ts, src/entities/Overtaking.ts, src/entities/VehicleModels.ts, src/entities/ParkedFleet.ts, src/entities/Riders.ts, src/entities/Cockpit.ts, src/entities/Tank.ts, src/gameplay/Cannon.ts, src/entities/Damage.ts, src/gameplay/Taxi.ts]
 ---
 
@@ -112,6 +112,8 @@ eyes are at the very front. All of it is invented.
 A place is used only if a vehicle fits: no wall, not on the carriageway, not in a room (`world.roomAt`), not in a garden closed by a
 hedge, not in a service zone. `RACKS` lists where bicycles, scooters and mopeds lean; `SEEN` holds two cars seen in
 [street pictures](../sources/street-view.md), a dark Golf on Na Riadku and a white Rifter on Hlavná; `SEEN_ON_DRIVES` three on the driveways of 1. mája. Police cars with flashing beacons stand at the [roadblocks](world-building.md#roadblocks). A green tractor waits by the [fields](../places/home-market-fields.md#fields), a red one by the bunker. The rest is a **guess**.
+
+A bin lorry (`garbage`) waits near the fire station, for the [dustman](jobs.md#dustman) or a thief.
 
 Lesson of 2026-12-25: three two-wheelers stood inside the stadium stand once it could be entered. After moving walls, run the
 reachability check in [Testing](../guides/testing.md).

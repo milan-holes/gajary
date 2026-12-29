@@ -2,7 +2,7 @@
 title: "People, missions, football, sound"
 type: architecture
 summary: "Player's character and name, villagers, joggers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and sound with the own playlist."
-updated: 2026-12-28
+updated: 2026-12-29
 tracks: [src/audio/YouTube.ts, src/ui/Playlist.ts, src/entities/Climbing.ts, src/entities/Stunts.ts, src/entities/Characters.ts, src/entities/Runners.ts, src/entities/Humanoid.ts, src/entities/Ape.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts, src/entities/Drunks.ts, src/gameplay/Fight.ts, src/gameplay/Police.ts, src/entities/Impact.ts, src/gameplay/FootballMatch.ts, src/gameplay/MatchRules.ts, src/ui/Speech.ts]
 ---
 
@@ -96,6 +96,8 @@ passes, L or the right mouse button lobs. Vehicles still push it.
 minutes, throw-ins, corners and goal kicks. Space shoots, X gives up.
 Q is a short pass to the mate in front (`SHORT`, up to 27 m), F a long one through the air to somebody far (`LONG`, 17 to 62 m, `highBall`), L a lob. A win pays €300, a draw €100. Opponents are called "guests". Our kit is blue and red after photographs of
 the club, with the shorts [as the user wished](../decisions.md); the guests wear grey and orange. A tackle succeeds three times in ten (`TACKLE`), without which the ball never left midfield. It also holds for the ball at the player's feet, and mates leave it to them.
+
+As a professional one plays against the real clubs of the league, or [sits on the bench](football-career.md#the-bench); a stronger club runs a little faster (`rival`).
 
 With friends: see [Playing with friends](playing-with-friends.md). F at the touchline opens a window first, where they are invited. On the benches sit [supporters](../places/stadium.md#supporters).
 

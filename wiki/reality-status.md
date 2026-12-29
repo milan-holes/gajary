@@ -2,7 +2,7 @@
 title: "Real or guessed"
 type: overview
 summary: "For every kind of thing in the village: measured, observed, estimated or guessed, with source and typical error."
-updated: 2026-12-27
+updated: 2026-12-29
 ---
 
 # Real or guessed
@@ -60,6 +60,8 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | [Reputation, courting, election](architecture/reputation.md) | Invented | | Nothing to do with real people or the real mayor |
 | Police roadblocks, drunks, match | Invented | Part of the game | |
 | Kits of the footballers | Observed, shorts by wish | Photographs of the club, 2019 | Real shorts were black |
+| [League](architecture/football-career.md): clubs and real table | Measured | Futbalnet, asked hourly | Colours and strength of the clubs are a guess, results of the player's season invented |
+| Floodlight masts, bins, bin day, place of the bin lorry | **Guess** | Wish of the user | Real days of collection unknown |
 | Openings in fences so that houses can be reached | Estimated | Shortest way through | 73 places |
 | Transformer tower Ts-1 | Observed | Audit note, OSM outline | Which building it is and its height are estimated |
 | Solar panels on the gym and municipal office | Real | Municipality | Number and layout **guessed** |

@@ -2,7 +2,7 @@
 title: "Online play"
 type: architecture
 summary: "How players see, meet and hit each other, the counter, what the server stores about them, kick and ban, hosting, limits, and Google Analytics."
-updated: 2026-12-27
+updated: 2026-12-29
 tracks: [src/online/*.ts, src/names.ts, src/analytics.ts, server/*.ts]
 ---
 
@@ -19,6 +19,8 @@ and somebody can be thrown out.
 - `src/online/Client.ts` keeps the connection, `Others.ts` draws the other players and their vehicles, `OnlinePlay.ts` ties both to the game, the radar and the player list (P).
 - `server/online.ts` passes on places ten times a second (further than 350 m only once a second), blows and phrases; `players.ts` is the list of players;
   `main.ts` serves the built game and online play on one port; `vite.ts` does the same inside `npm run dev`.
+
+- `server/report.ts` and `server/league.ts` offer the two functions of `api/` ([reports](interface.md#noting-what-differs-from-reality), [league table](football-career.md#the-table)) to Node's own server. Neither has to do with players.
 
 ## What is shared and what is not
 
