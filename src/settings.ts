@@ -30,7 +30,7 @@ export type Lang = 'zah' | 'sk' | 'en';
 
 export interface Settings extends Detail {
   lang: Lang;
-  /** The player has picked the language; otherwise it is Záhoráčtina, by the user's wish. */
+  /** The player has picked the language; otherwise it is Slovak, by the user's wish. */
   langPicked: boolean;
   quality: Quality;
   /** What this device has turned out to manage in play; '' while nothing speaks against the first guess. */
@@ -111,6 +111,11 @@ export interface Settings extends Detail {
   paid: number;
   /** Best time in the contest of the firemen, seconds. */
   bestFire: number;
+  /** Most points in one run on the skateboard or on roller skates, and in one series of tricks. */
+  bestSkate: number;
+  bestTrick: number;
+  /** Views photographed from the drone (`VIEWS` in gameplay/drone/DroneRules.ts), separated by commas. */
+  aerials: string;
   /** Professional at ŠK Gajary (gameplay/league): day of signing or -1, day of the first match of the season, our results in it, what the trainer thinks, 0 … 100, day of the last training, goals. */
   pro: number;
   season: number;
@@ -172,11 +177,11 @@ const KEY = 'gta-gajary-settings';
 
 function load(): Settings {
   const base: Settings = {
-    ...PRESETS[guessPreset()], quality: 'auto', managed: '', lang: 'zah', langPicked: false, adaptive: true, touch: 'auto', sensitivity: 1, fps: false,
+    ...PRESETS[guessPreset()], quality: 'auto', managed: '', lang: 'sk', langPicked: false, adaptive: true, touch: 'auto', sensitivity: 1, fps: false,
     missionBox: true, nightDrunks: false, camera: 'classic',
     hero: 'driver', name: '', spawn: 'church', radio: 0, playlist: [], music: 0.6, day: 0, weather: 'auto', satellite: true, zoom: 1,
     online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestAutocross: 0, bestLap: 0, bestJump: 0, bestBeer: 0, bestShots: '', duel: 0, house: false, survey: false,
-    cash: 500, respect: 0, lastDeed: '', crowns: '', mission: 0, sweet: '', love: 0, pair: false, wooed: -1, run: -1, support: 0, pledges: '', mayor: -1, decree: '', paid: -1, bestFire: 0,
+    cash: 500, respect: 0, lastDeed: '', crowns: '', mission: 0, sweet: '', love: 0, pair: false, wooed: -1, run: -1, support: 0, pledges: '', mayor: -1, decree: '', paid: -1, bestFire: 0, bestSkate: 0, bestTrick: 0, aerials: '',
     pro: -1, season: -1, scores: '', trust: 0, drilled: -1, proGoals: 0, drankAt: -1000,
   };
   try {
@@ -189,7 +194,7 @@ function load(): Settings {
   }
   if (!(base.quality === 'auto' || base.quality === 'custom' || base.quality in PRESETS)) base.quality = 'auto';
   // Earlier versions chose by the browser and wrote that down: not a choice of the player
-  if (!base.langPicked || !['zah', 'sk', 'en'].includes(base.lang)) base.lang = 'zah';
+  if (!base.langPicked || !['zah', 'sk', 'en'].includes(base.lang)) base.lang = 'sk';
   if (!VIEWS.includes(base.camera)) base.camera = 'classic';
   if (!CHOICES.includes(base.weather)) base.weather = 'auto';
   base.name = tidyName(base.name);

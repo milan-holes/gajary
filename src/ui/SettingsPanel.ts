@@ -114,7 +114,7 @@ export class SettingsPanel {
   }
 
   private game(): void {
-    this.pick('lang', tr('Jazyk', 'Language'), [['zah', 'Záhoráčtina', 'Záhoráčtina'], ['sk', 'Slovenčina', 'Slovenčina'], ['en', 'English', 'English']]);
+    this.pick('lang', tr('Jazyk', 'Language'), [['sk', 'Slovenčina', 'Slovenčina'], ['zah', 'Záhoráčtina', 'Záhoráčtina'], ['en', 'English', 'English']]);
     this.pick('camera', tr('Pohľad (kláves C)', 'View (key C)'), [['classic', 'Spoza postavy', 'From behind'], ['first', 'Z vlastných očí', 'First person'], ['close', 'Zblízka', 'Close'], ['high', 'Zhora', 'From above']]);
     this.pick('weather', tr('Počasie (kláves M)', 'Weather (key M)'), [['auto', 'Podľa ročného obdobia', 'By season'], ['clear', 'Jasno', 'Clear'], ['clouds', 'Oblačno', 'Cloudy'], ['rain', 'Dážď', 'Rain'], ['snow', 'Sneh', 'Snow']]);
     this.check('missionBox', tr('Ukázať okno s misiou', 'Show the mission card'));

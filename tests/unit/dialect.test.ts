@@ -42,7 +42,7 @@ describe('Záhoráčtina', () => {
     const { settings } = await import('../../src/settings');
     // The module was loaded with an empty store
     expect(['zah', 'sk']).toContain(settings.lang);
-    expect(fs.readFileSync(path.join(ROOT, 'src/settings.ts'), 'utf8')).toMatch(/lang: 'zah'/);
+    expect(fs.readFileSync(path.join(ROOT, 'src/settings.ts'), 'utf8')).toMatch(/lang: 'sk', langPicked: false/);
     setSettings({ lang: 'zah' });
     expect(tr('Teraz nie je čas.', 'Not now.')).toMatch(/^Fčil /);
   });
