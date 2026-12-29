@@ -437,7 +437,7 @@ export class Rides {
       cars: touch ? tr('Páčka = plyn a volant', 'Stick = throttle and wheel') : tr('[W A S D] plyn a volant', '[W A S D] throttle and wheel'),
       coaster: tr('Drž sa! Ruky hore len na vlastné nebezpečenstvo', 'Hold on! Hands up at your own risk'),
     }[r.plan.id satisfies RideId];
-    return { title: `🎡 ${tr(r.plan.sk, r.plan.en)}`, line: r.plan.id === 'coaster' ? `${Math.round(this.train.v * 3.6)} km/h · ${tr('kolo', 'lap')} ${Math.max(1, this.train.lap)}/${TRAIN.laps}` : r.plan.id === 'cars' ? `${tr('Nárazy', 'Bumps')}: ${this.bumps} · ${Math.max(0, Math.ceil(r.left))} s` : `${Math.max(0, Math.ceil(r.left))} s`, note: `${how} · ${touch ? '🚪' : '[F]'} ${tr('vystúpiť', 'get off')}` };
+    return { title: `${tr(r.plan.sk, r.plan.en)}`, line: r.plan.id === 'coaster' ? `${Math.round(this.train.v * 3.6)} km/h · ${tr('kolo', 'lap')} ${Math.max(1, this.train.lap)}/${TRAIN.laps}` : r.plan.id === 'cars' ? `${tr('Nárazy', 'Bumps')}: ${this.bumps} · ${Math.max(0, Math.ceil(r.left))} s` : `${Math.max(0, Math.ceil(r.left))} s`, note: `${how} · ${touch ? '{exit}' : '[F]'} ${tr('vystúpiť', 'get off')}` };
   }
 
   /** For the picture: how fast the player's seat really moves. */

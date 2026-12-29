@@ -10,7 +10,7 @@ export type Together = 'faraon' | 'sach' | 'futbal' | 'hasici';
 export const SEATS: Record<Together, number> = { faraon: 4, sach: 2, futbal: 4, hasici: 4 };
 
 /** Raised whenever the messages change: different versions do not play together. */
-const VERSION = 1;
+const VERSION = 2;
 
 /** One connection. Arrives open. */
 export interface Wire {

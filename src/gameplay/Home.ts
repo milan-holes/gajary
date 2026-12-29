@@ -126,7 +126,7 @@ export class Home {
     else if (at === 'bed') this.sleep(() => {
       host.setHour(morning(host.hour));
       this.lie(plan.bed, plan.bed.up);
-      host.banner(tr('DOBRÉ RÁNO!', 'GOOD MORNING!'), tr('Doma sa spí najlepšie • ❤️ 100', 'There is no bed like your own • ❤️ 100'), 2600);
+      host.banner(tr('DOBRÉ RÁNO!', 'GOOD MORNING!'), tr('Doma sa spí najlepšie • {heart} 100', 'There is no bed like your own • {heart} 100'), 2600);
     });
     else if (at === 'fridge') this.eat();
     else {
@@ -156,7 +156,7 @@ export class Home {
     meals.eaten++;
     this.peds.state.hp = Math.min(100, this.peds.state.hp + MEAL);
     host.sound('eat');
-    host.banner(tr('DOBRÚ CHUŤ!', 'ENJOY YOUR MEAL!'), `${[tr('Chlieb s masťou a cibuľou', 'Bread with lard and onion'), tr('Zemiakové placky', 'Potato pancakes'), tr('Párky s horčicou', 'Sausages with mustard')][meals.eaten - 1]} • ❤️ + ${MEAL}`, 2000);
+    host.banner(tr('DOBRÚ CHUŤ!', 'ENJOY YOUR MEAL!'), `${[tr('Chlieb s masťou a cibuľou', 'Bread with lard and onion'), tr('Zemiakové placky', 'Potato pancakes'), tr('Párky s horčicou', 'Sausages with mustard')][meals.eaten - 1]} • {heart} + ${MEAL}`, 2000);
   }
 
   /** Far too much to drink: hours later in one's own bed, or on the table in front of the church. */

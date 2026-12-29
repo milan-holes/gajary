@@ -37,7 +37,7 @@ export interface FeastHost {
   music(part: Part, semitone: number, away: number): void;
 }
 
-export type Act = 'sip' | 'relax' | 'rod' | 'seesaw' | 'stand' | 'chat' | 'clap' | 'dance' | 'cheer' | 'play' | 'bass' | 'lift' | 'swish' | 'weep' | 'sit' | 'walk' | 'sing' | 'strum' | 'keys' | 'drum' | 'dig' | 'steer' | 'up' | 'groan';
+export type Act = 'sip' | 'relax' | 'rod' | 'seesaw' | 'stand' | 'chat' | 'clap' | 'dance' | 'groove' | 'cheer' | 'play' | 'bass' | 'lift' | 'swish' | 'weep' | 'sit' | 'walk' | 'sing' | 'strum' | 'keys' | 'drum' | 'dig' | 'steer' | 'up' | 'groan';
 
 /** Metres around a blow within which people run or step in, and how many of them step in. */
 const PANIC = 16, HELPERS = 2;
@@ -158,7 +158,7 @@ export abstract class Scene<F extends Feast | null = Feast> {
     if (hp) this.host.heal(hp);
     if (euros) this.host.earn(euros);
     this.host.sound('done');
-    this.host.banner(title, `${text}${hp ? ` • ❤️ + ${hp}` : ''}${euros > 0 ? ` • + €${euros}` : ''}`, ms);
+    this.host.banner(title, `${text}${hp ? ` • {heart} + ${hp}` : ''}${euros > 0 ? ` • + €${euros}` : ''}`, ms);
   }
 
   /** Walk somebody there; true once they have arrived. */
@@ -326,6 +326,7 @@ export abstract class Scene<F extends Feast | null = Feast> {
       } else if (a.act === 'chat') body.chat(t, Math.max(0, Math.sin(t * 0.7)));
       else if (a.act === 'clap') body.clap(t);
       else if (a.act === 'dance') body.dance(this.time);
+      else if (a.act === 'groove') body.groove(this.time, a.phase % 3 < 1.5 ? 0 : 5);
       else if (a.act === 'cheer') body.dance(this.time, true);
       else if (a.act === 'play') body.play(t);
       else if (a.act === 'bass') body.play(t, true);

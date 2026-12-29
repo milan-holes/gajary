@@ -318,10 +318,10 @@ export class Race {
     const far = lap ? `${tr('kolo', 'lap')} ${Math.max(1, Math.min(lap.count, Math.floor((me.s - lap.lead) / lap.length) + 1))} / ${lap.count}` : `${(left / 1000).toFixed(2)} km`;
     return {
       title,
-      line: this.count > 0 ? `${Math.min(3, Math.ceil(this.count)) || ''}` : `${place}. / ${order.length} · ${clock(this.time)} · ${far}${this.boosts ? ` · ⚡${this.charges}` : ''}`,
+      line: this.count > 0 ? `${Math.min(3, Math.ceil(this.count)) || ''}` : `${place}. / ${order.length} · ${clock(this.time)} · ${far}${this.boosts ? ` · {turbo} ${this.charges}` : ''}`,
       note: this.lost > 0.5 ? tr('Späť na trať — drž sa žltých šípok!', 'Back to the course — follow the yellow arrows!')
-        : this.turbo > 0 ? tr('⚡ TURBO!', '⚡ TURBO!')
-        : this.time < 6 ? `${tr('Žlté šípky ukazujú cestu', 'Yellow arrows show the way')}${this.boosts ? ` · ${touch ? '⚡' : '[Shift]'} turbo` : ''} · ${touch ? '' : '[X] '}${touch ? '' : tr('vzdať', 'give up')}`
+        : this.turbo > 0 ? tr('TURBO!', 'TURBO!')
+        : this.time < 6 ? `${tr('Žlté šípky ukazujú cestu', 'Yellow arrows show the way')}${this.boosts ? ` · ${touch ? '{turbo}' : '[Shift]'} turbo` : ''} · ${touch ? '' : '[X] '}${touch ? '' : tr('vzdať', 'give up')}`
         : ahead ? `${tr('Pred tebou', 'Ahead')}: ${ahead.name}${ahead.finished === null ? ` (${Math.max(0, Math.round(ahead.s - me.s))} m)` : ` — ${tr('v cieli', 'finished')}`}` : tr('Vedieš!', 'You are in the lead!'),
     };
   }

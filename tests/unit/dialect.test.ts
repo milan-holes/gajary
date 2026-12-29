@@ -21,6 +21,8 @@ function texts(): string[] {
   };
   const look = (n: ts.Node): void => {
     if (ts.isCallExpression(n) && n.expression.getText() === 'tr') grab(n.arguments[0]);
+    // Lines written as [Slovak, English]
+    if (/Personality\.ts$/.test(n.getSourceFile().fileName) && ts.isArrayLiteralExpression(n) && n.elements.length === 2 && n.elements.every((e) => ts.isStringLiteralLike(e) && / |[.!?]$/.test(e.text))) grab(n.elements[0]);
     if (ts.isPropertyAssignment(n) && /^sk$|Sk$/.test(n.name.getText())) grab(n.initializer);
     ts.forEachChild(n, look);
   };
@@ -40,7 +42,7 @@ describe('Záhoráčtina', () => {
     const { settings } = await import('../../src/settings');
     // The module was loaded with an empty store
     expect(['zah', 'sk']).toContain(settings.lang);
-    expect(fs.readFileSync(path.join(ROOT, 'src/settings.ts'), 'utf8')).toMatch(/lang: 'zah'/);
+    expect(fs.readFileSync(path.join(ROOT, 'src/settings.ts'), 'utf8')).toMatch(/lang: 'sk', langPicked: false/);
     setSettings({ lang: 'zah' });
     expect(tr('Teraz nie je čas.', 'Not now.')).toMatch(/^Fčil /);
   });
@@ -49,7 +51,7 @@ describe('Záhoráčtina', () => {
     const all = texts();
     expect(all.length).toBeGreaterThan(500);
     const strange = new Set<string>();
-    for (const t of all) for (const w of t.replace(/<[^>]*>|&\w+;|https?:\S+|\[[^\]]*\]/g, ' ').match(/\p{L}+/gu) ?? []) {
+    for (const t of all) for (const w of t.replace(/<[^>]*>|&\w+;|https?:\S+|\[[^\]]*\]|\{\w+\}/g, ' ').match(/\p{L}+/gu) ?? []) {
       // With a capital it may be the first word of a sentence, which stays Slovak unless the dictionary has it; names go into SAME
       const small = w.toLowerCase();
       if (bySound(small) !== small && !known(small)) strange.add(w);

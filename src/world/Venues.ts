@@ -1,5 +1,5 @@
 import { ENTERABLE, chair, partition, type Opening, type Room } from './Interiors';
-import type { Place } from './Kit';
+import type { Kit, Place } from './Kit';
 import { lettering } from './Lettering';
 import { RED, STEEL, openHouse, type Fitter, type Site } from './Shell';
 
@@ -8,6 +8,8 @@ type Spot = { x: number; z: number };
 /** What is sold at a counter, see BarRules.ts. */
 export type Dish = 'beer' | 'wine' | 'spirit' | 'kofola' | 'sausage' | 'pizza';
 
+export type PubGame = 'faraon' | 'sach' | 'sipky' | 'oko';
+
 /** Counter of a pub or restaurant: one stands at a spot and gets what is served there. */
 export interface BarPlan {
   /** The room it is in. */
@@ -15,7 +17,7 @@ export interface BarPlan {
   spots: (Spot & { dish: Dish })[];
   keeper: Spot & { y: number; yaw: number };
   /** Tables where something is played: where one sits down, and who already sits there. */
-  games: (Spot & { id: 'faraon' | 'sach'; regulars: (Spot & { y: number; yaw: number })[] })[];
+  games: (Spot & { id: PubGame; regulars: (Spot & { y: number; yaw: number; stands?: boolean })[] })[];
 }
 
 /** The house that is for sale: where things in it are. */
@@ -42,6 +44,26 @@ function table(g: Place, fit: Fitter, x: number, z: number, along: 'x' | 'z'): v
   fit.solid(x, z, w - 0.1, d - 0.1, 0.8);
   if (along === 'x') for (const s of [-1, 1]) chair(g, x + s * 0.68, z, -s * Math.PI / 2, TOP, WOOD);
   else for (const s of [-1, 1]) for (const e of [-0.3, 0.3]) chair(g, x + e, z + s * 0.72, s > 0 ? Math.PI : 0, TOP, WOOD);
+}
+
+/** Middle of the board above the floor and the line in front of it, as the World Darts Federation has them. */
+const DARTS = { bull: 1.73, line: 2.37 };
+
+/** Board on a wall that looks along −X, with its twenty fields. */
+function dartboard(inn: Kit, g: Place, x: number, y: number, z: number): void {
+  g.box(0.03, 0.62, 0.62, x + 0.005, y - 0.31, z, 0x3c2a1c);
+  const n = 20, turn = Math.PI / n, at = (r: number, a: number, out: number) => g.p(x - out, y + Math.cos(a) * r, z + Math.sin(a) * r);
+  const ring = (r0: number, r1: number, colour: (i: number) => number, out: number) => {
+    for (let i = 0; i < n; i++) {
+      const a = (2 * i - 1) * turn, b = (2 * i + 1) * turn;
+      inn.quad(at(r0, a, out), at(r1, a, out), at(r1, b, out), at(r0, b, out), colour(i));
+    }
+  };
+  ring(0, 0.2255, () => 0x141414, 0.03);
+  ring(0.0159, 0.17, (i) => (i % 2 ? 0xe6d3a3 : 0x1f1d1b), 0.032);
+  for (const [r0, r1] of [[0.099, 0.107], [0.162, 0.17]]) ring(r0, r1, (i) => (i % 2 ? 0x1f7a45 : 0xb3262b), 0.034);
+  ring(0, 0.0159, () => 0x1f7a45, 0.034);
+  ring(0, 0.0064, () => 0xb3262b, 0.036);
 }
 
 /** Counter along X with a board on top. */
@@ -133,10 +155,11 @@ export function buildVenues(site: Site, lamps: (Spot & { y: number })[]): { room
       for (let k = 0; k < 28; k++) if ((k * 5 + r) % 7) g.cyl(0.035, 0.022, 0.26, -3.1 + k * 0.23, 1.16 + r * 0.55, 0.34, [0x3f6b3a, 0x8a5a22, 0xd8d6cc, 0x7a2e2b, 0xc9b46a][(k * 7 + r) % 5], 6);
     }
     for (const x of [-2.6, -1.1, 0.4, 1.9]) g.cyl(0.17, 0.17, 0.06, x + 0.75, 0.72, 2.35, 0x8c2f33, 9).cyl(0.03, 0.03, 0.72, x + 0.75, 0, 2.35, 0x3a3d40, 5);
-    for (const [x, z] of [[-7.6, 4.6], [-7.6, 7.9], [-4.4, 6.9], [3, 7], [6, 3.6], [6, 7]]) table(g, fit, x, z, 'z');
+    for (const [x, z] of [[-7.6, 4.6], [-7.6, 7.9], [-4.4, 6.9], [3, 7], [6, 3.6]]) table(g, fit, x, z, 'z');
     // Wood on the lower part of the walls, darts, antlers, cards on a table
     g.box(17.1, 0.9, 0.03, -1.2, 0, 9.24, WOOD);
-    g.box(0.05, 0.5, 0.5, 7.58, 1.5, 7.4, 0x1c1d20).box(0.06, 0.32, 0.32, 7.57, 1.59, 7.4, 0xd8d2b8).box(0.07, 0.08, 0.08, 7.56, 1.71, 7.4, 0xc4232b);
+    dartboard(inn, g, 7.58, DARTS.bull, 7.4);
+    g.box(0.03, 0.02, 1.1, 7.57 - DARTS.line, 0.005, 7.4, 0xf0ead8);
     for (let i = 0; i < 5; i++) g.box(0.06, 0.01, 0.09, -7.9 + i * 0.11, 0.775, 4.5 + (i % 2) * 0.1, i % 2 ? 0xf6f3e8 : 0xb3202c, 0, i);
     // Chessboard on the table by the wall, a game under way
     g.box(0.42, 0.02, 0.42, 6, 0.77, 3.6, 0x5b3a22);
@@ -151,6 +174,8 @@ export function buildVenues(site: Site, lamps: (Spot & { y: number })[]): { room
     bars.push({ id: 'cermak', keeper: { ...fit.at(-0.4, 0.95), y: F, yaw }, spots: [at(-2.6, 'beer'), at(-1.2, 'wine'), at(0.2, 'spirit'), at(1.5, 'kofola'), at(2.8, 'sausage')], games: [
       { id: 'faraon', ...fit.at(-7.6, 5.75), regulars: [-0.3, 0.3].map((e) => ({ ...fit.at(-7.6 + e, 3.88), y: F, yaw })) },
       { id: 'sach', ...fit.at(6, 4.75), regulars: [{ ...fit.at(5.7, 2.88), y: F, yaw }] },
+      { id: 'sipky', ...fit.at(7.35 - DARTS.line, 7.4), regulars: [{ ...fit.at(5.6, 8.65), y: F, yaw: yaw + 2.5, stands: true }] },
+      { id: 'oko', ...fit.at(-4.4, 8.05), regulars: [-0.3, 0.3].map((e) => ({ ...fit.at(-4.4 + e, 6.18), y: F, yaw })) },
     ] });
     rooms.push({ id: 'cermak', sk: 'Hostinec U Čermáka', en: 'U Čermáka pub', pts: b.pts, top: 3.1 });
     const roof = site.map.buildings.find((q) => q.id === ENTERABLE.cermakTerrace);

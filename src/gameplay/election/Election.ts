@@ -96,7 +96,7 @@ export class Election {
       setSettings({ paid: day });
       this.host.cash += CAMPAIGN.salary * days;
       this.host.sound('chime');
-      this.host.banner(tr('PLAT STAROSTU 🏛️', 'THE MAYOR’S SALARY 🏛️'), `+ €${CAMPAIGN.salary * days} • ${tr(`úrad do konca: ${settings.mayor - day} dní`, `days left in office: ${settings.mayor - day}`)}`, 3000);
+      this.host.banner(tr('PLAT STAROSTU', 'THE MAYOR’S SALARY'), `+ €${CAMPAIGN.salary * days} • ${tr(`úrad do konca: ${settings.mayor - day} dní`, `days left in office: ${settings.mayor - day}`)}`, 3000);
     }
   }
 
@@ -105,13 +105,13 @@ export class Election {
     this.host.sound('bells');
     this.host.sound(won ? 'done' : 'lost');
     this.host.track(won ? 'election_won' : 'election_lost');
-    this.host.banner(won ? tr(gendered('NOVÝ STAROSTA! 🏛️', 'NOVÁ STAROSTKA! 🏛️'), 'THE NEW MAYOR! 🏛️') : tr('VOĽBY PREHRATÉ 🗳️', 'ELECTION LOST 🗳️'),
+    this.host.banner(won ? tr(gendered('NOVÝ STAROSTA!', 'NOVÁ STAROSTKA!'), 'THE NEW MAYOR!') : tr('VOĽBY PREHRATÉ', 'ELECTION LOST'),
       `${tr('Hlási sa obecný rozhlas', 'This is the village loudspeaker')}: ${tr('ty', 'you')} ${pct(support)}, ${tr('súperi', 'rivals')} ${others.map(pct).join(' a ')} • ${won ? tr('na úrade vyber zajtrajší sviatok', 'choose tomorrow’s feast at the office') : tr('súper sľúbil viac', 'your rival promised more')}`, 7000);
   }
 
   public panel(): PanelState | null {
     if (!running() || this.polls.left <= 0) return null;
     const left = (settings.run + 1 - this.host.day) * 24 + CAMPAIGN.voteHour - this.host.hour;
-    return { title: `🗳️ ${tr('Kampaň', 'Campaign')}`, line: `${Math.round(settings.support)} %`, note: tr(`Voľby o ${Math.ceil(left)} h — podávaj ruky, var guláš`, `Vote in ${Math.ceil(left)} h — shake hands, cook goulash`) };
+    return { title: `${tr('Kampaň', 'Campaign')}`, line: `${Math.round(settings.support)} %`, note: tr(`Voľby o ${Math.ceil(left)} h — podávaj ruky, var guláš`, `Vote in ${Math.ceil(left)} h — shake hands, cook goulash`) };
   }
 }

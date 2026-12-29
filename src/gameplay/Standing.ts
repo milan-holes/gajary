@@ -43,13 +43,13 @@ export function newDay(): void {
 export type Rank = 'terror' | 'lout' | 'nobody' | 'decent' | 'pride';
 export const rank = (respect: number): Rank => (respect <= -50 ? 'terror' : respect <= -12 ? 'lout' : respect < 12 ? 'nobody' : respect < 50 ? 'decent' : 'pride');
 
-export function rankName(r: Rank): { icon: string; text: string } {
+export function rankName(r: Rank): string {
   return {
-    terror: { icon: '😈', text: tr('Postrach dediny', 'Terror of the village') },
-    lout: { icon: '😠', text: tr(gendered('Grázel', 'Grázelka'), 'Lout') },
-    nobody: { icon: '🙂', text: tr(gendered('Taký ten nový', 'Taká tá nová'), 'The new one') },
-    decent: { icon: '😇', text: tr(gendered('Slušný chlapec', 'Slušné dievča'), gendered('Decent lad', 'Decent lass')) },
-    pride: { icon: '🌟', text: tr('Pýcha Gajár', 'Pride of Gajary') },
+    terror: tr('Postrach dediny', 'Terror of the village'),
+    lout: tr(gendered('Grázel', 'Grázelka'), 'Lout'),
+    nobody: tr(gendered('Taký ten nový', 'Taká tá nová'), 'The new one'),
+    decent: tr(gendered('Slušný chlapec', 'Slušné dievča'), gendered('Decent lad', 'Decent lass')),
+    pride: tr('Pýcha Gajár', 'Pride of Gajary'),
   }[r];
 }
 
@@ -96,5 +96,5 @@ export function rumourOf(what: string): string | null {
 /** Everything one has earned or done, back to the first morning. Records, songs and settings stay. */
 export function startAgain(): void {
   today.clear();
-  setSettings({ cash: POCKET, respect: 0, lastDeed: '', crowns: '', mission: 0, house: false, duel: 0, sweet: '', love: 0, pair: false, wooed: -1, run: -1, support: 0, pledges: '', mayor: -1, decree: '', paid: -1 });
+  setSettings({ cash: POCKET, respect: 0, lastDeed: '', crowns: '', mission: 0, house: false, duel: 0, sweet: '', love: 0, pair: false, wooed: -1, run: -1, support: 0, pledges: '', mayor: -1, decree: '', paid: -1, pro: -1, season: -1, scores: '', trust: 0, drilled: -1, proGoals: 0, drankAt: -1000 });
 }

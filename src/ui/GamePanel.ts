@@ -1,3 +1,5 @@
+import { rich } from './Rich';
+
 /** The strip at the top of the screen that a running minigame writes into. */
 export interface PanelState {
   title: string;
@@ -10,6 +12,7 @@ export interface PanelState {
 export class GamePanel {
   private readonly root = document.getElementById('game-panel')!;
   private readonly texts = ['title', 'line', 'note'].map((k) => [k as 'title' | 'line' | 'note', document.getElementById(`game-${k}`)!] as const);
+  private readonly now = { title: '', line: '', note: '' };
   private readonly gauge = document.getElementById('game-gauge')!;
   private readonly zone = document.getElementById('game-zone')!;
   private readonly mark = document.getElementById('game-mark')!;
@@ -17,7 +20,7 @@ export class GamePanel {
   public show(s: PanelState | null): void {
     this.root.classList.toggle('hidden', s === null);
     if (!s) return;
-    for (const [k, e] of this.texts) if (e.textContent !== s[k]) e.textContent = s[k];
+    for (const [k, e] of this.texts) if (this.now[k] !== s[k]) rich(e, (this.now[k] = s[k]));
     this.gauge.classList.toggle('hidden', !s.gauge);
     if (!s.gauge) return;
     const { mark, zone, ready } = s.gauge;

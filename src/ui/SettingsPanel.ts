@@ -3,11 +3,13 @@ import { app, check, install, isApple, isInstalled, onApp, restart, version } fr
 import { analyticsOffered } from '../analytics';
 import { released } from '../changelog';
 import { heroPicker } from './HeroPicker';
+import { button, el } from './Dom';
+import { rich } from './Rich';
 import { openReport } from './Report';
 import { STATIONS } from '../audio/SoundEngine';
 import type { Playlist } from './Playlist';
 import { ONLINE } from '../online/offered';
-import { autoPreset, graphicsCard, onSettings, setSettings, settings, softwareDrawing, type Quality } from '../settings';
+import { autoPreset, graphicsCard, onSettings, setSettings, settings, softwareDrawing, touchOn, type Quality } from '../settings';
 
 /** Who made the game. */
 const AUTHOR = { name: 'Milan Holes', url: 'https://www.linkedin.com/in/milanholes/' };
@@ -15,8 +17,8 @@ const AUTHOR = { name: 'Milan Holes', url: 'https://www.linkedin.com/in/milanhol
 type Choice = [value: string, sk: string, en: string];
 
 const TABS = [
-  ['game', '🎮', 'Hra', 'Game'], ['hero', '🧍', 'Postava', 'Character'], ['music', '🎵', 'Hudba', 'Music'], ['graphics', '🖥️', 'Grafika', 'Graphics'], ['controls', '🕹️', 'Ovládanie', 'Controls'],
-  ['online', '👥', 'Online', 'Online'], ['app', '📲', 'Aplikácia', 'App'], ['help', '💬', 'Pomoc', 'Help'],
+  ['game', 'Hra', 'Game'], ['hero', 'Postava', 'Character'], ['music', 'Hudba', 'Music'], ['graphics', 'Grafika', 'Graphics'], ['controls', 'Ovládanie', 'Controls'],
+  ['online', 'Online', 'Online'], ['app', 'Aplikácia', 'App'], ['help', 'Pomoc', 'Help'],
 ] as const;
 export type Tab = (typeof TABS)[number][0];
 
@@ -32,7 +34,8 @@ export class SettingsPanel {
   constructor(private readonly onClose: () => void, private readonly forgetOnline: () => void, private readonly playlist: Playlist) {
     document.getElementById('btn-close-settings')!.addEventListener('click', () => this.close());
     this.root.addEventListener('click', (e) => e.target === this.root && this.close());
-    for (const b of document.querySelectorAll('.open-settings')) b.addEventListener('click', () => this.open());
+    for (const b of document.querySelectorAll('.open-settings')) b.addEventListener('click', () => this.open((b as HTMLElement).dataset.tab as Tab | undefined));
+    this.body.addEventListener('keydown', (e) => this.walk(e));
     onSettings(() => this.isOpen() && this.draw());
     onApp(() => {
       if (!this.isOpen()) return;
@@ -67,13 +70,22 @@ export class SettingsPanel {
     if (focus) document.getElementById(focus)?.focus();
   }
 
+  /** Up and down go from row to row. */
+  private walk(e: KeyboardEvent): void {
+    const by = e.code === 'ArrowDown' ? 1 : e.code === 'ArrowUp' ? -1 : 0, text = e.target instanceof HTMLInputElement && e.target.type === 'text';
+    if (!by || text) return;
+    e.preventDefault();
+    const all = [...this.body.querySelectorAll<HTMLElement>('button, input, a')].filter((q) => q.tabIndex >= 0 && !(q as HTMLButtonElement).disabled);
+    all[all.indexOf(e.target as HTMLElement) + by]?.focus();
+  }
+
   /** One tab for each purpose. Arrow keys go through them. */
   private drawTabs(): void {
     const tabs = TABS.filter(([id]) => id !== 'online' || ONLINE);
     this.tabs.setAttribute('aria-label', tr('Nastavenia', 'Settings'));
-    this.tabs.replaceChildren(...tabs.map(([id, icon, sk, en], i) => {
+    this.tabs.replaceChildren(...tabs.map(([id, sk, en], i) => {
       const b = document.createElement('button'), on = id === this.tab;
-      Object.assign(b, { id: `settings-tab-${id}`, className: on ? 'on' : '', tabIndex: on ? 0 : -1, textContent: `${icon} ${tr(sk, en)}` });
+      Object.assign(b, { id: `settings-tab-${id}`, className: on ? 'on' : '', tabIndex: on ? 0 : -1, textContent: tr(sk, en) });
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(on));
       b.setAttribute('aria-controls', 'settings-body');
@@ -81,8 +93,9 @@ export class SettingsPanel {
       if (id === 'app' && app.status === 'update') b.classList.add('unseen');
       b.addEventListener('click', () => this.show(id));
       b.addEventListener('keydown', (e) => {
-        const step = e.code === 'ArrowRight' ? 1 : e.code === 'ArrowLeft' ? -1 : 0;
-        if (!step) return;
+        const step = /Right|Down/.test(e.code) ? 1 : /Left|Up/.test(e.code) ? -1 : 0;
+        if (!e.code.startsWith('Arrow') || !step) return;
+        e.preventDefault();
         const next = tabs[(i + step + tabs.length) % tabs.length][0];
         this.show(next);
         document.getElementById(`settings-tab-${next}`)?.focus();
@@ -101,18 +114,18 @@ export class SettingsPanel {
   }
 
   private game(): void {
-    this.pills('lang', tr('Jazyk', 'Language'), [['zah', 'Záhoráčtina', 'Záhoráčtina'], ['sk', 'Slovenčina', 'Slovenčina'], ['en', 'English', 'English']]);
-    this.pills('camera', tr('Pohľad (kláves C)', 'View (key C)'), [['classic', 'Spoza postavy', 'From behind'], ['first', 'Z vlastných očí', 'First person'], ['close', 'Zblízka', 'Close'], ['high', 'Zhora', 'From above']]);
-    this.pills('weather', tr('Počasie (kláves M)', 'Weather (key M)'), [['auto', 'Podľa ročného obdobia', 'By season'], ['clear', '☀️ Jasno', '☀️ Clear'], ['clouds', '☁️ Oblačno', '☁️ Cloudy'], ['rain', '🌧️ Dážď', '🌧️ Rain'], ['snow', '🌨️ Sneh', '🌨️ Snow']]);
+    this.pick('lang', tr('Jazyk', 'Language'), [['sk', 'Slovenčina', 'Slovenčina'], ['zah', 'Záhoráčtina', 'Záhoráčtina'], ['en', 'English', 'English']]);
+    this.pick('camera', tr('Pohľad (kláves C)', 'View (key C)'), [['classic', 'Spoza postavy', 'From behind'], ['first', 'Z vlastných očí', 'First person'], ['close', 'Zblízka', 'Close'], ['high', 'Zhora', 'From above']]);
+    this.pick('weather', tr('Počasie (kláves M)', 'Weather (key M)'), [['auto', 'Podľa ročného obdobia', 'By season'], ['clear', 'Jasno', 'Clear'], ['clouds', 'Oblačno', 'Cloudy'], ['rain', 'Dážď', 'Rain'], ['snow', 'Sneh', 'Snow']]);
     this.check('missionBox', tr('Ukázať okno s misiou', 'Show the mission card'));
     this.check('nightDrunks', tr('Po polnoci chodia po obci opití', 'Drunks roam the village after midnight'));
     this.check('satellite', tr('Letecká snímka na zemi (kláves G)', 'Aerial photo on the ground (key G)'));
-    this.check('survey', tr('📐 Zapisovať, čo nesedí so skutočnosťou (kláves Y)', '📐 Note down what differs from reality (key Y)'));
-    if (settings.survey) this.line(tr('V hre pribudlo tlačidlo 📐: ukáž na miesto, napíš, čo nesedí, pridaj obrázky a vytvor z toho GitHub issue.', 'There is a 📐 button in the game now: point at the place, write what is wrong, add pictures and make a GitHub issue of it.'));
+    this.check('survey', tr('Zapisovať, čo nesedí so skutočnosťou (kláves Y)', 'Note down what differs from reality (key Y)'));
+    if (settings.survey) this.line(tr('V hre pribudlo tlačidlo s ceruzkou: ukáž na miesto, napíš, čo nesedí, pridaj obrázky a vytvor z toho GitHub issue.', 'There is a button with a pencil in the game now: point at the place, write what is wrong, add pictures and make a GitHub issue of it.'));
   }
 
   private music(): void {
-    this.pills('radio', tr('Rádio (kláves R)', 'Radio (key R)'), STATIONS.map(([sk, en], i): Choice => [String(i), sk, en]));
+    this.pick('radio', tr('Rádio (kláves R)', 'Radio (key R)'), STATIONS.map(([sk, en], i): Choice => [String(i), sk, en]));
     this.slider('music', tr('Hlasitosť playlistu', 'Volume of the playlist'), 0, 1, 0.1, (v) => `${Math.round(v * 100)} %`);
     this.head(tr('Môj playlist z YouTube', 'My playlist from YouTube'));
     this.playlist.draw(this.body);
@@ -122,21 +135,21 @@ export class SettingsPanel {
     this.check('online', tr('Hrať s ostatnými', 'Play with others'));
     this.check('pvp', tr('Bitky s hráčmi (vypnuté: nikoho neudrieš a nikto neudrie teba)', 'Fights with players (off: you cannot hit anybody, nobody can hit you)'));
     this.line(tr('Server si o online hráčoch pamätá meno, postavu, časy prihlásenia a odohraný čas. Kto rok nehrá, je zabudnutý.', 'About online players the server remembers name, character, login times and time played. Whoever does not play for a year is forgotten.'));
-    this.button('forget-online', tr('🗑️ Vymazať môj online profil', '🗑️ Delete my online profile'), this.forgetOnline, !settings.online);
+    this.button('forget-online', tr('Vymazať môj online profil', 'Delete my online profile'), this.forgetOnline, !settings.online);
   }
 
   private graphics(): void {
     const auto = { low: tr('nízka', 'low'), medium: tr('stredná', 'medium'), high: tr('vysoká', 'high') }[autoPreset()];
-    this.pills('quality', tr('Kvalita', 'Quality'), [
+    this.pick('quality', tr('Kvalita', 'Quality'), [
       ['auto', `Automaticky (${auto})`, `Automatic (${auto})`], ['low', 'Nízka', 'Low'], ['medium', 'Stredná', 'Medium'], ['high', 'Vysoká', 'High'],
       ...(settings.quality === 'custom' ? [['custom', 'Vlastná', 'Custom'] as Choice] : []),
     ]);
-    if (softwareDrawing()) this.line(tr('⚠️ Prehliadač kreslí bez grafickej karty. Zapni v jeho nastaveniach hardvérovú akceleráciu, hra bude oveľa plynulejšia.', '⚠️ The browser draws without the graphics card. Switch on hardware acceleration in its settings and the game will run far more smoothly.'));
+    if (softwareDrawing()) this.line(tr('Prehliadač kreslí bez grafickej karty. Zapni v jeho nastaveniach hardvérovú akceleráciu, hra bude oveľa plynulejšia.', 'The browser draws without the graphics card. Switch on hardware acceleration in its settings and the game will run far more smoothly.'));
     else if (graphicsCard()) this.line(`${tr('Grafická karta', 'Graphics card')}: ${graphicsCard()}`);
     this.slider('view', tr('Dohľad — domy a stromy', 'View distance — houses and trees'), 200, 1300, 50, (v) => `${v} m`);
     this.slider('detail', tr('Dohľad — drobnosti a ozdoby', 'View distance — small details'), 40, 300, 10, (v) => `${v} m`);
     this.slider('carDetail', tr('Podrobné autá do', 'Detailed cars up to'), 15, 90, 5, (v) => `${v} m`);
-    this.pills('shadows', tr('Tiene', 'Shadows'), [['0', 'Vypnuté', 'Off'], ['1', 'Blízke', 'Near'], ['2', 'Ďaleké', 'Far']]);
+    this.pick('shadows', tr('Tiene', 'Shadows'), [['0', 'Vypnuté', 'Off'], ['1', 'Blízke', 'Near'], ['2', 'Ďaleké', 'Far']]);
     this.slider('pixels', tr('Ostrosť obrazu', 'Sharpness'), 0.75, 2, 0.25, (v) => `${Math.round(v * 100)} %`);
     this.slider('people', tr('Ľudia v obci', 'People in the village'), 0, 60, 4, String);
     this.slider('lights', tr('Skutočné svetlo lámp v noci', 'Real lamp light at night'), 0, 6, 1, String);
@@ -146,20 +159,22 @@ export class SettingsPanel {
   }
 
   private controls(): void {
-    this.pills('touch', tr('Gamepad na obrazovke', 'On-screen gamepad'), [['auto', 'Podľa zariadenia', 'By device'], ['on', 'Zapnutý', 'On'], ['off', 'Vypnutý', 'Off']]);
+    this.pick('touch', tr('Gamepad na obrazovke', 'On-screen gamepad'), [['auto', 'Podľa zariadenia', 'By device'], ['on', 'Zapnutý', 'On'], ['off', 'Vypnutý', 'Off']]);
     this.slider('sensitivity', tr('Citlivosť kamery', 'Camera sensitivity'), 0.3, 2.5, 0.1, (v) => `${Math.round(v * 100)} %`);
-    if (!document.documentElement.requestFullscreen) return;
-    this.button('settings-fullscreen', document.fullscreenElement ? tr('Ukončiť celú obrazovku', 'Leave full screen') : tr('⛶ Celá obrazovka', '⛶ Full screen'), () => {
+    if (document.documentElement.requestFullscreen) this.button('settings-fullscreen', document.fullscreenElement ? tr('Ukončiť celú obrazovku', 'Leave full screen') : tr('Celá obrazovka', 'Full screen'), () => {
       const done = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
       void done.catch(() => undefined).then(() => this.isOpen() && this.draw());
     });
+    // The page keeps the list in both languages
+    this.head(touchOn() ? tr('Tlačidlá', 'Buttons') : tr('Klávesy', 'Keys'));
+    for (const list of document.querySelector('#controls-help')!.children) this.body.append(list.cloneNode(true));
   }
 
   private application(): void {
     this.appBox = document.createElement('div');
     this.body.appendChild(this.appBox);
     this.drawApp();
-    this.button('settings-news', tr('📰 Čo je nové v hre', '📰 What is new in the game'), () => document.querySelector<HTMLElement>('.open-news')!.click());
+    this.button('settings-news', tr('Čo je nové v hre', 'What is new in the game'), () => document.querySelector<HTMLElement>('.open-news')!.click());
     if (!analyticsOffered) return;
     this.head(tr('Súkromie', 'Privacy'));
     const id = 'set-analytics', r = this.row(tr('Google Analytics smie počítať moje návštevy', 'Google Analytics may count my visits'), id), i = document.createElement('input');
@@ -171,8 +186,8 @@ export class SettingsPanel {
   private help(): void {
     this.head(tr('Chyby a nápady', 'Bugs and ideas'));
     this.line(tr('Otvorí sa predvyplnený formulár na GitHube (treba účet). Nič sa neodošle, kým ho sám neodošleš.', 'Opens a form on GitHub, already filled in (an account is needed). Nothing is sent until you submit it.'));
-    this.button('report-bug', tr('🐞 Nahlásiť chybu', '🐞 Report a bug'), () => openReport('bug'));
-    this.button('report-idea', tr('💡 Navrhnúť vylepšenie', '💡 Suggest a feature'), () => openReport('idea'));
+    this.button('report-bug', tr('Nahlásiť chybu', 'Report a bug'), () => openReport('bug'));
+    this.button('report-idea', tr('Navrhnúť vylepšenie', 'Suggest a feature'), () => openReport('idea'));
     this.head(tr('O hre', 'About the game'));
     const about = document.createElement('p'), author = document.createElement('a');
     about.className = 'app-line';
@@ -197,7 +212,7 @@ export class SettingsPanel {
       starting: tr('Pripravujem ukladanie…', 'Getting ready to store the game…'),
       checking: tr('Hľadám novú verziu…', 'Looking for a new version…'),
       downloading: `${tr('Sťahujem na hranie bez internetu…', 'Downloading for offline play…')} ${percent} %`,
-      stored: tr('✔ Hra je uložená a funguje aj bez internetu. Letecká snímka zeme sa vždy načítava z internetu.', '✔ The game is stored and works without the internet. The aerial photo of the ground always comes from the internet.'),
+      stored: tr('Hra je uložená a funguje aj bez internetu. Letecká snímka zeme sa vždy načítava z internetu.', 'The game is stored and works without the internet. The aerial photo of the ground always comes from the internet.'),
       update: tr('Nová verzia je stiahnutá. Spustí sa po reštarte hry.', 'A new version has been downloaded. It starts when the game restarts.'),
       failed: tr('Hru sa nepodarilo uložiť. Skontroluj internet a skús to znova.', 'The game could not be stored. Check the connection and try again.'),
     }[app.status];
@@ -206,16 +221,16 @@ export class SettingsPanel {
     line.setAttribute('role', 'status');
     line.textContent = `${state} ${tr('Verzia', 'Version')} ${released} (${version}).`;
     const out: HTMLElement[] = [line];
-    const button = (text: string, act: () => void, go = false) => {
+    const press = (text: string, act: () => void, go = false) => {
       const b = document.createElement('button');
       b.className = go ? 'mini-btn wide go' : 'mini-btn wide';
       b.textContent = text;
       b.addEventListener('click', act);
       out.push(b);
     };
-    if (app.status === 'update') button(tr('🔄 Reštartovať do novej verzie', '🔄 Restart into the new version'), restart, true);
-    if (app.status === 'stored' || app.status === 'failed') button(tr('Skontrolovať aktualizácie', 'Check for updates'), () => void check());
-    if (app.installable) button(tr('📲 Nainštalovať hru', '📲 Install the game'), () => void install(), true);
+    if (app.status === 'update') press(tr('Reštartovať do novej verzie', 'Restart into the new version'), restart, true);
+    if (app.status === 'stored' || app.status === 'failed') press(tr('Skontrolovať aktualizácie', 'Check for updates'), () => void check());
+    if (app.installable) press(tr('Nainštalovať hru', 'Install the game'), () => void install(), true);
     else if (app.status !== 'none' && isApple() && !isInstalled()) {
       const tip = document.createElement('p');
       tip.className = 'app-line';
@@ -249,34 +264,38 @@ export class SettingsPanel {
     const r = document.createElement('div');
     r.className = 'set-row';
     const l = document.createElement('label');
-    l.textContent = label;
+    // "(key C)" is a key cap here, and nothing where there are no keys
+    rich(l, label.replace(/ ?\((?:kláves|kuáves|key) (\w)\)/, touchOn() ? '' : '  [$1]'));
     if (id) l.htmlFor = id;
     r.appendChild(l);
     this.body.appendChild(r);
     return r;
   }
 
-  private pills(key: 'lang' | 'quality' | 'shadows' | 'touch' | 'camera' | 'weather' | 'radio', label: string, choices: Choice[]): void {
-    const box = document.createElement('div');
-    box.className = 'set-pills';
-    box.setAttribute('role', 'group');
-    box.setAttribute('aria-label', label);
-    for (const [value, sk, en] of choices) {
-      const b = document.createElement('button');
-      b.id = `set-${key}-${value}`;
-      const on = String(settings[key]) === value;
-      b.className = on ? 'on' : '';
-      b.setAttribute('aria-pressed', String(on));
-      b.textContent = tr(sk, en);
-      b.addEventListener('click', () => {
-        if (key === 'shadows') setSettings({ shadows: +value as 0 | 1 | 2 });
-        else if (key === 'radio') setSettings({ radio: +value });
-        else if (key === 'quality') setSettings({ quality: value as Quality, managed: '' });
-        else setSettings({ [key]: value });
-      });
-      box.appendChild(b);
-    }
-    this.row(label).appendChild(box);
+  /** One value between two arrows, as in the menu of a console game: click, or the arrow keys, go through the choices. */
+  private pick(key: 'lang' | 'quality' | 'shadows' | 'touch' | 'camera' | 'weather' | 'radio', label: string, choices: Choice[]): void {
+    const at = Math.max(0, choices.findIndex(([v]) => v === String(settings[key]))), id = `set-${key}`;
+    const step = (by: number) => {
+      const value = choices[(at + by + choices.length) % choices.length][0];
+      if (key === 'shadows') setSettings({ shadows: +value as 0 | 1 | 2 });
+      else if (key === 'radio') setSettings({ radio: +value });
+      else if (key === 'quality') setSettings({ quality: value as Quality, managed: '' });
+      else setSettings({ [key]: value });
+    };
+    const box = el('div', 'set-pick'), now = button(id, '', tr(choices[at][1], choices[at][2]), () => step(1));
+    now.setAttribute('aria-label', `${label}: ${now.textContent}`);
+    now.addEventListener('keydown', (e) => {
+      const by = e.code === 'ArrowRight' ? 1 : e.code === 'ArrowLeft' ? -1 : 0;
+      if (by) step(by);
+    });
+    const arrow = (by: number, sign: string) => {
+      const b = button(`${id}-${by < 0 ? 'back' : 'on'}`, 'arrow', sign, () => step(by));
+      b.tabIndex = -1;
+      b.setAttribute('aria-hidden', 'true');
+      return b;
+    };
+    box.append(arrow(-1, '{less}'), now, arrow(1, '{more}'));
+    this.row(label).append(box);
   }
 
   private slider(key: 'view' | 'detail' | 'carDetail' | 'pixels' | 'people' | 'lights' | 'sensitivity' | 'music', label: string, min: number, max: number, step: number, show: (v: number) => string): void {
@@ -285,9 +304,14 @@ export class SettingsPanel {
     const i = document.createElement('input');
     Object.assign(i, { type: 'range', id, min: String(min), max: String(max), step: String(step) });
     i.value = String(settings[key]);
+    const fill = () => i.style.setProperty('--at', `${((+i.value - min) / (max - min)) * 100}%`);
+    fill();
     const o = document.createElement('output');
     o.textContent = show(settings[key]);
-    i.addEventListener('input', () => (o.textContent = show(+i.value)));
+    i.addEventListener('input', () => {
+      o.textContent = show(+i.value);
+      fill();
+    });
     i.addEventListener('change', () => setSettings({ [key]: +i.value }));
     r.append(i, o);
   }

@@ -2,8 +2,8 @@
 title: "Football ground ŠK Gajary"
 type: place
 summary: "Pitch, court, stand, open shed with tables and club building on Na Riadku and Športová, with exact pitch data, and what was read from which picture."
-updated: 2026-12-27
-tracks: [src/world/Stadium.ts]
+updated: 2026-12-29
+tracks: [src/world/Floodlights.ts, src/world/Stadium.ts]
 ---
 
 # Football ground ŠK Gajary
@@ -34,3 +34,9 @@ A ball lies on the pitch, and a match can be played: see [Football](../architect
 
 Wished by the user on 2026-12-27 (`Supporters.ts`). By day a handful sits on the stand; when a match begins the benches of the stand (`standSeats`) and of the fans opposite (`fanSeats`) fill. They clap and chant, jump up at a goal for Gajary and groan at one
 against it; scarves, flags in blue and red, and a drum. A few in grey have come with the guests. How many come, and the chant, are a **guess**.
+
+## Floodlights
+
+Wished by the user on 2026-12-29 (`Floodlights.ts`). Four masts at the corners of the pitch; whether real ones exist, their places and height are a **guess**. They burn while there is something to see after dark (`lightUp` in `main.ts`): matches, training, and the friendly match,
+which goes on until 22:00. There is only one real spotlight in the scene, `beam` of `DayNight`: it is borrowed for the pitch, and `flood` brightens the rest. More lights would cost every material of the village
+([performance](../architecture/rendering-performance.md)). The shelters of both teams have numbered seats (`benchSeat`) for [substitutes and trainers](../architecture/football-career.md#referee-trainers-substitutes).

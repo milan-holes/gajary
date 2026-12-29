@@ -337,6 +337,73 @@ export class SoundEngine {
     this.level('rain', level * 0.3, 0.4);
   }
 
+  private wheels: { gain: GainNode; tone: BiquadFilterNode } | null = null;
+
+  /** Small hard wheels on asphalt, or metal on an edge: filtered noise, there is no recording of it. */
+  public setWheels(speed: number, harsh: boolean): void {
+    if (!this.on || (!this.wheels && speed <= 0)) return;
+    const ctx = this.ctx!;
+    if (!this.wheels) {
+      this.noise ??= this.makeNoise(ctx);
+      const s = ctx.createBufferSource(), tone = ctx.createBiquadFilter(), gain = ctx.createGain();
+      s.buffer = this.noise;
+      s.loop = true;
+      tone.type = 'bandpass';
+      tone.Q.value = 0.8;
+      gain.gain.value = 0;
+      s.connect(tone).connect(gain);
+      this.out(gain, 0);
+      s.start();
+      this.wheels = { gain, tone };
+    }
+    const k = Math.min(1, speed / 11), now = ctx.currentTime;
+    this.wheels.gain.gain.setTargetAtTime(k * (harsh ? 0.13 : 0.17), now, 0.04);
+    this.wheels.tone.frequency.setTargetAtTime(harsh ? 1500 + k * 1300 : 260 + k * 420, now, 0.06);
+  }
+
+  private rotors: { gain: GainNode; pitch: AudioParam[]; tone: BiquadFilterNode } | null = null;
+
+  /** Four small propellers: slightly different tones close together under a rush of air. */
+  public setRotors(volume: number, effort: number): void {
+    if (!this.on || (!this.rotors && volume <= 0)) return;
+    const ctx = this.ctx!, now = ctx.currentTime;
+    if (!this.rotors) {
+      const gain = ctx.createGain(), tone = ctx.createBiquadFilter(), hum = ctx.createGain(), air = ctx.createBufferSource(), rush = ctx.createBiquadFilter();
+      gain.gain.value = 0;
+      tone.type = 'lowpass';
+      hum.gain.value = 0.09;
+      this.noise ??= this.makeNoise(ctx);
+      air.buffer = this.noise;
+      air.loop = true;
+      rush.type = 'bandpass';
+      rush.frequency.value = 1900;
+      const pitch = [1, 1.027, 0.983, 1.051].map((k) => {
+        const o = ctx.createOscillator();
+        o.type = 'sawtooth';
+        o.frequency.value = 170 * k;
+        o.detune.value = (k - 1) * 1200;
+        o.connect(hum);
+        o.start();
+        return o.frequency;
+      });
+      hum.connect(tone).connect(gain);
+      air.connect(rush).connect(gain);
+      air.start();
+      this.out(gain, 0);
+      this.rotors = { gain, pitch, tone };
+    }
+    const { gain, pitch, tone } = this.rotors;
+    gain.gain.setTargetAtTime(volume * 0.3, now, 0.15);
+    tone.frequency.setTargetAtTime(650 + effort * 900, now, 0.1);
+    for (const p of pitch) p.setTargetAtTime(165 + effort * 95, now, 0.12);
+  }
+
+  /** Wood on the ground: the tail before a jump, four wheels after it. */
+  public playBoard(what: 'pop' | 'land'): void {
+    this.play('piece', { volume: what === 'pop' ? 0.9 : 0.6, rate: what === 'pop' ? 0.75 : 0.5 });
+    if (what === 'land') this.play('step-wood', { volume: 0.5, rate: 0.8 });
+  }
+
   /** A rocket goes up `distance` metres away. */
   public playWhizz(distance: number): void {
     const near = Math.max(0, 1 - distance / 160);

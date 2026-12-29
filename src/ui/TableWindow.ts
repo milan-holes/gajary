@@ -4,6 +4,8 @@ import { el } from './Dom';
 export interface Table {
   readonly title: string;
   draw(body: HTMLElement): void;
+  /** A key that is no button of its own; true if it did something. */
+  key?(code: string): boolean;
   /** The player closes the window. */
   left(): void;
 }
@@ -20,6 +22,10 @@ export class TableWindow {
 
   public isOpen(): boolean {
     return this.table !== null;
+  }
+
+  public key(code: string): boolean {
+    return this.table?.key?.(code) ?? false;
   }
 
   public shows(t: Table): boolean {

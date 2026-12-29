@@ -2,7 +2,7 @@
 title: "Weather and seasons"
 type: architecture
 summary: "Rain, snow, clouds and the seasons: when each comes, how snow is laid over every surface, which material flag keeps it off, and what is guessed."
-updated: 2026-12-27
+updated: 2026-12-29
 tracks: [src/gameplay/WeatherRules.ts, src/world/Weather.ts]
 ---
 
@@ -12,7 +12,7 @@ A wish of the user of 2026-12-26: the weather changes, with snow and rain.
 
 ## Which weather comes when
 
-- `WeatherRules.ts` decides, without any drawing. The setting `weather` is `auto` or a sky the player has fixed (key M, the button in the toolbar, settings). A 📌 on the button means fixed.
+- `WeatherRules.ts` decides, without any drawing. The setting `weather` is `auto` or a sky the player has fixed (key M, the button in the toolbar, settings). A star beside the sign means fixed.
 - `auto` goes by the season of the day, which is that of its [tradition](../places/traditions.md). It changes at most every four hours and is always the same for the same day and hour.
 - Snow falls only in winter, rain only outside it. During a feast it does not rain, and New Year's Eve is clear for the fireworks. In winter the ground stays white between the snowfalls.
 - The shares of clear sky, clouds and rain are a **guess**, not climate data. So is the grip of tyres (`gripOf`): 0.86 in rain, 0.62 on snow. The [tank](vehicles.md#the-tank) does not slip.

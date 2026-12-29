@@ -6,6 +6,20 @@
  * spelling; the written `u` for hard `l` (byua, huava) follows those sources. A native speaker has not read it.
  */
 const WORDS = `
+pentia=pentija kolieskové=kolečkové salto=salto sliepky=slepice strechou=strechú nelieta=nelítá starosti=starosci letí=lecí kopnutie=kopnucí fotí=fotí pristáť=pristát ospravedlnenie=omuuva batéria=baterka signál=signál slabý=suabý bližšie=blíž slabá=suabá
+víťaz=vícez zavrel=zavreu prehodil=prehodziu prehodila=prehodziua prievan=prúvan osemdesiat=osmdesát obloženie=obuožení hodiť=hodzit prstom=prstem šípkami=šipkama prehral=prohráu ziskom=ziskem stratou=strátú dlh=duh šťastie=ščescí dvadsaťjeden=dvacetjeden
+prebral=prebrau prebrala=prebraua zarobil=vydzeuau svojom=svojem beriem=beru pustiť=puscit desiatka=desítka platia=puacá dolník=dolník začiatku=začátku rovnakom=stejném prevziať=prevzít stola=stoua decká=dzecka suchom=suchém pusť=pusc ollie=ollie manual=manual
+požičať=pújčit zbieraj=sbíraj séria=série trikov=trikú počtom=počtem skončila=skončiua rotácia=rotácija kĺzať=kuzat
+porozprávať=povyprávjat ôsmej=osmej skrátim=zkrácím deväťdesiatdva=devadesátdva nepovie=nepoví dozvedieť=dozvjedzet prvými=prvníma socializmu=socializmu belší=bjelejší opravia=opravjá mladí=muadí neutečie=neuteče nula=nula kilá=kila slovu=suovu nestalo=nestauo rozprávať=vyprávjat stodolári=stodoláré stoličkou=židlú peknou=peknú hodí=hodzí ponáhľam=ponáhlám nepopletiem=nepopletu hovoriť=vyprávjat haló=haló záclony=záclony
+dieru=dzíru nepoviem=nepovím viedeň=vídeň košeľu=košilu zľavy=slevy stoosemdesiat=stoosmdesát odťahovke=odtahovce neponáhľaj=neponáhlaj dýchať=dýchat zdražela=podražjeua budeme=budem piecť=péct menšie=menší moravákom=moravákom zdochol=zdechu bolelo=boleuo obral=obrau poradiť=poradzit rozplakalo=rozpuakauo prádlo=práduo šesť=šest uterákov=ručníkú
+vreciek=kapes vodičák=vodzičák vyhral=vyhráu polievať=polévat vrie=vre vyložiť=vyuožit čímkoľvek=čímkolvjek spáliť=spálit červenou=červenú sedmou=sedmú vrátiš=vráciš
+nenačítala=nenačítaua klávesy=kuávesy teplota=tepuota ovládanie=ovládání ceruzkou=cerúzkú
+vedel=vjedzeu žltá=žutá vymyslel=vymysleu veľké=velké pomalšie=pomalší krídlo=kríduo vedľajšej=vedlejšej klobásu=kuobásu sedím=sedzím tieni=sťínu futbalová=fotbalová smetiar=smeciar zavesiť=zavjesit vysypať=vysypat vziať=vzít smetiak=kýbel smeti=smeci
+smetiarska=smeciarská smetiaku=kýbla zelenou=zelenú šípkou=šipkú radím=radzím šupkami=šupkama prémia=prémija smetiakov=kýblú jednou=jednú rukou=rukú formula=formule smetí=smecí fľaše=fuaše triediť=trídzit triedia=trídzá smrdí=smrdzí piatku=pátku chcela=scéua
+najčistejšie=najčiščejší povolanie=povouání smetiakom=kýblem smetiaky=kýble vracia=vrací odovzdať=odevzdat väčšie=vječí letel=lecel vlažná=vuažná syrom=sýrem studená=studzená dedkove=dzedovy mikrovlnky=mikrovlnky dal=dau mohla=mohua upiecť=upéct
+šiestej=šestej podpísať=podepsat profesionála=profesijonála tabuľka=tabulka tabuľke=tabulce dôvera=dúvjera počkať=počkat rozviazať=rozvázat najbližšie=najbližší profesionál=profesijonál profesionálka=profesijonálka rozviazaná=rozvázaná vzdychol=vzdychu
+išiel=išéu vidíš=vidzíš slalom=slalom striel=strel dalo=dauo podpaľovať=podpalovat zďaleka=zdaleka základe=zákuadze videli=vidzeli lavičky=uavičky lavička=uavička nebol=nebyu nebola=nebyua povzbudzovať=fandzit povzbudení=fandzení vidí=vidzí zavolal=zavouau zavolá=zavouá utiekol=ucéku utiekla=ucékua
+kontumácia=kontumace nezapískal=nezapískau strely=strely lopta=balón chytil=chyciu nájdeme=najdzeme zmeškal=zmeškau zmeškala=zmeškaua zapísal=zapsau roztrhal=roztrhau nevidím=nevidzím seď=sedz rozmýšľam=rozmýšlám posily=posily kužeľov=kuželú dlhšie=dýl hral=hráu hrala=hráua
 hviezdičiek=hvjezdiček poslanca=poslanca majiteľ=majitel poriadnu=porádnú hodinu=hodzinu buldozér=buldozér medveď=medvjed kladivo=kuadzivo nakláňaj=nakuáňaj silnejšiemu=silnejšímu stĺpu=stuupu zdvihnúť=zdvihnút
 sila=síua herkulove=herkulove stĺpy=stuupy šesťdesiat=šedesát kíl=kil zabrať=zabrat
 pondelka=pondzelka nestíham=nestíhám jaterniciach=jaternicách predaj=predaj tvoj=tvój tvoje=tvoje
@@ -186,7 +200,7 @@ export function zah(sk: string, keep = ''): string {
   if (out === undefined) {
     const names = new Set(keep.match(/\p{L}+/gu));
     out = PHRASES.reduce((t, [from, to]) => t.replace(from, to), sk)
-      .replace(/<[^>]*>|&\w+;|https?:\S+|\[[^\]]*\]|\([^)]*npm run[^)]*\)|\p{L}+/gu, (part) => (/^\p{L}+$/u.test(part) && !names.has(part) ? word(part) : part));
+      .replace(/<[^>]*>|&\w+;|https?:\S+|\{\w+\}|\[[^\]]*\]|\([^)]*npm run[^)]*\)|\p{L}+/gu, (part) => (/^\p{L}+$/u.test(part) && !names.has(part) ? word(part) : part));
     if (done.size > 3000) done.clear();
     done.set(key, out);
   }

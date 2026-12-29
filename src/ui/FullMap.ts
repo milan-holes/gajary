@@ -1,3 +1,5 @@
+import type { Icon } from './Icons';
+import { picture, rich, stamp } from './Rich';
 import type { Estate } from '../gameplay/Home';
 import { LENGTH, PLOTS, WIDTH, fromPlot } from '../gameplay/FieldRules';
 import { tr } from '../i18n';
@@ -14,7 +16,7 @@ interface Spot { x: number; z: number }
 export interface MapHost {
   me: () => Spot;
   others: () => (Spot & { name: string })[];
-  feast: () => (Spot & { icon: string; name: string }) | null;
+  feast: () => (Spot & { icon: Icon; name: string }) | null;
   /** The way to an address, and how to ask for one or give it up. */
   nav: Navigator;
   navigate: (goal: Goal | null) => void;
@@ -25,7 +27,7 @@ export interface MapHost {
   travel: (x: number, z: number, label: string, yaw?: number) => void;
 }
 
-const CLAY = '#a2622f', PAPER = '#111a26';
+const CLAY = '#a2622f', PAPER = '#1d2122';
 /** Kinds of places named from the start; the others appear closer up. */
 const KEY = new Set(['harbour', 'autocross', 'church', 'restaurant', 'pub', 'car_repair', 'stadium', 'bunker', 'post_office', 'fire_station']);
 /** Pixels per metre from which on house numbers can be read, and all places are named. */
@@ -241,7 +243,7 @@ export class FullMap {
     ctx.lineCap = ctx.lineJoin = 'round';
 
     for (const a of map.areas) {
-      ctx.fillStyle = a.kind === 'pitch_soccer' ? '#166534' : a.kind === 'cemetery' ? '#334155' : a.kind === 'water' ? '#1f5f8b' : a.kind === 'farmland' ? '#2f3520' : '#1e3a2f';
+      ctx.fillStyle = a.kind === 'pitch_soccer' ? '#3b5a34' : a.kind === 'cemetery' ? '#44474a' : a.kind === 'water' ? '#31586e' : a.kind === 'farmland' ? '#2f3029' : '#2f3a2b';
       path(a.pts);
       ctx.fill();
     }
@@ -250,7 +252,7 @@ export class FullMap {
       path([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const q = fromPlot(p, (a * LENGTH) / 2, (b * WIDTH) / 2); return [q.x, q.z]; }));
       ctx.fill();
     }
-    ctx.strokeStyle = '#1f5f8b';
+    ctx.strokeStyle = '#31586e';
     for (const w of map.waterways) {
       ctx.lineWidth = Math.max(1, 3 * s);
       path(w.pts);
@@ -258,12 +260,12 @@ export class FullMap {
     }
     for (const b of map.buildings) {
       if (!seen(b.cx, b.cz)) continue;
-      ctx.fillStyle = b.kind === 'church' ? '#facc15' : b.num || b.name ? '#41536b' : '#2b3749';
+      ctx.fillStyle = b.kind === 'church' ? '#e8e4da' : b.num || b.name ? '#55595b' : '#3a3e40';
       path(b.pts);
       ctx.fill();
     }
     for (const r of map.roads) {
-      ctx.strokeStyle = /primary|secondary|tertiary/.test(r.type) ? '#f8fafc' : r.drivable ? '#7587a0' : '#3f4d61';
+      ctx.strokeStyle = /primary|secondary|tertiary/.test(r.type) ? '#e4e2da' : r.drivable ? '#9b9c98' : '#5a5d5b';
       ctx.lineWidth = Math.max(r.drivable ? 1.1 : 0.6, r.width * s);
       path(r.pts);
       ctx.stroke();
@@ -274,7 +276,7 @@ export class FullMap {
     ctx.stroke();
 
     const { goal: mark, ahead } = this.host.nav;
-    if (mark && ahead.length > 1) for (const [colour, width] of [['#4a0f2f', 9], ['#ff5fb0', 5]] as const) {
+    if (mark && ahead.length > 1) for (const [colour, width] of [['#000000', 9], ['#e8559f', 5]] as const) {
       ctx.strokeStyle = colour;
       ctx.lineWidth = width;
       path(ahead);
@@ -291,28 +293,28 @@ export class FullMap {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (s >= NUMBERS) {
-      ctx.font = `700 ${Math.min(17, 7 + s * 1.5)}px Inter, sans-serif`;
-      for (const a of this.addresses.list) if (seen(a.x, a.z)) text(a.num, mx(a.x), mz(a.z), '#ffe7a8', '#1c2636');
+      ctx.font = `700 ${Math.min(17, 7 + s * 1.5)}px 'Barlow Semi Condensed', sans-serif`;
+      for (const a of this.addresses.list) if (seen(a.x, a.z)) text(a.num, mx(a.x), mz(a.z), '#ffffff', '#1c4fa0');
     }
     const size = Math.min(15, 9.5 + s * 1.6);
-    ctx.font = `600 ${size}px Inter, sans-serif`;
+    ctx.font = `600 ${size}px 'Barlow Semi Condensed', sans-serif`;
     for (const l of this.labels) {
       if (!seen(l.x, l.z) || (l.length < 1e4 && ctx.measureText(l.name).width > l.length * s * 1.4)) continue;
       ctx.save();
       ctx.translate(mx(l.x), mz(l.z));
       ctx.rotate(l.angle);
-      if (s > 2) text(l.name, 0, 0, '#0f1826', '#dbe4ee', 4);
-      else text(l.name, 0, -4 - size / 2, '#d1dce9');
+      if (s > 2) text(l.name, 0, 0, '#111111', '#e4e2da', 4);
+      else text(l.name, 0, -4 - size / 2, '#ffffff');
       ctx.restore();
     }
 
     ctx.textAlign = 'left';
-    ctx.font = 'bold 11px Inter, sans-serif';
+    ctx.font = "bold 11px 'Barlow Semi Condensed', sans-serif";
     const placed: { x: number; y: number; w: number }[] = [];
     for (const p of map.pois) {
       if ((s < ALL && !KEY.has(p.kind)) || !within(part, p.x, p.z) || !seen(p.x, p.z)) continue;
       const x = mx(p.x), y = mz(p.z), w = ctx.measureText(p.name).width + 8;
-      ctx.fillStyle = p.kind === 'car_repair' ? '#38bdf8' : p.kind === 'bunker' ? '#a1a1aa' : '#fbbf24';
+      ctx.fillStyle = p.kind === 'car_repair' ? '#5aa7e0' : p.kind === 'bunker' ? '#a5a7a6' : '#f0c23c';
       ctx.beginPath();
       ctx.arc(x, y, 4, 0, Math.PI * 2);
       ctx.fill();
@@ -336,21 +338,21 @@ export class FullMap {
     };
     const feast = this.host.feast();
     if (feast && within(part, feast.x, feast.z)) {
-      dot(feast, 11, '#f59e0b', '#7c4a03');
+      dot(feast, 11, '#f0c23c', '#000000');
       ctx.textAlign = 'center';
       ctx.font = '14px sans-serif';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(feast.icon, mx(feast.x), mz(feast.z) + 1);
+      stamp(ctx, feast.icon, mx(feast.x), mz(feast.z), 17, '#000000');
+
       ctx.textAlign = 'left';
-      ctx.font = 'bold 12px Inter, sans-serif';
-      text(feast.name, mx(feast.x) + 15, mz(feast.z), '#fde68a');
+      ctx.font = "bold 12px 'Barlow Semi Condensed', sans-serif";
+      text(feast.name, mx(feast.x) + 15, mz(feast.z), '#f0c23c');
     }
     for (const f of this.host.findings()) dot(f, 5, '#ef4444');
     for (const e of this.host.estates()) {
       if (!within(part, e.x, e.z)) continue;
       // A sign like the board in front of the house, readable from any distance
       const words = `${e.own ? tr('TVOJ', 'YOURS') : `${tr('NA PREDAJ', 'FOR SALE')} €${e.price}`}`, x = mx(e.x), y = mz(e.z);
-      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.font = "bold 12px 'Barlow Semi Condensed', sans-serif";
       const w = ctx.measureText(words).width + 14, left = Math.max(4, Math.min(view.w - w - 4, x - w / 2));
       dot(e, 5, e.own ? '#16a34a' : '#b3202c');
       ctx.fillStyle = e.own ? '#16a34a' : '#b3202c';
@@ -364,20 +366,20 @@ export class FullMap {
       ctx.fillText(words, left + 7, y - 20.5);
     }
     if (mark) {
-      dot(mark, 8, '#ec4899');
-      ctx.font = 'bold 13px Inter, sans-serif';
+      dot(mark, 8, '#e8559f');
+      ctx.font = "bold 13px 'Barlow Semi Condensed', sans-serif";
       const right = mx(mark.x) + 20 + ctx.measureText(mark.label).width > view.w;
       if (right) ctx.textAlign = 'right';
-      text(mark.label, mx(mark.x) + (right ? -13 : 13), mz(mark.z), '#ffd1e8');
+      text(mark.label, mx(mark.x) + (right ? -13 : 13), mz(mark.z), '#ffffff');
       ctx.textAlign = 'left';
     }
-    ctx.font = 'bold 11px Inter, sans-serif';
+    ctx.font = "bold 11px 'Barlow Semi Condensed', sans-serif";
     for (const o of this.host.others()) {
       if (!within(part, o.x, o.z)) continue;
-      dot(o, 5, '#e879f9');
-      text(o.name, mx(o.x) + 8, mz(o.z), '#e879f9');
+      dot(o, 5, '#5aa7e0');
+      text(o.name, mx(o.x) + 8, mz(o.z), '#5aa7e0');
     }
-    dot(this.host.me(), 6.5, '#22c55e');
+    dot(this.host.me(), 6.5, '#ffffff');
   }
 
   /** The real address of a place, if there is a house next to it. */
@@ -389,7 +391,7 @@ export class FullMap {
   /** What the list beside the map offers: houses and places that fit the search, or every place. */
   private legend(): void {
     const box = document.getElementById('fullmap-pois')!, asked = this.search.value.trim();
-    this.search.placeholder = tr('🔍 Ulica a číslo alebo miesto', '🔍 Street and number, or a place');
+    this.search.placeholder = tr('Ulica a číslo alebo miesto', 'Street and number, or a place');
     box.replaceChildren();
     const title = (t: string) => {
       const d = document.createElement('div');
@@ -400,15 +402,15 @@ export class FullMap {
     const button = (t: string, what: () => void, extra = '') => {
       const b = document.createElement('button');
       b.className = `poi-jump-btn ${extra}`;
-      b.textContent = t;
+      rich(b, t);
       b.addEventListener('click', what);
       box.appendChild(b);
     };
     const mark = this.host.nav.goal;
     if (mark) {
       title(`${tr('NAVIGUJEM', 'ON THE WAY TO')}: ${mark.label}${this.host.nav.left ? ` • ${(this.host.nav.left / 1000).toFixed(1)} km` : ''}`);
-      button(tr('📍 Presunúť sa tam hneď', '📍 Travel there at once'), () => this.go(mark.x, mark.z, mark.label), 'go');
-      button(tr('✕ Zrušiť navigáciu', '✕ Stop navigating'), () => {
+      button(tr('Presunúť sa tam hneď', 'Travel there at once'), () => this.go(mark.x, mark.z, mark.label), 'go');
+      button(tr('Zrušiť navigáciu', 'Stop navigating'), () => {
         this.host.navigate(null);
         this.legend();
         this.redraw();
@@ -416,27 +418,28 @@ export class FullMap {
     }
     const houses = asked ? this.addresses.find(asked) : [];
     if (houses.length) title(tr('DOMY', 'HOUSES'));
-    for (const a of houses) button(`🏠 ${a.street || tr('súpisné číslo', 'register number')} ${a.num}${a.reg && a.reg !== a.num ? ` (${a.reg})` : ''}`, () => this.aim(this.house(a)));
+    for (const a of houses) button(`${a.street || tr('súpisné číslo', 'register number')} ${a.num}${a.reg && a.reg !== a.num ? ` (${a.reg})` : ''}`, () => this.aim(this.house(a)));
     const estates = asked ? [] : this.host.estates();
     for (const own of [false, true]) {
       const list = estates.filter((e) => e.own === own);
       if (list.length) title(own ? tr('TVOJE', 'YOURS') : tr('NA PREDAJ', 'FOR SALE'));
-      for (const e of list) button(`🧭 ${own ? '🏠' : '🏷️'} ${tr(e.sk, e.en)}${this.address(e)}${own ? '' : ` — €${e.price}`}`, () => this.aim({ x: e.x, z: e.z, label: tr(e.sk, e.en) }), 'estate');
+      for (const e of list) button(`${tr(e.sk, e.en)}${this.address(e)}${own ? '' : ` — €${e.price}`}`, () => this.aim({ x: e.x, z: e.z, label: tr(e.sk, e.en) }), 'estate');
     }
     const bare = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
     const places = TRAVEL.filter((f) => bare(`${f.sk} ${f.en}`).includes(bare(asked)));
     // Shops, pubs and offices of the map; those one can travel to have a line of their own
     const pois = asked ? this.map.pois.filter((p) => bare(p.name).includes(bare(asked)) && !places.some((f) => Math.hypot(f.x - p.x, f.z - p.z) < 25)).slice(0, 8) : [];
     if (pois.length) title(tr('MIESTA', 'PLACES'));
-    for (const p of pois) button(`🧭 ${p.name}${this.address(p)}`, () => this.aim({ x: p.x, z: p.z, label: p.name }));
-    if (places.length) title(tr('MIESTA — 🧭 NAVIGÁCIA ALEBO RÝCHLY PRESUN', 'PLACES — 🧭 DIRECTIONS OR FAST TRAVEL'));
+    for (const p of pois) button(`${p.name}${this.address(p)}`, () => this.aim({ x: p.x, z: p.z, label: p.name }));
+    if (places.length) title(tr('MIESTA — NAVIGÁCIA ALEBO RÝCHLY PRESUN', 'PLACES — DIRECTIONS OR FAST TRAVEL'));
     for (const f of places) {
       const row = document.createElement('div'), way = document.createElement('button');
       row.className = 'poi-row';
-      Object.assign(way, { className: 'poi-jump-btn', textContent: '🧭', title: tr('Navigovať', 'Directions') });
+      Object.assign(way, { className: 'poi-jump-btn', title: tr('Navigovať', 'Directions') });
+      way.append(picture('route'));
       way.setAttribute('aria-label', `${tr('Navigovať', 'Directions')}: ${tr(f.sk, f.en)}`);
       way.addEventListener('click', () => this.aim({ x: f.x, z: f.z, label: tr(f.sk, f.en).split(' — ')[0] }));
-      button(`${f.icon} ${tr(f.sk, f.en)}${this.address(f)}`, () => this.go(f.x, f.z, tr(f.sk, f.en), f.yaw));
+      button(`${tr(f.sk, f.en)}${this.address(f)}`, () => this.go(f.x, f.z, tr(f.sk, f.en), f.yaw));
       row.append(box.lastElementChild!, way);
       box.append(row);
     }

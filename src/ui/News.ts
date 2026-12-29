@@ -43,7 +43,7 @@ export class News {
       h.textContent = date ? `${title} · ${new Date(`${date}T12:00:00`).toLocaleDateString(settings.lang === 'en' ? 'en-GB' : 'sk-SK')}` : title;
       for (const c of changes) {
         const li = document.createElement('li');
-        li.textContent = `${c.type === 'feat' ? '✨' : '🔧'} ${tr(c.sk, c.en)}`;
+        li.textContent = `${tr(c.sk, c.en)}`;
         ul.appendChild(li);
       }
       s.append(h, ul);

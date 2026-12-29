@@ -81,7 +81,7 @@ export class Hody extends Scene {
     this.host.heal(25);
     this.host.sound('chime');
     const words = [['Z lásky', 'With love'], ['Gajary moje', 'My Gajary'], ['Pre moju milú', 'For my sweetheart'], ['Na pamiatku z hodov', 'A souvenir of the feast']][this.hearts++ % 4];
-    this.host.banner(`❤️ ${tr(words[0], words[1]).toUpperCase()}`, tr('Medovníkové srdce z hodov', 'A gingerbread heart from the feast'), 2200);
+    this.host.banner(`${tr(words[0], words[1]).toUpperCase()}`, tr('Medovníkové srdce z hodov', 'A gingerbread heart from the feast'), 2200);
     return true;
   }
 

@@ -6,6 +6,7 @@ import { tr } from '../../src/i18n';
 import { SPAWNS, TRAVEL } from '../../src/places';
 import { NAME_MAX, tidyName } from '../../src/names';
 import { PRESETS, setSettings, settings } from '../../src/settings';
+import { ICONS } from '../../src/ui/Icons';
 import { ISSUES, reportUrl } from '../../src/ui/Report';
 
 const page = fs.readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
@@ -40,6 +41,27 @@ describe('start screen', () => {
   });
 
   it('keeps the map credits', () => expect(page).toMatch(/splash-credits[\s\S]*OpenStreetMap/));
+});
+
+describe('signs', () => {
+  const files = (fs.readdirSync(new URL('../../src', import.meta.url), { recursive: true }) as string[]).filter((f) => f.endsWith('.ts'))
+    .map((f) => [f, fs.readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8')] as const);
+
+  it('are drawings of our own, never emoji', () => {
+    const emoji = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{2604}\u{2614}-\u{265F}\u{2668}-\u{27BF}\u{2B00}-\u{2BFF}\u{23E9}-\u{23FF}]/u;
+    for (const [f, text] of [...files, ['index.html', page] as const]) for (const line of text.split('\n')) if (emoji.test(line.replaceAll('★', ''))) expect.fail(`${f}: ${line.trim().slice(0, 120)}`);
+  });
+
+  it('named in a text exist', () => {
+    let seen = 0;
+    for (const [f, text] of files) for (const m of text.matchAll(/(?<!\$)\{([a-z][a-zA-Z]+)\}(?=[ '`])/g)) {
+      if (!/['`].*$/.test(text.slice(text.lastIndexOf('\n', m.index), m.index))) continue;
+      seen++;
+      expect(Object.keys(ICONS), `${f}: ${m[0]}`).toContain(m[1]);
+    }
+    expect(seen).toBeGreaterThan(20);
+    for (const m of page.matchAll(/data-ico="?(\w+)/g)) expect(Object.keys(ICONS)).toContain(m[1]);
+  });
 });
 
 describe('settings', () => {

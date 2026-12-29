@@ -1,3 +1,4 @@
+import type { Icon } from '../ui/Icons';
 import { feastAt, feastOn } from './Calendar';
 
 /** What falls from the sky, or does not. Free of drawing, so that it can be tested. */
@@ -32,4 +33,4 @@ export const coverAt = (day: number, sky: Sky, choice: WeatherChoice): number =>
 /** What tyres hold on to: 1 on a dry road. Ratios are rounded down from dry 0.8, wet 0.6 and packed snow 0.3, or nobody could drive (guess). */
 export const gripOf = (wet: number, snow: number): number => 1 - 0.14 * wet - 0.38 * snow;
 
-export const SIGN: Record<Sky, string> = { clear: '☀️', clouds: '☁️', rain: '🌧️', snow: '🌨️' };
+export const SIGN: Record<Sky, Icon> = { clear: 'sun', clouds: 'cloud', rain: 'rain', snow: 'snow' };

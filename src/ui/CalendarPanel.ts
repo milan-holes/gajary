@@ -1,6 +1,6 @@
 import { FEASTS, daysUntil, feastNow, feastOn, hours, type Feast } from '../gameplay/Calendar';
 import { tr } from '../i18n';
-import { touchOn } from '../settings';
+import { picture } from './Rich';
 
 /** When a feast comes round, in words. */
 export function when(f: Feast, day: number, hour: number): string {
@@ -42,13 +42,13 @@ export class CalendarPanel {
   public update(): void {
     const { day, hour } = this.now(), now = feastNow(day, hour), f = now ?? feastOn(day), on = now !== null, over = !on && hour >= f.to;
     const next = over ? feastOn(day + 1) : f;
-    const text = ` ${tr(next.sk, next.en)} · ${on ? tr('práve teraz', 'right now') : over ? tr('zajtra', 'tomorrow') : `${f.from}:00`}${touchOn() ? '' : ' [I]'}`;
+    const text = `${tr(next.sk, next.en)} · ${on ? tr('práve teraz', 'right now') : over ? tr('zajtra', 'tomorrow') : `${f.from}:00`}`;
     if (text === this.shown) return;
     this.shown = text;
     // Narrow screens show the sign only, see style.css
     const words = document.createElement('i');
     words.textContent = text;
-    this.button.replaceChildren(next.icon, words);
+    this.button.replaceChildren(picture(next.icon), words);
     this.button.classList.toggle('on', on);
   }
 
@@ -58,13 +58,16 @@ export class CalendarPanel {
     document.getElementById('calendar-body')!.replaceChildren(...list.map((f) => {
       const s = document.createElement('section'), h = document.createElement('h4'), at = document.createElement('p'), what = document.createElement('p'), b = document.createElement('button');
       s.className = feastNow(day, hour) === f ? 'feast on' : 'feast';
-      h.textContent = `${f.icon} ${tr(f.sk, f.en)} — ${when(f, day, hour)}`;
+      h.append(picture(f.icon), `${tr(f.sk, f.en)}`);
+      const soon = document.createElement('small');
+      soon.textContent = when(f, day, hour);
+      h.append(soon);
       at.className = 'feast-at';
       at.textContent = `${tr(f.dateSk, f.dateEn)} · ${hours(f)} · ${tr(f.placeSk, f.placeEn)}`;
       what.textContent = tr(f.whatSk, f.whatEn);
-      b.className = 'pill-btn';
+      b.className = 'mini-btn';
       b.dataset.feast = f.id;
-      b.textContent = feastNow(day, hour) === f ? tr('📍 Ísť tam', '📍 Go there') : tr('⏩ Preskočiť na tento deň', '⏩ Skip to that day');
+      b.textContent = feastNow(day, hour) === f ? tr('Ísť tam', 'Go there') : tr('Preskočiť na tento deň', 'Skip to that day');
       b.addEventListener('click', () => {
         this.close();
         this.go(f);

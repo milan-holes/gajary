@@ -2,8 +2,8 @@
 title: "Traditions of the village"
 type: place
 summary: "The ten customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented."
-updated: 2026-12-28
-tracks: [src/gameplay/Calendar.ts, src/gameplay/feasts/Feasts.ts, src/gameplay/feasts/Scene.ts, src/gameplay/feasts/Podium.ts, src/gameplay/feasts/Easter.ts, src/gameplay/feasts/Maypole.ts, src/gameplay/feasts/Hody.ts, src/gameplay/feasts/Ficak.ts, src/gameplay/feasts/StrongRules.ts, src/gameplay/feasts/Strongmen.ts, src/gameplay/feasts/Halloween.ts, src/gameplay/feasts/Silvester.ts, src/gameplay/feasts/Basa.ts, src/gameplay/feasts/Props.ts, src/gameplay/Rides.ts, src/gameplay/CoasterRules.ts, src/entities/RideModels.ts, src/world/Fair.ts, src/entities/Masks.ts, src/entities/Fireworks.ts, src/entities/Kroj.ts, src/entities/Veterans.ts, src/gameplay/RideRules.ts]
+updated: 2026-12-29
+tracks: [src/entities/Moves.ts, src/gameplay/Calendar.ts, src/gameplay/feasts/Feasts.ts, src/gameplay/feasts/Scene.ts, src/gameplay/feasts/Podium.ts, src/gameplay/feasts/Easter.ts, src/gameplay/feasts/Maypole.ts, src/gameplay/feasts/Hody.ts, src/gameplay/feasts/Ficak.ts, src/gameplay/feasts/StrongRules.ts, src/gameplay/feasts/Strongmen.ts, src/gameplay/feasts/Halloween.ts, src/gameplay/feasts/Silvester.ts, src/gameplay/feasts/Basa.ts, src/gameplay/feasts/Props.ts, src/gameplay/Rides.ts, src/gameplay/CoasterRules.ts, src/entities/RideModels.ts, src/world/Fair.ts, src/entities/Masks.ts, src/entities/Fireworks.ts, src/entities/Kroj.ts, src/entities/Veterans.ts, src/gameplay/RideRules.ts]
 ---
 
 # Traditions of the village
@@ -96,3 +96,8 @@ Since 2026-12-26, a wish of the user; before, nobody there could be hit. All num
 - After nine seconds of peace people walk back to their places, after 45 seconds they are simply there again. An instrument stays where it stood. If the feast ends meanwhile, those who ran go on as passers-by.
 - What needs the missing people waits: the maypole stops while all its men are away, no call at a house without the girl.
 - One star for hitting somebody peaceful, as everywhere.
+
+## Dancing
+
+Until 2026-12-29 everybody only raised their hands; the user wanted moves as in Grease. `Moves.ts` holds seven own figures of eight beats: hand jive, an arm to the sky with the hip out, twist, kicks, spin, strut and combing one's hair. `groove` puts them together to a routine
+with soft changes; each dancer begins somewhere else in it. `jive` is the figure of a couple, one the mirror of the other, with small kicks so that nobody is hit. Used at the podium, New Year's Eve, the wedding and the dance in the hall, by guests and by the player.

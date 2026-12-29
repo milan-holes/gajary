@@ -2,7 +2,7 @@
 title: "Own house, market and fields"
 type: place
 summary: "The house in Pivovar one can buy, sleeping, eating and television, the market by the community hall, and ploughing, sowing and reaping with a tractor."
-updated: 2026-12-28
+updated: 2026-12-29
 tracks: [src/gameplay/Home.ts, src/gameplay/Television.ts, src/gameplay/Shows.ts, src/gameplay/Market.ts, src/gameplay/MarketRules.ts, src/gameplay/Fields.ts, src/gameplay/FieldRules.ts]
 ---
 

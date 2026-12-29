@@ -2,8 +2,8 @@
 title: "People, missions, football, sound"
 type: architecture
 summary: "Player's character and name, villagers, joggers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and sound with the own playlist."
-updated: 2026-12-28
-tracks: [src/audio/YouTube.ts, src/ui/Playlist.ts, src/entities/Climbing.ts, src/entities/Stunts.ts, src/entities/Characters.ts, src/entities/Runners.ts, src/entities/Humanoid.ts, src/entities/Ape.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts, src/entities/Drunks.ts, src/gameplay/Fight.ts, src/gameplay/Police.ts, src/entities/Impact.ts, src/gameplay/FootballMatch.ts, src/gameplay/MatchRules.ts, src/ui/Speech.ts]
+updated: 2026-12-29
+tracks: [src/audio/YouTube.ts, src/ui/Playlist.ts, src/entities/Climbing.ts, src/entities/Stunts.ts, src/entities/Characters.ts, src/entities/Runners.ts, src/entities/Gestures.ts, src/entities/Face.ts, src/entities/Personality.ts, src/entities/Manners.ts, src/gameplay/Greetings.ts, src/entities/Humanoid.ts, src/entities/Ape.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts, src/entities/Drunks.ts, src/gameplay/Fight.ts, src/gameplay/Police.ts, src/entities/Impact.ts, src/gameplay/FootballMatch.ts, src/gameplay/MatchRules.ts, src/ui/Speech.ts]
 ---
 
 # People, missions, football, sound
@@ -17,10 +17,26 @@ rejected the earlier blocky figures.
 `PlayerAndPeds` moves the player and the villagers. Height comes from `world.floorHeight`; steps above 0.5 m stop a walker.
 The number of villagers follows the [quality setting](rendering-performance.md). Some also [ride bicycles and scooters](vehicles.md#riders); one who loses theirs goes on as a walker and is removed 130 m away. In ponds the player [swims](nature.md), and in winter [skates](winter-and-night.md#ice).
 
+### Characters and gestures
+
+Wish of the user of 2026-12-29: people "more realistic, with gestures and own personality". All characters, names and lines are invented; nobody from the village is meant.
+
+- `Personality.ts`: eight characters (chatty, grump, joker, shy, busy, nosy, dandy, easy), each with a walking speed, habits, a way to stroll, greet and be cross, own words for a bump and three stories in two parts. `personOf(i, look)` always gives the same
+  person for the same number. Any character can be a man or a woman, so their lines avoid Slovak forms that fit only one. Old people stoop a little and are neither in a hurry nor vain.
+- `Gestures.ts`: 24 gestures as angles, tried out by eye (**estimated**), laid over standing or walking by `Humanoid.gesture`; for two of them there is a telephone in the hand.
+- `Manners.ts` decides: habits while standing, heads that turn to the player (at most 1.15 rad), chats of two who meet (at most four at once, face to face, taking turns), haste and hands over the head in the rain, a scolding after jumping out of the way of a car,
+  a grudge against whoever has hit them (not saved). Only calm grown-ups have manners; children, drunks, joggers, officers, guests of feasts and fights keep their own rules. Gestures are drawn within 45 m only.
+- [F] beside somebody: they stop, turn and tell a story; once it is told, and as long as one stays, [F] offers [na férovku](fair-fight.md). During the campaign it is the [handshake](reputation.md#election), as before.
+- In passing they greet by [reputation](reputation.md); as long as the village thinks nothing special of the player, mostly in their own words.
+
 ### Joggers
 
 Wish of the user of 2026-12-28. `Runners` keeps up to five around the player from about 6 to 21 o'clock, fewer at noon and with fewer villagers; how many there are and who they are is a **guess**. They run at 2.7 to 4.3 m/s on the left, 0.75 m beside the
 carriageway, turn into other streets where one ends, and go round an obstacle on the street. Otherwise they are villagers like all others: solid, and one can speak or fight with them. They appear and vanish out of sight, like [riders](vehicles.md#riders).
+
+**Faces** (`Face.ts`, asked for on 2026-12-29): whoever is close enough for detail has a head of one surface with brow, eye sockets, nose, lips and chin. `features` derives width, nose, lips, age, stubble and colour of the eyes from the look, so
+everybody keeps the same face. Lids blink, eyes move, and the jaw moves while somebody speaks (`Humanoid.talking`). Hair, caps and headscarves are layers over the same skull. Sizes are those of an average adult, the rest was shaped by eye;
+no real person is meant. Further away the simple head is used (`coarse`).
 
 ## Fights and the drunks in the park
 
@@ -97,6 +113,8 @@ minutes, throw-ins, corners and goal kicks. Space shoots, X gives up.
 Q is a short pass to the mate in front (`SHORT`, up to 27 m), F a long one through the air to somebody far (`LONG`, 17 to 62 m, `highBall`), L a lob. A win pays €300, a draw €100. Opponents are called "guests". Our kit is blue and red after photographs of
 the club, with the shorts [as the user wished](../decisions.md); the guests wear grey and orange. A tackle succeeds three times in ten (`TACKLE`), without which the ball never left midfield. It also holds for the ball at the player's feet, and mates leave it to them.
 
+As a professional one plays against the real clubs of the league, or [sits on the bench](football-career.md#the-bench); a stronger club runs a little faster (`rival`).
+
 With friends: see [Playing with friends](playing-with-friends.md). F at the touchline opens a window first, where they are invited. On the benches sit [supporters](../places/stadium.md#supporters).
 
 **Slide tackle:** Q or F without the ball (`theirs`), some five metres feet first (`Stunts.ts`). Ball first wins it and brings down whoever had it; legs only is a foul and a free kick where it happened. It counts once per slide, and getting up
@@ -109,6 +127,8 @@ page is hidden. While a map or a window stops the game, `hush` turns engine and 
 
 **Own playlist:** the radio has a station "Môj playlist" with [YouTube](interface.md) videos the player pasted in the settings, tab Hudba (`YouTube.ts`, `ui/Playlist.ts`; at most 100, stored in the browser only). YouTube's own player runs in a small
 visible window, as its terms ask; the page of the cookieless address is used, and nothing is fetched from YouTube before the player chooses the station. Some videos forbid being embedded and are skipped. YouTube itself has **not been tried**, only a stand-in.
+
+The wheels of the [skateboard](skate-and-drone.md) and the drone are computed, for want of recordings (`setWheels`, `setRotors`).
 
 ## Climbing
 

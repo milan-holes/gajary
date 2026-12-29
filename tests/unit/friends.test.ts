@@ -44,7 +44,7 @@ describe('room with friends', () => {
     let no: unknown;
     late[1].onData = (d) => (no = d);
     host.admit(late[0]);
-    late[1].send({ t: 'hello', v: 1, name: 'C' });
+    late[1].send({ t: 'hello', v: 2, name: 'C' });
     expect(no).toEqual({ t: 'no', why: 'full' });
     expect(host.people).toHaveLength(2);
     let why: Trouble | null = null;
@@ -80,7 +80,7 @@ describe('room with friends', () => {
   it('notices when the other side has fallen silent', () => {
     const host = new Hosting('sach', { name: 'A', hero: '' }), [x, y] = cable();
     host.admit(x);
-    y.send({ t: 'hello', v: 1, name: 'B', hero: '' });
+    y.send({ t: 'hello', v: 2, name: 'B', hero: '' });
     expect(host.size).toBe(2);
     vi.advanceTimersByTime(20000);
     expect(host.size).toBe(1);
@@ -94,7 +94,7 @@ describe('room with friends', () => {
     host.admit(x);
     for (const bad of [null, 5, 'x', [], { t: 'game', d: 1 }, { t: 'room' }]) y.send(bad);
     expect(heard).toEqual([]);
-    y.send({ t: 'hello', v: 1 });
+    y.send({ t: 'hello', v: 2 });
     y.send({ t: 'game', d: 'x'.repeat(5000) });
     expect(heard).toEqual([]);
     const s = new Sieve(10);

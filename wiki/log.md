@@ -122,3 +122,27 @@ Cars and the bus overtake slower ones by common rules (src/entities/Overtaking.t
 ## [2026-12-28] decision | Strongman, vintage cars, Calypso, Bolt taxis, chimpanzee
 
 Five wishes of the user: a strongman competition of three disciplines at the Fičák, vintage cars that can be stolen, the Calypso rebuilt after three pictures the user sent, two Bolt taxis in the traffic, and whoever drinks too much is a chimpanzee for an hour of the game before passing out. The pictures show people and are not in the repository.
+
+## [2026-12-29] code | Professional footballer, league, two jobs, dancing
+
+Contract with ŠK Gajary, fixtures against the real clubs of the VII. liga, their live table through api/league.ts, training, bench, referee and substitutes, floodlights; pizza delivery and dustman; Moves.ts instead of raised hands. New pages: football-career, jobs.
+
+## [2026-12-29] ingest | Futbalnet: table of MEVA Sport VII. liga S7V
+
+Read on 2026-12-29 from the public page: seven clubs, table after the autumn half, three points taken from Stupava.
+
+## [2026-12-29] code | New look of the interface
+
+Start screen, HUD, settings, map and windows redrawn after games: flat, blue street plates, needle dial, steppers, own drawings instead of emoji, Barlow fonts. New in code: src/ui/Rich.ts. The browser test of the ball failed now and then because the teams play until ten since the floodlights; it runs at half past ten now.
+
+## [2026-12-29] ingest | Rules of faraón checked online
+
+dnes.top and perfishry: several cards of one rank at once, four of a kind, the red seven. What no source settles is marked as a guess in the table on playing-with-friends.
+
+## [2026-12-29] code | Villagers with characters and gestures
+
+Personality, Gestures, Manners: eight invented characters, 24 gestures, chats, stories, grudges. F talks first, the fair fight is offered afterwards. The three minutes test of overtaking failed by chance in one of nine runs, before and after; it now watches until it has seen enough.
+
+## [2026-12-29] code | Skateboard, drone, faces, darts, oko, real cards
+
+New page skate-and-drone; darts, oko and the Tell pattern of the cards in playing-with-friends, with sources read on i-p-c-s.org, wopc.co.uk and cs.wikipedia.org. The first version of oko paid the player 25 cents on each euro; the rules of the bank were tightened after a simulation.

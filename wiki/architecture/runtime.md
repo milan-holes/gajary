@@ -2,7 +2,7 @@
 title: "Runtime and main loop"
 type: architecture
 summary: "How the page starts, what main.ts owns, the frame loop, keys, saving of settings, and names the test harness relies on."
-updated: 2026-12-28
+updated: 2026-12-29
 tracks: [src/main.ts, src/vite-env.d.ts, vite.config.ts, src/config/mapsKey.ts, src/places.ts]
 ---
 
@@ -37,6 +37,8 @@ The first-person view (`lookThroughEyes`) works on foot, swimming, on two wheels
 - The near plane is 9 cm instead of 30, or one's own hands would be cut open.
 
 On the sofa of the [own house](../places/home-market-fields.md#own-house) the camera stands in front of the television instead (`home.eye`), whatever view is set.
+
+While the [drone](skate-and-drone.md#the-drone) flies the camera is in it (`bag.flying.film`), whatever view is set, and people are drawn in detail around it.
 
 ## Things worth knowing
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d1218" />
+  <meta name="theme-color" content="#0c0d0e" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -16,66 +16,14 @@
 <body>
   <div id="game-container"></div>
 
-  <!-- Splash / Loading Screen -->
+  <!-- Start screen: menu on the left, who and where on the right, the village behind -->
   <div id="splash-screen">
-    <div class="splash-bg"></div>
-    <div class="splash-card">
-      <div class="splash-tools">
-        <button class="lang-pill open-news" title="Čo je nové v hre" data-en-title="What is new in the game">📰<span class="label" data-en=" What’s new"> Novinky</span></button>
-        <button class="lang-pill hidden" id="btn-install" data-en="📲 Install">📲 Nainštalovať</button>
-        <button class="lang-pill" data-lang="zah" title="Záhoráčtina">ZÁH</button>
-        <button class="lang-pill" data-lang="sk" title="Slovenčina">SK</button>
-        <button class="lang-pill" data-lang="en" title="English">EN</button>
-        <button class="lang-pill open-settings" title="Nastavenia" data-en-title="Settings">⚙️</button>
+    <div class="splash-side">
+      <h1 class="logo"><span class="gta-title">GRAND THEFT AUTO</span><span class="gta-subtitle">GAJARY</span></h1>
+      <div id="update-note" class="update-note hidden" role="status">
+        <span data-en="A new version of the game is ready.">Je tu nová verzia hry.</span>
+        <button id="btn-update" class="mini-btn go" data-en="Restart">Reštartovať</button>
       </div>
-      <div id="update-note" class="update-note big hidden" role="status">
-        <span data-en="🆕 A new version of the game is ready!">🆕 Je tu nová verzia hry!</span>
-        <button id="btn-update" class="mini-btn go" data-en="🔄 Restart into the new version">🔄 Spustiť novú verziu</button>
-      </div>
-      <div class="splash-badge">OKRES MALACKY • ZÁHORIE • SLOVAKIA • 48.4667°N 16.9240°E</div>
-      <h1 class="gta-title">GRAND THEFT AUTO</h1>
-      <h2 class="gta-subtitle">GAJARY</h2>
-      <p class="splash-desc" data-en="The real streets of Gajary and more than 3,700 mapped buildings. Cruise along <strong>Hlavná</strong> past the <strong>church</strong>, take the red <strong>ARRIVA</strong> bus, dance in the <strong>community hall</strong>, score at the <strong>ŠK Gajary</strong> ground, deliver from <strong>Pizzeria Kino</strong>, repair at <strong>RAJA PNEU</strong> and outrun the <strong>SLOVAK POLICE</strong>!">
-        Skutočné ulice Gajar a viac ako 3 700 zmapovaných budov. Prejdi sa po <strong>Hlavnej</strong> okolo <strong>kostola</strong>,
-        odvez sa červeným autobusom <strong>ARRIVA</strong>, zatancuj si v <strong>Spoločenskom dome</strong>, daj gól na ihrisku <strong>ŠK Gajary</strong>,
-        rozváž z <strong>Pizzerie Kino</strong>, opravuj v <strong>RAJA PNEU</strong> a ujdi <strong>POLÍCII SR</strong>!
-      </p>
-
-      <div class="spawn-selector">
-        <label data-en="Who you are:">Za koho hráš:</label>
-        <div id="hero-picker"></div>
-      </div>
-
-      <div class="spawn-selector">
-        <label data-en="Starting place:">Kde začneš:</label>
-        <div class="spawn-pills" id="spawn-pills">
-          <button class="spawn-pill active" data-spawn="church" data-en="⛪ Church &amp;amp; Hlavná">⛪ Kostol &amp; Hlavná</button>
-          <button class="spawn-pill" data-spawn="pizzeria">🍕 Pizzeria Kino</button>
-          <button class="spawn-pill" data-spawn="stadium" data-en="⚽ ŠK Gajary football ground">⚽ ŠK Gajary Ihrisko</button>
-          <button class="spawn-pill" data-spawn="school" data-en="🏫 Primary school">🏫 Základná škola</button>
-          <button class="spawn-pill" data-spawn="spek" data-en="🌉 Špek lake">🌉 Jazero Špek</button>
-          <button class="spawn-pill" data-spawn="coop" data-en="🛒 COOP &amp;amp; municipal office">🛒 COOP &amp; Obecný úrad</button>
-          <button class="spawn-pill" data-spawn="hall" data-en="🎭 Community hall">🎭 Spoločenský dom</button>
-          <button class="spawn-pill" data-spawn="bus" data-en="🚌 Bus terminus Garáže">🚌 Konečná Garáže</button>
-          <button class="spawn-pill" data-spawn="haban" data-en="🎣 Habán ponds">🎣 Rybníky Habán</button>
-          <button class="spawn-pill" data-spawn="templ" data-en="🎡 Templ (fair)">🎡 Templ — kolotoče</button>
-          <button class="spawn-pill" data-spawn="morava" data-en="🚤 River Morava">🚤 Rieka Morava</button>
-          <button class="spawn-pill" data-spawn="autocross" data-en="🏁 Autocross">🏁 Autokros</button>
-          <button class="spawn-pill" data-spawn="range" data-en="🎯 Shooting range">🎯 Strelnica</button>
-          <button class="spawn-pill hidden" data-spawn="home" data-en="🏠 Your house">🏠 Tvoj dom</button>
-          <button class="spawn-pill" data-spawn="bunker">🪖 WWII Bunker</button>
-        </div>
-      </div>
-
-      <div class="spawn-selector hidden" id="online-choice">
-        <label data-en="How you want to play:">Ako chceš hrať:</label>
-        <div class="spawn-pills">
-          <button class="spawn-pill mode-pill" data-online="off" data-en="👤 Alone">👤 Sám</button>
-          <button class="spawn-pill mode-pill" data-online="on"><span data-en="👥 Online with others">👥 Online s ostatnými</span> <b class="online-dot" id="online-count">0</b></button>
-        </div>
-        <p id="online-note" class="hint hidden" data-en="Others will see your name, character and place. The server writes down your name, when you logged in and how long you played — no e-mail, no address. You can have it deleted in the settings.">Ostatní uvidia tvoje meno, postavu a miesto. Server si zapíše meno, čas prihlásenia a odohraný čas — žiadny e-mail ani adresu. V nastaveniach to môžeš dať vymazať.</p>
-      </div>
-
       <div id="consent" class="update-note hidden" role="group">
         <span data-en="May Google Analytics count your visit? No name, no advertising. The game works the same without it.">Môže Google Analytics započítať tvoju návštevu? Bez mena a bez reklamy. Hra funguje rovnako aj bez toho.</span>
         <button id="consent-yes" class="mini-btn" data-en="Yes, count me">Áno, započítaj</button>
@@ -83,54 +31,103 @@
       </div>
 
       <p id="invite-note" class="hidden"></p>
-      <button id="btn-play" class="btn-play" disabled data-en="LOADING MAP...">NAČÍTAVAM MAPU...</button>
-
-      <div class="controls-preview for-keys">
-        <div data-en="<span>WASD / Arrows</span> Walk &amp;amp; drive"><span>WASD / Šípky</span> Pohyb &amp; jazda</div>
-        <div data-en="<span>F / E</span> Get in / out: car, motorbike, bicycle, scooter, bus"><span>F / E</span> Nastúpiť / vystúpiť: auto, motorka, bicykel, kolobežka, autobus</div>
-        <div data-en="<span>Space</span> Handbrake / jump / climb over a wall / shoot the ball"><span>Space</span> Ručná brzda / skok / preliezť múr / strela na bránu</div>
-        <div data-en="<span>Q / Left mouse button</span> Punch, up to four in a row / short pass / slide tackle in a match"><span>Q / Ľavé tlačidlo myši</span> Úder päsťou, až štyri za sebou / krátka prihrávka / sklz v zápase</div>
-        <div data-en="<span>F with the ball</span> Long pass • after your goal: celebrate, each time differently"><span>F s loptou</span> Dlhá prihrávka • po tvojom góle: osláv ho, zakaždým inak</div>
-        <div data-en="<span>L / Right mouse button</span> Kick • stand still facing them = block"><span>L / Pravé tlačidlo myši</span> Kopnúť • stoj čelom k súperovi = kryješ sa</div>
-        <div data-en="<span>F at a gate</span> Open or close • <span>U</span> Ring the doorbell • <span>Z</span> You and the village"><span>F pri bráne</span> Otvoriť alebo zavrieť • <span>U</span> Zazvoniť • <span>Z</span> Ty a dedina</div>
-        <div data-en="<span>F at the bar</span> Beer • in Matelko also the drinking contest, on Hlavná the tractor race"><span>F pri výčape</span> Pivo • v Matelku aj pivný súboj, na Hlavnej preteky traktorov</div>
-        <div data-en="<span>N</span> Start a mission • <span>K</span> Skip it • <span>X</span> Stop it • <span>J</span> Hide the card"><span>N</span> Spustiť misiu • <span>K</span> Preskočiť • <span>X</span> Zastaviť • <span>J</span> Skryť okno</div>
-        <div data-en="<span>F by the water</span> Fishing: hold to wind in, let go when it pulls • walk in and you swim"><span>F pri vode</span> Rybačka: drž a navíjaj, pusti, keď ťahá • vojdi do vody a plávaš</div>
-        <div data-en="<span>V</span> Real Google Street View"><span>V</span> Skutočný Google Street View</div>
-        <div data-en="<span>Tab</span> Map of the whole village"><span>Tab</span> Celá mapa Gajar</div>
-        <div data-en="<span>M</span> Change the weather (rain, snow, by season)"><span>M</span> Zmeniť počasie (dážď, sneh, podľa obdobia)</div>
-        <div data-en="<span>T</span> Skip time (day and night change by themselves)"><span>T</span> Posunúť čas (deň a noc sa striedajú samy)</div>
-        <div data-en="<span>I</span> Calendar: customs and feasts, skip to any of their days"><span>I</span> Kalendár: zvyky a slávnosti, preskočiť na ktorýkoľvek deň</div>
-        <div data-en="<span>Mouse</span> Camera • <span>Wheel</span> Zoom • <span>Esc</span> Free the cursor"><span>Myš</span> Kamera • <span>Koliesko</span> Priblíženie • <span>Esc</span> Uvoľniť kurzor</div>
-        <div data-en="<span>C</span> View, also first-person • <span>R</span> Radio • <span>H</span> Horn • <span>O</span> Settings"><span>C</span> Pohľad, aj z vlastných očí • <span>R</span> Rádio • <span>H</span> Klaksón • <span>O</span> Nastavenia</div>
-        <div class="for-online" data-en="<span>P</span> Players • <span>1–6</span> Say something"><span>P</span> Hráči • <span>1–6</span> Povedať niečo</div>
+      <nav class="splash-menu">
+        <button id="btn-play" class="btn-play" disabled data-en="Loading the map…">Načítavam mapu…</button>
+        <button class="open-settings" data-tab="game" data-en="Settings">Nastavenia</button>
+        <button class="open-settings" data-tab="controls" data-en="Controls">Ovládanie</button>
+        <button class="open-news" data-en="What’s new">Novinky</button>
+        <button class="open-settings" data-tab="help" data-en="Bugs and ideas">Chyby a nápady</button>
+        <button class="hidden" id="btn-install" data-en="Install">Nainštalovať</button>
+      </nav>
+      <div class="splash-langs">
+        <button data-lang="sk" title="Slovenčina">Slovensky</button>
+        <button data-lang="zah" title="Záhoráčtina">Záhorácky</button>
+        <button data-lang="en" title="English">English</button>
       </div>
-      <div class="controls-preview for-touch">
-        <div data-en="<span>Left thumb</span> Walk and drive"><span>Ľavý palec</span> Chôdza a jazda</div>
-        <div data-en="<span>Drag on the right</span> Turn the camera"><span>Ťahanie vpravo</span> Otáčanie kamery</div>
-        <div data-en="<span>🚗 🚲 🚌</span> Get in • <span>🚪</span> get out"><span>🚗 🚲 🚌</span> Nastúpiť • <span>🚪</span> vystúpiť</div>
-        <div data-en="<span>🎣</span> Fishing by the water: hold to wind in, let go when it pulls"><span>🎣</span> Rybačka pri vode: drž a navíjaj, pusti, keď ťahá</div>
-        <div data-en="<span>✊</span> Punch / short pass / slide tackle • <span>🦶</span> kick"><span>✊</span> Úder päsťou / krátka prihrávka / sklz • <span>🦶</span> kopnúť</div>
-        <div data-en="<span>🔔 🍺 🐕 …</span> The button shows what it does where you stand"><span>🔔 🍺 🐕 …</span> Tlačidlo ukazuje, čo práve robí tam, kde stojíš</div>
-        <div data-en="<span>🎮</span> Show or hide the gamepad"><span>🎮</span> Ukázať alebo skryť gamepad</div>
-      </div>
-      <div class="splash-report">
-        <button type="button" class="mini-btn" data-report="bug" title="Otvorí predvyplnený formulár na GitHube" data-en-title="Opens a form on GitHub, already filled in" data-en="🐞 Report a bug">🐞 Nahlásiť chybu</button>
-        <button type="button" class="mini-btn" data-report="idea" title="Otvorí predvyplnený formulár na GitHube" data-en-title="Opens a form on GitHub, already filled in" data-en="💡 Suggest a feature">💡 Navrhnúť vylepšenie</button>
-      </div>
-      <p class="splash-desc splash-credits">
+      <p class="splash-credits">
         Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> ·
         <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft building footprints</a> · Buildings: LLS: ÚGKK SR (<a href="https://www.freemap.sk/" target="_blank" rel="noopener">Freemap Slovakia</a>, CC BY) · Ortofotomozaika SR, GKÚ, NLC · Plot boundaries: ÚGKK SR (CC BY 4.0) · Esri World Imagery
       </p>
     </div>
+    <div class="splash-pick">
+      <div class="splash-part">
+        <h3 data-en="Character">Postava</h3>
+        <div id="hero-picker"></div>
+      </div>
+      <div class="splash-part">
+        <h3 data-en="Start at">Začiatok</h3>
+        <div class="spawn-pills" id="spawn-pills">
+          <button class="spawn-pill active" data-spawn="church" data-en="Church &amp;amp; Hlavná">Kostol &amp; Hlavná</button>
+          <button class="spawn-pill" data-spawn="pizzeria">Pizzeria Kino</button>
+          <button class="spawn-pill" data-spawn="stadium" data-en="ŠK Gajary football ground">ŠK Gajary Ihrisko</button>
+          <button class="spawn-pill" data-spawn="school" data-en="Primary school">Základná škola</button>
+          <button class="spawn-pill" data-spawn="spek" data-en="Špek">Špek</button>
+          <button class="spawn-pill" data-spawn="coop" data-en="COOP &amp;amp; municipal office">COOP &amp; Obecný úrad</button>
+          <button class="spawn-pill" data-spawn="hall" data-en="Community hall">Spoločenský dom</button>
+          <button class="spawn-pill" data-spawn="bus" data-en="Bus terminus Garáže">Konečná Garáže</button>
+          <button class="spawn-pill" data-spawn="haban" data-en="Habán ponds">Rybníky Habán</button>
+          <button class="spawn-pill" data-spawn="templ" data-en="Templ (fair)">Templ — kolotoče</button>
+          <button class="spawn-pill" data-spawn="morava" data-en="River Morava">Rieka Morava</button>
+          <button class="spawn-pill" data-spawn="autocross" data-en="Autocross">Autokros</button>
+          <button class="spawn-pill" data-spawn="range" data-en="Shooting range">Strelnica</button>
+          <button class="spawn-pill hidden" data-spawn="home" data-en="Your house">Tvoj dom</button>
+          <button class="spawn-pill" data-spawn="bunker">WWII Bunker</button>
+        </div>
+      </div>
+      <div class="splash-part hidden" id="online-choice">
+        <h3 data-en="Mode">Režim</h3>
+        <div class="spawn-pills">
+          <button class="spawn-pill mode-pill" data-online="off" data-en="Alone">Sám</button>
+          <button class="spawn-pill mode-pill" data-online="on"><span data-en="Online with others">Online s ostatnými</span> <b class="online-dot" id="online-count">0</b></button>
+        </div>
+        <p id="online-note" class="hint hidden" data-en="Others will see your name, character and place. The server writes down your name, when you logged in and how long you played — no e-mail, no address. You can have it deleted in the settings.">Ostatní uvidia tvoje meno, postavu a miesto. Server si zapíše meno, čas prihlásenia a odohraný čas — žiadny e-mail ani adresu. V nastaveniach to môžeš dať vymazať.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Shown in the settings, see SettingsPanel.ts -->
+  <div id="controls-help" class="hidden">
+      <div class="controls-list for-keys">
+        <div data-en="<kbd>WASD / Arrows</kbd> Walk &amp;amp; drive"><kbd>WASD / Šípky</kbd> Pohyb &amp; jazda</div>
+        <div data-en="<kbd>F / E</kbd> Get in / out: car, motorbike, bicycle, scooter, bus"><kbd>F / E</kbd> Nastúpiť / vystúpiť: auto, motorka, bicykel, kolobežka, autobus</div>
+        <div data-en="<kbd>Space</kbd> Handbrake / jump / climb over a wall / shoot the ball"><kbd>Space</kbd> Ručná brzda / skok / preliezť múr / strela na bránu</div>
+        <div data-en="<kbd>Q / Left mouse button</kbd> Punch, up to four in a row / short pass / slide tackle in a match"><kbd>Q / Ľavé tlačidlo myši</kbd> Úder päsťou, až štyri za sebou / krátka prihrávka / sklz v zápase</div>
+        <div data-en="<kbd>F with the ball</kbd> Long pass • after your goal: celebrate, each time differently"><kbd>F s loptou</kbd> Dlhá prihrávka • po tvojom góle: osláv ho, zakaždým inak</div>
+        <div data-en="<kbd>L / Right mouse button</kbd> Kick • stand still facing them = block"><kbd>L / Pravé tlačidlo myši</kbd> Kopnúť • stoj čelom k súperovi = kryješ sa</div>
+        <div data-en="<kbd>F at a gate</kbd> Open or close • <kbd>U</kbd> Ring the doorbell • <kbd>Z</kbd> You and the village"><kbd>F pri bráne</kbd> Otvoriť alebo zavrieť • <kbd>U</kbd> Zazvoniť • <kbd>Z</kbd> Ty a dedina</div>
+        <div data-en="<kbd>F at the bar</kbd> Beer • in Matelko also the drinking contest, on Hlavná the tractor race"><kbd>F pri výčape</kbd> Pivo • v Matelku aj pivný súboj, na Hlavnej preteky traktorov</div>
+        <div data-en="<kbd>7</kbd> Skateboard • <kbd>8</kbd> Roller skates • <kbd>9</kbd> Drone • <kbd>0</kbd> Backpack • <kbd>X</kbd> Put away"><kbd>7</kbd> Skejtbord • <kbd>8</kbd> Kolieskové korčule • <kbd>9</kbd> Dron • <kbd>0</kbd> Batoh • <kbd>X</kbd> Odložiť</div>
+        <div data-en="<kbd>On the board</kbd> <kbd>Space</kbd> hold and jump • in the air <kbd>Q</kbd> flip, <kbd>F</kbd> grab, <kbd>A D</kbd> spin • <kbd>L</kbd> slide on an edge"><kbd>Na skejte</kbd> <kbd>Space</kbd> podrž a skoč • vo vzduchu <kbd>Q</kbd> otočka, <kbd>F</kbd> chyt, <kbd>A D</kbd> rotácia • <kbd>L</kbd> kĺzať po hrane</div>
+        <div data-en="<kbd>At U Čermáka</kbd> <kbd>F</kbd> Darts, oko for money, faraón, chess"><kbd>U Čermáka</kbd> <kbd>F</kbd> Šípky, oko o peniaze, faraón, šach</div>
+        <div data-en="<kbd>N</kbd> Start a mission • <kbd>K</kbd> Skip it • <kbd>X</kbd> Stop it • <kbd>J</kbd> Hide the card"><kbd>N</kbd> Spustiť misiu • <kbd>K</kbd> Preskočiť • <kbd>X</kbd> Zastaviť • <kbd>J</kbd> Skryť okno</div>
+        <div data-en="<kbd>F by the water</kbd> Fishing: hold to wind in, let go when it pulls • walk in and you swim"><kbd>F pri vode</kbd> Rybačka: drž a navíjaj, pusti, keď ťahá • vojdi do vody a plávaš</div>
+        <div data-en="<kbd>V</kbd> Real Google Street View"><kbd>V</kbd> Skutočný Google Street View</div>
+        <div data-en="<kbd>Tab</kbd> Map of the whole village"><kbd>Tab</kbd> Celá mapa Gajar</div>
+        <div data-en="<kbd>M</kbd> Change the weather (rain, snow, by season)"><kbd>M</kbd> Zmeniť počasie (dážď, sneh, podľa obdobia)</div>
+        <div data-en="<kbd>T</kbd> Skip time (day and night change by themselves)"><kbd>T</kbd> Posunúť čas (deň a noc sa striedajú samy)</div>
+        <div data-en="<kbd>I</kbd> Calendar: customs and feasts, skip to any of their days"><kbd>I</kbd> Kalendár: zvyky a slávnosti, preskočiť na ktorýkoľvek deň</div>
+        <div data-en="<kbd>Mouse</kbd> Camera • <kbd>Wheel</kbd> Zoom • <kbd>Esc</kbd> Free the cursor"><kbd>Myš</kbd> Kamera • <kbd>Koliesko</kbd> Priblíženie • <kbd>Esc</kbd> Uvoľniť kurzor</div>
+        <div data-en="<kbd>C</kbd> View, also first-person • <kbd>R</kbd> Radio • <kbd>H</kbd> Horn • <kbd>O</kbd> Settings"><kbd>C</kbd> Pohľad, aj z vlastných očí • <kbd>R</kbd> Rádio • <kbd>H</kbd> Klaksón • <kbd>O</kbd> Nastavenia</div>
+        <div class="for-online" data-en="<kbd>P</kbd> Players • <kbd>1–6</kbd> Say something"><kbd>P</kbd> Hráči • <kbd>1–6</kbd> Povedať niečo</div>
+      </div>
+      <div class="controls-list for-touch">
+        <div data-en="<kbd>Left thumb</kbd> Walk and drive"><kbd>Ľavý palec</kbd> Chôdza a jazda</div>
+        <div data-en="<kbd>Drag on the right</kbd> Turn the camera"><kbd>Ťahanie vpravo</kbd> Otáčanie kamery</div>
+        <div data-en="<b data-ico=car></b> Get in • <b data-ico=exit></b> get out"><b data-ico=car></b> Nastúpiť • <b data-ico=exit></b> vystúpiť</div>
+        <div data-en="<b data-ico=rod></b> Fishing by the water: hold to wind in, let go when it pulls"><b data-ico=rod></b> Rybačka pri vode: drž a navíjaj, pusti, keď ťahá</div>
+        <div data-en="<b data-ico=fist></b> Punch / short pass / slide tackle • <b data-ico=kick></b> kick"><b data-ico=fist></b> Úder päsťou / krátka prihrávka / sklz • <b data-ico=kick></b> kopnúť</div>
+        <div data-en="<b data-ico=hand></b> The button shows what it does where you stand"><b data-ico=hand></b> Tlačidlo ukazuje, čo práve robí tam, kde stojíš</div>
+        <div data-en="<b data-ico=gamepad></b> Show or hide the gamepad"><b data-ico=gamepad></b> Ukázať alebo skryť gamepad</div>
+      </div>
   </div>
 
   <!-- GTA In-Game HUD -->
   <div id="hud" class="hidden">
     <div id="hurt"></div>
     <div id="speech" aria-live="polite"></div>
-    <div id="match-panel" class="glass-panel hidden">
-      <span class="home">ŠK GAJARY</span> <strong id="match-score">0 : 0</strong> <span class="guests" data-en="GUESTS">HOSTIA</span>
+    <div id="match-panel" class="hidden">
+      <span class="home">ŠK GAJARY</span> <strong id="match-score">0 : 0</strong> <span class="guests" id="match-guests">HOSTIA</span>
       <span id="match-time">3:00</span>
     </div>
     <!-- One against one, seen from the side -->
@@ -141,33 +138,33 @@
       <div id="duel-call"></div>
       <div id="duel-combo"></div>
       <div id="duel-keys"></div>
-      <button id="duel-quit" title="Vzdať [X]" data-en-title="Give up [X]">✕</button>
+      <button id="duel-quit" title="Vzdať [X]" data-en-title="Give up [X]" data-ico="close"></button>
     </div>
-    <div id="game-panel" class="glass-panel hidden">
-      <button id="game-quit" title="Vzdať [X]" data-en-title="Give up [X]">✕</button>
+    <div id="game-panel" class="hidden">
+      <button id="game-quit" title="Vzdať [X]" data-en-title="Give up [X]" data-ico="close"></button>
       <div id="game-title"></div>
       <div id="game-line"></div>
       <div id="game-gauge" class="hidden"><i id="game-zone"></i><b id="game-mark"></b></div>
       <div id="game-note"></div>
     </div>
-    <div id="mouse-hint" class="hidden" data-en="🖱️ Click into the game — the camera follows the mouse">🖱️ Klikni do hry — kamera pôjde za myšou</div>
+    <div id="mouse-hint" class="hidden" data-en="Click into the game — the camera follows the mouse">Klikni do hry — kamera pôjde za myšou</div>
     <!-- Top Left: Mission & Notifications -->
     <div id="hud-top-left">
-      <div id="mission-box" class="glass-panel">
+      <div id="mission-box">
         <div class="mission-header">
           <span class="mission-tag" id="mission-tag">VOĽNÁ JAZDA</span>
-          <button id="btn-hide-mission" title="Skryť okno misie [J]" data-en-title="Hide the mission card [J]">✕</button>
+          <button id="btn-hide-mission" data-ico="close" title="Skryť okno misie [J]" data-en-title="Hide the mission card [J]"></button>
         </div>
         <div id="mission-title">Preskúmaj Gajary</div>
         <div id="mission-desc">Nastúp do auta [F] alebo spusti misiu [N].</div>
         <div id="mission-timer" class="hidden">00:00</div>
         <div class="mission-actions">
-          <button id="btn-start-mission" class="mini-btn go" data-en="▶ Start<i> [N]</i>">▶ Štart<i> [N]</i></button>
-          <button id="btn-skip-mission" class="mini-btn" title="Odložiť túto misiu a prejsť na ďalšiu" data-en-title="Put this mission aside and go to the next one" data-en="⏭ Skip<i> [K]</i>">⏭ Preskočiť<i> [K]</i></button>
-          <button id="btn-stop-mission" class="mini-btn hidden" title="Zrušiť misiu a jazdiť voľne" data-en-title="Give the mission up and roam freely" data-en="⏹ Stop<i> [X]</i>">⏹ Zastaviť<i> [X]</i></button>
+          <button id="btn-start-mission" class="mini-btn go" data-en="<i><kbd>N</kbd> </i>Start"><i><kbd>N</kbd> </i>Štart</button>
+          <button id="btn-skip-mission" class="mini-btn" title="Odložiť túto misiu a prejsť na ďalšiu" data-en-title="Put this mission aside and go to the next one" data-en="<i><kbd>K</kbd> </i>Skip"><i><kbd>K</kbd> </i>Preskočiť</button>
+          <button id="btn-stop-mission" class="mini-btn hidden" title="Zrušiť misiu a jazdiť voľne" data-en-title="Give the mission up and roam freely" data-en="<i><kbd>X</kbd> </i>Stop"><i><kbd>X</kbd> </i>Zastaviť</button>
         </div>
       </div>
-      <button id="btn-show-mission" class="glass-panel hidden" title="Ukázať okno misie [J]" data-en-title="Show the mission card [J]">🎯</button>
+      <button id="btn-show-mission" class="hidden" title="Ukázať okno misie [J]" data-en-title="Show the mission card [J]"></button>
       <div id="interaction-prompt" class="hidden"><svg id="interaction-icon" class="hidden" viewBox="0 0 24 24" aria-hidden="true"></svg><span id="interaction-text"></span></div>
       <!-- Alerts: police, missions, goals … -->
       <div id="center-banner" class="hidden" role="status">
@@ -179,45 +176,39 @@
     <!-- Top Right: GTA Stats (Cash, Health, Wanted Stars, Controls) -->
     <div id="hud-top-right">
       <div class="hud-toolbar">
-        <button id="btn-reality-check" class="tool-btn accent" title="1:1 porovnanie s uloženými Street View snímkami [B]" data-en-title="Compare 1:1 with the stored Street View frames [B]" data-en="🔍<i> 1:1 Compare [B]</i>">🔍<i> 1:1 Porovnať [B]</i></button>
-        <button id="btn-streetview" class="tool-btn accent" title="Zobraziť reálny Google Street View na tvojej pozícii [V]" data-en-title="Show the real Google Street View where you stand [V]">📍<i> Street View [V]</i></button>
-        <button id="btn-satellite" class="tool-btn active" title="Prepnúť satelitnú mapu [G]" data-en-title="Switch the aerial photograph [G]">🛰️ Satelit [G]</button>
-        <button id="btn-time" class="tool-btn" title="Preskočiť na ráno / obed / západ slnka / noc [T]" data-en-title="Skip to morning / noon / sunset / night [T]">☀️ 10:00 [T]</button>
-        <button id="btn-weather" class="tool-btn" title="Zmeniť počasie: podľa obdobia / jasno / oblačno / dážď / sneh [M]" data-en-title="Change the weather: by season / clear / cloudy / rain / snow [M]">☀️</button>
-        <button id="btn-map" class="tool-btn" title="Veľká mapa Gajar [Tab]" data-en-title="Large map of Gajary [Tab]" data-en="🗺️<i> Map [Tab]</i>">🗺️<i> Mapa [Tab]</i></button>
-        <button id="btn-calendar" class="tool-btn" title="Zvyky a slávnosti v Gajaroch [I]" data-en-title="Customs and feasts in Gajary [I]">📅</button>
-        <button id="btn-update-hud" class="tool-btn accent hidden" title="Je tu nová verzia hry" data-en-title="A new version of the game is ready">🆕</button>
-        <button id="btn-online" class="tool-btn hidden" title="Hráči online [P]" data-en-title="Players online [P]">👥 <b id="hud-online">1</b></button>
-        <button id="btn-gamepad" class="tool-btn" title="Ukázať / skryť gamepad na obrazovke" data-en-title="Show / hide the on-screen gamepad"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4M15.5 11.5h.01M18 13.5h.01"/></svg></button>
-        <button id="btn-survey" class="tool-btn accent hidden" title="Zapísať, čo tu nesedí so skutočnosťou [Y]" data-en-title="Note down what differs from reality here [Y]">📐</button>
-        <button class="tool-btn" data-report="bug" title="Nahlásiť chybu na tomto mieste (GitHub)" data-en-title="Report a bug at this place (GitHub)">🐞</button>
-        <button class="tool-btn open-settings" title="Nastavenia [O]" data-en-title="Settings [O]">⚙️</button>
+        <button id="btn-reality-check" class="tool-btn" data-ico="compare" title="1:1 porovnanie s uloženými Street View snímkami [B]" data-en-title="Compare 1:1 with the stored Street View frames [B]"></button>
+        <button id="btn-streetview" class="tool-btn" data-ico="pin" title="Zobraziť reálny Google Street View na tvojej pozícii [V]" data-en-title="Show the real Google Street View where you stand [V]"></button>
+        <button id="btn-satellite" class="tool-btn active" data-ico="satellite" title="Letecká snímka na zemi [G]" data-en-title="Aerial photo on the ground [G]"></button>
+        <button id="btn-map" class="tool-btn" data-ico="map" title="Veľká mapa Gajar [Tab]" data-en-title="Large map of Gajary [Tab]"></button>
+        <button id="btn-bag" class="tool-btn" data-ico="bag" title="Batoh: skejtbord, korčule, dron [0]" data-en-title="Backpack: skateboard, roller skates, drone [0]"></button>
+        <button id="btn-calendar" class="tool-btn" title="Zvyky a slávnosti v Gajaroch [I]" data-en-title="Customs and feasts in Gajary [I]"></button>
+        <button id="btn-update-hud" class="tool-btn active hidden" data-ico="update" title="Je tu nová verzia hry" data-en-title="A new version of the game is ready"></button>
+        <button id="btn-online" class="tool-btn hidden" data-ico="people" title="Hráči online [P]" data-en-title="Players online [P]"><b id="hud-online">1</b></button>
+        <button id="btn-gamepad" class="tool-btn" data-ico="gamepad" title="Ukázať / skryť gamepad na obrazovke" data-en-title="Show / hide the on-screen gamepad"></button>
+        <button id="btn-survey" class="tool-btn hidden" data-ico="pencil" title="Zapísať, čo tu nesedí so skutočnosťou [Y]" data-en-title="Note down what differs from reality here [Y]"></button>
+        <button class="tool-btn" data-report="bug" data-ico="bug" title="Nahlásiť chybu na tomto mieste (GitHub)" data-en-title="Report a bug at this place (GitHub)"></button>
+        <button class="tool-btn open-settings" data-ico="gear" title="Nastavenia [O]" data-en-title="Settings [O]"></button>
       </div>
 
       <div class="gta-stats">
+        <div class="hud-clock">
+          <button id="btn-weather" title="Zmeniť počasie: podľa obdobia / jasno / oblačno / dážď / sneh [M]" data-en-title="Change the weather: by season / clear / cloudy / rain / snow [M]"></button>
+          <button id="btn-time" title="Preskočiť na ráno / obed / západ slnka / noc [T]" data-en-title="Skip to morning / noon / sunset / night [T]">10:00</button>
+        </div>
+        <div class="stat-bars">
+          <div class="bar-row"><b data-ico="heart"></b><div class="bar-track"><div id="hp-fill" class="bar-fill hp"></div></div></div>
+          <div class="bar-row hidden" id="breath-row"><b data-ico="turbo"></b><div class="bar-track"><div id="breath-fill" class="bar-fill breath"></div></div></div>
+          <div class="bar-row" id="car-hp-row"><b data-ico="car"></b><div class="bar-track"><div id="car-hp-fill" class="bar-fill car"></div></div></div>
+        </div>
+        <div id="cash-display" class="cash-display">€00000500</div>
         <div id="wanted-stars" class="wanted-stars">
           <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
         </div>
-        <div id="player-name" class="player-name"></div>
-        <div id="cash-display" class="cash-display">€ 00000500</div>
         <button id="btn-life" title="Ty a dedina [Z]" data-en-title="You and the village [Z]"></button>
-        <div class="stat-bars">
-          <div class="bar-row">
-            <span class="bar-label">HP</span>
-            <div class="bar-track"><div id="hp-fill" class="bar-fill hp"></div></div>
-          </div>
-          <div class="bar-row hidden" id="breath-row">
-            <span class="bar-label" data-en="BREATH">DYCH</span>
-            <div class="bar-track"><div id="breath-fill" class="bar-fill breath"></div></div>
-          </div>
-          <div class="bar-row" id="car-hp-row">
-            <span class="bar-label" data-en="CAR">AUTO</span>
-            <div class="bar-track"><div id="car-hp-fill" class="bar-fill car"></div></div>
-          </div>
-        </div>
         <div class="sub-stats">
-          <span id="packages-display">🏆 0/10</span>
-          <span id="radio-display">📻 Rádio: Vypnuté [R]</span>
+          <span id="player-name"></span>
+          <span id="packages-display"></span>
+          <span id="radio-display"></span>
         </div>
       </div>
     </div>
@@ -229,22 +220,22 @@
     <div id="minimap-wrap">
       <div id="nav-box" class="hidden" aria-live="polite">
         <span id="nav-arrow"></span><div><strong id="nav-text"></strong><span id="nav-place"></span></div>
-        <button id="nav-stop" aria-label="Zrušiť navigáciu" title="Zrušiť navigáciu" data-en-title="Stop navigating">✕</button>
+        <button id="nav-stop" aria-label="Zrušiť navigáciu" title="Zrušiť navigáciu" data-en-title="Stop navigating" data-ico="close"></button>
       </div>
       <canvas id="minimap-canvas" width="210" height="210"></canvas>
-      <div class="minimap-north" id="minimap-north">N</div>
-      <div class="minimap-gps" id="gps-coords">48.4667° N, 16.9240° E</div>
+      <div class="minimap-north">N</div>
     </div>
 
     <!-- Bottom Right: Street Name, Vehicle & Speedometer -->
     <div id="hud-bottom-right">
       <div id="speedo-box" class="hidden">
+        <svg id="speed-dial" viewBox="0 0 160 160" aria-hidden="true"></svg>
         <div class="speed-val" id="speed-val">0</div>
-        <div class="speed-unit">KM/H</div>
-        <div class="vehicle-name" id="vehicle-name">Škoda Octavia</div>
+        <div class="speed-unit">km/h</div>
       </div>
+      <div id="vehicle-name" class="hidden"></div>
       <div id="street-banner">
-        <div id="street-name">Hlavná ulica</div>
+        <div id="street-name" class="plate">Hlavná ulica</div>
         <div id="zone-name">Gajary • Záhorie</div>
       </div>
     </div>
@@ -261,8 +252,8 @@
   <div id="settings-modal" class="hidden">
     <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
       <div class="fullmap-header">
-        <h3 id="settings-title" data-en="⚙️ Settings">⚙️ Nastavenia</h3>
-        <button id="btn-close-settings" class="close-btn" aria-label="Zavrieť">✕</button>
+        <h3 id="settings-title" data-en="Settings">Nastavenia</h3>
+        <button id="btn-close-settings" class="close-btn" aria-label="Zavrieť" data-ico="close"></button>
       </div>
       <div id="settings-tabs" role="tablist"></div>
       <div id="settings-body" role="tabpanel"></div>
@@ -273,8 +264,8 @@
   <div id="news-modal" class="modal hidden">
     <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="news-title">
       <div class="fullmap-header">
-        <h3 id="news-title" data-en="📰 What’s new">📰 Čo je nové</h3>
-        <button id="btn-close-news" class="close-btn" aria-label="Zavrieť">✕</button>
+        <h3 id="news-title" data-en="What’s new">Čo je nové</h3>
+        <button id="btn-close-news" class="close-btn" aria-label="Zavrieť" data-ico="close"></button>
       </div>
       <div id="news-body"></div>
     </div>
@@ -285,7 +276,7 @@
     <div class="settings-card table-card" role="dialog" aria-modal="true" aria-labelledby="table-title">
       <div class="fullmap-header">
         <h3 id="table-title"></h3>
-        <button id="btn-close-table" class="close-btn" aria-label="Zavrieť">✕</button>
+        <button id="btn-close-table" class="close-btn" aria-label="Zavrieť" data-ico="close"></button>
       </div>
       <div id="table-body"></div>
     </div>
@@ -294,10 +285,10 @@
   <!-- A new version has been downloaded -->
   <div id="update-modal" class="modal hidden">
     <div class="settings-card update-card" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="update-title" aria-describedby="update-text">
-      <h3 id="update-title" data-en="🆕 A new version of the game is here">🆕 Je tu nová verzia hry</h3>
-      <p id="update-text" data-en="It is already downloaded. A restart takes you back to the start screen; your money is kept, a running mission is not. You can also restart later with the 🆕 button.">Už je stiahnutá. Reštart ťa vráti na úvodnú obrazovku; peniaze zostanú, rozohraná misia nie. Reštartovať môžeš aj neskôr tlačidlom 🆕.</p>
-      <button id="btn-update-now" class="mini-btn wide go" data-en="🔄 Restart now">🔄 Reštartovať teraz</button>
-      <button id="btn-update-later" class="mini-btn wide" data-en="▶ Keep playing">▶ Hrať ďalej</button>
+      <h3 id="update-title" data-en="A new version of the game is here">Je tu nová verzia hry</h3>
+      <p id="update-text" data-en="It is already downloaded. A restart takes you back to the start screen; your money is kept, a running mission is not. You can also restart later with the button at the top.">Už je stiahnutá. Reštart ťa vráti na úvodnú obrazovku; peniaze zostanú, rozohraná misia nie. Reštartovať môžeš aj neskôr tlačidlom hore.</p>
+      <button id="btn-update-now" class="mini-btn wide go" data-en="Restart now">Reštartovať teraz</button>
+      <button id="btn-update-later" class="mini-btn wide" data-en="Keep playing">Hrať ďalej</button>
     </div>
   </div>
 
@@ -305,8 +296,8 @@
   <div id="calendar-modal" class="modal hidden">
     <div class="settings-card calendar-card" role="dialog" aria-modal="true" aria-labelledby="calendar-title">
       <div class="fullmap-header">
-        <h3 id="calendar-title" data-en="📅 What is on in Gajary">📅 Čo sa deje v Gajaroch</h3>
-        <button id="btn-close-calendar" class="close-btn" aria-label="Zavrieť">✕</button>
+        <h3 id="calendar-title" data-en="What is on in Gajary">Čo sa deje v Gajaroch</h3>
+        <button id="btn-close-calendar" class="close-btn" aria-label="Zavrieť" data-ico="close"></button>
       </div>
       <p class="calendar-note" data-en="Every game day (24 minutes) the village keeps one custom, never two at once.">Každý herný deň (24 minút) sa v obci koná jeden zvyk, nikdy nie dva naraz.</p>
       <div id="calendar-body"></div>
@@ -317,8 +308,8 @@
   <div id="survey-modal" class="modal hidden">
     <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="survey-title">
       <div class="fullmap-header">
-        <h3 id="survey-title" data-en="📐 What differs from reality">📐 Čo nesedí so skutočnosťou</h3>
-        <button id="btn-close-survey" class="close-btn" aria-label="Zavrieť">✕</button>
+        <h3 id="survey-title" data-en="What differs from reality">Čo nesedí so skutočnosťou</h3>
+        <button id="btn-close-survey" class="close-btn" aria-label="Zavrieť" data-ico="close"></button>
       </div>
       <div id="survey-body"></div>
     </div>
@@ -328,8 +319,8 @@
   <div id="online-modal" class="modal hidden">
     <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="online-title">
       <div class="fullmap-header">
-        <h3 id="online-title" data-en="👥 Players online">👥 Hráči online</h3>
-        <button id="btn-close-online" class="close-btn" aria-label="Zavrieť">✕</button>
+        <h3 id="online-title" data-en="Players online">Hráči online</h3>
+        <button id="btn-close-online" class="close-btn" aria-label="Zavrieť" data-ico="close"></button>
       </div>
       <div id="online-body"></div>
     </div>
@@ -340,22 +331,22 @@
   <div id="reality-check-panel" class="hidden">
     <div class="rc-header">
       <div>
-        <strong>🔍 1:1 Reality Check — Stored Street View Frames</strong>
+        <strong>1:1 Reality Check — Stored Street View Frames</strong>
         <span id="rc-counter">0 / 0</span>
       </div>
-      <button id="rc-close" class="close-btn">✕</button>
+      <button id="rc-close" class="close-btn" data-ico="close"></button>
     </div>
     <div class="rc-controls">
       <select id="rc-street-select"></select>
-      <button id="rc-prev" class="mini-btn" title="Predchádzajúca snímka [[]">◀ Prev [</button>
-      <button id="rc-next" class="mini-btn" title="Ďalšia snímka []]">Next ] ▶</button>
-      <button id="rc-toggle-live" class="mini-btn" title="Prepnúť medzi uloženými snímkami (16) a Live Dense 15m Street View">🌐 Live Dense 15m</button>
-      <button id="rc-view-left" class="mini-btn" title="Pohľad na domy vľavo (-90°)">⬅ Left</button>
-      <button id="rc-view-ahead" class="mini-btn active" title="Pohľad pozdĺž ulice (0°)">⬆ Ahead</button>
-      <button id="rc-view-right" class="mini-btn" title="Pohľad na domy vpravo (+90°)">Right ➡</button>
-      <button id="rc-toggle-ghost" class="mini-btn">👻 Ghost Overlay</button>
+      <button id="rc-prev" class="mini-btn" title="Predchádzajúca snímka [[]">Prev [</button>
+      <button id="rc-next" class="mini-btn" title="Ďalšia snímka []]">Next ] </button>
+      <button id="rc-toggle-live" class="mini-btn" title="Prepnúť medzi uloženými snímkami (16) a Live Dense 15m Street View">Live Dense 15m</button>
+      <button id="rc-view-left" class="mini-btn" title="Pohľad na domy vľavo (-90°)">Left</button>
+      <button id="rc-view-ahead" class="mini-btn active" title="Pohľad pozdĺž ulice (0°)">Ahead</button>
+      <button id="rc-view-right" class="mini-btn" title="Pohľad na domy vpravo (+90°)">Right</button>
+      <button id="rc-toggle-ghost" class="mini-btn">Ghost Overlay</button>
       <input id="rc-opacity" type="range" min="0.1" max="0.9" step="0.05" value="0.45" title="Priehľadnosť Ghost vrstvy" />
-      <button id="rc-reload" class="mini-btn" title="Znovu načítať manifest">🔄</button>
+      <button id="rc-reload" class="mini-btn" title="Znovu načítať manifest">Reload</button>
     </div>
     <div id="rc-meta">Vyber ulicu a porovnaj 3D kameru 1:1 s reálnou Street View snímkou</div>
     <div class="rc-img-wrap">
@@ -368,10 +359,10 @@
   <div id="streetview-panel" class="hidden">
     <div class="sv-header">
       <div>
-        <h3 data-en="📍 Real Google Street View — Gajary">📍 Skutočný Google Street View — Gajary</h3>
+        <h3 data-en="Real Google Street View — Gajary">Skutočný Google Street View — Gajary</h3>
         <div id="sv-location-meta">Hlavná ulica • 48.46667, 16.92399</div>
       </div>
-      <button id="btn-close-sv" class="close-btn">✕</button>
+      <button id="btn-close-sv" class="close-btn" data-ico="close"></button>
     </div>
     <div class="sv-body">
       <div class="sv-tabs">
@@ -389,14 +380,15 @@
         <p class="sv-hint" data-en="Without a key you get the Google satellite map here, and one click opens the exact 360° Street View of your position in a new tab.">Bez API kľúča funguje satelitná mapa Google Maps priamo tu + jedným klikom otvoríš presný 360° Street View na tvojej pozícii a smere pohľadu v novej karte.</p>
       </div>
       <div class="sv-actions">
-        <a id="sv-external-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-sv-open" data-en="🚶 Open the exact 360° Google Street View here ↗">
-          🚶 Otvoriť presný 360° Google Street View tu ↗
+        <a id="sv-external-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-sv-open" data-en="Open the exact 360° Google Street View here">
+          Otvoriť presný 360° Google Street View tu
         </a>
-        <button id="sv-refresh" class="mini-btn" data-en="🔄 Sync with position">🔄 Podľa pozície</button>
+        <button id="sv-refresh" class="mini-btn" data-en="Sync with position">Podľa pozície</button>
       </div>
     </div>
   </div>
 
+  <div id="drone-osd" class="hidden"></div>
   <div id="nap" aria-hidden="true"></div>
 
   <!-- Full Village Map Modal (Tab) -->
@@ -404,10 +396,9 @@
     <div class="fullmap-card">
       <div class="fullmap-header">
         <div>
-          <h3 data-en="🗺️ Map of Gajary — tap for directions, drag to move, zoom in for house numbers">🗺️ Mapa obce Gajary — ťukni a hra ťa tam navedie, ťahaj a približuj, zblízka uvidíš čísla domov</h3>
-          <span class="fullmap-sub" data-en="OpenStreetMap + LLS: ÚGKK SR • Double-click to travel there">OpenStreetMap + LLS: ÚGKK SR • Dvojklik ťa tam presunie</span>
+          <h3 data-en="Map">Mapa</h3>
         </div>
-        <button id="btn-close-map" class="close-btn">✕</button>
+        <button id="btn-close-map" class="close-btn" data-ico="close"></button>
       </div>
       <div class="fullmap-content">
         <div class="fullmap-view">
@@ -415,8 +406,9 @@
           <div class="fullmap-tools">
             <button id="map-in" aria-label="+">+</button>
             <button id="map-out" aria-label="−">−</button>
-            <button id="map-me" aria-label="GPS">◎</button>
+            <button id="map-me" aria-label="GPS" data-ico="here"></button>
           </div>
+          <p class="fullmap-sub" data-en="Click: directions • Double-click: travel there • Close up: house numbers • © OpenStreetMap, LLS: ÚGKK SR">Klik: navigácia • Dvojklik: presun • Zblízka: čísla domov • © OpenStreetMap, LLS: ÚGKK SR</p>
         </div>
         <div class="fullmap-side">
           <input id="map-search" type="search" autocomplete="off" spellcheck="false">

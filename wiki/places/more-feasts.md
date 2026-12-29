@@ -2,7 +2,7 @@
 title: "Wedding, firemen and pig feast"
 type: place
 summary: "Three feasts one plays through step by step: the contest of the firemen (also with friends), a wedding and a zabíjačka. Places, rules, rewards, and what is invented."
-updated: 2026-12-27
+updated: 2026-12-29
 tracks: [src/gameplay/fire/*.ts, src/gameplay/feasts/Hasici.ts, src/gameplay/feasts/Svadba.ts, src/gameplay/feasts/WeddingRules.ts, src/gameplay/feasts/Hall.ts, src/gameplay/feasts/Zabijacka.ts, src/gameplay/feasts/Pig.ts]
 ---
 

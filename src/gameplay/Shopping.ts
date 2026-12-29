@@ -42,7 +42,7 @@ export class Shopping {
     if (this.atTill(x, z) && basket.items.length) return { use: 'basket', text: `${tr('Zaplatiť nákup', 'Pay for the shopping')} (€${basket.total})` };
     if (!spot) return null;
     const w = WARES[spot.ware];
-    return { use: 'basket', text: `${w.icon} ${tr(w.sk, w.en)} — ${tr('do košíka', 'into the basket')} (€${w.price})${basket.items.length ? ` · 🧺 ${basket.items.length} (€${basket.total})` : ''}` };
+    return { use: 'basket', text: `${tr(w.sk, w.en)} — ${tr('do košíka', 'into the basket')} (€${w.price})${basket.items.length ? ` · ${basket.items.length} (€${basket.total})` : ''}` };
   }
 
   /** F in the shop. True if there was something to do here. */
@@ -59,7 +59,7 @@ export class Shopping {
       host.heal(paid.hp);
       host.sound('till');
       host.track('shopping', { items: count, euros: paid.price });
-      host.banner(tr('NÁKUP HOTOVÝ', 'ALL PAID'), `- €${paid.price} • ❤️ + ${paid.hp}`, 2000);
+      host.banner(tr('NÁKUP HOTOVÝ', 'ALL PAID'), `- €${paid.price} • {heart} + ${paid.hp}`, 2000);
       this.say(tr('Ďakujeme, dovidenia!', 'Thank you, goodbye!'));
       return true;
     }

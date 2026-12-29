@@ -125,10 +125,10 @@ export const excuse = (why: Trouble): string => ({
 /** The part of a game's window where friends are invited and seen. */
 export function inviteBox(friends: Friends, game: Together): HTMLElement {
   const box = el('section', 'invite'), host = friends.hosting?.game === game ? friends.hosting : null;
-  box.append(el('h4', '', `👥 ${tr('S kamarátmi', 'With friends')}`));
+  box.append(el('h4', '', `${tr('S kamarátmi', 'With friends')}`));
   if (friends.trouble) box.append(el('p', 'warn', excuse(friends.trouble)));
   if (!host) {
-    const b = el('button', 'mini-btn wide', friends.state === 'opening' ? tr('Pripájam sa…', 'Connecting…') : `✉️ ${tr('Pozvať kamaráta', 'Invite a friend')}`);
+    const b = el('button', 'mini-btn wide', friends.state === 'opening' ? tr('Pripájam sa…', 'Connecting…') : `${tr('Pozvať kamaráta', 'Invite a friend')}`);
     b.id = 'btn-invite';
     b.disabled = friends.state === 'opening';
     b.addEventListener('click', () => void friends.invite(game));
@@ -144,11 +144,11 @@ export function inviteBox(friends: Friends, game: Together): HTMLElement {
   const send = el('button', 'mini-btn', typeof navigator.share === 'function' ? tr('Poslať', 'Send') : tr('Kopírovať', 'Copy'));
   send.addEventListener('click', () => {
     if (typeof navigator.share === 'function') return void navigator.share({ title: 'GTA: Gajary', text: tr(`Poď si zahrať: ${TITLES[game][0]}`, `Come and play: ${TITLES[game][1]}`), url: friends.link }).catch(() => undefined);
-    navigator.clipboard.writeText(friends.link).then(() => (send.textContent = tr('Skopírované ✓', 'Copied ✓')), () => link.select());
+    navigator.clipboard.writeText(friends.link).then(() => (send.textContent = tr('Skopírované', 'Copied')), () => link.select());
   });
   row.append(link, send);
   const list = el('ul', 'invite-people');
-  host.people.forEach((p, i) => list.append(el('li', '', `${i ? '🟢' : '⭐'} ${p.name}`)));
+  host.people.forEach((p) => list.append(el('li', '', p.name)));
   if (host.people.length < SEATS[game]) list.append(el('li', 'waiting', tr('Čaká sa… nechaj toto okno otvorené', 'Waiting… keep this window open')));
   box.append(row, list);
   return box;

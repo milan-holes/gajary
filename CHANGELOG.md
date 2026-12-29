@@ -69,6 +69,25 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - The vintage cars at the Fičák can be stolen and driven. Their owner will run after you.
 - Two Bolt taxis drive through the village: set a goal on the map, wait until one stops, and let it take you there.
 - Whoever drinks too much turns into a chimpanzee. An hour later they pass out and wake up human.
+- ŠK Gajary is looking for players: sign a professional contract with the trainer and play a match of the 7th league against its real clubs every Sunday. The table grows with your season.
+- The club also shows the real table of the league, which keeps itself up to date.
+- Professionals train on Tuesday and Thursday: a slalom round the cones and shots at the goal. Whoever has been at the beer sits on the bench and waits for the trainer to call.
+- Matches have substitutes, trainers and a referee who is a little short of breath. After dark the floodlights of the ground are on.
+- New job: delivering pizza from the Kino to real addresses. The hotter it is, the better the tip.
+- New job: dustman. Drive the bin lorry, take the bins from in front of the houses and empty them.
+- People really dance at parties now: twist, kicks, spins, hand jive and an arm to the sky.
+- The game has a new look: start screen, settings and map like in a proper gangster game, a round radar, a speedometer with a needle and street names on blue signs.
+- The settings can be walked through with the arrow keys as well.
+- Villagers have characters of their own: chatty, grumpy, jokers, shy, nosy, and some who never have time. Each walks, gestures and reacts to a bump in their own way.
+- You can have a chat with people in the street, they stop to talk to each other too, hurry in the rain, and whoever you have hit remembers it.
+- Skateboard and roller skates: flips, grabs, spins, and slides along the pipe, benches and low walls. The ramps, and a two-minute run for points and the letters GAJARY, are on the car park by Hlavná.
+- A drone: see the whole village through its camera. The municipality pays for pictures for its calendar; just mind the battery and the signal.
+- A new backpack: the board, the skates and the drone are always with you, keys 7, 8, 9 and 0.
+- Darts at U Čermáka, 301 with a double to finish. One beer steadies the hand, more do not.
+- Oko for money at U Čermáka. Whoever has 21 may take over the bank.
+- The sedmové karty look like the real ones: seasons on the aces, kings on horseback, William Tell as the horník of acorns.
+- People have real faces: everybody their own, they blink, look at you and move their mouths when they speak.
+- The game now starts in Slovak. The dialect of Záhorie and English are in the settings.
 
 ### Fixed and improved
 
@@ -91,6 +110,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - The game runs more smoothly on computers: it picks the quality by the graphics card, a large monitor no longer slows it down, and it reacts to stutter within seconds.
 - The Calypso looks like the real one: a leaning cone, cars with parasols all round it, steps, a cash box and big letters.
 - A ball that rolls into the goal by itself no longer pays you at the other end of the village.
+- Faraón by the rules: several cards of one rank at once, four of a kind let you go again, and the red seven brings back whoever has just finished.
 
 ## 1.1.0 (2026-12-25)
 

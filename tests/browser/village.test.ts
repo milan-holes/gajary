@@ -276,6 +276,36 @@ describe('the village', () => {
     await page.evaluate(() => { window.pass(0.1); if (window.game.activeVehicle) window.game.command('KeyF'); });
   });
 
+  it('goes through the settings with the arrow keys, shows the keys there, and hides the HUD behind them', async () => {
+    const set = () => page.evaluate(() => ({ now: document.getElementById('set-shadows')?.textContent, focus: document.activeElement?.id, hud: getComputedStyle(document.getElementById('hud')!).visibility }));
+    await page.evaluate(() => document.querySelector<HTMLElement>('.hud-toolbar .open-settings')!.click());
+    await page.click('#settings-tab-graphics');
+    await page.focus('#set-shadows');
+    const before = await set();
+    await page.keyboard.press('ArrowRight');
+    const after = await set();
+    expect(after.now).not.toBe(before.now);
+    expect(after.focus).toBe('set-shadows');
+    expect(after.hud).toBe('hidden');
+    await page.keyboard.press('ArrowLeft');
+    expect((await set()).now).toBe(before.now);
+    await page.keyboard.press('ArrowDown');
+    expect((await set()).focus).toBe('set-pixels');
+    await page.click('#settings-tab-controls');
+    expect(await page.locator('#settings-body .controls-list kbd').count()).toBeGreaterThan(20);
+    await page.click('#btn-close-settings');
+    expect((await set()).hud).toBe('visible');
+  });
+
+  it('writes keys as key caps, and never the marks they are made from', async () => {
+    const r = await page.evaluate(() => {
+      window.game.hud.showBanner('A [F] <b>B</b>', '{heart} + 5');
+      const t = document.getElementById('banner-title')!, s = document.getElementById('banner-sub')!;
+      return { keys: t.querySelectorAll('kbd').length, tags: t.querySelectorAll('b').length, text: t.textContent, drawn: s.querySelectorAll('svg').length, sub: s.textContent, all: document.body.innerText.match(/\{[a-z]+\}/g) };
+    });
+    expect(r).toEqual({ keys: 1, tags: 0, text: 'A F <b>B</b>', drawn: 1, sub: ' + 5', all: null });
+  });
+
   it('shows what is new, and remembers that it was seen', async () => {
     const dot = () => page.evaluate(() => document.querySelector('.open-news')!.classList.contains('unseen'));
     expect(await dot()).toBe(true);

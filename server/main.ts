@@ -3,6 +3,7 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { Online, fromEnvironment } from './online.ts';
+import { handleLeague } from './league.ts';
 import { handleReport } from './report.ts';
 
 const root = path.resolve(import.meta.dirname, '..'), dist = path.resolve(process.env.GAME_DIST ?? path.join(root, 'dist'));
@@ -14,7 +15,7 @@ const TYPES: Record<string, string> = {
 };
 
 const server = createServer((req, res) => {
-  if (online.handle(req, res) || handleReport(req, res, process.env)) return;
+  if (online.handle(req, res) || handleReport(req, res, process.env) || handleLeague(req, res)) return;
   if (req.method !== 'GET' && req.method !== 'HEAD') return void res.writeHead(405).end();
   let name: string;
   try {

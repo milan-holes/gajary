@@ -193,8 +193,8 @@ export class RealityCheckOverlay {
   private rebuildActivePool(keepFilter: boolean): void {
     this.liveBtn.classList.toggle('active', this.liveAllMode);
     this.liveBtn.textContent = this.liveAllMode
-      ? `🌐 Live Dense (${this.liveDenseFrames.length})`
-      : `🖼️ Stored (${this.storedFrames.length}) → Live ${this.liveDenseFrames.length}`;
+      ? `Live Dense (${this.liveDenseFrames.length})`
+      : `Stored (${this.storedFrames.length}) → Live ${this.liveDenseFrames.length}`;
 
     this.allFrames = this.liveAllMode ? [...this.liveDenseFrames] : [...this.storedFrames];
 
@@ -223,7 +223,7 @@ export class RealityCheckOverlay {
   private syncGhostView(allowGhost = true): void {
     const showGhost = allowGhost && this.ghostMode;
     this.ghostBtn.classList.toggle('active', showGhost);
-    this.ghostBtn.textContent = showGhost ? '👻 Ghost ON' : '👻 Ghost Overlay';
+    this.ghostBtn.textContent = showGhost ? 'Ghost ON' : 'Ghost Overlay';
     this.ghostBtn.disabled = !allowGhost;
     this.ghostImg.classList.toggle('hidden', !showGhost);
     this.ghostImg.style.opacity = String(parseFloat(this.opacityInput.value));

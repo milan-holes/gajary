@@ -2,13 +2,13 @@ import type { Dish } from '../world/Venues';
 import { BEER, WINE } from './Drinking';
 
 /** What a counter sells: price in euros, what it does to the head and what it gives back. Prices are invented. */
-export const MENU: Record<Dish, { sk: string; en: string; price: number; strong: number; hp: number; icon: string }> = {
-  beer: { sk: 'Pivo', en: 'Beer', price: 2, strong: BEER, hp: 0, icon: '🍺' },
-  wine: { sk: 'Pohár vína', en: 'Glass of wine', price: 2, strong: WINE, hp: 0, icon: '🍷' },
-  spirit: { sk: 'Borovička', en: 'Shot of borovička', price: 3, strong: 0.7, hp: 0, icon: '🥃' },
-  kofola: { sk: 'Kofola', en: 'Kofola', price: 2, strong: -0.15, hp: 8, icon: '🥤' },
-  sausage: { sk: 'Utopenec', en: 'Pickled sausage', price: 3, strong: -0.2, hp: 22, icon: '🌭' },
-  pizza: { sk: 'Pizza', en: 'Pizza', price: 7, strong: -0.3, hp: 60, icon: '🍕' },
+export const MENU: Record<Dish, { sk: string; en: string; price: number; strong: number; hp: number }> = {
+  beer: { sk: 'Pivo', en: 'Beer', price: 2, strong: BEER, hp: 0 },
+  wine: { sk: 'Pohár vína', en: 'Glass of wine', price: 2, strong: WINE, hp: 0 },
+  spirit: { sk: 'Borovička', en: 'Shot of borovička', price: 3, strong: 0.7, hp: 0 },
+  kofola: { sk: 'Kofola', en: 'Kofola', price: 2, strong: -0.15, hp: 8 },
+  sausage: { sk: 'Utopenec', en: 'Pickled sausage', price: 3, strong: -0.2, hp: 22 },
+  pizza: { sk: 'Pizza', en: 'Pizza', price: 7, strong: -0.3, hp: 60 },
 };
 
 /** What the house costs, what one meal at home gives back, and how many the refrigerator holds a day. */

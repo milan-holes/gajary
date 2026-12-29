@@ -106,7 +106,7 @@ export class Zabijacka extends Scene {
     }
     this.caught = true;
     this.pig.ribbon(true);
-    this.reward(tr('KAROLÍNA MÁ MILOSŤ! 🐖', 'KAROLÍNA IS PARDONED! 🐖'), tr('Kto takto beží, toho nejeme. Mäso doviezol mäsiar', 'Whoever runs like that is not eaten. The butcher has brought the meat'), 40, 0, 'pig', 4600);
+    this.reward(tr('KAROLÍNA MÁ MILOSŤ!', 'KAROLÍNA IS PARDONED!'), tr('Kto takto beží, toho nejeme. Mäso doviezol mäsiar', 'Whoever runs like that is not eaten. The butcher has brought the meat'), 40, 0, 'pig', 4600);
   }
 
   protected step(dt: number, _hour: number, me: { x: number; z: number }): void {
@@ -148,7 +148,7 @@ export class Zabijacka extends Scene {
       this.job = null;
       this.free();
       this.finished.stuff = true;
-      this.reward(tr('JATERNICE AKO Z OBRÁZKA 🌭', 'SAUSAGES LIKE IN A PICTURE 🌭'), j.burst ? tr(`Prasklo ich len ${j.burst}`, `Only ${j.burst} burst`) : tr('A ani jedna nepraskla!', 'And not one of them burst!'), 30, 20);
+      this.reward(tr('JATERNICE AKO Z OBRÁZKA', 'SAUSAGES LIKE IN A PICTURE'), j.burst ? tr(`Prasklo ich len ${j.burst}`, `Only ${j.burst} burst`) : tr('A ani jedna nepraskla!', 'And not one of them burst!'), 30, 20);
       return this.settle();
     }
     if (how === 'burst') {
@@ -175,7 +175,7 @@ export class Zabijacka extends Scene {
     this.job = null;
     this.free();
     this.finished.stir = true;
-    this.reward(tr('OVAR JE HOTOVÝ! 🍲', 'THE BROTH IS READY! 🍲'), tr('Neprihorel, a to je umenie', 'It did not burn, and that is an art'), 30, 40);
+    this.reward(tr('OVAR JE HOTOVÝ!', 'THE BROTH IS READY!'), tr('Neprihorel, a to je umenie', 'It did not burn, and that is an art'), 30, 40);
     this.settle();
   }
 
@@ -184,7 +184,7 @@ export class Zabijacka extends Scene {
     const f = this.finished;
     if (this.paid || !(f.stir && f.stuff && f.pour)) return;
     this.paid = true;
-    this.reward(tr('VÝSLUŽKA! 🧺', 'A PARCEL TO TAKE HOME! 🧺'), tr('Jaternice, tlačenka, škvarky — a nezabudni vrátiť hrniec', 'Sausages, brawn, crackling — and do not forget to bring back the pot'), 80, 100, 'custom', 5200);
+    this.reward(tr('VÝSLUŽKA!', 'A PARCEL TO TAKE HOME!'), tr('Jaternice, tlačenka, škvarky — a nezabudni vrátiť hrniec', 'Sausages, brawn, crackling — and do not forget to bring back the pot'), 80, 100, 'custom', 5200);
   }
 
   private near(p: { x: number; z: number }, x: number, z: number, r = 2.1): boolean {
@@ -235,7 +235,7 @@ export class Zabijacka extends Scene {
     this.say(g.a, [tr('No dobre, ale len jeden!', 'All right, but only one!'), tr('Na druhú nohu!', 'One for the other leg!'), tr('Ja šoférujem… tak len do polky.', 'I am driving… just half of it then.'), tr('To je domáca? To je liek!', 'Is it home-made? That is medicine!'), tr('Len na skok som… a kde sa sedí?', 'I have just dropped in… and where does one sit?')][this.poured % 5]);
     if (this.poured < PIG.guests) return;
     this.finished.pour = true;
-    this.reward(tr('NIKTO NEODIŠIEL SMÄDNÝ 🥃', 'NOBODY WENT AWAY THIRSTY 🥃'), tr('„Len na skok“ znamená do večera', '“Just dropped in” means until the evening'), 20);
+    this.reward(tr('NIKTO NEODIŠIEL SMÄDNÝ', 'NOBODY WENT AWAY THIRSTY'), tr('„Len na skok“ znamená do večera', '“Just dropped in” means until the evening'), 20);
     this.settle();
   }
 
@@ -254,13 +254,13 @@ export class Zabijacka extends Scene {
 
   public override panel(): PanelState | null {
     const j = this.job, f = this.finished;
-    if (j?.what === 'stir') return { title: `🍲 ${tr('V kotle', 'In the cauldron')}`, line: `${j.done} / ${PIG.strokes}`, note: tr('Do zeleného, inak prihorí', 'Into the green, or it burns'), gauge: j.swing.gauge };
-    if (j?.what === 'stuff') return { title: `🌭 ${tr('Jaternice', 'Sausages')}`, line: `${j.good} / ${PIG.sausages}${j.burst ? ` · 💥 ${j.burst}` : ''}`, note: tr('Drž, plň, pusti v zelenom', 'Hold, fill, let go in the green'), gauge: j.fill.gauge };
+    if (j?.what === 'stir') return { title: `${tr('V kotle', 'In the cauldron')}`, line: `${j.done} / ${PIG.strokes}`, note: tr('Do zeleného, inak prihorí', 'Into the green, or it burns'), gauge: j.swing.gauge };
+    if (j?.what === 'stuff') return { title: `${tr('Jaternice', 'Sausages')}`, line: `${j.good} / ${PIG.sausages}${j.burst ? ` · ${j.burst}` : ''}`, note: tr('Drž, plň, pusti v zelenom', 'Hold, fill, let go in the green'), gauge: j.fill.gauge };
     const me = this.host.peds.state;
     if (this.paid || Math.hypot(me.x - YARD.x, me.z - YARD.z) > (this.caught ? 22 : 60)) return null;
-    if (!this.caught) return { title: `🐖 ${tr('Chyť Karolínu', 'Catch Karolína')}`, line: `${Math.round(Math.hypot(me.x - this.run.x, me.z - this.run.z))} m`, note: tr('Keď sa zadýcha, dobehneš ju', 'You will catch up once she is out of breath') };
-    const tick = (on: boolean) => (on ? '✅' : '⬜');
-    return { title: `🐖 ${tr('Zabíjačka', 'Pig feast')}`, line: `🍲 ${tick(f.stir)}  🌭 ${tick(f.stuff)}  🥃 ${f.pour ? '✅' : `${this.poured}/${PIG.guests}`}`, note: tr('Kotol, jaternice, a naliať každému', 'Cauldron, sausages, and a glass for everybody') };
+    if (!this.caught) return { title: `${tr('Chyť Karolínu', 'Catch Karolína')}`, line: `${Math.round(Math.hypot(me.x - this.run.x, me.z - this.run.z))} m`, note: tr('Keď sa zadýcha, dobehneš ju', 'You will catch up once she is out of breath') };
+    const tick = (on: boolean) => (on ? '{done}' : '{todo}');
+    return { title: `${tr('Zabíjačka', 'Pig feast')}`, line: `{pot} ${tick(f.stir)}  {pig} ${tick(f.stuff)}  ${f.pour ? '{beer} {done}' : `{beer} ${this.poured}/${PIG.guests}`}`, note: tr('Kotol, jaternice, a naliať každému', 'Cauldron, sausages, and a glass for everybody') };
   }
 
   /** Where she is, for the radar. */

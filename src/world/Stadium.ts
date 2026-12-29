@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { AddWall } from './Fences';
 import { Kit, type Place } from './Kit';
 import type { Platform } from './Interiors';
+import { buildMasts } from './Floodlights';
 import { lettering } from './Lettering';
 
 /** Pitch of ŠK Gajary, from the orthophoto: middle, direction of play and half sizes in metres. */
@@ -196,7 +197,7 @@ export function buildStadium(kit: Kit, addWall: AddWall, platforms: Platform[], 
 
   // Team shelters along the south-west side
   const side = PITCH.yaw + Math.PI / 2;
-  for (const [x, z, w, open] of [[-146.4, -567.6, 4.6, 0], [-137.6, -565.6, 4.4, 1], [-113.8, -543.4, 4.4, 0]]) {
+  for (const [x, z, w, open] of SHELTERS) {
     const g = kit.at(x, z, side);
     for (const e of [-w / 2, w / 2]) g.box(0.06, 2, 0.06, e, 0, -0.7, 0x8d9296).box(0.06, 2.1, 0.06, e, 0, 0.7, 0x8d9296);
     if (!open) g.box(w + 0.2, 0.06, 1.8, 0, 2.05, 0, w > 8 ? 0x8fa6b5 : 0xeef0ef, 0.06).box(w, 1.6, 0.05, 0, 0.3, -0.72, 0xb9c6cc);
@@ -207,6 +208,7 @@ export function buildStadium(kit: Kit, addWall: AddWall, platforms: Platform[], 
   }
   buildFans(kit.at(FANS.x, FANS.z, FANS.yaw), addWall, group);
   const rail = kit.at(PITCH.x, PITCH.z, PITCH.yaw);
+  group.add(buildMasts(rail, addWall));
   // Corner flags
   for (const u of [-31, 31]) for (const v of [-50.7, 50.7]) rail.cyl(0.02, 0.02, 1.5, u, 0, v, 0xf2e24a, 5).box(0.4, 0.28, 0.02, u + 0.2, 1.2, v, 0xd8232a);
 
@@ -307,6 +309,14 @@ function buildCourt(
 
 /** Parts of the stand along its front, in metres from the middle, and its levels. Lengths are read from the orthophoto, heights from pictures (error about 0.3 m). */
 export const STAND = { left: -26.4, right: 16, rows: 4, tread: 0.8, floor: 1.5, wall: -6.4, stairs: [-19.5, 10.5] };
+
+/** Team shelters: place, width, and whether they have no roof. The guests sit in the first, the home team in the last. */
+const SHELTERS = [[-146.4, -567.6, 4.6, 0], [-137.6, -565.6, 4.4, 1], [-113.8, -543.4, 4.4, 0]];
+/** Seat `i` of 0 … 4 on the bench of a team, 1 metre from the next. */
+export const benchSeat = (side: 0 | 1, i: number): { x: number; z: number; yaw: number } => {
+  const [x, z] = SHELTERS[side ? 0 : 2], yaw = PITCH.yaw + Math.PI / 2, a = (i - 2) * 0.86, b = -0.36;
+  return { x: x + a * Math.cos(yaw) + b * Math.sin(yaw), z: z - a * Math.sin(yaw) + b * Math.cos(yaw), yaw };
+};
 
 /** Place of a spectator: floor under the feet, height of the bench above it. */
 export interface Seat { x: number; y: number; z: number; yaw: number; bench: number; stands: boolean }

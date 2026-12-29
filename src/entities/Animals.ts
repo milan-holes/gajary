@@ -236,7 +236,7 @@ export class Animals {
   public pet(d: Dog): void {
     d.mood = 'follow';
     d.left = 60;
-    d.says = tr('♥ Haf!', '♥ Woof!');
+    d.says = tr('Haf!', 'Woof!');
     d.saying = 2;
     this.sound('whine', 0);
   }

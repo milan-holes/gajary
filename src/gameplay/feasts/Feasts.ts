@@ -82,12 +82,13 @@ export class Feasts {
 
   /** Space or the jump button. */
   public heave(): void {
-    this.now?.heave();
+    if (this.now?.podium?.dancing) this.now.podium.heave();
+    else this.now?.heave();
   }
 
   /** What that button does at the moment. */
   public get pressing(): Hint | null {
-    return this.now?.pressing ?? null;
+    return this.now?.podium?.pressing ?? this.now?.pressing ?? null;
   }
 
   /** The cars of the parade are on the streets, and traffic is not. */

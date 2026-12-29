@@ -1,5 +1,6 @@
 import { gendered } from '../../entities/Characters';
 import { Humanoid, villagerLook } from '../../entities/Humanoid';
+import { jive } from '../../entities/Moves';
 import { tr } from '../../i18n';
 import { settings, touchOn } from '../../settings';
 import type { PanelState } from '../../ui/GamePanel';
@@ -15,6 +16,9 @@ import { DailyScene, type DailyHost } from './DailyScene';
 
 /** Evenings on which the hall or the place in front of it belongs to a feast. */
 const TAKEN = ['ficak', 'basa', 'svadba', 'silvester'];
+
+/** Half the way from one partner to the other, hand in hand. */
+const REACH = 0.44;
 
 /** Dance in the community hall every evening that it is free. Invented; that there are dances in it is not. */
 export class Zabava extends DailyScene {
@@ -39,7 +43,7 @@ export class Zabava extends DailyScene {
     const { at, yaw } = this.hall, put = (body: Humanoid, x: number, z: number, turn: number, act: Actor['act']) => this.actor(body, at(x, z).x, at(x, z).z, yaw + turn, act, 0.12);
     this.free4 = SWEETHEARTS.map((who, i) => ({ who, a: put(new Humanoid(who.look), 13 + i * 3.7, i % 2 ? 13.6 : 6.4, i % 2 ? -Math.PI / 2 - 0.2 : Math.PI / 2, i % 2 ? 'clap' : 'stand') }));
     // Couples on the floor, and the one who only came for the beer
-    for (let i = 0; i < 3; i++) for (const s of [-1, 1]) put(new Humanoid({ ...villagerLook(1200 + i * 4 + (s > 0 ? 1 : 0)), ...(s > 0 ? { build: 'f', lower: 'skirt', hairStyle: 'long', beard: false } : { build: 'm', lower: 'trousers', hairStyle: 'short' }) }), 22.5 + (i % 2) * 2.4, 8 + i * 2 + s * 0.35, s > 0 ? Math.PI / 2 : -Math.PI / 2, 'dance');
+    for (let i = 0; i < 3; i++) for (const s of [-1, 1]) put(new Humanoid({ ...villagerLook(1200 + i * 4 + (s > 0 ? 1 : 0)), ...(s > 0 ? { build: 'f', lower: 'skirt', hairStyle: 'long', beard: false } : { build: 'm', lower: 'trousers', hairStyle: 'short' }) }), 22.5 + (i % 2) * 2.4, 8 + i * 2 + s * REACH, s > 0 ? Math.PI / 2 : -Math.PI / 2, 'stand').pose = (b) => b.take(jive(this.time, s < 0));
     put(new Humanoid({ ...villagerLook(1221), girth: 1.3 }), 11.4, 12.8, -0.8, 'sip');
     this.band.gather();
   }
@@ -77,7 +81,7 @@ export class Zabava extends DailyScene {
       this.host.sound('kiss');
       this.host.heal(40);
       this.host.earn(COURT.pocket);
-      this.host.banner(`❤️ ${who.name}`, tr(`„Mama ti posiela koláče a toto na benzín.“ • ❤️ + 40 • + €${COURT.pocket}`, `“Mum sends you cake, and this for petrol.” • ❤️ + 40 • + €${COURT.pocket}`), 3600);
+      this.host.banner(`${who.name}`, tr(`„Mama ti posiela koláče a toto na benzín.“ • {heart} + 40 • + €${COURT.pocket}`, `“Mum sends you cake, and this for petrol.” • {heart} + 40 • + €${COURT.pocket}`), 3600);
     } else if ((t.dances.get(who.id) ?? 0) >= COURT.dances) this.say(a, tr('Už nevládzem, nohy ma bolia. Zajtra?', 'I cannot any more, my feet hurt. Tomorrow?'));
     else {
       t.dances.set(who.id, (t.dances.get(who.id) ?? 0) + 1);
@@ -105,9 +109,9 @@ export class Zabava extends DailyScene {
     const love = Math.round(settings.love);
     if (invited(this.dating.clock.day)) {
       this.host.sound('done');
-      return this.host.banner(tr('POZVANIE NA OBED! ❤️', 'ASKED HOME FOR LUNCH! ❤️'), tr(`Zajtra ${COURT.from}:00 – ${COURT.to}:00 u rodičov (${who.name}) — dvere budú na radare. Vyzuj sa!`, `Tomorrow ${COURT.from}:00 – ${COURT.to}:00 at ${who.name}’s parents — the door will be on the radar. Shoes off!`), 6000);
+      return this.host.banner(tr('POZVANIE NA OBED!', 'ASKED HOME FOR LUNCH!'), tr(`Zajtra ${COURT.from}:00 – ${COURT.to}:00 u rodičov (${who.name}) — dvere budú na radare. Vyzuj sa!`, `Tomorrow ${COURT.from}:00 – ${COURT.to}:00 at ${who.name}’s parents — the door will be on the radar. Shoes off!`), 6000);
     }
-    this.host.banner(`${points > 0 ? '❤️' : '💢'} ${who.name}: ${love} / 100`, jilted ? tr(`${jilted.name} sa pozerá od baru a nič nehovorí`, `${jilted.name} is watching from the bar and says nothing`) : points > 0 ? tr('Celá sála si šepká', 'The whole hall is whispering') : tr('To bola noha. Moja.', 'That was a foot. Mine.'), 3200);
+    this.host.banner(`${who.name}: ${love} / 100`, jilted ? tr(`${jilted.name} sa pozerá od baru a nič nehovorí`, `${jilted.name} is watching from the bar and says nothing`) : points > 0 ? tr('Celá sála si šepká', 'The whole hall is whispering') : tr('To bola noha. Moja.', 'That was a foot. Mine.'), 3200);
   }
 
   public override heave(): void {
@@ -124,9 +128,9 @@ export class Zabava extends DailyScene {
     const d = this.dance;
     if (!d) return;
     if (d.a.away) return this.leave();
-    const c = this.hall.at(17.5, 10), a = this.time * 0.9;
-    this.hold(c.x + Math.sin(a) * 0.4, c.z + Math.cos(a) * 0.4, a + Math.PI, (b, t) => b.dance(t));
-    Object.assign(d.a, { x: c.x - Math.sin(a) * 0.4, z: c.z - Math.cos(a) * 0.4, yaw: a, act: 'dance' });
+    const c = this.hall.at(17.5, 10), a = this.time * 0.35;
+    this.hold(c.x + Math.sin(a) * REACH, c.z + Math.cos(a) * REACH, a + Math.PI, (b) => b.take(jive(this.time, true)));
+    Object.assign(d.a, { x: c.x - Math.sin(a) * REACH, z: c.z - Math.cos(a) * REACH, yaw: a, act: 'stand', pose: (b: Humanoid) => b.take(jive(this.time, false)) });
     if (!d.steps.update(dt)) return;
     const { grace } = d.steps, points = danced(grace);
     this.leave();
@@ -140,7 +144,7 @@ export class Zabava extends DailyScene {
     this.dance = null;
     this.free();
     const i = this.free4.findIndex((f) => f.a === d.a), p = this.hall.at(13 + i * 3.7, i % 2 ? 13.6 : 6.4);
-    if (!d.a.away) Object.assign(d.a, { ...p, yaw: this.hall.yaw + (i % 2 ? -Math.PI / 2 : Math.PI / 2), act: 'stand' });
+    if (!d.a.away) Object.assign(d.a, { ...p, yaw: this.hall.yaw + (i % 2 ? -Math.PI / 2 : Math.PI / 2), act: 'stand', pose: undefined });
   }
 
   public override get busy(): boolean {
@@ -153,7 +157,7 @@ export class Zabava extends DailyScene {
 
   public override panel(): PanelState | null {
     const d = this.dance;
-    return d && { title: `💃 ${d.who.name}`, line: `${d.steps.hits} / ${d.steps.beats}`, note: tr('Do rytmu!', 'To the beat!'), gauge: d.steps.swing.gauge };
+    return d && { title: `${d.who.name}`, line: `${d.steps.hits} / ${d.steps.beats}`, note: tr('Do rytmu!', 'To the beat!'), gauge: d.steps.swing.gauge };
   }
 
   protected lines(): { who: Actor; text: string }[] {

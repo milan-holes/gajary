@@ -188,7 +188,7 @@ export class FireTrack extends DailyScene {
       return this.host.banner(tr('TERČE DOLE!', 'TARGETS DOWN!'), `${note} • ${tr('ostrá súťaž je v júni', 'the real contest is in June')}`, 3600);
     }
     const place = placeOf(t), prize = PRIZES[place];
-    if (place === 1) this.reward(tr('POHÁR JE DOMA! 🏆', 'THE CUP STAYS HERE! 🏆'), note, prize, 0, 'fire', 5000);
+    if (place === 1) this.reward(tr('POHÁR JE DOMA!', 'THE CUP STAYS HERE!'), note, prize, 0, 'fire', 5000);
     else {
       this.host.sound('done');
       if (prize) this.host.earn(prize);
@@ -219,12 +219,12 @@ export class FireTrack extends DailyScene {
   public override panel(): PanelState | null {
     const r = this.run;
     if (!r) return null;
-    const title = `🚒 ${tr('Požiarny útok', 'Fire attack')}`, line = `${r.time.toFixed(1)} s`;
+    const title = `${tr('Požiarny útok', 'Fire attack')}`, line = `${r.time.toFixed(1)} s`;
     if (r.phase === 'couple') return { title, line: `${line} · ${r.coupled} / ${ATTACK.couplings}`, note: r.stuck > 0 ? tr('Zaseklo sa to!', 'It is stuck!') : tr('Spoj hadice', 'Couple the hoses'), gauge: { ...r.swing.gauge, ready: r.stuck <= 0 } };
     if (r.phase === 'run') return { title, line, note: `${tr('K čiare', 'To the line')}: ${Math.max(0, Math.round(ATTACK.line - alongTrack(this.host.peds.state.x, this.host.peds.state.z)))} m` };
     const t = ATTACK.targets[r.next] ?? 0;
     // Left on the screen is left of the player
-    return { title, line: `${line} · 🎯 ${Math.round(Math.max(0, ...r.hits.filter((h) => h < 1)) * 100)} %`, note: tr('Drž prúd na terči', 'Hold the jet on the target'), gauge: { mark: Math.max(-1, Math.min(1, (t - r.aim) / 3)), zone: ATTACK.reach / 3, ready: r.water } };
+    return { title, line: `${line} · ${Math.round(Math.max(0, ...r.hits.filter((h) => h < 1)) * 100)} %`, note: tr('Drž prúd na terči', 'Hold the jet on the target'), gauge: { mark: Math.max(-1, Math.min(1, (t - r.aim) / 3)), zone: ATTACK.reach / 3, ready: r.water } };
   }
 
   public override get goal(): { x: number; z: number } | null {

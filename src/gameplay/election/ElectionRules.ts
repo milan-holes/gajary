@@ -4,11 +4,11 @@ import { rank } from '../Standing';
 /** Election of the mayor, invented from beginning to end: rivals, promises and numbers. The village has a real mayor, who does not appear in the game. */
 export const RIVALS = [{ sk: 'Ing. Kandidát „Zmena“', en: 'Mr “Change” Candidate', part: 0.56 }, { sk: 'Večný kandidát', en: 'The eternal candidate', part: 0.32 }] as const;
 
-export interface Pledge { id: string; icon: string; sk: string; en: string; votes: number }
+export interface Pledge { id: string; sk: string; en: string; votes: number }
 export const PLEDGES: readonly Pledge[] = [
-  { id: 'beer', icon: '🍺', sk: 'Pivo bude lacnejšie (nevedno ako)', en: 'Cheaper beer (nobody knows how)', votes: 7 }, { id: 'walk', icon: '🚶', sk: 'Chodník na každej ulici, aj v poli', en: 'A pavement in every street, even in the fields', votes: 6 },
-  { id: 'quiet', icon: '🐓', sk: 'Kohúti začnú kikiríkať až o siedmej', en: 'Roosters will not crow before seven', votes: 5 }, { id: 'metro', icon: '🚇', sk: 'Metro Gajary – Malacky', en: 'An underground line Gajary – Malacky', votes: 3 },
-  { id: 'beach', icon: '🏖️', sk: 'Pláž na Morave s dovezeným morom', en: 'A beach on the Morava with imported sea', votes: 4 }, { id: 'nothing', icon: '🤷', sk: 'Nesľubujem nič. A to aj splním.', en: 'I promise nothing. And I will keep it.', votes: 8 },
+  { id: 'beer', sk: 'Pivo bude lacnejšie (nevedno ako)', en: 'Cheaper beer (nobody knows how)', votes: 7 }, { id: 'walk', sk: 'Chodník na každej ulici, aj v poli', en: 'A pavement in every street, even in the fields', votes: 6 },
+  { id: 'quiet', sk: 'Kohúti začnú kikiríkať až o siedmej', en: 'Roosters will not crow before seven', votes: 5 }, { id: 'metro', sk: 'Metro Gajary – Malacky', en: 'An underground line Gajary – Malacky', votes: 3 },
+  { id: 'beach', sk: 'Pláž na Morave s dovezeným morom', en: 'A beach on the Morava with imported sea', votes: 4 }, { id: 'nothing', sk: 'Nesľubujem nič. A to aj splním.', en: 'I promise nothing. And I will keep it.', votes: 8 },
 ];
 export const CAMPAIGN = { pledges: 3, stew: 80, stewVotes: 5, shakes: 6, voteHour: 20, term: 10, salary: 100, mud: 6 };
 

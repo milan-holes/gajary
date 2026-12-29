@@ -9,7 +9,7 @@ export class DuelTable implements Table {
   constructor(private readonly window: TableWindow, private readonly fight: (c: Champion) => void) {}
 
   public get title(): string {
-    return `🥊 ${tr('Na férovku', 'One against one')}`;
+    return `${tr('Na férovku', 'One against one')}`;
   }
 
   public left(): void { /* Nothing goes on here */ }
@@ -18,7 +18,7 @@ export class DuelTable implements Table {
     body.append(el('p', 'table-rules', tr('Jeden na jedného, na dve víťazné kolá, bez zbraní a bez polície.', 'One against one, first to win two rounds, no weapons and no police.')));
     LADDER.forEach((c, i) => {
       const beaten = i < settings.duel, open = i <= settings.duel, row = el('div', `duel-row${open ? '' : ' closed'}`), text = el('div');
-      text.append(el('b', '', `${beaten ? '🏆' : open ? '🥊' : '🔒'} ${c.name}`), el('small', '', `${tr(c.sk, c.en)} · €${c.prize}`));
+      text.append(el('b', '', `${beaten ? '{trophy}' : open ? '{duel}' : '{lock}'} ${c.name}`), el('small', '', `${tr(c.sk, c.en)} · €${c.prize}`));
       row.append(text, button(`duel-${c.id}`, `mini-btn${open && !beaten ? ' go' : ''}`, beaten ? tr('Odveta', 'Rematch') : tr('Bojovať', 'Fight'), () => {
         this.window.close();
         this.fight(c);

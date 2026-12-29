@@ -12,12 +12,13 @@ import { Damage } from './Damage';
 import { TANK, TANK_PAINT, TankBody } from './Tank';
 import { HELM, HULL, Wake, buildBoat, float, isBoat, type BoatKind } from './Boats';
 import { BUGGY, BUGGY_SEAT, BUGGY_WHEELS, buildBuggy, stripDown } from './Racers';
+import { GARBAGE, garbageBody } from './GarbageTruck';
 import { veteran, type Veteran, type VeteranKind } from './Veterans';
 import { PADDOCK, onClay } from '../world/Autocross';
 
 export type VehicleKind =
   | 'octavia' | 'felicia' | 'sport' | 'tractor' | 'police' | 'firetruck'
-  | 'fabia' | 'golf' | 'suv' | 'van' | 'bus' | 'tank' | 'buggy' | 'autocross' | 'taxi'
+  | 'fabia' | 'golf' | 'suv' | 'van' | 'bus' | 'tank' | 'buggy' | 'autocross' | 'taxi' | 'garbage'
   | OldCar
   | BoatKind
   | BikeKind;
@@ -136,6 +137,7 @@ const SPECS: Record<VehicleKind, VehicleSpec> = {
   buggy: { kind: 'buggy', name: 'Autokrosová bugina', maxSpeed: 34, accel: 22, turnSpeed: 2.9, width: BUGGY.width, length: BUGGY.length, height: BUGGY.height, maxHp: 150, open: true, dirt: true },
   autocross: { kind: 'autocross', name: 'Škoda Felicia — autokros', maxSpeed: 32, accel: 19, turnSpeed: 2.75, width: 1.8, length: 4.1, height: 1.5, maxHp: 170, dirt: true },
   taxi: { kind: 'taxi', name: 'Bolt taxi — Škoda Octavia', maxSpeed: 32, accel: 16, turnSpeed: 2.35, width: 1.9, length: 4.5, height: 1.45, maxHp: 110 },
+  garbage: { kind: 'garbage', name: 'Smetiarske auto', maxSpeed: 23, accel: 8, turnSpeed: 1.6, width: GARBAGE.width, length: GARBAGE.length, height: GARBAGE.height, maxHp: 280 },
   // About what such cars could do when they were new; not measured on those of the meeting
   tourer: { kind: 'tourer', name: 'Predvojnový kabriolet', maxSpeed: 22, accel: 8, turnSpeed: 2.1, width: 1.65, length: 3.9, height: 1.5, maxHp: 80, open: true },
   saloon: { kind: 'saloon', name: 'Predvojnová limuzína', maxSpeed: 21, accel: 7.5, turnSpeed: 2.1, width: 1.65, length: 3.9, height: 1.7, maxHp: 85 },
@@ -253,6 +255,7 @@ export function kindName(kind: VehicleKind): string {
     tractor: 'Zetor 7211 Tractor', police: 'SLOVAK POLICE — Škoda Patrol', firetruck: 'DHZO Gajary — Tatra Fire Engine',
     babetta: 'Babetta 210 Moped', bicycle: 'Bicycle', scooter: 'Electric scooter', bus: 'ARRIVA — line 260', tank: 'LT vz. 35 Tank', buggy: 'Autocross buggy',
     autocross: 'Škoda Felicia — autocross', motorboat: 'Motorboat', skiff: 'Fishing boat with outboard',
+    garbage: 'Bin lorry',
     tourer: 'Pre-war convertible', saloon: 'Pre-war saloon', beetle: 'Volkswagen Beetle',
   };
   return tr(SPECS[kind].name, en[kind] ?? SPECS[kind].name);
@@ -265,6 +268,9 @@ export interface DriveControls {
   steer: number;    // -1..1
   handbrake: boolean;
 }
+
+/** Place of the bin lorry when nobody drives it. */
+const DEPOT = { x: 34, z: -49, yaw: -0.35 };
 
 const STAND_LEAN = 0.13;
 const LEG_LEAN = -0.09;
@@ -389,7 +395,7 @@ export class VehicleSystem {
     for (const v of this.vehicles) {
       const kind = v.spec.kind;
       const d = Math.hypot(v.x - eye.x, v.z - eye.z);
-      const big = kind === 'tractor' || kind === 'firetruck' || kind === 'bus' || kind === 'police' || kind === 'tank' || v.spec.boat;
+      const big = kind === 'garbage' || kind === 'tractor' || kind === 'firetruck' || kind === 'bus' || kind === 'police' || kind === 'tank' || v.spec.boat;
       const full = v.isPlayer || d < (big ? Math.max(near * 2, 70) : v.spec.bike ? near * 0.8 : near) || (kind === 'bus' && d < 260);
       if (full) {
         if (!v.mesh.parent) this.group.add(v.mesh);
@@ -436,6 +442,8 @@ export class VehicleSystem {
     this.spawnVehicle('felicia', -66, -12, -0.45, 0xeab308, 'MA-102GA'); // By Pizzeria Kino
     // DHZO Gajary Fire Truck right outside the real Fire Station!
     this.spawnVehicle('firetruck', 18, -36, -0.35, 0xdc2626, 'MA-150HZ');
+    // The bin lorry; that it stands here is a guess, in reality it comes from outside
+    this.spawnVehicle('garbage', DEPOT.x, DEPOT.z, DEPOT.yaw, 0xffffff);
     // Zetor Tractor near ŠK Gajary / agricultural edge & Obecný úrad
     this.spawnVehicle('tractor', -94, -530, 0.2, 0xb91c1c, 'MA-072ZT');
     this.spawnVehicle('octavia', 72, 81, 1.2, 0x2563eb, 'MA-315GJ'); // By COOP Jednota
@@ -607,6 +615,7 @@ export class VehicleSystem {
       return this.register({ spec, mesh: root, bodyMat, wheels, frontWheels, headlights, taillights, x, z, yaw, wheelR: BUGGY.wheelR, pilot });
     }
     if (isOldCar(kind)) return this.spawnOldCar(kind, root, bodyMat, headlights, taillights, colorHex, x, z, yaw);
+    if (kind === 'garbage') return this.spawnLorry(root, bodyMat, headlights, taillights, x, z, yaw);
     if (kind === 'tractor') {
       // Classic Red Zetor 7211 Tractor!
       const hood = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.05, 2.2), bodyMat);
@@ -758,6 +767,30 @@ export class VehicleSystem {
   }
 
   /** A vintage car as it stands at the meeting, now with an engine that runs. */
+  /** The bin lorry; its paint is in the model. */
+  private spawnLorry(root: THREE.Group, bodyMat: THREE.MeshStandardMaterial, headlights: THREE.MeshBasicMaterial, taillights: THREE.MeshBasicMaterial, x: number, z: number, yaw: number): Vehicle {
+    const body = new THREE.Mesh(garbageBody(), bodyMat), wheels: THREE.Object3D[] = [], frontWheels: THREE.Object3D[] = [];
+    Object.assign(bodyMat, { vertexColors: true, roughness: 0.6, metalness: 0.1 });
+    bodyMat.color.setHex(0xffffff);
+    body.castShadow = true;
+    root.add(body);
+    for (const [wx, wz] of GARBAGE.wheels) {
+      const pivot = new THREE.Group(), tyre = new THREE.Mesh(carWheel(GARBAGE.wheelR), SHARED.trim);
+      pivot.position.set(wx, GARBAGE.wheelR, wz);
+      tyre.scale.x = 1.3;
+      pivot.add(tyre);
+      root.add(pivot);
+      wheels.push(tyre);
+      if (wz > 0) frontWheels.push(pivot);
+    }
+    for (const s of [-1, 1]) for (const [mat, z] of [[headlights, 3.71], [taillights, -3.72]] as const) {
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.14, 0.04), mat);
+      lamp.position.set(s * (z > 0 ? 0.86 : 1.02), z > 0 ? 0.95 : 1, z);
+      root.add(lamp);
+    }
+    return this.register({ spec: SPECS.garbage, mesh: root, bodyMat, wheels, frontWheels, headlights, taillights, x, z, yaw, wheelR: GARBAGE.wheelR, coat: 0xf07d1a });
+  }
+
   private spawnOldCar(kind: OldCar, root: THREE.Group, bodyMat: THREE.MeshStandardMaterial, headlights: THREE.MeshBasicMaterial, taillights: THREE.MeshBasicMaterial, coat: number, x: number, z: number, yaw: number): Vehicle {
     const key = `${kind}${coat}`, m = oldCars.get(key) ?? veteran(kind, coat), body = new THREE.Mesh(m.body, bodyMat), wheels: THREE.Object3D[] = [], frontWheels: THREE.Object3D[] = [];
     oldCars.set(key, m);

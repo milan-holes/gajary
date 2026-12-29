@@ -2,12 +2,12 @@ import { priced } from './Standing';
 import type { Ware } from '../world/Shops';
 
 /** Goods of the shops: price in euros and what eating them gives back. Prices are invented, rounded to whole euros. */
-export const WARES: Record<Ware, { sk: string; en: string; price: number; hp: number; icon: string }> = {
-  roll: { sk: 'Rožky', en: 'Bread rolls', price: 1, hp: 8, icon: '🥐' },
-  apples: { sk: 'Jablká', en: 'Apples', price: 2, hp: 12, icon: '🍎' },
-  kofola: { sk: 'Kofola', en: 'Kofola', price: 2, hp: 14, icon: '🥤' },
-  wafer: { sk: 'Keksík', en: 'Wafer bar', price: 1, hp: 6, icon: '🍫' },
-  sausage: { sk: 'Klobása', en: 'Sausage', price: 4, hp: 35, icon: '🌭' },
+export const WARES: Record<Ware, { sk: string; en: string; price: number; hp: number }> = {
+  roll: { sk: 'Rožky', en: 'Bread rolls', price: 1, hp: 8 },
+  apples: { sk: 'Jablká', en: 'Apples', price: 2, hp: 12 },
+  kofola: { sk: 'Kofola', en: 'Kofola', price: 2, hp: 14 },
+  wafer: { sk: 'Keksík', en: 'Wafer bar', price: 1, hp: 6 },
+  sausage: { sk: 'Klobása', en: 'Sausage', price: 4, hp: 35 },
 };
 
 /** What fits into the basket. */

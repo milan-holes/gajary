@@ -186,10 +186,10 @@ export class Halloween extends Scene {
     // Every fifth door has a joker behind it
     if (this.doors.indexOf(d) % 5 === 4) {
       window.setTimeout(() => this.host.sound('scream'), 350);
-      this.host.banner(tr('BÚÚÚ! 👻', 'BOO! 👻'), tr(`Sused v plachte ťa poriadne vystrašil • sladkosti: ${n}`, `A neighbour in a bed sheet gave you a proper fright • sweets: ${n}`), 2600);
+      this.host.banner(tr('BÚÚÚ!', 'BOO!'), tr(`Sused v plachte ťa poriadne vystrašil • sladkosti: ${n}`, `A neighbour in a bed sheet gave you a proper fright • sweets: ${n}`), 2600);
     } else {
       this.host.heal(10);
-      this.host.banner(tr('SLADKOSŤ! 🍬', 'A TREAT! 🍬'), n < FULL ? `${n}/${FULL}` : `${tr('Spolu', 'In all')}: ${n}`, 2000);
+      this.host.banner(tr('SLADKOSŤ!', 'A TREAT!'), n < FULL ? `${n}/${FULL}` : `${tr('Spolu', 'In all')}: ${n}`, 2000);
     }
     if (n === FULL) {
       this.host.earn(PRIZE);

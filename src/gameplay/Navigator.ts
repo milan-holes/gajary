@@ -1,3 +1,4 @@
+import type { Icon } from '../ui/Icons';
 import * as THREE from 'three';
 import { tr } from '../i18n';
 import type { RoadData } from '../types';
@@ -93,14 +94,14 @@ export class Navigator {
   }
 
   /** The next thing to do. */
-  public get advice(): { arrow: string; text: string; place: string } | null {
+  public get advice(): { arrow: Icon; text: string; place: string } | null {
     if (!this.goal) return null;
     const metres = (m: number) => (m >= 950 ? `${(m / 1000).toFixed(1).replace('.', tr(',', '.'))} km` : `${Math.max(0, Math.round(m / 10) * 10)} m`);
     const place = `${this.goal.label}${this.route ? ` • ${metres(this.left)}` : ''}`;
     const t = this.route?.turns.find((q) => q.at > this.at + 2);
-    if (!t) return { arrow: '🏁', text: this.route ? tr('Si takmer v cieli', 'You are almost there') : tr('Sem cesta nevedie — choď podľa čiary', 'No road leads there — follow the line'), place };
-    if (t.end) return { arrow: '⬆️', text: `${tr('Rovno', 'Straight on')} ${metres(t.at - this.at)}`, place };
+    if (!t) return { arrow: 'flag', text: this.route ? tr('Si takmer v cieli', 'You are almost there') : tr('Sem cesta nevedie — choď podľa čiary', 'No road leads there — follow the line'), place };
+    if (t.end) return { arrow: 'ahead', text: `${tr('Rovno', 'Straight on')} ${metres(t.at - this.at)}`, place };
     const back = Math.abs(t.angle) > 2.6, left = t.angle > 0;
-    return { arrow: back ? '↩️' : left ? '⬅️' : '➡️', text: `${metres(t.at - this.at)} ${back ? tr('otoč sa', 'turn round') : left ? tr('doľava', 'left') : tr('doprava', 'right')}${t.street ? ` — ${t.street}` : ''}`, place };
+    return { arrow: back ? 'turn' : left ? 'left' : 'right', text: `${metres(t.at - this.at)} ${back ? tr('otoč sa', 'turn round') : left ? tr('doľava', 'left') : tr('doprava', 'right')}${t.street ? ` — ${t.street}` : ''}`, place };
   }
 }

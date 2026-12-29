@@ -69,6 +69,8 @@ describe('with friends', () => {
       const card = on.locator('.faraon-hand button.card:enabled');
       if (await card.count()) {
         await card.first().click();
+        // With others of the same rank in the hand one says when it is enough
+        if (await on.locator('#btn-lay').count()) await on.click('#btn-lay');
         if (await on.locator('#suit-0').count()) await on.click('#suit-0');
       } else await on.click('#faraon-deck');
       await on.waitForFunction((t) => document.querySelector('.faraon-log')?.textContent !== t, before);
