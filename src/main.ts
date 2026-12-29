@@ -1854,7 +1854,8 @@ class GtaGajaryGame {
                        (this.keys.has('KeyD') || this.keys.has('ArrowRight') ? 1 : 0));
     const space = this.keys.has('Space') || stick.jump;
     const shift = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || stick.run;
-    stick.setMode(this.riding ? 'bus' : this.activeVehicle ? 'car' : 'foot');
+    stick.setMode(this.riding ? 'bus' : this.activeVehicle ? 'car' : this.bag.flying.on ? 'drone' : 'foot');
+    stick.mark('home', this.bag.flying.on && this.bag.flying.drone.homing);
     stick.offer('turbo', this.activities.race.running && this.activities.race.boosts);
     stick.offer('fire', Boolean(this.activeVehicle?.tank));
     stick.offer('torch', !this.activeVehicle && !this.riding && (this.torch.on || this.dayNight.night > 0.3));
@@ -1909,8 +1910,7 @@ class GtaGajaryGame {
     }
 
     this.bag.skating.update(dt, this.unbound);
-    const down = this.keys.has('KeyQ') || stick.held('fist');
-    this.bag.flying.update(dt, { ahead: fwd, side: steerInput, up: (space ? 1 : 0) - (down ? 1 : 0), fast: shift }, this.cameraYaw, this.unbound);
+    this.bag.flying.update(dt, { ahead: fwd, side: steerInput, up: (space || stick.held('up') ? 1 : 0) - (this.keys.has('KeyQ') || stick.held('down') ? 1 : 0), fast: shift }, this.cameraYaw, this.unbound);
     this.jumpHeld = space;
 
     // Whom traffic and bus must not run over

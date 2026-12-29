@@ -1,7 +1,7 @@
 import { tr } from '../i18n';
 import { ICONS, type Hint } from './Icons';
 
-export type TouchMode = 'foot' | 'car' | 'bus';
+export type TouchMode = 'foot' | 'car' | 'bus' | 'drone';
 
 export interface TouchHooks {
   /** Finger moved over the picture, in CSS pixels. */
@@ -38,6 +38,11 @@ const BUTTONS: Button[] = [
   { id: 'torch', icon: ICONS.torch, sk: 'Baterka', en: 'Torch', kind: 'tap', code: 'KeyH', modes: ['foot'], extra: true },
   { id: 'radio', icon: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="m7 8 10-5M14 12h4M14 16h4"/><circle cx="8" cy="14" r="2.6"/>', sk: 'Rádio', en: 'Radio', kind: 'tap', code: 'KeyR', modes: ['car'] },
   { id: 'view', icon: '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 11 6-3.5v9L15 13"/>', sk: 'Pohľad kamery', en: 'Camera view', kind: 'tap', code: 'KeyC', modes: ['foot', 'car', 'bus'] },
+  { id: 'up', icon: '<path d="M12 21V8M6 13.5 12 7.5l6 6M5 3h14"/>', sk: 'Dron hore', en: 'Drone up', kind: 'hold', modes: ['drone'] },
+  { id: 'down', icon: '<path d="M12 3v13M6 10.5l6 6 6-6M5 21h14"/>', sk: 'Dron dole', en: 'Drone down', kind: 'hold', modes: ['drone'] },
+  { id: 'photo', icon: ICONS.photo, sk: 'Odfotiť', en: 'Take a picture', kind: 'tap', code: 'KeyL', modes: ['drone'] },
+  { id: 'home', icon: '<circle cx="6" cy="11.5" r="2.2"/><path d="M2.5 21c0-3.8 1.4-5.2 3.5-5.2S9.5 17.2 9.5 21M20 3.5v6a5 5 0 0 1-5 5h-2M16.5 11 13 14.5l3.5 3.5"/>', sk: 'Dron späť ku mne', en: 'Drone back to me', kind: 'tap', code: 'KeyF', modes: ['drone'] },
+  { id: 'fast', icon: ICONS.turbo, sk: 'Rýchlo', en: 'Fast', kind: 'switch', modes: ['drone'] },
 ];
 
 const svg = (draw: string): string => `<svg viewBox="0 0 24 24" aria-hidden="true">${draw}</svg>`;
@@ -97,7 +102,7 @@ export class TouchControls {
   }
 
   public get run(): boolean {
-    return this.down.has('run') || this.down.has('turbo');
+    return this.down.has('run') || this.down.has('turbo') || this.down.has('fast');
   }
 
   public show(on: boolean): void {
@@ -113,7 +118,7 @@ export class TouchControls {
   }
 
   /** Is the button under a finger right now? */
-  public held(id: 'use' | 'fist'): boolean {
+  public held(id: 'use' | 'fist' | 'up' | 'down'): boolean {
     return this.down.has(id);
   }
 
@@ -127,6 +132,11 @@ export class TouchControls {
     if (e.dataset.icon !== now) e.innerHTML = svg(hint ? ICONS[hint.use] : BUTTONS.find((b) => b.id === id)!.icon);
     Object.assign(e.dataset, { icon: now, label });
     this.name(e, id);
+  }
+
+  /** Make a button stand out while what it started is going on. */
+  public mark(id: 'home', on: boolean): void {
+    this.buttons.get(id)!.classList.toggle('urgent', on);
   }
 
   private name(e: HTMLButtonElement, id: string): void {
@@ -155,7 +165,7 @@ export class TouchControls {
   /** Let go of everything, for instance when a menu opens. */
   public release(): void {
     this.x = this.y = 0;
-    for (const id of ['jump', 'brake', 'use', 'fist', 'turbo']) {
+    for (const id of ['jump', 'brake', 'use', 'fist', 'turbo', 'up', 'down']) {
       this.down.delete(id);
       this.buttons.get(id)?.classList.remove('on');
     }
@@ -163,8 +173,11 @@ export class TouchControls {
 
   private arrange(): void {
     for (const b of BUTTONS) this.buttons.get(b.id)!.classList.toggle('hidden', !b.modes.includes(this.mode) || (b.extra === true && !this.offered.has(b.id)));
-    this.down.delete('jump');
-    this.down.delete('brake');
+    // A finger that is still on a button of the last mode counts no more
+    for (const id of ['jump', 'brake', 'up', 'down', 'fast']) {
+      this.down.delete(id);
+      this.buttons.get(id)?.classList.remove('on');
+    }
   }
 
   private bindStick(): void {

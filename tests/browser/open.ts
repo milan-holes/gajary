@@ -51,7 +51,7 @@ interface Game {
   online: { on: boolean; update(dt: number): void; everybody(): { x: number; z: number; name: string }[] };
   renderer: { domElement: HTMLCanvasElement };
   swim(): void;
-  bag: { skating: { rider: { v: number; rail: object | null } | null; panel(): { line?: string } | null }; flying: { on: boolean; drone: { y: number } | null } };
+  bag: { skating: { rider: { v: number; rail: object | null } | null; panel(): { line?: string } | null }; flying: { on: boolean; drone: { x: number; y: number; z: number; homing: boolean } | null; drawn(canvas: HTMLCanvasElement, camera: unknown): void } };
   camera: { position: { x: number; y: number; z: number }; near: number; fov: number };
   navigator: { stop(): void; start(goal: { x: number; z: number; label: string }, me: { x: number; z: number }, walking: boolean): void; goal: { label: string; x: number; z: number } | null; ahead: [number, number][]; left: number; advice: { text: string } | null };
   updateCamera(dt: number): void;

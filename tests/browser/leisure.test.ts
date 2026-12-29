@@ -77,6 +77,49 @@ describe('for fun', () => {
     expect(await o.page.evaluate(() => window.game.bag.flying.on)).toBe(false);
   });
 
+  it('flies the drone with buttons of its own on a phone: up, down, a picture that goes away, and back', async () => {
+    const touch = (on: string) => o.page.evaluate(`import('/src/settings.ts').then((m) => m.setSettings({ touch: '${on}' }))`);
+    const at = () => o.page.evaluate(() => { const { y, homing } = window.game.bag.flying.drone!; return { y, homing }; });
+    const finger = async (id: string, seconds: number, stick = '') => {
+      const box = (await o.page.locator(`.pad-${id}`).boundingBox())!;
+      await o.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await o.page.mouse.down();
+      await hold(stick ? [stick] : [], seconds);
+      await o.page.mouse.up();
+    };
+    await touch('on');
+    try {
+      await o.page.evaluate(() => { window.game.fastTravel(-24, 38, ''); window.pass(0.2); });
+      await press('Digit9');
+      await hold([], 2.2);
+      const shown = await o.page.evaluate(() => [...document.querySelectorAll('.pad-btn:not(.hidden)')].map((e) => e.className.match(/pad-(?!btn)(\w+)/)![1]));
+      expect(shown.sort()).toEqual(['down', 'fast', 'home', 'photo', 'up']);
+      await finger('up', 4);
+      const high = (await at()).y;
+      expect(high).toBeGreaterThan(15);
+      await finger('down', 2);
+      expect((await at()).y).toBeLessThan(high - 5);
+      await finger('photo', 0.1);
+      await o.page.evaluate(() => window.game.bag.flying.drawn(document.querySelector('canvas')!, window.game.camera));
+      expect(await o.page.locator('.osd-photo').count()).toBe(1);
+      await hold([], 3);
+      expect(await o.page.locator('.osd-photo').count()).toBe(0);
+      // Called back with the stick still pushed: it comes all the same. Pushed anew, the pilot has it again
+      await hold(['KeyW'], 4);
+      await finger('home', 1, 'KeyW');
+      expect((await at()).homing).toBe(true);
+      await hold([], 0.2);
+      await hold(['KeyW'], 0.3);
+      expect((await at()).homing).toBe(false);
+      await finger('home', 0.1);
+      await hold([], 25);
+      expect(await o.page.evaluate(() => window.game.bag.flying.on)).toBe(false);
+      expect(await o.page.locator('.pad-jump:not(.hidden)').count()).toBe(1);
+    } finally {
+      await touch('auto');
+    }
+  });
+
   it('throws darts U Čermáka and wins with a double', async () => {
     await pub('sipky');
     await o.page.click('#btn-throw');

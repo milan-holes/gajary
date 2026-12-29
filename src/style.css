@@ -311,6 +311,7 @@ kbd {
 .osd-left { right: calc(50% + 14px); bottom: calc(12% - 30px); }
 .osd-right { left: calc(50% + 14px); bottom: calc(12% - 30px); }
 .osd-goal { left: 0; right: 0; bottom: calc(12% + 10px); text-align: center; font-size: 15px; opacity: 0.85; }
+.osd-keys { left: 0; right: 0; bottom: calc(12% + 34px); text-align: center; font-size: 15px; }
 .osd-note { left: 0; right: 0; top: 56%; text-align: center; font-size: 22px; }
 body:has(#drone-osd:not(.hidden)) :is(#mission-box, #btn-show-mission) { display: none; }
 #drone-osd.alarm :is(.osd-note, .osd-right) { color: #ff7a5c; }
@@ -529,6 +530,11 @@ body:has(:is(#settings-modal, #fullmap-modal):not(.hidden)) :is(#hud, #touch) { 
 .pad-radio { right: 148px; bottom: 62px; width: 50px; height: 50px; font-size: 20px; }
 .pad-kick { right: 164px; bottom: 0; width: 48px; height: 48px; }
 .pad-torch { right: 74px; bottom: 146px; width: 46px; height: 46px; }
+.pad-down { right: 0; bottom: 0; width: 76px; height: 76px; }
+.pad-up { right: 0; bottom: 88px; width: 76px; height: 76px; }
+.pad-photo { right: 90px; bottom: 4px; width: 64px; height: 64px; }
+.pad-home { right: 92px; bottom: 84px; width: 60px; height: 60px; border-color: var(--gold); }
+.pad-fast { right: 166px; bottom: 34px; width: 50px; height: 50px; }
 .pad-bell, .pad-turbo, .pad-fire { right: 136px; bottom: 120px; width: 52px; height: 52px; border-color: var(--gold); }
 
 /* With the gamepad the thumbs own the lower corners: the radar moves up */
@@ -681,6 +687,12 @@ body:has(:is(#settings-modal, #fullmap-modal):not(.hidden)) :is(#hud, #touch) { 
   .touch #hud:has(#nav-box:not(.hidden)) #hud-top-left { top: calc(238px + env(safe-area-inset-top)); }
   .touch #game-panel { top: auto; bottom: calc(262px + env(safe-area-inset-bottom)); }
   .touch #hud-bottom-right { bottom: calc(210px + env(safe-area-inset-bottom)); }
+  /* Drone: the figures one below the other under radar and money */
+  .touch #drone-osd > :is(.osd-left, .osd-right, .osd-goal) { left: 0; right: 0; top: calc(172px + env(safe-area-inset-top)); padding-inline: 12px; text-align: center; }
+  .touch #drone-osd > .osd-right { top: calc(192px + env(safe-area-inset-top)); }
+  .touch #drone-osd > .osd-goal { top: calc(212px + env(safe-area-inset-top)); }
+  .touch .osd-photo { width: 76px; left: 20px; top: calc(256px + env(safe-area-inset-top)); }
+  .pad-fast { right: 160px; bottom: 98px; }
   .touch #touch-move { width: 48%; height: 45%; }
   .touch #touch-stick { width: 116px; height: 116px; left: 16px; }
   .touch #touch-buttons { right: 12px; }

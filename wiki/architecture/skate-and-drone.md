@@ -30,7 +30,10 @@ the wheels is computed, there is no recording of it.
 
 `DroneRules.ts` flies it, `Flying.ts` is camera, figures on the screen, pictures and what people say. While it flies the view is that of its camera and the player stands where they were; `PlayerAndPeds.watch` makes the detail of people follow the drone.
 
-- W A S D move, Shift faster, Space climbs, Q sinks, the mouse looks, L takes a picture, F or X calls it home.
+- W A S D move, Shift faster, Space climbs, Q sinks, the mouse looks, L takes a picture, F or X calls it home and, once more, lets it stay. The keys stand on the picture.
+- On a phone the gamepad has a mode of its own (`drone` in `TouchControls.ts`): up, down, photo, back to the player, fast. Until 2026-12-29 it kept fist and jump, and the button for landing looked switched off (the user).
+- The sticks stop the way home only after they have been let go once; else calling it back with a thumb on the stick did nothing.
+- The small copy of a picture is shown for 2.5 seconds.
 - 15 m/s (**estimated**), four minutes of battery (shortened), a ceiling of 120 m (the limit of the EU's open category, not looked up again), signal up to 450 m. It turns home by itself when the battery only just suffices for the way (`needs`).
 - Flying fast into a house costs up to €40.
 - **Pictures:** the municipality wants eight places for its calendar (`VIEWS`), €15 each and €60 for all. `viewed` asks that the place is near the middle, 14 to 190 m away and at least 12 m below; whether something stands before it is not checked. The

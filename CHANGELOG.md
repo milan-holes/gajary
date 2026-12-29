@@ -128,6 +128,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - No more four drunks asleep by the church during the day, one at most.
 - The crossing on Športová by KOVIAN looks as it really does: the flats at 38 with their balconies, number 36 with its salmon gable, the new front of KOVIAN, the red island and black and white kerbs.
 - Runners no longer get stuck in the wall by the church.
+- On a phone the drone has buttons of its own: up, down, fast, photo and back to you. On a computer its keys are written on the screen.
+- The preview of a picture from the drone goes away after a moment.
 
 ## 1.1.0 (2026-12-25)
 

@@ -30,7 +30,7 @@
   "src/gameplay/Navigator.ts": "96bfac7e1f82fe2c",
   "src/gameplay/Routes.ts": "cbf96fcf84bd4a6f",
   "src/i18n.ts": "06f5bac31124ecda",
-  "src/style.css": "b1e1b5b56539f9a0",
+  "src/style.css": "3c696206ab0fb206",
   "src/ui/CalendarPanel.ts": "b73080aea91fb1e1",
   "src/ui/Dom.ts": "89fa19f4adee595a",
   "src/ui/FullMap.ts": "401327a738ec07f0",
@@ -46,7 +46,7 @@
   "src/ui/SettingsPanel.ts": "c24a42bbe31ebbb6",
   "src/ui/Survey.ts": "b5aa84c41be60dff",
   "src/ui/SurveyStore.ts": "ddc3e7c7306c24ac",
-  "src/ui/TouchControls.ts": "2ba7fbac2f8430cd",
+  "src/ui/TouchControls.ts": "3fb98ba116d2540f",
   "src/world/Addresses.ts": "d5a079979d967d43"
  },
  "wiki/architecture/jobs.md": {
@@ -171,7 +171,7 @@
  },
  "wiki/architecture/runtime.md": {
   "src/config/mapsKey.ts": "bd0ab616410b646a",
-  "src/main.ts": "f731654e55c75118",
+  "src/main.ts": "1b64b70284d5fb52",
   "src/places.ts": "66cdc78e46a5b75b",
   "src/vite-env.d.ts": "23648902a77cd453",
   "vite.config.ts": "08c3f9ade92efbc2"
@@ -179,7 +179,7 @@
  "wiki/architecture/skate-and-drone.md": {
   "src/gameplay/Backpack.ts": "396af9b9cc9fed9f",
   "src/gameplay/drone/DroneRules.ts": "437c75474481ebb8",
-  "src/gameplay/drone/Flying.ts": "7d82e7f1f5847836",
+  "src/gameplay/drone/Flying.ts": "8abb16dffa73bd1c",
   "src/gameplay/skate/Gear.ts": "674029b9c50e7fc3",
   "src/gameplay/skate/SkateRules.ts": "946648723a80af14",
   "src/gameplay/skate/Skating.ts": "b8ce26fceb1650e3",
@@ -287,9 +287,9 @@
   "tests/browser/friends.test.ts": "8447c38252bf8bee",
   "tests/browser/fun.test.ts": "b629ddd6ce392ea8",
   "tests/browser/game.test.ts": "fda885918e61e2a6",
-  "tests/browser/leisure.test.ts": "3c955bc7b2185c19",
+  "tests/browser/leisure.test.ts": "f8ab0c6a42553815",
   "tests/browser/life.test.ts": "3bc3cc58a3486a7b",
-  "tests/browser/open.ts": "9caae3b5ed524ea7",
+  "tests/browser/open.ts": "27b06c367d0f2941",
   "tests/browser/server.ts": "9dadfb3ace6ba194",
   "tests/browser/village.test.ts": "1ec9d177f514cedd",
   "tests/browser/work.test.ts": "bb8991a36ca5cf6f",
@@ -517,6 +517,6 @@
   "src/world/TownHall.ts": "62753e5755f57819"
  },
  "wiki/sources/zahorie-dialect.md": {
-  "src/zahoractina.ts": "0ba40f371cd3249f"
+  "src/zahoractina.ts": "562933a91b04e630"
  }
 }
