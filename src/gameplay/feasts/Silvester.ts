@@ -136,7 +136,7 @@ export class Silvester extends Scene {
     this.cast.forEach((a, i) => {
       if (a === this.seller) return;
       const party = hour >= 24 && hour < 25;
-      a.act = n !== null ? 'clap' : party ? (i % 3 ? 'cheer' : 'clap') : i % 4 === 0 ? 'dance' : i % 3 ? 'chat' : 'clap';
+      a.act = n !== null ? 'clap' : party ? (i % 3 ? 'groove' : 'clap') : i % 4 === 0 ? 'groove' : i % 3 ? 'chat' : 'clap';
     });
   }
 

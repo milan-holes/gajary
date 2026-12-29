@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { BEAT } from '../../entities/Moves';
 import { Humanoid, villagerLook, type Look } from '../../entities/Humanoid';
 import { blob, join, paint, stick } from '../../entities/Shapes';
 import { heroName } from '../../entities/Characters';
@@ -310,7 +311,12 @@ export class Podium {
     const band = id && BANDS[id], singer = this.players.length ? this.players[0] : null;
     // Whatever the feast has told everybody to do: these are at work
     band?.roles.forEach((r, i) => { if (this.players[i]) this.players[i].act = r.act; });
-    this.crowd.forEach((a, i) => (a.act = !band ? (i % 2 ? 'chat' : 'stand') : ['clap', 'dance', 'cheer', 'clap', 'dance'][(i + Math.floor(this.step / 64)) % 5] as Act));
+    this.crowd.forEach((a, i) => {
+      const k = (i + Math.floor(this.step / 64)) % 5, dances = band !== null && k % 3 !== 0;
+      a.act = !band ? (i % 2 ? 'chat' : 'stand') : dances ? 'stand' : 'clap';
+      // Two rows that do the same, one figure apart
+      a.pose = dances ? (b) => b.groove(this.beats * BEAT, i % 2) : undefined;
+    });
     // Nobody plays on while half the band runs away
     const fight = !singer || singer.away !== null || this.players.filter((a) => a.away).length > 1;
     let beat = 0;
@@ -323,6 +329,7 @@ export class Podium {
         this.step++;
       }
       beat = Math.max(0, this.due / eighth);
+      this.beats = (this.step - beat) / 2;
     }
     const dark = hour > 18.6 || hour < 7 ? 1 : 0.35;
     this.lamps.forEach(({ lens, beam }, i) => {
@@ -349,6 +356,21 @@ export class Podium {
   /** Two of the lamps over the stage really light it. */
   public readonly lights = [-2.2, 2.2].map((a) => ({ ...fromStage(a, 2.6), y: PODIUM.h + 3.1 }));
 
+  /** Beats the band has played, with what has passed of this one; and how many figures the player has gone on by themselves. */
+  private beats = 0;
+  private figure = 0;
+
+  /** Space or the jump button while dancing: the next figure. */
+  public heave(): void {
+    if (!this.dancing) return;
+    this.figure++;
+    this.danced += 1;
+  }
+
+  public get pressing(): Hint | null {
+    return this.dancing ? { use: 'dance', text: tr('Iná figúra', 'Another move') } : null;
+  }
+
   public get dancing(): boolean {
     return this.host.peds.perch === this.spot;
   }
@@ -367,9 +389,9 @@ export class Podium {
     this.spot.position.set(x, this.host.world.floorHeight(x, z), z);
     this.spot.rotation.y = Math.atan2(PODIUM.x - x, PODIUM.z - z);
     this.host.peds.perch = this.spot;
-    this.host.peds.perched = (b, t) => {
+    this.host.peds.perched = (b) => {
       b.walk(0, 0, 0.03);
-      b.dance(t, Math.floor(t / 4) % 2 === 1);
+      b.groove(this.beats * BEAT, this.figure);
     };
     return true;
   }

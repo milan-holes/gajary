@@ -86,7 +86,7 @@ export class Svadba extends Scene {
     this.bride.body.attach('head', wreath());
     this.groom = put(1002, 25.6, 10.8, Math.PI, 'stand', { height: 1.82, girth: 1, hair: 0x3a2a1c, hairStyle: 'short', beard: false, top: 0x17181c, accent: 0xf4f1e8, bottoms: 0x17181c, lower: 'trousers', sleeves: 'long', shoes: 0x0f0f12 });
     this.uncle = put(1004, 22, 7.2, 0.6, 'sip', { girth: 1.35, height: 1.72, hairStyle: 'bald', top: 0x5a3f2f, accent: 0xc9302c, sleeves: 'long', lower: 'trousers' });
-    this.others = [[14, 6.6, 1.5], [13.2, 7.4, 1.5], [15.4, 13.4, -1.5], [16.4, 13, -1.5], [20, 13.6, -1.5], [21.2, 13.2, -1.5], [12.4, 12.6, 0]].map(([x, z, t], i) => put(1010 + i, x, z, t, i % 3 === 2 ? 'chat' : i % 2 ? 'dance' : 'clap', i % 2 ? { lower: 'skirt', sleeves: 'long' } : { sleeves: 'long' }));
+    this.others = [[14, 6.6, 1.5], [13.2, 7.4, 1.5], [15.4, 13.4, -1.5], [16.4, 13, -1.5], [20, 13.6, -1.5], [21.2, 13.2, -1.5], [12.4, 12.6, 0]].map(([x, z, t], i) => put(1010 + i, x, z, t, i % 3 === 2 ? 'chat' : i % 2 ? 'groove' : 'clap', i % 2 ? { lower: 'skirt', sleeves: 'long' } : { sleeves: 'long' }));
     this.band.gather();
     // Outside: two with the rope, and somebody from the other side of the family
     const a = DRIVE.point(ROPE, 3.7), b = DRIVE.point(ROPE, -3.7);

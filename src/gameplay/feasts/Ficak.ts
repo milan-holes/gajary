@@ -136,7 +136,7 @@ export class Ficak extends Scene {
     this.instrument(this.actor(low, q.x, q.z, 1.4, 'bass'), b);
     [-1.6, -0.5, 0.6, 1.7].forEach((a, i) => {
       const d = P(a, 1);
-      this.actor(inKroj(110 + i, i % 2 === 0), d.x, d.z, 1.4, i % 2 ? 'cheer' : 'dance');
+      this.actor(inKroj(110 + i, i % 2 === 0), d.x, d.z, 1.4, 'dance');
     });
     v(0, 60.6, -26.8, 1.35, 'chat');
     v(1, 59.4, -21.6, 1.35, 'chat');

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { groove, type Pose } from './Moves';
 import type { Move } from '../gameplay/Fight';
 import { apeParts } from './Ape';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -517,7 +518,7 @@ export class Humanoid {
     this.rot('head', -run * 0.12 - breathe, s * 0.07 * k);
     this.rot('hips', 0, s * 0.07 * k, Math.cos(phase) * 0.025 * k);
     this.bones[B.hips].position.y = JOINT.hips[1] - 0.012 * k + Math.abs(Math.cos(phase)) * (0.022 + run * 0.03) * k;
-    this.bones[B.hips].position.z = 0;
+    this.bones[B.hips].position.x = this.bones[B.hips].position.z = 0;
   }
 
   /** On all fours, on the knuckles, as chimpanzees go; `k` 0 standing … 1 going. Feet and hands are put where they belong and the joints follow. */
@@ -991,6 +992,16 @@ export class Humanoid {
     this.bones[B.hips].position.y = JOINT.hips[1] - 0.42 * low;
   }
 
+  /** Arms while walking with something: a flat box before the chest, or a bin pushed ahead by its handle. Laid over the walk. */
+  carry(what: 'box' | 'bin'): void {
+    const box = what === 'box';
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, box ? -0.55 : -0.72, 0, sign * 0.08);
+      this.rot(`fore${side}`, box ? -1.05 : -0.35, 0, -sign * 0.12);
+    }
+    if (!box) this.rot('spine', 0.2);
+  }
+
   /** Folk dance: hands on the hips, a hop on every beat, knees up in turn. Arms up while `cheer`. */
   dance(time: number, cheer = false): void {
     const beat = time * 7.2, hop = Math.abs(Math.sin(beat / 2)), left = Math.sin(beat / 2) > 0;
@@ -1010,6 +1021,17 @@ export class Humanoid {
       }
     }
     this.bones[B.hips].position.y = JOINT.hips[1] - 0.05 + hop * 0.07;
+  }
+
+  /** Take up a pose from outside, such as a figure of a dance (Moves.ts). */
+  take({ turn, x, y }: Pose): void {
+    for (const b of BONES) this.rot(b, ...turn[b]);
+    this.bones[B.hips].position.set(x, JOINT.hips[1] + y, 0);
+  }
+
+  /** Rock and roll, alone or in a row; `from`: with which figure of the routine to begin. */
+  groove(time: number, from = 0): void {
+    this.take(groove(time, from));
   }
 
   /** Playing the accordion or, with the right hand low, the bass. Laid over standing. */
