@@ -150,3 +150,7 @@ New page skate-and-drone; darts, oko and the Tell pattern of the cards in playin
 ## [2026-12-29] code | Less stutter and memory, cars off the grass, umbrellas, winter clothes, whip
 
 People are built in a queue, painted canvases let go after loading; cars park in driveways and turn at junctions (RoadNet); people dress for rain and snow; the korbáč replaces the fist all through the Šibačka. A crew that was still braking no longer gets out once nobody is wanted.
+
+## [2026-12-29] code | Lunch, mass, barber, candles, snow, ambulance
+
+New page village-days. Lessons and lunch at the school, seven couples walking to Sunday mass, Barber U Fuča in place of the grocery Krtek (CHANGED in the map builder), candles and flowers on graves, torch, snowballs and snowmen, an ambulance for whoever the player knocks down, a muscleman as character. One drunk by the church instead of four. A browser test that failed by chance was the kľakanica catching the player.

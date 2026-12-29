@@ -120,6 +120,7 @@ Until 2026-12-29 the rest stood on the verge along the streets: 142 of 193 on gr
 [plot fences](../data/plot-fences.md) that are left open (`Gate.host`), and in the car parks of OSM. Five still touch the edge of a footpath with a corner. Which houses have a car is a **guess**.
 
 A bin lorry (`garbage`) waits near the fire station, for the [dustman](jobs.md#dustman) or a thief.
+The [ambulance](../places/village-days.md#ambulance) (`ambulance`, body `transporter`) exists only while it is called; its blue light flashes under way.
 
 Lesson of 2026-12-25: three two-wheelers stood inside the stadium stand once it could be entered. After moving walls, run the
 reachability check in [Testing](../guides/testing.md).

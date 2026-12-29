@@ -11,6 +11,8 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-29, days in the village:** [lunch and lessons](places/village-days.md) at the school, snowballs and snowmen, people walking to Sunday mass, Barber U Fuča in place of a grocery that is gone, candles and flowers on graves, a torch, an ambulance for
+  whoever is knocked down, a muscleman in a tank top as a character, and one drunk at most by the church in the daytime.
 - **2026-12-29, stutter, cars, weather, whip:** less [stutter and memory](architecture/rendering-performance.md#stutter-and-memory) on a computer; no [cars](architecture/vehicles.md#parking) in parks, walls or on pavements; [umbrellas and winter clothes](architecture/weather.md#how-people-dress);
   at the Šibačka the [korbáč](places/traditions.md#the-korbáč) instead of the fist.
 - **2026-12-29, wheels, drone, faces, pub:** Slovak is the default [language](architecture/interface.md#languages); [skateboard, roller skates and drone](architecture/skate-and-drone.md); more realistic [faces](architecture/people-and-play.md#people);

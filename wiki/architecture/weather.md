@@ -26,6 +26,8 @@ Wish of the user of 2026-12-29. The main loop writes the weather into `climate` 
 - **Snow, falling or lying:** `wrapped` turns the look into jacket, long trousers and boots; knitted hat, scarf and gloves come on top. The new shape goes through the [queue](rendering-performance.md#stutter-and-memory), so for some frames the old clothes stay on.
 - Costumes of the [traditions](../places/traditions.md), uniforms and football kits stay as they are. Colours and cut are **invented**.
 
+With snow on the ground one can throw [snowballs and build a snowman](../places/village-days.md#snow).
+
 ## How it is drawn
 
 - **Falling:** drops, flakes and rings on the ground live in a box around the camera and move in the shader, so they cost the processor nothing. They hide in rooms, and stay outside the windscreen in the view from the driver's seat. Under roofs without a room (stand, tents) they still fall.

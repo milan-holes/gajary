@@ -28,7 +28,7 @@ player unless the clock itself has jumped.
 
 | Who | When | Where |
 |---|---|---|
-| Three classes with bags, one with a teacher; three runners with a coach on the [track](../places/school.md), two children in the schoolyard; four children playing tag and on the slide, two on the seesaw, a minder | 7:30 to 16:00, every day | Between north wing, dining hall and south building (`WAYS`); playground by the community hall |
+| Three classes with bags, one with a teacher; three runners with a coach on the [track](../places/school.md), two children in the schoolyard; four children playing tag and on the slide, two on the seesaw, a minder | 7:30 to 16:00, weekdays | Between north wing, dining hall and south building (`WAYS`); playground by the community hall |
 | Three anglers at each pond | 5:30 to 20:00 | Free places on the bank, far from one another; in winter at holes in the ice away from the rinks |
 | Six people with a bottle, four at U Čermáka | 20:30 to 3:00, not where a feast is on | Real benches at the church and the culture house; a barrel before U Čermáka |
 
@@ -36,7 +36,7 @@ player unless the clock itself has jumped.
 - F has a drink with those at night (0.35, see [Drinking](minigames.md#drinking)) or a chat; anglers and children answer.
 - The lamp of each group is one of the lights of `DayNight.lanterns`.
 
-`FireTrack` ([firemen](../places/more-feasts.md)) and `Zabava` ([dance](reputation.md#courting)) are daily scenes too. A scene that keeps the player busy (`busy`) is never closed under their feet.
+`FireTrack` ([firemen](../places/more-feasts.md)) and `Zabava` ([dance](reputation.md#courting)) are daily scenes too, and so are lessons, lunch, mass and the barber: [Lunch, mass, barber](../places/village-days.md). A scene that keeps the player busy (`busy`) is never closed under their feet.
 
 ## The kľakanica
 

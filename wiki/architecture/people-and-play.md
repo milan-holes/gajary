@@ -40,7 +40,7 @@ no real person is meant. Further away the simple head is used (`coarse`).
 
 ## Fights and the drunks in the park
 
-Four invented men sleep in the park by the church (`Drunks.ts`): three on real benches, one in the grass. F wakes them, and they get angry. Q, the left mouse button
+One invented man sleeps on a real bench by the church (`Drunks.ts`); there were four until 2026-12-29, too many for the user. F wakes him, and he gets angry. Q, the left mouse button
 or the fist button strikes, L, the right button or the boot kicks. The rules are in `Fight.ts`, without any drawing, so that tests can use them.
 
 - Punches follow each other: jab, cross, hook, uppercut. Each has its own reach, force and time, and lands a moment after it starts, so one can step away. The whole series puts a fresh person down; a pause starts it again.
@@ -73,9 +73,9 @@ A setting (`nightDrunks`), **off** unless the player switches it on. From 0:00 t
 
 ## The player's character
 
-`Characters.ts` lists eight invented types (`HEROES`: driver, footballer, firefighter, winegrower, student, waitress, cyclist, granny). They are no
+`Characters.ts` lists nine invented types (`HEROES`: driver, footballer, firefighter, winegrower, student, waitress, cyclist, granny, and the muscleman, who wears a tank top in any weather and flexes when he stands). They are no
 real people of the village. The choice and the name (at most 20 characters) are settings and stay in the browser. An empty name shows the type.
-With [online play](online.md) the others see both. `drawPortraits` photographs all of them with the game's own renderer at start, so there are no image files. Slovak texts about the player go
+The [barber](../places/village-days.md#barber-u-fuča) changes hair and beard. With [online play](online.md) the others see both. `drawPortraits` photographs all of them with the game's own renderer at start, so there are no image files. Slovak texts about the player go
 through `gendered('Vystúpil', 'Vystúpila')`.
 
 `Look.ape` turns a figure into a chimpanzee (`Ape.ts`): another body on the same bones, so sitting, driving and fighting go on working, and `knuckle` instead of the usual walk. `PlayerAndPeds.guise` lays it over the chosen character;

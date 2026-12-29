@@ -23,6 +23,7 @@ tracks: [src/world/Interiors.ts, src/world/Shell.ts, src/world/Venues.ts, src/wo
 | Pizzeria Kino (`kino`) | Counter with oven, tables, pizza | Outline, height, former cinema; the inside is a **guess** |
 | House in Pivovar (`home`) | Bed, kitchen, sofa, television, see [Own house](home-market-fields.md) | Outline, height; the inside is a **guess** |
 | Butcher U Býka (`butcher`) | Counter, hanging sausages, butcher | Its sign on the building of the COOP; which door is its own is a **guess** |
+| [Barber U Fuča](village-days.md#barber-u-fuča) (`barber`) | Two chairs, mirrors, waiting bench | Outline, height; that it is there: the user. The inside is a **guess** |
 
 Outlines and heights are measured. **Layouts and furniture are guesses.** Uses come from the
 [municipal website](../sources/municipality-website.md), which has no floor plans.

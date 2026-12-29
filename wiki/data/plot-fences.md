@@ -2,7 +2,7 @@
 title: "Plot fences from the cadastre"
 type: data
 summary: "Where fence and garden wall lines come from, how gates and low fronts are decided, and how to remove a wrong fence."
-updated: 2026-12-27
+updated: 2026-12-29
 tracks: [scripts/derive_plot_fences.py, scripts/build_gajary_map.py]
 ---
 
