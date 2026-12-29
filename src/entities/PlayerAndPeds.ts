@@ -578,7 +578,7 @@ export class PlayerAndPeds {
   public speeches(): Speech[] {
     const out: Speech[] = [];
     for (const p of [...this.others, ...this.peds]) {
-      if (p.saying <= 0 || !p.mesh.visible || Math.hypot(p.x - this.state.x, p.z - this.state.z) > 26) continue;
+      if (p.saying <= 0 || !p.mesh.visible || Math.hypot(p.x - (this.watch ?? this.state).x, p.z - (this.watch ?? this.state).z) > 26) continue;
       const lying = p.mood === 'asleep' || p.knockedDown > 0;
       const head = lying ? 1.5 : 0;
       out.push({ x: p.x - Math.sin(p.yaw) * head, y: lying ? (p.bed?.y ?? 0.2) + 0.55 : 2.1, z: p.z - Math.cos(p.yaw) * head, text: p.says });
@@ -809,6 +809,22 @@ export class PlayerAndPeds {
   private facingWall = false;
   private lookAgain = 0;
 
+  /** Where the picture is taken from if not from the player: the drone. */
+  public watch: { x: number; z: number } | null = null;
+
+  /** Somebody within `r` of a place who has nothing better to do says something. False if there is nobody. */
+  public call(x: number, z: number, r: number, text: string, seconds: number): boolean {
+    for (const p of this.everybody()) {
+      if (p.mood !== 'calm' || p.saying > 0 || p.knockedDown > 0 || p.child || Math.hypot(p.x - x, p.z - z) > r) continue;
+      this.say(p, text, seconds);
+      return true;
+    }
+    return false;
+  }
+
+  /** On wheels something else moves the player: a skateboard, roller skates. True if it has. `turn` is positive to the left. */
+  public glide: ((dt: number, turn: number, push: number, fast: boolean, crouch: boolean) => boolean) | null = null;
+
   public updatePlayerOnFoot(
     dt: number,
     moveX: number,
@@ -855,6 +871,13 @@ export class PlayerAndPeds {
       this.body.drink(c.sip);
       this.playerMesh.position.set(c.x, c.y, c.z);
       this.playerMesh.rotation.set(0, c.yaw, this.drunk * Math.sin(this.clock * 1.7) * 0.06);
+      return;
+    }
+    if (this.glide && this.staggered <= 0 && this.glide(dt, moveX, moveZ, sprint, jump)) {
+      this.arms.update(dt);
+      this.fists = this.still = this.depth = 0;
+      this.climbing = this.stunt = this.act = null;
+      this.inAir = false;
       return;
     }
     if (this.performing(dt, Math.hypot(moveX, moveZ) > 0.05)) return;
@@ -1118,13 +1141,14 @@ export class PlayerAndPeds {
     onPedestrianHit: () => void, onPlayerHurt: (damage: number, by: Pedestrian, move: Move) => void
   ): void {
     const away = Math.hypot(p.x - this.state.x, p.z - this.state.z);
-    const shown = present && !p.gone && away < reach;
+    const seen = this.watch ? Math.hypot(p.x - this.watch.x, p.z - this.watch.z) : away, shown = present && !p.gone && seen < reach;
     if (p.mesh.visible !== shown) p.mesh.visible = shown;
     // Out of sight they only take a step now and then
     if (!present || p.gone || (!shown && (this.tick + i) % 6)) return;
-    if (shown) p.body.setDetail(away < 13);
+    if (shown) p.body.setDetail(seen < 13);
     const dt = shown ? step : step * 6;
     if (p.saying > 0) p.saying -= dt;
+    p.body.talking = p.saying > 0;
     p.stagger = Math.max(0, p.stagger - dt);
 
     if (p.mood === 'asleep' && p.bed) {
@@ -1351,7 +1375,7 @@ export class PlayerAndPeds {
       else if (p.hop > 0) p.body.airborne((p.hop / HOP_TIME) * 2 - 1);
       else if (pace < time) p.body.blow(pace / time, p.striking);
       else if (p.mood === 'angry' && away < 4) p.body.guard(this.clock + i, p.guard > 0);
-      else if (away < 45) this.manners.pose(p, dt, spd, { ...this.gait, onFoot });
+      else if (seen < 45) this.manners.pose(p, dt, spd, { ...this.gait, onFoot });
     }
     if (p.roamer && spd > 0 && p.mood !== 'angry') p.yaw += Math.sin(this.clock * 1.1 + i * 2.3) * 0.6 * dt;
     const sway = !drunk ? 0 : p.roamer ? Math.sin(this.clock * 1.9 + i * 1.7) * 0.13 : spd > 0 ? Math.sin(p.phase * 0.5) * 0.09 : 0;

@@ -3,6 +3,7 @@ import type { Part } from './Gestures';
 import { groove, type Pose } from './Moves';
 import type { Move } from '../gameplay/Fight';
 import { apeParts } from './Ape';
+import { FACE_JOINTS, facePieces, hairPieces } from './Face';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
@@ -81,7 +82,7 @@ const bend = (a: number, b: number, z: number, y: number): number => {
   return Math.PI - Math.acos(THREE.MathUtils.clamp((a * a + b * b - d * d) / (2 * a * b), -1, 1));
 };
 
-const BONES = ['hips', 'spine', 'head', 'armL', 'foreL', 'armR', 'foreR', 'thighL', 'shinL', 'thighR', 'shinR'] as const;
+const BONES = ['hips', 'spine', 'head', 'armL', 'foreL', 'armR', 'foreR', 'thighL', 'shinL', 'thighR', 'shinR', 'lids', 'gaze', 'jaw'] as const;
 type BoneName = (typeof BONES)[number];
 const B = Object.fromEntries(BONES.map((n, i) => [n, i])) as Record<BoneName, number>;
 
@@ -98,10 +99,13 @@ const JOINT: Record<BoneName, [number, number, number]> = {
   shinL: [0.095, 0.5, 0],
   thighR: [-0.09, 0.92, 0],
   shinR: [-0.095, 0.5, 0],
+  lids: [...FACE_JOINTS.lids],
+  gaze: [...FACE_JOINTS.gaze],
+  jaw: [...FACE_JOINTS.jaw],
 };
 const PARENT: Partial<Record<BoneName, BoneName>> = {
   spine: 'hips', head: 'spine', armL: 'spine', foreL: 'armL', armR: 'spine', foreR: 'armR',
-  thighL: 'hips', shinL: 'thighL', thighR: 'hips', shinR: 'thighR',
+  thighL: 'hips', shinL: 'thighL', thighR: 'hips', shinR: 'thighR', lids: 'head', gaze: 'head', jaw: 'head',
 };
 
 export interface Ring {
@@ -239,43 +243,23 @@ function buildGeometry(l: Look): THREE.BufferGeometry {
   const N = (y: number, r: number, z: number, w: number): Ring => ({ y, rx: r, rz: r, z, color: skin, skin: [B.spine, B.head, w] });
   parts.push(loft([N(1.6, f ? 0.045 : 0.053, 0.002, 1), N(1.54, f ? 0.044 : 0.053, -0.004, 0.7), N(1.475, f ? 0.046 : 0.054, -0.012, 0)], 12));
 
-  // Head: chin to crown, narrower jaw, brow and occiput
+  // Head: from across the street only its shape, close by a face
   const H = (y: number, rx: number, rz: number, z: number): Ring => ({ y, rx, rz, z, color: skin, skin: [B.head, 0, 0] });
   const jaw = f ? 0.88 : 1;
-  parts.push(loft([
+  if (coarse) parts.push(loft([
     H(1.785, 0.022, 0.028, -0.012), H(1.777, 0.046, 0.056, -0.011), H(1.757, 0.064, 0.08, -0.009), H(1.728, 0.074, 0.094, -0.005),
     H(1.695, 0.0775, 0.099, -0.001), H(1.665, 0.0765, 0.098, 0.001), H(1.635, 0.0735, 0.092, 0.005), H(1.605, 0.068 * jaw, 0.082, 0.012),
     H(1.58, 0.058 * jaw, 0.068, 0.023), H(1.562, 0.043 * jaw, 0.05, 0.036), H(1.553, 0.024 * jaw, 0.028, 0.046),
   ], 18));
-
-  const lip = skin.clone().lerp(new THREE.Color(f ? 0xb0433f : 0x9c5047), f ? 0.65 : 0.45);
-  const white = new THREE.Color(0xe9e6e0);
-  const iris = new THREE.Color(l.hair < 0x505050 ? 0x3c2a1c : 0x4a6a80);
-  parts.push(
-    blob(B.head, skin, 0, 1.645, 0.103, 0.0125, 0.024, 0.014, { seg: 8, rot: [-0.25, 0, 0] }), // nose bridge
-    blob(B.head, skin, 0, 1.63, 0.111, 0.0165, 0.0115, 0.014, { seg: 8 }), // nose tip
-    blob(B.head, lip, 0, 1.603, 0.0905, 0.0235, 0.0045, 0.009, { seg: 8 }),
-    blob(B.head, lip, 0, 1.596, 0.0895, 0.019, 0.0055, 0.0095, { seg: 8 }),
-    blob(B.head, skin, 0, 1.567, 0.075, 0.022, 0.014, 0.014, { seg: 8 }) // chin
-  );
-  for (const s of [-1, 1]) {
-    parts.push(
-      blob(B.head, shade(skin, 0.82), s * 0.031, 1.668, 0.083, 0.0185, 0.0125, 0.012, { seg: 8 }), // socket and lids
-      blob(B.head, white, s * 0.031, 1.667, 0.0885, 0.0125, 0.0068, 0.0085, { seg: 8 }),
-      blob(B.head, iris, s * 0.0305, 1.667, 0.0945, 0.0055, 0.006, 0.0035, { seg: 6 }),
-      blob(B.head, hair.clone().lerp(skin, l.hairStyle === 'bald' ? 0.45 : 0.15), s * 0.032, 1.6895, 0.0915, 0.02, f ? 0.003 : 0.0046, 0.0075, { seg: 6, rot: [0, 0, -s * 0.12] }), // brow
-      blob(B.head, shade(skin, 0.93), s * 0.078, 1.655, -0.004, 0.0085, 0.028, 0.018, { seg: 8 }) // ear
-    );
-  }
+  else parts.push(...facePieces(l, blob, { head: B.head, lids: B.lids, gaze: B.gaze, jaw: B.jaw }));
 
   // Hair, headgear, beard
   const crown = (c: THREE.Color, k: number, from: number, lift = 0) =>
-    blob(B.head, c, 0, 1.688 + lift, -0.006, 0.0775 * k, 0.1 * k, 0.1 * k, { seg: 18, theta: [0, from], rot: [-0.36, 0, 0] });
-  if (l.hairStyle === 'bald') {
+    blob(B.head, c, 0, 1.688 + lift, -0.006, 0.0775 * k, 0.1 * k, 0.1 * k, { seg: 26, theta: [0, from], rot: [-0.36, 0, 0] });
+  if (!coarse) parts.push(...hairPieces(l, blob, { head: B.head, lids: B.lids, gaze: B.gaze, jaw: B.jaw }));
+  else if (l.hairStyle === 'bald') {
     parts.push(blob(B.head, hair, 0, 1.66, -0.03, 0.0785, 0.045, 0.076, { seg: 14, phi: [Math.PI, Math.PI], theta: [0.9, 1.3] }));
-  } else if (l.hairStyle === 'scarf') {
-    parts.push(crown(accent, 1.18, 1.75), blob(B.head, accent, 0, 1.575, -0.022, 0.082, 0.1, 0.088, { seg: 14 }), blob(B.spine, accent, 0, 1.5, 0.045, 0.03, 0.035, 0.022));
-  } else {
+  } else if (l.hairStyle !== 'scarf') {
     parts.push(crown(hair, 1.12, 1.6));
     parts.push(blob(B.head, hair, 0, 1.66, -0.034, 0.0815, f ? 0.088 : 0.07, 0.078, { seg: 14 }));
     if (l.hairStyle === 'long') {
@@ -285,17 +269,16 @@ function buildGeometry(l: Look): THREE.BufferGeometry {
       );
     }
     if (l.hairStyle === 'bun') parts.push(blob(B.head, shade(hair, 0.92), 0, 1.735, -0.118, 0.038, 0.036, 0.034));
-    if (l.hairStyle === 'cap') {
-      parts.push(crown(accent, 1.17, 1.45, 0.006));
-      parts.push(blob(B.head, shade(accent, 0.8), 0, 1.716, 0.098, 0.066, 0.008, 0.062, { seg: 12, rot: [0.16, 0, 0] }));
-    }
   }
-  if (l.beard) {
-    parts.push(
-      blob(B.head, shade(hair, 1.05), 0, 1.579, 0.036, 0.058, 0.036, 0.056, { seg: 14 }),
-      blob(B.head, hair, 0, 1.6125, 0.094, 0.027, 0.0055, 0.0085, { seg: 8 })
-    );
+  if (l.hairStyle === 'scarf') {
+    if (coarse) parts.push(crown(accent, 1.18, 1.75), blob(B.head, accent, 0, 1.575, -0.022, 0.082, 0.1, 0.088, { seg: 14 }));
+    parts.push(blob(B.head, shade(accent, 0.9), 0, 1.53, 0.05, 0.02, 0.017, 0.016), blob(B.spine, accent, 0, 1.5, 0.045, 0.03, 0.035, 0.022));
   }
+  if (l.hairStyle === 'cap') {
+    if (coarse) parts.push(crown(accent, 1.17, 1.45, 0.006));
+    parts.push(blob(B.head, shade(accent, 0.8), 0, 1.7125, 0.1, 0.064, 0.007, 0.062, { seg: 18, rot: [0.16, 0, 0] }));
+  }
+  if (l.beard && coarse) parts.push(blob(B.head, shade(hair, 1.05), 0, 1.579, 0.036, 0.058, 0.036, 0.056, { seg: 14 }));
   if (l.glasses) {
     const dark = new THREE.Color(0x121316);
     for (const s of [-1, 1]) {
@@ -419,7 +402,7 @@ let headlessMaterial: THREE.Material | null = null;
 function withoutHead(): THREE.Material {
   const m = sharedMaterial.clone();
   m.onBeforeCompile = (s) => {
-    s.vertexShader = `varying float vHead;\n${s.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>\nvHead = (skinIndex.x == ${B.head}.0 ? skinWeight.x : 0.0) + (skinIndex.y == ${B.head}.0 ? skinWeight.y : 0.0);`)}`;
+    s.vertexShader = `varying float vHead;\n${s.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>\nvHead = (skinIndex.x == ${B.head}.0 || skinIndex.x >= ${B.lids}.0 ? skinWeight.x : 0.0) + (skinIndex.y == ${B.head}.0 || skinIndex.y >= ${B.lids}.0 ? skinWeight.y : 0.0);`)}`;
     s.fragmentShader = `varying float vHead;\n${s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vHead > 0.3) discard;')}`;
   };
   return m;
@@ -458,9 +441,30 @@ export class Humanoid {
     this.mesh.castShadow = true;
     // Poses reach outside the bind-pose bounds; callers hide distant people themselves.
     this.mesh.frustumCulled = false;
+    // The face lives by itself, and only while somebody can see it; what is set here shows in the next picture
+    this.mesh.onBeforeRender = () => this.live(performance.now() / 1000);
     this.root.add(this.mesh);
     this.root.scale.setScalar(look.height / 1.78);
   }
+
+  /** Is saying something: the mouth moves. */
+  public talking = false;
+  private blinkAt = Math.random() * 4;
+  private glance = { x: 0, y: 0, until: 0 };
+
+  private live(now: number): void {
+    if (this.mesh.geometry !== this.full || this.look.ape) return;
+    if (now > this.blinkAt + 0.16) this.blinkAt = now + 1.4 + Math.random() * 4.5;
+    const shut = Math.max(0, 1 - Math.abs(now - this.blinkAt - 0.08) / 0.08);
+    this.rot('lids', this.asleep ? 0.95 : shut * 0.95);
+    if (now > this.glance.until) this.glance = { x: Math.random() < 0.55 ? 0 : (Math.random() - 0.5) * 0.0062, y: (Math.random() - 0.6) * 0.0022, until: now + 0.6 + Math.random() * 2.6 };
+    const g = this.bones[B.gaze].position, [, gy, gz] = JOINT.gaze;
+    g.set(this.glance.x, gy - JOINT.head[1] + this.glance.y, gz - Math.abs(this.glance.x) * 0.12);
+    const syllable = Math.max(0, Math.sin(now * 17 + this.blinkAt) * 0.6 + Math.sin(now * 11.3) * 0.5);
+    this.rot('jaw', this.talking ? 0.03 + syllable * 0.13 : 0);
+  }
+
+  private asleep = false;
 
   get style(): Look {
     return this.look;
@@ -497,6 +501,7 @@ export class Humanoid {
 
   /** Walk or run cycle; `speed` in m/s drives stride, arm swing, lean and knee lift. */
   walk(phase: number, speed: number, dt: number): void {
+    this.asleep = this.talking = false;
     const target = Math.min(1, speed / 1.3);
     this.blend += (target - this.blend) * Math.min(1, dt * 9);
     const k = this.blend;
@@ -590,6 +595,58 @@ export class Humanoid {
     this.rot('foreR', -1.4, 0, 0);
     this.rot('armL', 0.2, 0, -0.5);
     this.rot('foreL', -2, 0, -0.6);
+  }
+
+  /**
+   * Sideways on a skateboard: the board runs along the shoulders, the left one goes first. `push` 0 … 1 is one stroke of the back foot on the ground,
+   * `balance` −1 … 1 how far one has lost it, `grab` the name of the hold, `nose` the weight on the back foot.
+   */
+  board(o: { time: number; crouch: number; push: number; balance: number; grab: string | null; air: boolean; nose: boolean }): void {
+    this.asleep = false;
+    this.blend = 0;
+    const low = 0.3 + o.crouch * 0.6 + (o.grab ? 0.7 : 0) + (o.air ? 0.15 : 0), sway = Math.sin(o.time * 1.7) * 0.03;
+    this.bones[B.hips].position.set(o.push * 0.07 + (o.nose ? -0.06 : 0), JOINT.hips[1] - 0.45 * (2 - Math.cos(0.86 * low) - Math.cos(0.56 * low)) - 0.02, -0.12 * low);
+    this.rot('hips', 0, 0.16 + o.push * 0.45, o.balance * 0.1);
+    this.rot('spine', 0.12 + low * 0.3 + o.push * 0.12, 0.12 + sway, o.balance * 0.24);
+    this.rot('head', -0.12 - low * 0.2, 0.95 - o.push * 0.4);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      const stroke = side === 'R' ? o.push : 0;
+      this.rot(`thigh${side}`, -0.86 * low * (1 - stroke) - stroke * 0.15, 0, sign * (0.24 + low * 0.1) + stroke * 0.1);
+      this.rot(`shin${side}`, 1.42 * low * (1 - stroke) + stroke * 0.12);
+      // Arms out for the balance
+      this.rot(`arm${side}`, -0.15 - low * 0.2 + sway * 3, 0, sign * (0.62 + Math.abs(o.balance) * 0.7 + (o.air ? 0.45 : 0)) - o.balance * 0.5);
+      this.rot(`fore${side}`, -0.55);
+    }
+    if (o.grab) this.reach(o.grab);
+  }
+
+  /** A hand goes down to the board or the skate, the other one up. */
+  reach(grab: string): void {
+    const left = /Melon|Nose|Mute|Rocket/.test(grab), [hand, free] = left ? (['L', 'R'] as const) : (['R', 'L'] as const), sign = left ? 1 : -1;
+    this.bones[B.spine].rotation.x += 0.3;
+    this.bones[B.spine].rotation.z -= sign * 0.32;
+    this.rot(`arm${hand}`, -0.45, 0, sign * 0.18);
+    this.rot(`fore${hand}`, -0.12);
+    this.rot(`arm${free}`, -0.3, 0, -sign * 2.1);
+    this.rot(`fore${free}`, -0.25);
+    if (!/Liu|Rocket/.test(grab)) return;
+    // Legs thrown out in front
+    this.rot('thighL', -1.5, 0, 0.3);
+    this.rot('shinL', 0.15);
+    this.rot('thighR', /Rocket/.test(grab) ? -1.5 : -0.9, 0, -0.3);
+    this.rot('shinR', /Rocket/.test(grab) ? 0.15 : 1.6);
+  }
+
+  /** Arms out, swaying: on a rail, or with one foot in the air. Laid over another pose. */
+  balance(lean: number, one: boolean): void {
+    this.bones[B.spine].rotation.z += lean * 0.3;
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, -0.1, 0, sign * 1.15 - lean * 0.55);
+      this.rot(`fore${side}`, -0.2);
+    }
+    if (!one) return;
+    this.rot('thighL', -0.75);
+    this.rot('shinL', 0.25);
   }
 
   /** Giving way in the knees: before a jump and after landing. `k` from 0 to 1, laid over `walk`. */
@@ -843,6 +900,7 @@ export class Humanoid {
 
   /** Asleep on the back: root is tipped over by the caller. One hand on the belly, one knee up, slow breath. */
   sleep(time: number): void {
+    this.asleep = true;
     const breath = Math.sin(time * 1.5) * 0.02;
     this.blend = 0;
     this.rot('hips', 0);
@@ -925,6 +983,8 @@ export class Humanoid {
    * ground below the seat.
    */
   sit(time: number, seat: number, talk = 0, look = 0): void {
+    this.asleep = false;
+    this.talking = talk > 0.3;
     this.blend = 0;
     const hip = seat / this.root.scale.y + 0.09, breath = Math.sin(time * 1.4) * 0.012;
     this.bones[B.hips].position.set(0, hip + 0.03, 0);
@@ -961,6 +1021,7 @@ export class Humanoid {
 
   /** Talking with the hands while standing. Laid over the walking pose. */
   chat(time: number, talk: number): void {
+    this.talking = talk > 0.3;
     this.rot('head', Math.sin(time * 4.7) * 0.05 * talk, Math.sin(time * 0.9) * 0.3);
     this.rot('armR', -0.35 - talk * (0.4 + Math.sin(time * 4) * 0.25), 0, -0.12);
     this.rot('foreR', -1.1 - talk * 0.5);
@@ -1056,7 +1117,7 @@ export class Humanoid {
 
   /** Take up a pose from outside, such as a figure of a dance (Moves.ts). */
   take({ turn, x, y }: Pose): void {
-    for (const b of BONES) this.rot(b, ...turn[b]);
+    for (const [bone, t] of Object.entries(turn) as [BoneName, [number, number, number]][]) this.rot(bone, ...t);
     this.bones[B.hips].position.set(x, JOINT.hips[1] + y, 0);
   }
 
@@ -1084,6 +1145,7 @@ export class Humanoid {
 
   /** Microphone at the mouth, the other arm out to the people. Laid over standing. */
   sing(time: number): void {
+    this.talking = true;
     const sway = Math.sin(time * 1.9);
     this.rot('hips', 0, sway * 0.12, sway * 0.04);
     this.rot('spine', -0.04, 0, -sway * 0.05);
