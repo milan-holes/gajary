@@ -14,9 +14,12 @@ import { settings } from '../settings';
 import { tr } from '../i18n';
 import { buildPhase1StreetDetails, cellOf } from './StreetDetails';
 import { Kit } from './Kit';
+import { buildSkatePark, PARK } from './SkatePark';
+import type { Edge } from '../gameplay/skate/SkateRules';
 import { buildBusStops } from './BusStops';
 import { buildCemetery } from './Cemetery';
-import { buildChurch } from './Church';
+import { buildChurch, CHURCH } from './Church';
+import { churchFrame } from './ChurchInterior';
 import { isSacristy } from './ChurchInterior';
 import { buildStadium } from './Stadium';
 import { buildSchoolGrounds } from './SchoolGrounds';
@@ -218,6 +221,7 @@ export class GajaryWorld {
       () => {
         this.buildRiver();
         this.buildRange();
+        this.buildPark();
         const grass = new THREE.MeshLambertMaterial({ map: this.textures.grassBase, side: THREE.DoubleSide });
         this.group.add(...leveeSkin(this.hills.ridges.filter((r) => r.height > 1.2), grass));
       },
@@ -268,6 +272,41 @@ export class GajaryWorld {
     const kit = new Kit(), small = new Kit();
     this.range = buildShootingRange(kit, small, this.addWall, this.platforms, this.rooms, this.group);
     this.group.add(kit.build(0, true), small.build(1, true));
+  }
+
+  /** Edges one can slide along on a board: those of the skate park and the benches of the municipality; low walls are found by `edgeAt`. */
+  public readonly edges: Edge[] = [];
+
+  private buildPark(): void {
+    const kit = new Kit();
+    this.edges.push(...buildSkatePark(kit, this.addWall, this.platforms, this.group, this.pavingHeight(PARK.x, PARK.z)));
+    this.group.add(kit.build(1, true));
+  }
+
+  /** The edge within reach of the wheels: a pipe, the seat of a bench, or the top of a garden wall no higher than the hips. */
+  public edgeAt(x: number, z: number, y: number, but?: Edge): Edge | null {
+    let best: Edge | null = null, d = 0.75;
+    const look = (e: Edge) => {
+      if (y < e.y - 0.2 || y > e.y + 0.75 || (but && Math.hypot(e.ax - but.ax, e.az - but.az) + Math.hypot(e.bx - but.bx, e.bz - but.bz) < 0.05)) return;
+      const dx = e.bx - e.ax, dz = e.bz - e.az, l = dx * dx + dz * dz, t = Math.max(0, Math.min(1, ((x - e.ax) * dx + (z - e.az) * dz) / l));
+      const away = Math.hypot(e.ax + dx * t - x, e.az + dz * t - z);
+      if (away < d) [best, d] = [e, away];
+    };
+    this.edges.forEach(look);
+    for (const b of this.collidersNear(x, z, 0.8)) {
+      if (b.kind !== 'fence' || b.wet || b.pts?.length !== 4 || b.top === undefined || b.top < 0.4 || b.top > 1.3) continue;
+      const [p, q, r, s] = b.pts, e = { ax: (p[0] + s[0]) / 2, az: (p[1] + s[1]) / 2, bx: (q[0] + r[0]) / 2, bz: (q[1] + r[1]) / 2, y: b.top };
+      if (Math.hypot(e.bx - e.ax, e.bz - e.az) > 1) look(e);
+    }
+    return best;
+  }
+
+  /** Height of the church tower over a place, 0 beside it. */
+  public towerAt(x: number, z: number): number {
+    const b = this.mapData.buildings.find((q) => q.kind === 'church');
+    if (!b) return 0;
+    const f = churchFrame(b), T = CHURCH.towerHalf, dx = x - f.x, dz = z - f.z, s = Math.sin(f.yaw), c = Math.cos(f.yaw);
+    return Math.abs(dx * c - dz * s) < T + 0.4 && Math.abs(dx * s + dz * c - (f.L - T)) < T + 0.4 ? CHURCH.top : 0;
   }
 
   /** A road that follows the ground over embankment and humps. */
@@ -1296,6 +1335,8 @@ export class GajaryWorld {
         part(0.05, 0.04, 0.42, 0.42, -0.04, x, legMat);
       }
       this.group.add(bench);
+      const s = Math.sin(bench.rotation.y), c = Math.cos(bench.rotation.y);
+      this.edges.push({ ax: bx - 0.8 * c + 0.16 * s, az: bz + 0.8 * s + 0.16 * c, bx: bx + 0.8 * c + 0.16 * s, bz: bz - 0.8 * s + 0.16 * c, y: 0.49 });
     }
 
     // (Streetlamps, concrete utility poles, overhead power lines, and fences are now built by Phase 1 StreetDetails across all 15 streets!)

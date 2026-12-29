@@ -1,6 +1,6 @@
 /** What the button for "use" does at the moment, and what the others change to. */
 export type Icon =
-  | 'pizza' | 'bin' | 'target' | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'longPass' | 'tackle' | 'party' | 'dog' | 'wake'
+  | 'board' | 'rollers' | 'drone' | 'bag' | 'photo' | 'dart' | 'pizza' | 'bin' | 'target' | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'longPass' | 'tackle' | 'party' | 'dog' | 'wake'
   | 'heart' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag' | 'dance' | 'talk' | 'basket' | 'enter' | 'key' | 'tv' | 'skate' | 'puck' | 'cards' | 'chess' | 'duel' | 'pig' | 'pot' | 'hose' | 'flower' | 'ring' | 'vote' | 'water' |
   'fist' | 'kick' | 'turbo' | 'radio' | 'bass' | 'church' | 'school' | 'house' | 'office' | 'tree' | 'grave' | 'wrench' | 'swim' | 'map' | 'calendar' | 'gear' | 'bug' | 'ruler' | 'compare' | 'pin' | 'satellite' | 'pencil' | 'sun' | 'cloud' | 'rain' | 'snow' | 'moon' | 'dusk' | 'update' | 'people' | 'news' | 'gamepad' | 'trophy' | 'done' | 'todo' | 'jump' | 'less' | 'more' | 'wine' | 'play' | 'pause' | 'back' | 'next' | 'move' | 'close' | 'route' | 'search' | 'ahead' | 'left' | 'right' | 'turn' | 'alone' | 'lock' | 'trash' | 'here';
 
@@ -9,6 +9,12 @@ export type Icon =
  * with the keyboard. Kept side by side so that button and hint always show the same thing.
  */
 export const ICONS: Record<Icon, string> = {
+  board: '<path d="M2 8.5c1 2.5 2 3.5 4.5 3.5h11c2.5 0 3.5-1 4.5-3.5M7.5 12v2M16.5 12v2"/><circle cx="7.5" cy="16" r="2"/><circle cx="16.5" cy="16" r="2"/>',
+  rollers: '<path d="M7 3v9l-2 1.5V16h14c0-2.5-1.5-3.5-4-4l-2.5-1V3zM9.5 6h3M9.5 8.5h3"/><circle cx="7" cy="19.5" r="1.7"/><circle cx="12" cy="19.5" r="1.7"/><circle cx="17" cy="19.5" r="1.7"/>',
+  drone: '<path d="M9 11h6v3.5H9zM9 11 5.5 7.5M15 11l3.5-3.5M9 14.5 6 17M15 14.5l3 2.5M2.5 7h6M15.5 7h6M4 17.5h4M16 17.5h4"/><circle cx="12" cy="16.5" r="1.2"/>',
+  bag: '<path d="M6 10a6 6 0 0 1 12 0v10H6zM9 4.5V3h6v1.5M9 14h6v6H9zM9 9.5h6"/>',
+  photo: '<path d="M3 7h4l2-2.5h6L17 7h4v12H3z"/><circle cx="12" cy="13" r="3.5"/>',
+  dart: '<path d="m3 21 8-8M11 13l6-6M17 7V3.5L20.5 1M17 7h3.5L23 3.5"/><path d="m9.5 11.5 3 3"/>',
   pizza: '<path d="M12 21 3.5 6.5c5-3.5 12-3.5 17 0zM5 9c4.5-2.5 9.5-2.5 14 0"/><circle cx="10" cy="12" r="1.2"/><circle cx="14" cy="11.5" r="1.2"/><circle cx="12" cy="15.5" r="1.2"/>',
   bin: '<path d="M5 7h14M9 7V4.5h6V7M6.5 7l1 14h9l1-14M10 10.5v7M14 10.5v7"/>',
   pig: '<path d="M4 12c0-3 3-5 8-5 2 0 3.5.3 5 1l2.5-1.5V9.5l1.5 2v3h-2l-1.5 2V19h-2.5v-2h-6v2H6.5v-3C5 15 4 14 4 12zM4 12c-1.5 0-2-1-1.5-2.5"/><path d="M16.5 11h.01"/>',

@@ -1,6 +1,7 @@
 import type { GajaryWorld } from '../world/GajaryWorld';
 import { closestOnSegment, pointInPolygon } from '../world/Footprint';
 import type { VehicleKind } from './VehicleSystem';
+import { amongRamps } from '../world/SkatePark';
 
 export interface ParkedSpot {
   kind: VehicleKind;
@@ -105,7 +106,7 @@ export function planParkedFleet(world: GajaryWorld): ParkedSpot[] {
         const x = lot.cx + ux * a - uz * b;
         const z = lot.cz + uz * a + ux * b;
         if (!pointInPolygon(x, z, pts) || pts.some((p, i) => closestOnSegment(x, z, p, pts[(i + 1) % pts.length]).d < 1.4)) continue;
-        if (rand() > 0.42 || !fits(x, z, yaw, 0.2)) continue;
+        if (rand() > 0.42 || !fits(x, z, yaw, 0.2) || amongRamps(x, z)) continue;
         car(x, z, yaw + (rand() < 0.5 ? Math.PI : 0) + (rand() - 0.5) * 0.06);
         n++;
       }

@@ -301,6 +301,29 @@ kbd {
 /* Falling asleep and waking up; the opacity comes from Home.ts */
 #nap { position: fixed; inset: 0; z-index: 4; background: #000; opacity: 0; pointer-events: none; }
 
+/* The picture of the drone: a frame of thin lines and the figures pilots look at */
+#drone-osd { position: fixed; inset: 0; z-index: 4; pointer-events: none; color: #fff; font: 600 17px/1.3 var(--head); text-shadow: 0 0 2px #000, 0 1px 2px #000; white-space: pre-wrap; background: rgba(255, 255, 255, var(--flash, 0)); }
+#drone-osd::before { content: ''; position: absolute; inset: 12%; --l: 2px solid rgba(255, 255, 255, 0.85); background:
+  linear-gradient(#fff, #fff) 0 0 / 34px 2px, linear-gradient(#fff, #fff) 0 0 / 2px 34px, linear-gradient(#fff, #fff) 100% 0 / 34px 2px, linear-gradient(#fff, #fff) 100% 0 / 2px 34px,
+  linear-gradient(#fff, #fff) 0 100% / 34px 2px, linear-gradient(#fff, #fff) 0 100% / 2px 34px, linear-gradient(#fff, #fff) 100% 100% / 34px 2px, linear-gradient(#fff, #fff) 100% 100% / 2px 34px,
+  linear-gradient(#fff, #fff) 50% 50% / 18px 2px, linear-gradient(#fff, #fff) 50% 50% / 2px 18px; background-repeat: no-repeat; opacity: 0.75; }
+#drone-osd > div { position: absolute; }
+.osd-left { right: calc(50% + 14px); bottom: calc(12% - 30px); }
+.osd-right { left: calc(50% + 14px); bottom: calc(12% - 30px); }
+.osd-goal { left: 0; right: 0; bottom: calc(12% + 10px); text-align: center; font-size: 15px; opacity: 0.85; }
+.osd-note { left: 0; right: 0; top: 56%; text-align: center; font-size: 22px; }
+body:has(#drone-osd:not(.hidden)) :is(#mission-box, #btn-show-mission) { display: none; }
+#drone-osd.alarm :is(.osd-note, .osd-right) { color: #ff7a5c; }
+.osd-photo { position: absolute; right: calc(12% + 12px); bottom: calc(12% + 12px); width: 180px; border: 3px solid #fff; }
+
+/* The backpack */
+.bag-item { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.bag-item:first-child { border-top: 0; }
+.bag-item > div { flex: 1; }
+.bag-item b { font: 700 22px/1.15 var(--head); }
+.bag-item small { color: var(--dim); }
+.bag-icon .ico { width: 44px; height: 44px; color: var(--gold); }
+
 /* ===== SETTINGS: the pause menu ===== */
 body:has(:is(#settings-modal, #fullmap-modal):not(.hidden)) :is(#hud, #touch) { visibility: hidden; }
 #settings-modal { position: fixed; inset: 0; z-index: 120; background: rgba(0, 0, 0, 0.66); }
@@ -548,6 +571,10 @@ body:has(:is(#settings-modal, #fullmap-modal):not(.hidden)) :is(#hud, #touch) { 
 .touch #match-panel > * { padding: 0 8px; }
 .touch #match-panel strong { font-size: 18px; }
 .touch #game-panel { top: calc(8px + env(safe-area-inset-top)); min-width: 240px; padding: 5px 32px 7px; }
+.touch #drone-osd { font-size: 14px; }
+.touch :is(.osd-left, .osd-right) { bottom: auto; top: calc(12% + 8px); }
+.touch .osd-goal { bottom: auto; top: calc(12% + 30px); padding-inline: 15%; }
+.touch .osd-photo { width: 110px; right: auto; left: calc(12% + 12px); bottom: auto; top: 24%; }
 .touch #game-title { font-size: 15px; }
 .touch #game-line { font-size: 19px; }
 .touch #game-note { font-size: 13px; }
@@ -654,6 +681,43 @@ body:has(:is(#settings-modal, #fullmap-modal):not(.hidden)) :is(#hud, #touch) { 
 
 /* ===== CARDS AND CHESS ===== */
 .faraon { --w: 74px; display: flex; flex-direction: column; gap: 8px; }
+.darts { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; align-items: start; }
+.darts-board { background: #6b4a2c; }
+.darts-board svg { display: block; width: 100%; max-height: 70vh; margin: auto; cursor: crosshair; touch-action: none; user-select: none; }
+.darts-slate { width: 100%; border-collapse: collapse; background: #22302a; color: #f2f0e6; font: 700 20px/1.2 var(--head); text-align: center; }
+.darts-slate th { padding: 6px; border-bottom: 1px solid #f2f0e6; width: 50%; }
+.darts-slate th.on { color: var(--gold); }
+.darts-slate td { padding: 4px; font-size: 44px; font-variant-numeric: tabular-nums; }
+.darts-slate :is(th, td) + :is(th, td) { border-left: 1px solid #f2f0e6; }
+#table-body .darts-visit { font: 700 24px/1.2 var(--head); text-align: center; white-space: pre; }
+.darts-side .mini-btn { width: 100%; min-height: 44px; margin-top: 6px; }
+#table-body .darts-help { color: var(--dim); font-size: 14px; }
+.darts-rivals { display: grid; gap: 4px; }
+.darts-rival { display: grid; padding: 9px 12px; background: rgba(255, 255, 255, 0.06); color: #fff; text-align: left; }
+.darts-rival b { font: 700 20px/1.2 var(--head); }
+.darts-rival span { color: var(--dim); }
+.darts-rival.on { background: rgba(255, 255, 255, 0.18); box-shadow: inset 4px 0 0 var(--gold); }
+.oko { --w: 54px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.oko-seat { padding: 8px 10px; background: rgba(255, 255, 255, 0.05); border-left: 4px solid transparent; }
+.oko-seat.on { border-color: var(--gold); background: rgba(255, 255, 255, 0.12); }
+.oko-seat.me { grid-column: 1 / -1; }
+.oko-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; min-height: 30px; }
+.oko-head small { color: var(--dim); }
+.oko-head strong { font: 700 24px/1 var(--head); }
+.oko-head .oko21 { color: var(--gold); }
+.oko-head .bust, .oko-head .minus { color: #ff8078; }
+.oko-head em { margin-left: auto; white-space: nowrap; font-style: normal; font-weight: 700; }
+.oko-head .plus { color: #8fdc8a; }
+.oko-cards { display: flex; gap: 5px; min-height: 84px; }
+.oko-cards .card { flex: 0 1 auto; }
+.oko-seat.me { --w: 104px; }
+.me .oko-cards { justify-content: center; min-height: 162px; }
+#table-body .oko-said { grid-column: 1 / -1; margin: 0; padding: 10px; background: #5d3c22; text-align: center; font-weight: 700; }
+.oko-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.oko-row .mini-btn { min-height: 46px; padding: 8px 20px; }
+#table-body .oko-bank { flex-basis: 100%; margin: 0; text-align: center; color: var(--gold); }
+@media (max-width: 640px) { .oko { --w: 44px; } .oko-seat.me { --w: 82px; } .me .oko-cards { min-height: 128px; } .darts { grid-template-columns: 1fr; gap: 8px; } .darts-board svg { max-height: 46vh; } }
+@media (max-height: 480px) { .oko { grid-template-columns: 1fr 1fr 1.6fr; } .oko-seat.me { grid-column: 3; grid-row: 1 / span 2; --w: 74px; } .me .oko-cards { min-height: 116px; } #table-body .oko-said { grid-column: 1 / span 2; } .darts-rivals { grid-template-columns: repeat(3, 1fr); } .darts-board svg { max-height: 74vh; } }
 .faraon-others { display: flex; justify-content: center; gap: 8px; }
 .faraon-seat { flex: 1; max-width: 200px; padding: 7px 10px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.04); text-align: center; overflow: hidden; }
 .faraon-seat b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
