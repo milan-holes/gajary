@@ -272,6 +272,11 @@ NO_FENCES += [
 # Named places without a building: name, kind, x, z
 PLACES = [("Špek", "water", -120.0, -790.0)]
 
+# Named in OpenStreetMap but something else by now, told by the user on 2026-12-29: name there -> name today, kind
+CHANGED = {
+    "Krtek": ("Barber U Fuča", "barber"),           # grocery on Skuteckého
+}
+
 # Aerial detections that are no buildings
 NOT_BUILDINGS = {
     1617992964716,   # Továrenská 15: a pale heap in the yard, where the street photo shows baskets of stone
@@ -1857,6 +1862,8 @@ def main():
             poi_kind = "clinic"
             label = label or "Veterina Gajary"
 
+        if label in CHANGED:
+            label, poi_kind = CHANGED[label]
         locker = SEEN_LOCKERS.get((poi_kind, x, z))
         if locker:
             x, z = locker[:2]
