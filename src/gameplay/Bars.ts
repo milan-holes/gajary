@@ -33,7 +33,7 @@ export class Bars {
     const dish = this.at(x, z);
     if (!dish) return null;
     const m = MENU[dish];
-    return { use: m.strong > 0 ? 'beer' : 'basket', text: `${m.icon} ${tr(m.sk, m.en)} (€${priced(m.price)})` };
+    return { use: m.strong > 0 ? 'beer' : 'basket', text: `${tr(m.sk, m.en)} (€${priced(m.price)})` };
   }
 
   /** The landlord comments on what goes over the counter. */

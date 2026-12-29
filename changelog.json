@@ -88,7 +88,9 @@
     { "type": "feat", "sk": "Na zápasoch sú náhradníci, tréneri a rozhodca, ktorému trochu chýba dych. Po zotmení svietia na štadióne reflektory.", "en": "Matches have substitutes, trainers and a referee who is a little short of breath. After dark the floodlights of the ground are on." },
     { "type": "feat", "sk": "Nová práca: rozvoz pizze z Kina na skutočné adresy. Čím je teplejšia, tým lepšie prepitné.", "en": "New job: delivering pizza from the Kino to real addresses. The hotter it is, the better the tip." },
     { "type": "feat", "sk": "Nová práca: smetiar. Jazdi na smetiarskom aute, ber smetiaky spred domov a vysypávaj ich.", "en": "New job: dustman. Drive the bin lorry, take the bins from in front of the houses and empty them." },
-    { "type": "feat", "sk": "Na zábavách sa už naozaj tancuje: twist, kopy, otočky, hand jive aj ruka k oblohe.", "en": "People really dance at parties now: twist, kicks, spins, hand jive and an arm to the sky." }
+    { "type": "feat", "sk": "Na zábavách sa už naozaj tancuje: twist, kopy, otočky, hand jive aj ruka k oblohe.", "en": "People really dance at parties now: twist, kicks, spins, hand jive and an arm to the sky." },
+    { "type": "feat", "sk": "Hra má nový vzhľad: úvodná obrazovka, nastavenia a mapa ako v poriadnej gangsterke, okrúhly radar, ručičkový tachometer a názvy ulíc na modrých tabuľkách.", "en": "The game has a new look: start screen, settings and map like in a proper gangster game, a round radar, a speedometer with a needle and street names on blue signs." },
+    { "type": "feat", "sk": "Nastavenia sa dajú prejsť aj šípkami na klávesnici.", "en": "The settings can be walked through with the arrow keys as well." }
   ],
   "releases": [
     {

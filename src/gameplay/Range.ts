@@ -275,12 +275,12 @@ export class Range {
     if (!this.on) return null;
     const { gun } = this, best = readBest(settings.bestShots)[gun.id], touch = touchOn();
     if (this.phase === 'choose') return {
-      title: `🎯 ${tr(gun.sk, gun.en)}`, line: `${gun.distance} m • ${gun.shots} ${gun.shots < 5 ? tr('rany', 'rounds') : tr('rán', 'rounds')}${best ? ` • ${tr('rekord', 'best')} ${best}` : ''}`,
+      title: `${tr(gun.sk, gun.en)}`, line: `${gun.distance} m • ${gun.shots} ${gun.shots < 5 ? tr('rany', 'rounds') : tr('rán', 'rounds')}${best ? ` • ${tr('rekord', 'best')} ${best}` : ''}`,
       note: touch ? tr(`Skok = iná zbraň • päsť = strieľať za €${FEE}`, `Jump = another gun • fist = shoot for €${FEE}`) : tr(`[Space] alebo [1]–[5] iná zbraň • [F] strieľať za €${FEE} • [X] odísť`, `[Space] or [1]–[5] another gun • [F] shoot for €${FEE} • [X] leave`),
     };
     const last = this.holes.at(-1);
     return {
-      title: `🎯 ${tr(gun.sk, gun.en)} • ${gun.distance} m`, line: `${this.sum}${last ? `  (${last.points ? `+${last.points}` : tr('vedľa', 'a miss')})` : ''}`,
+      title: `${tr(gun.sk, gun.en)} • ${gun.distance} m`, line: `${this.sum}${last ? `  (${last.points ? `+${last.points}` : tr('vedľa', 'a miss')})` : ''}`,
       note: this.loading > 0.5 ? tr('Nabíjam…', 'Loading…') : touch ? tr('Päsť = výstrel • beh = zadržať dych', 'Fist = fire • run = hold your breath') : tr('Ľavé tlačidlo = výstrel • [Shift] zadržať dych • [F] odložiť', 'Left button = fire • [Shift] hold your breath • [F] put it down'),
     };
   }

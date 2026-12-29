@@ -130,3 +130,7 @@ Contract with ŠK Gajary, fixtures against the real clubs of the VII. liga, thei
 ## [2026-12-29] ingest | Futbalnet: table of MEVA Sport VII. liga S7V
 
 Read on 2026-12-29 from the public page: seven clubs, table after the autumn half, three points taken from Stupava.
+
+## [2026-12-29] code | New look of the interface
+
+Start screen, HUD, settings, map and windows redrawn after games: flat, blue street plates, needle dial, steppers, own drawings instead of emoji, Barlow fonts. New in code: src/ui/Rich.ts. The browser test of the ball failed now and then because the teams play until ten since the floodlights; it runs at half past ten now.

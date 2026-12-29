@@ -469,10 +469,10 @@ export function createTextureBundle(): TextureBundle {
     ctx.fillStyle = fg;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = 'bold 46px Oswald, Inter, sans-serif';
+    ctx.font = 'bold 46px Barlow Condensed, sans-serif';
     ctx.fillText(title.toUpperCase(), 256, subtitle ? 56 : 74, 468);
     if (subtitle) {
-      ctx.font = '600 24px Inter, sans-serif';
+      ctx.font = '600 24px Barlow Semi Condensed, sans-serif';
       ctx.globalAlpha = 0.88;
       ctx.fillText(subtitle, 256, 104, 468);
     }

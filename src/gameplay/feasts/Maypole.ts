@@ -109,7 +109,7 @@ export class Maypole extends Scene {
       if (Math.hypot(me.x - HOLE.x, me.z - HOLE.z) < 60) {
         this.host.sound('done');
         if (this.heaves) this.host.earn(30);
-        this.host.banner(tr('MÁJ STOJÍ! 🌲', 'THE MAYPOLE IS UP! 🌲'), this.heaves ? tr('Bez teba by to nešlo • + €30', 'They could not have done it without you • + €30') : tr('Teraz sa tancuje', 'Now everybody dances'), 3600);
+        this.host.banner(tr('MÁJ STOJÍ!', 'THE MAYPOLE IS UP!'), this.heaves ? tr('Bez teba by to nešlo • + €30', 'They could not have done it without you • + €30') : tr('Teraz sa tancuje', 'Now everybody dances'), 3600);
       }
     }
     const s = Math.sin(LIES), c = Math.cos(LIES), at = (left: number, on: number) => ({ x: HOLE.x + c * left + s * on, z: HOLE.z - s * left + c * on });

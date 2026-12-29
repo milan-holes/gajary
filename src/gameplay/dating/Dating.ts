@@ -92,13 +92,13 @@ export class Dating {
     this.bouquet = true;
     this.host.sound('pick');
     if (Math.random() >= (hour >= 21 || hour < 6 ? SEEN.night : SEEN.day)) {
-      this.host.banner(tr('KYTICA JE TVOJA 💐', 'THE BOUQUET IS YOURS 💐'), tr('Nikto nič nevidel. Na zábave v sále sa zíde', 'Nobody has seen a thing. It will come in handy at the dance in the hall'), 2600);
+      this.host.banner(tr('KYTICA JE TVOJA', 'THE BOUQUET IS YOURS'), tr('Nikto nič nevidel. Na zábave v sále sa zíde', 'Nobody has seen a thing. It will come in handy at the dance in the hall'), 2600);
       return true;
     }
     deed('flowers');
     this.host.sound('bark');
     this.said = { at: { x: b.x, y: b.y + 2.6, z: b.z, text: [tr('Moje muškáty! Ja ťa vidím!', 'My geraniums! I can see you!'), tr('To bolo na hrob! Hanbi sa!', 'Those were for the grave, shame on you!'), tr('Dežo, pusti psa!', 'Dežo, let the dog out!')][Math.floor(Math.random() * 3)] }, left: 4 };
-    this.host.banner(tr('PRICHYTENIE PRI ČINE 💐', 'CAUGHT IN THE ACT 💐'), tr('Kyticu máš, ale večer to vie celá ulica', 'You have the bouquet, but by the evening the whole street will know'), 3000);
+    this.host.banner(tr('PRICHYTENIE PRI ČINE', 'CAUGHT IN THE ACT'), tr('Kyticu máš, ale večer to vie celá ulica', 'You have the bouquet, but by the evening the whole street will know'), 3000);
     return true;
   }
 
@@ -110,7 +110,7 @@ export class Dating {
       setSettings({ pair: true, love: 100, wooed: -1 });
       deed('parents');
       this.host.sound('done');
-      this.host.banner(tr('RODIČIA SÚHLASIA! ❤️', 'THE PARENTS APPROVE! ❤️'), tr(`Chodíš ${s.withSk}. Domov si nesieš koláče`, `You and ${s.name} are together. You go home with cake`), 5000);
+      this.host.banner(tr('RODIČIA SÚHLASIA!', 'THE PARENTS APPROVE!'), tr(`Chodíš ${s.withSk}. Domov si nesieš koláče`, `You and ${s.name} are together. You go home with cake`), 5000);
     } else {
       setSettings({ love: Math.max(0, settings.love - 15), wooed: this.host.day + 1 });
       this.host.sound('lost');
@@ -133,7 +133,7 @@ export class Dating {
     if (s && settings.pair && rank(settings.respect) === 'terror') {
       setSettings({ pair: false, love: 20 });
       this.host.sound('lost');
-      this.host.banner(tr('KONIEC LÁSKY 💔', 'THE END OF LOVE 💔'), tr(`${s.name}: „Mama mala pravdu.“ Najprv si naprav povesť`, `${s.name}: “Mum was right.” Mend your reputation first`), 5000);
+      this.host.banner(tr('KONIEC LÁSKY', 'THE END OF LOVE'), tr(`${s.name}: „Mama mala pravdu.“ Najprv si naprav povesť`, `${s.name}: “Mum was right.” Mend your reputation first`), 5000);
     }
   }
 

@@ -6,6 +6,7 @@
  * spelling; the written `u` for hard `l` (byua, huava) follows those sources. A native speaker has not read it.
  */
 const WORDS = `
+nenačítala=nenačítaua klávesy=kuávesy teplota=tepuota ovládanie=ovládání ceruzkou=cerúzkú
 vedel=vjedzeu žltá=žutá vymyslel=vymysleu veľké=velké pomalšie=pomalší krídlo=kríduo vedľajšej=vedlejšej klobásu=kuobásu sedím=sedzím tieni=sťínu futbalová=fotbalová smetiar=smeciar zavesiť=zavjesit vysypať=vysypat vziať=vzít smetiak=kýbel smeti=smeci
 smetiarska=smeciarská smetiaku=kýbla zelenou=zelenú šípkou=šipkú radím=radzím šupkami=šupkama prémia=prémija smetiakov=kýblú jednou=jednú rukou=rukú formula=formule smetí=smecí fľaše=fuaše triediť=trídzit triedia=trídzá smrdí=smrdzí piatku=pátku chcela=scéua
 najčistejšie=najčiščejší povolanie=povouání smetiakom=kýblem smetiaky=kýble vracia=vrací odovzdať=odevzdat väčšie=vječí letel=lecel vlažná=vuažná syrom=sýrem studená=studzená dedkove=dzedovy mikrovlnky=mikrovlnky dal=dau mohla=mohua upiecť=upéct
@@ -192,7 +193,7 @@ export function zah(sk: string, keep = ''): string {
   if (out === undefined) {
     const names = new Set(keep.match(/\p{L}+/gu));
     out = PHRASES.reduce((t, [from, to]) => t.replace(from, to), sk)
-      .replace(/<[^>]*>|&\w+;|https?:\S+|\[[^\]]*\]|\([^)]*npm run[^)]*\)|\p{L}+/gu, (part) => (/^\p{L}+$/u.test(part) && !names.has(part) ? word(part) : part));
+      .replace(/<[^>]*>|&\w+;|https?:\S+|\{\w+\}|\[[^\]]*\]|\([^)]*npm run[^)]*\)|\p{L}+/gu, (part) => (/^\p{L}+$/u.test(part) && !names.has(part) ? word(part) : part));
     if (done.size > 3000) done.clear();
     done.set(key, out);
   }

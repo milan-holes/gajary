@@ -14,7 +14,7 @@ export class ParentsTable implements Table {
   constructor(private readonly window: TableWindow, private readonly done: (points: number) => void, private readonly drink: () => void) {}
 
   public get title(): string {
-    return `🍲 ${tr(`Obed u rodičov — ${sweetheart()?.name ?? ''}`, `Lunch with the parents — ${sweetheart()?.name ?? ''}`)}`;
+    return `${tr(`Obed u rodičov — ${sweetheart()?.name ?? ''}`, `Lunch with the parents — ${sweetheart()?.name ?? ''}`)}`;
   }
 
   public open(): void {

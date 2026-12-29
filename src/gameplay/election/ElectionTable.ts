@@ -15,7 +15,7 @@ export class ElectionTable implements Table {
   constructor(private readonly window: TableWindow, private readonly office: Office) {}
 
   public get title(): string {
-    return `🏛️ ${mayorOn(this.office.day) ? tr('Kancelária starostu', 'The mayor’s office') : tr('Voľby starostu', 'Election of the mayor')}`;
+    return `${mayorOn(this.office.day) ? tr('Kancelária starostu', 'The mayor’s office') : tr('Voľby starostu', 'Election of the mayor')}`;
   }
 
   public open(): void {
@@ -38,7 +38,7 @@ export class ElectionTable implements Table {
     else {
       body.append(el('p', 'table-rules', tr(`Voľby sú zajtra o ${CAMPAIGN.voteHour}:00. Dovtedy sľubuj, var guláš a podávaj ruky. Vymyslené je tu všetko — súperi, sľuby aj percentá.`, `The vote is tomorrow at ${CAMPAIGN.voteHour}:00. Until then promise, cook goulash and shake hands. Everything here is invented — rivals, promises and percentages.`)),
         el('p', '', `${tr('Tvoja povesť ti dáva na začiatok', 'Your reputation gives you to begin with')} ${Math.round(startSupport(settings.respect))} %.`),
-        button('btn-run', 'mini-btn go wide', `🗳️ ${tr('Kandidovať', 'Run for mayor')}`, this.act(() => {
+        button('btn-run', 'mini-btn go wide', `${tr('Kandidovať', 'Run for mayor')}`, this.act(() => {
           register(this.office.day, settings.respect);
           this.office.track('election_start');
         }, 'done')));
@@ -54,9 +54,9 @@ export class ElectionTable implements Table {
       bars.append(row);
     }
     body.append(bars, el('p', 'table-rules', tr(`Sľuby: ${had.length} z ${CAMPAIGN.pledges}. Čo ľudia chcú počuť, to sa ukáže až v percentách.`, `Promises: ${had.length} of ${CAMPAIGN.pledges}. What people want to hear only shows in the polls.`)));
-    for (const p of PLEDGES) body.append(button(`pledge-${p.id}`, `mini-btn wide${had.includes(p.id) ? ' on' : ''}`, `${p.icon} ${tr(p.sk, p.en)}`, this.act(() => pledge(p.id)), had.length >= CAMPAIGN.pledges || had.includes(p.id)));
+    for (const p of PLEDGES) body.append(button(`pledge-${p.id}`, `mini-btn wide${had.includes(p.id) ? ' on' : ''}`, `${tr(p.sk, p.en)}`, this.act(() => pledge(p.id)), had.length >= CAMPAIGN.pledges || had.includes(p.id)));
     const again = this.stewed === this.office.day, poor = this.office.cash < CAMPAIGN.stew;
-    body.append(button('btn-stew', 'mini-btn go wide', `🍲 ${again ? tr('Guláš na dnes je zjedený', 'Today’s goulash has been eaten') : tr(`Guláš pre celú dedinu (€${CAMPAIGN.stew})`, `Goulash for the whole village (€${CAMPAIGN.stew})`)}`, this.act(() => {
+    body.append(button('btn-stew', 'mini-btn go wide', `${again ? tr('Guláš na dnes je zjedený', 'Today’s goulash has been eaten') : tr(`Guláš pre celú dedinu (€${CAMPAIGN.stew})`, `Goulash for the whole village (€${CAMPAIGN.stew})`)}`, this.act(() => {
       this.office.cash -= CAMPAIGN.stew;
       this.stewed = this.office.day;
       gain(CAMPAIGN.stewVotes);
@@ -66,8 +66,8 @@ export class ElectionTable implements Table {
   private rule(body: HTMLElement): void {
     const { day } = this.office, next = feastOn(day + 1), set = settings.decree.startsWith(`${day + 1}:`);
     body.append(el('p', 'table-rules', tr(`V úrade ešte ${settings.mayor - day} dní. Plat €${CAMPAIGN.salary} denne. Tvoje slovo platí v jednom: čo sa bude zajtra sláviť.`, `${settings.mayor - day} more days in office. Salary €${CAMPAIGN.salary} a day. Your word counts in one thing: what is celebrated tomorrow.`)),
-      el('p', '', `${tr('Zajtra', 'Tomorrow')}: ${next.icon} ${tr(next.sk, next.en)}${set ? ` — ${tr('tak si nariadil úrad', 'by order of the office')}` : ''}`));
-    for (const f of FEASTS) body.append(button(`decree-${f.id}`, `mini-btn wide${f === next ? ' on' : ''}`, `${f.icon} ${tr(f.sk, f.en)}`, this.act(() => {
+      el('p', '', `${tr('Zajtra', 'Tomorrow')}: ${tr(next.sk, next.en)}${set ? ` — ${tr('tak si nariadil úrad', 'by order of the office')}` : ''}`));
+    for (const f of FEASTS) body.append(button(`decree-${f.id}`, `mini-btn wide${f === next ? ' on' : ''}`, `${tr(f.sk, f.en)}`, this.act(() => {
       setSettings({ decree: `${day + 1}:${f.id}` });
       decree(settings.decree);
     })));

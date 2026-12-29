@@ -267,7 +267,7 @@ export class Activities {
       comes: () => {
         sound.playBells();
         sound.playWail(20);
-        host.banner(tr('KĽAKANICA! 👻', 'KĽAKANICA! 👻'), tr('Zvonilo a ty si ešte vonku. Bež — alebo sa schovaj dnu či do auta!', 'The bell has rung and you are still outside. Run — or hide indoors or in a car!'), 4600);
+        host.banner(tr('KĽAKANICA!', 'KĽAKANICA!'), tr('Zvonilo a ty si ešte vonku. Bež — alebo sa schovaj dnu či do auta!', 'The bell has rung and you are still outside. Run — or hide indoors or in a car!'), 4600);
         host.track('klakanica');
       },
       wail: (distance) => sound.playWail(distance),
@@ -375,7 +375,7 @@ export class Activities {
 
   /** What the counter here sells: a beer at the counters without a landlord of their own. */
   private buy(dish: Dish): boolean {
-    const { host, drinking } = this, { sk, en, icon, strong, hp } = MENU[dish], tab = host.cash < priced(MENU[dish].price) && rank(settings.respect) === 'pride', price = tab ? 0 : priced(MENU[dish].price);
+    const { host, drinking } = this, { sk, en, strong, hp } = MENU[dish], tab = host.cash < priced(MENU[dish].price) && rank(settings.respect) === 'pride', price = tab ? 0 : priced(MENU[dish].price);
     if (tab) host.banner(tr('NA ÚČET PODNIKU', 'ON THE HOUSE'), tr('Tebe? Vždy.', 'For you? Always.'), 1800);
     else if (host.cash < price) {
       host.banner(tr('NA SEKERU NEDÁVAME', 'NO CREDIT HERE'), tr('Najprv si niečo zarob', 'Earn something first'), 1800);
@@ -389,8 +389,8 @@ export class Activities {
     this.bars.served(dish, drinking.level);
     if (over) this.tooMuch();
     else if (strong > 0 && drinking.level > WARNING) host.banner(tr('UŽ TOHO MÁŠ DOSŤ', 'YOU HAVE HAD ENOUGH'), tr('Ešte trochu a už nebudeš človek…', 'A little more and you will not be human any more…'), 2200);
-    else if (strong > 0 && drinking.blur(true) > 0) host.banner(`${tr('NA ZDRAVIE!', 'CHEERS!')} ${icon}`, tr('Nejako sa to všetko hýbe…', 'Somehow everything is moving…'), 1700);
-    else host.banner(strong > 0 ? `${tr('NA ZDRAVIE!', 'CHEERS!')} ${icon}` : `${tr(sk, en).toUpperCase()} ${icon}`, `- €${price}${hp ? ` • ❤️ + ${hp}` : ''}`, 1200);
+    else if (strong > 0 && drinking.blur(true) > 0) host.banner(`${tr('NA ZDRAVIE!', 'CHEERS!')}`, tr('Nejako sa to všetko hýbe…', 'Somehow everything is moving…'), 1700);
+    else host.banner(strong > 0 ? `${tr('NA ZDRAVIE!', 'CHEERS!')}` : `${tr(sk, en).toUpperCase()}`, `- €${price}${hp ? ` • {heart} + ${hp}` : ''}`, 1200);
     return true;
   }
 
@@ -424,7 +424,7 @@ export class Activities {
     this.peds.changePlayer();
     this.sound.playScream();
     this.host.track('ape');
-    this.host.banner(tr('MÁŠ OPICU! 🐒', 'YOU ARE AN APE! 🐒'), tr('A poriadnu. O hodinu odpadneš…', 'One glass too many. In an hour you will pass out…'), 4200);
+    this.host.banner(tr('MÁŠ OPICU!', 'YOU ARE AN APE!'), tr('A poriadnu. O hodinu odpadneš…', 'One glass too many. In an hour you will pass out…'), 4200);
   }
 
   /** Back to human while it is dark. */
@@ -481,7 +481,7 @@ export class Activities {
     this.host.track('race_start');
     this.host.board(race.start(heroName()));
     if (!race.setup.streets) this.host.banner('AUTOKROS GAJARY', touchOn() ? tr('Tri kolá po hline.', 'Three laps on clay.') : tr('Tri kolá po hline. [Space] ručná brzda, [X] vzdať.', 'Three laps on clay. [Space] handbrake, [X] give up.'), 3000);
-    else this.host.banner('NEED FOR TRACTOR', touchOn() ? tr('Jedno kolo po Gajaroch. ⚡ = turbo.', 'One lap through Gajary. ⚡ = turbo.') : tr('Jedno kolo po Gajaroch. [Shift] turbo, [X] vzdať.', 'One lap through Gajary. [Shift] turbo, [X] give up.'), 3200);
+    else this.host.banner('NEED FOR TRACTOR', touchOn() ? tr('Jedno kolo po Gajaroch. = turbo.', 'One lap through Gajary. = turbo.') : tr('Jedno kolo po Gajaroch. [Shift] turbo, [X] vzdať.', 'One lap through Gajary. [Shift] turbo, [X] give up.'), 3200);
     return true;
   }
 
@@ -581,13 +581,13 @@ export class Activities {
     if (this.range.on && (vehicle || (!this.range.aiming && Math.hypot(steering.x, steering.z) > 0.3))) this.range.leave();
     this.range.update(dt, me, boost);
     this.fields.update(host.day * 24 + host.hour, me, vehicle);
-    if (this.market.update(dt, host.day, host.hour, me) && this.elapsed > 4.5) host.banner(`🧺 ${tr('TRH PRI SPOLOČENSKOM DOME', 'MARKET BY THE COMMUNITY HALL')}`, `${tr('Ovocie, zelenina, med', 'Fruit, vegetables, honey')} • ${MARKET.from}:00 – ${MARKET.to}:00`, 4200);
+    if (this.market.update(dt, host.day, host.hour, me) && this.elapsed > 4.5) host.banner(`${tr('TRH PRI SPOLOČENSKOM DOME', 'MARKET BY THE COMMUNITY HALL')}`, `${tr('Ovocie, zelenina, med', 'Fruit, vegetables, honey')} • ${MARKET.from}:00 – ${MARKET.to}:00`, 4200);
     this.home.update(dt, me, vehicle !== null || Math.hypot(steering.x, steering.z) > 0.3);
     const begun = this.elapsed > 4.5 ? this.news : null;
     if (begun) {
       this.news = null;
       this.sound.playChime();
-      host.banner(`${begun.icon} ${tr(begun.sk, begun.en).toUpperCase()}`, `${tr(begun.placeSk, begun.placeEn)} • ${hours(begun)}`, 5000);
+      host.banner(`${tr(begun.sk, begun.en).toUpperCase()}`, `${tr(begun.placeSk, begun.placeEn)} • ${hours(begun)}`, 5000);
     }
     if (this.rides.on && vehicle) this.getOff();
     if (this.rides.update(dt, me, host.hour, evening, steering)) {
@@ -642,7 +642,7 @@ export class Activities {
     if (door) return { use: door.room ? 'enter' : 'exit', text: door.room ? `${tr('Vojsť dnu', 'Go inside')} — ${tr(door.room.sk, door.room.en)}` : tr('Von dverami', 'Out through the door') };
     const gate = this.world.gates.near(x, z, yaw);
     if (!gate) return null;
-    const bell = ring ? ` · ${touchOn() ? '🔔' : '[U] 🔔'} ${tr('Zazvoniť', 'Ring the bell')}` : '';
+    const bell = ring ? ` · ${touchOn() ? '{bell}' : '[U]'} ${tr('Zazvoniť', 'Ring the bell')}` : '';
     return { use: 'gate', text: `${gate.wanted ? tr('Zavrieť bránu', 'Close the gate') : gate.leaves === 1 ? tr('Otvoriť bránku', 'Open the garden gate') : tr('Otvoriť bránu', 'Open the gate')}${bell}` };
   }
 
@@ -672,7 +672,7 @@ export class Activities {
   private apePanel(): PanelState | null {
     if (this.ape === null) return null;
     const left = Math.ceil(this.ape);
-    return { title: `🐒 ${tr('Šimpanz', 'Chimpanzee')}`, line: tr(`Odpadneš o ${left} min`, `You pass out in ${left} min`), note: tr('Ujo, ujo! Banány majú v Jednote.', 'Ook, ook! They have bananas at the Jednota.') };
+    return { title: `${tr('Šimpanz', 'Chimpanzee')}`, line: tr(`Odpadneš o ${left} min`, `You pass out in ${left} min`), note: tr('Ujo, ujo! Banány majú v Jednote.', 'Ook, ook! They have bananas at the Jednota.') };
   }
 
   public panel(): PanelState | null {

@@ -2,14 +2,14 @@
 title: "Shooting range"
 type: place
 summary: "Strelnica Gajary by the wood in the east: where it is, what was measured from the air, what is invented, and how shooting there works."
-updated: 2026-12-27
+updated: 2026-12-29
 tracks: [src/world/ShootingRange.ts, src/gameplay/Range.ts, src/gameplay/RangeRules.ts, src/entities/Guns.ts, src/ui/Sights.ts, scripts/build_range.py, scripts/overture.py, scripts/gajary_overture_range.json, public/data/range.json]
 ---
 
 # Shooting range
 
 Wish of the user of 2026-12-27. The range is real: home of the club ŠSK Gajary, whose [website](https://ssk-gajary.webnode.sk/) gives the place as N 48.4677292 E 16.9614092. That is 2.8 km east of the church and 1.7 km beyond the old edge
-of the map, so the world has a third part: x from 1120 to 2960, z from -760 to 800. One gets there by car over the real farm roads (3.6 km from the church), or by fast travel (🎯).
+of the map, so the world has a third part: x from 1120 to 2960, z from -760 to 800. One gets there by car over the real farm roads (3.6 km from the church), or by fast travel.
 
 ## Data
 

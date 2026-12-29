@@ -2,7 +2,7 @@
 title: "Releasing"
 type: guide
 summary: "Every deploy is a release: where changes are written down, how a version is made, how the game shows the changelog, and what to check."
-updated: 2026-12-27
+updated: 2026-12-29
 tracks: [scripts/release.mjs, src/changelog.ts, src/ui/News.ts]
 ---
 

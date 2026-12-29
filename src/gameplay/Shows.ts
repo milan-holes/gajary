@@ -69,7 +69,7 @@ export const STATIONS: Station[] = [
         { on: 'court', who: [NEIGHBOUR, JUDGE], says: 0, said: 'Lebo on mi o šiestej ráno pustil cirkulár!', en: 'Because he started his circular saw at six in the morning!' },
       ] },
       { title: 'HITY ZÁHORIA', en: 'HITS OF ZÁHORIE', shots: [
-        { on: 'party', who: [SINGER, FARMER], says: 0, said: '♪ Na Záhorí dobre je, keď sa víno poleje ♪', en: '♪ Life is good in Záhorie when the wine is flowing free ♪' },
+        { on: 'party', who: [SINGER, FARMER], says: 0, said: 'Na Záhorí dobre je, keď sa víno poleje', en: 'Life is good in Záhorie when the wine is flowing free' },
       ] },
     ],
   },

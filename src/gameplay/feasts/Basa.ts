@@ -80,7 +80,7 @@ export class Basa extends Scene {
       this.host.heal(30);
       this.host.earn(15);
       this.host.sound('done');
-      this.host.banner(tr('ZBOHOM, BASA! 🎻', 'FAREWELL, DOUBLE BASS! 🎻'), tr('Za úprimné slzy máš šišku • + €15', 'A doughnut for your honest tears • + €15'), 3000);
+      this.host.banner(tr('ZBOHOM, BASA!', 'FAREWELL, DOUBLE BASS!'), tr('Za úprimné slzy máš šišku • + €15', 'A doughnut for your honest tears • + €15'), 3000);
     }
     return true;
   }

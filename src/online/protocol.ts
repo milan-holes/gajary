@@ -77,7 +77,7 @@ export interface Stats {
 
 /** Quick phrases instead of free chat: nobody has to moderate them. Slovak, English. */
 export const PHRASES: readonly [string, string][] = [
-  ['Ahoj!', 'Hello!'], ['Poď so mnou!', 'Come with me!'], ['Ideme na pivo? 🍺', 'Beer? 🍺'], ['Dáme preteky! 🚜', 'Let us race! 🚜'], ['Dobrý úder!', 'Good punch!'], ['Prepáč!', 'Sorry!'],
+  ['Ahoj!', 'Hello!'], ['Poď so mnou!', 'Come with me!'], ['Ideme na pivo?', 'Beer?'], ['Dáme preteky!', 'Let us race!'], ['Dobrý úder!', 'Good punch!'], ['Prepáč!', 'Sorry!'],
 ];
 
 const num = (v: unknown, min: number, max: number): number | null => (typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : null);

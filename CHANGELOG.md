@@ -76,6 +76,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - New job: delivering pizza from the Kino to real addresses. The hotter it is, the better the tip.
 - New job: dustman. Drive the bin lorry, take the bins from in front of the houses and empty them.
 - People really dance at parties now: twist, kicks, spins, hand jive and an arm to the sky.
+- The game has a new look: start screen, settings and map like in a proper gangster game, a round radar, a speedometer with a needle and street names on blue signs.
+- The settings can be walked through with the arrow keys as well.
 
 ### Fixed and improved
 

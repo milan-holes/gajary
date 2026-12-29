@@ -1,3 +1,4 @@
+import { rich, stamp } from './Rich';
 import { rank, rankName } from '../gameplay/Standing';
 import type { Estate } from '../gameplay/Home';
 import type { GajaryMapData, MissionDef, MissionStep, MapBounds } from '../types';
@@ -10,15 +11,12 @@ import { tr } from '../i18n';
 import { ICONS, type Icon } from './Icons';
 import { FullMap } from './FullMap';
 import type { Goal, Navigator } from '../gameplay/Navigator';
-import { setSettings, settings, touchOn } from '../settings';
+import { setSettings, settings } from '../settings';
 import { getEnvGoogleMapsApiKey, getGoogleMapsApiKey, setStoredGoogleMapsApiKey } from '../config/mapsKey';
 
 /** Map pixels per metre on the radar, before the sharpness of the screen. */
 const RADAR = 0.56;
 const CLAY = '#a2622f';
-
-/** ` [F]` behind a label, unless the player has no keyboard at hand. */
-const key = (k: string): string => (touchOn() ? '' : ` [${k}]`);
 
 export interface HudCallbacks {
   onStartMission: () => void;
@@ -33,6 +31,24 @@ export interface HudCallbacks {
   /** Places for sale or already bought. */
   estates: () => Estate[];
   findings: () => { x: number; z: number }[];
+}
+
+/** The needle of the speedometer: 0 km/h at the lower left, 160 at the lower right. */
+const dialAngle = (kmh: number): number => -130 + (Math.min(168, kmh) / 160) * 260;
+
+/** Face of the speedometer, after the round instruments of old Škodas (drawn by hand, not measured). Gives back the needle. */
+function drawDial(face: Element): SVGGElement {
+  const out: string[] = ['<circle cx="80" cy="80" r="78" fill="#0c0d0e" stroke="#8f9294" stroke-width="3"/>'];
+  for (let v = 0; v <= 160; v += 10) {
+    const big = v % 20 === 0, a = dialAngle(v);
+    out.push(`<path d="M80 9V${big ? 21 : 16}" stroke="#fff" stroke-width="${big ? 3 : 1.5}" transform="rotate(${a} 80 80)"/>`);
+    if (v % 40 === 0) {
+      const r = (a * Math.PI) / 180;
+      out.push(`<text x="${(80 + Math.sin(r) * 47).toFixed(1)}" y="${(85 - Math.cos(r) * 47).toFixed(1)}" fill="#fff" font-size="16" font-weight="600" text-anchor="middle">${v}</text>`);
+    }
+  }
+  face.innerHTML = `${out.join('')}<g id="speed-needle"><path d="M80 92V18" stroke="#e2401f" stroke-width="4" stroke-linecap="round"/><circle cx="80" cy="80" r="8" fill="#1c1e20" stroke="#5b5e60"/></g>`;
+  return face.querySelector('g')!;
 }
 
 export class HudAndStreetView {
@@ -72,6 +88,8 @@ export class HudAndStreetView {
     headingDeg: 0,
     street: 'Hlavná ulica',
   };
+
+  private readonly dial = drawDial(document.getElementById('speed-dial')!);
 
   constructor(mapData: GajaryMapData, addresses: Addresses, private readonly nav: Navigator, cb: HudCallbacks) {
     this.mapData = mapData;
@@ -115,7 +133,7 @@ export class HudAndStreetView {
   private text(id: string, value: string): void {
     if (this.shown.get(id) === value) return;
     this.shown.set(id, value);
-    this.el(id).textContent = value;
+    rich(this.el(id), value);
   }
 
   private toggle(id: string, hidden: boolean): void {
@@ -143,7 +161,7 @@ export class HudAndStreetView {
 
   /** Scoreboard of the football match. */
   private others: { x: number; z: number; name: string }[] = [];
-  private feast: { x: number; z: number; icon: string; name: string; on: boolean } | null = null;
+  private feast: { x: number; z: number; icon: Icon; name: string; on: boolean } | null = null;
 
   public updateMatch(m: { score: readonly [number, number]; left: number; guests: string } | null): void {
     this.toggle('match-panel', m === null);
@@ -229,8 +247,7 @@ export class HudAndStreetView {
 
   private clockText = '';
 
-  public updateClock(time: string, icon: string): void {
-    const text = `${icon} ${time}${key('T')}`;
+  public updateClock(text: string): void {
     if (text === this.clockText) return;
     this.clockText = text;
     document.getElementById('btn-time')!.textContent = text;
@@ -238,22 +255,21 @@ export class HudAndStreetView {
 
   private weatherText = '';
 
-  public updateWeather(icon: string, auto: boolean): void {
-    const text = `${icon}${auto ? '' : '📌'}${key('M')}`;
+  public updateWeather(icon: Icon, auto: boolean): void {
+    const text = `{${icon}}${auto ? '' : '*'}`;
     if (text === this.weatherText) return;
     this.weatherText = text;
-    document.getElementById('btn-weather')!.textContent = text;
+    rich(document.getElementById('btn-weather')!, text);
   }
 
   /** Shown while the browser has not handed the mouse to the game. */
   public setMouseHint(show: boolean): void {
     document.getElementById('mouse-hint')!.classList.toggle('hidden', !show);
+    document.body.classList.toggle('mouse-free', show);
   }
 
   public updateSatButton(on: boolean): void {
-    const btnSat = this.el('btn-satellite');
-    btnSat.classList.toggle('active', on);
-    btnSat.textContent = (on ? tr('🛰️ Satelit', '🛰️ Satellite') : tr('🌿 Štýl', '🌿 Drawn')) + key('G');
+    this.el('btn-satellite').classList.toggle('active', on);
   }
 
   public isOverlayOpen(): boolean {
@@ -305,8 +321,8 @@ export class HudAndStreetView {
 
   public showBanner(title: string, sub: string, durationMs = 3400): void {
     const el = document.getElementById('center-banner')!;
-    document.getElementById('banner-title')!.textContent = title;
-    document.getElementById('banner-sub')!.textContent = sub;
+    rich(document.getElementById('banner-title')!, title);
+    rich(document.getElementById('banner-sub')!, sub);
     el.classList.remove('hidden');
     if (this.bannerTimeout) window.clearTimeout(this.bannerTimeout);
     this.bannerTimeout = window.setTimeout(() => {
@@ -347,7 +363,7 @@ export class HudAndStreetView {
     /** Other players. */
     others: { x: number; z: number; name: string }[];
     /** What the village celebrates today; `on` while it lasts. */
-    feast: { x: number; z: number; icon: string; name: string; on: boolean } | null;
+    feast: { x: number; z: number; icon: Icon; name: string; on: boolean } | null;
   }): void {
     this.others = opts.others;
     this.feast = opts.feast;
@@ -365,9 +381,9 @@ export class HudAndStreetView {
     };
 
     this.text('player-name', heroName());
-    this.text('cash-display', `€ ${String(Math.floor(opts.cash)).padStart(8, '0')}`);
+    this.text('cash-display', `€${String(Math.floor(opts.cash)).padStart(8, '0')}`);
     const r = rankName(rank(settings.respect)), shift = settings.respect - this.respect;
-    this.text('btn-life', `${r.icon} ${r.text}`);
+    this.text('btn-life', r);
     if (shift) {
       // The village has changed its mind: show it for a moment
       this.respect = settings.respect;
@@ -380,20 +396,22 @@ export class HudAndStreetView {
     this.width('hp-fill', opts.hp);
     this.toggle('car-hp-row', !opts.vehicle);
     this.toggle('speedo-box', !opts.vehicle);
+    this.toggle('vehicle-name', !opts.vehicle);
     if (opts.vehicle) {
       this.width('car-hp-fill', (opts.vehicle.hp / opts.vehicle.spec.maxHp) * 100);
-      this.text('speed-val', String(Math.round(Math.abs(opts.vehicle.speed) * 3.6)));
+      const kmh = Math.abs(opts.vehicle.speed) * 3.6;
+      this.text('speed-val', String(Math.round(kmh)));
+      this.dial.style.transform = `rotate(${dialAngle(kmh).toFixed(1)}deg)`;
       this.text('vehicle-name', vehicleName(opts.vehicle));
     }
     if (this.shown.get('stars') !== String(opts.wantedLevel)) {
       this.shown.set('stars', String(opts.wantedLevel));
       document.querySelectorAll('#wanted-stars .star').forEach((s, idx) => s.classList.toggle('active', idx < opts.wantedLevel));
     }
-    this.text('packages-display', `🏆 ${opts.packagesFound}/${opts.packagesTotal}`);
-    this.text('radio-display', `📻 ${opts.radioName}${key('R')}`);
+    this.text('packages-display', `{trophy} ${opts.packagesFound}/${opts.packagesTotal}`);
+    this.text('radio-display', `{radio} ${opts.radioName}`);
     this.text('street-name', opts.house ? `${opts.street} ${opts.house}` : opts.street);
     this.text('zone-name', opts.zone);
-    this.text('gps-coords', `${opts.lat.toFixed(4)}° N, ${opts.lon.toFixed(4)}° E`);
 
     // Mission panel, or only a button in its place
     this.toggle('mission-box', !settings.missionBox);
@@ -402,20 +420,20 @@ export class HudAndStreetView {
     this.toggle('btn-stop-mission', !opts.mission);
     if (opts.mission && opts.missionStep) {
       const dist = Math.round(Math.hypot(opts.missionStep.x - opts.x, opts.missionStep.z - opts.z));
-      this.text('mission-tag', `${tr('AKTÍVNA MISIA', 'ACTIVE MISSION')} • ${dist} m`);
+      this.text('mission-tag', `${tr('Misia', 'Mission')} • ${dist} m`);
       const seconds = Math.max(0, Math.floor(opts.missionTimeLeft));
-      this.text('btn-show-mission', `🎯 ${dist} m${opts.mission.timeLimit ? ` · ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : ''}`);
+      this.text('btn-show-mission', `{target} ${dist} m${opts.mission.timeLimit ? ` · ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : ''}`);
       this.text('mission-title', opts.mission.title);
       this.text('mission-desc', opts.missionStep.hint);
       this.toggle('mission-timer', !opts.mission.timeLimit);
       if (opts.mission.timeLimit) {
         const left = Math.max(0, Math.floor(opts.missionTimeLeft));
-        this.text('mission-timer', `⏱ ${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`);
+        this.text('mission-timer', `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`);
       }
     } else {
       const { mission, no, of } = opts.offer;
-      this.text('btn-show-mission', '🎯');
-      this.text('mission-tag', tr('VOĽNÁ JAZDA • GAJARY', 'FREE ROAM • GAJARY'));
+      this.text('btn-show-mission', '{target}');
+      this.text('mission-tag', tr('Voľná jazda', 'Free roam'));
       this.text('mission-title', `${tr('Misia', 'Mission')} ${no}/${of}: ${mission.title}`);
       this.text('mission-desc', `${mission.subtitle} ${tr('Alebo sa len tak prejdi po obci.', 'Or just wander about the village.')}`);
       this.toggle('mission-timer', true);
@@ -428,7 +446,7 @@ export class HudAndStreetView {
       const icon = document.getElementById('interaction-icon')!;
       if (opts.interactionIcon && icon.dataset.icon !== opts.interactionIcon) {
         icon.dataset.icon = opts.interactionIcon;
-        icon.innerHTML = ICONS[opts.interactionIcon].draw;
+        icon.innerHTML = ICONS[opts.interactionIcon];
       }
     }
 
@@ -444,10 +462,10 @@ export class HudAndStreetView {
   private showWay(): void {
     const a = this.nav.advice;
     this.el('nav-box').classList.toggle('hidden', a === null);
-    if (a) for (const [id, t] of [['nav-arrow', a.arrow], ['nav-text', a.text], ['nav-place', a.place]]) {
+    if (a) for (const [id, t] of [['nav-arrow', `{${a.arrow}}`], ['nav-text', a.text], ['nav-place', a.place]]) {
       if (this.shown.get(id) === t) continue;
       this.shown.set(id, t);
-      this.el(id).textContent = t;
+      rich(this.el(id), t);
     }
   }
 
@@ -466,27 +484,27 @@ export class HudAndStreetView {
     c.width = Math.ceil((b.maxX - b.minX) * s);
     c.height = Math.ceil((b.maxZ - b.minZ) * s);
     const ctx = c.getContext('2d')!;
-    ctx.fillStyle = '#131d29';
+    ctx.fillStyle = '#1d2122';
     ctx.fillRect(0, 0, c.width, c.height);
     const line = (pts: [number, number][]) => {
       ctx.beginPath();
       pts.forEach(([x, z], i) => (i ? ctx.lineTo((x - b.minX) * s, (z - b.minZ) * s) : ctx.moveTo((x - b.minX) * s, (z - b.minZ) * s)));
     };
-    const areas: Record<string, string> = { pitch_soccer: '#1e6b34', park: '#22543d', playground: '#22543d', cemetery: '#334155', water: '#1f5f8b' };
+    const areas: Record<string, string> = { pitch_soccer: '#3b5a34', park: '#34462f', playground: '#34462f', cemetery: '#44474a', water: '#31586e' };
     for (const a of this.mapData.areas) {
-      ctx.fillStyle = areas[a.kind] ?? 'rgba(71, 85, 105, 0.35)';
+      ctx.fillStyle = areas[a.kind] ?? 'rgba(90, 94, 88, 0.3)';
       line(a.pts);
       ctx.fill();
     }
     for (const h of this.mapData.buildings) {
-      ctx.fillStyle = h.kind === 'church' ? '#eab308' : '#2d3b4e';
+      ctx.fillStyle = h.kind === 'church' ? '#e8e4da' : '#45494b';
       line(h.pts);
       ctx.fill();
     }
     ctx.lineCap = ctx.lineJoin = 'round';
     for (const r of this.mapData.roads) {
       if (r.pts.length < 2) continue;
-      ctx.strokeStyle = /primary|secondary|tertiary/.test(r.type) ? '#e2e8f0' : r.drivable ? '#7c8ea6' : '#475569';
+      ctx.strokeStyle = /primary|secondary|tertiary/.test(r.type) ? '#e4e2da' : r.drivable ? '#9b9c98' : '#5f6261';
       ctx.lineWidth = Math.max(r.drivable ? 1.4 : 0.8, r.width * s);
       line(r.pts);
       ctx.stroke();
@@ -522,7 +540,7 @@ export class HudAndStreetView {
     const cx = w / 2;
     const cy = h / 2;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = '#131d29';
+    ctx.fillStyle = '#1d2122';
     ctx.fillRect(0, 0, w * k, h * k);
     // North-up radar (easy for Gajary locals to recognize their village layout!)
     ctx.drawImage(this.radarMap, Math.round((w * k) / 2 - (px - b.minX) * scale), Math.round((h * k) / 2 - (pz - b.minZ) * scale));
@@ -534,7 +552,7 @@ export class HudAndStreetView {
     const toMY = (wz: number) => ((wz - pz) * scale) / k;
 
     // The way to the chosen address
-    if (this.nav.ahead.length > 1) for (const [colour, width] of [['#4a0f2f', 6], ['#ff5fb0', 3.5]] as const) {
+    if (this.nav.ahead.length > 1) for (const [colour, width] of [['#000000', 6], ['#e8559f', 3.5]] as const) {
       ctx.strokeStyle = colour;
       ctx.lineWidth = width;
       ctx.lineJoin = 'round';
@@ -572,7 +590,7 @@ export class HudAndStreetView {
       let [ox, oy] = [toMX(o.x), toMY(o.z)];
       const far = Math.hypot(ox, oy) / (cx - 9);
       if (far > 1) [ox, oy] = [ox / far, oy / far];
-      ctx.fillStyle = '#e879f9';
+      ctx.fillStyle = '#5aa7e0';
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
@@ -606,20 +624,16 @@ export class HudAndStreetView {
       if (far > 1) [fx, fy] = [fx / far, fy / far];
       ctx.save();
       ctx.translate(fx, fy);
-      ctx.fillStyle = this.feast.on ? '#f59e0b' : 'rgba(15, 23, 42, 0.85)';
+      ctx.fillStyle = this.feast.on ? '#f0c23c' : '#000000';
       ctx.beginPath();
       ctx.arc(0, 0, 9, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '12px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(this.feast.icon, 0, 1);
+      stamp(ctx, this.feast.icon, 0, 0, 14, this.feast.on ? '#000000' : '#ffffff');
       ctx.restore();
     }
 
     // Mission step and the address one is on the way to, at the edge of the radar if they are further away
-    for (const target of [...(this.nav.goal ? [{ ...this.nav.goal, color: '#ec4899' }] : []), ...(step ? [{ x: step.x, z: step.z, color: '#facc15' }] : [])]) {
+    for (const target of [...(this.nav.goal ? [{ ...this.nav.goal, color: '#e8559f' }] : []), ...(step ? [{ x: step.x, z: step.z, color: '#f0c23c' }] : [])]) {
       let tx = toMX(target.x);
       let ty = toMY(target.z);
       const dist = Math.hypot(tx, ty);
@@ -639,9 +653,9 @@ export class HudAndStreetView {
 
     // Player directional triangle at center
     ctx.rotate(Math.PI - yaw);
-    ctx.fillStyle = '#22c55e';
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.6;
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(0, -8);
     ctx.lineTo(6, 7);

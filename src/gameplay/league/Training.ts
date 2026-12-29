@@ -159,7 +159,7 @@ export class Training {
     if (!this.running) return null;
     return this.phase === 'slalom'
       ? { title: tr('TRÉNING — slalom', 'TRAINING — slalom'), line: `${this.gates} / ${CONES} • ${Math.max(0, Math.ceil(this.left))} s`, note: tr('S loptou okolo kužeľov, vždy cez zelený kruh', 'With the ball round the cones, always through the green ring') }
-      : { title: tr('TRÉNING — strely', 'TRAINING — shooting'), line: `⚽ ${this.goals} • ${Math.min(this.shot + 1, SHOTS)} / ${SHOTS}`, note: tr('Drž dlhšie = silnejšia strela. Brankár je náhradník.', 'Hold longer = harder shot. The keeper is a substitute.') };
+      : { title: tr('TRÉNING — strely', 'TRAINING — shooting'), line: `${this.goals} • ${Math.min(this.shot + 1, SHOTS)} / ${SHOTS}`, note: tr('Drž dlhšie = silnejšia strela. Brankár je náhradník.', 'Hold longer = harder shot. The keeper is a substitute.') };
   }
 
   /** What the trainer says at the end. */

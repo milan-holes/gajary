@@ -1,8 +1,10 @@
-/** One element with class and text. Text only, never HTML: names come from other people. */
+import { rich } from './Rich';
+
+/** One element with class and text. Text only, never HTML: names come from other people. Key caps and drawings: see Rich.ts. */
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
   e.className = className;
-  e.textContent = text;
+  if (text) rich(e, text);
   return e;
 }
 

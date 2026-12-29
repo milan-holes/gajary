@@ -301,7 +301,7 @@ export class Podium {
     if (id !== this.playing || !this.name.material.map) {
       const before = this.playing;
       this.change(id, peopled);
-      if (id && id !== before && away < 90) this.host.banner(`🎤 ${BANDS[id].name}`, tr('práve hrajú na pódiu pri spoločenskom dome', 'on the podium by the community hall right now'), 3600);
+      if (id && id !== before && away < 90) this.host.banner(`${BANDS[id].name}`, tr('práve hrajú na pódiu pri spoločenskom dome', 'on the podium by the community hall right now'), 3600);
     }
     this.stale = this.stale.filter((a) => {
       if (a.away) return true;
@@ -404,7 +404,7 @@ export class Podium {
     this.praised = id;
     this.host.earn(25);
     this.host.sound('done');
-    this.host.banner(tr('KRÁĽ PARKETU! 💃', 'KING OF THE DANCE FLOOR! 💃'), tr(`Celé Gajary tlieskajú: ${heroName()} • + €25`, `All of Gajary applauds: ${heroName()} • + €25`), 3200);
+    this.host.banner(tr('KRÁĽ PARKETU!', 'KING OF THE DANCE FLOOR!'), tr(`Celé Gajary tlieskajú: ${heroName()} • + €25`, `All of Gajary applauds: ${heroName()} • + €25`), 3200);
   }
 
   public leave(): void {

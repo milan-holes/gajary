@@ -52,7 +52,7 @@ import { SettingsPanel } from './ui/SettingsPanel';
 import { TouchControls } from './ui/TouchControls';
 import { SpeechBubbles } from './ui/Speech';
 import { GamePanel, type PanelState } from './ui/GamePanel';
-import { ICONS, type Hint, type Icon } from './ui/Icons';
+import { type Hint, type Icon } from './ui/Icons';
 import { CalendarPanel } from './ui/CalendarPanel';
 import { daysUntil, feastNow, feastOn, type Feast } from './gameplay/Calendar';
 import { News } from './ui/News';
@@ -63,6 +63,7 @@ import { OnlinePlay } from './online/OnlinePlay';
 import { ONLINE } from './online/offered';
 import { Mode, type Place } from './online/protocol';
 import { bindAnalytics, track } from './analytics';
+import { drawIcons } from './ui/Rich';
 import { bindReports, type FindingPlace } from './ui/Report';
 import { Survey } from './ui/Survey';
 import { Navigator, type Goal } from './gameplay/Navigator';
@@ -240,6 +241,7 @@ class GtaGajaryGame {
       look: (dx, dy) => this.look(dx * 1.9, dy * 1.7),
       press: (code) => this.started && !this.paused() && this.command(code),
     });
+    drawIcons();
     this.translate();
     this.arrangeControls();
     onSettings((changed) => this.applySettings(changed));
@@ -288,10 +290,10 @@ class GtaGajaryGame {
   private translate(): void {
     translatePage();
     document.querySelectorAll<HTMLElement>('[data-lang]').forEach((b) => b.classList.toggle('active', b.dataset.lang === settings.lang));
-    if (this.ready) document.getElementById('btn-play')!.textContent = tr('▶ HRAŤ GTA: GAJARY', '▶ PLAY GTA: GAJARY');
+    if (this.ready) document.getElementById('btn-play')!.textContent = tr('Hrať', 'Play');
     const invited = invitation(location.search), note = document.getElementById('invite-note')!;
     note.classList.toggle('hidden', !invited);
-    if (invited) note.textContent = `✉️ ${tr('Kamarát ťa pozýva', 'A friend invites you')}: ${tr(...TITLES[invited.game])}. ${tr('Klikni na HRAŤ a pripojíš sa.', 'Press PLAY to join.')}`;
+    if (invited) note.textContent = `${tr('Kamarát ťa pozýva', 'A friend invites you')}: ${tr(...TITLES[invited.game])}. ${tr('Klikni na Hrať a pripojíš sa.', 'Press Play to join.')}`;
     this.touch.translate();
     this.drawPicker();
     this.hud?.refreshTexts();
@@ -382,7 +384,7 @@ class GtaGajaryGame {
       const textures = createTextureBundle();
       this.world = new GajaryWorld(mapData, textures);
       playBtn.removeAttribute('data-en');
-      const progress = (share: number) => (playBtn.textContent = `${tr('NAČÍTAVAM MAPU...', 'LOADING MAP...')} ${Math.round(share * 90)} %`);
+      const progress = (share: number) => (playBtn.textContent = `${tr('Načítavam mapu…', 'Loading the map…')} ${Math.round(share * 90)} %`);
       await this.world.build(progress);
       this.scene.add(this.world.group);
       // Neither ever moves; what is in them still does
@@ -563,7 +565,7 @@ class GtaGajaryGame {
       this.animate();
     } catch (err) {
       playBtn.removeAttribute('data-en');
-      playBtn.textContent = tr('CHYBA NAČÍTANIA MAPY', 'THE MAP DID NOT LOAD');
+      playBtn.textContent = tr('Mapa sa nenačítala', 'The map did not load');
       console.error('Failed to load Gajary map:', err);
     }
   }
@@ -724,7 +726,7 @@ class GtaGajaryGame {
     // The world sorts itself out first: whoever sits in a ride or pulls a lorry has to let go of it
     this.activities.giveUp(true);
     if (feastNow(day, hour) !== f) this.dayNight.jump(daysUntil(f, day, hour), f.from + 0.02);
-    this.fastTravel(f.x, f.z, `${f.icon} ${tr(f.sk, f.en)}`, f.yaw);
+    this.fastTravel(f.x, f.z, `${tr(f.sk, f.en)}`, f.yaw);
     track('feast', { feast: f.id });
   }
 
@@ -900,7 +902,7 @@ class GtaGajaryGame {
   private shotPanel(): PanelState | null {
     if (this.shot === null) return null;
     const k = Math.min(1, this.shot / WINDUP), n = Math.round(k * 10);
-    return { title: `⚽ ${tr('Strela', 'Shot')}`, line: '▰'.repeat(n) + '▱'.repeat(10 - n), note: tr('Pusti a ide to tam, kam sa pozeráš', 'Let go and it flies where you look') };
+    return { title: `${tr('Strela', 'Shot')}`, line: '▰'.repeat(n) + '▱'.repeat(10 - n), note: tr('Pusti a ide to tam, kam sa pozeráš', 'Let go and it flies where you look') };
   }
 
   /** The gun of the tank. Whoever shoots in a village has the police after them. */
@@ -1141,6 +1143,8 @@ class GtaGajaryGame {
     document.addEventListener('pointerlockchange', () => {
       this.hud.setMouseHint(this.started && !touchOn() && document.pointerLockElement !== dom);
     });
+    // Browsers without a promise for the request only say it this way
+    document.addEventListener('pointerlockerror', () => document.body.classList.add('mouse-free'));
     // The view follows the mouse, no button needed. Without pointer lock it still turns while the
     // cursor is over the game itself, just not over a panel.
     window.addEventListener('mousemove', (e) => {
@@ -1295,7 +1299,7 @@ class GtaGajaryGame {
     if (document.pointerLockElement === dom) return;
     // Refused right after Esc or in embedded pages: the view then follows the free cursor instead.
     const asked = dom.requestPointerLock?.() as unknown as Promise<void> | undefined;
-    asked?.catch?.(() => undefined);
+    asked?.catch?.(() => document.body.classList.add('mouse-free'));
   }
 
   private board(v: Vehicle, stop: LineStop): void {
@@ -1402,9 +1406,9 @@ class GtaGajaryGame {
   private fishPanel(): PanelState | null {
     const { fishing } = this;
     if (fishing.phase !== 'fight') return null;
-    const key = touchOn() ? ICONS.reel.sign : '[F]', low = 0.12, high = LIMIT, mid = (low + high) / 2;
+    const key = touchOn() ? '{reel}' : '[F]', low = 0.12, high = LIMIT, mid = (low + high) / 2;
     return {
-      title: `🎣 ${tr('Ryba na háčiku', 'Fish on the hook')}`, line: `${fishing.far.toFixed(1)} m`,
+      title: `${tr('Ryba na háčiku', 'Fish on the hook')}`, line: `${fishing.far.toFixed(1)} m`,
       note: fishing.running ? tr('Ťahá! Pusti a nechaj ju ísť', 'It pulls! Let go and let it run') : `${tr('Drž a navíjaj', 'Hold to wind in')}: ${key}`,
       gauge: { mark: Math.max(-1, Math.min(1, (fishing.tension - mid) / 0.5)), zone: (high - low) / 2 / 0.5, ready: true },
     };
@@ -1431,7 +1435,7 @@ class GtaGajaryGame {
     this.cash += euros;
     this.sound.playPickup();
     const record = this.fishing.caught > 1 && kg === this.fishing.best ? ` • ${tr('REKORD!', 'YOUR BEST!')}` : '';
-    this.hud.showBanner(`🐟 ${tr(species.sk, species.en).toUpperCase()}`, `${weight} • + €${euros}${record}`, 2800);
+    this.hud.showBanner(`${tr(species.sk, species.en).toUpperCase()}`, `${weight} • + €${euros}${record}`, 2800);
   }
 
   /** Out of the boat onto a jetty if there is one, else onto the bank, else into the water. */
@@ -1472,7 +1476,7 @@ class GtaGajaryGame {
       this.lastFoot = { x: to.x, z: to.z };
       this.navigator.stop();
       track('taxi');
-      this.hud.showBanner('BOLT 🚕', `${goal.label} • - €${euros} • ${tr('Päť hviezdičiek!', 'Five stars!')}`, 3000);
+      this.hud.showBanner('BOLT', `${goal.label} • - €${euros} • ${tr('Päť hviezdičiek!', 'Five stars!')}`, 3000);
     });
   }
 
@@ -1537,7 +1541,7 @@ class GtaGajaryGame {
           : nearest.spec.bike ? tr('Drž sa!', 'Hold on!') + (keys ? tr(' W = plyn, Space = brzda', ' W = throttle, Space = brake') : '')
           : nearest.spec.boat ? tr('Hore-dolu Moravou. Čln nemá brzdy.', 'Up and down the Morava. A boat has no brakes.') + (keys ? tr(' W = plyn, S = spiatočka', ' W = throttle, S = reverse') : '')
           : nearest.spec.dirt ? tr('Voľná jazda! Na hline sa kĺže.', 'Free driving! Clay is slippery.') + (keys ? tr(' Space = ručná brzda', ' Space = handbrake') : '')
-          : nearest.tank ? tr('Pohľad = veža.', 'Look = turret.') + (keys ? tr(' [Q] alebo ľavé tlačidlo = výstrel', ' [Q] or left button = fire') : tr(' 💥 = výstrel', ' 💥 = fire'))
+          : nearest.tank ? tr('Pohľad = veža.', 'Look = turret.') + (keys ? tr(' [Q] alebo ľavé tlačidlo = výstrel', ' [Q] or left button = fire') : tr(' {shell} = výstrel', ' {shell} = fire'))
           : nearest.spec.kind === 'bus' ? tr('Dvanásť metrov — pozor v zákrutách', 'Twelve metres long — mind the corners')
           : tr('Plný plyn po Gajaroch!', 'Full throttle through Gajary!') + (keys ? ' [Space = Drift]' : '');
         this.hud.showBanner(vehicleName(nearest), stolen && !nearest.spec.dirt ? `${tr('Ukradnuté!', 'Stolen!')} ${tip}` : tip, nearest.tank ? 4200 : 1900);
@@ -1990,16 +1994,16 @@ class GtaGajaryGame {
     // The hint, and the same thing on the button of the gamepad
     const offer = (use: Icon, text: string): string => {
       this.action = { use, text };
-      return touchOn() ? text : `[F] ${ICONS[use].sign} ${text}`;
+      return touchOn() ? text : `[F] ${text}`;
     };
     if (this.riding) {
       const next = this.bus.nextStop(this.riding)?.name ?? '', off = offer('exit', tr('Vystúpiť', 'Get off'));
       prompt = this.bus.stoppedAt(this.riding) ? `${off}: ${next}`
-        : this.wantsOff ? `🔔 ${tr('Vystupuješ na zastávke', 'Getting off at')} ${next}`
-        : `🚌 ${tr('Ďalšia zastávka', 'Next stop')}: ${next} · ${off}`;
+        : this.wantsOff ? `${tr('Vystupuješ na zastávke', 'Getting off at')} ${next}`
+        : `${tr('Ďalšia zastávka', 'Next stop')}: ${next} · ${off}`;
     } else if (this.activeVehicle) {
       this.action = { use: 'exit', text: tr('Vystúpiť', 'Get out') };
-      if (this.activeVehicle.tank) prompt = this.cannon.loading > 0 ? tr('Nabíjam…', 'Loading…') : `${touchOn() ? '' : '[Q] '}${ICONS.shell.sign} ${tr('Výstrel do červeného kruhu', 'Fire at the red ring')}`;
+      if (this.activeVehicle.tank) prompt = this.cannon.loading > 0 ? tr('Nabíjam…', 'Loading…') : `${touchOn() ? '' : '[Q] '}${tr('Výstrel do červeného kruhu', 'Fire at the red ring')}`;
     }
     else {
       const coach = this.vehicleSystem.busBeside(playerX, playerZ, 2.6);
@@ -2012,31 +2016,31 @@ class GtaGajaryGame {
       const coachSays = this.match.running ? null : this.season.prompt(playerX, playerZ);
       const work = this.match.running || wet ? null : this.jobs.prompt(playerX, playerZ);
       const shoot: Hint = { use: 'ball', text: tr('Strela na bránu', 'Shoot') };
-      const moves = touchOn() ? `⚽ ${tr('Drž = silnejšia strela', 'Hold = harder shot')} · ${tr('krátka aj dlhá prihrávka', 'short and long pass')}` : `[Space] ${tr('Strela (drž = silnejšia)', 'Shoot (hold = harder)')} · [Q] ${tr('Krátka prihrávka', 'Short pass')} · [F] ${tr('Dlhá prihrávka', 'Long pass')} · [L] ${tr('Oblúkom', 'Lob')}`;
+      const moves = touchOn() ? `${tr('Drž = silnejšia strela', 'Hold = harder shot')} · ${tr('krátka aj dlhá prihrávka', 'short and long pass')}` : `[Space] ${tr('Strela (drž = silnejšia)', 'Shoot (hold = harder)')} · [Q] ${tr('Krátka prihrávka', 'Short pass')} · [F] ${tr('Dlhá prihrávka', 'Long pass')} · [L] ${tr('Oblúkom', 'Lob')}`;
       const long: Hint = { use: 'longPass', text: tr('Dlhá prihrávka', 'Long pass') };
       if (this.glory > 0) prompt = offer('party', tr('Osláviť gól', 'Celebrate the goal'));
       else if (this.match.benched) {
         jump = this.season.pressing;
         this.action = jump;
-        if (jump) prompt = touchOn() ? `📣 ${jump.text}` : `[Space] 📣 ${jump.text}`;
+        if (jump) prompt = touchOn() ? `${jump.text}` : `[Space] ${jump.text}`;
       } else if (this.match.running) {
         if (this.withBall(playerX, playerZ)) {
           jump = shoot;
           this.action = long;
           prompt = moves;
-        } else if (this.match.theirs && !this.football.celebrating && this.football.near(playerX, playerZ, 7)) prompt = touchOn() ? `🦵 ${tr('Sklz po lopte', 'Slide for the ball')}` : `[Q] ${tr('Sklz: traf loptu, nie nohy', 'Slide tackle: hit the ball, not the legs')}`;
+        } else if (this.match.theirs && !this.football.celebrating && this.football.near(playerX, playerZ, 7)) prompt = touchOn() ? `${tr('Sklz po lopte', 'Slide for the ball')}` : `[Q] ${tr('Sklz: traf loptu, nie nohy', 'Slide tackle: hit the ball, not the legs')}`;
       } else if (this.match.nearSignUp(playerX, playerZ)) prompt = offer('ball', tr('Zahrať zápas ŠK Gajary – Hostia (3 min)', 'Play the match ŠK Gajary – Guests (3 min)'));
       else if (coachSays) prompt = offer(coachSays.use, coachSays.text);
       else if (work) prompt = offer(work.use, work.text);
       else if (this.fishing.phase === 'bite') prompt = offer('hook', tr('ZABER! Potiahni!', 'A BITE! Pull!'));
-      else if (this.fishing.phase === 'landing') prompt = `🐟 ${tr('Máš ju!', 'Got it!')}`;
+      else if (this.fishing.phase === 'landing') prompt = `${tr('Máš ju!', 'Got it!')}`;
       else if (this.fishing.phase === 'fight') offer('reel', tr('Navíjať', 'Wind in'));
       else if (this.fishing.active) prompt = `${tr('Čakaj na záber…', 'Wait for a bite…')} · ${offer('reel', tr('Zbaliť udicu', 'Reel in'))}`;
       else if (sleeper) prompt = offer('wake', tr('Zobudiť spáča (bude nahnevaný)', 'Wake the sleeper (they will be angry)'));
       else if (this.animals.dogAt(playerX, playerZ)) prompt = offer('dog', tr('Pohladkať psa', 'Pet the dog'));
       else if (here && this.activities.daily.prompt(playerX, playerZ)) prompt = offer(here.use, here.text);
       else if (this.fishingSpot()) prompt = offer('rod', tr('Loviť ryby — alebo sa poď okúpať', 'Go fishing — or have a swim'));
-      else if (wet) prompt = this.playerPeds.swimming ? `🏊 ${touchOn() ? tr('Plávaš — beh = rýchlejšie', 'Swimming — run = faster') : tr('Plávaš — [Shift] rýchlejšie', 'Swimming — [Shift] faster')}` : null;
+      else if (wet) prompt = this.playerPeds.swimming ? `${touchOn() ? tr('Plávaš — beh = rýchlejšie', 'Swimming — run = faster') : tr('Plávaš — [Shift] rýchlejšie', 'Swimming — [Shift] faster')}` : null;
       else if (here) prompt = offer(here.use, here.text);
       else if (standing) prompt = offer('bus', `${tr('Nastúpiť do autobusu 260', 'Board bus 260')} → ${standing.out ? 'Malacky' : 'Garáže'}`);
       else if (this.vehicleSystem.taxiAt(nearCar) && this.fare !== null) prompt = offer('car', `Bolt → ${this.navigator.goal?.label ?? ''} — €${this.fare}`);
@@ -2049,19 +2053,19 @@ class GtaGajaryGame {
       else if (this.opponent()) prompt = this.activities.election.canShake(this.opponent()!) ? offer('hand', tr('Podať ruku voličovi', 'Shake hands with a voter')) : offer('duel', tr('Vyzvať na férovku', 'Challenge to a fair fight'));
       else if (this.playerPeds.wallToClimb(dt)) {
         jump = { use: 'climb', text: tr('Preliezť', 'Climb over') };
-        prompt = touchOn() ? jump.text : `[Space] ${ICONS.climb.sign} ${jump.text}`;
+        prompt = touchOn() ? jump.text : `[Space] ${jump.text}`;
       }
       else {
         const due = this.bus.arrival(playerX, playerZ);
         if (due && due.seconds < 900) {
           const when = due.seconds < 5 ? tr('práve prichádza', 'arriving now') : `${tr('o', 'in')} ${Math.floor(due.seconds / 60)}:${String(Math.floor((due.seconds % 60) / 5) * 5).padStart(2, '0')}`;
-          prompt = `🚏 ${due.name} · 260 → ${due.out ? 'Malacky' : 'Garáže'} · ${when}`;
+          prompt = `${due.name} · 260 → ${due.out ? 'Malacky' : 'Garáže'} · ${when}`;
         }
       }
     }
 
     // In a fight the fists come first, but the button goes on showing what it does
-    if (!this.activeVehicle && !this.riding && !this.match.running && !this.fishing.active && this.playerPeds.underAttack) prompt = `${touchOn() ? '✊ 🦶 ' : `[Q] ${tr('úder', 'punch')} · [L] ${tr('kop', 'kick')} · `}${tr('stoj a kryješ sa — alebo utekaj!', 'stand still to block — or run!')}`;
+    if (!this.activeVehicle && !this.riding && !this.match.running && !this.fishing.active && this.playerPeds.underAttack) prompt = `${touchOn() ? '{fist} {kick} ' : `[Q] ${tr('úder', 'punch')} · [L] ${tr('kop', 'kick')} · `}${tr('stoj a kryješ sa — alebo utekaj!', 'stand still to block — or run!')}`;
 
     for (const sz of this.world.serviceZones) {
       if (Math.hypot(sz.x - playerX, sz.z - playerZ) < sz.radius) {
@@ -2088,7 +2092,7 @@ class GtaGajaryGame {
       }
     }
 
-    if (!this.riding && this.world.roadBlocks.some((b) => Math.hypot(b.x - playerX, b.z - playerZ) < 17)) prompt = `🚧 ${tr('Policajná uzávera — ďalej z Gajár neprejdeš', 'Police roadblock — this is as far as you can go')}`;
+    if (!this.riding && this.world.roadBlocks.some((b) => Math.hypot(b.x - playerX, b.z - playerZ) < 17)) prompt = `${tr('Policajná uzávera — ďalej z Gajár neprejdeš', 'Police roadblock — this is as far as you can go')}`;
     if (this.activities.busy && !this.activeVehicle) {
       prompt = null;
       this.action = this.activities.leaving;
@@ -2140,7 +2144,7 @@ class GtaGajaryGame {
       car ? { x: car.x, y: car.y, z: car.z, yaw: car.yaw + car.steerAngle * 0.15, height: car.spec.bike ? 0.9 : 0.75 } : null
     );
     this.vehicleSystem.setNightLights(this.dayNight.night > 0.35);
-    this.hud.updateClock(this.dayNight.clock(), this.dayNight.icon());
+    this.hud.updateClock(this.dayNight.clock());
     this.calendar.update();
     if (settings.day !== this.dayNight.day) {
       newDay();
@@ -2178,7 +2182,7 @@ class GtaGajaryGame {
       breath: this.playerPeds.breath,
       goal: this.jobs.goal ?? this.activities.goal ?? this.season.target,
       others: this.online.everybody(),
-      feast: !going && this.activities.market.isOpen ? { x: MARKET.x, z: MARKET.z, icon: '🧺', name: tr('Trh', 'Market'), on: true } : going || this.dayNight.hour < today.to ? { x: today.x, z: today.z, icon: today.icon, name: tr(today.sk, today.en), on: going !== null } : null,
+      feast: !going && this.activities.market.isOpen ? { x: MARKET.x, z: MARKET.z, icon: 'basket', name: tr('Trh', 'Market'), on: true } : going || this.dayNight.hour < today.to ? { x: today.x, z: today.z, icon: today.icon, name: tr(today.sk, today.en), on: going !== null } : null,
     });
   }
 

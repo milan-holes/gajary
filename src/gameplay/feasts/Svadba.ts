@@ -157,7 +157,7 @@ export class Svadba extends Scene {
     }
     if (this.act === 'guard' && g.sent === KIDNAP.count && g.thieves.every((t) => t.gone || t.caught)) {
       this.clear();
-      this.reward(tr('NEVESTA ZOSTALA! 👰', 'THE BRIDE HAS STAYED! 👰'), tr('Ženích dýcha, svokra tiež', 'The groom can breathe again, and so can his mother-in-law'), 60, 0, 'wedding');
+      this.reward(tr('NEVESTA ZOSTALA!', 'THE BRIDE HAS STAYED!'), tr('Ženích dýcha, svokra tiež', 'The groom can breathe again, and so can his mother-in-law'), 60, 0, 'wedding');
       this.to(after('guard'));
     }
   }
@@ -185,7 +185,7 @@ export class Svadba extends Scene {
     this.free();
     this.home();
     const nice = d.grace >= 0.6;
-    this.reward(nice ? tr('REDOVÝ AKO VYŠITÝ! 💃', 'A PERFECT DANCE! 💃') : tr(gendered('STÚPIL SI JEJ NA ŠATY', 'STÚPILA SI JEJ NA ŠATY'), 'YOU STEPPED ON HER DRESS'), nice ? tr('Nevesta je zlatá, peniažky sú v zástere', 'The bride is a treasure, the money is in the apron') : tr('Ale minca cinkla a to sa počíta', 'But the coin clinked, and that is what counts'), nice ? 30 : 0, 15, 'wedding');
+    this.reward(nice ? tr('REDOVÝ AKO VYŠITÝ!', 'A PERFECT DANCE!') : tr(gendered('STÚPIL SI JEJ NA ŠATY', 'STÚPILA SI JEJ NA ŠATY'), 'YOU STEPPED ON HER DRESS'), nice ? tr('Nevesta je zlatá, peniažky sú v zástere', 'The bride is a treasure, the money is in the apron') : tr('Ale minca cinkla a to sa počíta', 'But the coin clinked, and that is what counts'), nice ? 30 : 0, 15, 'wedding');
     this.to(after('dance'));
   }
 
@@ -213,9 +213,9 @@ export class Svadba extends Scene {
       this.walk = null;
       this.free();
       Object.assign(u, { act: 'groan', lean: 0, yaw: this.hall.yaw });
-      this.reward(tr('STRÝKO SEDÍ! 🪑', 'THE UNCLE IS SEATED! 🪑'), tr('„Ty si dobrý človek! Kto si?“', '“You are a good person! Who are you?”'), 25, 0, 'wedding');
+      this.reward(tr('STRÝKO SEDÍ!', 'THE UNCLE IS SEATED!'), tr('„Ty si dobrý človek! Kto si?“', '“You are a good person! Who are you?”'), 25, 0, 'wedding');
       this.to(after('uncle'));
-      this.host.banner(tr('STRÝKO SEDÍ! 🪑 + €25', 'THE UNCLE IS SEATED! 🪑 + €25'), tr('Vonku pred sálou už niekto kričí „vaša strana!“', 'Outside in front of the hall somebody is already shouting “your side!”'), 4600);
+      this.host.banner(tr('STRÝKO SEDÍ! + €25', 'THE UNCLE IS SEATED! + €25'), tr('Vonku pred sálou už niekto kričí „vaša strana!“', 'Outside in front of the hall somebody is already shouting “your side!”'), 4600);
     }
   }
 
@@ -267,7 +267,7 @@ export class Svadba extends Scene {
     } else this.host.duel(RIVAL, (won) => {
       if (this.act !== 'brawl') return;
       this.to('over');
-      if (won) this.reward(tr('BEZ BITKY NIE JE SVADBA! 🥊', 'NO WEDDING WITHOUT A FIGHT! 🥊'), tr('Už ste rodina. Ide sa na kapustnicu', 'You are family now. Time for cabbage soup'), 60, 40, 'wedding', 5000);
+      if (won) this.reward(tr('BEZ BITKY NIE JE SVADBA!', 'NO WEDDING WITHOUT A FIGHT!'), tr('Už ste rodina. Ide sa na kapustnicu', 'You are family now. Time for cabbage soup'), 60, 40, 'wedding', 5000);
       else this.host.banner(tr('A UŽ STE RODINA', 'AND NOW YOU ARE FAMILY'), tr('Podal ti ruku aj zmrzlinu na oko. Kapustnica je o polnoci', 'He gave you his hand, and ice cream for your eye. Cabbage soup is at midnight'), 5000);
     });
     return true;
@@ -277,7 +277,7 @@ export class Svadba extends Scene {
     const { offer } = this.ransom!;
     this.ransom = null;
     this.free();
-    this.reward(tr('CESTA JE VOĽNÁ! 💍', 'THE ROAD IS CLEAR! 💍'), tr('Teraz do sály — nevestu treba strážiť', 'Now into the hall — somebody has to guard the bride'), offer, 0, 'wedding', 4600);
+    this.reward(tr('CESTA JE VOĽNÁ!', 'THE ROAD IS CLEAR!'), tr('Teraz do sály — nevestu treba strážiť', 'Now into the hall — somebody has to guard the bride'), offer, 0, 'wedding', 4600);
     this.to(after('rope'));
   }
 
@@ -314,9 +314,9 @@ export class Svadba extends Scene {
   }
 
   public override panel(): PanelState | null {
-    const title = `💍 ${tr('Svadba', 'Wedding')}`;
+    const title = `${tr('Svadba', 'Wedding')}`;
     if (this.ransom) return { title, line: `€${this.ransom.offer}`, note: [tr('„Pustite nás, polievka stydne!“', '“Let us through, the soup is getting cold!”'), tr('„Viac nemám!“', '“That is all I have!”'), tr('„Svokra, požičajte!“', '“Mother-in-law, lend me some!”'), tr('Ženích červenie…', 'The groom is turning red…')][Math.min(3, this.ransom.asked)] };
-    if (this.guard) return { title, line: `🛡️ ${this.guard.stopped} / ${KIDNAP.count}`, note: tr('Dotkni sa ich skôr, než prídu k neveste', 'Touch them before they reach the bride') };
+    if (this.guard) return { title, line: `${this.guard.stopped} / ${KIDNAP.count}`, note: tr('Dotkni sa ich skôr, než prídu k neveste', 'Touch them before they reach the bride') };
     if (this.dance) return { title, line: `${this.dance.hits} / ${this.dance.beats}`, note: tr('Do rytmu!', 'To the beat!'), gauge: this.dance.swing.gauge };
     if (this.walk) return { title, line: `${Math.min(100, Math.round((this.walk.far / UNCLE.far) * 100))} %`, note: tr('Nech nespadne!', 'Do not let him fall!'), gauge: this.walk.steady.gauge };
     return null;

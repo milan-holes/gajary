@@ -144,7 +144,7 @@ export class Easter extends Scene {
   public prompt(x: number, z: number): Hint | null {
     const c = this.at(x, z);
     if (!c) return null;
-    return { use: 'egg', text: c.done ? `${tr('Tu si už bol', 'You have been here')} (${this.visited}/${this.calls.length}) · ${touchOn() ? '🎋' : '[Q] 🎋'} ${tr('Šibať', 'Swish')}` : gendered(tr('Povedať vinš a šibať', 'Say the rhyme and whip'), tr('Nechať sa vyšibať', 'Let them whip you')) };
+    return { use: 'egg', text: c.done ? `${tr('Tu si už bol', 'You have been here')} (${this.visited}/${this.calls.length}) · ${touchOn() ? '{whip}' : '[Q]'} ${tr('Šibať', 'Swish')}` : gendered(tr('Povedať vinš a šibať', 'Say the rhyme and whip'), tr('Nechať sa vyšibať', 'Let them whip you')) };
   }
 
   public use(x: number, z: number): boolean {
@@ -176,7 +176,7 @@ export class Easter extends Scene {
       this.host.banner(tr('OBLIATA A VYŠIBANÁ!', 'DOUSED AND WHIPPED!'), tr(`Budeš zdravá celý rok • + €${COINS} • ${n}/${of}`, `You will be healthy all year • + €${COINS} • ${n}/${of}`), 2800);
     } else {
       if (girl) window.setTimeout(() => this.cast.includes(girl) && this.say(girl, tr('Jaj, to štípe! Na, tu máš vajíčko!', 'Ouch, that stings! Here, have an egg!')), 2600);
-      this.host.banner(tr('MAĽOVANÉ VAJCE 🥚', 'A PAINTED EGG 🥚'), `${n}/${of} • + €${COINS}`, 2400);
+      this.host.banner(tr('MAĽOVANÉ VAJCE', 'A PAINTED EGG'), `${n}/${of} • + €${COINS}`, 2400);
     }
     if (n === of) {
       this.host.earn(ALL);

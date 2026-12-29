@@ -1,3 +1,4 @@
+import type { Icon } from '../ui/Icons';
 import * as THREE from 'three';
 import { feastOn } from '../gameplay/Calendar';
 import { SIGN, type Sky } from '../gameplay/WeatherRules';
@@ -225,11 +226,11 @@ export class DayNight {
     return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   }
 
-  public icon(): string {
+  public icon(): Icon {
     const h = this.sunHour, { sky } = this.weather;
     if (sky === 'rain' || sky === 'snow') return SIGN[sky];
-    if (h < SUNRISE || h > SUNSET + 0.6) return '🌙';
-    return h < 7.5 || h > 18.6 ? '🌅' : SIGN[sky];
+    if (h < SUNRISE || h > SUNSET + 0.6) return 'moon';
+    return h < 7.5 || h > 18.6 ? 'dusk' : SIGN[sky];
   }
 
   /** The hour of a summer day with the light of now. */

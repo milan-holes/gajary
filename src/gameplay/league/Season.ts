@@ -78,7 +78,7 @@ export class Season {
     this.host.earn(euros);
     this.host.sound('done');
     this.host.track('pro_signed');
-    this.host.banner(tr(gendered('SI PROFESIONÁL! ⚽', 'SI PROFESIONÁLKA! ⚽'), 'YOU ARE A PROFESSIONAL! ⚽'), tr(`ŠK Gajary • + €${euros} za podpis • tréning utorok a štvrtok, zápas v nedeľu`, `ŠK Gajary • + €${euros} for signing • training on Tuesday and Thursday, match on Sunday`), 5200);
+    this.host.banner(tr(gendered('SI PROFESIONÁL!', 'SI PROFESIONÁLKA!'), 'YOU ARE A PROFESSIONAL!'), tr(`ŠK Gajary • + €${euros} za podpis • tréning utorok a štvrtok, zápas v nedeľu`, `ŠK Gajary • + €${euros} for signing • training on Tuesday and Thursday, match on Sunday`), 5200);
   }
 
   private quit(): void {
@@ -207,7 +207,7 @@ export class Season {
     this.host.place(at.x, at.z, at.yaw);
     this.host.sound('chime');
     this.staff.speak('coach', tr('Ty! Áno, ty! Rozcvič sa cestou a hraj!', 'You! Yes, you! Warm up on the way and play!'), 4);
-    this.host.banner(tr('IDEŠ NA IHRISKO! 🔁', 'YOU ARE GOING ON! 🔁'), tr('Tréner ťa zavolal. Ukáž mu to!', 'The trainer has called you. Show him!'), 3600);
+    this.host.banner(tr('IDEŠ NA IHRISKO!', 'YOU ARE GOING ON!'), tr('Tréner ťa zavolal. Ukáž mu to!', 'The trainer has called you. Show him!'), 3600);
   }
 
   /** Something happens in the match that the referee has to do with. */
@@ -305,7 +305,7 @@ export class Season {
       else if (n.what === 'sacked') host.banner(tr('KONČÍŠ V KLUBE', 'YOU ARE OUT OF THE CLUB'), tr('Tréner roztrhal zmluvu. Zajtra sa ho môžeš skúsiť spýtať znova.', 'The trainer has torn up the contract. You can try asking him again tomorrow.'), 5200);
       else {
         host.earn(n.euros);
-        host.banner(n.place === 1 ? tr('MAJSTRI! POSTUPUJEME! 🏆', 'CHAMPIONS! WE GO UP! 🏆') : tr('KONIEC SEZÓNY', 'END OF THE SEASON'), tr(`${n.place}. miesto • + €${n.euros} • guláš pre celú dedinu`, `Number ${n.place} • + €${n.euros} • goulash for the whole village`), 6500);
+        host.banner(n.place === 1 ? tr('MAJSTRI! POSTUPUJEME!', 'CHAMPIONS! WE GO UP!') : tr('KONIEC SEZÓNY', 'END OF THE SEASON'), tr(`${n.place}. miesto • + €${n.euros} • guláš pre celú dedinu`, `Number ${n.place} • + €${n.euros} • goulash for the whole village`), 6500);
       }
     }
     this.remind(day, hour);
@@ -319,7 +319,7 @@ export class Season {
     this.reminded = key;
     const name = this.career.opponent(d.round)?.short ?? '';
     this.host.sound('chime');
-    this.host.banner(d.kind === 'match' ? `⚽ ${tr('DNES HRÁŠ', 'YOU PLAY TODAY')}: ${name.toUpperCase()}` : `🏃 ${tr('DNES JE TRÉNING', 'TRAINING TODAY')}`, `${tr(...WEEKDAYS[weekday(day)])} ${clock(d.at)} • ${open ? tr('Tréner čaká pri lavičke — ihrisko je na radare', 'The trainer waits by the bench — the ground is on the radar') : tr('ihrisko ŠK Gajary. A nech ťa nevidím v krčme!', 'ŠK Gajary ground. And do not let me see you in the pub!')}`, 5200);
+    this.host.banner(d.kind === 'match' ? `${tr('DNES HRÁŠ', 'YOU PLAY TODAY')}: ${name.toUpperCase()}` : `${tr('DNES JE TRÉNING', 'TRAINING TODAY')}`, `${tr(...WEEKDAYS[weekday(day)])} ${clock(d.at)} • ${open ? tr('Tréner čaká pri lavičke — ihrisko je na radare', 'The trainer waits by the bench — the ground is on the radar') : tr('ihrisko ŠK Gajary. A nech ťa nevidím v krčme!', 'ŠK Gajary ground. And do not let me see you in the pub!')}`, 5200);
   }
 
   private watch(dt: number): void {
@@ -346,7 +346,7 @@ export class Season {
 
   public panel(): PanelState | null {
     const { score, left } = this.game, s = Math.max(0, Math.ceil(left));
-    if (this.bench) return { title: `🪑 ${tr('Lavička', 'The bench')} · ${tr('povzbudení', 'cheers')}: ${this.bench.cheers}`, line: `Gajary ${score[0]} : ${score[1]} ${this.short} • ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, note: tr('Čakaj, či ťa tréner zavolá. Keď prehrávame, ide to rýchlejšie.', 'Wait for the trainer to call you. It goes faster when we are losing.') };
+    if (this.bench) return { title: `${tr('Lavička', 'The bench')} · ${tr('povzbudení', 'cheers')}: ${this.bench.cheers}`, line: `Gajary ${score[0]} : ${score[1]} ${this.short} • ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, note: tr('Čakaj, či ťa tréner zavolá. Keď prehrávame, ide to rýchlejšie.', 'Wait for the trainer to call you. It goes faster when we are losing.') };
     return this.training.panel();
   }
 

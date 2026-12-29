@@ -81,7 +81,7 @@ export class Zabava extends DailyScene {
       this.host.sound('kiss');
       this.host.heal(40);
       this.host.earn(COURT.pocket);
-      this.host.banner(`❤️ ${who.name}`, tr(`„Mama ti posiela koláče a toto na benzín.“ • ❤️ + 40 • + €${COURT.pocket}`, `“Mum sends you cake, and this for petrol.” • ❤️ + 40 • + €${COURT.pocket}`), 3600);
+      this.host.banner(`${who.name}`, tr(`„Mama ti posiela koláče a toto na benzín.“ • {heart} + 40 • + €${COURT.pocket}`, `“Mum sends you cake, and this for petrol.” • {heart} + 40 • + €${COURT.pocket}`), 3600);
     } else if ((t.dances.get(who.id) ?? 0) >= COURT.dances) this.say(a, tr('Už nevládzem, nohy ma bolia. Zajtra?', 'I cannot any more, my feet hurt. Tomorrow?'));
     else {
       t.dances.set(who.id, (t.dances.get(who.id) ?? 0) + 1);
@@ -109,9 +109,9 @@ export class Zabava extends DailyScene {
     const love = Math.round(settings.love);
     if (invited(this.dating.clock.day)) {
       this.host.sound('done');
-      return this.host.banner(tr('POZVANIE NA OBED! ❤️', 'ASKED HOME FOR LUNCH! ❤️'), tr(`Zajtra ${COURT.from}:00 – ${COURT.to}:00 u rodičov (${who.name}) — dvere budú na radare. Vyzuj sa!`, `Tomorrow ${COURT.from}:00 – ${COURT.to}:00 at ${who.name}’s parents — the door will be on the radar. Shoes off!`), 6000);
+      return this.host.banner(tr('POZVANIE NA OBED!', 'ASKED HOME FOR LUNCH!'), tr(`Zajtra ${COURT.from}:00 – ${COURT.to}:00 u rodičov (${who.name}) — dvere budú na radare. Vyzuj sa!`, `Tomorrow ${COURT.from}:00 – ${COURT.to}:00 at ${who.name}’s parents — the door will be on the radar. Shoes off!`), 6000);
     }
-    this.host.banner(`${points > 0 ? '❤️' : '💢'} ${who.name}: ${love} / 100`, jilted ? tr(`${jilted.name} sa pozerá od baru a nič nehovorí`, `${jilted.name} is watching from the bar and says nothing`) : points > 0 ? tr('Celá sála si šepká', 'The whole hall is whispering') : tr('To bola noha. Moja.', 'That was a foot. Mine.'), 3200);
+    this.host.banner(`${who.name}: ${love} / 100`, jilted ? tr(`${jilted.name} sa pozerá od baru a nič nehovorí`, `${jilted.name} is watching from the bar and says nothing`) : points > 0 ? tr('Celá sála si šepká', 'The whole hall is whispering') : tr('To bola noha. Moja.', 'That was a foot. Mine.'), 3200);
   }
 
   public override heave(): void {
@@ -157,7 +157,7 @@ export class Zabava extends DailyScene {
 
   public override panel(): PanelState | null {
     const d = this.dance;
-    return d && { title: `💃 ${d.who.name}`, line: `${d.steps.hits} / ${d.steps.beats}`, note: tr('Do rytmu!', 'To the beat!'), gauge: d.steps.swing.gauge };
+    return d && { title: `${d.who.name}`, line: `${d.steps.hits} / ${d.steps.beats}`, note: tr('Do rytmu!', 'To the beat!'), gauge: d.steps.swing.gauge };
   }
 
   protected lines(): { who: Actor; text: string }[] {

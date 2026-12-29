@@ -1,3 +1,4 @@
+import { picture, rich } from './Rich';
 import { tr } from '../i18n';
 import { FINDING_KINDS, findingUrl, pictureNames, type FindingKind, type FindingPlace } from './Report';
 import { canSend, sendFinding } from './ReportSender';
@@ -99,7 +100,8 @@ export class Survey {
     const { place, picture } = this;
     if (!place || !picture) return;
     const button = (id: string, text: string, what: () => void, more = '') => {
-      const b = this.node('button', { id, type: 'button', className: `mini-btn ${more}`, textContent: text });
+      const b = this.node('button', { id, type: 'button', className: `mini-btn ${more}` });
+      rich(b, text);
       b.addEventListener('click', what);
       return b;
     };
@@ -114,7 +116,7 @@ export class Survey {
     });
 
     const where = this.node('p', { className: 'app-line', id: 'survey-place' },
-      this.node('strong', { textContent: `📍 ${place.address || place.street}` }), ` • ${place.lat.toFixed(6)}, ${place.lon.toFixed(6)}`, place.building ? ` • ${tr('budova', 'building')} ${place.building}` : '');
+      this.node('strong', { textContent: place.address || place.street }), ` • ${place.lat.toFixed(6)}, ${place.lon.toFixed(6)}`, place.building ? ` • ${tr('budova', 'building')} ${place.building}` : '');
 
     const kinds = this.node('div', { className: 'set-pills' });
     for (const [id, sk, en] of FINDING_KINDS) {
@@ -136,31 +138,31 @@ export class Survey {
     files.addEventListener('change', () => void this.add([...(files.files ?? [])]));
     const photos = this.node('div', { className: 'survey-photos' });
     this.photos.forEach((p, i) => {
-      const drop = button('', '✕', () => {
+      const drop = button('', '{close}', () => {
         this.photos.splice(i, 1);
         this.draw();
       });
       drop.setAttribute('aria-label', tr('Odobrať obrázok', 'Remove the picture'));
       photos.append(this.node('span', {}, this.image(p), drop));
     });
-    if (this.photos.length < PHOTOS) photos.append(button('survey-add', tr('📷 Pridať obrázky', '📷 Add pictures'), () => files.click()));
+    if (this.photos.length < PHOTOS) photos.append(button('survey-add', tr('Pridať obrázky', 'Add pictures'), () => files.click()));
 
     const list = this.node('div', { id: 'survey-list' });
-    const send = button('survey-send', this.sending ? tr('⏳ Odosielam aj s obrázkami…', '⏳ Sending, pictures included…') : this.direct ? tr('📤 Uložiť a odoslať aj s obrázkami', '📤 Save and send with the pictures') : tr('Uložiť a vytvoriť GitHub issue', 'Save and create a GitHub issue'), () => void this.save(true), 'wide go');
+    const send = button('survey-send', this.sending ? tr('Odosielam aj s obrázkami…', 'Sending, pictures included…') : this.direct ? tr('Uložiť a odoslať aj s obrázkami', 'Save and send with the pictures') : tr('Uložiť a vytvoriť GitHub issue', 'Save and create a GitHub issue'), () => void this.save(true), 'wide go');
     send.disabled = this.sending;
     const news = this.node('p', { id: 'survey-news', className: 'app-line' }, this.news?.text ?? '');
     news.setAttribute('role', 'status');
     if (this.news?.url) news.append(' ', this.node('a', { href: this.news.url, target: '_blank', rel: 'noopener', textContent: this.news.url.replace('https://github.com/', '') }));
     this.body.replaceChildren(
       this.node('p', { className: 'app-line', textContent: tr('Ťukni do obrázka presne na to, čo nesedí.', 'Tap in the picture exactly on what is wrong.') }), view, where,
-      button('survey-here', tr('🧍 Radšej miesto, kde stojím', '🧍 Use the place where I stand instead'), () => {
+      button('survey-here', tr('Radšej miesto, kde stojím', 'Use the place where I stand instead'), () => {
         this.pin = null;
         this.place = this.host.stand();
         this.draw();
       }),
       this.node('h4', { textContent: tr('Čo nesedí', 'What is wrong') }), kinds, text, photos, files,
       this.node('p', { className: 'hint', textContent: tr('Na obrázkoch nech nie sú ľudia ani značky áut.', 'Please no people or number plates in the pictures.') }),
-      button('survey-save', tr('💾 Uložiť miesto', '💾 Save the place'), () => void this.save(false), 'wide'),
+      button('survey-save', tr('Uložiť miesto', 'Save the place'), () => void this.save(false), 'wide'),
       send, ...(this.direct ? [this.node('p', { className: 'hint', textContent: tr('Hlásenie aj s obrázkami bude na GitHube verejné.', 'The report and its pictures will be public on GitHub.') })] : []), news, list,
     );
     void this.saved(list, button);
@@ -212,7 +214,7 @@ export class Survey {
     }
     if (send && !direct) this.hand(finding);
     [this.photos, this.text] = [[], ''];
-    this.news = { text: `💾 ${tr('Uložené', 'Saved')}: ${finding.address || finding.street}` };
+    this.news = { text: `${tr('Uložené', 'Saved')}: ${finding.address || finding.street}` };
     if (direct) return this.post(finding);
     if (this.isOpen()) this.draw();
   }
@@ -227,11 +229,11 @@ export class Survey {
     if (made) {
       [f.sent, f.issue] = [true, made.url];
       await store.put(f).catch(() => undefined);
-      this.news = { text: `✅ ${tr('Odoslané aj s obrázkami:', 'Sent with the pictures:')}`, url: made.url };
+      this.news = { text: `${tr('Odoslané aj s obrázkami:', 'Sent with the pictures:')}`, url: made.url };
     } else {
       // From now on by the form, which works without the server
       this.direct = false;
-      this.news = { text: `⚠️ ${tr('Odoslať sa nepodarilo. Miesto je uložené: tlačidlom GitHub pri ňom otvoríš formulár.', 'Sending failed. The place is saved: the GitHub button beside it opens the form.')}` };
+      this.news = { text: `${tr('Odoslať sa nepodarilo. Miesto je uložené: tlačidlom GitHub pri ňom otvoríš formulár.', 'Sending failed. The place is saved: the GitHub button beside it opens the form.')}` };
     }
     if (this.isOpen()) this.draw();
     else this.host.said(made ? tr('HLÁSENIE ODOSLANÉ', 'REPORT SENT') : tr('HLÁSENIE NEODOSLANÉ', 'REPORT NOT SENT'), f.address || f.street);
@@ -261,7 +263,7 @@ export class Survey {
     for (const f of all) {
       const kind = FINDING_KINDS.find(([id]) => id === f.kind)!;
       box.append(this.node('div', { className: 'survey-row' }, ...(f.shot ? [this.image(f.shot)] : []),
-        this.node('div', {}, this.node('strong', { textContent: `${f.sent ? '✅ ' : ''}${f.address || f.street}` }), this.node('span', { textContent: `${tr(kind[1], kind[2])}${f.text ? ` — ${f.text.slice(0, 90)}` : ''}` })),
+        this.node('div', {}, this.node('strong', {}, ...(f.sent ? [picture('done'), ' '] : []), f.address || f.street), this.node('span', { textContent: `${tr(kind[1], kind[2])}${f.text ? ` — ${f.text.slice(0, 90)}` : ''}` })),
         button('', f.issue ? `#${f.issue.split('/').pop()}` : 'GitHub', () => {
           if (f.issue) return void window.open(f.issue, '_blank', 'noopener');
           if (this.direct) return void this.post(f);
@@ -269,11 +271,11 @@ export class Survey {
           this.hand(f);
           void store.put(f).then(() => this.isOpen() && this.draw());
         }),
-        button('', '🧭', () => {
+        button('', '{route}', () => {
           this.close();
           this.host.navigate(f);
         }),
-        button('', '🗑️', () => void store.remove(f.id).then(() => this.isOpen() && this.draw()))));
+        button('', '{trash}', () => void store.remove(f.id).then(() => this.isOpen() && this.draw()))));
     }
   }
 }

@@ -129,7 +129,7 @@ export class Silvester extends Scene {
       if (hour < 24.1) {
         host.sound('bells');
         host.heal(100);
-        host.banner(tr('ŠŤASTNÝ NOVÝ ROK! 🎆', 'HAPPY NEW YEAR! 🎆'), tr('Veľa zdravia, šťastia a dobrého vína!', 'Health, happiness and good wine to all!'), 5200);
+        host.banner(tr('ŠŤASTNÝ NOVÝ ROK!', 'HAPPY NEW YEAR!'), tr('Veľa zdravia, šťastia a dobrého vína!', 'Health, happiness and good wine to all!'), 5200);
       }
     }
     if (!this.cast.length) this.seller = null;
@@ -162,7 +162,7 @@ export class Silvester extends Scene {
     this.host.earn(-WINE);
     this.host.heal(15);
     this.host.sound('drink');
-    this.host.banner(tr('NA ZDRAVIE! 🍷', 'CHEERS! 🍷'), tr('Varené víno zahreje', 'Mulled wine keeps you warm'), 1800);
+    this.host.banner(tr('NA ZDRAVIE!', 'CHEERS!'), tr('Varené víno zahreje', 'Mulled wine keeps you warm'), 1800);
     return true;
   }
 

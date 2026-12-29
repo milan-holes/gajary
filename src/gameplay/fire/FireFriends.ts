@@ -15,7 +15,7 @@ export class FireFriends implements Table {
   constructor(private readonly window: TableWindow, private readonly friends: Friends, private readonly start: () => void, private readonly take: () => void) {}
 
   public get title(): string {
-    return `🚒 ${tr('Požiarny útok s kamarátmi', 'Fire attack with friends')}`;
+    return `${tr('Požiarny útok s kamarátmi', 'Fire attack with friends')}`;
   }
 
   public open(): void {
@@ -99,15 +99,15 @@ export class FireFriends implements Table {
       const list = el('ul', 'invite-people');
       ranking(this.results).forEach((r, i) => {
         const running = this.results.find((q) => q === r)?.running;
-        list.append(el('li', running ? 'waiting' : '', `${running ? '🏃' : ['🏆', '🥈', '🥉', '🚒'][i]} ${r.name} · ${running ? tr('ešte beží', 'still running') : r.time === null ? tr('vzdal to', 'gave up') : `${r.time.toFixed(1)} s`}`));
+        list.append(el('li', running ? 'waiting' : '', `${running ? '' : `${i + 1}. `}${r.name} · ${running ? tr('ešte beží', 'still running') : r.time === null ? tr('vzdal to', 'gave up') : `${r.time.toFixed(1)} s`}`));
       });
       body.append(list);
     }
     if (joining) {
-      body.append(el('p', 'table-wait', waits ? `⏳ ${tr('Čaká sa na ostatných…', 'Waiting for the others…')}` : `⏳ ${tr('Čaká sa na povel kamaráta…', 'Waiting for your friend to give the signal…')}`));
+      body.append(el('p', 'table-wait', waits ? `${tr('Čaká sa na ostatných…', 'Waiting for the others…')}` : `${tr('Čaká sa na povel kamaráta…', 'Waiting for your friend to give the signal…')}`));
       return;
     }
-    if (hosting && hosting.size > 1 && !waits) body.append(button('btn-fire-start', 'mini-btn go wide', `▶ ${tr('Vpred!', 'Go!')}`, () => this.begin()));
+    if (hosting && hosting.size > 1 && !waits) body.append(button('btn-fire-start', 'mini-btn go wide', tr('Vpred!', 'Go!'), () => this.begin()));
     if (!waits || trouble) body.append(inviteBox(this.friends, 'hasici'));
   }
 }

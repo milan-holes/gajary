@@ -8,21 +8,21 @@ const DAYS: FeastId[] = ['maj', 'hody', 'halloween', 'basa'];
 export const marketDay = (day: number): boolean => DAYS.includes(feastOn(day).id);
 export const marketOpen = (day: number, hour: number): boolean => marketDay(day) && hour >= MARKET.from && hour < MARKET.to;
 
-export interface Good { sk: string; en: string; price: number; hp: number; icon: string; colour: number; size: number }
+export interface Good { sk: string; en: string; price: number; hp: number; colour: number; size: number }
 export interface Stall { sign: string; roof: [number, number]; goods: Good[] }
 
 export const STALLS: Stall[] = [
   { sign: 'OVOCIE', roof: [0xc8352c, 0xf4f1e8], goods: [
-    { sk: 'Jablká', en: 'Apples', price: 2, hp: 12, icon: '🍎', colour: 0xc8352c, size: 0.075 }, { sk: 'Hrozno', en: 'Grapes', price: 3, hp: 14, icon: '🍇', colour: 0x5a2f6a, size: 0.05 }, { sk: 'Slivky', en: 'Plums', price: 2, hp: 10, icon: '🟣', colour: 0x3f3f7a, size: 0.055 },
+    { sk: 'Jablká', en: 'Apples', price: 2, hp: 12, colour: 0xc8352c, size: 0.075 }, { sk: 'Hrozno', en: 'Grapes', price: 3, hp: 14, colour: 0x5a2f6a, size: 0.05 }, { sk: 'Slivky', en: 'Plums', price: 2, hp: 10, colour: 0x3f3f7a, size: 0.055 },
   ] },
   { sign: 'ZELENINA', roof: [0x3f7a3a, 0xf4f1e8], goods: [
-    { sk: 'Paradajky', en: 'Tomatoes', price: 2, hp: 12, icon: '🍅', colour: 0xd8402c, size: 0.075 }, { sk: 'Papriky', en: 'Peppers', price: 2, hp: 12, icon: '🫑', colour: 0xe8c83a, size: 0.08 }, { sk: 'Uhorky', en: 'Cucumbers', price: 1, hp: 8, icon: '🥒', colour: 0x4f8a3c, size: 0.065 },
+    { sk: 'Paradajky', en: 'Tomatoes', price: 2, hp: 12, colour: 0xd8402c, size: 0.075 }, { sk: 'Papriky', en: 'Peppers', price: 2, hp: 12, colour: 0xe8c83a, size: 0.08 }, { sk: 'Uhorky', en: 'Cucumbers', price: 1, hp: 8, colour: 0x4f8a3c, size: 0.065 },
   ] },
   { sign: 'ZEMIAKY • CIBUĽA', roof: [0xd9a441, 0xf4f1e8], goods: [
-    { sk: 'Zemiaky', en: 'Potatoes', price: 2, hp: 15, icon: '🥔', colour: 0xb08a55, size: 0.085 }, { sk: 'Cesnak', en: 'Garlic', price: 2, hp: 9, icon: '🧄', colour: 0xeee6d6, size: 0.055 }, { sk: 'Špargľa', en: 'Asparagus', price: 4, hp: 20, icon: '🌱', colour: 0xdfe3b8, size: 0.05 },
+    { sk: 'Zemiaky', en: 'Potatoes', price: 2, hp: 15, colour: 0xb08a55, size: 0.085 }, { sk: 'Cesnak', en: 'Garlic', price: 2, hp: 9, colour: 0xeee6d6, size: 0.055 }, { sk: 'Špargľa', en: 'Asparagus', price: 4, hp: 20, colour: 0xdfe3b8, size: 0.05 },
   ] },
   { sign: 'MED • VAJCIA', roof: [0x2f62a8, 0xf4f1e8], goods: [
-    { sk: 'Med', en: 'Honey', price: 6, hp: 30, icon: '🍯', colour: 0xd98a1c, size: 0.08 }, { sk: 'Domáce vajcia', en: 'Farm eggs', price: 3, hp: 18, icon: '🥚', colour: 0xe0b48a, size: 0.05 }, { sk: 'Tekvica', en: 'Pumpkin', price: 3, hp: 16, icon: '🎃', colour: 0xe07a2c, size: 0.15 },
+    { sk: 'Med', en: 'Honey', price: 6, hp: 30, colour: 0xd98a1c, size: 0.08 }, { sk: 'Domáce vajcia', en: 'Farm eggs', price: 3, hp: 18, colour: 0xe0b48a, size: 0.05 }, { sk: 'Tekvica', en: 'Pumpkin', price: 3, hp: 16, colour: 0xe07a2c, size: 0.15 },
   ] },
 ];
 

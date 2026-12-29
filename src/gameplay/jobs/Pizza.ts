@@ -109,7 +109,7 @@ export class Pizza {
     host.sound('pickup');
     host.track('pizza_start');
     this.next();
-    host.banner(tr('ROZVOZ PIZZE 🍕', 'PIZZA DELIVERY 🍕'), tr(`${this.boxes} krabice sú v kufri. Kým je horúca, dávajú väčšie prepitné!`, `${this.boxes} boxes are in the case. While it is hot, the tips are better!`), 4200);
+    host.banner(tr('ROZVOZ PIZZE', 'PIZZA DELIVERY'), tr(`${this.boxes} krabice sú v kufri. Kým je horúca, dávajú väčšie prepitné!`, `${this.boxes} boxes are in the case. While it is hot, the tips are better!`), 4200);
   }
 
   private fetchMoped(): void {
@@ -125,7 +125,7 @@ export class Pizza {
   private next(): void {
     const o = this.orders[this.done];
     this.under = 0;
-    if (o) this.host.lead({ x: o.x, z: o.z, label: `🍕 ${o.label}`, street: o.street });
+    if (o) this.host.lead({ x: o.x, z: o.z, label: `${o.label}`, street: o.street });
     else this.host.lead({ ...KINO, label: 'Pizzeria Kino' });
   }
 
@@ -168,7 +168,7 @@ export class Pizza {
     host.sound('done');
     host.track('pizza_round');
     this.next();
-    host.banner(tr('VŠETKO DORUČENÉ! 🍕', 'ALL DELIVERED! 🍕'), tr(`Zatiaľ €${this.earned} • ďalšie pizze čakajú v Kine`, `€${this.earned} so far • more pizzas are waiting at Kino`), 4200);
+    host.banner(tr('VŠETKO DORUČENÉ!', 'ALL DELIVERED!'), tr(`Zatiaľ €${this.earned} • ďalšie pizze čakajú v Kine`, `€${this.earned} so far • more pizzas are waiting at Kino`), 4200);
   }
 
   public stop(quiet = false): void {
@@ -215,8 +215,8 @@ export class Pizza {
   public panel(): PanelState | null {
     if (!this.running) return null;
     const o = this.order, h = Math.round(this.heat * 100);
-    return o ? { title: `🍕 ${this.done + 1} / ${this.orders.length} — ${o.label}`, line: `${h > 60 ? '🔥' : h > 0 ? '🌡️' : '🧊'} ${h} %`, note: tr('Pri dverách odovzdaj pizzu. Bicykel, kolobežka či auto — je to na tebe.', 'Hand it over at the door. Bicycle, scooter or car — it is up to you.') }
-      : { title: `🍕 ${tr('Prázdny kufor', 'Empty case')}`, line: `€${this.earned}`, note: tr('Po ďalšie pizze do Kina, alebo šichtu ukonči', 'Back to Kino for more, or end the shift') };
+    return o ? { title: `${this.done + 1} / ${this.orders.length} — ${o.label}`, line: `${tr('Teplota', 'Heat')} ${h} %`, note: tr('Pri dverách odovzdaj pizzu. Bicykel, kolobežka či auto — je to na tebe.', 'Hand it over at the door. Bicycle, scooter or car — it is up to you.') }
+      : { title: `${tr('Prázdny kufor', 'Empty case')}`, line: `€${this.earned}`, note: tr('Po ďalšie pizze do Kina, alebo šichtu ukonči', 'Back to Kino for more, or end the shift') };
   }
 
   public speeches(): Speech[] {

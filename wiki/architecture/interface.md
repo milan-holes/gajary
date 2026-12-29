@@ -1,12 +1,23 @@
 ---
 title: "Interface, touch and languages"
 type: architecture
-summary: "HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys."
+summary: "Look of the interface, HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys."
 updated: 2026-12-29
-tracks: [src/ui/HeroPicker.ts, src/ui/HudAndStreetView.ts, src/ui/SettingsPanel.ts, src/ui/TouchControls.ts, src/ui/Icons.ts, src/ui/RealityCheckOverlay.ts, src/i18n.ts, src/style.css, index.html, src/ui/Report.ts, src/ui/News.ts, src/ui/FullMap.ts, src/ui/MapView.ts, src/ui/CalendarPanel.ts, src/gameplay/Navigator.ts, src/gameplay/Routes.ts, src/ui/Survey.ts, src/ui/SurveyStore.ts, src/ui/ReportSender.ts, api/report.ts, server/report.ts, src/world/Addresses.ts]
+tracks: [src/ui/HeroPicker.ts, src/ui/HudAndStreetView.ts, src/ui/SettingsPanel.ts, src/ui/TouchControls.ts, src/ui/Icons.ts, src/ui/Rich.ts, src/ui/Dom.ts, src/fonts/fonts.css, src/ui/RealityCheckOverlay.ts, src/i18n.ts, src/style.css, index.html, src/ui/Report.ts, src/ui/News.ts, src/ui/FullMap.ts, src/ui/MapView.ts, src/ui/CalendarPanel.ts, src/gameplay/Navigator.ts, src/gameplay/Routes.ts, src/ui/Survey.ts, src/ui/SurveyStore.ts, src/ui/ReportSender.ts, api/report.ts, server/report.ts, src/world/Addresses.ts]
 ---
 
 # Interface, touch and languages
+
+## Look
+
+Wish of the user of 2026-12-29: settings and the rest looked "too AI generated"; take the design from games. The model is the GTA of the San Andreas days, with things from the village in it. Rules for whatever is added:
+
+- **Flat.** Black panels without gradients, glow, blurred glass, rounded cards or pills. Colours are the tokens in `:root` of `style.css`: black, white, enamel blue, red, gold, green. Gold means "now" or a warning, red danger.
+- **Enamel plates:** street names and window titles are white on blue with a white line, like Slovak street signs. The speedometer is a round one with a needle, after old Škodas (drawn by hand, not measured).
+- **Menus are lists:** what is chosen turns white with black writing. Settings have ‹ value › steppers, square switches and flat bars; arrow keys go up, down and through the values. The HUD is hidden behind settings and map.
+- **HUD without boxes:** white writing with a black edge, clock, bars, money and stars at the upper right, round radar at the lower left (upper left on touch). The row of buttons, name, crowns and radio appear only while the mouse is free (`body.mouse-free`) or on touch.
+- **No emoji.** Signs are line drawings of our own in `ICONS`; a test keeps emoji out of `src` and `index.html`. Texts name a sign as `{heart}` and a key as `[F]`; `rich()` in `Rich.ts` turns them into a drawing and a key cap, and everything else stays plain text. `data-ico` does the same in `index.html`, `stamp()` on a canvas.
+- **Fonts:** Barlow Condensed for headings and Barlow Semi Condensed for text (OFL, `src/fonts/OFL-barlow.txt`), with all Slovak letters and shipped with the game.
 
 ## Languages
 
@@ -17,7 +28,7 @@ language follows the browser: Slovak for `sk` and `cs`, else English. Signs in t
 ## Touch and phones
 
 `TouchControls` draws a stick on the left and buttons on the right; dragging anywhere else turns the camera. It appears by itself
-on touch devices and can be switched with 🎮 (setting `touch`: auto, on, off). `body.touch` and `body.touch-device` select the layout in
+on touch devices and can be switched with the gamepad button (setting `touch`: auto, on, off). `body.touch` and `body.touch-device` select the layout in
 `style.css`. Upright, sideways and narrow windows have rules of their own. The game can be [installed and played offline](offline-app.md).
 
 **The use button shows what it does here** (since 2026-12-26; before, it was a door for everything): car, bicycle, bus, rod, beer, gate, bell, dog and so on, a pale hand where there is nothing to do, red when a fish bites.
@@ -36,13 +47,13 @@ there. Once bought it is green. Wish of the user of 2026-12-28; whatever comes t
 
 ## Directions
 
-Wish of the user of 2026-12-27: go to a real address and see the way on the map. A tap, a house from the search or 🧭 beside a place starts it. `Routes` makes a net of all roads of the map (loose ends within 6 m of another road are joined, since the parts come
+Wish of the user of 2026-12-27: go to a real address and see the way on the map. A tap, a house from the search or the arrow beside a place starts it. `Routes` makes a net of all roads of the map (loose ends within 6 m of another road are joined, since the parts come
 from different extracts) and finds the quickest way: footpaths only on foot, field tracks count longer. `Navigator` follows the player, plans anew beyond 24 m from the line or when they get in or out, and says where to turn. The pink line is on
 the radar and the big map, the next turn in a box by the radar, a pink beam at the destination. The tests lead to every one of the addresses; six houses stand 80 to 113 m from any road, deep in their plots, and there the way ends on the street.
 
 ## Noting what differs from reality
 
-Wish of the user of 2026-12-27, for whoever knows the real village. Switched on by the setting `survey`; then 📐 or Y opens a form (`Survey`). The player taps on what is wrong **in the picture of the game**; `spotAt` follows that line of sight to the wall or the ground,
+Wish of the user of 2026-12-27, for whoever knows the real village. Switched on by the setting `survey`; then its button or Y opens a form (`Survey`). The player taps on what is wrong **in the picture of the game**; `spotAt` follows that line of sight to the wall or the ground,
 so the place is exact: metres of the game, latitude and longitude, direction, address, id of the building. A kind, words and up to six pictures come with it.
 
 - Everything stays in this browser (IndexedDB, `SurveyStore`) until the player sends it.
@@ -61,18 +72,18 @@ so the place is exact: metres of the game, latitude and longitude, direction, ad
 ## Parts
 
 - `HudAndStreetView`: radar and full map (drawn once, then reused), money, health, alerts (`showBanner`: a small box in the left column since 2026-12-27, before that large in the middle, where it hid a chase on a phone), fast travel, live Street View panel.
-- The badge under the money shows what the village [thinks](reputation.md#reputation), with a short ▲ or ▼ after a deed; it opens "Ty a dedina".
+- The line under the stars shows what the village [thinks](reputation.md#reputation), with a short ▲ or ▼ after a deed; it opens "Ty a dedina".
 - `SettingsPanel`: everything in [`settings.ts`](rendering-performance.md), in tabs by purpose (game, character, music, graphics, controls, online, app, help); online only when the build offers it.
   Its last lines name the author with a link to LinkedIn.
 - `HeroPicker`: portraits and name of [the player's character](people-and-play.md#the-players-character), on the start screen and in the settings.
 - `RealityCheckOverlay` (key B): puts the camera where a stored [street picture](../sources/street-view.md) was taken and lays the
   picture over the game. Works only with the dev server.
-- The mission box shows the mission on offer with Start and Skip, or the running one with Skip and Stop. ✕ or J hides it (setting `missionBox`, remembered); a small 🎯 button stays and shows distance and time of a running mission. With the mouse caught by the game, use the keys or press Esc first.
-- `Report.ts`: the buttons for a bug or an idea (start screen, 🐞 in the game, settings) open GitHub's form for a new issue in `milan-holes/gajary` with place, coordinates and version filled in. The player submits it there and needs a GitHub account.
+- The mission box shows the mission on offer with Start and Skip, or the running one with Skip and Stop. ✕ or J hides it (setting `missionBox`, remembered); a small button stays and shows distance and time of a running mission. With the mouse caught by the game, use the keys or press Esc first.
+- `Report.ts`: the buttons for a bug or an idea (the beetle in the game, "Pomoc" in the settings, which the start screen leads to) open GitHub's form for a new issue in `milan-holes/gajary` with place, coordinates and version filled in. The player submits it there and needs a GitHub account.
 - A computer window lower than 620 px gets a smaller radar, which used to cover the mission box.
 - `GamePanel` shows the running [minigame](minigames.md); `News` the [list of changes](../guides/releasing.md), with a red dot until it has been opened.
 - The start screen offers playing alone or online with the number of players, and asks about analytics if the build has an id.
-- Today's tradition has a sign on the radar and the full map; 📅 opens the calendar.
+- Today's tradition has a sign on the radar and the full map; its button opens the calendar.
 - Radar and full map show the part of the world the player is in: the village, the land down to the [Morava](../places/morava.md) with the autocross track, or the land by the [shooting range](../places/shooting-range.md). The place to go next, on a race or with a [rumour](minigames.md#gossipers), is a yellow dot.
 - On a phone held sideways `GamePanel` stands under the row of buttons (2026-12-27; before, they covered its numbers).
 - The match panel takes the place of the mission box while a match runs.

@@ -323,10 +323,14 @@ describe('the game', () => {
 
   it('opens the form for a bug and for an idea', async () => {
     const urls = await page.evaluate(() => {
-      for (const kind of ['bug', 'idea']) document.querySelector<HTMLElement>(`[data-report="${kind}"]`)!.click();
+      // The beetle in the game, and both lines in the settings
+      document.querySelector<HTMLElement>('[data-report="bug"]')!.click();
+      document.querySelector<HTMLElement>('.open-settings[data-tab="help"]')!.click();
+      for (const id of ['report-bug', 'report-idea']) document.getElementById(id)!.click();
+      document.getElementById('btn-close-settings')!.click();
       return window.opened;
     });
-    expect(urls).toHaveLength(2);
+    expect(urls).toHaveLength(3);
     for (const u of urls) expect(u).toMatch(/^https:\/\/github\.com\/milan-holes\/gajary\/issues\/new\?/);
   });
 
@@ -385,7 +389,7 @@ describe('the game', () => {
       document.getElementById('btn-close-survey')!.click();
       window.game.command('KeyY');
     });
-    await page.waitForFunction(() => document.getElementById('survey-send')!.textContent.includes('📤'), null, { timeout: 5000 });
+    await page.waitForFunction(() => document.getElementById('survey-send')!.textContent.includes('odoslať aj s obrázkami'), null, { timeout: 5000 });
     await page.setInputFiles('#survey-files', { name: 'dom.png', mimeType: 'image/png', buffer: Buffer.from(picture, 'base64') });
     await page.waitForSelector('.survey-photos img', { timeout: 5000 });
     await page.evaluate(() => document.getElementById('survey-send')!.click());

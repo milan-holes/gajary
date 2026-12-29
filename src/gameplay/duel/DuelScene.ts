@@ -1,3 +1,4 @@
+import { picture, rich } from '../../ui/Rich';
 import * as THREE from 'three';
 import { Humanoid, villagerLook, type Look } from '../../entities/Humanoid';
 import { tr } from '../../i18n';
@@ -112,9 +113,9 @@ export class DuelScene {
     }
     this.sides[0].name.textContent = me.name;
     this.sides[1].name.textContent = foe.name;
-    document.getElementById('duel-keys')!.textContent = touchOn()
+    rich(document.getElementById('duel-keys')!, touchOn()
       ? tr('Dozadu = kryt · dole + úder = hák · dole + kop = podrazenie', 'Back = block · down + punch = uppercut · down + kick = sweep')
-      : tr('[A][D] pohyb, dozadu = kryt · [W] skok · [S] podrep · [Q] úder · [L] kop · [S]+[Q] hák · [S]+[L] podrazenie · [F] špeciál · [X] vzdať', '[A][D] move, back = block · [W] jump · [S] duck · [Q] punch · [L] kick · [S]+[Q] uppercut · [S]+[L] sweep · [F] special · [X] give up');
+      : tr('[A][D] pohyb, dozadu = kryt · [W] skok · [S] podrep · [Q] úder · [L] kop · [S]+[Q] hák · [S]+[L] podrazenie · [F] špeciál · [X] vzdať', '[A][D] move, back = block · [W] jump · [S] duck · [Q] punch · [L] kick · [S]+[Q] uppercut · [S]+[L] sweep · [F] special · [X] give up'));
     this.hud.classList.remove('hidden');
     document.body.classList.add('dueling');
   }
@@ -235,8 +236,7 @@ export class DuelScene {
       s.hp.style.transform = s.late.style.transform = hp;
       (s.power.firstElementChild as HTMLElement).style.transform = `scaleX(${d.power / FULL})`;
       s.power.classList.toggle('full', d.power >= POWER);
-      const wins = '🏆'.repeat(d.wins);
-      if (s.wins.textContent !== wins) s.wins.textContent = wins;
+      if (s.wins.childElementCount !== d.wins) s.wins.replaceChildren(...Array.from({ length: d.wins }, () => picture('trophy')));
     });
     const hot = duel.phase === 'over' || duel.both.some((d) => d.hp < 25);
     this.crowd.forEach((b, i) => {

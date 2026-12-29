@@ -1,3 +1,4 @@
+import { rich } from '../ui/Rich';
 import { tr } from '../i18n';
 import { onSettings, setSettings, settings } from '../settings';
 import type { Rival, Speech } from '../entities/PlayerAndPeds';
@@ -56,7 +57,7 @@ export class OnlinePlay {
         const from = this.others?.place(by);
         if (from) this.me?.struck(from, move, by);
       },
-      out: (id, by) => this.note(`👊 ${this.nameOf(by)} → ${this.nameOf(id)}`),
+      out: (id, by) => this.note(`${this.nameOf(by)} → ${this.nameOf(id)}`),
       say: (id, n) => this.others?.say(id, this.phrase(n)),
     });
     document.querySelectorAll<HTMLElement>('[data-online]').forEach((b) => b.addEventListener('click', () => setSettings({ online: b.dataset.online === 'on' })));
@@ -115,7 +116,7 @@ export class OnlinePlay {
 
   private note(text: string): void {
     const e = document.createElement('div');
-    e.textContent = text;
+    rich(e, text);
     this.feed.appendChild(e);
     while (this.feed.children.length > 4) this.feed.firstChild!.remove();
     window.setTimeout(() => e.remove(), 6000);
@@ -173,7 +174,7 @@ export class OnlinePlay {
       row.className = 'set-row player-row';
       name.textContent = `${o.name}${at ? ` · ${Math.round(Math.hypot(o.x - at.x, o.z - at.z))} m` : ''}`;
       row.appendChild(name);
-      button(row, tr('📍 Ísť tam', '📍 Go there'), () => {
+      button(row, tr('Ísť tam', 'Go there'), () => {
         this.close();
         this.me?.travel(o.x, o.z, o.name);
       });

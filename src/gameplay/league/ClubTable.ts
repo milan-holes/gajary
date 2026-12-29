@@ -28,7 +28,7 @@ export class ClubTable implements Table {
   constructor(private readonly window: TableWindow, private readonly career: Career, private readonly ports: Ports) {}
 
   public get title(): string {
-    return '⚽ ŠK Gajary';
+    return 'ŠK Gajary';
   }
 
   public open(): void {
@@ -46,7 +46,7 @@ export class ClubTable implements Table {
     if (career.signed) this.contract(body);
     else body.append(
       el('p', 'table-rules', tr('Tréner: „Potrebujem niekoho, kto trafí bránu. Zápas každú nedeľu, tréning v utorok a štvrtok o šiestej. Plat za každý zápas. A žiadne pivo deň predtým!“', 'Trainer: “I need somebody who can hit the goal. A match every Sunday, training on Tuesday and Thursday at six. Paid for every match. And no beer the day before!”')),
-      button('btn-pro', 'mini-btn wide go', this.ports.here() ? `✍️ ${tr('Podpísať zmluvu profesionála', 'Sign a professional contract')}` : tr('Zmluvu podpíšeš u trénera pri lavičke na ihrisku', 'You sign the contract with the trainer by the bench at the ground'), () => { this.ports.sign(); this.show = 'ours'; this.window.draw(); }, !this.ports.here()));
+      button('btn-pro', 'mini-btn wide go', this.ports.here() ? `${tr('Podpísať zmluvu profesionála', 'Sign a professional contract')}` : tr('Zmluvu podpíšeš u trénera pri lavičke na ihrisku', 'You sign the contract with the trainer by the bench at the ground'), () => { this.ports.sign(); this.show = 'ours'; this.window.draw(); }, !this.ports.here()));
     body.append(choice('league', tr('Tabuľka', 'Table'), [{ value: 'ours', text: tr('Tvoja sezóna', 'Your season') }, { value: 'real', text: tr('Skutočná liga', 'The real league') }], this.show, (v) => { this.show = v; this.window.draw(); }));
     if (this.show === 'ours') this.ours(body);
     else this.real(body);
@@ -56,12 +56,12 @@ export class ClubTable implements Table {
     const { career, ports } = this, { day, hour } = ports.now(), d = career.next(day, hour), open = career.open(day, hour), bar = el('div', 'trust-bar'), fill = el('i');
     fill.style.width = `${settings.trust}%`;
     bar.append(fill);
-    body.append(el('p', 'league-trust', `${tr('Dôvera trénera', 'Trust of the trainer')}: ${settings.trust} % · ⚽ ${settings.proGoals}`), bar);
+    body.append(el('p', 'league-trust', `${tr('Dôvera trénera', 'Trust of the trainer')}: ${settings.trust} % · ${settings.proGoals}`), bar);
     if (d) {
       const rival = d.kind === 'match' ? career.opponent(d.round) : null, days = d.day - day;
       body.append(el('p', 'table-rules', `${rival ? `${d.round + 1}. ${tr('kolo', 'round')}: ŠK Gajary – ${rival.name}` : tr('Tréning', 'Training')} · ${tr(...WEEKDAYS[weekday(d.day)])} ${clock(d.at)}${days ? ` (${days === 1 ? tr('zajtra', 'tomorrow') : tr(`o ${days} ${days < 5 ? 'dni' : 'dní'}`, `in ${days} days`)})` : ` (${tr('dnes', 'today')})`}`));
-      if (open) body.append(button('btn-duty', 'mini-btn wide go', !ports.here() ? tr('Tréner čaká na ihrisku!', 'The trainer is waiting at the ground!') : d.kind === 'match' ? `⚽ ${tr('Nastúpiť na zápas', 'Play the match')}` : `🏃 ${tr('Začať tréning', 'Start training')}`, () => { this.window.close(); ports.begin(d); }, !ports.here()));
-      else body.append(button('btn-wait', 'mini-btn wide', `⏩ ${d.kind === 'match' ? tr('Počkať do zápasu', 'Wait for the match') : tr('Počkať do tréningu', 'Wait for the training')}`, () => { this.window.close(); ports.wait(d); }, !ports.here()));
+      if (open) body.append(button('btn-duty', 'mini-btn wide go', !ports.here() ? tr('Tréner čaká na ihrisku!', 'The trainer is waiting at the ground!') : d.kind === 'match' ? `${tr('Nastúpiť na zápas', 'Play the match')}` : `${tr('Začať tréning', 'Start training')}`, () => { this.window.close(); ports.begin(d); }, !ports.here()));
+      else body.append(button('btn-wait', 'mini-btn wide', `${d.kind === 'match' ? tr('Počkať do zápasu', 'Wait for the match') : tr('Počkať do tréningu', 'Wait for the training')}`, () => { this.window.close(); ports.wait(d); }, !ports.here()));
     }
     body.append(button('btn-quit-club', `mini-btn wide${this.sure ? ' danger' : ''}`, this.sure ? tr('Naozaj odísť z klubu?', 'Really leave the club?') : tr('Rozviazať zmluvu', 'End the contract'), () => {
       if (this.sure) ports.quit();

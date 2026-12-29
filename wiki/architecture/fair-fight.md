@@ -2,7 +2,7 @@
 title: "Na férovku"
 type: architecture
 summary: "The fight one against one seen from the side: how it starts, blows and combos, opponents, camera, and what stands still meanwhile."
-updated: 2026-12-27
+updated: 2026-12-29
 tracks: [src/gameplay/duel/*.ts, src/gameplay/daily/Challengers.ts]
 ---
 

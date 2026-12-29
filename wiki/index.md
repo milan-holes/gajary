@@ -15,7 +15,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Bus line 260](architecture/bus-line-260.md): The red Arriva bus Gajary - Malacky: real stops and streets, the closed driving path, riding along, stopping for people, overtaking, and what is simplified.
 - [Na férovku](architecture/fair-fight.md): The fight one against one seen from the side: how it starts, blows and combos, opponents, camera, and what stands still meanwhile.
 - [Professional footballer and the league](architecture/football-career.md): Contract with ŠK Gajary, Sunday matches against the real clubs of the VII. liga, training, bench after drinking, and how the real table is fetched.
-- [Interface, touch and languages](architecture/interface.md): HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys.
+- [Interface, touch and languages](architecture/interface.md): Look of the interface, HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys.
 - [Jobs: pizza and refuse](architecture/jobs.md): Two jobs one can start and stop at any time: pizza from the Kino on a moped, and emptying real households' bins into a bin lorry.
 - [Minigames, beer, gates and gossipers](architecture/minigames.md): Last beer standing, Need for Tractor, autocross, drinking and blurred vision, gates that open, doorbells, and the old ladies on the benches.
 - [Swimming, fishing and animals](architecture/nature.md): Ponds one can swim and fish in, fish, stray dogs, chickens, pigeons, swallows and ducks, and the wild animals of the woods: rules, places, drawing cost, and what is invented.

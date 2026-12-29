@@ -59,7 +59,7 @@ export class ChessTable implements Table {
   constructor(private readonly window: TableWindow, private readonly friends: Friends, private readonly host: PubHost) {}
 
   public get title(): string {
-    return `♟️ ${tr('Šach U Čermáka', 'Chess at U Čermáka')}`;
+    return `${tr('Šach U Čermáka', 'Chess at U Čermáka')}`;
   }
 
   private get me(): number {
@@ -182,14 +182,14 @@ export class ChessTable implements Table {
   public draw(body: HTMLElement): void {
     if (this.said) return this.drawGame(body);
     if (this.friends.joining) {
-      body.append(el('p', 'table-wait', `⏳ ${tr('Sedíš pri šachovnici. Čaká sa, kým kamarát začne…', 'You are at the board. Waiting for your friend to begin…')}`));
+      body.append(el('p', 'table-wait', `${tr('Sedíš pri šachovnici. Čaká sa, kým kamarát začne…', 'You are at the board. Waiting for your friend to begin…')}`));
       return;
     }
     const friend = this.friends.hosting?.people[1];
     body.append(
       ...(friend ? [] : [choice('chess-level', tr('Súper', 'Opponent'), LEVELS.map((l, i) => ({ value: i, text: `${tr(l.sk, l.en)} · €${PRIZE[i]}` })), this.level, (n) => { this.level = n; this.window.draw(); })]),
-      choice('chess-colour', tr('Hráš', 'You play'), [{ value: 'white', text: `♔ ${tr('biele', 'white')}` }, { value: 'black', text: `♚ ${tr('čierne', 'black')}` }], this.colour, (c) => { this.colour = c; this.window.draw(); }),
-      button('btn-chess', 'mini-btn wide go', friend ? `♟️ ${tr('Hrať proti', 'Play against')}: ${friend.name}` : `♟️ ${tr('Hrať', 'Play')}`, () => this.begin(), this.friends.hosting !== null && !friend),
+      choice('chess-colour', tr('Hráš', 'You play'), [{ value: 'white', text: `${tr('biele', 'white')}` }, { value: 'black', text: `${tr('čierne', 'black')}` }], this.colour, (c) => { this.colour = c; this.window.draw(); }),
+      button('btn-chess', 'mini-btn wide go', friend ? `${tr('Hrať proti', 'Play against')}: ${friend.name}` : `${tr('Hrať', 'Play')}`, () => this.begin(), this.friends.hosting !== null && !friend),
       inviteBox(this.friends, 'sach'),
     );
   }
@@ -230,7 +230,7 @@ export class ChessTable implements Table {
       if (this.paid) left.append(el('p', 'table-prize', `+ €${PRIZE[this.level]}`));
       if (this.friends.joining) left.append(el('p', 'hint', tr('Ďalšiu partiu začne kamarát', 'Your friend starts the next game')));
       else left.append(button('btn-again', 'mini-btn wide go', tr('Ešte jednu partiu', 'Another game'), () => { this.reset(); this.friends.hosting?.unlock(); this.window.draw(); }));
-    } else left.append(button('btn-give-up', 'mini-btn wide', `🏳️ ${tr('Vzdať partiu', 'Give up')}`, () => (this.friends.joining ? this.friends.joining.send({ giveUp: true }) : this.giveUp(0))));
+    } else left.append(button('btn-give-up', 'mini-btn wide', `${tr('Vzdať partiu', 'Give up')}`, () => (this.friends.joining ? this.friends.joining.send({ giveUp: true }) : this.giveUp(0))));
     const both = el('div', 'chess-table');
     both.append(board, left);
     body.append(both);

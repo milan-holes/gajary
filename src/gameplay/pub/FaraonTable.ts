@@ -45,7 +45,7 @@ export class FaraonTable implements Table {
   constructor(private readonly window: TableWindow, private readonly friends: Friends, private readonly host: PubHost) {}
 
   public get title(): string {
-    return `🃏 ${tr('Faraón U Čermáka', 'Faraón at U Čermáka')}`;
+    return `${tr('Faraón U Čermáka', 'Faraón at U Čermáka')}`;
   }
 
   /** As the guest of a friend: everything comes from there. */
@@ -160,7 +160,7 @@ export class FaraonTable implements Table {
   public draw(body: HTMLElement): void {
     if (this.view) return this.drawGame(body, this.view);
     if (this.friends.joining) {
-      body.append(el('p', 'table-wait', `⏳ ${tr('Sedíš pri stole. Čaká sa, kým kamarát rozdá…', 'You are at the table. Waiting for your friend to deal…')}`), el('p', 'hint', this.friends.joining.people.map((p) => p.name).join(' · ')));
+      body.append(el('p', 'table-wait', `${tr('Sedíš pri stole. Čaká sa, kým kamarát rozdá…', 'You are at the table. Waiting for your friend to deal…')}`), el('p', 'hint', this.friends.joining.people.map((p) => p.name).join(' · ')));
       return;
     }
     const room = this.friends.hosting, friends = (room?.people.length ?? 1) - 1, most = 3 - friends;
@@ -171,7 +171,7 @@ export class FaraonTable implements Table {
       el('p', 'table-rules', tr('Začínaš s 5 kartami. Prilož rovnakú farbu alebo hodnotu, inak ťaháš. Kto ostane posledný s kartami, dostane v ďalšom kole o jednu menej. Bez kariet si von.', 'You start with 5 cards. Match the suit or the rank, or draw. Whoever is last to hold cards gets one card fewer in the next round. With none left you are out.')),
       rules(),
       choice('faraon-bots', tr('Štamgasti', 'Regulars'), Array.from({ length: most - least + 1 }, (_, i) => ({ value: i + least, text: String(i + least) })), this.bots, (n) => { this.bots = n; this.window.draw(); }),
-      button('btn-deal', 'mini-btn wide go', friends ? `🃏 ${tr('Rozdať', 'Deal')}` : `🃏 ${tr('Rozdať', 'Deal')} (${tr('vklad', 'stake')} €${STAKE})`, () => this.begin(), room !== null && !friends && !this.bots),
+      button('btn-deal', 'mini-btn wide go', friends ? `${tr('Rozdať', 'Deal')}` : `${tr('Rozdať', 'Deal')} (${tr('vklad', 'stake')} €${STAKE})`, () => this.begin(), room !== null && !friends && !this.bots),
       inviteBox(this.friends, 'faraon'),
     );
   }
@@ -202,7 +202,7 @@ export class FaraonTable implements Table {
       p.append(el('b', '', this.who(i)));
       const backs = el('span', 'backs');
       for (let c = 0; c < Math.min(v.counts[i], 9); c++) backs.append(el('i'));
-      p.append(backs, el('small', '', v.limits[i] ? `${v.counts[i]} 🂠 · ${tr('rozdáva sa', 'dealt')} ${v.limits[i]}` : tr('von z hry', 'out')));
+      p.append(backs, el('small', '', v.limits[i] ? `${v.counts[i]} · ${tr('rozdáva sa', 'dealt')} ${v.limits[i]}` : tr('von z hry', 'out')));
       others.append(p);
     }
     const middle = el('div', 'faraon-middle'), pile = el('div', 'card');
@@ -214,7 +214,7 @@ export class FaraonTable implements Table {
     deck.append(el('span', '', turn ? what : String(v.deck)));
     deck.setAttribute('aria-label', what);
     const suit = el('div', 'faraon-suit');
-    suit.innerHTML = v.suit === null ? '✳️' : suitSign(v.suit);
+    suit.innerHTML = v.suit === null ? '?' : suitSign(v.suit);
     suit.append(el('small', '', v.suit === null ? tr('čokoľvek', 'anything') : suitName(v.suit)));
     middle.append(deck, pile, suit);
     const log = el('div', 'faraon-log');

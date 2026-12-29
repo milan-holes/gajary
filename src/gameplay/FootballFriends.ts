@@ -46,7 +46,7 @@ export class FootballFriends implements Table {
   constructor(private readonly window: TableWindow, private readonly friends: Friends, private readonly match: FootballMatch, private readonly ball: Football, private readonly host: PitchHost) {}
 
   public get title(): string {
-    return `⚽ ${tr('Zápas ŠK Gajary – Hostia', 'Match ŠK Gajary – Guests')}`;
+    return `${tr('Zápas ŠK Gajary – Hostia', 'Match ŠK Gajary – Guests')}`;
   }
 
   /** Pass on to the friends what happens on the pitch. */
@@ -61,12 +61,12 @@ export class FootballFriends implements Table {
   public draw(body: HTMLElement): void {
     const room = this.friends.hosting, others = (room?.people.length ?? 1) - 1;
     body.append(el('p', 'table-rules', tr('Tri minúty na skutočnom ihrisku. Zvyšok oboch mužstiev hrá počítač.', 'Three minutes on the real pitch. The computer plays the rest of both teams.')));
-    if (!room) body.append(button('btn-match', 'mini-btn wide go', `⚽ ${tr('Hrať za ŠK Gajary', 'Play for ŠK Gajary')}`, () => this.begin()));
+    if (!room) body.append(button('btn-match', 'mini-btn wide go', `${tr('Hrať za ŠK Gajary', 'Play for ŠK Gajary')}`, () => this.begin()));
     body.append(inviteBox(this.friends, 'futbal'));
     if (!room) return;
     body.append(
-      choice('match-side', tr('Hráte', 'You play'), [{ value: 'against', text: `⚔️ ${tr('proti sebe', 'against each other')}` }, { value: 'together', text: `🤝 ${tr('spolu za Gajary', 'together for Gajary')}` }], this.together ? 'together' : 'against', (v) => { this.together = v === 'together'; this.window.draw(); }),
-      button('btn-match', 'mini-btn wide go', `⚽ ${tr('Začať zápas', 'Kick off')}`, () => this.begin(), !others),
+      choice('match-side', tr('Hráte', 'You play'), [{ value: 'against', text: `${tr('proti sebe', 'against each other')}` }, { value: 'together', text: `${tr('spolu za Gajary', 'together for Gajary')}` }], this.together ? 'together' : 'against', (v) => { this.together = v === 'together'; this.window.draw(); }),
+      button('btn-match', 'mini-btn wide go', `${tr('Začať zápas', 'Kick off')}`, () => this.begin(), !others),
     );
   }
 

@@ -102,7 +102,7 @@ export class Winter {
     if (!this.skating) {
       this.wear();
       this.host.sound('lace');
-      this.host.banner(tr('KORČULE OBUTÉ ⛸️', 'SKATES ON ⛸️'), touchOn() ? tr('Beh = rýchlejšie. Na klzisku si zahráš hokej.', 'Run = faster. On the rink you can play hockey.') : tr('[Shift] = rýchlejšie. Na klzisku si zahráš hokej.', '[Shift] = faster. On the rink you can play hockey.'), 2800);
+      this.host.banner(tr('KORČULE OBUTÉ', 'SKATES ON'), touchOn() ? tr('Beh = rýchlejšie. Na klzisku si zahráš hokej.', 'Run = faster. On the rink you can play hockey.') : tr('[Shift] = rýchlejšie. Na klzisku si zahráš hokej.', '[Shift] = faster. On the rink you can play hockey.'), 2800);
       return true;
     }
     const rink = this.rinkAt(x, z);
@@ -117,7 +117,7 @@ export class Winter {
     this.peds.figure.root.add(this.stick);
     this.peds.skates = { armed: true };
     this.host.track('hockey_start');
-    this.host.banner(`${tr('HOKEJ', 'HOCKEY')} 🏒 GAJARY – ${tr('HOSTIA', 'GUESTS')}`, touchOn() ? tr('Drž skok = tvrdšia strela, päsť = prihrávka.', 'Hold jump = harder shot, fist = pass.') : tr('[Space] strela (drž = tvrdšia), [Q] prihrávka, [Shift] rýchlejšie, [X] koniec.', '[Space] shoot (hold = harder), [Q] pass, [Shift] faster, [X] give up.'), 4200);
+    this.host.banner(`${tr('HOKEJ', 'HOCKEY')} GAJARY – ${tr('HOSTIA', 'GUESTS')}`, touchOn() ? tr('Drž skok = tvrdšia strela, päsť = prihrávka.', 'Hold jump = harder shot, fist = pass.') : tr('[Space] strela (drž = tvrdšia), [Q] prihrávka, [Shift] rýchlejšie, [X] koniec.', '[Space] shoot (hold = harder), [Q] pass, [Shift] faster, [X] give up.'), 4200);
     return true;
   }
 
@@ -204,7 +204,7 @@ export class Winter {
     if (!g) return null;
     const left = Math.max(0, Math.ceil(g.left)), n = this.drawn === null ? 0 : Math.round(Math.min(1, this.drawn / DRAW) * 10);
     return {
-      title: `🏒 Gajary ${g.score[0]} : ${g.score[1]} ${tr('Hostia', 'Guests')}`, line: this.drawn === null ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '▰'.repeat(n) + '▱'.repeat(10 - n),
+      title: `Gajary ${g.score[0]} : ${g.score[1]} ${tr('Hostia', 'Guests')}`, line: this.drawn === null ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '▰'.repeat(n) + '▱'.repeat(10 - n),
       note: g.held ? (touchOn() ? tr('Drž skok a pusti: strela', 'Hold jump and let go: shot') : tr('[Space] strela • [Q] prihrávka', '[Space] shoot • [Q] pass')) : tr('Vezmi si puk', 'Get the puck'),
     };
   }

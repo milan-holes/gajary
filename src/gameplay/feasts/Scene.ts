@@ -158,7 +158,7 @@ export abstract class Scene<F extends Feast | null = Feast> {
     if (hp) this.host.heal(hp);
     if (euros) this.host.earn(euros);
     this.host.sound('done');
-    this.host.banner(title, `${text}${hp ? ` • ❤️ + ${hp}` : ''}${euros > 0 ? ` • + €${euros}` : ''}`, ms);
+    this.host.banner(title, `${text}${hp ? ` • {heart} + ${hp}` : ''}${euros > 0 ? ` • + €${euros}` : ''}`, ms);
   }
 
   /** Walk somebody there; true once they have arrived. */

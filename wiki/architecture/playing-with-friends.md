@@ -2,7 +2,7 @@
 title: "Pub games, and playing with friends"
 type: architecture
 summary: "Faraón and chess at U Čermáka, and how these two, football and the fire attack are played with friends straight between browsers: rules, rooms, limits, privacy."
-updated: 2026-12-27
+updated: 2026-12-29
 tracks: [src/gameplay/pub/*.ts, src/friends/*.ts, src/gameplay/FootballFriends.ts, src/ui/TableWindow.ts, src/ui/Dom.ts]
 ---
 

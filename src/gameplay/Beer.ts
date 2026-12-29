@@ -151,12 +151,12 @@ export class Beer {
     const c = this.contest;
     if (!c) return null;
     const left = c.others.filter((o) => !o.out).length;
-    const drink = this.served === 'wine' ? '🍷' : '🍺';
+    const drink = this.served === 'wine' ? '{wine}' : '{beer}';
     return {
       title: tr('Posledný pri pive', 'Last beer standing'),
-      line: `${drink} ${tr('pohár', 'glass')} ${c.round} · ${'●'.repeat(c.gulps)}${'○'.repeat(GULPS - c.gulps)} · ${'❤'.repeat(c.lives)}${'·'.repeat(LIVES - c.lives)} · ${tr('súperi', 'rivals')}: ${left}`,
+      line: `${drink} ${tr('pohár', 'glass')} ${c.round} · ${'●'.repeat(c.gulps)}${'○'.repeat(GULPS - c.gulps)} · ${'{heart}'.repeat(c.lives)}${'·'.repeat(LIVES - c.lives)} · ${tr('súperi', 'rivals')}: ${left}`,
       note: c.pause > 0 ? (this.served === 'wine' || c.glass === 'wine' ? tr('Nalievajú víno zo Záhoria…', 'Wine from Záhorie is being poured…') : tr('Čapujú ďalšie…', 'The next one is being drawn…'))
-        : `${touch ? '⤴' : '[Space]'} ${tr('Pi, keď je ručička v zelenom', 'Drink while the marker is in the green')}${settings.bestBeer ? ` · ${tr('rekord', 'best')} ${settings.bestBeer}` : ''}`,
+        : `${touch ? '{jump}' : '[Space]'} ${tr('Pi, keď je ručička v zelenom', 'Drink while the marker is in the green')}${settings.bestBeer ? ` · ${tr('rekord', 'best')} ${settings.bestBeer}` : ''}`,
       gauge: { mark: c.mark, zone: c.zone, ready: c.pause <= 0 },
     };
   }

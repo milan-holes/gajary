@@ -140,7 +140,7 @@ export class Garbage {
     host.board(v);
     host.track('garbage_start');
     this.plan(v);
-    host.banner(tr('SMETIARSKA ŠICHTA 🚛', 'ON THE BIN LORRY 🚛'), tr('Zastav pri smetiaku so zelenou šípkou, vystúp, vezmi ho a vysyp ho vzadu', 'Stop by a bin with a green arrow, get out, take it and empty it at the back'), 5200);
+    host.banner(tr('SMETIARSKA ŠICHTA', 'ON THE BIN LORRY'), tr('Zastav pri smetiaku so zelenou šípkou, vystúp, vezmi ho a vysyp ho vzadu', 'Stop by a bin with a green arrow, get out, take it and empty it at the back'), 5200);
     this.speak(tr('Ja som Fero. Ty šoféruješ, ja radím.', 'I am Fero. You drive, I give advice.'), 4);
   }
 
@@ -151,7 +151,7 @@ export class Garbage {
     this.round = chain(first, this.bins.filter((b) => !this.round.includes(b)), ROUND);
     this.due = new Set(this.round);
     this.wait = 0;
-    this.host.lead({ x: first.x, z: first.z, label: `🗑️ ${first.street}`, street: first.street });
+    this.host.lead({ x: first.x, z: first.z, label: `${first.street}`, street: first.street });
   }
 
   private speak(text: string, left = 3.4): void {
@@ -174,7 +174,7 @@ export class Garbage {
     this.earned += ROUND_BONUS;
     host.sound('done');
     host.track('garbage_round');
-    host.banner(tr('ULICA JE ČISTÁ! 🗑️', 'THE STREET IS CLEAN! 🗑️'), tr(`Prémia €${ROUND_BONUS} • spolu €${this.earned} • ideme na ďalšiu`, `Bonus €${ROUND_BONUS} • €${this.earned} in all • on to the next one`), 4600);
+    host.banner(tr('ULICA JE ČISTÁ!', 'THE STREET IS CLEAN!'), tr(`Prémia €${ROUND_BONUS} • spolu €${this.earned} • ideme na ďalšiu`, `Bonus €${ROUND_BONUS} • €${this.earned} in all • on to the next one`), 4600);
     this.plan(host.peds.state);
   }
 
@@ -334,7 +334,7 @@ export class Garbage {
 
   public panel(): PanelState | null {
     if (!this.running) return null;
-    return { title: `🗑️ ${this.round[0]?.street ?? ''}`, line: `${this.round.length - this.due.size} / ${this.round.length} • €${this.earned}`, note: this.held ? tr('So smetiakom za auto, k zdviháku', 'Take the bin behind the lorry, to the lift') : this.lifting ? tr('Sype sa…', 'Emptying…') : tr('Zelené šípky ukazujú plné smetiaky. Fero ich vracia na miesto.', 'Green arrows show the full bins. Fero takes them back.') };
+    return { title: `${this.round[0]?.street ?? ''}`, line: `${this.round.length - this.due.size} / ${this.round.length} • €${this.earned}`, note: this.held ? tr('So smetiakom za auto, k zdviháku', 'Take the bin behind the lorry, to the lift') : this.lifting ? tr('Sype sa…', 'Emptying…') : tr('Zelené šípky ukazujú plné smetiaky. Fero ich vracia na miesto.', 'Green arrows show the full bins. Fero takes them back.') };
   }
 
   public speeches(me: { x: number; z: number }): Speech[] {

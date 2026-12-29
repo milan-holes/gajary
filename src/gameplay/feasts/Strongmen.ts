@@ -186,7 +186,7 @@ export class Strongmen {
     if (result === null) return host.banner(tr('NEPOHOL SA…', 'IT WOULD NOT MOVE…'), tr('Skús to znova po porcii guláša', 'Try again after a plate of goulash'), 2600);
     const place = placeOf(d, result), owed = Math.max(0, PRIZES[place - 1] - (this.paid[d] ?? 0));
     this.paid[d] = (this.paid[d] ?? 0) + owed;
-    const text = `${tr(...NAMES[d])}: ${result.toFixed(1)} s`, title = `${place}. ${tr('MIESTO', 'PLACE')}${place === 1 ? ' 💪' : ''}`;
+    const text = `${tr(...NAMES[d])}: ${result.toFixed(1)} s`, title = `${place}. ${tr('MIESTO', 'PLACE')}${place === 1 ? '' : ''}`;
     if (owed) this.ports.reward(title, text, owed);
     else {
       host.sound('chime');
@@ -196,7 +196,7 @@ export class Strongmen {
     const [first] = standings(this.results);
     if (first.rival) return;
     this.cup = true;
-    this.ports.reward(tr('GAJARSKÝ SILÁK! 🏆', 'STRONGMAN OF GAJARY! 🏆'), `${heroName()} · ${first.points} ${tr('bodov', 'points')}`, CUP);
+    this.ports.reward(tr('GAJARSKÝ SILÁK!', 'STRONGMAN OF GAJARY!'), `${heroName()} · ${first.points} ${tr('bodov', 'points')}`, CUP);
   }
 
   public update(dt: number, me: { x: number; z: number }): void {
@@ -250,20 +250,20 @@ export class Strongmen {
   }
 
   public panel(): PanelState | null {
-    const touch = touchOn(), quit = `${touch ? '🚪' : '[F]'} ${tr('vzdať', 'give up')}`;
+    const touch = touchOn(), quit = `${touch ? '{exit}' : '[F]'} ${tr('vzdať', 'give up')}`;
     if (this.hold) {
       const n = 10, at = Math.round((0.5 - this.hold.lean / 2) * n);
-      return { title: `🏛️ ${tr(...NAMES.hercules)}`, line: `${this.hold.time.toFixed(1)} s · ${tr('sila', 'grip')} ${Math.round(this.hold.grip * 100)} %`, note: `[${Array.from({ length: n + 1 }, (_, i) => (i === at ? '◆' : i === n / 2 ? '|' : '·')).join('')}] · ${touch ? tr('páčka ◀ ▶', 'stick ◀ ▶') : '[A] [D]'} · ${quit}` };
+      return { title: `${tr(...NAMES.hercules)}`, line: `${this.hold.time.toFixed(1)} s · ${tr('sila', 'grip')} ${Math.round(this.hold.grip * 100)} %`, note: `[${Array.from({ length: n + 1 }, (_, i) => (i === at ? '◆' : i === n / 2 ? '|' : '·')).join('')}] · ${touch ? tr('páčka do strán', 'stick left and right') : '[A] [D]'} · ${quit}` };
     }
     if (this.stones) {
       const n = 14, [a, b] = this.stones.field, at = Math.round(this.stones.needle * n);
-      const bar = Array.from({ length: n + 1 }, (_, i) => (i === at && !this.stones!.busy ? '🔻' : i / n >= a && i / n <= b ? '🟩' : '▫️')).join('');
-      return { title: `🪨 ${tr(...NAMES.stones)} — ${STONES[this.stones.done] ?? STONES[4]} kg`, line: bar, note: `${this.stones.done} / ${STONES.length} · ${this.stones.time.toFixed(1)} s · ${touch ? tr('skok = zdvihnúť', 'jump = lift') : tr('[Space] zdvihnúť', '[Space] lift')} · ${quit}` };
+      const bar = Array.from({ length: n + 1 }, (_, i) => (i === at && !this.stones!.busy ? '▼' : i / n >= a && i / n <= b ? '■' : '□')).join('');
+      return { title: `${tr(...NAMES.stones)} — ${STONES[this.stones.done] ?? STONES[4]} kg`, line: bar, note: `${this.stones.done} / ${STONES.length} · ${this.stones.time.toFixed(1)} s · ${touch ? tr('skok = zdvihnúť', 'jump = lift') : tr('[Space] zdvihnúť', '[Space] lift')} · ${quit}` };
     }
     if (!this.near || !this.ports.open()) return null;
     const done = DISCIPLINES.filter((d) => this.results[d] !== undefined).length;
     return {
-      title: `💪 ${tr('Gajarský silák', 'Strongman of Gajary')} — ${done} / 3`,
+      title: `${tr('Gajarský silák', 'Strongman of Gajary')} — ${done} / 3`,
       line: done ? standings(this.results).map((r, i) => `${i + 1}. ${r.rival ? tr(r.rival.sk, r.rival.en) : heroName()} ${r.points}`).join(' · ') : tr('Kamión, Herkulove stĺpy a kamene. Kto vyhrá, berie pohár!', 'Lorry, pillars of Hercules and stones. The winner takes the cup!'),
       note: DISCIPLINES.map((d) => `${tr(...NAMES[d])}: ${this.results[d] == null ? '–' : `${this.results[d].toFixed(1)} s`}`).join(' · '),
     };

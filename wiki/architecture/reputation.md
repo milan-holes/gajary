@@ -14,7 +14,7 @@ characters of our own: no names, quotes, music or faces from films, nobody from 
 ## What is kept
 
 Money, found crowns, the mission on offer, reputation, love, office and the [contract with ŠK Gajary](football-career.md) are fields of [`settings`](rendering-performance.md) and so in the browser only, like house and best results. A mission that is running is not kept.
-"Začať odznova" in the window "Ty a dedina" (Z, or the badge under the money) asks twice, then `startAgain()` puts everything back except settings, songs and best times, and loads the page anew.
+"Začať odznova" in the window "Ty a dedina" (Z, or the line under the stars) asks twice, then `startAgain()` puts everything back except settings, songs and best times, and loads the page anew.
 
 ## Reputation
 

@@ -66,8 +66,13 @@ describe('the playlist', () => {
     // The second one may not be played outside YouTube: on to the third
     await page.evaluate(() => (window as unknown as { tube: { say(n: number): void } }).tube.say(0));
     await expect.poll(asked).toEqual(['aaaaaaaaaaa', 'badbadbadba', 'ccccccccccc']);
+    // The sign turns from two bars into the triangle
+    const sign = () => page.innerHTML('#tube-pause');
+    const playing = await sign();
+    expect(playing).toContain('<svg');
     await page.click('#tube-pause');
-    expect(await page.textContent('#tube-pause')).toBe('▶');
+    await expect.poll(sign).not.toBe(playing);
+    expect(await sign()).toContain('<svg');
     await page.click('#tube-off');
     expect(await page.isVisible('.tube')).toBe(false);
   });

@@ -14,7 +14,7 @@ export class Invitation implements Table {
   constructor(private readonly window: TableWindow, private readonly friends: Friends, private readonly begin: (game: Together) => void) {}
 
   public get title(): string {
-    return `✉️ ${this.game ? tr(...TITLES[this.game]) : tr('Hra s kamarátom', 'Game with a friend')}`;
+    return `${this.game ? tr(...TITLES[this.game]) : tr('Hra s kamarátom', 'Game with a friend')}`;
   }
 
   public async follow(game: Together, code: string): Promise<void> {
@@ -48,12 +48,12 @@ export class Invitation implements Table {
 
   public draw(body: HTMLElement): void {
     const why = this.trouble ?? this.friends.trouble, room = this.friends.joining;
-    if (why) body.append(el('p', 'table-wait', `🔌 ${excuse(why)}`), button('btn-back', 'mini-btn wide', `▶ ${tr('Späť do Gajár', 'Back to Gajary')}`, () => this.window.close()));
-    else if (!room?.game) body.append(el('p', 'table-wait', `⏳ ${tr('Pripájam sa ku kamarátovi…', 'Connecting to your friend…')}`));
+    if (why) body.append(el('p', 'table-wait', `${excuse(why)}`), button('btn-back', 'mini-btn wide', `${tr('Späť do Gajár', 'Back to Gajary')}`, () => this.window.close()));
+    else if (!room?.game) body.append(el('p', 'table-wait', `${tr('Pripájam sa ku kamarátovi…', 'Connecting to your friend…')}`));
     else {
       const list = el('ul', 'invite-people');
-      room.people.forEach((p, i) => list.append(el('li', '', `${i ? '🟢' : '⭐'} ${p.name}${i === room.me ? ` (${tr('ty', 'you')})` : ''}`)));
-      body.append(el('p', 'table-wait', `⏳ ${tr('Si pri čiare. Čaká sa na výkop…', 'You are at the touchline. Waiting for the kick-off…')}`), list);
+      room.people.forEach((p, i) => list.append(el('li', '', `${p.name}${i === room.me ? ` (${tr('ty', 'you')})` : ''}`)));
+      body.append(el('p', 'table-wait', `${tr('Si pri čiare. Čaká sa na výkop…', 'You are at the touchline. Waiting for the kick-off…')}`), list);
     }
   }
 }

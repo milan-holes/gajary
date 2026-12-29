@@ -1,3 +1,4 @@
+import { rich } from './Rich';
 import { OWN } from '../audio/SoundEngine';
 import { MOST, readLinks, YouTube, type Song } from '../audio/YouTube';
 import { tr } from '../i18n';
@@ -10,7 +11,7 @@ const PLACES = ['right', 'top', 'left', 'bottom'] as const;
 export class Playlist {
   private readonly box = el('div', 'tube hidden');
   private readonly title = el('span', 'tube-title');
-  private readonly toggle = button('tube-pause', 'mini-btn', '⏸', () => this.tube.pause(this.playing));
+  private readonly toggle = button('tube-pause', 'mini-btn', '{pause}', () => this.tube.pause(this.playing));
   private readonly tube: YouTube;
   private now = 0;
   private playing = false;
@@ -23,8 +24,8 @@ export class Playlist {
   constructor(private readonly banner: (title: string, text: string) => void) {
     const screen = el('div', 'tube-screen'), at = el('div'), bar = el('div', 'tube-bar');
     screen.append(at);
-    bar.append(button('tube-back', 'mini-btn', '⏮', () => this.step(-1)), this.toggle, button('tube-next', 'mini-btn', '⏭', () => this.tube.skip() || this.step(1)),
-      button('tube-move', 'mini-btn', '✥', () => this.moveTo(this.place + 1)), button('tube-off', 'mini-btn', '✕', () => setSettings({ radio: 0 })));
+    bar.append(button('tube-back', 'mini-btn', '{back}', () => this.step(-1)), this.toggle, button('tube-next', 'mini-btn', '{next}', () => this.tube.skip() || this.step(1)),
+      button('tube-move', 'mini-btn', '{move}', () => this.moveTo(this.place + 1)), button('tube-off', 'mini-btn', '{close}', () => setSettings({ radio: 0 })));
     this.box.append(screen, this.title, bar);
     document.body.append(this.box);
     this.place = touchOn() ? 1 : 0;
@@ -33,7 +34,7 @@ export class Playlist {
       playing: (on, title) => {
         this.playing = on;
         this.wrong = 0;
-        this.toggle.textContent = on ? '⏸' : '▶';
+        rich(this.toggle, on ? '{pause}' : '{play}');
         if (on && title) this.named(title);
       },
       over: (wrong) => {
@@ -142,7 +143,7 @@ export class Playlist {
     const songs = el('ol', 'songs');
     list.forEach((s, i) => {
       const li = el('li', this.on && i === this.now ? 'on' : '');
-      const play = button(`song-${i}`, 'song', `${s.list ? '📃' : '▶'} ${name(s)}`, () => {
+      const play = button(`song-${i}`, 'song', `${name(s)}`, () => {
         this.now = i;
         if (this.on) this.play(i);
         else setSettings({ radio: OWN });
@@ -154,7 +155,7 @@ export class Playlist {
         else if (this.now === i + by) this.now = i;
         setSettings({ playlist: next });
       };
-      const up = button(`song-up-${i}`, 'mini-btn', '↑', () => move(-1), i === 0), away = button(`song-off-${i}`, 'mini-btn', '✕', () => {
+      const up = button(`song-up-${i}`, 'mini-btn', '↑', () => move(-1), i === 0), away = button(`song-off-${i}`, 'mini-btn', '{close}', () => {
         const mine = this.on && this.now === i;
         if (i < this.now) this.now--;
         setSettings({ playlist: list.filter((_, k) => k !== i) });

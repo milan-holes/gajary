@@ -290,7 +290,8 @@ describe('customs, rides and what else is new', () => {
       return out;
     });
     expect(seen.slice(0, 4)).toEqual(['clear  dry', 'clouds  dry', 'rain  slippery', 'snow white slippery']);
-    expect(await text('btn-weather')).not.toMatch(/📌/);
+    // The star stands for a sky the player has fixed; by the season there is none
+    expect(await text('btn-weather')).not.toContain('*');
   });
 
   it('drives a boat on the Morava, climbs out onto dry land, and the map shows the river', async () => {
@@ -582,8 +583,8 @@ describe('customs, rides and what else is new', () => {
   it('keeps the ball at the feet, shoots harder the longer the button is held', async () => {
     const r = await page.evaluate(() => {
       const { game: g } = window, b = g.football, s = g.playerPeds.state;
-      // In the evening: by day the two teams practise here and take the ball away now and then
-      Object.assign(g.dayNight, { day: 0 }).set(20.5);
+      // Late: until ten the two teams play here, under the floodlights too, and take the ball away
+      Object.assign(g.dayNight, { day: 0 }).set(22.5);
       // From the middle of the pitch: the tests before leave it anywhere, also at a fence
       b.place(-109.1, -583.8);
       g.playerPeds.calmDown();

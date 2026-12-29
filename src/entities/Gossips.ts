@@ -220,7 +220,7 @@ export class Gossips {
       this.hungry = BUN;
       this.ear.reward(0, 30);
       this.ear.sound('chime');
-      this.ear.banner(tr('BUCHTA S MAKOM 🥮', 'POPPY SEED BUN 🥮'), tr(`Za to, že si ${gendered('počúval', 'počúvala')} • + 30 zdravia`, 'For being a good listener • + 30 health'), 2400);
+      this.ear.banner(tr('BUCHTA S MAKOM', 'POPPY SEED BUN'), tr(`Za to, že si ${gendered('počúval', 'počúvala')} • + 30 zdravia`, 'For being a good listener • + 30 health'), 2400);
     }
     if (!this.rumour) this.offered = g;
     return true;
@@ -236,7 +236,7 @@ export class Gossips {
     this.rumour = { chain, told: 0, to };
     this.speak(from, tell(chain[0]), 8);
     this.ear.sound('chime');
-    this.ear.banner(tr('TICHÁ POŠTA 💬', 'VILLAGE WHISPERS 💬'), tr('Povedz to na ďalších lavičkách — cieľ je na radare', 'Tell it at the next benches — they are on the radar'), 3600);
+    this.ear.banner(tr('TICHÁ POŠTA', 'VILLAGE WHISPERS'), tr('Povedz to na ďalších lavičkách — cieľ je na radare', 'Tell it at the next benches — they are on the radar'), 3600);
   }
 
   private passOn(g: Circle): void {
@@ -257,7 +257,7 @@ export class Gossips {
   public panel(): PanelState | null {
     const r = this.rumour;
     if (!r) return null;
-    return { title: `💬 ${tr('Tichá pošta', 'Village whispers')}`, line: `${r.told} / ${r.chain.length - 1}`, note: `„${tell(r.chain[r.told])}“` };
+    return { title: `${tr('Tichá pošta', 'Village whispers')}`, line: `${r.told} / ${r.chain.length - 1}`, note: `„${tell(r.chain[r.told])}“` };
   }
 
   public forget(): boolean {

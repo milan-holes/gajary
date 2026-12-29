@@ -369,10 +369,10 @@ export class Ficak extends Scene {
   }
 
   public panel(): PanelState | null {
-    const key = touchOn() ? '🚪' : '[F]';
-    if (this.pull) return { title: `🚚 ${tr(...NAMES.truck)}`, line: `${this.pull.far.toFixed(1)} / ${PULL.far} m · ${this.pull.time.toFixed(1)} s`, note: `${touchOn() ? tr('Ťukaj na skok!', 'Tap jump!') : tr('Stláčaj [Space]!', 'Hit [Space]!')} · ${key} ${tr('vzdať', 'give up')}` };
+    const key = touchOn() ? '{exit}' : '[F]';
+    if (this.pull) return { title: `${tr(...NAMES.truck)}`, line: `${this.pull.far.toFixed(1)} / ${PULL.far} m · ${this.pull.time.toFixed(1)} s`, note: `${touchOn() ? tr('Ťukaj na skok!', 'Tap jump!') : tr('Stláčaj [Space]!', 'Hit [Space]!')} · ${key} ${tr('vzdať', 'give up')}` };
     if (!this.aboard) return this.strongmen.panel();
-    return { title: `🚗 ${tr('Spanilá jazda', 'The parade')}`, line: `${Math.max(0, Math.round(this.finishAt - this.cars[0].s))} m`, note: `${tr('Mávaj Gajaranom', 'Wave to the villagers')} · ${key} ${tr('vystúpiť', 'get off')}` };
+    return { title: `${tr('Spanilá jazda', 'The parade')}`, line: `${Math.max(0, Math.round(this.finishAt - this.cars[0].s))} m`, note: `${tr('Mávaj Gajaranom', 'Wave to the villagers')} · ${key} ${tr('vystúpiť', 'get off')}` };
   }
 
   protected lines(hour: number): { who: Actor; text: string }[] {
