@@ -1,6 +1,6 @@
 {
  "wiki/architecture/bus-line-260.md": {
-  "src/entities/BusLine.ts": "e679312feab6bbf7",
+  "src/entities/BusLine.ts": "5854b5db6f1127c7",
   "src/world/BusStops.ts": "70633ad979c4b626"
  },
  "wiki/architecture/fair-fight.md": {
@@ -111,11 +111,11 @@
   "src/entities/Drunks.ts": "7e344bf16a7b1dfa",
   "src/entities/Face.ts": "e98096d609d84a8f",
   "src/entities/Gestures.ts": "3f968e8779b261f0",
-  "src/entities/Humanoid.ts": "79dbdb21c184914a",
+  "src/entities/Humanoid.ts": "d7257cb966b71f66",
   "src/entities/Impact.ts": "fbf228ad69e09bf6",
   "src/entities/Manners.ts": "4c2041dfa9c73d6c",
   "src/entities/Personality.ts": "6081443027fe3f5d",
-  "src/entities/PlayerAndPeds.ts": "c16b71d66f2ad1c0",
+  "src/entities/PlayerAndPeds.ts": "57069e5960f7c039",
   "src/entities/Runners.ts": "7f760501b7aafb35",
   "src/entities/Stunts.ts": "d3d5cb7a04588555",
   "src/gameplay/Fight.ts": "2460a8abb96c2baa",
@@ -124,7 +124,7 @@
   "src/gameplay/Greetings.ts": "1a672bd638979ff5",
   "src/gameplay/MatchRules.ts": "bec6f88eecbcefad",
   "src/gameplay/MissionSystem.ts": "b0b16e4304639022",
-  "src/gameplay/Police.ts": "05492663f51c4789",
+  "src/gameplay/Police.ts": "f73d474f7783bb3c",
   "src/ui/Playlist.ts": "83d3842ab5b2f815",
   "src/ui/Speech.ts": "a4a6f294fcd4974c"
  },
@@ -171,7 +171,7 @@
  },
  "wiki/architecture/runtime.md": {
   "src/config/mapsKey.ts": "bd0ab616410b646a",
-  "src/main.ts": "1b64b70284d5fb52",
+  "src/main.ts": "ddd79d62597cf190",
   "src/places.ts": "66cdc78e46a5b75b",
   "src/vite-env.d.ts": "23648902a77cd453",
   "vite.config.ts": "08c3f9ade92efbc2"
@@ -190,12 +190,14 @@
   "src/entities/Damage.ts": "635d591b47819b36",
   "src/entities/Overtaking.ts": "b1dfbd4d8b305e7e",
   "src/entities/ParkedFleet.ts": "a36eaff073dad1f5",
-  "src/entities/Riders.ts": "a0a8d808135489d9",
+  "src/entities/Riders.ts": "39ad4823f97dee9c",
   "src/entities/RoadNet.ts": "de6c60fd00900e6c",
   "src/entities/Tank.ts": "17271239ec3a44a4",
   "src/entities/VehicleModels.ts": "b5941c339b7d2191",
-  "src/entities/VehicleSystem.ts": "6494c093eec62941",
-  "src/gameplay/Cannon.ts": "08bf3689368952f7",
+  "src/entities/VehicleSystem.ts": "aa550965d9e32029",
+  "src/entities/Wreckage.ts": "3fe08b00fe41e4df",
+  "src/gameplay/Cannon.ts": "54c368a99136ca9f",
+  "src/gameplay/Carjack.ts": "49a0122ef5870a38",
   "src/gameplay/Taxi.ts": "9ba0ed9f8ca8fe65"
  },
  "wiki/architecture/weather.md": {
@@ -283,16 +285,17 @@
  "wiki/guides/testing.md": {
   "eslint.config.js": "95d8092120443926",
   "tests/browser/days.test.ts": "b02a448251b7c6e7",
-  "tests/browser/feasts.test.ts": "678c1c4e1c1f83f8",
+  "tests/browser/feasts.test.ts": "304ea9930d4c5448",
   "tests/browser/friends.test.ts": "8447c38252bf8bee",
   "tests/browser/fun.test.ts": "b629ddd6ce392ea8",
-  "tests/browser/game.test.ts": "fda885918e61e2a6",
+  "tests/browser/game.test.ts": "de2abb25cd0f00f4",
   "tests/browser/leisure.test.ts": "f8ab0c6a42553815",
   "tests/browser/life.test.ts": "3bc3cc58a3486a7b",
-  "tests/browser/open.ts": "27b06c367d0f2941",
+  "tests/browser/open.ts": "25c512d8871a3c8e",
   "tests/browser/server.ts": "9dadfb3ace6ba194",
   "tests/browser/village.test.ts": "1ec9d177f514cedd",
   "tests/browser/work.test.ts": "bb8991a36ca5cf6f",
+  "tests/unit/carjack.test.ts": "bc64f2b90e1039f2",
   "tests/unit/climbing.test.ts": "83d50cd3475772c2",
   "tests/unit/coaster.test.ts": "90a6449c2d01128a",
   "tests/unit/corrections.test.ts": "262dc13d66989b12",
@@ -334,7 +337,7 @@
   "tests/unit/release.test.ts": "d041ac103f62857b",
   "tests/unit/report.test.ts": "ddc757de3a475f19",
   "tests/unit/rescue.test.ts": "88a42e0696ebd1c9",
-  "tests/unit/riders.test.ts": "f8856f0c6e4c24f4",
+  "tests/unit/riders.test.ts": "365910a0f60d18d3",
   "tests/unit/routes.test.ts": "4aece34352294b7e",
   "tests/unit/school.test.ts": "5ee58b9073f5e702",
   "tests/unit/setup.ts": "2d09eeb1928a57a0",
@@ -343,7 +346,7 @@
   "tests/unit/sound.test.ts": "3849306b7cfa79ac",
   "tests/unit/street.test.ts": "c5ae11355ca57f6e",
   "tests/unit/strongman.test.ts": "48a2740bf6089876",
-  "tests/unit/tank.test.ts": "f61c2dc66bd103d1",
+  "tests/unit/tank.test.ts": "efe5e042b969fbf8",
   "tests/unit/texts.test.ts": "6d7d6998b4115a2f",
   "tests/unit/updates.test.ts": "09bea6fe8351b828",
   "tests/unit/venues.test.ts": "58078caa757012d5",
@@ -517,6 +520,6 @@
   "src/world/TownHall.ts": "62753e5755f57819"
  },
  "wiki/sources/zahorie-dialect.md": {
-  "src/zahoractina.ts": "562933a91b04e630"
+  "src/zahoractina.ts": "907a72c0ef878ec3"
  }
 }

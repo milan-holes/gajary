@@ -118,7 +118,7 @@ výdrž=výdrž vyhlásia=vyhuásá vylepšenie=vylepšení vymazať=vymazat vyp
 vystúpila=vystúpiua vystúpiť=vystúpit vyšibaná=vyšlahaná vyšibať=vyšlahat vyššie=vyšší vytiahli=vytáhli vytiahnu=vytáhnu vytvoril=udzeuau vzdať=vzdat
 vždy=dycky záhorí=Záhorí záhoria=Záhoria záhrady=zahrady zahrať=zahrát zajtra=zítra základná=základní zákrutách=zatáčkách zaplakať=zapuakat
 započítať=započítat zase=zas zastaviť=zastavit zatancovať=zatancovat zatiaľ=zatým zatknutá=zavretá zatknutý=zavretý zatvorené=zavrené zavolám=zavouám
-zavrieť=zavrít zazvoniť=zazvonit zbaliť=sbalit zbohom=zbohem zdieľať=zdzílet zdravie=zdraví zdravotnom=zdravotním zelenom=zeleném zhodiť=shodzit
+vyhodiť=vyhodzit vodiča=šoféra zavrieť=zavrít zazvoniť=zazvonit zbaliť=sbalit zbohom=zbohem zdieľať=zdzílet zdravie=zdraví zdravotnom=zdravotním zelenom=zeleném zhodiť=shodzit
 zízaš=čumíš zlodej=zuodzej zlodeja=zuodzeja znížiť=znížit znova=zas zobrazenie=zobrazení zobraziť=zobrazit zobudil=zbudziu zobudila=zbudziua
 zobudiť=zbudzit zostaňte=zostante zostavení=zestavení zrazil=zraziu zrazila=zraziua zrušiť=zrušit zvoniť=zvonit žblnk=žbunk žiadne=žádné žiadny=žádný
 žlté=žuté žltých=žutých žrďami=žrdzama

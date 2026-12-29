@@ -1,13 +1,13 @@
 import { chromium, type Browser, type Page } from 'playwright';
 
-export interface Person { x: number; z: number; role: string; mood: string; brave?: boolean; knockedDown: number }
-export interface Machine { x: number; z: number; yaw: number; speed: number; ridden?: boolean; parked: boolean; isPolice: boolean; isPlayer: boolean; guard?: boolean; sink: number; hp: number; wreck?: number; spec: { kind: string; height: number } }
+export interface Person { x: number; z: number; yaw: number; role: string; mood: string; brave?: boolean; knockedDown: number; fleeing: number; child: boolean; lost: boolean; aboard: boolean; homeX: number; homeZ: number; air: object | null; chase: object | null; mesh: { visible: boolean; position: { y: number } } }
+export interface Machine { x: number; z: number; yaw: number; speed: number; ridden?: boolean; parked: boolean; isPolice: boolean; isPlayer: boolean; guard?: boolean; sink: number; hp: number; wreck?: number; held?: boolean; aiRoad?: object; spec: { kind: string; height: number } }
 /** Somebody at a feast. */
 export interface Actor { x: number; y: number; z: number; yaw: number; child: boolean; brave: boolean; away: { mood: string; fleeing: number; knockedDown: number } | null }
 /** Private parts of the game the tests look at. */
 interface Game {
   hud: { toggleFullMap(): void; showBanner(title: string, sub: string, ms?: number): void };
-  playerPeds: { calmDown(): void; guise: { ape?: boolean } | null; state: { x: number; y: number; z: number; yaw: number; hp: number }; others: (Person & { roamer: boolean; gone: boolean; robbed: number })[]; peds: Person[]; talkTo(p: unknown): void; swimming: boolean; depth: number; bed: { x: number; z: number } | null; perch: object | null; arrested: number | null };
+  playerPeds: { blast(x: number, z: number, r: number, earshot: number): number; calmDown(): void; guise: { ape?: boolean } | null; state: { x: number; y: number; z: number; yaw: number; hp: number }; others: (Person & { roamer: boolean; gone: boolean; robbed: number })[]; peds: Person[]; talkTo(p: unknown): void; swimming: boolean; depth: number; bed: { x: number; z: number } | null; perch: object | null; arrested: number | null };
   fishing: { phase: string; left: number; caught: number; running: boolean };
   keys: Set<string>;
   dayNight: { hour: number; day: number; set(hour: number): void; jump(days: number, hour: number): void };
@@ -28,6 +28,8 @@ interface Game {
   vehicleSystem: { passenger: object | null; grip: number; damage: { has(v: Machine): boolean }; vehicles: Machine[]; spawnVehicle(kind: string, x: number, z: number, yaw: number, colour: number, plate: string): Machine };
   riders: { list: { v: Machine; body: { root: { visible: boolean } } }[] };
   activeVehicle: Machine | null;
+  carjack: { on: boolean };
+  police: { clear(): void };
   activities: {
     pub: { spots: { id: string; x: number; z: number }[]; chess: unknown; faraon: unknown; darts: { leg: { left: number[]; before: number; darts: unknown[] } | null; lands(x: number, y: number, mine: boolean): void }; oko: { round: { net: number[] } | null } };
     goal: { x: number; z: number } | null;

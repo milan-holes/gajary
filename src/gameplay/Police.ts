@@ -39,6 +39,12 @@ export class Police {
 
   constructor(private readonly vehicles: VehicleSystem, private readonly people: PlayerAndPeds) {}
 
+  /** The player has thrown one of them out of the car: from now on they are after the player on foot. */
+  public thrown(v: Vehicle, p: Pedestrian): void {
+    v.crewOut = true;
+    this.crews.set(v, [...(this.crews.get(v) ?? []), p]);
+  }
+
   /** Is anybody close enough to keep the search going? */
   public hot(x: number, z: number): boolean {
     return [...this.crews.values()].flat().some((p) => Math.hypot(p.x - x, p.z - z) < LOST);
@@ -49,7 +55,7 @@ export class Police {
     let event: PoliceEvent = null;
     const speed = suspect.vehicle ? Math.abs(suspect.vehicle.speed) : 0;
     for (const v of this.vehicles.vehicles) {
-      if (!v.isPolice || v.guard || v.isPlayer || v.puppet || v.sunk !== undefined || this.crews.has(v)) continue;
+      if (!v.isPolice || v.guard || v.isPlayer || v.puppet || v.sunk !== undefined || v.held || this.crews.has(v)) continue;
       const d = Math.hypot(v.x - suspect.x, v.z - suspect.z);
       if (wanted <= 0 || !suspect.within || speed > 5 || (d > GET_OUT && !(d < GIVE_UP_DRIVING && v.stuck > 2))) continue;
       v.crewOut = true;
@@ -94,7 +100,7 @@ export class Police {
   private lead(v: Vehicle, crew: Pedestrian[], wanted: number, suspect: Suspect): boolean {
     const door = (side: number) => ({ x: v.x + Math.cos(v.yaw) * side * (v.spec.width / 2 + 0.55) + Math.sin(v.yaw) * 0.3, z: v.z - Math.sin(v.yaw) * side * (v.spec.width / 2 + 0.55) + Math.cos(v.yaw) * 0.3 });
     // Somebody has driven off with their car, or it is gone
-    const car = !v.isPlayer && this.vehicles.vehicles.includes(v);
+    const car = !v.isPlayer && !v.held && this.vehicles.vehicles.includes(v);
     let out = false;
     if (car && !crew.length && v.crewOut) {
       if (wanted <= 0) {

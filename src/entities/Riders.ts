@@ -78,19 +78,24 @@ export class Riders {
     }
   }
 
-  /** Pull the rider off; the machine now belongs to whoever did it. */
   /** Those on two wheels within the blast of a shell get off, the hard way. */
   public scare(x: number, z: number, r: number): number {
     const hit = this.list.map((q) => q.v).filter((v) => v.ridden && Math.hypot(v.x - x, v.z - z) < r);
-    for (const v of hit) this.rob(v);
+    for (const v of hit) {
+      const body = this.take(v), at = this.world.resolveCircleCollision(v.x - Math.cos(v.yaw) * 1.3, v.z + Math.sin(v.yaw) * 1.3, 0.5);
+      if (body) this.onFoot(body, at.x, at.z, v.yaw, false);
+    }
     return hit.length;
   }
 
-  public rob(v: Vehicle): void {
+  /** The machine belongs to somebody else now; its rider goes to whoever pulls them off. */
+  public take(v: Vehicle): Humanoid | null {
     const r = this.list.find((q) => q.v === v);
     v.ridden = false;
     v.speed = Math.min(v.speed, 1.5);
-    if (r) this.dismount(r, true);
+    if (!r) return null;
+    this.list.splice(this.list.indexOf(r), 1);
+    return r.body;
   }
 
   public speeches(player: { x: number; z: number }): Speech[] {

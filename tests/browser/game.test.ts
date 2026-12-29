@@ -193,13 +193,15 @@ describe('the game', () => {
       const prompt = document.getElementById('interaction-prompt')!.textContent;
       const ridden = v.ridden;
       g.command('KeyF');
-      const mine = g.activeVehicle === v, left = riders - g.riders.list.length;
+      const atOnce = g.activeVehicle === v;
+      window.pass(1.5);
+      const mine = !atOnce && g.activeVehicle === v, left = riders > 0 && !g.riders.list.some((q) => q.v === v);
       window.pass(2.5);
       const chasing = g.playerPeds.others.filter((p) => p.robbed > 0).length;
       return { prompt, ridden, mine, left, chasing, stars: g.wantedLevel };
     });
     expect(r.prompt).toMatch(/zhodiť jazdca.*kolobežka/i);
-    expect(r).toMatchObject({ ridden: true, mine: true, left: 1, chasing: 1, stars: 0 });
+    expect(r).toMatchObject({ ridden: true, mine: true, left: true, chasing: 1, stars: 0 });
     await page.keyboard.down('KeyW');
     const speed = await page.evaluate(() => { let top = 0; for (let i = 0; i < 20; i++) { window.pass(0.1); top = Math.max(top, window.game.activeVehicle!.speed); } return top; });
     await page.keyboard.up('KeyW');
@@ -241,6 +243,49 @@ describe('the game', () => {
     expect(r.inside.off).toBeLessThan(1);
     expect(r.inside.high).toBeLessThan(r.roof + 0.15);
     expect(r.inside.high).toBeGreaterThan(1);
+  });
+
+  it('throws the driver out of a car in traffic before it gets in, and a policeman runs after his car', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, s = g.playerPeds.state;
+      if (g.activeVehicle) { g.activeVehicle.speed = 0; g.command('KeyF'); }
+      const rob = (police: boolean) => {
+        const v = g.vehicleSystem.vehicles.find((q) => q.aiRoad && !q.parked && !q.ridden && q.spec.kind === (police ? 'police' : 'octavia') && !q.isPlayer)!;
+        g.wantedLevel = 0;
+        // On the side of the passenger, with nothing else to get into
+        for (const o of g.vehicleSystem.vehicles) if (o !== v && Math.hypot(o.x - v.x, o.z - v.z) < 9) o.x += 40;
+        Object.assign(s, { x: v.x - Math.cos(v.yaw) * 1.8, z: v.z + Math.sin(v.yaw) * 1.8, y: 0 });
+        window.pass(0.05);
+        const hint = document.getElementById('interaction-prompt')!.textContent, from = { x: v.x, z: v.z }, before = new Set(g.playerPeds.others.filter((p) => p.knockedDown > 0));
+        g.command('KeyF');
+        const { held } = v;
+        let flew = 0, t = 0;
+        const out = () => g.playerPeds.others.find((p) => !before.has(p) && (p.air || p.knockedDown > 0));
+        for (; t < 5 && g.activeVehicle !== v; t += 0.05) {
+          window.pass(0.05);
+          g.command('KeyF');
+          const p = out();
+          if (p) flew = Math.max(flew, p.mesh.position.y);
+        }
+        const stood = Math.hypot(v.x - from.x, v.z - from.z) < 0.3, p = out();
+        const seen = { hint, held, t, flew, stood, lies: p !== undefined, role: p?.role, away: p ? Math.hypot(p.x - v.x, p.z - v.z) : 0, free: !v.held, on: g.carjack.on };
+        window.pass(2.5);
+        const after = p !== undefined && (p.robbed > 0 || p.chase !== null || p.mood === 'angry');
+        v.speed = 0;
+        g.command('KeyF');
+        return { ...seen, after };
+      };
+      return [rob(false), rob(true)];
+    });
+    for (const [i, one] of r.entries()) {
+      expect(one, `car ${i}`).toMatchObject({ held: true, stood: true, lies: true, role: i ? 'officer' : 'villager', free: true, on: false, after: true });
+      expect(one.hint).toMatch(/vyhodiť vodiča/i);
+      expect(one.t).toBeGreaterThan(1.8);
+      expect(one.t).toBeLessThan(4.5);
+      expect(one.flew).toBeGreaterThan(0.2);
+      expect(one.away).toBeGreaterThan(2);
+    }
+    await page.evaluate(() => { window.game.wantedLevel = 0; window.game.police.clear(); });
   });
 
   it('climbs over the wall of the football ground', async () => {

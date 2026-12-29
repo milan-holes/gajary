@@ -1139,6 +1139,40 @@ export class Humanoid {
     this.rot('shinR', 0.5 * fly + 0.12 * lie);
   }
 
+  /** Through the air and not of their own will: arms and legs all over the place. The root is turned by the caller. */
+  flail(t: number): void {
+    if (this.brolly) this.fold();
+    this.blend = 0;
+    this.bones[B.hips].position.set(0, JOINT.hips[1], 0);
+    this.rot('hips', 0);
+    this.rot('spine', -0.12 + Math.sin(t * 9) * 0.12);
+    this.rot('head', -0.2, Math.sin(t * 7) * 0.3);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, -1.1 + Math.sin(t * 15 + sign) * 0.9, 0, sign * (1 + Math.cos(t * 13) * 0.35));
+      this.rot(`fore${side}`, -0.5 + Math.sin(t * 17 - sign) * 0.35);
+      this.rot(`thigh${side}`, -0.45 + Math.sin(t * 11 + sign * 1.4) * 0.6, 0, sign * 0.28);
+      this.rot(`shin${side}`, 0.6 + Math.sin(t * 12 - sign) * 0.45);
+    }
+  }
+
+  /** Gets somebody by the collar, heaves them out and throws them behind: `t` 0 … 1. `way`: 1 throws to the left, -1 to the right. Laid over standing. */
+  wrench(t: number, way: 1 | -1): void {
+    const ease = THREE.MathUtils.smoothstep, reach = ease(t, 0, 0.28), pull = ease(t, 0.36, 0.62), swing = ease(t, 0.6, 0.78), rest = ease(t, 0.9, 1), on = 1 - rest;
+    this.rot('spine', (0.55 * reach - 0.85 * pull + 0.35 * swing) * on, way * (-0.25 * pull + 1.05 * swing) * on);
+    this.rot('head', (-0.2 * reach + 0.2 * pull) * on, way * 0.35 * swing * on);
+    this.rot('hips', 0, way * 0.35 * swing * on);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`arm${side}`, (-1.35 * reach + 0.35 * pull - 0.35 * swing) * on, 0, sign * (0.06 + 0.12 * swing) + way * 0.5 * swing * on);
+      this.rot(`fore${side}`, (-0.25 * reach - 0.95 * pull + 0.95 * swing) * on);
+    }
+    // One foot forward, and the weight on the back leg while they heave
+    this.rot('thighL', -0.45 * reach * on, 0, 0.08);
+    this.rot('shinL', (0.35 * reach + 0.25 * pull) * on);
+    this.rot('thighR', (0.28 * reach - 0.2 * pull) * on, 0, -0.1);
+    this.rot('shinR', (0.12 * reach + 0.45 * pull) * on);
+    this.bones[B.hips].position.y = JOINT.hips[1] - (0.05 * reach + 0.07 * pull) * on;
+  }
+
   /** Asleep on the back: root is tipped over by the caller. One hand on the belly, one knee up, slow breath. */
   sleep(time: number): void {
     if (this.brolly) this.fold();

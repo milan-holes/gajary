@@ -3,7 +3,7 @@ title: "Vehicles"
 type: architecture
 summary: "Vehicle kinds, models near and far, traffic and overtaking, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the tank, boats, autocross cars, vintage cars, taxis, the view from the driver's seat, and how parked vehicles are placed."
 updated: 2026-12-29
-tracks: [src/entities/VehicleSystem.ts, src/entities/RoadNet.ts, src/entities/Overtaking.ts, src/entities/VehicleModels.ts, src/entities/ParkedFleet.ts, src/entities/Riders.ts, src/entities/Cockpit.ts, src/entities/Tank.ts, src/gameplay/Cannon.ts, src/entities/Damage.ts, src/gameplay/Taxi.ts]
+tracks: [src/entities/VehicleSystem.ts, src/entities/RoadNet.ts, src/entities/Overtaking.ts, src/entities/VehicleModels.ts, src/entities/ParkedFleet.ts, src/entities/Riders.ts, src/entities/Cockpit.ts, src/entities/Tank.ts, src/gameplay/Cannon.ts, src/entities/Damage.ts, src/gameplay/Taxi.ts, src/gameplay/Carjack.ts, src/entities/Wreckage.ts]
 ---
 
 # Vehicles
@@ -68,10 +68,19 @@ bend, and one foot goes to the ground when standing. A scooter is pushed off wit
 `Riders` puts villagers on bicycles and scooters: a quarter of the number of villagers plus one, twelve at most, two in five on a scooter. They stay between about 25 and 190 m around the player; whoever is left behind
 appears in another street, at least 95 m away, where nobody sees it. Each has a speed of their own. How many ride in the real village is a **guess**; that they are there is a wish of the user.
 
-- **Stealing:** F within about 3 m pulls the rider off. They get up, run after the thief for 14 seconds and shout; about six in ten attack once the player gets off. It gives no star, like taking a car.
+- **Stealing:** F within about 3 m pulls the rider off, see [throwing the driver out](#throwing-the-driver-out). They get up, run after the thief for 14 seconds and shout; about six in ten attack once the player gets off. It gives no star, like taking a car.
 - **Knocking one down** with a vehicle does give a star, and the bicycle stays lying there, free to take.
 - `BikeModel.grip` says where the hands belong. `Humanoid.holdOn` bends the arms until they are there, for any body height.
 - The scooter goes 43 km/h although the law allows 25, or running would be faster. Its measures are those of a common model (1.1 m long, 8.5-inch tyres): estimated, not measured.
+
+## Throwing the driver out
+
+Wish of the user of 2026-12-29: whoever steals wants to see how. `manned` says whether somebody sits in a vehicle: riders, everything in traffic, the bus on its line, a patrol car whose crew has not got out. Then F starts `Carjack` instead of getting in at once.
+
+- The player runs round the car to the driver's door (`wayRound`; the bus has it on the right, a wall there means the other door), opens it, pulls the driver out by the collar, throws them backwards on the street and gets in: about 2 seconds, one for a two-wheeler. Times are a **guess**.
+- `Vehicle.held` keeps the vehicle standing meanwhile, `PlayerAndPeds.scene` takes the player over, and the camera swings round so that both are in the picture, unless the player looks elsewhere. Knocked down or carried off in between, it is broken off.
+- The models have no doors that open: `hang` puts one of its own on hinges in front of a dark hole and takes it away again. Trucks and the bus get none.
+- The driver gets up and runs after the thief like a robbed rider; an officer joins the [chase](people-and-play.md#arrest) (`Police.thrown`). Parked vehicles are empty and are entered at once. No star for a car or bicycle, as before; the reputation suffers.
 
 ## The tank
 
@@ -80,7 +89,10 @@ instead of 34. Range, blast and loading time are a **guess**.
 
 - `spec.tracks`: it turns on the spot, pushes cars aside and hardly gets damaged. `TankBody` moves links, wheels, turret and gun; the turret follows the look with a delay.
 - `Cannon` flies the shell in small steps, so it cannot pass a wall; the red sight shows where it will land. Q or the left mouse button fires, on touch the 💥 button.
-- **Hit:** `explode` in `main.ts`. `VehicleSystem.blast` throws vehicles aside and burns out those hit well (`wreck`); a wreck is replaced after a minute, out of sight. People within 5.5 m fall and get up again, others run; children only run. Buildings, the bus and other players stay whole.
+- **Hit:** `explode` in `main.ts`. `VehicleSystem.blast` throws vehicles aside; one that is hit directly or well blows up: `Toss` sends it into the air (light ones turn over and land on the roof), `Wreckage` lets wheels and panels fly and flames and smoke stand over it for 30 and 48 seconds.
+  The wreck is replaced after a minute, out of sight. A driver in traffic flies out and lies there. Buildings, the bus and other players stay whole.
+- **People** within 5.5 m fly through the air (`PlayerAndPeds.fling`); who stood within 2.8 m stays dead (`lost`): the ambulance takes them away, and once nobody looks somebody else walks about at their home. The others get up or are fetched. Everyone within earshot scatters,
+  each their own way. Wish of the user of 2026-12-29; no blood. Children only run, animals only take fright, officers get up again.
 - **Police:** one star for taking it, two for a shot, three for a hit, four for a police car.
 - Online the others see the tank, but not its turret or its shells.
 

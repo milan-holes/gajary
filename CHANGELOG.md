@@ -100,6 +100,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - At the cemetery you can light a candle on a grave and lay flowers.
 - A torch for the night: switch it on with H or in the backpack.
 - An ambulance comes for whoever you knock out or run over: siren, two paramedics, a stretcher and a ride. It can be stolen, too.
+- The tank really destroys things: a car that is hit blows up, flies into the air and burns out, people are thrown about and everybody else scatters.
+- When you steal a car with a driver or a bicycle with a rider, you see how you pull them out and throw them on the road.
 
 ### Fixed and improved
 

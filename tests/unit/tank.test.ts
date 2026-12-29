@@ -80,8 +80,20 @@ describe('the tank', () => {
     expect(beside.wreck).toBeUndefined();
     expect(beside.hp).toBeLessThan(hit.spec.maxHp);
     expect(far.hp).toBe(hit.spec.maxHp);
+    // Up into the air, over, and down again on its roof
+    let high = 0;
+    for (let i = 0; i < 60; i++) {
+      vs.update(1 / 30, i / 30, null, { x: hit.x + 20, z: hit.z }, 0, () => {});
+      high = Math.max(high, hit.mesh.position.y);
+    }
+    expect(high).toBeGreaterThan(1.8);
+    const box = new THREE.Box3().setFromObject(hit.mesh), floor = vs['world'].groundUnder(hit.x, hit.z);
+    expect(Math.abs(box.min.y - floor)).toBeLessThan(0.3);
+    expect(Math.hypot(hit.x - tank.x, hit.z - tank.z - 30)).toBeLessThan(2.5);
+    expect(vs.wreckage.burning(hit)).toBe(true);
     // Towed away once nobody looks
     for (let i = 0; i < 70 * 10; i++) vs.update(0.1, i / 10, null, { x: hit.x + 400, z: hit.z }, 0, () => {});
     expect([hit.wreck, hit.hp]).toEqual([undefined, hit.spec.maxHp]);
+    expect([hit.tossed, hit.wheels.every((w) => w.visible)]).toEqual([undefined, true]);
   });
 });

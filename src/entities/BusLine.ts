@@ -236,7 +236,7 @@ export class BusLine {
           r.bus = v = this.spawn(r.s);
         }
       }
-      if (!v) continue;
+      if (!v || v.held) continue;
       const stop = this.stops[r.next];
       if (r.doors) {
         v.speed = 0;

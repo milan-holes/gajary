@@ -9,6 +9,7 @@ import { settings } from '../settings';
 import { tr } from '../i18n';
 import { planParkedFleet, type ParkedSpot } from './ParkedFleet';
 import type { Seat } from './Humanoid';
+import { Wreckage } from './Wreckage';
 import { Damage } from './Damage';
 import { TANK, TANK_PAINT, TankBody } from './Tank';
 import { HELM, HULL, Wake, buildBoat, float, isBoat, type BoatKind } from './Boats';
@@ -237,7 +238,30 @@ export interface Vehicle {
   wreck?: number;
   /** Its colour before it burnt. */
   paint?: number;
+  /** Blown into the air: from where to where, for how long, how high, and how it lies afterwards. Stays until it has been towed away. */
+  tossed?: Toss;
+  /** Somebody is pulling its driver out (gameplay/Carjack.ts): it stands still. */
+  held?: boolean;
 }
+
+export interface Toss {
+  t: number;
+  time: number;
+  up: number;
+  /** Turn over its long axis and tip over its nose, radians; the turn is what is left at the end. */
+  over: number;
+  tip: number;
+  from: { x: number; z: number };
+  to: { x: number; z: number };
+}
+
+/** Gravity for flying cars, a little less than real: one wants to see it. */
+const FALL = 9;
+/** Seconds of the small hop after it has come down. */
+const BOUNCE = 0.34;
+
+/** Somebody sits in it who would have to be thrown out first. */
+export const manned = (v: Vehicle): boolean => v.ridden === true || (!v.isPlayer && !v.parked && !v.puppet && v.wreck === undefined && !v.crewOut && (v.aiRoad !== undefined || v.onLine === true));
 
 /** Where a body has to stand so that it is not inside a vehicle, and which vehicle that is. */
 export interface Contact {
@@ -287,6 +311,7 @@ const SHARED = {
   glass: new THREE.MeshStandardMaterial({ color: 0x1b2229, roughness: 0.08, metalness: 0.55, transparent: true, opacity: 0.86, side: THREE.DoubleSide }),
   trim: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.25, side: THREE.DoubleSide }),
 };
+const MIDDLE = new THREE.Vector3();
 const DISTANT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
 
 /** All number plates on one picture, so that hundreds of cars share a single small texture. */
@@ -411,13 +436,16 @@ export class VehicleSystem {
   private readonly plates = new PlateSheet();
   /** Dents, broken lamps and glass, splinters. */
   public readonly damage = new Damage();
+  /** Flames, smoke, wheels and doors of what was blown up. */
+  public readonly wreckage: Wreckage;
   /** Distant vehicles: one instanced mesh per model. */
   private readonly distant = new Map<VehicleKind, THREE.InstancedMesh>();
 
   constructor(world: GajaryWorld, textures: TextureBundle) {
     this.world = world;
     this.textures = textures;
-    this.group.add(this.damage.group, this.wake.mesh, this.wake.spray);
+    this.wreckage = new Wreckage((x, z) => world.groundUnder(x, z));
+    this.group.add(this.damage.group, this.wreckage.group, this.wake.mesh, this.wake.spray);
     this.spawnInitialVillageFleet();
   }
 
@@ -1029,6 +1057,7 @@ export class VehicleSystem {
       if (v.helm?.wheel) v.helm.wheel.rotation.z = -v.steerAngle * 1.6;
       return;
     }
+    if (v.tossed) return this.lieAbout(v, v.tossed);
     const g = v.ground, base = this.world.groundUnder(v.x, v.z), flying = v.y > base + 0.12;
     if (g.x !== v.x || g.z !== v.z || g.yaw !== v.yaw || dt) {
       // Height of the drawn surface under each wheel; two-wheelers only have one track
@@ -1046,6 +1075,19 @@ export class VehicleSystem {
     v.mesh.position.set(v.x, Math.max(v.y, g.y) - v.sink, v.z);
     // Pitch slightly when airborne; two-wheelers roll into corners
     v.mesh.rotation.set((flying ? THREE.MathUtils.clamp(-v.vy * 0.045, -0.32, 0.32) : 0) + g.pitch, v.yaw, v.roll + g.roll);
+  }
+
+  /** In the air, or as it came down: on its roof, on its side or on what is left of its wheels. It turns round its middle. */
+  private lieAbout(v: Vehicle, o: Toss): void {
+    const k = Math.min(1, o.t / o.time), after = o.t - o.time, { width, height } = v.spec;
+    const over = o.over * k + (v.spec.bike ? v.roll * k : 0), hop = after > 0 && after < BOUNCE ? Math.sin((after / BOUNCE) * Math.PI) * 0.045 * o.up : 0;
+    v.mesh.rotation.set(Math.sin(k * Math.PI) * o.tip, v.yaw, over);
+    // How far the lowest corner is below the middle, so that nothing of it is under the ground
+    const low = (Math.abs(Math.sin(over)) * width + Math.abs(Math.cos(over)) * height) / 2;
+    const high = Math.max(0, o.up * Math.min(o.t, o.time) - (FALL / 2) * Math.min(o.t, o.time) ** 2) + hop;
+    const middle = this.world.groundUnder(v.x, v.z) + low + high;
+    MIDDLE.set(0, height / 2, 0).applyEuler(v.mesh.rotation);
+    v.mesh.position.set(v.x - MIDDLE.x, middle - MIDDLE.y, v.z - MIDDLE.z);
   }
 
   /** What the wheels stand on. Two-wheelers also get onto footbridges and low steps. */
@@ -1143,6 +1185,7 @@ export class VehicleSystem {
   }
 
   public remove(v: Vehicle): void {
+    this.wreckage.clear(v);
     this.vehicles.splice(this.vehicles.indexOf(v), 1);
     this.damage.repair(v);
     v.mesh.removeFromParent();
@@ -1161,7 +1204,7 @@ export class VehicleSystem {
   }
 
   /**
-   * A shell has gone off: everything within `r` metres is thrown aside and dented, and what was hit well burns out. Returns the vehicles it reached. `own` is the tank
+   * A shell has gone off: everything within `r` metres is thrown aside and dented, and what was hit well blows up and burns out. Returns the vehicles it reached. `own` is the tank
    * that fired; armour, bus line and other players are left alone.
    */
   public blast(x: number, z: number, r: number, own: Vehicle): Vehicle[] {
@@ -1170,20 +1213,25 @@ export class VehicleSystem {
       if (v === own || v.puppet || v.sunk !== undefined) continue;
       const dx = v.x - x, dz = v.z - z, d = Math.hypot(dx, dz) || 0.01, gap = Math.max(0, d - v.spec.length * 0.4);
       if (gap > r) continue;
-      const force = 1 - gap / r, [nx, nz] = [dx / d, dz / d];
+      const force = 1 - gap / r, [nx, nz] = [dx / d, dz / d], from = { x: v.x, z: v.z };
       met.push(v);
       if (v.onLine || v.spec.tracks) continue;
       const to = this.world.resolveCircleCollision(v.x + nx * force * 1.6, v.z + nz * force * 1.6, v.spec.width * 0.6);
       Object.assign(v, { x: to.x, z: to.z, yaw: v.yaw + (nx * Math.cos(v.yaw) - nz * Math.sin(v.yaw)) * force * 0.3 });
       this.damage.strike(v, -nx, -nz, Math.min(1, force * 1.3));
       v.hp = Math.max(1, v.hp - 190 * force);
-      if (v.hp <= v.spec.maxHp * 0.12 && v.wreck === undefined && !v.isPlayer) this.burnOut(v);
+      // A direct hit is the end of anything without armour, however big
+      if ((v.hp <= v.spec.maxHp * 0.12 || gap < 0.9) && v.wreck === undefined && !v.isPlayer) this.burnOut(v, from);
       this.pose(v);
     }
     return met;
   }
 
-  private burnOut(v: Vehicle): void {
+  /** A vehicle that was blown up has come down again. */
+  public onLanding: ((v: Vehicle) => void) | null = null;
+
+  /** `from`: where it stood when it was hit; it flies to where it is now. */
+  private burnOut(v: Vehicle, from: { x: number; z: number }): void {
     v.paint ??= v.bodyMat.color.getHex();
     v.bodyMat.color.setHex(0x1b1a19);
     v.wreck = 0;
@@ -1191,16 +1239,34 @@ export class VehicleSystem {
     this.park(v, true);
     v.beaconRed?.color.setHex(0x551111);
     v.beaconBlue?.color.setHex(0x112255);
+    if (v.spec.boat) return;
+    // The heavier the less; only what is light turns over. How high cars really fly is not measured: it is meant to be seen
+    const mass = v.spec.width * v.spec.length, heavy = mass > 13, up = v.spec.bike ? 9 : heavy ? 3.6 : 7.6 - mass * 0.12, side = v.id % 2 ? 1 : -1;
+    v.tossed = {
+      t: 0, time: (2 * up) / FALL, up, over: v.spec.bike ? side * Math.PI * 2 : heavy ? 0 : side * Math.PI * (v.id % 3 ? 1 : 2), tip: (heavy ? 0.12 : 0.5) * (v.id % 5 < 2 ? 1 : -1),
+      from, to: { x: v.x, z: v.z },
+    };
+    [v.x, v.z] = [from.x, from.z];
+    this.wreckage.add(v);
   }
 
-  /** It smokes for a while; once nobody looks it has been towed away, and one like it stands there. */
+  private tumble(v: Vehicle, o: Toss, dt: number): void {
+    const was = o.t < o.time;
+    o.t += dt;
+    const k = Math.min(1, o.t / o.time);
+    if (was) [v.x, v.z] = [o.from.x + (o.to.x - o.from.x) * k, o.from.z + (o.to.z - o.from.z) * k];
+    this.pose(v);
+    if (was && k >= 1) this.onLanding?.(v);
+  }
+
+  /** It burns and smokes for a while; once nobody looks it has been towed away, and one like it stands there. */
   private smoulder(v: Vehicle, dt: number, away: number): void {
     v.wreck! += dt;
-    if (away < 90 && Math.random() < dt * (v.wreck! < 25 ? 9 : 2)) this.emitSmoke(v.x + (Math.random() - 0.5), v.y + 0.9, v.z + (Math.random() - 0.5), 0x2c2a28);
     if (v.wreck! < 60 || away < 110) return;
+    this.wreckage.clear(v);
     v.bodyMat.color.setHex(v.paint!);
     this.damage.repair(v);
-    Object.assign(v, { wreck: undefined, paint: undefined, hp: v.spec.maxHp });
+    Object.assign(v, { wreck: undefined, paint: undefined, tossed: undefined, hp: v.spec.maxHp });
   }
 
   public repairAndRepaint(v: Vehicle): void {
@@ -1243,7 +1309,7 @@ export class VehicleSystem {
   /** Steam from the radiator of a badly dented car, dark smoke once the engine is nearly done for. */
   private fume(v: Vehicle, dt: number): void {
     const left = v.hp / v.spec.maxHp;
-    if (left > 0.5 || v.spec.bike || v.sunk !== undefined || !this.damage.has(v) || Math.random() > dt * (left < 0.25 ? 11 : 5)) return;
+    if (v.wreck !== undefined || left > 0.5 || v.spec.bike || v.sunk !== undefined || !this.damage.has(v) || Math.random() > dt * (left < 0.25 ? 11 : 5)) return;
     const f = v.spec.length * 0.36, a = (Math.random() - 0.5) * 0.7;
     this.emitSmoke(v.x + Math.sin(v.yaw) * f + Math.cos(v.yaw) * a, v.y + 0.95, v.z + Math.cos(v.yaw) * f - Math.sin(v.yaw) * a, left < 0.25 ? 0x3a3a3c : 0xe9edf0);
   }
@@ -1283,7 +1349,13 @@ export class VehicleSystem {
         this.drown(v, dt, Math.hypot(v.x - playerPos.x, v.z - playerPos.z));
         continue;
       }
+      if (v.held) {
+        v.speed = v.lateralSpeed = 0;
+        this.pose(v);
+        continue;
+      }
       if (v.parked && !v.isPlayer) {
+        if (v.tossed && v.tossed.t < v.tossed.time + BOUNCE) this.tumble(v, v.tossed, dt);
         if (v.wreck !== undefined) this.smoulder(v, dt, Math.hypot(v.x - playerPos.x, v.z - playerPos.z));
         // Nudged cars settle; everything else about a parked car is static.
         if (Math.abs(v.x - playerPos.x) < 60 && Math.abs(v.z - playerPos.z) < 60) this.pose(v);
@@ -1351,6 +1423,7 @@ export class VehicleSystem {
     this.wake.update(dt, this.moving.find((v) => v.spec.boat && Math.hypot(v.x - playerPos.x, v.z - playerPos.z) < 160 && Math.abs(v.speed) > 0.5) ?? null, this.nightLightsOn ? 0.2 : 1);
     for (const v of this.near) this.fume(v, dt);
     this.damage.update(dt);
+    this.wreckage.update(dt);
     this.showByDistance(playerPos);
 
     // Update tire smoke particles

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { climate } from './entities/Climate';
 import { Torch } from './entities/Torch';
-import { buildPeople } from './entities/Humanoid';
+import { buildPeople, villagerLook } from './entities/Humanoid';
 import { SatelliteGround } from './world/SatelliteGround';
 import './fonts/fonts.css';
 import './style.css';
@@ -10,10 +10,11 @@ import { createTextureBundle } from './textures';
 import { GajaryWorld } from './world/GajaryWorld';
 import { PADDOCK } from './world/Autocross';
 import { DayNight } from './world/DayNight';
-import { VehicleSystem, vehicleName, type Vehicle } from './entities/VehicleSystem';
+import { manned, VehicleSystem, vehicleName, type Vehicle } from './entities/VehicleSystem';
 import { drawPortraits, gendered, hero, heroName } from './entities/Characters';
 import { ARREST, PlayerAndPeds, type Blow, type Pedestrian } from './entities/PlayerAndPeds';
 import { Impacts } from './entities/Impact';
+import { Carjack } from './gameplay/Carjack';
 import { Cannon, SHELL, aim } from './gameplay/Cannon';
 import { Animals } from './entities/Animals';
 import { Wildlife } from './entities/Wildlife';
@@ -107,6 +108,7 @@ class GtaGajaryGame {
   private bus!: BusLine;
   private riders!: Riders;
   private runners!: Runners;
+  private carjack!: Carjack;
   private police!: Police;
   private impacts = new Impacts();
   private cannon!: Cannon;
@@ -413,6 +415,21 @@ class GtaGajaryGame {
       this.playerPeds.addDrunks(this.world.beds);
       this.playerPeds.addOfficers(this.world.roadBlocks.flatMap((b) => b.officers));
       this.riders = new Riders(this.world, this.vehicleSystem, (...who) => this.playerPeds.addRider(...who));
+      this.carjack = new Carjack({
+        world: this.world, peds: this.playerPeds,
+        rider: (v) => this.riders.take(v),
+        seat: (v) => this.vehicleSystem.riderSeat(v),
+        sound: (what, female) => ({ door: () => this.sound.playGate(true), heave: () => this.sound.playHeave(), shout: () => this.sound.playVoice('hurt', female === true), shut: () => this.sound.playThud() })[what](),
+        officer: (v, p) => this.police.thrown(v, p),
+        done: (v) => this.takeWheel(v, true),
+        off: (v, empty) => { if (empty) this.vehicleSystem.park(v); },
+      });
+      this.playerPeds.onThud = (p) => { if (Math.hypot(p.x - this.playerPeds.state.x, p.z - this.playerPeds.state.z) < 35) this.sound.playThud(); };
+      this.vehicleSystem.onLanding = (v) => {
+        const away = Math.hypot(v.x - this.playerPeds.state.x, v.z - this.playerPeds.state.z);
+        if (away < 90) this.sound.playCrash(0.9 * (1 - away / 100));
+        this.jolt = Math.max(this.jolt, 0.5 * Math.max(0, 1 - away / 40));
+      };
       this.runners = new Runners(this.world, this.playerPeds);
       this.scene.add(this.playerPeds.group, this.riders.group);
       this.animals = new Animals(this.world, (what, distance) => this.sound.playAnimal(what, distance));
@@ -941,14 +958,24 @@ class GtaGajaryGame {
     return this.vehicleSystem.hitAt(x, y, z, own) !== null || (y < 4 && this.world.resolveCircleCollision(x, z, 0.06, y, 'in').hit);
   }
 
-  /** A shell has gone off. Houses stand it, cars and people are thrown aside. */
+  /** A shell has gone off. Houses stand it; cars blow up, people fly and scatter. */
   private explode(at: THREE.Vector3, by: Vehicle): void {
     const { x, z } = this.playerPeds.state, away = Math.hypot(at.x - x, at.z - z);
     this.sound.playCannon(away, true);
     this.jolt = Math.max(this.jolt, 1.5 * Math.max(0, 1 - away / 70));
     this.animals.startle(at.x, at.z, 40);
     this.wildlife.startle(at.x, at.z, 90);
+    const drivers = this.vehicleSystem.vehicles.filter((v) => !v.ridden && !v.isPolice && manned(v));
     const riders = this.riders.scare(at.x, at.z, SHELL.reach), cars = this.vehicleSystem.blast(at.x, at.z, SHELL.reach, by), down = this.playerPeds.blast(at.x, at.z, SHELL.reach, 38);
+    for (const v of cars) {
+      if (v.wreck !== 0) continue;
+      this.cannon.burst(new THREE.Vector3(v.x, v.y + 0.9, v.z));
+      this.sound.playBang(away, 1);
+      if (!drivers.includes(v)) continue;
+      // Out of the window, sooty but in one piece
+      const a = Math.atan2(v.x - at.x, v.z - at.z) + (v.id % 2 ? 1.1 : -1.1), look = villagerLook(3100 + v.id);
+      this.playerPeds.throwOut({ ...look, top: 0x26231f, accent: 0x26231f }, v.x, v.z, Math.sin(a), Math.cos(a), false, 0.95);
+    }
     // Who has just jumped out does not stand it either
     if (!this.activeVehicle && !this.riding && away < SHELL.reach) this.hurt(55 * (1 - away / SHELL.reach), at, 'kick');
     if (cars.length || down || riders) this.addWanted(cars.some((v) => v.isPolice) ? 4 : 3);
@@ -1224,6 +1251,8 @@ class GtaGajaryGame {
 
   /** One press of a key or of a gamepad button. */
   private command(code: string): void {
+    // Both hands full
+    if (this.carjack.on && /^Key[EFQL]$/.test(code)) return;
     if (this.duel?.command(code)) return;
     if (code === 'KeyZ') {
       if (!this.paused()) this.life.open();
@@ -1547,41 +1576,46 @@ class GtaGajaryGame {
     const at = coach && this.bus.stoppedAt(coach);
     if (coach && at) return this.board(coach, at);
 
+    if (this.carjack.on) return;
     const nearest = this.vehicleSystem.findNearestVehicle(
       this.playerPeds.state.x,
       this.playerPeds.state.z,
       6.0
     );
     if (this.vehicleSystem.taxiAt(nearest) && this.fare) return this.takeTaxi();
-    if (nearest) {
-      nearest.isPlayer = true;
-      const robbed = nearest.ridden === true, stolen = nearest.parked || robbed;
-      nearest.parked = false;
-      if (robbed) this.riders.rob(nearest);
-      if (stolen && !nearest.spec.dirt && !nearest.spec.boat && nearest.spec.kind !== 'tractor') deed('theft');
-      nearest.aiRoad = undefined; // Player hijacked it!
-      if (nearest.spec.bike) nearest.mounted = 0;
-      this.activeVehicle = nearest;
-      this.playerPeds.state.inVehicle = true;
-      this.sound.playPickup();
-      if (nearest.isPolice) {
-        this.wantedLevel = Math.max(this.wantedLevel, 2);
-        this.missionStars = 0;
-        this.wantedDecayTimer = 30;
-        this.hud.showBanner(tr('UKRADNUTÉ POLICAJNÉ AUTO!', 'STOLEN POLICE CAR!'), tr('POLÍCIA SR ťa prenasleduje!', 'The Slovak police are after you!'), 2600);
-      } else {
-        const keys = !touchOn();
-        const tip = nearest.spec.bike === 'bicycle' ? tr('Šliapeš po Gajaroch', 'Pedalling through Gajary') + (keys ? tr(' — W = pedále', ' — W = pedals') : '')
-          : nearest.spec.bike === 'scooter' ? tr('Ticho a rýchlo', 'Quick and quiet') + (keys ? tr(' — W = plyn, Space = brzda', ' — W = throttle, Space = brake') : '')
-          : nearest.spec.bike ? tr('Drž sa!', 'Hold on!') + (keys ? tr(' W = plyn, Space = brzda', ' W = throttle, Space = brake') : '')
-          : nearest.spec.boat ? tr('Hore-dolu Moravou. Čln nemá brzdy.', 'Up and down the Morava. A boat has no brakes.') + (keys ? tr(' W = plyn, S = spiatočka', ' W = throttle, S = reverse') : '')
-          : nearest.spec.dirt ? tr('Voľná jazda! Na hline sa kĺže.', 'Free driving! Clay is slippery.') + (keys ? tr(' Space = ručná brzda', ' Space = handbrake') : '')
-          : nearest.tank ? tr('Pohľad = veža.', 'Look = turret.') + (keys ? tr(' [Q] alebo ľavé tlačidlo = výstrel', ' [Q] or left button = fire') : tr(' {shell} = výstrel', ' {shell} = fire'))
-          : nearest.spec.kind === 'bus' ? tr('Dvanásť metrov — pozor v zákrutách', 'Twelve metres long — mind the corners')
-          : tr('Plný plyn po Gajaroch!', 'Full throttle through Gajary!') + (keys ? ' [Space = Drift]' : '');
-        this.hud.showBanner(vehicleName(nearest), stolen && !nearest.spec.dirt ? `${tr('Ukradnuté!', 'Stolen!')} ${tip}` : tip, nearest.tank ? 4200 : 1900);
-        if (nearest.tank) this.addWanted(1);
-      }
+    if (nearest && manned(nearest)) {
+      this.sinceLook = 99;
+      this.carjack.start(nearest);
+    } else if (nearest) this.takeWheel(nearest, nearest.parked);
+  }
+
+  /** The seat is empty, and the player gets into it. */
+  private takeWheel(nearest: Vehicle, stolen: boolean): void {
+    nearest.isPlayer = true;
+    nearest.parked = false;
+    if (stolen && !nearest.spec.dirt && !nearest.spec.boat && nearest.spec.kind !== 'tractor') deed('theft');
+    nearest.aiRoad = undefined; // Player hijacked it!
+    if (nearest.spec.bike) nearest.mounted = 0;
+    this.activeVehicle = nearest;
+    this.playerPeds.state.inVehicle = true;
+    this.sound.playPickup();
+    if (nearest.isPolice) {
+      this.wantedLevel = Math.max(this.wantedLevel, 2);
+      this.missionStars = 0;
+      this.wantedDecayTimer = 30;
+      this.hud.showBanner(tr('UKRADNUTÉ POLICAJNÉ AUTO!', 'STOLEN POLICE CAR!'), tr('POLÍCIA SR ťa prenasleduje!', 'The Slovak police are after you!'), 2600);
+    } else {
+      const keys = !touchOn();
+      const tip = nearest.spec.bike === 'bicycle' ? tr('Šliapeš po Gajaroch', 'Pedalling through Gajary') + (keys ? tr(' — W = pedále', ' — W = pedals') : '')
+        : nearest.spec.bike === 'scooter' ? tr('Ticho a rýchlo', 'Quick and quiet') + (keys ? tr(' — W = plyn, Space = brzda', ' — W = throttle, Space = brake') : '')
+        : nearest.spec.bike ? tr('Drž sa!', 'Hold on!') + (keys ? tr(' W = plyn, Space = brzda', ' W = throttle, Space = brake') : '')
+        : nearest.spec.boat ? tr('Hore-dolu Moravou. Čln nemá brzdy.', 'Up and down the Morava. A boat has no brakes.') + (keys ? tr(' W = plyn, S = spiatočka', ' W = throttle, S = reverse') : '')
+        : nearest.spec.dirt ? tr('Voľná jazda! Na hline sa kĺže.', 'Free driving! Clay is slippery.') + (keys ? tr(' Space = ručná brzda', ' Space = handbrake') : '')
+        : nearest.tank ? tr('Pohľad = veža.', 'Look = turret.') + (keys ? tr(' [Q] alebo ľavé tlačidlo = výstrel', ' [Q] or left button = fire') : tr(' {shell} = výstrel', ' {shell} = fire'))
+        : nearest.spec.kind === 'bus' ? tr('Dvanásť metrov — pozor v zákrutách', 'Twelve metres long — mind the corners')
+        : tr('Plný plyn po Gajaroch!', 'Full throttle through Gajary!') + (keys ? ' [Space = Drift]' : '');
+      this.hud.showBanner(vehicleName(nearest), stolen && !nearest.spec.dirt ? `${tr('Ukradnuté!', 'Stolen!')} ${tip}` : tip, nearest.tank ? 4200 : 1900);
+      if (nearest.tank) this.addWanted(1);
     }
   }
 
@@ -2159,7 +2193,7 @@ class GtaGajaryGame {
       else if (here) prompt = offer(here.use, here.text);
       else if (standing) prompt = offer('bus', `${tr('Nastúpiť do autobusu 260', 'Board bus 260')} → ${standing.out ? 'Malacky' : 'Garáže'}`);
       else if (this.vehicleSystem.taxiAt(nearCar) && this.fare !== null) prompt = offer('car', `Bolt → ${this.navigator.goal?.label ?? ''} — €${this.fare}`);
-      else if (nearCar) prompt = offer(vehicleIcon(nearCar), `${nearCar.ridden ? tr('Zhodiť jazdca a ukradnúť', 'Pull the rider off and steal') : nearCar.parked ? tr('Ukradnúť', 'Steal') : tr('Nastúpiť', 'Get in')}: ${vehicleName(nearCar)}`);
+      else if (nearCar) prompt = offer(vehicleIcon(nearCar), `${nearCar.ridden ? tr('Zhodiť jazdca a ukradnúť', 'Pull the rider off and steal') : manned(nearCar) ? tr('Vyhodiť vodiča a ukradnúť', 'Throw the driver out and steal') : nearCar.parked ? tr('Ukradnúť', 'Steal') : tr('Nastúpiť', 'Get in')}: ${vehicleName(nearCar)}`);
       else if (this.football.held || this.football.near(playerX, playerZ, 1.3)) {
         jump = shoot;
         if (this.football.held) this.action = long;
@@ -2422,6 +2456,12 @@ class GtaGajaryGame {
       const diff = rolls - this.cameraYaw;
       this.cameraYaw += Math.atan2(Math.sin(diff), Math.cos(diff)) * Math.min(1, dt * 3.4);
       this.cameraPitch += (0.3 - this.cameraPitch) * Math.min(1, dt * 1.4);
+    }
+    const scene = this.carjack.view;
+    if (scene !== null && this.sinceLook > 0.6) {
+      const diff = scene - this.cameraYaw;
+      this.cameraYaw += Math.atan2(Math.sin(diff), Math.cos(diff)) * Math.min(1, dt * 5);
+      this.cameraPitch += (0.24 - this.cameraPitch) * Math.min(1, dt * 3);
     }
     if (v && this.sinceLook > 1.6 && Math.abs(v.speed) > 1.5) {
       // Hands off the mouse: swing back behind the vehicle

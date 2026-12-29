@@ -234,17 +234,36 @@ describe('customs, rides and what else is new', () => {
       document.getElementById('btn-gamepad')!.click();
       // A car 22 m ahead on the open field
       const s = Math.sin(tank.yaw), c = Math.cos(tank.yaw), car = g.vehicleSystem.spawnVehicle('octavia', tank.x + s * 22, tank.z + c * 22, tank.yaw + 1.57, 0x3060a0, 'MA 123 AB');
+      // At the moment of the hit: somebody next to it, somebody some steps away, a child, and three who only hear it
+      const { playerPeds: peds } = g, blast = peds.blast.bind(peds), hit = { x: 0, z: 0 }, ways: boolean[] = [];
+      const some = peds.peds.filter((p) => p.role === 'villager' && !p.child).slice(0, 6), at = [[1.9, 0.4], [4.6, 1], [2.2, -1.4], [11, 2], [-11, 3], [1, 13]];
+      peds.blast = (x, z, r, earshot) => {
+        Object.assign(hit, { x, z });
+        some.forEach((p, i) => { Object.assign(p, { x: x + at[i][0], z: z + at[i][1], mood: 'calm', knockedDown: 0, fleeing: 0, gone: false, child: i === 2 }); p.mesh.visible = true; });
+        const down = blast(x, z, r, earshot);
+        some.slice(3).forEach((p, k) => (ways[k] = p.fleeing > 0 && Math.sin(p.yaw) * (p.x - x) + Math.cos(p.yaw) * (p.z - z) > 0));
+        return down;
+      };
       Object.assign(g, { cameraYaw: tank.yaw, cameraPitch: 0.28 });
       window.pass(0.6);
       Object.assign(g, { cameraYaw: tank.yaw, cameraPitch: 0.28 });
       g.command('KeyQ');
-      window.pass(1);
-      const out = { hint, mine, theft, button, burnt: car.wreck !== undefined, stars: g.wantedLevel, whole: tank.hp > 800 };
+      let flew = 0;
+      for (let i = 0; i < 20; i++) { window.pass(0.05); if (some[0].air) flew = Math.max(flew, some[0].mesh.position.y); }
+      peds.blast = blast;
+      const kid = some[2];
+      const stars = g.wantedLevel;
+      kid.child = false;
+      // Without the police, who would have the player out of the tank by then
+      g.wantedLevel = 0;
+      window.pass(8);
+      const people = { flew: flew > 0.8, kid: kid.knockedDown <= 0 && !kid.air, dead: some[0].lost && some[0].knockedDown > 0, scattered: ways };
+      const out = { people, hint, mine, theft, button, burnt: car.wreck !== undefined, stars, whole: tank.hp > 800 };
       g.command('KeyF');
       g.wantedLevel = 0;
       return { ...out, out: g.activeVehicle === null };
     });
-    expect(r).toEqual({ hint: 'tank', mine: true, theft: 1, button: true, burnt: true, stars: 3, whole: true, out: true });
+    expect(r).toEqual({ hint: 'tank', mine: true, theft: 1, button: true, people: { flew: true, kid: true, dead: true, scattered: [true, true, true] }, burnt: true, stars: 3, whole: true, out: true });
   });
 
   it('sends children in masks through the streets on Halloween, and gives sweets to whoever rings where a pumpkin glows', async () => {
