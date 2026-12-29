@@ -118,7 +118,11 @@
     { "type": "feat", "sk": "Po toho, koho zrazíš alebo zložíš, príde záchranka: siréna, dvaja záchranári, nosidlá a odvoz. Sanitka sa dá aj ukradnúť.", "en": "An ambulance comes for whoever you knock out or run over: siren, two paramedics, a stretcher and a ride. It can be stolen, too." },
     { "type": "fix", "sk": "Pri kostole už cez deň nespia štyria opilci, ale najviac jeden.", "en": "No more four drunks asleep by the church during the day, one at most." },
     { "type": "fix", "sk": "Križovatka na Športovej pri KOVIANe vyzerá ako naozaj: bytovka 38 s balkónmi, dom 36 s lososovým štítom, nová fasáda KOVIANu, červený ostrovček a obrubníky v čiernej a bielej.", "en": "The crossing on Športová by KOVIAN looks as it really does: the flats at 38 with their balconies, number 36 with its salmon gable, the new front of KOVIAN, the red island and black and white kerbs." },
-    { "type": "fix", "sk": "Bežci sa už nezasekávajú v múre pri kostole.", "en": "Runners no longer get stuck in the wall by the church." }
+    { "type": "fix", "sk": "Bežci sa už nezasekávajú v múre pri kostole.", "en": "Runners no longer get stuck in the wall by the church." },
+    { "type": "fix", "sk": "Dron má na mobile vlastné tlačidlá: hore, dole, rýchlo, fotka a návrat ku tebe. Na počítači sú jeho klávesy napísané na obrazovke.", "en": "On a phone the drone has buttons of its own: up, down, fast, photo and back to you. On a computer its keys are written on the screen." },
+    { "type": "fix", "sk": "Náhľad fotky z dronu po chvíli zmizne.", "en": "The preview of a picture from the drone goes away after a moment." },
+    { "type": "feat", "sk": "Tank poriadne ničí: zasiahnuté auto vybuchne, vyletí do vzduchu a zhorí, ľudia lietajú a ostatní sa rozutekajú na všetky strany.", "en": "The tank really destroys things: a car that is hit blows up, flies into the air and burns out, people are thrown about and everybody else scatters." },
+    { "type": "feat", "sk": "Keď kradneš auto s vodičom alebo bicykel s jazdcom, vidíš, ako ho vytiahneš von a odhodíš na cestu.", "en": "When you steal a car with a driver or a bicycle with a rider, you see how you pull them out and throw them on the road." }
   ],
   "releases": [
     {

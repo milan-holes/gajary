@@ -37,7 +37,7 @@ export function flight(at: THREE.Vector3, along: THREE.Vector3, solid: (x: numbe
 }
 
 interface Shell { x: number; y: number; z: number; v: THREE.Vector3; far: number; by: Vehicle; mesh: THREE.Mesh }
-interface Bang { flash: THREE.Sprite; smoke: { sprite: THREE.Sprite; v: THREE.Vector3; size: number }[]; bits: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>; fly: Float32Array; t: number; size: number }
+interface Bang { flash: THREE.Sprite; smoke: { sprite: THREE.Sprite; v: THREE.Vector3; size: number; colour: number }[]; bits: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>; fly: Float32Array; t: number; size: number }
 
 /** Soft round spot for fire and smoke. */
 function puff(): THREE.Texture {
@@ -72,6 +72,7 @@ function sight(): THREE.Texture {
   return map;
 }
 
+const FIRE = new THREE.Color(0xff8a2a), TINT = new THREE.Color();
 const BITS = 26, SMOKES = 7, LIFE = 2.6, SCARS = 12;
 
 /** The gun of the tank: shells, flashes, smoke, scorched ground, and the ring that shows where the next one goes. */
@@ -167,7 +168,7 @@ export class Cannon {
     const bits = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x4a3a2a, size: 0.16, transparent: true }));
     bits.frustumCulled = false;
     this.group.add(bits);
-    return { flash: sprite(0xffb04a, true), smoke: Array.from({ length: SMOKES }, (_, i) => ({ sprite: sprite(i % 2 ? 0x55504a : 0x7d766c, false), v: new THREE.Vector3(), size: 1 })), bits, fly: new Float32Array(BITS * 3), t: 9, size: 1 };
+    return { flash: sprite(0xffb04a, true), smoke: Array.from({ length: SMOKES }, (_, i) => ({ sprite: sprite(i % 2 ? 0x55504a : 0x7d766c, false), v: new THREE.Vector3(), size: 1, colour: i % 2 ? 0x55504a : 0x7d766c })), bits, fly: new Float32Array(BITS * 3), t: 9, size: 1 };
   }
 
   private bang(at: THREE.Vector3, size: number): void {
@@ -186,6 +187,11 @@ export class Cannon {
     }
   }
 
+  /** What was hit goes up as well: petrol, tank and all. */
+  public burst(at: THREE.Vector3): void {
+    this.bang(at, 2.4);
+  }
+
   private burn(b: Bang, dt: number): void {
     b.t += dt;
     const on = b.t < LIFE, k = b.t / LIFE;
@@ -199,7 +205,10 @@ export class Cannon {
       s.v.y += dt * 0.7;
       s.sprite.position.addScaledVector(s.v, dt);
       s.sprite.scale.setScalar(s.size * (0.8 + Math.sqrt(k) * 2.3));
-      s.sprite.material.opacity = 0.72 * (1 - k) ** 1.4;
+      // A ball of fire first, then black smoke
+      if (b.size > 2) s.sprite.material.color.copy(FIRE).lerp(TINT.setHex(0x2a2622), THREE.MathUtils.smoothstep(b.t, 0.12, 0.75));
+      else s.sprite.material.color.setHex(s.colour);
+      s.sprite.material.opacity = (b.size > 2 ? 0.95 : 0.72) * (1 - k) ** 1.4;
     }
     b.bits.visible = b.size > 1 && b.t < 1.3;
     if (!b.bits.visible) return;

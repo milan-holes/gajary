@@ -64,7 +64,7 @@ or the fist button strikes, L, the right button or the boot kicks. The rules are
 
 Once nobody is wanted any more, a crew still braking stays in the car (until 2026-12-29 they got out and shouted).
 
-One gets away by sprinting, driving off, knocking them down or getting further than 50 m. Officers at a [roadblock](world-building.md#roadblocks) join in within 22 m of their post. Speeds and distances are invented.
+One gets away by sprinting, driving off, knocking them down or getting further than 50 m. Officers at a [roadblock](world-building.md#roadblocks) join in within 22 m of their post. Speeds and distances are invented. An officer [thrown out](vehicles.md#throwing-the-driver-out) of a patrol car joins the chase on foot.
 
 ## Drunks after midnight
 

@@ -162,3 +162,11 @@ Door on Športová, gable, tower and colours in Fuco.ts; page village-days corre
 ## [2026-12-29] decision | Crossing at Športová 38 after four pictures
 
 Places read by fitting the camera to known corners; KOVIAN, the island and the wider road are newer than the orthophoto of 2020. Runners start clear of walls.
+
+## [2026-12-29] code | Drone: own buttons on a phone, keys on the picture, way back
+
+The user could not get it down or back on a phone, and the preview of a photo never went away.
+
+## [2026-12-29] code | Tank destroys, drivers are thrown out
+
+A shell blows cars up and kills whoever stands next to the hit; stealing a vehicle with somebody in it shows how the driver is thrown out. Both wishes of the user of 2026-12-29.

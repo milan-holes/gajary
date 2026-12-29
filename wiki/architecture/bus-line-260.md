@@ -44,3 +44,5 @@ and there is no bend. The two drivers go at different speeds. In the test it get
 - Departure times are a **guess**.
 
 Test of 2026-12-25: 11 stops in a row served in order, no collision on the path, never blocked.
+
+While somebody [throws its driver out](vehicles.md#throwing-the-driver-out) the bus stands still (`held`); after that it is off the line and the garage sends another one.

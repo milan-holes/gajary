@@ -64,12 +64,12 @@ describe('people on bicycles and scooters', () => {
     for (const [v, m] of way) expect(m, `${v.spec.kind} at ${v.x.toFixed(0)}, ${v.z.toFixed(0)}`).toBeGreaterThan(200);
   }, 40_000);
 
-  it('a stolen bicycle leaves its rider beside it, and someone else turns up out of sight', () => {
+  it('a stolen bicycle hands its rider over to whoever pulls them off, and someone else turns up out of sight', () => {
     const { v } = riders.list[0], n = riders.list.length;
-    riders.rob(v);
-    expect(thrown).toHaveLength(1);
-    expect(thrown[0].robbed).toBe(true);
-    expect(Math.hypot(thrown[0].x - v.x, thrown[0].z - v.z)).toBeLessThan(3);
+    const { body } = riders.list[0];
+    expect(riders.take(v)).toBe(body);
+    expect(riders.take(v)).toBeNull();
+    expect(thrown).toHaveLength(0);
     expect(v.ridden).toBe(false);
     fleet.park(v);
     const before = new Set(riders.list);

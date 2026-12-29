@@ -100,6 +100,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - At the cemetery you can light a candle on a grave and lay flowers.
 - A torch for the night: switch it on with H or in the backpack.
 - An ambulance comes for whoever you knock out or run over: siren, two paramedics, a stretcher and a ride. It can be stolen, too.
+- The tank really destroys things: a car that is hit blows up, flies into the air and burns out, people are thrown about and everybody else scatters.
+- When you steal a car with a driver or a bicycle with a rider, you see how you pull them out and throw them on the road.
 
 ### Fixed and improved
 
@@ -128,6 +130,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - No more four drunks asleep by the church during the day, one at most.
 - The crossing on Športová by KOVIAN looks as it really does: the flats at 38 with their balconies, number 36 with its salmon gable, the new front of KOVIAN, the red island and black and white kerbs.
 - Runners no longer get stuck in the wall by the church.
+- On a phone the drone has buttons of its own: up, down, fast, photo and back to you. On a computer its keys are written on the screen.
+- The preview of a picture from the drone goes away after a moment.
 
 ## 1.1.0 (2026-12-25)
 

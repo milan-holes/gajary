@@ -6,6 +6,7 @@
  * spelling; the written `u` for hard `l` (byua, huava) follows those sources. A native speaker has not read it.
  */
 const WORDS = `
+odfotiť=odfotit ostať=ostat
 studio=studio lampách=lampách zhasnúť=zhasnút zasvietiť=zasvícit svalovec=svalovec hlavu=huavu jesť=jest halušiek=halušek svaly=svaly porúbať=porúbat nepríde=nepríde vojnou=vojnú pútcom=púcem gélom=gélem ofinou=ofinú dlhé=duhé drdola=drdola dohola=dohoua blond=blond šedivá=šedzivá drogérie=drogérije vytočil=vytočiu pozeranie=dzívání prstov=prstú bolt=bolt
 vyzerať=vypadat vlastná=vuastná bradou=bradú hviezda=hvjezda sadnúť=sednút ostrihať=ostríhat kľud=klid vlasy=vuasy posedieť=posedzet najedený=najedzený mlada=muada dupľa=dupla chutilo=chuciuo dupľu=duplu radosť=radost lyžica=lžica tanier=talér obedov=objedú zlatko=zuatko vedela=vjedzeua prídeš=prídeš zjesť=zjest
 segedínsky=segedínský knedľou=knedlú šúľance=šúlance rybie=rybí zemiakovou=zemákovú kašou=kašú kakaom=kakaem buchtičky=buchtičky krémom=krémem kuracie=kurací vajcom=vajcem zemiakmi=zemákama guľky=knedle kôprová=koprová čučoriedkami=borúfkama jabĺk=jabuk slová=suova diktáte=diktáce slov=suov kobyla=kobyua ypsilon=ypsilon
@@ -117,7 +118,7 @@ výdrž=výdrž vyhlásia=vyhuásá vylepšenie=vylepšení vymazať=vymazat vyp
 vystúpila=vystúpiua vystúpiť=vystúpit vyšibaná=vyšlahaná vyšibať=vyšlahat vyššie=vyšší vytiahli=vytáhli vytiahnu=vytáhnu vytvoril=udzeuau vzdať=vzdat
 vždy=dycky záhorí=Záhorí záhoria=Záhoria záhrady=zahrady zahrať=zahrát zajtra=zítra základná=základní zákrutách=zatáčkách zaplakať=zapuakat
 započítať=započítat zase=zas zastaviť=zastavit zatancovať=zatancovat zatiaľ=zatým zatknutá=zavretá zatknutý=zavretý zatvorené=zavrené zavolám=zavouám
-zavrieť=zavrít zazvoniť=zazvonit zbaliť=sbalit zbohom=zbohem zdieľať=zdzílet zdravie=zdraví zdravotnom=zdravotním zelenom=zeleném zhodiť=shodzit
+vyhodiť=vyhodzit vodiča=šoféra zavrieť=zavrít zazvoniť=zazvonit zbaliť=sbalit zbohom=zbohem zdieľať=zdzílet zdravie=zdraví zdravotnom=zdravotním zelenom=zeleném zhodiť=shodzit
 zízaš=čumíš zlodej=zuodzej zlodeja=zuodzeja znížiť=znížit znova=zas zobrazenie=zobrazení zobraziť=zobrazit zobudil=zbudziu zobudila=zbudziua
 zobudiť=zbudzit zostaňte=zostante zostavení=zestavení zrazil=zraziu zrazila=zraziua zrušiť=zrušit zvoniť=zvonit žblnk=žbunk žiadne=žádné žiadny=žádný
 žlté=žuté žltých=žutých žrďami=žrdzama

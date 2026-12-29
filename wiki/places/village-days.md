@@ -51,7 +51,7 @@ F picks up six snowballs, Q or the left mouse button throws at whoever is in fro
 
 ## Ambulance
 
-`PlayerAndPeds.onDown` reports whom the player has knocked down with fists, a gun or a vehicle; not police officers and children (who cannot be hit). They then lie until help comes (`tended`).
+`PlayerAndPeds.onDown` reports whom the player has knocked down with fists, a gun or a vehicle; not police officers and children (who cannot be hit). They then lie until help comes (`tended`). Whoever a [shell](../architecture/vehicles.md#the-tank) has killed is fetched as well, but does not come back.
 
 - The car enters from the nearer end of the village, 230 m before the patient at most and never in sight. That it comes from Malacky, its crew and its livery are a **guess**; the lettering is our own, 155 is the real number.
 - It drives on the line of `Routes` (`lineOf` looks at it from two points a wheelbase apart, which rounds the corners), passes slower vehicles, and stops for the player.
