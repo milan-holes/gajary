@@ -169,4 +169,16 @@ describe('an arrest', () => {
     expect(car.crewOut).toBe(false);
     police.clear();
   });
+
+  it('shaken off while the patrol car still brakes, nobody gets out and shouts any more', () => {
+    const police = new Police(fleet, people), car = fleet.vehicles.find((v) => v.isPolice && !v.guard)!;
+    Object.assign(people.state, { ...place, y: 0 });
+    Object.assign(car, { x: place.x - 11, z: place.z + 2, yaw: 1.5, speed: 6, crewOut: false });
+    expect(police.update(STEP, 1, suspect())).toBeNull();
+    expect(car.crewOut).toBe(true);
+    car.speed = 0;
+    expect(police.update(STEP, 0, suspect())).toBeNull();
+    expect(car.crewOut).toBe(false);
+    police.clear();
+  });
 });

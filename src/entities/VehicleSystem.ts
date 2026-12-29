@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoadNet, type Leg } from './RoadNet';
 import type { GajaryWorld } from '../world/GajaryWorld';
 import type { TextureBundle } from '../textures';
 import { apart, effort, paceOf, straight, wayFree } from './Overtaking';
@@ -6,7 +7,7 @@ import type { RoadData } from '../types';
 import { BUS, bikeModel, busModel, carModel, carWheel, simpleBike, simpleCar, type BikeKind, type CarBody } from './VehicleModels';
 import { settings } from '../settings';
 import { tr } from '../i18n';
-import { planParkedFleet } from './ParkedFleet';
+import { planParkedFleet, type ParkedSpot } from './ParkedFleet';
 import type { Seat } from './Humanoid';
 import { Damage } from './Damage';
 import { TANK, TANK_PAINT, TankBody } from './Tank';
@@ -189,6 +190,8 @@ export interface Vehicle {
   aiRoad?: RoadData;
   aiSegIdx: number;
   aiDir: number;
+  /** Where it goes on at the next point; worked out once for each. */
+  leg?: { road: RoadData; to: number; dir: number; next: Leg | null };
   aiPauseTimer: number;
   /** How fast its driver goes on a clear street. */
   pace: number;
@@ -270,7 +273,7 @@ export interface DriveControls {
 }
 
 /** Place of the bin lorry when nobody drives it. */
-const DEPOT = { x: 34, z: -49, yaw: -0.35 };
+const DEPOT = { x: 35.6, z: -50, yaw: -0.35 };
 
 const STAND_LEAN = 0.13;
 const LEG_LEAN = -0.09;
@@ -346,6 +349,9 @@ function policeText(): THREE.CanvasTexture {
   policeTex.colorSpace = THREE.SRGBColorSpace;
   return policeTex;
 }
+
+/** Metres from the middle of the street to the middle of the lane of a car. */
+const laneOf = (r: RoadData): number => Math.min(1.6, r.width / 4);
 
 export class VehicleSystem {
   public readonly group = new THREE.Group();
@@ -436,19 +442,24 @@ export class VehicleSystem {
 
   private spawnInitialVillageFleet(): void {
     // 1. Hero parked cars right in central Gajary so players have immediate choices!
-    // Right on Hlavná in front of Kostol Zvestovania Pána & Pizzeria Kino
-    this.spawnVehicle('sport', -20, 37.5, 1.15, 0xdc2626, 'MA-777GJ');
-    this.spawnVehicle('octavia', -54, 24, 1.15, 0xcbd5e1, 'MA-420GJ');
-    this.spawnVehicle('felicia', -66, -12, -0.45, 0xeab308, 'MA-102GA'); // By Pizzeria Kino
+    // On the parking place or driveway nearest to the church, the Kino, COOP Jednota, RAJA PNEU and Čermák
+    const plan = planParkedFleet(this.world), taken = new Set<ParkedSpot>();
+    const choices: [VehicleKind, number, number, number, string][] = [
+      ['sport', -20, 38, 0xdc2626, 'MA-777GJ'], ['octavia', -54, 24, 0xcbd5e1, 'MA-420GJ'], ['felicia', -66, -12, 0xeab308, 'MA-102GA'],
+      ['octavia', 72, 81, 0x2563eb, 'MA-315GJ'], ['sport', 176, -214, 0xf97316, 'MA-999GJ'], ['felicia', 396, 200, 0x16a34a, 'MA-214GA'],
+    ];
+    for (const [kind, x, z, colour, plate] of choices) {
+      const near = plan.filter((p) => CAR_BODY[p.kind] && !taken.has(p)).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
+      if (!near) continue;
+      taken.add(near);
+      this.spawnVehicle(kind, near.x, near.z, near.yaw, colour, plate);
+    }
     // DHZO Gajary Fire Truck right outside the real Fire Station!
-    this.spawnVehicle('firetruck', 18, -36, -0.35, 0xdc2626, 'MA-150HZ');
+    this.spawnVehicle('firetruck', 20.8, -36.3, -0.35, 0xdc2626, 'MA-150HZ');
     // The bin lorry; that it stands here is a guess, in reality it comes from outside
     this.spawnVehicle('garbage', DEPOT.x, DEPOT.z, DEPOT.yaw, 0xffffff);
     // Zetor Tractor near ŠK Gajary / agricultural edge & Obecný úrad
-    this.spawnVehicle('tractor', -94, -530, 0.2, 0xb91c1c, 'MA-072ZT');
-    this.spawnVehicle('octavia', 72, 81, 1.2, 0x2563eb, 'MA-315GJ'); // By COOP Jednota
-    this.spawnVehicle('sport', 176, -214, 0.3, 0xf97316, 'MA-999GJ'); // By RAJA PNEU
-    this.spawnVehicle('felicia', 396, 200.6, 1.32, 0x16a34a, 'MA-214GA'); // By Pohostinstvo Čermák
+    this.spawnVehicle('tractor', -99, -525, 0.65, 0xb91c1c, 'MA-072ZT');
     this.spawnVehicle('tractor', -385, -628, 0.9, 0xdc2626, 'MA-037ZT'); // Near WWII Bunker
     // By the fields of FieldRules.ts
     this.spawnVehicle('tractor', -340, -782, -1.4, 0x2f7a3a, 'MA-118ZT');
@@ -472,7 +483,8 @@ export class VehicleSystem {
     });
 
     // Parked cars, motorbikes and bicycles all over the village, unlocked
-    for (const p of planParkedFleet(this.world)) {
+    for (const p of plan) {
+      if (taken.has(p)) continue;
       if (this.vehicles.some((v) => Math.hypot(v.x - p.x, v.z - p.z) < (v.spec.bike ? 1.1 : 3.4))) continue;
       this.spawnVehicle(p.kind, p.x, p.z, p.yaw, p.color, p.plate);
     }
@@ -489,62 +501,50 @@ export class VehicleSystem {
     }
 
     // 2. AI Traffic cars cruising real Gajary streets!
-    const trafficRoads = this.world.drivableRoads.filter(
-      (r) => ['Hlavná', 'Levárska', 'Športová', 'Záhorácka', 'Skuteckého', 'Záhradná', 'Gagarinova'].includes(r.name) && r.pts.length >= 3
-    );
+    const { bounds } = this.world.mapData.meta, inside = ([x, z]: [number, number]) => x > bounds.minX && x < bounds.maxX && z > bounds.minZ && z < bounds.maxZ;
+    this.net = new RoadNet(this.world.drivableRoads.filter((r) => r.name && r.width >= 4 && r.type !== 'track' && r.pts.every(inside)));
+    const busy = ['Hlavná', 'Levárska', 'Športová', 'Záhorácka', 'Skuteckého', 'Záhradná', 'Gagarinova'];
+    const legs = this.net.legs(), long = (l: Leg) => Math.hypot(l.road.pts[l.seg + l.dir][0] - l.road.pts[l.seg][0], l.road.pts[l.seg + l.dir][1] - l.road.pts[l.seg][1]) > 14;
+    /** On the right half of a piece of one of the busy streets, the `n`-th choice. */
+    const enter = (n: number, name = busy[n % busy.length]) => {
+      const free = (l: Leg) => long(l) && this.vehicles.every((v) => !v.aiRoad || Math.hypot(v.x - l.road.pts[l.seg][0], v.z - l.road.pts[l.seg][1]) > 25);
+      const here = legs.filter((l) => l.road.name === name && free(l)), all = here.length ? here : legs.filter(free), l = all[(n * 5) % all.length];
+      if (!l) return null;
+      const [x1, z1] = l.road.pts[l.seg], [x2, z2] = l.road.pts[l.seg + l.dir], d = Math.hypot(x2 - x1, z2 - z1), ux = (x2 - x1) / d, uz = (z2 - z1) / d, side = laneOf(l.road);
+      return { x: x1 + ux * d * 0.35 - uz * side, z: z1 + uz * d * 0.35 + ux * side, yaw: Math.atan2(ux, uz), ai: { aiRoad: l.road, aiSegIdx: l.seg, aiDir: l.dir } };
+    };
     const colors = [0x94a3b8, 0x1e3a8a, 0x991b1b, 0x065f46, 0xf8fafc, 0x334155, 0xd97706];
     const kinds: VehicleKind[] = ['octavia', 'felicia', 'suv', 'golf', 'van', 'tractor', 'fabia'];
 
-    for (let i = 0; i < 14 && trafficRoads.length > 0; i++) {
-      const road = trafficRoads[i % trafficRoads.length];
-      const seg = Math.min(road.pts.length - 2, Math.floor((i * 3) % (road.pts.length - 1)));
-      const [x1, z1] = road.pts[seg];
-      const [x2, z2] = road.pts[seg + 1];
-      const yaw = Math.atan2(x2 - x1, z2 - z1);
-      const kind = kinds[i % kinds.length];
-      const v = this.spawnVehicle(
-        kind,
-        (x1 + x2) * 0.5,
-        (z1 + z2) * 0.5,
-        yaw,
-        colors[i % colors.length],
-        `MA-${120 + i * 17}GJ`
-      );
-      v.aiRoad = road;
-      v.aiSegIdx = seg;
-      v.aiDir = i % 2 === 0 ? 1 : -1;
+    for (let i = 0; i < 14; i++) {
+      const at = enter(i);
+      if (!at) break;
+      Object.assign(this.spawnVehicle(kinds[i % kinds.length], at.x, at.z, at.yaw, colors[i % colors.length], `MA-${120 + i * 17}GJ`), at.ai);
     }
 
     // Two green taxis among them: a wish of the user, and rare on purpose
     for (const [i, name] of ['Hlavná', 'Levárska'].entries()) {
-      const road = trafficRoads.find((r) => r.name === name);
-      if (!road) continue;
-      const seg = Math.floor(road.pts.length / 2) - 1, [x1, z1] = road.pts[seg], [x2, z2] = road.pts[seg + 1];
-      const v = this.spawnVehicle('taxi', x1 + (x2 - x1) * 0.25, z1 + (z2 - z1) * 0.25, Math.atan2(x2 - x1, z2 - z1), 0xf4f5f3, `MA-${801 + i}BT`);
-      Object.assign(v, { aiRoad: road, aiSegIdx: seg, aiDir: 1 });
+      const at = enter(i + 3, name);
+      if (at) Object.assign(this.spawnVehicle('taxi', at.x, at.z, at.yaw, 0xf4f5f3, `MA-${801 + i}BT`), at.ai);
     }
 
     // 3. Two Slovak POLÍCIA SR Patrol Cars patrolling Gajary!
-    const policeStarts = [
-      { x: 165, z: 108, yaw: -1.1 },
-      { x: 195, z: -120, yaw: 0.3 },
-    ];
-    policeStarts.forEach((ps, i) => {
-      const pv = this.spawnVehicle('police', ps.x, ps.z, ps.yaw, 0xffffff, `MA-158P${i + 1}`);
-      // Patrol the street they stand on, starting from its nearest bend
-      const on = this.world.index.nearestRoad(ps.x, ps.z, 120, (r) => r.drivable && r.name !== '' && r.pts.length >= 3);
-      if (on) {
-        const pts = on.road.pts;
-        let k = 0;
-        pts.forEach(([x, z], n) => {
-          if (Math.hypot(x - on.x, z - on.z) < Math.hypot(pts[k][0] - on.x, pts[k][1] - on.z)) k = n;
-        });
-        pv.aiRoad = on.road;
-        pv.aiSegIdx = k;
-        pv.aiDir = k < pts.length - 1 ? 1 : -1;
-        [pv.x, pv.z] = pts[k];
-      }
-    });
+    for (const i of [0, 1]) {
+      const at = enter(i + 9);
+      if (at) Object.assign(this.spawnVehicle('police', at.x, at.z, at.yaw, 0xffffff, `MA-158P${i + 1}`), at.ai);
+    }
+  }
+
+  /** The streets the traffic drives on. */
+  private net!: RoadNet;
+
+  /** What comes after point `to` of the road a vehicle is on; `null` at its end. */
+  private onward(v: Vehicle, road: RoadData, to: number): Leg | null {
+    const dir = v.aiDir as 1 | -1;
+    if (v.leg?.road === road && v.leg.to === to && v.leg.dir === dir) return v.leg.next;
+    const same = road.pts[to + dir] ? { road, seg: to, dir } : null;
+    v.leg = { road, to, dir, next: (v.spec.bike || !this.net.has(road) ? null : this.net.onward(road, to, dir)) ?? same };
+    return v.leg.next;
   }
 
   public spawnVehicle(
@@ -1618,6 +1618,8 @@ export class VehicleSystem {
       if (p.on < 0.3) continue;
       // Somebody overtakes towards us
       if (same < -0.5 && o.passing && side < touching && gap < 32) limit = Math.min(limit, 3 + Math.max(0, gap - 12) * 0.4);
+      // At a junction whoever came to the village first goes first
+      if (Math.abs(same) < 0.8 && !v.spec.bike && !o.spec.bike && side < 3 && gap < 5 && o.id < v.id && o.speed > 0.5) limit = Math.min(limit, Math.max(0, gap - 1));
       if (same < 0.3) continue;
       if (same > 0.8 && side < 3.6 && gap < nearest && gap > -1 && !o.puppet) [slower, nearest] = [o, gap];
       if (side < touching && along < v.speed + 0.5) limit = Math.min(limit, gap < 2 ? Math.max(0, along - 0.6) : along + Math.sqrt(2 * 2.2 * (gap - 2)));
@@ -1632,21 +1634,38 @@ export class VehicleSystem {
     const [bx, bz] = road.pts[v.aiSegIdx], [cx, cz] = road.pts[to];
     const len = Math.hypot(cx - bx, cz - bz) || 1, ux = (cx - bx) / len, uz = (cz - bz) / len;
     const gone = (v.x - bx) * ux + (v.z - bz) * uz;
+    v.shy = Math.max(0, v.shy - dt);
+    const own = v.spec.bike ? (v.shy > 0 ? 0.5 : Math.max(0.5, road.width / 2 - 0.7)) : laneOf(road);
+    // Where the lanes of this piece and the next one meet: there it turns
+    const next = this.onward(v, road, to);
+    let turn = 0, meet = len, vx = ux, vz = uz, side = own;
+    if (next) {
+      const [dx, dz] = next.road.pts[next.seg + next.dir], [ex, ez] = next.road.pts[next.seg], l = Math.hypot(dx - ex, dz - ez) || 1;
+      [vx, vz] = [(dx - ex) / l, (dz - ez) / l];
+      if (!v.spec.bike) side = laneOf(next.road);
+      const sin = uz * vx - ux * vz, cos = ux * vx + uz * vz;
+      turn = Math.atan2(sin, cos);
+      // To the right it is reached before the corner, to the left behind it
+      if (Math.abs(sin) > 0.3) meet = len + THREE.MathUtils.clamp((side - own * cos) / sin, -4, 4);
+    }
+    const sharp = Math.abs(turn) > 0.45, rest = meet - gone;
     // Reached, or already driven past it
-    if (len - gone < (v.spec.bike ? 2 : 4.5)) {
-      v.aiSegIdx = to;
-      if (to <= 0) v.aiDir = 1;
-      else if (to >= last) v.aiDir = -1;
+    if (rest < (next ? (sharp ? 1.1 + v.speed * 0.12 : 0.5) : v.spec.bike ? 2 : 4.5)) {
+      if (next) Object.assign(v, { aiRoad: next.road, aiSegIdx: next.seg, aiDir: next.dir });
+      else {
+        v.aiSegIdx = to;
+        v.aiDir = to <= 0 ? 1 : -1;
+      }
       return;
     }
+    if (next && Math.abs(turn) > 0.2) limit = Math.min(limit, Math.sqrt((sharp ? 3.4 : 7.5) ** 2 + 2 * 2.6 * Math.max(0, rest - 1)));
 
     // Aim at a point a little way ahead in the right-hand lane; two-wheelers keep to the edge
-    v.shy = Math.max(0, v.shy - dt);
-    const own = v.spec.bike ? (v.shy > 0 ? 0.5 : Math.max(0.5, road.width / 2 - 0.7)) : Math.min(1.6, road.width / 4);
     const beside = this.overtake(v, slower, own, dt, { road, bx, bz, ux, uz, gone });
     const lane = beside ?? own;
-    const ahead = Math.min(len, Math.max(gone, 0) + (v.spec.bike ? 3 + v.speed * 0.5 : 6 + v.speed * 0.5));
-    let diff = Math.atan2(bx + ux * ahead - uz * lane - v.x, bz + uz * ahead + ux * lane - v.z) - v.yaw;
+    const reach = Math.max(gone, 0) + (v.spec.bike ? 3 + v.speed * 0.5 : 4.5 + v.speed * 0.5), ahead = Math.min(meet, reach), over = sharp || !next ? 0 : Math.max(0, reach - meet);
+    const ax = bx + ux * ahead - uz * lane + vx * over, az = bz + uz * ahead + ux * lane + vz * over;
+    let diff = Math.atan2(ax - v.x, az - v.z) - v.yaw;
     diff = Math.atan2(Math.sin(diff), Math.cos(diff));
 
     v.yaw += THREE.MathUtils.clamp(diff, -2.2 * dt, 2.2 * dt);
@@ -1671,10 +1690,14 @@ export class VehicleSystem {
       v.stuck += dt;
       v.shy = 2.5;
       v.speed *= Math.max(0, 1 - dt * 2);
-    } else {
+    } else if (v.ridden || !this.net.has(road)) {
       v.stuck = 0;
       v.aiDir *= -1;
       v.yaw += Math.PI * 0.5;
+    } else if ((v.stuck += dt * 1.5) > 4) {
+      // Pushed against something: back into its lane, and on
+      v.stuck = 0;
+      Object.assign(v, { x: bx + ux * Math.max(0, gone) - uz * own, z: bz + uz * Math.max(0, gone) + ux * own, yaw: Math.atan2(ux, uz), speed: 0 });
     }
   }
 
