@@ -23,7 +23,7 @@ Wish of the user of 2026-12-29: settings and the rest looked "too AI generated";
 
 Slovak is the original, English the translation. Záhoráčtina, the local dialect (`zah`), is made from the Slovak text by the dictionary and sound rules in `src/zahoractina.ts` ([sources](../sources/zahorie-dialect.md)). In code: `tr('Mapa', 'Map')`. In `index.html`: Slovak text plus `data-en`
 (`data-en-title` for tooltips), applied by `translatePage()`. Texts are read again on a change through `refreshTexts`. The first
-language follows the browser: Slovak for `sk` and `cs`, else English. Signs in the village are not translated.
+language is Slovak for everybody since 2026-12-29, as the user asked; before that it was Záhoráčtina. Signs in the village are not translated.
 
 ## Touch and phones
 
@@ -92,4 +92,4 @@ so the place is exact: metres of the game, latitude and longitude, direction, ad
 ## Keys
 
 W A S D or arrows move, Space jumps and [climbs over walls](people-and-play.md#climbing) or, held, winds up a [shot](people-and-play.md#football), F or E gets in and out, N starts the mission on offer, K skips a mission, X stops it or a match, J hides the mission box, F by a pond [fishes](nature.md) and, held, winds the fish in, or puts on [skates](winter-and-night.md#ice) when it is frozen, Q or the left mouse button strikes, passes or fires the [tank](vehicles.md#the-tank), C goes through the four [views](runtime.md#views) (first person is the second), I the calendar of [traditions](../places/traditions.md), H the horn or bell, T time of day, M the [weather](weather.md), V Street View, B comparison,
-L or the right mouse button kicks, U rings a [doorbell](minigames.md#doorbells), P lists the players [online](online.md), 1 to 6 say a phrase to them, G aerial photo, Z [the player and the village](reputation.md#what-is-kept), Y [notes what differs from reality](#noting-what-differs-from-reality) if switched on, O settings, R radio, Tab map.
+L or the right mouse button kicks, U rings a [doorbell](minigames.md#doorbells), P lists the players [online](online.md), 1 to 6 say a phrase to them, G aerial photo, Z [the player and the village](reputation.md#what-is-kept), 7, 8 and 9 take out the [skateboard, roller skates and drone](skate-and-drone.md), 0 opens the backpack, Y [notes what differs from reality](#noting-what-differs-from-reality) if switched on, O settings, R radio, Tab map.

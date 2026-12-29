@@ -110,7 +110,7 @@ eyes are at the very front. All of it is invented.
 ## Parking
 
 A place is used only if a vehicle fits: no wall, not on the carriageway, not in a room (`world.roomAt`), not in a garden closed by a
-hedge, not in a service zone. `RACKS` lists where bicycles, scooters and mopeds lean; `SEEN` holds two cars seen in
+hedge, not in a service zone, not among the [ramps](skate-and-drone.md#on-wheels). `RACKS` lists where bicycles, scooters and mopeds lean; `SEEN` holds two cars seen in
 [street pictures](../sources/street-view.md), a dark Golf on Na Riadku and a white Rifter on Hlavná; `SEEN_ON_DRIVES` three on the driveways of 1. mája. Police cars with flashing beacons stand at the [roadblocks](world-building.md#roadblocks). A green tractor waits by the [fields](../places/home-market-fields.md#fields), a red one by the bunker. The rest is a **guess**.
 
 A bin lorry (`garbage`) waits near the fire station, for the [dustman](jobs.md#dustman) or a thief.

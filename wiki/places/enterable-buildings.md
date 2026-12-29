@@ -19,7 +19,7 @@ tracks: [src/world/Interiors.ts, src/world/Shell.ts, src/world/Venues.ts, src/wo
 | Shed (`shed`) | Open to the pitch, 18 long tables with benches, stage, counter | [Observed](stadium.md); places of the tables estimated |
 | COOP Jednota, Hlavná and Záhradná (`coop`, `coopEast`) | Shelves, cooled drinks, bread, fruit, tills with a shop assistant | Outline, height, windows and doors; the inside is a **guess** after shops of this kind |
 | Church (`church`) | Entrance under the tower, nave, sanctuary, high altar, side altars, pulpit, pews, organ gallery | See [below](#the-church) |
-| Hostinec U Čermáka (`cermak`) | Counter, tables, landlord; beer, wine, borovička, Kofola, pickled sausage | Outline, height, entrance: see [below](#u-čermáka); the inside is a **guess** |
+| Hostinec U Čermáka (`cermak`) | Counter, tables, landlord; beer, wine, borovička, Kofola, pickled sausage; [faraón, chess, darts and oko](../architecture/playing-with-friends.md) | Outline, height, entrance: see [below](#u-čermáka); the inside is a **guess** |
 | Pizzeria Kino (`kino`) | Counter with oven, tables, pizza | Outline, height, former cinema; the inside is a **guess** |
 | House in Pivovar (`home`) | Bed, kitchen, sofa, television, see [Own house](home-market-fields.md) | Outline, height; the inside is a **guess** |
 | Butcher U Býka (`butcher`) | Counter, hanging sausages, butcher | Its sign on the building of the COOP; which door is its own is a **guess** |

@@ -80,6 +80,14 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - The settings can be walked through with the arrow keys as well.
 - Villagers have characters of their own: chatty, grumpy, jokers, shy, nosy, and some who never have time. Each walks, gestures and reacts to a bump in their own way.
 - You can have a chat with people in the street, they stop to talk to each other too, hurry in the rain, and whoever you have hit remembers it.
+- Skateboard and roller skates: flips, grabs, spins, and slides along the pipe, benches and low walls. The ramps, and a two-minute run for points and the letters GAJARY, are on the car park by Hlavná.
+- A drone: see the whole village through its camera. The municipality pays for pictures for its calendar; just mind the battery and the signal.
+- A new backpack: the board, the skates and the drone are always with you, keys 7, 8, 9 and 0.
+- Darts at U Čermáka, 301 with a double to finish. One beer steadies the hand, more do not.
+- Oko for money at U Čermáka. Whoever has 21 may take over the bank.
+- The sedmové karty look like the real ones: seasons on the aces, kings on horseback, William Tell as the horník of acorns.
+- People have real faces: everybody their own, they blink, look at you and move their mouths when they speak.
+- The game now starts in Slovak. The dialect of Záhorie and English are in the settings.
 
 ### Fixed and improved
 

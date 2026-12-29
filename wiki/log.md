@@ -142,3 +142,7 @@ dnes.top and perfishry: several cards of one rank at once, four of a kind, the r
 ## [2026-12-29] code | Villagers with characters and gestures
 
 Personality, Gestures, Manners: eight invented characters, 24 gestures, chats, stories, grudges. F talks first, the fair fight is offered afterwards. The three minutes test of overtaking failed by chance in one of nine runs, before and after; it now watches until it has seen enough.
+
+## [2026-12-29] code | Skateboard, drone, faces, darts, oko, real cards
+
+New page skate-and-drone; darts, oko and the Tell pattern of the cards in playing-with-friends, with sources read on i-p-c-s.org, wopc.co.uk and cs.wikipedia.org. The first version of oko paid the player 25 cents on each euro; the rules of the bank were tightened after a simulation.

@@ -3,7 +3,7 @@ title: "People, missions, football, sound"
 type: architecture
 summary: "Player's character and name, villagers, joggers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and sound with the own playlist."
 updated: 2026-12-29
-tracks: [src/audio/YouTube.ts, src/ui/Playlist.ts, src/entities/Climbing.ts, src/entities/Stunts.ts, src/entities/Characters.ts, src/entities/Runners.ts, src/entities/Gestures.ts, src/entities/Personality.ts, src/entities/Manners.ts, src/gameplay/Greetings.ts, src/entities/Humanoid.ts, src/entities/Ape.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts, src/entities/Drunks.ts, src/gameplay/Fight.ts, src/gameplay/Police.ts, src/entities/Impact.ts, src/gameplay/FootballMatch.ts, src/gameplay/MatchRules.ts, src/ui/Speech.ts]
+tracks: [src/audio/YouTube.ts, src/ui/Playlist.ts, src/entities/Climbing.ts, src/entities/Stunts.ts, src/entities/Characters.ts, src/entities/Runners.ts, src/entities/Gestures.ts, src/entities/Face.ts, src/entities/Personality.ts, src/entities/Manners.ts, src/gameplay/Greetings.ts, src/entities/Humanoid.ts, src/entities/Ape.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts, src/entities/Drunks.ts, src/gameplay/Fight.ts, src/gameplay/Police.ts, src/entities/Impact.ts, src/gameplay/FootballMatch.ts, src/gameplay/MatchRules.ts, src/ui/Speech.ts]
 ---
 
 # People, missions, football, sound
@@ -33,6 +33,10 @@ Wish of the user of 2026-12-29: people "more realistic, with gestures and own pe
 
 Wish of the user of 2026-12-28. `Runners` keeps up to five around the player from about 6 to 21 o'clock, fewer at noon and with fewer villagers; how many there are and who they are is a **guess**. They run at 2.7 to 4.3 m/s on the left, 0.75 m beside the
 carriageway, turn into other streets where one ends, and go round an obstacle on the street. Otherwise they are villagers like all others: solid, and one can speak or fight with them. They appear and vanish out of sight, like [riders](vehicles.md#riders).
+
+**Faces** (`Face.ts`, asked for on 2026-12-29): whoever is close enough for detail has a head of one surface with brow, eye sockets, nose, lips and chin. `features` derives width, nose, lips, age, stubble and colour of the eyes from the look, so
+everybody keeps the same face. Lids blink, eyes move, and the jaw moves while somebody speaks (`Humanoid.talking`). Hair, caps and headscarves are layers over the same skull. Sizes are those of an average adult, the rest was shaped by eye;
+no real person is meant. Further away the simple head is used (`coarse`).
 
 ## Fights and the drunks in the park
 
@@ -123,6 +127,8 @@ page is hidden. While a map or a window stops the game, `hush` turns engine and 
 
 **Own playlist:** the radio has a station "Môj playlist" with [YouTube](interface.md) videos the player pasted in the settings, tab Hudba (`YouTube.ts`, `ui/Playlist.ts`; at most 100, stored in the browser only). YouTube's own player runs in a small
 visible window, as its terms ask; the page of the cookieless address is used, and nothing is fetched from YouTube before the player chooses the station. Some videos forbid being embedded and are skipped. YouTube itself has **not been tried**, only a stand-in.
+
+The wheels of the [skateboard](skate-and-drone.md) and the drone are computed, for want of recordings (`setWheels`, `setRotors`).
 
 ## Climbing
 

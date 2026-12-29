@@ -11,6 +11,8 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-29, wheels, drone, faces, pub:** Slovak is the default [language](architecture/interface.md#languages); [skateboard, roller skates and drone](architecture/skate-and-drone.md); more realistic [faces](architecture/people-and-play.md#people);
+  [sedmové karty](architecture/playing-with-friends.md#the-cards) after the real ones; [darts](architecture/playing-with-friends.md#darts) and [oko](architecture/playing-with-friends.md#oko) for money at U Čermáka, its rules checked online.
 - **2026-12-29, people and faraón:** villagers are to be more realistic, with [gestures and a personality](architecture/people-and-play.md#characters-and-gestures) of their own; the rules of [faraón](architecture/playing-with-friends.md#faraón) checked online, above all several cards of the same rank at once.
 - **2026-12-29, look of the interface:** settings and other parts looked too AI generated; [the new look](architecture/interface.md#look) follows games: flat, HUD without boxes, menus as lists, blue street plates, no emoji.
 - **2026-12-29, football career, jobs, dancing:** [professional contract](architecture/football-career.md) with a match every Sunday against the real clubs, their live table, two trainings a week, and the bench after drinking, from which the trainer may call one in; substitutes,

@@ -38,6 +38,8 @@ The first-person view (`lookThroughEyes`) works on foot, swimming, on two wheels
 
 On the sofa of the [own house](../places/home-market-fields.md#own-house) the camera stands in front of the television instead (`home.eye`), whatever view is set.
 
+While the [drone](skate-and-drone.md#the-drone) flies the camera is in it (`bag.flying.film`), whatever view is set, and people are drawn in detail around it.
+
 ## Things worth knowing
 
 - `keepPace` counts frames once a second and asks [`Pace`](rendering-performance.md#keeping-the-pace) what to give up.

@@ -80,6 +80,7 @@ lanes one of each, field tracks only a barrier. They are invented. Roads that go
 - `Relief` adds everything that rises from the flat ground, see [Morava](../places/morava.md#autocross).
 - `floorHeight(x, z)` adds ramps, stage, steps and stand rows; people and animals stand on it.
 - Colliders with `wet` belong to ponds, see [Swimming](nature.md). `roomAt(x, z)` tells in which room a point lies.
+- `edges` and `edgeAt` give what a [skateboard](skate-and-drone.md#on-wheels) can slide along; `towerAt` is the height of the church tower, for the drone.
 - `addWall` makes a thin solid strip; it is passed to every builder that needs one.
 
 ## Floors of a house
