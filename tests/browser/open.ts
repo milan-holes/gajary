@@ -7,7 +7,7 @@ export interface Actor { x: number; y: number; z: number; yaw: number; child: bo
 /** Private parts of the game the tests look at. */
 interface Game {
   hud: { toggleFullMap(): void; showBanner(title: string, sub: string, ms?: number): void };
-  playerPeds: { calmDown(): void; guise: { ape?: boolean } | null; state: { x: number; y: number; z: number; yaw: number; hp: number }; others: (Person & { roamer: boolean; gone: boolean; robbed: number })[]; peds: Person[]; swimming: boolean; depth: number; bed: { x: number; z: number } | null; perch: object | null; arrested: number | null };
+  playerPeds: { calmDown(): void; guise: { ape?: boolean } | null; state: { x: number; y: number; z: number; yaw: number; hp: number }; others: (Person & { roamer: boolean; gone: boolean; robbed: number })[]; peds: Person[]; talkTo(p: unknown): void; swimming: boolean; depth: number; bed: { x: number; z: number } | null; perch: object | null; arrested: number | null };
   fishing: { phase: string; left: number; caught: number; running: boolean };
   keys: Set<string>;
   dayNight: { hour: number; day: number; set(hour: number): void; jump(days: number, hour: number): void };

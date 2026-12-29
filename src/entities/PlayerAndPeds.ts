@@ -9,6 +9,8 @@ import { stick } from './Shapes';
 import { SKATE, glide } from '../gameplay/HockeyRules';
 import { BLADE } from './Skaters';
 import { jogOn, type Jog } from './Runners';
+import { Manners, manner, type Manner } from './Manners';
+import { CHARACTERS, personOf, type Person } from './Personality';
 import { SWIM_DEPTH, WATER_LEVEL } from '../world/Lakes';
 import { VAULT_TOP, climbAt, wallAhead, type Climb } from './Climbing';
 import { Arms, BLOCKED, MOVES, anger, pursue, reel, stepIn, takeHit, target, turnTo, type Fighter, type Move } from '../gameplay/Fight';
@@ -96,6 +98,9 @@ export interface Pedestrian extends Fighter {
   trail: [number, number];
   detour: number;
   hop: number;
+  /** Their character; drunks and officers have none, they have a part to play. */
+  soul: Person | null;
+  manner: Manner;
 }
 
 /** Seconds of an arrest: seized, handcuffs on, led away. */
@@ -216,6 +221,11 @@ export class PlayerAndPeds {
   private fists = 0;
   /** First-person view: the body looks where the camera looks. */
   public faceCamera = false;
+  /** Habits, greetings, chats: what makes the villagers people. */
+  public readonly manners = new Manners((p, text, seconds) => this.say(p, text, seconds));
+  private souls = 0;
+  /** How fast the player goes, for whoever they walk into. */
+  private gait = { x: 0, z: 0, speed: 0 };
   private roamers: Pedestrian[] = [];
   private nightCheck = 0;
   private bottle: THREE.Mesh | null = null;
@@ -287,7 +297,9 @@ export class PlayerAndPeds {
       const p = this.person('villager', villagerLook(i), col.x, col.z, Math.random() * Math.PI * 2);
       p.homeX = hub.x;
       p.homeZ = hub.z;
-      p.brave = i % 5 < 2;
+      p.soul = personOf(i, p.body.style);
+      p.speed *= CHARACTERS[p.soul.kind].pace;
+      p.brave = Math.random() < CHARACTERS[p.soul.kind].brave;
       this.peds.push(p);
     }
   }
@@ -357,7 +369,7 @@ export class PlayerAndPeds {
     h.root.rotation.y = yaw;
     this.group.add(h.root);
     return {
-      role, mesh: h.root, body: h, x, z, yaw, homeX: x, homeZ: z,
+      soul: role === 'villager' ? personOf(this.souls++, h.style) : null, manner: manner(), role, mesh: h.root, body: h, x, z, yaw, homeX: x, homeZ: z,
       phase: Math.random() * 6, idle: Math.random() < 0.4 ? Math.random() * 8 : 0, speed: 1.1 + Math.random() * 0.5, turnTimer: 1 + Math.random() * 4,
       fleeing: 0, knockedDown: 0, hp: 100, mood: 'calm', temper: 0, cooldown: 0, stagger: 0, guard: 0, move: null, wind: 0, retreat: 0, side: Math.random() < 0.5 ? -1 : 1,
       brave: role !== 'villager', swing: 9, striking: 'jab', hitBy: 'jab', px: 0, pz: 0, fallen: 9, rising: 0,
@@ -550,6 +562,18 @@ export class PlayerAndPeds {
     p.saying = seconds;
   }
 
+  /** Stop and talk to somebody: they tell the player something, as they are. */
+  public talkTo(p: Pedestrian): void {
+    this.state.yaw = Math.atan2(p.x - this.state.x, p.z - this.state.z);
+    this.manners.talk(p, this.state);
+  }
+
+  /** Greeted in passing; `words` say what the village thinks of the player, without them they use their own. */
+  public greet(p: Pedestrian, words: string | null): void {
+    if (!p.soul) return this.speak(p, words ?? '');
+    this.manners.greet(p, words);
+  }
+
   /** Words to show on the screen, nearest people only. */
   public speeches(): Speech[] {
     const out: Speech[] = [];
@@ -687,6 +711,7 @@ export class PlayerAndPeds {
     if (Math.abs(turnTo(p.yaw, yaw + Math.PI)) > 1.5) p.guard = 0;
     const result = takeHit(p, damage, move);
     p.idle = 0;
+    p.manner.grudge = true;
     p.hitBy = move;
     const push = spec.push * (result === 'down' ? 1.3 : result === 'blocked' ? 0.4 : 1);
     [p.px, p.pz] = [Math.sin(yaw) * push, Math.cos(yaw) * push];
@@ -1072,6 +1097,9 @@ export class PlayerAndPeds {
       this.group.remove(p.mesh);
       p.body.dispose();
     }
+    const moved = Math.hypot(this.state.x - this.gait.x, this.state.z - this.gait.z);
+    this.gait = { x: this.state.x, z: this.state.z, speed: step > 0 && moved < 2 ? moved / step : 0 };
+    this.manners.update(step, [...this.everybody()]);
     this.others.forEach((p, i) => this.updatePerson(p, i, true, reach, step, playerCar, onFoot, onPedestrianHit, onPlayerHurt));
     this.peds.forEach((p, i) => this.updatePerson(p, i, i < settings.people, reach, step, playerCar, onFoot, onPedestrianHit, onPlayerHurt));
   }
@@ -1165,10 +1193,11 @@ export class PlayerAndPeds {
       } else if (dist < 11 && Math.abs(playerCar.speed) > 8 && p.role === 'villager' && !p.robbed) {
         p.fleeing = 3.0;
         p.yaw = Math.atan2(dx, dz);
+        if (p.manner.cool <= 0) [p.manner.fright, p.manner.cool] = [true, 20];
       }
     }
 
-    let spd = 0, aside = 0;
+    let spd = 0, aside = 0, manners: { yaw: number | null; speed: number } | null;
     const drunk = p.role === 'drunk';
     // An ape in the village street
     if (this.guise?.ape && away < 9 && p.saying <= 0 && p.knockedDown <= 0 && p.mood !== 'asleep' && Math.random() < dt * 0.22) this.say(p, p.child ? LINES.apeKid() : LINES.ape(), 3);
@@ -1259,6 +1288,10 @@ export class PlayerAndPeds {
         }
       }
       if (away < 9 && p.saying <= 0 && Math.random() < dt * 0.06) this.say(p, LINES.jog());
+    } else if ((manners = p.guest ? null : this.manners.steer(p, dt, { ...this.gait, onFoot }))) {
+      if (manners.yaw !== null) p.yaw += turnTo(p.yaw, manners.yaw) * Math.min(1, dt * 6);
+      spd = manners.speed;
+      if (p.idle > 0) p.idle -= dt;
     } else {
       if (p.roamer && p.saying <= 0 && away < 24 && Math.random() < dt * 0.09) this.say(p, LINES.roam(), 3);
       p.turnTimer -= dt;
@@ -1318,6 +1351,7 @@ export class PlayerAndPeds {
       else if (p.hop > 0) p.body.airborne((p.hop / HOP_TIME) * 2 - 1);
       else if (pace < time) p.body.blow(pace / time, p.striking);
       else if (p.mood === 'angry' && away < 4) p.body.guard(this.clock + i, p.guard > 0);
+      else if (away < 45) this.manners.pose(p, dt, spd, { ...this.gait, onFoot });
     }
     if (p.roamer && spd > 0 && p.mood !== 'angry') p.yaw += Math.sin(this.clock * 1.1 + i * 2.3) * 0.6 * dt;
     const sway = !drunk ? 0 : p.roamer ? Math.sin(this.clock * 1.9 + i * 1.7) * 0.13 : spd > 0 ? Math.sin(p.phase * 0.5) * 0.09 : 0;

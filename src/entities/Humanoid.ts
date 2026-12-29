@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Part } from './Gestures';
 import { groove, type Pose } from './Moves';
 import type { Move } from '../gameplay/Fight';
 import { apeParts } from './Ape';
@@ -424,6 +425,8 @@ function withoutHead(): THREE.Material {
   return m;
 }
 
+const PHONE = new THREE.BoxGeometry(0.07, 0.145, 0.012), sharedPhone = new THREE.MeshStandardMaterial({ color: 0x14171c, roughness: 0.25 });
+
 export class Humanoid {
   public readonly root = new THREE.Group();
   private readonly bones: THREE.Bone[];
@@ -750,6 +753,34 @@ export class Humanoid {
     this.rot('shinL', 0.4 * snap);
     this.rot('thighR', 0.5 * snap, 0, -0.1);
     this.rot('shinR', 0.35 * snap);
+  }
+
+  /** Some bones go over to a gesture (Gestures.ts), `k` 0 … 1 how far. Laid over standing, walking or sitting. */
+  gesture(part: Part, k: number): void {
+    for (const [bone, [x, y, z]] of Object.entries(part) as [BoneName, [number, number, number]][]) {
+      const r = this.bones[B[bone]].rotation;
+      r.set(r.x + (x - r.x) * k, r.y + (y - r.y) * k, r.z + (z - r.z) * k);
+    }
+  }
+
+  private mobile: THREE.Mesh | null = null;
+
+  /** A telephone in the right hand. */
+  phone(on: boolean): void {
+    if (!on && !this.mobile) return;
+    if (!this.mobile) {
+      this.mobile = new THREE.Mesh(PHONE, sharedPhone);
+      this.mobile.position.set(0.015, -0.33, 0.035);
+      this.hold(this.mobile);
+    }
+    this.mobile.visible = on;
+  }
+
+  /** The head turns towards something, and the shoulders a little with it: `yaw` to the left, `pitch` down. Laid over everything else. */
+  lookAt(yaw: number, pitch = 0): void {
+    this.bones[B.head].rotation.y += yaw * 0.78;
+    this.bones[B.head].rotation.x += pitch;
+    this.bones[B.spine].rotation.y += yaw * 0.22;
   }
 
   /** Hands behind the back; `k` 0 … 1 is how far they have been drawn there. Laid over standing or walking. */

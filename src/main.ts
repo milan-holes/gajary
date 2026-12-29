@@ -1172,9 +1172,17 @@ class GtaGajaryGame {
     return this.playerPeds.grownUpAt(x, z);
   }
 
+  private toVillager(p: Pedestrian, offer: (use: Icon, text: string) => string): string {
+    if (this.activities.election.canShake(p)) return offer('hand', tr('Podať ruku voličovi', 'Shake hands with a voter'));
+    if (!this.playerPeds.manners.told(p)) return offer('talk', p.manner.punch ? tr('A čo ďalej?', 'And then?') : tr(`Pokecať: ${p.soul!.name}`, `Have a chat: ${p.soul!.name}`));
+    return offer('duel', tr('Vyzvať na férovku', 'Challenge to a fair fight'));
+  }
+
   private challenge(p: Pedestrian): void {
     // Who runs for mayor shakes hands first
     if (this.activities.election.canShake(p)) return this.activities.election.shake(p);
+    // One talks first; whoever has heard them out may still ask for a fight
+    if (!this.playerPeds.manners.told(p)) return this.playerPeds.talkTo(p);
     this.fightWith({ name: p.body.style.build === 'f' ? tr('Susedka', 'Neighbour') : tr('Sused', 'Neighbour'), look: p.body.style, skill: 0.15 + Math.random() * 0.5, strength: 0.85, blow: ['SUSEDSKÁ VÝPOMOC', 'NEIGHBOURLY HELP'] }, (won) => {
       if (won) this.cash += 10;
       if (won) deed('duel');
@@ -1938,6 +1946,7 @@ class GtaGajaryGame {
     if (this.sinceHurt > 9 && this.playerPeds.state.hp < 100) this.playerPeds.state.hp = Math.min(100, this.playerPeds.state.hp + dt * 2.5);
 
     // Pedestrians
+    this.playerPeds.manners.rain = this.weather.rain > 0.3;
     this.playerPeds.updatePedestrians(
       dt,
       this.activeVehicle
@@ -2050,7 +2059,7 @@ class GtaGajaryGame {
         if (this.football.held) this.action = long;
         prompt = moves;
       } else if (last) prompt = offer(last.use, last.text);
-      else if (this.opponent()) prompt = this.activities.election.canShake(this.opponent()!) ? offer('hand', tr('Podať ruku voličovi', 'Shake hands with a voter')) : offer('duel', tr('Vyzvať na férovku', 'Challenge to a fair fight'));
+      else if (this.opponent()) prompt = this.toVillager(this.opponent()!, offer);
       else if (this.playerPeds.wallToClimb(dt)) {
         jump = { use: 'climb', text: tr('Preliezť', 'Climb over') };
         prompt = touchOn() ? jump.text : `[Space] ${jump.text}`;

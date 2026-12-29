@@ -164,7 +164,7 @@ describe('na férovku', () => {
     expect(r.moved).toBeLessThan(0.1);
   });
 
-  it('can be offered to a villager in the street, and given up', async () => {
+  it('can be offered to a villager in the street once they have had their say, and given up', async () => {
     const r = await page.evaluate(() => {
       const g = window.game;
       g.fastTravel(-129, -583, '', 0);
@@ -172,14 +172,23 @@ describe('na férovku', () => {
       const v = g.playerPeds.peds.find((p) => p.role === 'villager')!, s = g.playerPeds.state;
       Object.assign(v, { x: s.x + 1, z: s.z, mood: 'calm', idle: 9, fleeing: 0 });
       window.pass(0.05);
-      const text = document.getElementById('interaction-prompt')!.textContent;
+      const prompt = () => document.getElementById('interaction-prompt')!.textContent;
+      const chat = prompt();
+      g.command('KeyF');
+      const early = g.duel.running, first = (v as unknown as { says: string }).says;
+      window.pass(1);
+      const waiting = prompt();
+      window.pass(3);
+      const second = (v as unknown as { says: string }).says, text = prompt();
       g.command('KeyF');
       const running = g.duel.running;
       window.pass(0.5);
       g.command('KeyX');
-      return { text, running, over: !g.duel.running, stars: g.wantedLevel };
+      return { chat, early, waiting, two: first !== second, text, running, over: !g.duel.running, stars: g.wantedLevel };
     });
-    expect(r).toMatchObject({ running: true, over: true, stars: 0 });
+    expect(r).toMatchObject({ early: false, two: true, running: true, over: true, stars: 0 });
+    expect(r.chat).toContain('Pokecať');
+    expect(r.waiting).toContain('A čo ďalej?');
     expect(r.text).toContain('Vyzvať na férovku');
     expect(faults).toEqual([]);
   });

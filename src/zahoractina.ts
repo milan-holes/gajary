@@ -6,6 +6,9 @@
  * spelling; the written `u` for hard `l` (byua, huava) follows those sources. A native speaker has not read it.
  */
 const WORDS = `
+porozprávať=povyprávjat ôsmej=osmej skrátim=zkrácím deväťdesiatdva=devadesátdva nepovie=nepoví dozvedieť=dozvjedzet prvými=prvníma socializmu=socializmu belší=bjelejší opravia=opravjá mladí=muadí neutečie=neuteče nula=nula kilá=kila slovu=suovu nestalo=nestauo rozprávať=vyprávjat stodolári=stodoláré stoličkou=židlú peknou=peknú hodí=hodzí ponáhľam=ponáhlám nepopletiem=nepopletu hovoriť=vyprávjat haló=haló záclony=záclony
+dieru=dzíru nepoviem=nepovím viedeň=vídeň košeľu=košilu zľavy=slevy stoosemdesiat=stoosmdesát odťahovke=odtahovce neponáhľaj=neponáhlaj dýchať=dýchat zdražela=podražjeua budeme=budem piecť=péct menšie=menší moravákom=moravákom zdochol=zdechu bolelo=boleuo obral=obrau poradiť=poradzit rozplakalo=rozpuakauo prádlo=práduo šesť=šest uterákov=ručníkú
+vreciek=kapes vodičák=vodzičák vyhral=vyhráu polievať=polévat vrie=vre vyložiť=vyuožit čímkoľvek=čímkolvjek spáliť=spálit červenou=červenú sedmou=sedmú vrátiš=vráciš
 nenačítala=nenačítaua klávesy=kuávesy teplota=tepuota ovládanie=ovládání ceruzkou=cerúzkú
 vedel=vjedzeu žltá=žutá vymyslel=vymysleu veľké=velké pomalšie=pomalší krídlo=kríduo vedľajšej=vedlejšej klobásu=kuobásu sedím=sedzím tieni=sťínu futbalová=fotbalová smetiar=smeciar zavesiť=zavjesit vysypať=vysypat vziať=vzít smetiak=kýbel smeti=smeci
 smetiarska=smeciarská smetiaku=kýbla zelenou=zelenú šípkou=šipkú radím=radzím šupkami=šupkama prémia=prémija smetiakov=kýblú jednou=jednú rukou=rukú formula=formule smetí=smecí fľaše=fuaše triediť=trídzit triedia=trídzá smrdí=smrdzí piatku=pátku chcela=scéua

@@ -21,6 +21,8 @@ function texts(): string[] {
   };
   const look = (n: ts.Node): void => {
     if (ts.isCallExpression(n) && n.expression.getText() === 'tr') grab(n.arguments[0]);
+    // Lines written as [Slovak, English]
+    if (/Personality\.ts$/.test(n.getSourceFile().fileName) && ts.isArrayLiteralExpression(n) && n.elements.length === 2 && n.elements.every((e) => ts.isStringLiteralLike(e) && / |[.!?]$/.test(e.text))) grab(n.elements[0]);
     if (ts.isPropertyAssignment(n) && /^sk$|Sk$/.test(n.name.getText())) grab(n.initializer);
     ts.forEachChild(n, look);
   };
