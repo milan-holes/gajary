@@ -2,6 +2,7 @@ import type { Server } from 'node:http';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 import { Online, fromEnvironment } from './online.ts';
+import { handleCross } from './cross.ts';
 import { handleLeague } from './league.ts';
 import { handleReport } from './report.ts';
 
@@ -16,7 +17,7 @@ export function onlinePlay(env: Record<string, string | undefined>): Plugin {
       online.attach(server.httpServer as Server);
       server.httpServer.once('close', () => online.close());
       server.middlewares.use((req, res, next) => {
-        if (!online.handle(req, res) && !handleReport(req, res, env) && !handleLeague(req, res)) next();
+        if (!online.handle(req, res) && !handleCross(req, res, env) && !handleReport(req, res, env) && !handleLeague(req, res)) next();
       });
     },
   };

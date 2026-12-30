@@ -22,9 +22,10 @@ export const harmless = (s: string): string => s.replace(/@(?=[\w-])/g, '@\u200b
 
 const isJpeg = (b: Uint8Array): boolean => b.length > 100 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
 
-/** Only the game itself may ask from a browser. */
-function sameSite(req: Request): boolean {
+/** Only the game itself may ask from a browser: at this address, or at one of those in `ONLINE_ORIGINS`. */
+function sameSite(req: Request, env: Env): boolean {
   const origin = req.headers.get('origin'), host = req.headers.get('x-forwarded-host') ?? req.headers.get('host');
+  if (origin && (env.ONLINE_ORIGINS ?? '').split(',').some((o) => o.trim().replace(/\/+$/, '') === origin)) return true;
   try {
     return origin !== null && new URL(origin).host === host;
   } catch {
@@ -37,7 +38,7 @@ export async function report(req: Request, env: Env, ask: typeof fetch = fetch):
   if (req.method === 'GET') return answer(200, { ready: Boolean(token) });
   if (req.method !== 'POST') return answer(405, { error: 'method' });
   if (!token) return answer(503, { error: 'off' });
-  if (!sameSite(req)) return answer(403, { error: 'origin' });
+  if (!sameSite(req, env)) return answer(403, { error: 'origin' });
   if (Number(req.headers.get('content-length')) > MOST_BYTES) return answer(413, { error: 'size' });
 
   const form = await req.formData().catch(() => null);

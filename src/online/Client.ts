@@ -2,12 +2,11 @@ import { hero, heroName } from '../entities/Characters';
 import { packLook } from '../entities/Wardrobe';
 import { settings } from '../settings';
 import { ONLINE } from './offered';
+import { SERVER } from './server';
 import { EVERY, PATH, PROTOCOL, fromRow, packPlace, type FromPlayer, type FromServer, type Goodbye, type Group, type MoveName, type Person, type Place, type Refusal, type Stats } from './protocol';
 
 const KEY = 'gta-gajary-online';
-/** Address of the online part when the game itself lies somewhere else; `off` for builds without one. */
-const SERVER = (import.meta.env.VITE_ONLINE_URL ?? '').trim().replace(/\/$/, '');
-const base = (): string => SERVER || location.origin;
+const base = (): string => SERVER.play || location.origin;
 
 export type Status = 'off' | 'connecting' | 'on' | 'waiting' | 'refused';
 
@@ -51,7 +50,7 @@ function secret(): string {
 
 /** Number of players at this moment, `null` if there is no online part here. */
 export async function fetchStats(): Promise<Stats | null> {
-  if (!ONLINE || SERVER === 'off') return null;
+  if (!ONLINE) return null;
   try {
     const r = await fetch(`${base()}${PATH}/stats`, { cache: 'no-store' });
     // A plain web server may answer with its start page
@@ -80,7 +79,7 @@ export class OnlineClient {
   constructor(private readonly on: OnlineEvents) {}
 
   public connect(): void {
-    if (this.ws || !ONLINE || SERVER === 'off') return;
+    if (this.ws || !ONLINE) return;
     window.clearTimeout(this.timer);
     this.why = null;
     this.set('connecting');

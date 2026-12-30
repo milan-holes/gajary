@@ -8,6 +8,7 @@ COPY . .
 # Written into the game while it is built, and readable by every visitor: no secrets here.
 # What is not passed on stays as it is in .env.production.
 ARG VITE_ONLINE=on
+ARG VITE_SERVER_URL
 ARG VITE_ONLINE_URL
 ARG VITE_GOOGLE_MAPS_API_KEY
 ARG VITE_GA_ID

@@ -4,6 +4,7 @@ import type { Duplex } from 'node:stream';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { tidyName } from '../src/names.ts';
 import { CHATTER, EVERY, NEAR, PATH, PROTOCOL, readPlayer, toRow, type FromPlayer, type FromServer, type Goodbye, type Person, type Refusal, type Row, type Stats } from '../src/online/protocol.ts';
+import { originsOf } from './cross.ts';
 import { Groups } from './groups.ts';
 import { Players, type PlayerRecord } from './players.ts';
 
@@ -381,5 +382,5 @@ export const fromEnvironment = (env: Record<string, string | undefined>, dir: st
   max: Number(env.ONLINE_MAX) || 60,
   proxy: env.ONLINE_PROXY === '1',
   adminKey: env.ONLINE_ADMIN_KEY ?? '',
-  origins: (env.ONLINE_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean),
+  origins: originsOf(env),
 });

@@ -11,10 +11,12 @@ tracks: [src/online/*.ts, src/names.ts, src/analytics.ts, server/*.ts]
 A wish of the user of 2026-12-25: whoever logs in is documented, a counter shows how many are online, players see each other on the map and play together,
 and somebody can be thrown out.
 
-**Switched off since 2026-12-25** by the user's wish: `src/online/offered.ts`. `VITE_ONLINE=on` brings it back for the dev server and for a build; the browser tests swap the module and go on testing it.
+**Switched off since 2026-12-25** by the user's wish: `src/online/offered.ts`. An address in `VITE_SERVER_URL`, or `VITE_ONLINE=on`, brings it back for the dev server and for a build; the browser tests swap the module and go on testing it.
 
 ## Parts
 
+- `src/online/server.ts`: where the server is. By default the address of the game; `VITE_SERVER_URL` moves online play, reports and the league table somewhere else (wish of the user, 2026-12-30). Reports and table fall back to the game's own address (the functions on Vercel) if that server has no answer.
+- `server/cross.ts`: lets the game at the addresses in `ONLINE_ORIGINS` read `/api/…`; `api/report.ts` takes reports from them too.
 - `src/online/protocol.ts`: the messages, used by browser and server. `readPlayer` drops everything that is not exactly right.
 - `src/online/Client.ts` keeps the connection, `Others.ts` draws the other players and their vehicles, `OnlinePlay.ts` ties both to the game, the radar and the player list (P).
 - `server/online.ts` passes on places ten times a second (further than 350 m only once a second), blows and phrases; `players.ts` is the list of players;
@@ -60,7 +62,7 @@ Step by step, with Docker and https: [Online server](../guides/online-server.md)
 
 - `npm start` serves `dist/` with online play on port 8080 (`PORT`). It reads `.env.local`; `.env.example` explains the settings.
 - `npm run players -- list | kick ID | ban ID | unban ID | rename ID NAME | delete ID` needs `ONLINE_ADMIN_KEY`, at least 16 characters. From elsewhere set `ONLINE_SERVER`.
-- A hosting service for plain files (GitHub Pages and the like) cannot run the server. Then host the server elsewhere, build with `VITE_ONLINE_URL` and set `ONLINE_ORIGINS`.
+- A hosting service for plain files (GitHub Pages and the like) cannot run the server. Then host the server elsewhere, build with `VITE_SERVER_URL` and set `ONLINE_ORIGINS`.
 - A page on https needs the server on https as well.
 - Limits: 60 players (`ONLINE_MAX`), 12 connections per address, 60 messages a second. Sixty at once has **not** been measured.
 - A ban holds the browser, not the person: a new browser profile gets in again.

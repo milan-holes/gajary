@@ -69,13 +69,29 @@ It starts again by itself after a crash or a restart of the machine.
 
    | Name | Value |
    |---|---|
-   | `VITE_ONLINE` | `on` |
-   | `VITE_ONLINE_URL` | `https://online.example.com` (no slash at the end) |
+   | `VITE_SERVER_URL` | `https://online.example.com` |
+
+   That one address is enough: it also switches online play on. Without it the game looks for the server at its own address.
 
 2. **Deploy again.** These values are written into the game while it is built, so the old build does not know them. Every deploy is a [release](releasing.md).
 3. Open the game on two devices. The start screen now offers "Online s ostatnými" with the number of players.
 
-To switch it off again, remove `VITE_ONLINE` and deploy.
+To switch it off again, remove `VITE_SERVER_URL` and deploy, or keep it and set `VITE_ONLINE` to `off`.
+
+Reports with pictures and the league table are asked for at the new address first. If that server has no `GITHUB_REPORT_TOKEN`, the function on Vercel goes on making the issues, so the
+token may stay where it is.
+
+## Hostinger
+
+Take a **VPS** (KVM) and follow step B; the smallest with 2 GB of memory or more is enough. Hostinger's web and cloud plans do run Node.js apps, but
+[they accept no incoming WebSocket connections](https://www.hostinger.com/support/hostinger-node-js-limits-for-web-and-cloud-plans/), and online play is nothing else (search result of
+2026-12-30; the page itself could not be opened from here). Differences to step B:
+
+- Choose the plain Ubuntu 24.04 image, or the one with Docker, which saves the installation in step 3.
+- hPanel, VPS, has a firewall of its own and a terminal in the browser: open 22, 80 and 443 there.
+- If the domain is at Hostinger too, the `A` record of step 2 is under Domains, DNS.
+
+**Not** tried on a real Hostinger machine; the names in hPanel are from memory.
 
 ## Other hosts for containers
 
@@ -109,7 +125,7 @@ The backup holds names with times, which are personal data: keep it private and 
 
 | What you see | Why |
 |---|---|
-| No "Online s ostatnými" on the start screen | The game was built without `VITE_ONLINE=on`, or not deployed since |
+| No "Online s ostatnými" on the start screen | The game was built without `VITE_SERVER_URL` (or `VITE_ONLINE=on` when server and game share an address), or not deployed since |
 | The choice is there, but no connection; the console says 403 | `ONLINE_ORIGINS` does not hold exactly the address in the browser: with `https://`, without a slash at the end. Several with commas |
 | The browser warns about the certificate | The name does not point to the machine yet, or port 80 or 443 is closed: `docker compose logs caddy` |
 | `/online/stats` answers 502 | The server is not running: `docker compose logs game` |

@@ -108,8 +108,9 @@ These are written into the JavaScript **at build time**. Changing one means buil
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `VITE_ONLINE` | off | `on` shows online play in the game |
-| `VITE_ONLINE_URL` | same address as the game | Address of the online server if it runs elsewhere, e.g. `https://online.example.com`. `off` disables online play |
+| `VITE_SERVER_URL` | same address as the game | Address of the server if it runs elsewhere, e.g. `https://online.example.com`: online play, reports and the league table. Switches online play on |
+| `VITE_ONLINE` | on with `VITE_SERVER_URL`, else off | `on` shows online play in the game, `off` hides it |
+| `VITE_ONLINE_URL` | `VITE_SERVER_URL` | Another address for online play alone. `off` disables it |
 | `VITE_GOOGLE_MAPS_API_KEY` | none | Key for the live Street View panel (Maps Embed API). Restrict it to your domain in the Google Cloud console |
 | `VITE_GA_ID` | set in `.env.production` | Google Analytics 4 measurement id. Loaded only for visitors who agree. Visits as such are counted without cookies by Vercel Web Analytics, once you enable it in the Vercel project |
 
@@ -176,7 +177,7 @@ docker run -d --name gajary --restart unless-stopped -p 8080:8080 -v gajary-play
 `deploy/compose.yaml` adds Caddy, which gets the https certificate by itself. Every step from an empty machine to the first player, also for the game on
 Vercel: [Online server](wiki/guides/online-server.md).
 
-If the game stays on static hosting and only the server runs elsewhere, build with `VITE_ONLINE_URL` as well and set `ONLINE_ORIGINS` on the server.
+If the game stays on static hosting (Vercel) and only the server runs elsewhere, build with `VITE_SERVER_URL` and set `ONLINE_ORIGINS` on the server to the address of the game.
 
 ### Releasing
 

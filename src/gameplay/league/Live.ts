@@ -1,3 +1,5 @@
+import { askServer } from '../../online/server';
+
 /** The real table, as it was when this was written and as it is now. */
 export interface Standing { name: string; played: number; won: number; drawn: number; lost: number; scored: number; against: number; points: number }
 
@@ -29,7 +31,7 @@ class Standings {
   public async refresh(now = Date.now(), ask: typeof fetch = fetch): Promise<boolean> {
     if (now - this.asked < 600_000) return false;
     this.asked = now;
-    const got = readAnswer(await ask('/api/league').then((r) => (r.ok ? r.json() as Promise<unknown> : null)).catch(() => null));
+    const got = readAnswer(await askServer('/api/league', ask).then((r) => r?.json() as Promise<unknown>).catch(() => null));
     if (!got) return false;
     this.table = { ...this.table, rows: got.rows };
     this.at = got.at;
