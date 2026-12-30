@@ -1,7 +1,7 @@
 ---
 title: "Online play"
 type: architecture
-summary: "How players see, meet and hit each other, the counter, what the server stores about them, kick and ban, hosting, limits, and Google Analytics."
+summary: "How players see, meet, hit and write to each other, groups, the counter, what the server stores about them, kick and ban, hosting, limits, and how visits are counted."
 updated: 2026-12-30
 tracks: [src/online/*.ts, src/names.ts, src/analytics.ts, server/*.ts]
 ---
@@ -24,12 +24,23 @@ and somebody can be thrown out.
 
 ## What is shared and what is not
 
-Shared: place, pose, vehicle, blows, knock-outs, six fixed phrases (keys 1 to 6). There is no free chat, so nobody has to moderate one.
+Shared: place, pose, look, vehicle, blows, knock-outs, [dances](avatar-and-dances.md), six fixed phrases (keys 1 to 6), messages and groups.
 Whoever rides a two-wheeler or sits in an open vehicle (boat, buggy) is drawn in it, in closed ones nobody is. `readPlayer` cuts places off at fixed limits: raise them whenever the world grows, as for the [Morava](../places/morava.md).
 **Each player's own:** traffic, villagers, parked cars, gates, police, money, missions and [minigames](minigames.md). Making them common would need a server that runs the village.
 
 Fights between players need the switch `pvp` on both sides. The server passes a blow on only between neighbours, but believes the browsers about their own place: somebody
 who changes the program can cheat.
+
+## Real people stand out
+
+By the user's wish of 2026-12-30: a name plate with the distance (up to 220 m), a ring at the feet (90 m), a beam of light above the roofs from 25 m on, larger dots on radar and map. Blue; members of a group with the player are gold. `Others.ts`, colours `MATE` and `PLAYER`.
+
+## Messages and groups
+
+- `Chat.ts`: Enter opens the messages, an empty line closes them. To the village, to one player, to a group. News appear above the radar, and as a bubble over the head if they were for everybody.
+- One line, 200 characters, web addresses are cut out (`tidyText` in `src/names.ts`), five messages in ten seconds. Whoever is offline does not get a message. **Messages are never stored**, neither on the server nor in the browser; other people's words are only ever set as text, never as markup.
+- `server/groups.ts`: at most 12 groups for each player, 40 members. One gets in only by an invitation, which lasts as long as the visit. The founder can send members away; when the founder leaves, the longest member takes over; an empty group is gone.
+- Until 2026-12-30 there was no free chat so that nobody had to moderate one. Now somebody should: a player can mute another one (setting `muted`), whoever runs the server can kick and ban. There is **no** filter for insults and no way to report one.
 
 ## What is stored about players
 
@@ -37,6 +48,7 @@ In `server/data/` (never in git, never printed or copied by agents):
 
 - `players.json`: number, name, character, first and last visit, visits, minutes, banned or not.
 - `logins.jsonl`: one line per login and logout.
+- `groups.json`: name of each group, founder and the numbers of its members. Whoever is deleted also leaves the groups.
 
 No e-mail, no address, no position. A browser is recognised by a random secret of its own; only the hash is stored. Records are dropped after 365 days without a visit, bans are
 kept. A player can have everything removed in the settings. The start screen says all this before anybody goes online, and playing alone is the default.
@@ -53,7 +65,11 @@ Step by step, with Docker and https: [Online server](../guides/online-server.md)
 - Limits: 60 players (`ONLINE_MAX`), 12 connections per address, 60 messages a second. Sixty at once has **not** been measured.
 - A ban holds the browser, not the person: a new browser profile gets in again.
 
-## Google Analytics
+## Counting visits
 
-`src/analytics.ts`, active only when the build got a `VITE_GA_ID`. The id stands in `.env.production`, which only `npm run build` reads, so development and tests are not counted. It is **on by default** since 2026-12-30, by the user's wish; before that it asked first. The start screen says so until the
-player presses OK or switches it off, and the settings have the same switch. Whoever refused earlier stays uncounted, and so do browsers that block Google, so the numbers are **somewhat lower than the real ones**. Google sets its cookies without asking first: EU rules (in Slovakia § 109 of act 452/2021) ask for consent before that, and the user has been told so. Sent are visits and events: the start of a game with character type and chosen starting place, a beer, start and result of a minigame. Never the player's name or position. For the true number of online players use the counter and `npm run players`.
+Two ways, both in `src/analytics.ts`:
+
+- **Everybody, without asking:** Vercel Web Analytics. It sets no cookies and stores nothing on the device ([Vercel's own description](https://vercel.com/docs/analytics/privacy-policy)), and tells visitors apart by a hash of the request that is thrown away after 24 hours. We take it that this needs no consent; Vercel's page does not say so itself; the settings say that it happens. The script is loaded only in builds made on Vercel (`VITE_VISITS`, set by `vite.config.ts`). Somebody has to switch it on once: Vercel project, Analytics, Enable. Until then the script is missing and nothing is counted.
+- **Google Analytics 4, only after a yes:** it sets cookies, and EU rules (in Slovakia § 109 of act 452/2021) ask for consent *before* that; a notice somewhere else does not replace it. From 2026-12-30 it ran by default for a few hours, but only on a branch. Then the user asked whether visits can be tracked without asking, which led to the first way. The question stands small under the credits of the start screen until it is answered; nothing is loaded from Google before. Active only with a `VITE_GA_ID` (in `.env.production`, read only by `npm run build`). Sent are visits and events: start of a game with character type and starting place, a beer, start and result of a minigame. Never name or position.
+
+This is our reading of the rules, **not** legal advice. For the true number of online players use the counter and `npm run players`.

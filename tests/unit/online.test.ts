@@ -37,7 +37,7 @@ class Bot {
   constructor(readonly name: string, readonly secret: string, pvp = true, origin?: string) {
     this.ws = new WebSocket(`ws://127.0.0.1:${port}/online`, { origin });
     open.push(this.ws);
-    this.ws.on('open', () => this.say({ t: 'hello', v: PROTOCOL, name, hero: 'driver', secret, pvp }));
+    this.ws.on('open', () => this.say({ t: 'hello', v: PROTOCOL, name, hero: 'driver', look: '', secret, pvp }));
     this.ws.on('message', (d) => this.heard.push(JSON.parse((d as Buffer).toString()) as FromServer));
     this.ws.on('close', () => { this.closed = true; });
     this.ws.on('error', () => undefined);
@@ -61,6 +61,100 @@ const secret = (c: string) => c.repeat(48);
 const admin = (query = '', method = 'GET', key = KEY) => fetch(`http://127.0.0.1:${port}/online/players${query}`, { method, headers: { authorization: `Bearer ${key}` } });
 const stats = async () => (await fetch(`http://127.0.0.1:${port}/online/stats`)).json() as Promise<{ online: number; players: number; peak: number }>;
 
+describe('messages and groups', () => {
+  const settle = () => new Promise((ok) => { setTimeout(ok, 60); });
+
+  it('takes messages of one line, short and without addresses', async () => {
+    await begin();
+    const read = (text: unknown, to: unknown = 'all') => readPlayer(JSON.stringify({ t: 'chat', to, text }));
+    expect(read('  Ahoj\n\u202e svet  ')).toEqual({ t: 'chat', to: 'all', text: 'Ahoj svet' });
+    expect(read('pozri https://zlo.example/x a www.zlo.sk alebo zlo.com/a')).toMatchObject({ text: 'pozri […] a […] alebo […]' });
+    expect(read('Poď na pivo. Nie? Tak o 18.00.')).toMatchObject({ text: 'Poď na pivo. Nie? Tak o 18.00.' });
+    expect((read('x'.repeat(900)) as { text: string }).text).toHaveLength(200);
+    for (const bad of [read('  '), read(5), read('a', 'x1'), read('a', 'p0'), read('a', 'g-3'), read('a', undefined)]) expect(bad?.t === 'chat' && bad.to !== 'all').toBe(false);
+  });
+
+  it('reaches everybody, or only the one it is meant for, and not faster than one can talk', async () => {
+    await begin();
+    const a = new Bot('A', secret('a')), b = new Bot('B', secret('b')), c = new Bot('C', secret('c'));
+    const [ia, ib] = (await Promise.all([a, b, c].map((p) => p.wait('welcome')))).map((w) => w.id);
+    a.say({ t: 'chat', to: 'all', text: 'Dobrý deň' });
+    for (const p of [a, b, c]) expect(await p.wait('chat')).toEqual({ t: 'chat', from: ia, name: 'A', to: 'all', text: 'Dobrý deň' });
+    a.say({ t: 'chat', to: `p${ib}`, text: 'Tajne' });
+    expect(await b.wait('chat', 2)).toMatchObject({ to: `p${ib}`, text: 'Tajne' });
+    a.say({ t: 'chat', to: 'p999', text: 'Haló?' });
+    expect(await a.wait('no')).toEqual({ t: 'no', why: 'gone' });
+    for (let i = 0; i < 6; i++) a.say({ t: 'chat', to: 'all', text: `${i}` });
+    expect(await a.wait('no', 2)).toEqual({ t: 'no', why: 'slow' });
+    await settle();
+    expect(c.all('chat').map((m) => m.text)).toEqual(['Dobrý deň', '0', '1', '2']);
+  });
+
+  it('keeps groups: only those invited get in, only members read and write, the founder may send away', async () => {
+    await begin();
+    const a = new Bot('A', secret('a')), b = new Bot('B', secret('b')), c = new Bot('C', secret('c'));
+    const [ia, ib, ic] = (await Promise.all([a, b, c].map((p) => p.wait('welcome')))).map((w) => w.id);
+    a.say({ t: 'group', do: 'make', name: 'Hasiči' });
+    a.say({ t: 'group', do: 'make', name: 'Pivo' });
+    const [g, pivo] = (await a.wait('groups', 3)).list;
+    expect([g.name, pivo.name, g.owner]).toEqual(['Hasiči', 'Pivo', ia]);
+    // Nobody lets themselves in
+    c.say({ t: 'group', do: 'join', id: g.id });
+    c.say({ t: 'chat', to: `g${g.id}`, text: 'Pustite ma' });
+    expect((await c.wait('no', 2)).why).toBe('gone');
+    a.say({ t: 'group', do: 'invite', id: g.id, who: ib });
+    a.say({ t: 'group', do: 'invite', id: pivo.id, who: ib });
+    expect(await b.wait('invited')).toEqual({ t: 'invited', id: g.id, name: 'Hasiči', by: 'A', who: ia });
+    await b.wait('invited', 2);
+    b.say({ t: 'group', do: 'join', id: g.id });
+    b.say({ t: 'group', do: 'join', id: pivo.id });
+    expect((await b.wait('groups', 3)).list.map((q) => q.members.map((m) => m.name))).toEqual([['A', 'B'], ['A', 'B']]);
+    b.say({ t: 'chat', to: `g${g.id}`, text: 'Horí!' });
+    expect(await a.wait('chat')).toMatchObject({ from: ib, to: `g${g.id}`, text: 'Horí!' });
+    // Members do not throw out the founder; the founder does
+    b.say({ t: 'group', do: 'drop', id: g.id, who: ia });
+    a.say({ t: 'group', do: 'drop', id: g.id, who: ib });
+    expect((await b.wait('groups', 4)).list.map((q) => q.name)).toEqual(['Pivo']);
+    await settle();
+    expect([c.all('chat'), c.all('groups').at(-1)!.list, ic > 0]).toEqual([[], [], true]);
+  });
+
+  it('knows the groups after a restart, writes down no message, and forgets with the player', async () => {
+    await begin();
+    const a = new Bot('A', secret('a')), b = new Bot('B', secret('b')), ia = (await a.wait('welcome')).id, ib = (await b.wait('welcome')).id;
+    a.say({ t: 'group', do: 'make', name: 'Kolkári' });
+    const { id } = (await a.wait('groups', 2)).list[0];
+    a.say({ t: 'group', do: 'invite', id, who: ib });
+    await b.wait('invited');
+    b.say({ t: 'group', do: 'join', id });
+    await b.wait('groups', 2);
+    b.say({ t: 'chat', to: `g${id}`, text: 'tajomstvo-kolkárov' });
+    await a.wait('chat');
+    online.close();
+    await new Promise((ok) => { server.close(ok); });
+    for (const f of fs.readdirSync(dir)) expect(fs.readFileSync(path.join(dir, f), 'utf8')).not.toContain('tajomstvo');
+    await begin();
+    const again = new Bot('B', secret('b'));
+    expect((await again.wait('groups')).list).toMatchObject([{ id, name: 'Kolkári', owner: ia }]);
+    // The founder is deleted: the group goes on with the next one
+    const back = new Bot('A', secret('a'));
+    await back.wait('welcome');
+    back.say({ t: 'forget' });
+    expect((await again.wait('groups', 2)).list).toEqual([{ id, name: 'Kolkári', owner: ib, members: [{ id: ib, name: 'B' }] }]);
+  });
+
+  it('passes on dances', async () => {
+    await begin();
+    const a = new Bot('A', secret('a')), b = new Bot('B', secret('b')), { id } = await a.wait('welcome');
+    await b.wait('welcome');
+    a.at(0, 0); b.at(5, 0);
+    await a.wait('at');
+    a.say({ t: 'dance', n: 6 });
+    expect(await b.wait('dance')).toEqual({ t: 'dance', id, n: 6 });
+    expect(readPlayer('{"t":"dance","n":2.5}')).toBeNull();
+  });
+});
+
 describe('online play', () => {
   it('takes places at both ends of the world as they are', async () => {
     await begin();
@@ -78,7 +172,7 @@ describe('online play', () => {
     const b = new Bot('jano', secret('b')), other = await b.wait('welcome');
     // The same name twice would be confusing
     expect(other.name).toBe('jano 2');
-    expect(other.people).toEqual([{ id: hello.id, name: 'Jano', hero: 'driver', pvp: true }]);
+    expect(other.people).toEqual([{ id: hello.id, name: 'Jano', hero: 'driver', pvp: true, look: '' }]);
     expect(await a.wait('join')).toMatchObject({ online: 2, who: { name: 'jano 2' } });
     expect(await stats()).toEqual({ online: 2, players: 2, peak: 2 });
     b.at(12, 34);

@@ -1,4 +1,11 @@
 {
+ "wiki/architecture/avatar-and-dances.md": {
+  "src/entities/Dances.ts": "6503fbfbabb9d4fe",
+  "src/entities/Wardrobe.ts": "f30f13cf01869bf0",
+  "src/gameplay/StreetTune.ts": "86a489a554d3c7aa",
+  "src/ui/AvatarEditor.ts": "03ab5cf408f904fd",
+  "tests/unit/wardrobe.test.ts": "d54606e9ea24cff4"
+ },
  "wiki/architecture/bus-line-260.md": {
   "src/entities/BusLine.ts": "5854b5db6f1127c7",
   "src/world/BusStops.ts": "70633ad979c4b626"
@@ -29,18 +36,18 @@
  },
  "wiki/architecture/interface.md": {
   "api/report.ts": "067b0fee09eb4691",
-  "index.html": "7804f60a764983ba",
+  "index.html": "0c5e3893afb3d846",
   "server/report.ts": "d127a15f4353faea",
   "src/fonts/fonts.css": "23c80a471b1cb225",
   "src/gameplay/Navigator.ts": "96bfac7e1f82fe2c",
   "src/gameplay/Routes.ts": "cbf96fcf84bd4a6f",
   "src/i18n.ts": "06f5bac31124ecda",
-  "src/style.css": "3c696206ab0fb206",
+  "src/style.css": "096d5c9f67ea2983",
   "src/ui/CalendarPanel.ts": "b73080aea91fb1e1",
   "src/ui/Dom.ts": "89fa19f4adee595a",
-  "src/ui/FullMap.ts": "401327a738ec07f0",
-  "src/ui/HeroPicker.ts": "661966988f50c69c",
-  "src/ui/HudAndStreetView.ts": "7616e03f446b7261",
+  "src/ui/FullMap.ts": "a1cdca6251739bc7",
+  "src/ui/HeroPicker.ts": "b5aa9bbf365a5cfc",
+  "src/ui/HudAndStreetView.ts": "a1a08e73da9db2eb",
   "src/ui/Icons.ts": "6453e357fbdb364d",
   "src/ui/MapView.ts": "6cd105037f15b607",
   "src/ui/News.ts": "c8be648d836e2348",
@@ -48,10 +55,10 @@
   "src/ui/Report.ts": "49b0ca34fabae401",
   "src/ui/ReportSender.ts": "0981554da950646f",
   "src/ui/Rich.ts": "add4f0a0a8a46e3b",
-  "src/ui/SettingsPanel.ts": "71b7ddb15f1a364c",
+  "src/ui/SettingsPanel.ts": "98548b165e6c74b6",
   "src/ui/Survey.ts": "b5aa84c41be60dff",
   "src/ui/SurveyStore.ts": "ddc3e7c7306c24ac",
-  "src/ui/TouchControls.ts": "3fb98ba116d2540f",
+  "src/ui/TouchControls.ts": "4c41778efbd2f112",
   "src/world/Addresses.ts": "d5a079979d967d43"
  },
  "wiki/architecture/jobs.md": {
@@ -65,7 +72,7 @@
  "wiki/architecture/minigames.md": {
   "src/entities/GossipTales.ts": "96de607d99edb978",
   "src/entities/Gossips.ts": "b368c8c4d907dd7b",
-  "src/gameplay/Activities.ts": "927e346a9b933b84",
+  "src/gameplay/Activities.ts": "57765eeda12904b0",
   "src/gameplay/Beer.ts": "edf144b4e56a75fc",
   "src/gameplay/BeerRules.ts": "2473c173903fbdaf",
   "src/gameplay/Doorbells.ts": "caeb27743763141f",
@@ -93,34 +100,36 @@
  },
  "wiki/architecture/online.md": {
   "server/admin.ts": "8a7120ebcd6cb529",
+  "server/groups.ts": "c220a2e8b812b0b9",
   "server/league.ts": "e991912513533d6e",
   "server/main.ts": "5ca1387945b9f2a1",
-  "server/online.ts": "9df3ac2da10cc210",
+  "server/online.ts": "249a7b5c51fce5cd",
   "server/players.ts": "c27aea3954b2a995",
   "server/report.ts": "d127a15f4353faea",
   "server/vite.ts": "41241c596f3f023b",
-  "src/analytics.ts": "905d7930250df0fa",
-  "src/names.ts": "8aee7fc2a4cd2955",
-  "src/online/Client.ts": "4ccf941aecc4d06e",
-  "src/online/OnlinePlay.ts": "f2b5d0615ac652dd",
-  "src/online/Others.ts": "3d9fec9f980a2e2f",
+  "src/analytics.ts": "08db7a8f55012214",
+  "src/names.ts": "91338eb40199f630",
+  "src/online/Chat.ts": "399b1436a5c5caca",
+  "src/online/Client.ts": "c10c6c35bb5956a8",
+  "src/online/OnlinePlay.ts": "cd83b264cfd872e0",
+  "src/online/Others.ts": "fe822a0f9a86364d",
   "src/online/offered.ts": "e7d71acc3be8082b",
-  "src/online/protocol.ts": "16117deeba0a3ac4"
+  "src/online/protocol.ts": "1bb58c8151ff028f"
  },
  "wiki/architecture/people-and-play.md": {
   "src/audio/SoundEngine.ts": "36cad2b1e79d65ff",
   "src/audio/YouTube.ts": "c7e3e9cf520ea68e",
   "src/entities/Ape.ts": "486159c069664fd5",
-  "src/entities/Characters.ts": "8b032e5cfe802527",
+  "src/entities/Characters.ts": "8282a5dde3cc6ff3",
   "src/entities/Climbing.ts": "d6d1fe0b4e5d97bb",
-  "src/entities/Drunks.ts": "6bffc67d95e9bf93",
+  "src/entities/Drunks.ts": "6d510ef05945cd3f",
   "src/entities/Face.ts": "e98096d609d84a8f",
   "src/entities/Gestures.ts": "3b2f5bd819687922",
   "src/entities/Humanoid.ts": "2f6d4f61390a1dc3",
   "src/entities/Impact.ts": "fbf228ad69e09bf6",
   "src/entities/Manners.ts": "207b8f9d59fd249e",
   "src/entities/Personality.ts": "4de6bdf361c67918",
-  "src/entities/PlayerAndPeds.ts": "8374353f739508ee",
+  "src/entities/PlayerAndPeds.ts": "424a33717e9d6ec4",
   "src/entities/Runners.ts": "7f760501b7aafb35",
   "src/entities/Stunts.ts": "d3d5cb7a04588555",
   "src/gameplay/Fight.ts": "2460a8abb96c2baa",
@@ -131,7 +140,7 @@
   "src/gameplay/MissionSystem.ts": "b0b16e4304639022",
   "src/gameplay/Police.ts": "f73d474f7783bb3c",
   "src/ui/Playlist.ts": "83d3842ab5b2f815",
-  "src/ui/Speech.ts": "a4a6f294fcd4974c"
+  "src/ui/Speech.ts": "9e0b935fd5e584bc"
  },
  "wiki/architecture/playing-with-friends.md": {
   "src/friends/Friends.ts": "47cb8bf2e1cbf4d4",
@@ -155,7 +164,7 @@
  },
  "wiki/architecture/rendering-performance.md": {
   "src/Pace.ts": "6ca247c9c11b7fe9",
-  "src/settings.ts": "1a8a2c8f5ac6bef0",
+  "src/settings.ts": "748537f26d446fbd",
   "src/world/DayNight.ts": "5a9db6c8850cb4c6",
   "src/world/LightShader.ts": "5b06002aab8cbf1e",
   "src/world/SatelliteGround.ts": "1d580c211241eef0",
@@ -176,10 +185,10 @@
  },
  "wiki/architecture/runtime.md": {
   "src/config/mapsKey.ts": "bd0ab616410b646a",
-  "src/main.ts": "8d9d9a96b555a752",
+  "src/main.ts": "753ef6b4ce6e31ed",
   "src/places.ts": "2be935b6df4a4090",
-  "src/vite-env.d.ts": "23648902a77cd453",
-  "vite.config.ts": "08c3f9ade92efbc2"
+  "src/vite-env.d.ts": "dcdbb2f8243f9f34",
+  "vite.config.ts": "2a32c2e8053dd2f6"
  },
  "wiki/architecture/skate-and-drone.md": {
   "src/gameplay/Backpack.ts": "396af9b9cc9fed9f",
@@ -217,7 +226,7 @@
   "src/gameplay/Klakanica.ts": "d6403b0bf9989ccf",
   "src/gameplay/Winter.ts": "728effed91c295a4",
   "src/gameplay/daily/Anglers.ts": "1ffd7e7eb0aab145",
-  "src/gameplay/daily/Barber.ts": "84c4cfca581ce577",
+  "src/gameplay/daily/Barber.ts": "0cbf12c9c71bc404",
   "src/gameplay/daily/Canteen.ts": "868f58a2675e785f",
   "src/gameplay/daily/CanteenRules.ts": "b358702ebf5fa3ce",
   "src/gameplay/daily/Challengers.ts": "1ad614f5381dfae9",
@@ -298,19 +307,19 @@
  },
  "wiki/guides/testing.md": {
   "eslint.config.js": "95d8092120443926",
-  "tests/browser/days.test.ts": "b02a448251b7c6e7",
+  "tests/browser/days.test.ts": "7ffd530b0c6380e0",
   "tests/browser/feasts.test.ts": "304ea9930d4c5448",
   "tests/browser/friends.test.ts": "8447c38252bf8bee",
   "tests/browser/fun.test.ts": "b629ddd6ce392ea8",
   "tests/browser/game.test.ts": "de2abb25cd0f00f4",
   "tests/browser/leisure.test.ts": "f8ab0c6a42553815",
   "tests/browser/life.test.ts": "3bc3cc58a3486a7b",
-  "tests/browser/open.ts": "25c512d8871a3c8e",
+  "tests/browser/open.ts": "52dae177f21865fd",
   "tests/browser/server.ts": "9dadfb3ace6ba194",
   "tests/browser/temper.test.ts": "004a81011f5f3562",
-  "tests/browser/village.test.ts": "0836d8153db3bf6f",
+  "tests/browser/village.test.ts": "d70032d713261e4a",
   "tests/browser/work.test.ts": "bb8991a36ca5cf6f",
-  "tests/unit/analytics.test.ts": "666d2bf14e51c1a0",
+  "tests/unit/analytics.test.ts": "0a3565d7abcc50ca",
   "tests/unit/carjack.test.ts": "bc64f2b90e1039f2",
   "tests/unit/climbing.test.ts": "83d50cd3475772c2",
   "tests/unit/coaster.test.ts": "90a6449c2d01128a",
@@ -343,7 +352,7 @@
   "tests/unit/morava.test.ts": "e17824f81702a0a9",
   "tests/unit/moves.test.ts": "b2533f9bfd2b9491",
   "tests/unit/nature.test.ts": "250db8613dde5620",
-  "tests/unit/online.test.ts": "20cac6cadb2a89d5",
+  "tests/unit/online.test.ts": "88214cf1d7d42f03",
   "tests/unit/overtaking.test.ts": "152eb2073dee420a",
   "tests/unit/pace.test.ts": "1ddb314574196945",
   "tests/unit/playlist.test.ts": "3123aac460be9373",
@@ -369,6 +378,7 @@
   "tests/unit/venues.test.ts": "79827c1e0d2f2586",
   "tests/unit/village-days.test.ts": "64aa1619361e1324",
   "tests/unit/walking.test.ts": "2edede7783f9915f",
+  "tests/unit/wardrobe.test.ts": "d54606e9ea24cff4",
   "tests/unit/weather-clothes.test.ts": "1f4fe52ba4fb10eb",
   "tests/unit/weather.test.ts": "9dc39eb1931dd2c9",
   "tests/unit/windows.test.ts": "9cdcb6fdd78d8fc1",
@@ -462,7 +472,7 @@
   "src/entities/Fireworks.ts": "6d0b487f2204d541",
   "src/entities/Kroj.ts": "1092ce4006301835",
   "src/entities/Masks.ts": "f37fd26f0b9cf9d7",
-  "src/entities/Moves.ts": "468f4941a2d96c96",
+  "src/entities/Moves.ts": "132840b90e344f45",
   "src/entities/RideModels.ts": "63fc9c81415918ca",
   "src/entities/Veterans.ts": "0cf50a389f4c8b41",
   "src/gameplay/Calendar.ts": "3fdd2e4ab1dcb080",
@@ -490,7 +500,7 @@
   "src/entities/Torch.ts": "af621a2d63c80792",
   "src/gameplay/Ambulance.ts": "6d52fa63ee6f5cb8",
   "src/gameplay/AmbulanceRules.ts": "0ebbbd466927cf42",
-  "src/gameplay/daily/Barber.ts": "84c4cfca581ce577",
+  "src/gameplay/daily/Barber.ts": "0cbf12c9c71bc404",
   "src/gameplay/daily/Canteen.ts": "868f58a2675e785f",
   "src/gameplay/daily/CanteenRules.ts": "b358702ebf5fa3ce",
   "src/gameplay/daily/Confession.ts": "ed6c11f166ad4eef",
@@ -540,6 +550,6 @@
   "src/world/TownHall.ts": "62753e5755f57819"
  },
  "wiki/sources/zahorie-dialect.md": {
-  "src/zahoractina.ts": "45cb4ea7d38004bf"
+  "src/zahoractina.ts": "69bfe1f85bf06e08"
  }
 }

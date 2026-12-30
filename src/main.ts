@@ -11,7 +11,10 @@ import { GajaryWorld } from './world/GajaryWorld';
 import { PADDOCK } from './world/Autocross';
 import { DayNight } from './world/DayNight';
 import { manned, VehicleSystem, vehicleName, type Vehicle } from './entities/VehicleSystem';
-import { drawPortraits, gendered, hero, heroName } from './entities/Characters';
+import { DANCES } from './entities/Dances';
+import { StreetTune } from './gameplay/StreetTune';
+import { AvatarEditor } from './ui/AvatarEditor';
+import { drawPortraits, gendered, hero, heroName, renewPortrait } from './entities/Characters';
 import { ARREST, PlayerAndPeds, type Blow, type Pedestrian } from './entities/PlayerAndPeds';
 import { Impacts } from './entities/Impact';
 import { Carjack } from './gameplay/Carjack';
@@ -278,6 +281,7 @@ class GtaGajaryGame {
     this.markSpawn();
     document.getElementById('game-quit')!.addEventListener('click', () => this.command('KeyX'));
     document.querySelectorAll<HTMLElement>('[data-lang]').forEach((b) => b.addEventListener('click', () => setSettings({ lang: b.dataset.lang as Lang })));
+    document.addEventListener('click', (e) => (e.target as Element).closest?.('.open-avatar') && this.renderer && this.avatar.open());
     document.getElementById('btn-gamepad')!.addEventListener('click', () => setSettings({ touch: touchOn() ? 'off' : 'on' }));
   }
 
@@ -339,7 +343,8 @@ class GtaGajaryGame {
     if (has('survey')) document.getElementById('btn-survey')!.classList.toggle('hidden', !settings.survey);
     if (has('lang')) this.translate();
     if (has('touch')) this.arrangeControls();
-    if (has('hero', 'name')) this.drawPicker();
+    if (has('looks', 'cuts')) renewPortrait();
+    if (has('hero', 'name', 'looks', 'cuts')) this.drawPicker();
     if (has('spawn')) this.markSpawn();
     document.getElementById('fps')!.classList.toggle('hidden', !settings.fps);
     if (!this.renderer) return;
@@ -356,7 +361,7 @@ class GtaGajaryGame {
     if (has('camera')) this.cameraPitch = settings.camera === 'first' ? 0.06 : 0.28;
     if (has('shadows', 'lights')) this.dayNight.configure();
     if (has('fineGround')) this.world.satellite.reload();
-    if (has('hero') || has('cuts')) this.playerPeds.changePlayer(this.match.running ? this.kit : undefined);
+    if (has('hero', 'cuts', 'looks')) this.playerPeds.changePlayer(this.match.running ? this.kit : undefined);
     if (has('people')) this.playerPeds.spawnVillagers();
     if (has('satellite')) this.showSatellite();
   }
@@ -368,7 +373,7 @@ class GtaGajaryGame {
   }
 
   private paused(): boolean {
-    return this.updates.isOpen() || this.tables.isOpen() || this.hud.isOverlayOpen() || this.panel.isOpen() || this.news.isOpen() || this.calendar.isOpen() || this.online.isOpen() || this.survey.isOpen();
+    return this.updates.isOpen() || this.tables.isOpen() || this.hud.isOverlayOpen() || this.panel.isOpen() || this.news.isOpen() || this.calendar.isOpen() || this.online.isOpen() || this.survey.isOpen() || this.avatar.isOpen();
   }
 
   private showSatellite(): void {
@@ -592,6 +597,7 @@ class GtaGajaryGame {
         },
         travel: (x, z, label) => this.fastTravel(x, z, label),
         closed: () => this.started && this.captureMouse(),
+        rung: () => this.sound.playBell(),
       }));
       this.showSatellite();
       this.bindControls();
@@ -1171,9 +1177,9 @@ class GtaGajaryGame {
   private bindControls(): void {
     window.addEventListener('keydown', (e) => {
       const code = e.code;
-      if (code === 'Escape') for (const w of [this.updates, this.tables, this.panel, this.news, this.calendar, this.online, this.survey]) if (w.isOpen()) w.close();
+      if (code === 'Escape') for (const w of [this.updates, this.tables, this.panel, this.news, this.calendar, this.online, this.survey, this.avatar]) if (w.isOpen()) w.close();
       if (this.tables.key(code)) e.preventDefault();
-      if (this.updates.isOpen() || this.tables.isOpen() || this.panel.isOpen() || this.news.isOpen() || this.survey.isOpen() || (this.calendar.isOpen() && code !== 'KeyI') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName ?? '')) return;
+      if (this.updates.isOpen() || this.tables.isOpen() || this.panel.isOpen() || this.news.isOpen() || this.survey.isOpen() || this.avatar.isOpen() || (this.calendar.isOpen() && code !== 'KeyI') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName ?? '')) return;
       this.keys.add(code);
 
       if (!this.started) {
@@ -1184,7 +1190,7 @@ class GtaGajaryGame {
 
       if (code === 'Space' || code.startsWith('Arrow')) e.preventDefault();
 
-      if (code === 'Tab') e.preventDefault();
+      if (code === 'Tab' || code === 'Enter') e.preventDefault();
       if (e.repeat && code !== 'KeyH') return;
       this.command(code);
     });
@@ -1268,6 +1274,19 @@ class GtaGajaryGame {
     });
   }
 
+  /** Another dance each time, right where the player stands; others online see it too. */
+  private dance(): void {
+    if (this.activeVehicle || this.riding || this.match.running || this.activities.busy || this.fishing.active) return;
+    const n = this.playerPeds.dance();
+    if (n === null) return;
+    this.tune.begin(n);
+    this.online.dance(n);
+    this.hud.showBanner(tr(DANCES[n].sk, DANCES[n].en).toUpperCase(), tr('Ešte raz = iný tanec. Krok nabok a je koniec.', 'Once more = another dance. Walk off and it is over.'), 2200);
+  }
+
+  private readonly avatar = new AvatarEditor(() => this.started && !this.panel.isOpen() && this.captureMouse());
+  private readonly tune = new StreetTune((part, semitone) => this.sound.playBand(part, semitone, 0));
+
   /** One press of a key or of a gamepad button. */
   private command(code: string): void {
     // Both hands full
@@ -1335,6 +1354,10 @@ class GtaGajaryGame {
       else this.stopMission();
     } else if (code === 'KeyU') {
       if (!this.activeVehicle && !this.riding) this.activities.ring(this.playerPeds.state.x, this.playerPeds.state.z);
+    } else if (code === 'Period') {
+      this.dance();
+    } else if (code === 'Enter') {
+      this.online.openChat();
     } else if (code === 'KeyP') {
       if (this.online.isOpen()) this.online.close();
       else this.online.open();
@@ -1733,6 +1756,7 @@ class GtaGajaryGame {
         id: 'torch', icon: 'torch', key: 'H', name: tr('Baterka', 'Torch'), what: tr('Po zotmení, keď obec šetrí na lampách.', 'For after dark, when the municipality saves on street lamps.'),
         button: this.torch.on ? tr('Zhasnúť', 'Switch off') : tr('Zasvietiť', 'Switch on'), use: () => this.switchTorch(),
       },
+      { id: 'dance', icon: 'dance', key: '.', name: tr('Tanec', 'Dance'), what: tr('Zakaždým iný. Dedina sa zabaví, ty sa zapotíš.', 'A different one each time. The village has fun, you work up a sweat.'), button: tr('Zatancovať', 'Dance'), use: () => this.dance() },
       ...(this.playerPeds.figure.style.tank ? [{ id: 'flex', icon: 'muscle', key: '', name: 'Biceps', what: tr('Dva kusy. Nosíš ich stále so sebou.', 'Two of them. You carry them everywhere.'), button: tr('Ukázať', 'Show off'), use: () => void this.playerPeds.flex() }] : []),
     ]);
     this.scene.add(bag.group);
@@ -1900,6 +1924,7 @@ class GtaGajaryGame {
   }
 
   private updateSimulation(dt: number, elapsed: number): void {
+    this.tune.update(dt, this.playerPeds.dancing && !this.activities.musical);
     buildPeople();
     this.world.updateVisuals(elapsed);
     if (this.serviceCooldown > 0) this.serviceCooldown -= dt;

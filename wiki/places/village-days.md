@@ -45,7 +45,7 @@ The grocery at this place (`Krtek` in OpenStreetMap) is gone (the user). Three S
 - Estimated: heights (from the height of a door and the tower), the yard side, the raised eave of the pink 16A next door. The "shed" 7000001995 was the south end of 16A.
 - **Guess**: the room, prices and hours. The square code on the glass leads nowhere, and the text on the poster is ours.
 
-`Haircuts.ts` has nine cuts, eight colours and the beard; only what changes is paid. A haircut belongs to one character and is kept in the setting `cuts`. **Players online do not see it**: the wire carries only the character.
+`Haircuts.ts` has nine cuts, eight colours and the beard; only what changes is paid. A haircut belongs to one character and is kept in the setting `cuts`. Players online see it since 2026-12-30, as part of the [whole look](../architecture/avatar-and-dances.md).
 
 ## Cemetery and torch
 

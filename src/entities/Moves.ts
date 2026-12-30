@@ -15,7 +15,7 @@ export const PHRASE = 8;
 const BLEND = 0.7;
 
 const { sin, cos, PI, abs, floor } = Math;
-const smooth = (k: number): number => { const t = Math.max(0, Math.min(1, k)); return t * t * (3 - 2 * t); };
+export const smooth = (k: number): number => { const t = Math.max(0, Math.min(1, k)); return t * t * (3 - 2 * t); };
 /** -1 … 1 in time with the music, one way on every beat, with a short rest at both ends. */
 const sway = (b: number): number => Math.max(-1, Math.min(1, cos(b * PI) * 1.4));
 /** 0 between the beats, 1 on them. */
@@ -173,7 +173,7 @@ export type Figure = keyof typeof FIGURES;
 /** One evening on the dance floor, eight beats each. */
 export const ROUTINE: Figure[] = ['strut', 'handJive', 'skyward', 'twist', 'kicks', 'spin', 'handJive', 'comb', 'twist', 'skyward', 'strut', 'spin'];
 
-function mix(a: Pose, b: Pose, k: number): Pose {
+export function mix(a: Pose, b: Pose, k: number): Pose {
   const out = { turn: {} as Pose['turn'], x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
   for (const n of Object.keys(a.turn) as Bone[]) {
     const p = a.turn[n], q = b.turn[n];

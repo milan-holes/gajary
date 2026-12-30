@@ -18,7 +18,7 @@ class Friend {
   private readonly ws = new WebSocket(`${inject('url').replace(/^http/, 'ws')}online`);
   id = 0;
   constructor(name: string, letter: string) {
-    this.ws.on('open', () => this.say({ t: 'hello', v: PROTOCOL, name, hero: 'granny', secret: letter.repeat(48), pvp: true }));
+    this.ws.on('open', () => this.say({ t: 'hello', v: PROTOCOL, name, hero: 'granny', look: '', secret: letter.repeat(48), pvp: true }));
     this.ws.on('message', (d) => this.heard.push(JSON.parse((d as Buffer).toString()) as FromServer));
   }
   say(m: FromPlayer) { this.ws.send(JSON.stringify(m)); }
@@ -72,6 +72,35 @@ describe('the village', () => {
     // And one comes back
     f.say({ t: 'hit', to: people[0].id, move: 'kick' });
     expect(await until('window.game.playerPeds.state.hp < 100')).toBe(true);
+    // Both write: the friend to the village, the player to the friend alone
+    f.say({ t: 'chat', to: 'all', text: 'Ideme na pivo?' });
+    expect(await until("/Kamoš: Ideme na pivo/.test(document.getElementById('feed').textContent)")).toBe(true);
+    expect(await page.evaluate(() => { const g = window.game; return g.online.speeches(g.playerPeds.state).map((s) => s.text); })).toEqual(['Kamoš', 'Ideme na pivo?']);
+    await page.evaluate(() => { window.game.command('KeyP'); });
+    await page.click(`#write-${id}`);
+    await page.fill('#chat-text', 'Kúpim <b>aj</b> tebe');
+    await page.press('#chat-text', 'Enter');
+    expect(await f.wait('chat', (m) => m.to !== 'all')).toMatchObject({ to: `p${id}`, name: 'Skúšač', text: 'Kúpim <b>aj</b> tebe' });
+    // It comes back as text, and what is being written stays while it does
+    await page.fill('#chat-text', 'rozpísané');
+    expect(await until("/Kúpim <b>aj/.test(document.querySelector('.chat-log').textContent)")).toBe(true);
+    expect(await page.inputValue('#chat-text')).toBe('rozpísané');
+    // A group: started here, joined there, read by both; its members turn golden
+    await page.click('#online-tab-groups');
+    await page.fill('#group-name', 'Partia');
+    await page.press('#group-name', 'Enter');
+    expect(await until(`document.querySelector('[id^="invite-"][id$="-${id}"]') !== null`)).toBe(true);
+    await page.click(`[id^="invite-"][id$="-${id}"]`);
+    const g = await f.wait('invited');
+    f.say({ t: 'group', do: 'join', id: g.id });
+    expect(await until('window.game.online.client.groups[0]?.members.length === 2')).toBe(true);
+    expect(await page.evaluate(() => window.game.online.everybody()[0].colour)).toBe('#f5b82e');
+    f.say({ t: 'chat', to: `g${g.id}`, text: 'Zdar partia' });
+    expect(await until("/Kamoš \\(Partia\\): Zdar partia/.test(document.getElementById('feed').textContent)")).toBe(true);
+    await page.evaluate(() => { window.game.command('KeyP'); });
+    // Dances arrive on both sides
+    await page.evaluate(() => { window.pass(3); window.game.command('Period'); });
+    expect((await f.wait('dance')).n).toBeGreaterThanOrEqual(0);
     // They get into a tractor: it stands in the village here as well, and leaves with them
     f.at(me.x + 6, me.z, 'tractor');
     expect(await until("window.game.vehicleSystem.vehicles.some((v) => v.puppet && v.spec.kind === 'tractor')")).toBe(true);
@@ -83,6 +112,42 @@ describe('the village', () => {
     expect(await text('feed')).toMatch(/Kamoš odchádza/);
     await page.evaluate("import('/src/settings.ts').then((m) => m.setSettings({ online: false }))");
     expect(await page.evaluate(() => window.game.online.on)).toBe(false);
+  });
+
+  it('dances something else each time, until the player walks off', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game, titles: string[] = [];
+      for (let i = 0; i < 6; i++) {
+        g.command('Period');
+        window.pass(0.4);
+        titles.push(document.getElementById('banner-title')!.textContent);
+      }
+      const on = g.playerPeds.dancing;
+      g.keys.add('KeyW');
+      window.pass(0.5);
+      g.keys.delete('KeyW');
+      return { titles, on, after: g.playerPeds.dancing };
+    });
+    expect([r.on, r.after]).toEqual([true, false]);
+    expect(r.titles.every((t, i) => t !== r.titles[i - 1])).toBe(true);
+  });
+
+  it('puts the character together in the mirror and keeps it', async () => {
+    await page.evaluate(() => { document.querySelector<HTMLElement>('.open-avatar')!.click(); });
+    const first = await page.evaluate(() => document.querySelector<HTMLImageElement>('.avatar-mirror')!.src);
+    await page.click('#avatar-build-f');
+    await page.click('#avatar-hair-long');
+    await page.click('#avatar-lower-skirt');
+    await page.click('#avatar-top-c8281e');
+    expect(await page.evaluate(() => document.querySelector<HTMLImageElement>('.avatar-mirror')!.src)).not.toBe(first);
+    // Not worn before it is confirmed
+    expect(await page.evaluate(() => window.game.playerPeds.figure.style.build)).toBe('m');
+    await page.click('#avatar-done');
+    expect(await page.evaluate(() => { const l = window.game.playerPeds.figure.style; return [l.build, l.hairStyle, l.lower, l.top]; })).toEqual(['f', 'long', 'skirt', 0xc8281e]);
+    await page.evaluate(() => { document.querySelector<HTMLElement>('.open-avatar')!.click(); });
+    await page.click('#avatar-plain');
+    await page.click('#avatar-done');
+    expect(await page.evaluate(() => window.game.playerPeds.figure.style.build)).toBe('m');
   });
 
   it('opens a gate, walks through and shuts it', async () => {

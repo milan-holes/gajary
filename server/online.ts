@@ -3,7 +3,8 @@ import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { tidyName } from '../src/names.ts';
-import { EVERY, NEAR, PATH, PROTOCOL, readPlayer, toRow, type FromPlayer, type FromServer, type Goodbye, type Person, type Row, type Stats } from '../src/online/protocol.ts';
+import { CHATTER, EVERY, NEAR, PATH, PROTOCOL, readPlayer, toRow, type FromPlayer, type FromServer, type Goodbye, type Person, type Refusal, type Row, type Stats } from '../src/online/protocol.ts';
+import { Groups } from './groups.ts';
 import { Players, type PlayerRecord } from './players.ts';
 
 export interface OnlineOptions {
@@ -35,6 +36,9 @@ interface Session {
   fresh: boolean;
   /** Time of the last blow that was passed on. */
   struck: number;
+  /** Times of the last messages, and groups that have asked this player in. */
+  wrote: number[];
+  invited: Set<number>;
 }
 
 /** Messages a second one browser may send; the game needs about 15. */
@@ -48,7 +52,8 @@ const PER_ADDRESS = 12;
  */
 export class Online {
   readonly players: Players;
-  private readonly wss = new WebSocketServer({ noServer: true, maxPayload: 1024 });
+  readonly groups: Groups;
+  private readonly wss = new WebSocketServer({ noServer: true, maxPayload: 2048 });
   private readonly sessions = new Map<number, Session>();
   private readonly addresses = new Map<string, number>();
   private readonly options: Required<OnlineOptions>;
@@ -59,6 +64,7 @@ export class Online {
   constructor(options: OnlineOptions) {
     this.options = { max: 60, adminKey: '', origins: [], idle: 300, proxy: false, ...options };
     this.players = new Players(options.dir);
+    this.groups = new Groups(options.dir, (id) => this.players.byId(id)?.name ?? null);
     this.timer = setInterval(() => this.round(), EVERY);
     this.timer.unref();
   }
@@ -135,7 +141,7 @@ export class Online {
     const old = this.sessions.get(record.id);
     if (old) this.bye(old, 'elsewhere');
     const now = Date.now();
-    const s: Session = { ws, who: { id: record.id, name: record.name, hero: record.hero, pvp: m.pvp }, record, since: now, heard: now, count: 0, second: 0, row: null, fresh: false, struck: 0 };
+    const s: Session = { ws, who: { id: record.id, name: record.name, hero: record.hero, pvp: m.pvp, look: m.look }, record, since: now, heard: now, count: 0, second: 0, row: null, fresh: false, struck: 0, wrote: [], invited: new Set() };
     const people = [...this.sessions.values()].map((o) => o.who);
     this.sessions.set(record.id, s);
     this.peak = Math.max(this.peak, this.sessions.size);
@@ -143,6 +149,7 @@ export class Online {
     const rows = [...this.sessions.values()].flatMap((o) => (o.row ? [o.row] : []));
     if (rows.length) this.send(ws, { t: 'at', rows });
     this.tell({ t: 'join', who: s.who, online: this.sessions.size }, s);
+    this.tellGroups([record.id]);
     return s;
   }
 
@@ -169,17 +176,98 @@ export class Online {
       case 'say':
         this.tell({ t: 'say', id: s.who.id, n: m.n }, s, true);
         break;
+      case 'dance':
+        this.tell({ t: 'dance', id: s.who.id, n: m.n }, s, true);
+        break;
+      case 'chat':
+        this.chat(s, m, now);
+        break;
+      case 'group':
+        this.group(s, m, now);
+        break;
       case 'pvp':
         s.who.pvp = m.on;
         this.tell({ t: 'change', who: s.who }, s);
         break;
       case 'forget':
-        this.players.forget(s.who.id);
+        this.forget(s.who.id);
         this.bye(s, 'forgotten');
         break;
       case 'hello':
         break;
     }
+  }
+
+  /** Five in ten seconds: enough to talk, too little to shout everybody else down. */
+  private tooMuch(s: Session, now: number): boolean {
+    s.wrote = s.wrote.filter((t) => now - t < CHATTER.within);
+    if (s.wrote.length >= CHATTER.count) {
+      this.send(s.ws, { t: 'no', why: 'slow' });
+      return true;
+    }
+    s.wrote.push(now);
+    return false;
+  }
+
+  /** Passed on and forgotten: no message is ever written down here. */
+  private chat(s: Session, m: Extract<FromPlayer, { t: 'chat' }>, now: number): void {
+    const id = Number(m.to.slice(1)), group = m.to[0] === 'g' ? this.groups.of(id) : null;
+    const gone = () => this.send(s.ws, { t: 'no', why: 'gone' });
+    if (m.to[0] === 'g' && !group?.members.includes(s.who.id)) return gone();
+    if (m.to[0] === 'p' && (id === s.who.id || !this.sessions.has(id))) return gone();
+    if (this.tooMuch(s, now)) return;
+    const out: FromServer = { t: 'chat', from: s.who.id, name: s.who.name, to: m.to, text: m.text };
+    if (m.to === 'all') this.tell(out);
+    else for (const to of group ? group.members : [s.who.id, id]) this.sendTo(to, out);
+  }
+
+  private group(s: Session, m: Extract<FromPlayer, { t: 'group' }>, now: number): void {
+    const me = s.who.id, no = (why: Refusal) => this.send(s.ws, { t: 'no', why });
+    if (m.do === 'make') {
+      if (this.tooMuch(s, now)) return;
+      if (!this.groups.make(me, m.name)) return no('enough');
+      return this.tellGroups([me]);
+    }
+    const g = this.groups.of(m.id);
+    if (m.do === 'refuse') return void s.invited.delete(m.id);
+    if (!g) return no('gone');
+    if (m.do === 'join') {
+      if (!s.invited.delete(m.id)) return no('gone');
+      const why = this.groups.join(m.id, me);
+      return why ? no(why) : this.tellGroups(g.members);
+    }
+    if (!g.members.includes(me)) return no('gone');
+    if (m.do === 'invite') {
+      const guest = this.sessions.get(m.who);
+      if (!guest || g.members.includes(m.who)) return no('gone');
+      if (guest.invited.has(m.id) || this.tooMuch(s, now)) return;
+      guest.invited.add(m.id);
+      return this.send(guest.ws, { t: 'invited', id: m.id, name: g.name, by: s.who.name, who: me });
+    }
+    const who = m.do === 'drop' ? m.who : me;
+    if (who !== me && g.owner !== me) return;
+    const were = [...g.members];
+    this.groups.leave(m.id, who);
+    this.tellGroups(were);
+  }
+
+  /** Everything about somebody, also in the groups. */
+  private forget(id: number): boolean {
+    const others = this.groups.mine(id).flatMap((g) => g.members).filter((q) => q !== id);
+    this.groups.forget(id);
+    const done = this.players.forget(id);
+    this.tellGroups(others);
+    return done;
+  }
+
+  private sendTo(id: number, m: FromServer): void {
+    const s = this.sessions.get(id);
+    if (s) this.send(s.ws, m);
+  }
+
+  /** Each of these players hears which groups they are in now. */
+  private tellGroups(ids: number[]): void {
+    for (const id of new Set(ids)) if (this.sessions.has(id)) this.sendTo(id, { t: 'groups', list: this.groups.shown(id) });
   }
 
   private apart(a: Session, b: Session): number {
@@ -269,7 +357,7 @@ export class Online {
         return answer(r ? 200 : 404, r ?? { done: false });
       }
       case 'delete': {
-        const done = this.players.forget(id);
+        const done = this.forget(id);
         if (session) this.bye(session, 'forgotten');
         return answer(done ? 200 : 404, { done });
       }
@@ -282,6 +370,7 @@ export class Online {
     clearInterval(this.timer);
     for (const s of [...this.sessions.values()]) this.bye(s, 'closing');
     this.players.flush();
+    this.groups.flush();
     this.wss.close();
   }
 }

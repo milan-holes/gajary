@@ -15,7 +15,7 @@ import { MapView } from './MapView';
 interface Spot { x: number; z: number }
 export interface MapHost {
   me: () => Spot;
-  others: () => (Spot & { name: string })[];
+  others: () => (Spot & { name: string; colour: string })[];
   feast: () => (Spot & { icon: Icon; name: string }) | null;
   /** The way to an address, and how to ask for one or give it up. */
   nav: Navigator;
@@ -376,8 +376,8 @@ export class FullMap {
     ctx.font = "bold 11px 'Barlow Semi Condensed', sans-serif";
     for (const o of this.host.others()) {
       if (!within(part, o.x, o.z)) continue;
-      dot(o, 5, '#5aa7e0');
-      text(o.name, mx(o.x) + 8, mz(o.z), '#5aa7e0');
+      dot(o, 7, o.colour);
+      text(o.name, mx(o.x) + 11, mz(o.z), o.colour);
     }
     dot(this.host.me(), 6.5, '#ffffff');
   }

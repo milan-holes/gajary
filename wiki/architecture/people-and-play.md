@@ -74,7 +74,7 @@ A setting (`nightDrunks`), **off** unless the player switches it on. From 0:00 t
 
 ## The player's character
 
-`Characters.ts` lists nine invented types (`HEROES`: driver, footballer, firefighter, winegrower, student, waitress, cyclist, granny, who stops now and then, holds her lower back and complains, and the muscleman, who wears a tank top in any weather and flexes when he stands). They are no
+`Characters.ts` lists nine invented types (`HEROES`: driver, footballer, firefighter, winegrower, student, waitress, cyclist, granny, who stops now and then, holds her lower back and complains, and the muscleman, who wears a tank top in any weather and flexes when he stands). Any of them can be [dressed anew](avatar-and-dances.md). They are no
 real people of the village. The choice and the name (at most 20 characters) are settings and stay in the browser. An empty name shows the type.
 The [barber](../places/village-days.md#fučo-barber-studio) changes hair and beard. With [online play](online.md) the others see both. `drawPortraits` photographs all of them with the game's own renderer at start, so there are no image files. Slovak texts about the player go
 through `gendered('Vystúpil', 'Vystúpila')`.

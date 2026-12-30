@@ -69,7 +69,7 @@ export interface Settings extends Detail {
   online: boolean;
   /** Fights between players. Whoever switches it off can neither hit nor be hit. */
   pvp: boolean;
-  /** Counting of visits by Google Analytics: `ask` = not answered yet, which counts as allowed; `no` = refused. */
+  /** Google Analytics, which sets cookies: only after a `yes`. `ask` = not answered yet. */
   analytics: 'ask' | 'yes' | 'no';
   /** Newest version whose list of changes the player has opened. */
   seenNews: string;
@@ -122,6 +122,10 @@ export interface Settings extends Detail {
   graves: string;
   snowmen: string;
   cuts: string;
+  /** The player's own version of each character, see entities/Wardrobe.ts. */
+  looks: string;
+  /** Numbers of online players whose messages are not shown, separated by commas. */
+  muted: string;
   /** Professional at ŠK Gajary (gameplay/league): day of signing or -1, day of the first match of the season, our results in it, what the trainer thinks, 0 … 100, day of the last training, goals. */
   pro: number;
   season: number;
@@ -187,7 +191,7 @@ function load(): Settings {
     missionBox: true, nightDrunks: false, camera: 'classic',
     hero: 'driver', name: '', spawn: 'church', radio: 0, playlist: [], music: 0.6, day: 0, weather: 'auto', satellite: true, zoom: 1,
     online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestAutocross: 0, bestLap: 0, bestJump: 0, bestBeer: 0, bestShots: '', duel: 0, house: false, flat: false, survey: false,
-    cash: 500, respect: 0, lastDeed: '', graves: '', snowmen: '', cuts: '', crowns: '', mission: 0, sweet: '', love: 0, pair: false, wooed: -1, run: -1, support: 0, pledges: '', mayor: -1, decree: '', paid: -1, bestFire: 0, bestSkate: 0, bestTrick: 0, aerials: '',
+    cash: 500, respect: 0, lastDeed: '', graves: '', snowmen: '', cuts: '', looks: '', muted: '', crowns: '', mission: 0, sweet: '', love: 0, pair: false, wooed: -1, run: -1, support: 0, pledges: '', mayor: -1, decree: '', paid: -1, bestFire: 0, bestSkate: 0, bestTrick: 0, aerials: '',
     pro: -1, season: -1, scores: '', trust: 0, drilled: -1, proGoals: 0, drankAt: -1000,
   };
   try {

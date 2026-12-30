@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { tidyName } from '../names';
-import { settings } from '../settings';
-import { readCuts, withHair } from './Haircuts';
+import { setSettings, settings } from '../settings';
+import { STYLES, readCuts, withHair, writeCuts, type Hair } from './Haircuts';
 import { Humanoid, PLAYER_LOOK, type Look } from './Humanoid';
+import { hairdoOf, packLook, readLook, readLooks, writeLooks } from './Wardrobe';
 
 /** Someone the player can be. All of them are invented types, not people from the village. */
 export interface Hero {
@@ -48,14 +49,34 @@ export const HEROES: Hero[] = [
   },
 ];
 
-/** Who the player is, before any barber. */
-const born = (): Hero => HEROES.find((h) => h.id === settings.hero) ?? HEROES[0];
-/** With the hair the barber left on them. */
-const styled = (h: Hero): Hero => ({ ...h, look: withHair(h.look, readCuts(settings.cuts)[h.id]) });
-export const hero = (): Hero => (settings.cuts ? styled(born()) : born());
+/** Who the player is, before any barber and wardrobe. */
+export const born = (): Hero => HEROES.find((h) => h.id === settings.hero) ?? HEROES[0];
+/** As the player has dressed them, or at least with the hair the barber left on them. */
+const styled = (h: Hero): Hero => ({ ...h, look: readLook(readLooks(settings.looks)[h.id] ?? '') ?? withHair(h.look, readCuts(settings.cuts)[h.id]) });
+export const hero = (): Hero => (settings.cuts || settings.looks ? styled(born()) : born());
 
-/** The look of a character by its id; the first one if this version does not know it. */
-export const lookOf = (id: string): Look => (HEROES.find((h) => h.id === id) ?? HEROES[0]).look;
+/** Keep a look for the character the player is now; `null` gives back the one they came with. What the barber knows about the hair follows. */
+export function wear(look: Look | null): void {
+  const { id } = born(), looks = readLooks(settings.looks), cuts = readCuts(settings.cuts);
+  delete looks[id];
+  delete cuts[id];
+  if (look) {
+    looks[id] = packLook(look);
+    const style = hairdoOf(look);
+    if (STYLES.some((s) => s.id === style)) cuts[id] = { style, hair: look.hair, beard: Boolean(look.beard) };
+  }
+  setSettings({ looks: writeLooks(looks), cuts: writeCuts(cuts) });
+}
+
+/** What the barber leaves on the head. */
+export function trim(hair: Hair): void {
+  const { id } = born(), own = readLook(readLooks(settings.looks)[id] ?? '');
+  if (own) wear(withHair(own, hair));
+  else setSettings({ cuts: writeCuts({ ...readCuts(settings.cuts), [id]: hair }) });
+}
+
+/** The look of another player: their own, or else that of the character; the first one if this version does not know it. */
+export const lookOf = (id: string, own = ''): Look => readLook(own) ?? (HEROES.find((h) => h.id === id) ?? HEROES[0]).look;
 
 /** The name the player typed, or else the kind of character. */
 export const heroName = (): string => tidyName(settings.name) || (settings.lang === 'en' ? hero().en : hero().sk);
@@ -71,8 +92,8 @@ export const portrait = (id: string): string => pictures.get(id) ?? '';
 let studio: THREE.WebGLRenderer | null = null;
 
 /** Pictures of people, one after the other, with the game's own renderer: it draws over the canvas and leaves it blank. */
-function shoot(renderer: THREE.WebGLRenderer, looks: { look: Look; turn: number; close: boolean }[]): string[] {
-  const [w, h] = [96, 128];
+function shoot(renderer: THREE.WebGLRenderer, looks: { look: Look; turn: number; close: boolean; whole?: boolean }[]): string[] {
+  const [w, h] = looks[0]?.whole ? [150, 260] : [96, 128];
   const size = renderer.getSize(new THREE.Vector2());
   const ratio = renderer.getPixelRatio();
   renderer.setPixelRatio(1);
@@ -89,7 +110,7 @@ function shoot(renderer: THREE.WebGLRenderer, looks: { look: Look; turn: number;
   const copy = document.createElement('canvas');
   [copy.width, copy.height] = [w * 2, h * 2];
   const ctx = copy.getContext('2d')!;
-  const out = looks.map(({ look, turn, close }) => {
+  const out = looks.map(({ look, turn, close, whole }) => {
     const body = new Humanoid(look);
     body.setDetail(true, true);
     body.walk(0.7, 0.35, 0.1);
@@ -97,8 +118,14 @@ function shoot(renderer: THREE.WebGLRenderer, looks: { look: Look; turn: number;
     scene.add(body.root);
     // From the hips up, everyone's eyes at the same height in the picture; at the barber's only the head
     const eyes = look.height * 0.94;
-    camera.position.set(0, eyes - (close ? 0 : 0.05), close ? 1.15 : 2.05);
-    camera.lookAt(0, eyes - (close ? 0.03 : 0.24), 0);
+    if (whole) {
+      // Everybody at the same distance, so that tall is tall
+      camera.position.set(0, 1.15, 5.1);
+      camera.lookAt(0, 1.0, 0);
+    } else {
+      camera.position.set(0, eyes - (close ? 0 : 0.05), close ? 1.15 : 2.05);
+      camera.lookAt(0, eyes - (close ? 0.03 : 0.24), 0);
+    }
     renderer.render(scene, camera);
     ctx.drawImage(renderer.domElement, 0, 0);
     scene.remove(body.root);
@@ -118,3 +145,12 @@ export function drawPortraits(renderer: THREE.WebGLRenderer): void {
 
 /** Head of somebody with this look, for the barber; empty before `drawPortraits`. */
 export const photograph = (look: Look, turn: number): string => (studio ? shoot(studio, [{ look, turn, close: true }])[0] : '');
+
+/** The whole person, for the wardrobe. */
+export const mirrorImage = (look: Look, turn: number): string => (studio ? shoot(studio, [{ look, turn, close: false, whole: true }])[0] : '');
+
+/** The player has other clothes or hair now: a new picture for the row of characters. */
+export function renewPortrait(): void {
+  const h = born();
+  if (studio) pictures.set(h.id, shoot(studio, [{ look: styled(h).look, turn: 0.32, close: false }])[0]);
+}

@@ -105,4 +105,4 @@ Since 2026-12-26, a wish of the user; before, nobody there could be hit. All num
 ## Dancing
 
 Until 2026-12-29 everybody only raised their hands; the user wanted moves as in Grease. `Moves.ts` holds seven own figures of eight beats: hand jive, an arm to the sky with the hip out, twist, kicks, spin, strut and combing one's hair. `groove` puts them together to a routine
-with soft changes; each dancer begins somewhere else in it. `jive` is the figure of a couple, one the mirror of the other, with small kicks so that nobody is hit. Used at the podium, New Year's Eve, the wedding and the dance in the hall, by guests and by the player.
+with soft changes; each dancer begins somewhere else in it. `jive` is the figure of a couple, one the mirror of the other, with small kicks so that nobody is hit. The key for [dancing anywhere](../architecture/avatar-and-dances.md#dances) has twelve more. Used at the podium, New Year's Eve, the wedding and the dance in the hall, by guests and by the player.

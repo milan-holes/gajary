@@ -227,7 +227,10 @@ export class Activities {
         doorbell: () => sound.playDoorbell(), beep: () => sound.playBeep(false), bells: () => sound.playBells(),
         clink: () => sound.playClink(), lost: () => sound.playLost(), thud: () => sound.playThud(), whistle: () => sound.playWhistle(), kiss: () => sound.playChime(),
       })[what](),
-      music: (part, semitone, away) => sound.playBand(part, semitone, away),
+      music: (part, semitone, away) => {
+        if (away < 60) this.heard = 1;
+        sound.playBand(part, semitone, away);
+      },
       bang: (what, x, z, size) => {
         const away = Math.hypot(x - peds.state.x, z - peds.state.z);
         if (what === 'whizz') sound.playWhizz(away);
@@ -317,6 +320,12 @@ export class Activities {
   private readonly vehicles: VehicleSystem;
 
   /** A minigame is running. */
+  /** Seconds for which a band or the DJ still counts as playing near by. */
+  private heard = 0;
+  public get musical(): boolean {
+    return this.heard > 0;
+  }
+
   public get busy(): boolean {
     return this.race.running || this.beer.contest !== null || this.rides.on !== null || this.feasts.busy || this.daily.busy || this.home.busy || this.range.on || this.winter.game !== null || this.sports.running;
   }
@@ -574,6 +583,7 @@ export class Activities {
   }
 
   public update(dt: number, me: { x: number; z: number }, vehicle: Vehicle | null, boost: boolean, steering: Steering, evening: number): void {
+    this.heard -= dt;
     this.elapsed += dt;
     Object.assign(this.keys, steering);
     this.drinking.update(dt);

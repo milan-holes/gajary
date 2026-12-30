@@ -160,7 +160,7 @@ export class HudAndStreetView {
   }
 
   /** Scoreboard of the football match. */
-  private others: { x: number; z: number; name: string }[] = [];
+  private others: { x: number; z: number; name: string; colour: string }[] = [];
   private feast: { x: number; z: number; icon: Icon; name: string; on: boolean } | null = null;
 
   public updateMatch(m: { score: readonly [number, number]; left: number; guests: string } | null): void {
@@ -361,7 +361,7 @@ export class HudAndStreetView {
     /** Goal of a running minigame. */
     goal: { x: number; z: number } | null;
     /** Other players. */
-    others: { x: number; z: number; name: string }[];
+    others: { x: number; z: number; name: string; colour: string }[];
     /** What the village celebrates today; `on` while it lasts. */
     feast: { x: number; z: number; icon: Icon; name: string; on: boolean } | null;
   }): void {
@@ -590,11 +590,11 @@ export class HudAndStreetView {
       let [ox, oy] = [toMX(o.x), toMY(o.z)];
       const far = Math.hypot(ox, oy) / (cx - 9);
       if (far > 1) [ox, oy] = [ox / far, oy / far];
-      ctx.fillStyle = '#5aa7e0';
+      ctx.fillStyle = o.colour;
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.arc(ox, oy, far > 1 ? 3 : 4.4, 0, Math.PI * 2);
+      ctx.arc(ox, oy, far > 1 ? 4.5 : 6, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }

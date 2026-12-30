@@ -127,6 +127,9 @@ plakala=puakaua neospravedlnil=neomuuviu neospravedlnila=neomuuviua odviedli=odv
 tretí=trecí milosrdná=milosrdná lož=uež spoveď=zpovjedz kľačíš=klečíš nezbierajú=nezbírajú buď=budz vyparatil=vyparaciu vyparatila=vyparaciua nebesiach=nebesích zaručil=zaručiu
 odkladá=odkuádá priznať=priznat oľutovať=litovat pokánie=pokání záclonkou=záclonkú objednania=objednání nechal=nechau lavicou=lavicú tečie=teče uštiplo=uščípuo spravilo=udzeuauo
 preventívne=preventývne učil=učiu kráľovná=královná tlieska=tleská vchodom=vchodem malačanov=Malačanú biela=bíuá svietiš=svícíš
+zapotíš=spotíš utieranie=utíráňí behom=během zavlažovač=krópič sliepka=slépka vlna=vuna videa=videja kýchnutie=kýchnutí lakťa=lokca podpätku=opatku hrebeňom=hrebenem
+kolien=kolen kĺby=kuby šiltovka=šiltofka desať=deset neukladajú=neukuádajú neukladá=neukuádá stlmenie=stlmeňí stlmiť=stlmit založ=zauož založiť=zauožit hráčov=hráčú viacerých=vícej
+názov=názef otočiť=otočit chlap=chuap pleť=plet vlasov=vuasú okuliarmi=okulárama dlhý=duhý tielko=tílko kraťasy=kracasy pôvodný=púvodní vzhľad=vzhled upraviť=upravit oblečenie=oblečeňí zariadení=zarízeňí
 vypnúť=vypnút poriadku=porádku vyhodiť=vyhodzit vodiča=šoféra zavrieť=zavrít zazvoniť=zazvonit zbaliť=sbalit zbohom=zbohem zdieľať=zdzílet zdravie=zdraví zdravotnom=zdravotním zelenom=zeleném zhodiť=shodzit
 zízaš=čumíš zlodej=zuodzej zlodeja=zuodzeja znížiť=znížit znova=zas zobrazenie=zobrazení zobraziť=zobrazit zobudil=zbudziu zobudila=zbudziua
 zobudiť=zbudzit zostaňte=zostante zostavení=zestavení zrazil=zraziu zrazila=zraziua zrušiť=zrušit zvoniť=zvonit žblnk=žbunk žiadne=žádné žiadny=žádný
@@ -160,6 +163,7 @@ odosielam=posílám obrázkami=obrázkama odoslať=poslat odoslané=poslané neo
 
 /** Words the sound rules would spoil: names, loan words and everyday words people say the Slovak way. */
 const SAME = `
+cookies hosting vercel
 analytics apríla autíčka bude budeš budov build calypso classic close controls custom deň detaily dev filter formulár gól góóól help hlavná hlavnej
 ide ideme ideš jeden každej kde kolotočári kolotoče kostelník labute lak lásky lls low mail malacky matelko matelku medium nebude neprejdeš obnov
 pizzeria pizzerie plyn profil reklamy reťazák reťazáku šlahačka študentka štýl telocvičňa templ trať ťukaj ťukni úder view vklad vkladu volant

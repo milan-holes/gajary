@@ -8,6 +8,7 @@ import { LINES, lateHour, roamer, type Bed } from './Drunks';
 import { stick } from './Shapes';
 import { SKATE, glide } from '../gameplay/HockeyRules';
 import { BLADE } from './Skaters';
+import { DANCING, danceAt, nextDance } from './Dances';
 import { LASTS, gesture } from './Gestures';
 import { jogOn, type Jog } from './Runners';
 import { Manners, manner, type Manner } from './Manners';
@@ -199,6 +200,8 @@ export interface Speech {
   text: string;
   /** The name of another player instead of something said. */
   tag?: boolean;
+  /** That player is in a group with this one. */
+  mate?: boolean;
 }
 
 export class PlayerAndPeds {
@@ -249,7 +252,7 @@ export class PlayerAndPeds {
   public carrying: 'box' | 'bin' | null = null;
   public perched: ((body: Humanoid, time: number) => void) | null = null;
   /** Dances, pushes or weeps for so many seconds; the first step ends it. */
-  public act: { pose: (body: Humanoid, time: number) => void; left: number; walking?: boolean } | null = null;
+  public act: { pose: (body: Humanoid, time: number) => void; left: number; walking?: boolean; dance?: boolean } | null = null;
   /** Slide tackle or celebration on the pitch. */
   private stunt: { what: Stunt; t: number; yaw: number } | null = null;
   /** Sways and walks in curves, 0 … 1. */
@@ -1218,7 +1221,7 @@ export class PlayerAndPeds {
 
   /** The player is an old lady. */
   private get old(): boolean {
-    return !this.guise && this.body.style.hairStyle === 'scarf';
+    return !this.guise && hero().id === 'granny';
   }
 
   private words: { text: string; until: number } | null = null;
@@ -1232,6 +1235,32 @@ export class PlayerAndPeds {
     this.words = { text: LINES.back(), until: this.clock + 3.6 };
     this.act = { left: lasts, pose: (body, time) => { t += time - last; last = time; body.gesture(gesture('back', t), Math.min(1, t / 0.5, (lasts - t) / 0.5)); } };
     return true;
+  }
+
+  /** Dance on the spot until the music ends or the player walks off. Another one each time; `null` where nobody can dance. */
+  public dance(): number | null {
+    if (this.inAir || this.depth > 0.3 || this.state.inVehicle || this.down > 0 || this.chair || this.arrested !== null || this.guise?.ape) return null;
+    // With a korbáč or a beer in the hand it goes even better
+    if (this.rod ?? this.carrying ?? this.skates ?? this.glide) return null;
+    const n = (this.danced = nextDance(this.danced)), from = this.clock;
+    this.boasted = this.clock + DANCING + 6;
+    this.act = { left: DANCING, dance: true, pose: (body, time) => body.take(danceAt(n, time - from, DANCING - (time - from))) };
+    // The street has an opinion: some clap, somebody says something
+    const { x, z } = this.state, near = [...this.everybody()].filter((p) => p.role === 'villager' && p.mood === 'calm' && p.saying <= 0 && p.knockedDown <= 0 && Math.hypot(p.x - x, p.z - z) < 9);
+    near.slice(0, 1).forEach((p) => this.say(p, LINES.dance(), 3));
+    near.slice(0, 5).forEach((p, i) => {
+      if (p.child || p.guest) return;
+      p.idle = Math.max(p.idle, 4);
+      p.yaw = Math.atan2(x - p.x, z - p.z);
+      this.manners.do(p, i % 2 ? 'laugh' : 'wave');
+    });
+    return n;
+  }
+
+  private danced = -1;
+  /** Is the player dancing in the street? */
+  public get dancing(): boolean {
+    return this.act?.dance === true;
   }
 
   /** Both biceps. False for whoever has none, or is busy. */
