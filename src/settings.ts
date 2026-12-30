@@ -124,6 +124,8 @@ export interface Settings extends Detail {
   cuts: string;
   /** The player's own version of each character, see entities/Wardrobe.ts. */
   looks: string;
+  /** Fights "na férovku" are seen through the player's own eyes instead of from the side. */
+  duelEyes: boolean;
   /** Numbers of online players whose messages are not shown, separated by commas. */
   muted: string;
   /** Professional at ŠK Gajary (gameplay/league): day of signing or -1, day of the first match of the season, our results in it, what the trainer thinks, 0 … 100, day of the last training, goals. */
@@ -191,7 +193,7 @@ function load(): Settings {
     missionBox: true, nightDrunks: false, camera: 'classic',
     hero: 'driver', name: '', spawn: 'church', radio: 0, playlist: [], music: 0.6, day: 0, weather: 'auto', satellite: true, zoom: 1,
     online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestAutocross: 0, bestLap: 0, bestJump: 0, bestBeer: 0, bestShots: '', duel: 0, house: false, flat: false, survey: false,
-    cash: 500, respect: 0, lastDeed: '', graves: '', snowmen: '', cuts: '', looks: '', muted: '', crowns: '', mission: 0, sweet: '', love: 0, pair: false, wooed: -1, run: -1, support: 0, pledges: '', mayor: -1, decree: '', paid: -1, bestFire: 0, bestSkate: 0, bestTrick: 0, aerials: '',
+    cash: 500, respect: 0, lastDeed: '', graves: '', snowmen: '', cuts: '', looks: '', duelEyes: false, muted: '', crowns: '', mission: 0, sweet: '', love: 0, pair: false, wooed: -1, run: -1, support: 0, pledges: '', mayor: -1, decree: '', paid: -1, bestFire: 0, bestSkate: 0, bestTrick: 0, aerials: '',
     pro: -1, season: -1, scores: '', trust: 0, drilled: -1, proGoals: 0, drankAt: -1000,
   };
   try {

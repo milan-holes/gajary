@@ -274,6 +274,10 @@ export class PlayerAndPeds {
   /** Holds a fishing rod, or the fish. */
   public rod: RodPose | null = null;
   private fists = 0;
+  /** Are the player's fists up? */
+  public get fighting(): boolean {
+    return this.fists > 0;
+  }
   /** First-person view: the body looks where the camera looks. */
   public faceCamera = false;
   /** Habits, greetings, chats: what makes the villagers people. */

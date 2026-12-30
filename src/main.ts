@@ -1938,19 +1938,20 @@ class GtaGajaryGame {
                        (this.keys.has('KeyD') || this.keys.has('ArrowRight') ? 1 : 0));
     const space = this.keys.has('Space') || stick.jump;
     const shift = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || stick.run;
-    stick.setMode(this.riding ? 'bus' : this.activeVehicle ? 'car' : this.bag.flying.on ? 'drone' : 'foot');
+    stick.setMode(this.duel.running ? 'duel' : this.riding ? 'bus' : this.activeVehicle ? 'car' : this.bag.flying.on ? 'drone' : 'foot');
     stick.mark('home', this.bag.flying.on && this.bag.flying.drone.homing);
     stick.offer('turbo', this.activities.race.running && this.activities.race.boosts);
     stick.offer('fire', Boolean(this.activeVehicle?.tank));
     stick.offer('torch', !this.activeVehicle && !this.riding && (this.torch.on || this.dayNight.night > 0.3));
+    // Not in the middle of a brawl, a match or anything else that needs the thumb
+    stick.offer('dance', !this.activeVehicle && !this.riding && !this.playerPeds.fighting && !this.match.running && !this.activities.busy && !this.fishing.active);
     if (this.duel.running) {
-      stick.setMode('foot');
       const fierce: Hint = { use: 'muscle', text: tr('Špeciál', 'Special') };
       stick.face('use', this.duel.charged ? fierce : null, this.duel.charged);
       stick.face('jump', null);
       stick.face('fist', null);
       // The stick counts to the left like the A key
-      this.duel.update(dt, -steerInput, fwd, space, shift);
+      this.duel.update(dt, -steerInput, fwd, space, this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || stick.held('block'));
       this.sound.update(null, 0, 0);
       this.jumpHeld = space;
       return;

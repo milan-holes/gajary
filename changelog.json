@@ -136,7 +136,10 @@
     { "type": "feat", "sk": "Online: píš správy celej dedine, jednému hráčovi alebo skupine (Enter). Otravného hráča stlmíš.", "en": "Online: write messages to the whole village, to one player or to a group (Enter). Mute whoever is a nuisance." },
     { "type": "feat", "sk": "Online: zakladaj skupiny a pozývaj do nich hráčov, môžeš byť vo viacerých naraz. Členovia svietia nazlato.", "en": "Online: start groups and invite players, you can be in several at once. Members shine in gold." },
     { "type": "feat", "sk": "Tancuj hocikde na ulici (kláves bodka): 19 tancov od odzemku cez kombajn až po video na internet, zakaždým iný.", "en": "Dance anywhere in the street (full stop key): 19 dances from odzemok to the combine harvester to an internet video, a different one each time." },
-    { "type": "feat", "sk": "Uprav si postavu: výška, halušky, pleť, vlasy, brada, okuliare, oblečenie a farby — pred zrkadlom a s tlačidlom Prekvap ma.", "en": "Change your character: height, halušky, skin, hair, beard, glasses, clothes and colours — in front of a mirror, with a Surprise me button." }
+    { "type": "feat", "sk": "Uprav si postavu: výška, halušky, pleť, vlasy, brada, okuliare, oblečenie a farby — pred zrkadlom a s tlačidlom Prekvap ma.", "en": "Change your character: height, halušky, skin, hair, beard, glasses, clothes and colours — in front of a mirror, with a Surprise me button." },
+    { "type": "feat", "sk": "Na férovku sa dá bojovať aj vlastnými očami: tlačidlo kamery alebo C počas zápasu, prípadne voľba pred ním.", "en": "Fight one against one through your own eyes: camera button or C during the fight, or choose it beforehand." },
+    { "type": "fix", "sk": "V zápase na férovku na mobile zase funguje páčka, aj keď máš zapnutý beh, a tlačidlá sú len tie, čo do boja patria — pribudol kryt.", "en": "In a fight on the phone the stick works again even if running is switched on, and only buttons that belong to a fight are shown — with a new one for blocking." },
+    { "type": "fix", "sk": "Tlačidlo na tancovanie na mobile už neleží na inom tlačidle.", "en": "The dance button on the phone no longer lies on another button." }
   ],
   "releases": [
     {

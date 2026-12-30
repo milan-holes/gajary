@@ -580,6 +580,7 @@ body:has(:is(#settings-modal, #fullmap-modal):not(.hidden)) :is(#hud, #touch) { 
 .pad-radio { right: 148px; bottom: 62px; width: 50px; height: 50px; font-size: 20px; }
 .pad-kick { right: 164px; bottom: 0; width: 48px; height: 48px; }
 .pad-torch { right: 74px; bottom: 146px; width: 46px; height: 46px; }
+.pad-block { right: 10px; bottom: 92px; width: 62px; height: 62px; }
 .pad-dance { right: 14px; bottom: 154px; width: 46px; height: 46px; }
 .pad-down { right: 0; bottom: 0; width: 76px; height: 76px; }
 .pad-up { right: 0; bottom: 88px; width: 76px; height: 76px; }
@@ -888,7 +889,7 @@ button.card:disabled { cursor: default; }
 
 /* ===== NA FÉROVKU ===== */
 /* Nothing of the rest of the game but the banner, the gamepad and the fight itself */
-body.dueling #hud > :not(#duel), body.dueling .pad-view, body.dueling .pad-run, body.dueling #speech, body.dueling #feed { display: none !important; }
+body.dueling #hud > :not(#duel), body.dueling #speech, body.dueling #feed { display: none !important; }
 #duel { position: absolute; inset: 0; pointer-events: none; }
 #duel.hidden { display: none; }
 .duel-side { position: absolute; top: calc(14px + env(safe-area-inset-top)); left: calc(18px + env(safe-area-inset-left)); width: calc(50% - 66px); color: #fff; font: 700 17px var(--head); text-shadow: var(--edge); }
@@ -1143,4 +1144,12 @@ body.dueling #hud > :not(#duel), body.dueling .pad-view, body.dueling .pad-run, 
   .avatar-picks .choice { margin: 4px 0; }
   .avatar-foot .mini-btn { min-height: 40px; }
   .chat { height: calc(100vh - 170px); }
+}
+
+/* The gamepad on a phone held sideways: the upper corner belongs to the clock, the money and "you and the village" */
+@media (max-height: 560px) {
+  .pad-dance { right: 206px; bottom: 84px; }
+  .pad-torch { right: 200px; bottom: 134px; }
+  .touch .gta-stats { position: relative; }
+  .touch #btn-life { position: absolute; right: calc(100% + 14px); top: 0; white-space: nowrap; }
 }

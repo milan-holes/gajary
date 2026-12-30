@@ -130,6 +130,7 @@ preventívne=preventývne učil=učiu kráľovná=královná tlieska=tleská vch
 zapotíš=spotíš utieranie=utíráňí behom=během zavlažovač=krópič sliepka=slépka vlna=vuna videa=videja kýchnutie=kýchnutí lakťa=lokca podpätku=opatku hrebeňom=hrebenem
 kolien=kolen kĺby=kuby šiltovka=šiltofka desať=deset neukladajú=neukuádajú neukladá=neukuádá stlmenie=stlmeňí stlmiť=stlmit založ=zauož založiť=zauožit hráčov=hráčú viacerých=vícej
 názov=názef otočiť=otočit chlap=chuap pleť=plet vlasov=vuasú okuliarmi=okulárama dlhý=duhý tielko=tílko kraťasy=kracasy pôvodný=púvodní vzhľad=vzhled upraviť=upravit oblečenie=oblečeňí zariadení=zarízeňí
+uhnúť=uhnút vlastnými=vuastníma očami=očama
 vypnúť=vypnút poriadku=porádku vyhodiť=vyhodzit vodiča=šoféra zavrieť=zavrít zazvoniť=zazvonit zbaliť=sbalit zbohom=zbohem zdieľať=zdzílet zdravie=zdraví zdravotnom=zdravotním zelenom=zeleném zhodiť=shodzit
 zízaš=čumíš zlodej=zuodzej zlodeja=zuodzeja znížiť=znížit znova=zas zobrazenie=zobrazení zobraziť=zobrazit zobudil=zbudziu zobudila=zbudziua
 zobudiť=zbudzit zostaňte=zostante zostavení=zestavení zrazil=zraziu zrazila=zraziua zrušiť=zrušit zvoniť=zvonit žblnk=žbunk žiadne=žádné žiadny=žádný
