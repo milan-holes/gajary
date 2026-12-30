@@ -11,7 +11,7 @@ export const MOST = 60;
 export const SPRAYING = 2.6, DIALS = 3.4;
 export const COLOURS = [0xe0322e, 0xf2c21a, 0x2f9e44, 0x1c7ed6, 0xe64980, 0xf8f9fa, 0x15181b] as const;
 /** Slovak also for whoever plays in English: it stays on the wall. */
-export const WORDS = ['GAJARY', 'ZÁHORÁCI', 'BURČIAK!', 'NEČUMTE', 'TU BOL NIKTO', 'AJ TAK VYHRÁME'] as const;
+export const WORDS = ['GAJARY', 'GAJARANE', 'ZÁHORÁCI', 'BURČIAK!', 'NEČUMTE', 'TU BOL NIKTO', 'AJ TAK VYHRÁME'] as const;
 export const PICTURES = ['crown', 'heart', 'beer', 'pig'] as const;
 export const LONGEST = 14;
 

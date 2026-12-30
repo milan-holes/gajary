@@ -190,7 +190,7 @@
  },
  "wiki/architecture/runtime.md": {
   "src/config/mapsKey.ts": "bd0ab616410b646a",
-  "src/main.ts": "e0a6c4e3016d0c13",
+  "src/main.ts": "3391d5a0b085fac3",
   "src/places.ts": "2be935b6df4a4090",
   "src/vite-env.d.ts": "097532c0eaa9c7fa",
   "vite.config.ts": "2a32c2e8053dd2f6"
@@ -312,8 +312,8 @@
  },
  "wiki/guides/testing.md": {
   "eslint.config.js": "95d8092120443926",
-  "tests/browser/days.test.ts": "7ffd530b0c6380e0",
-  "tests/browser/feasts.test.ts": "304ea9930d4c5448",
+  "tests/browser/days.test.ts": "f1007add40087092",
+  "tests/browser/feasts.test.ts": "21fb1effb5b71d5c",
   "tests/browser/friends.test.ts": "8447c38252bf8bee",
   "tests/browser/fun.test.ts": "fb3127eda0d0efd7",
   "tests/browser/game.test.ts": "bd9e0cad22494636",
@@ -518,7 +518,7 @@
   "src/gameplay/outdoors/Graves.ts": "e8ec44809b5b3871",
   "src/gameplay/outdoors/Snow.ts": "69cafc059cd2688f",
   "src/gameplay/outdoors/SnowRules.ts": "2578d43bcab66009",
-  "src/gameplay/outdoors/TagRules.ts": "4237b1e1c8d32729",
+  "src/gameplay/outdoors/TagRules.ts": "467582264667b641",
   "src/gameplay/outdoors/Tags.ts": "ee0e6736475e7f73",
   "src/world/Fuco.ts": "438f335cb6de2f6c"
  },

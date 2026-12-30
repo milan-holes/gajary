@@ -145,7 +145,9 @@
     { "type": "feat", "sk": "Pri hlásení, čo nesedí so skutočnosťou, si priamo v okne ukážeš Street View namierený na dom a pár ťuknutiami vyberieš poschodia, strechu či farby.", "en": "When you report what differs from reality, the form can show Street View aimed at the house, and floors, roof or colours are picked with a few taps." },
     { "type": "fix", "sk": "Policajti už nie sú nesmrteľní. Koho zrazíš autom, ten ostane ležať a príde preňho sanitka.", "en": "Police officers are no longer immortal. Run one over and they stay down until the ambulance comes." },
     { "type": "fix", "sk": "Krovinorez odložíš klávesou F alebo krížikom; krížik v okienku minihier už nič nezakrýva.", "en": "Put the brush cutter away with F or the cross; nothing covers the cross of the minigames any more." },
-    { "type": "fix", "sk": "Sliepky už nepočuť po celej dedine, len keď stojíš pri nich.", "en": "Hens are no longer heard all over the village, only when you stand near them." }
+    { "type": "fix", "sk": "Sliepky už nepočuť po celej dedine, len keď stojíš pri nich.", "en": "Hens are no longer heard all over the village, only when you stand near them." },
+    { "type": "fix", "sk": "Baterka svieti tam, kam je postava otočená, nie za kamerou.", "en": "The torch shines where your character faces instead of following the camera." },
+    { "type": "feat", "sk": "Medzi sprejmi pribudol nápis GAJARANE.", "en": "The spray cans have a new tag: GAJARANE." }
   ],
   "releases": [
     {
