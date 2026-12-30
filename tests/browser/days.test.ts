@@ -200,7 +200,8 @@ describe('days in the village', () => {
     const r = await page.evaluate(() => {
       const g = window.game, d = g as unknown as Days, { snow } = d.activities;
       g.wantedLevel = 0;
-      Object.assign(g.playerPeds.state, { x: -14, z: 44, y: 0 });
+      // On the grass: beside the street F would now and then offer a car that has just stopped there
+      Object.assign(g.playerPeds.state, { x: -8, z: 28, y: 0 });
       for (let i = 0; i < 90; i++) { window.pass(0.3); g.weatherNow(0.3, i); }
       for (let i = 0; i < 6; i++) { g.command('KeyF'); window.pass(1.4); }
       return { balls: snow.balls, men: snow.men.length };
