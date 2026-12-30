@@ -85,6 +85,12 @@ export interface Settings extends Detail {
   bestShots: string;
   /** The mode for noting down what differs from the real village (ui/Survey.ts). */
   survey: boolean;
+  /** Google Street View beside the picture of the game in that mode: loaded only after the player has asked for it once. */
+  surveyStreet: boolean;
+  /** What the player has sprayed on walls, see gameplay/outdoors/TagRules.ts. */
+  tags: string;
+  /** Where the weeds were cut and on which day, see gameplay/jobs/WeedRules.ts. */
+  mown: string;
   /** How many of the ladder "na férovku" have been beaten (gameplay/duel/Fighters.ts). */
   duel: number;
   /** The player has bought the house in Pivovar. */
@@ -192,7 +198,7 @@ function load(): Settings {
     ...PRESETS[guessPreset()], quality: 'auto', managed: '', lang: 'sk', langPicked: false, adaptive: true, touch: 'auto', sensitivity: 1, fps: false,
     missionBox: true, nightDrunks: false, camera: 'classic',
     hero: 'driver', name: '', spawn: 'church', radio: 0, playlist: [], music: 0.6, day: 0, weather: 'auto', satellite: true, zoom: 1,
-    online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestAutocross: 0, bestLap: 0, bestJump: 0, bestBeer: 0, bestShots: '', duel: 0, house: false, flat: false, survey: false,
+    online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestAutocross: 0, bestLap: 0, bestJump: 0, bestBeer: 0, bestShots: '', duel: 0, house: false, flat: false, survey: false, surveyStreet: false, tags: '', mown: '',
     cash: 500, respect: 0, lastDeed: '', graves: '', snowmen: '', cuts: '', looks: '', duelEyes: false, muted: '', crowns: '', mission: 0, sweet: '', love: 0, pair: false, wooed: -1, run: -1, support: 0, pledges: '', mayor: -1, decree: '', paid: -1, bestFire: 0, bestSkate: 0, bestTrick: 0, aerials: '',
     pro: -1, season: -1, scores: '', trust: 0, drilled: -1, proGoals: 0, drankAt: -1000,
   };

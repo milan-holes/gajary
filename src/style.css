@@ -475,6 +475,15 @@ body:has(:is(#settings-modal, #fullmap-modal):not(.hidden)) :is(#hud, #touch) { 
 .survey-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); }
 .survey-row img { width: 74px; height: 48px; object-fit: cover; }
 .survey-row > div { flex: 1; min-width: 0; font-size: 15px; }
+.survey-pair { display: grid; gap: 10px; }
+#survey-street { min-width: 0; }
+#survey-frame { display: block; width: 100%; aspect-ratio: 16 / 10; max-height: 42vh; border: 0; background: rgba(255, 255, 255, 0.08); }
+#survey-street a { color: #fff; }
+.settings-card:has(#survey-frame) { width: min(1180px, 100%); max-width: none; }
+.survey-fact { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 4px 0; }
+.survey-fact > span:first-child { flex: 0 0 150px; color: var(--dim); }
+.survey-fact input { width: 58px; height: 36px; padding: 0; border: 0; background: none; }
+@media (min-width: 900px) { .survey-pair:has(#survey-frame) { grid-template-columns: 1fr 1fr; } }
 .survey-row > div > * { display: block; overflow-wrap: anywhere; }
 
 /* Cards, chess, invitations, you and the village */

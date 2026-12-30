@@ -77,6 +77,7 @@ import { drawIcons } from './ui/Rich';
 import { bindReports, type FindingPlace } from './ui/Report';
 import { Survey } from './ui/Survey';
 import { Navigator, type Goal } from './gameplay/Navigator';
+import { lookFrom } from './ui/StreetView';
 import { tr, translatePage, type Lang } from './i18n';
 import { CLINIC, SPAWNS } from './places';
 import { MARKET } from './gameplay/MarketRules';
@@ -1146,7 +1147,12 @@ class GtaGajaryGame {
   private placeOf(x: number, z: number, y: number, building: number): FindingPlace {
     const b = building ? this.world.mapData.buildings.find((q) => q.id === building) : undefined, near = b?.num ? { street: b.street, num: b.num } : this.world.addresses.near(x, z, undefined, 30);
     const { street } = this.world.getNearestStreet(x, z), heading = ((180 - THREE.MathUtils.radToDeg(this.cameraYaw)) % 360 + 360) % 360;
-    return { x, z, y, building, heading, street, address: near ? `${near.street || 'Gajary'} ${near.num}` : '', ...this.world.toLatLon(x, z) };
+    const at = this.world.toLatLon(x, z), { index } = this.world;
+    // Google's car drove along the streets: stand on the nearest one, on the one of the address if that is near
+    const road = (b?.street ? index.nearestRoad(x, z, 45, (r) => r.drivable && r.name === b.street) : null) ?? index.nearestRoad(x, z, 60, (r) => r.drivable && r.name !== '') ?? index.nearestRoad(x, z, 90, (r) => r.drivable);
+    const middle = b ? { x: b.pts.reduce((n, p) => n + p[0], 0) / b.pts.length, z: b.pts.reduce((n, p) => n + p[1], 0) / b.pts.length } : { x, z };
+    const look = road ? lookFrom(this.world.toLatLon(road.x, road.z), this.world.toLatLon((x + middle.x) / 2, (z + middle.z) / 2), heading) : { ...at, heading };
+    return { x, z, y, building, heading, street, address: near ? `${near.street || 'Gajary'} ${near.num}` : '', ...at, look };
   }
 
   /** The picture of this moment, without the panels. */
