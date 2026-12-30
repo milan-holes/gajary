@@ -2,10 +2,10 @@ import { picture, rich } from '../../ui/Rich';
 import * as THREE from 'three';
 import { Humanoid, villagerLook, type Look } from '../../entities/Humanoid';
 import { tr } from '../../i18n';
-import { touchOn } from '../../settings';
+import { setSettings, settings, touchOn } from '../../settings';
 import type { GajaryWorld } from '../../world/GajaryWorld';
 import type { Move } from '../Fight';
-import { BLOWS, Duel, EDGE, FULL, POWER, Rival, type Blow, type Duelist, type Input, type Told } from './DuelRules';
+import { BLOWS, Duel, EDGE, FULL, POWER, Rival, throughEyes, type Blow, type Duelist, type Input, type Told } from './DuelRules';
 
 /** Somebody to fight against. */
 export interface Foe { name: string; look: Look; skill: number; strength: number; blow: [sk: string, en: string] }
@@ -24,6 +24,7 @@ export interface DuelSound {
 export interface Arena { x: number; z: number; ux: number; uz: number }
 
 const [LYING, UPRIGHT, EULER, UP] = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Euler(), new THREE.Vector3(0, 1, 0)];
+const [EYE, FOE] = [new THREE.Vector3(), new THREE.Vector3()];
 /** Which movement of the body stands for a blow. */
 const SHAPE: Record<Blow, Move> = { jab: 'jab', cross: 'cross', hook: 'hook', uppercut: 'uppercut', kick: 'kick', sweep: 'kick', flying: 'kick', special: 'cross' };
 /** The picture stands still for a moment when a blow lands: that is what makes it heavy. */
@@ -67,6 +68,8 @@ export class DuelScene {
   private shake = 0;
   private slow = 0;
   private floor = 0;
+  /** Through the player's eyes: where they are, how far the head leans, and where they look; all of it follows a little late, so that nobody gets sick. */
+  private readonly view = { eye: new THREE.Vector3(), at: new THREE.Vector3(), lean: 0, dt: 0, fresh: true };
   private ended: ((won: boolean) => void) | null = null;
   private readonly hud = document.getElementById('duel')!;
   private readonly call = document.getElementById('duel-call')!;
@@ -99,25 +102,44 @@ export class DuelScene {
     this.rival = new Rival(foe.skill);
     this.bodies = [new Humanoid(me.look), new Humanoid(foe.look)];
     this.crowd = Array.from({ length: 7 }, (_, i) => new Humanoid(villagerLook(1700 + i * 5)));
-    this.crowd.forEach((b, i) => {
-      // Behind the fighters, in a loose half circle
-      const s = (i - 3) * 1.35 + Math.sin(i * 7) * 0.3, d = 2.3 + Math.abs(Math.sin(i * 3)) * 1.1, x = arena.x + arena.ux * s + arena.uz * d, z = arena.z + arena.uz * s - arena.ux * d;
-      const c = this.world.resolveCircleCollision(x, z, 0.3);
-      b.root.visible = Math.hypot(c.x - x, c.z - z) < 0.05;
-      b.root.position.set(x, this.world.floorHeight(x, z), z);
-      b.root.rotation.y = Math.atan2(arena.x - x, arena.z - z);
-    });
+    this.lineUp();
     for (const b of [...this.bodies, ...this.crowd]) {
       b.setDetail(true, true);
       this.group.add(b.root);
     }
     this.sides[0].name.textContent = me.name;
     this.sides[1].name.textContent = foe.name;
-    rich(document.getElementById('duel-keys')!, touchOn()
-      ? tr('Dozadu = kryt · dole + úder = hák · dole + kop = podrazenie', 'Back = block · down + punch = uppercut · down + kick = sweep')
-      : tr('[A][D] pohyb, dozadu = kryt · [W] skok · [S] podrep · [Q] úder · [L] kop · [S]+[Q] hák · [S]+[L] podrazenie · [F] špeciál · [X] vzdať', '[A][D] move, back = block · [W] jump · [S] duck · [Q] punch · [L] kick · [S]+[Q] uppercut · [S]+[L] sweep · [F] special · [X] give up'));
+    this.explain();
     this.hud.classList.remove('hidden');
     document.body.classList.add('dueling');
+  }
+
+  /** Where the onlookers stand: all behind the fighters, or for the player's own eyes round about, so that there is somebody behind the opponent. */
+  private lineUp(): void {
+    const { arena } = this;
+    this.crowd.forEach((b, i) => {
+      const w = (i / this.crowd.length) * Math.PI * 2 + 0.2, eyes = settings.duelEyes;
+      const s = eyes ? Math.cos(w) * (EDGE + 1.5) : (i - 3) * 1.35 + Math.sin(i * 7) * 0.3, d = eyes ? Math.sin(w) * 2.6 : 2.3 + Math.abs(Math.sin(i * 3)) * 1.1, x = arena.x + arena.ux * s + arena.uz * d, z = arena.z + arena.uz * s - arena.ux * d;
+      const c = this.world.resolveCircleCollision(x, z, 0.3);
+      b.root.visible = Math.hypot(c.x - x, c.z - z) < 0.05;
+      b.root.position.set(x, this.world.floorHeight(x, z), z);
+      b.root.rotation.y = Math.atan2(arena.x - x, arena.z - z);
+    });
+  }
+
+  private explain(): void {
+    const eyes = settings.duelEyes;
+    rich(document.getElementById('duel-keys')!, touchOn()
+      ? eyes ? tr('Nabok = uhnúť · nabok + úder = hák · nabok + kop = podrazenie', 'Sideways = duck · sideways + punch = uppercut · sideways + kick = sweep') : tr('Dozadu = kryt · dole + úder = hák · dole + kop = podrazenie', 'Back = block · down + punch = uppercut · down + kick = sweep')
+      : eyes ? tr('[W][S] k nemu a od neho · [A][D] uhnúť · medzerník skok · [Q] úder · [L] kop · [A]+[Q] hák · [A]+[L] podrazenie · [F] špeciál · [C] pohľad · [X] vzdať', '[W][S] closer and back · [A][D] duck · space jump · [Q] punch · [L] kick · [A]+[Q] uppercut · [A]+[L] sweep · [F] special · [C] view · [X] give up') : tr('[A][D] pohyb, dozadu = kryt · [W] skok · [S] podrep · [Q] úder · [L] kop · [S]+[Q] hák · [S]+[L] podrazenie · [F] špeciál · [C] pohľad · [X] vzdať', '[A][D] move, back = block · [W] jump · [S] duck · [Q] punch · [L] kick · [S]+[Q] uppercut · [S]+[L] sweep · [F] special · [C] view · [X] give up'));
+  }
+
+  /** From the side or through the player's own eyes; remembered for the next fight. */
+  private turnView(): void {
+    setSettings({ duelEyes: !settings.duelEyes });
+    this.view.fresh = true;
+    this.lineUp();
+    this.explain();
   }
 
   /** A key or a button; true if it belongs to the fight. */
@@ -126,23 +148,26 @@ export class DuelScene {
     if (code === 'KeyQ') this.press = 'punch';
     else if (code === 'KeyL') this.press = 'kick';
     else if (code === 'KeyF' || code === 'KeyE') this.press = 'special';
+    else if (code === 'KeyC') this.turnView();
     else if (code === 'KeyX') this.finish(false);
     // Settings may be opened, everything else has to wait
     return code !== 'KeyO';
   }
 
-  /** `x`: -1 left … 1 right on the screen, `y`: 1 up. */
+  /** `x`: -1 left … 1 right on the screen, `y`: 1 up. Through the player's eyes up is towards the opponent, and sideways ducks out of the way. */
   public update(dt: number, x: number, y: number, jump: boolean, block: boolean): void {
     const { duel, rival } = this;
     if (!duel || !rival) return;
     this.time += dt;
+    this.view.dt = dt;
     if ((this.freeze -= dt) > 0) return this.draw(0);
     const slow = this.slow > 0 ? 0.35 : 1;
     this.slow -= dt;
-    const up = jump || y > 0.6;
+    const [me, you] = duel.both, eyes = settings.duelEyes, up = jump || (!eyes && y > 0.6);
+    this.view.lean += ((eyes && Math.abs(x) > 0.5 && me.duck ? Math.sign(x) : 0) - this.view.lean) * Math.min(1, dt * 12);
     this.jump ||= up && !this.held;
     this.held = up;
-    const [me, you] = duel.both, mine: Input = { x: Math.abs(x) > 0.25 ? x : 0, jump: this.jump, duck: y < -0.5, block, press: this.press };
+    const mine: Input = { ...(eyes ? throughEyes(x, y, Math.sign(you.x - me.x) || 1) : { x: Math.abs(x) > 0.25 ? x : 0, duck: y < -0.5 }), jump: this.jump, block, press: this.press };
     const told = duel.step(dt * slow, [mine, rival.think(dt * slow, you, me, duel.phase)]);
     this.press = null;
     this.jump = false;
@@ -166,6 +191,8 @@ export class DuelScene {
     this.bodies = this.crowd = [];
     this.duel = this.rival = this.foe = this.ended = null;
     this.press = null;
+    this.view.fresh = true;
+    this.view.lean = 0;
     this.freeze = this.slow = this.shake = this.shown = this.counted = 0;
     this.hud.classList.add('hidden');
     document.body.classList.remove('dueling');
@@ -282,10 +309,36 @@ export class DuelScene {
     }
   }
 
-  /** From the side, near enough that both are just in the picture. */
+  /** Through the player's own eyes. The head follows what the body does, softened; without its own head in the picture. */
+  private look(camera: THREE.PerspectiveCamera): void {
+    const { view, arena } = this, [me, you] = this.duel!.both, side = Math.sign(you.x - me.x) || 1, k = view.fresh ? 1 : Math.min(1, view.dt * 14);
+    const [fx, fz] = [arena.ux * side, arena.uz * side], body = this.bodies[0].eyes(EYE), foe = this.bodies[1].eyes(FOE);
+    // To the right of somebody who looks along (fx, fz)
+    const lean = view.lean * 0.22, down = me.doing === 'fall';
+    EYE.set(body.x + fx * 0.06 - fz * lean, Math.max(this.floor + 0.3, body.y), body.z + fz * 0.06 + fx * lean);
+    // At the face, but not so steep that nothing of the body is left when they stand close
+    FOE.y = Math.max(this.floor + 0.35, foe.y - (you.doing === 'fall' ? 0 : 0.2));
+    view.eye.lerp(EYE, k);
+    view.at.lerp(FOE, k);
+    view.fresh = false;
+    camera.fov = camera.aspect < 1 ? 82 : 70;
+    camera.near = 0.05;
+    camera.up.copy(UP);
+    camera.position.copy(view.eye);
+    camera.lookAt(view.at);
+    this.shake *= 0.86;
+    const jolt = Math.sin(this.time * 90) * this.shake * 0.4;
+    camera.rotateX(jolt);
+    camera.rotateZ(-view.lean * 0.12 + jolt * 0.5 + (down ? 0.35 : 0));
+    camera.updateProjectionMatrix();
+  }
+
+  /** From the side, near enough that both are just in the picture; or through the player's eyes. */
   public film(camera: THREE.PerspectiveCamera): void {
     const { duel, arena } = this;
     if (!duel) return;
+    this.bodies[0].hideHead(settings.duelEyes);
+    if (settings.duelEyes) return this.look(camera);
     const [a, b] = duel.both, mid = (a.x + b.x) / 2, gap = Math.abs(a.x - b.x), wide = Math.tan((42 / 2) * (Math.PI / 180)) * camera.aspect;
     const away = Math.max(4.1, Math.min(7.6, (gap / 2 + 1.1) / wide));
     this.shake *= 0.86;

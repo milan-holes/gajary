@@ -13,6 +13,8 @@ const GRASP = 1.05;
 const RUN = 7;
 /** Seconds of tearing at the door of a car that stands still. */
 const DOOR = 1.1;
+/** Metres from the player at which colleagues fetch a patrol car whose crew is in hospital. */
+const FETCHED = 90;
 /** Officers at a roadblock mind their own few metres. */
 const POST = 22;
 
@@ -31,10 +33,12 @@ export type PoliceEvent = 'out' | 'pulled' | 'seized' | null;
 
 /**
  * The arrest itself. The patrol car only brings the officers: two get out, run after the player over fences and round houses, pull them out of a car
- * that stands still, and seize them. Whoever sprints, drives off or knocks them down gets away.
+ * that stands still, and seize them. Whoever sprints, drives off or knocks them down gets away: an officer knocked down is out of it and leaves in the ambulance.
  */
 export class Police {
   private readonly crews = new Map<Vehicle, Pedestrian[]>();
+  /** Patrol cars without a crew: they stand where they are, with the lights on. */
+  private readonly stranded = new Set<Vehicle>();
   private atDoor = 0;
 
   constructor(private readonly vehicles: VehicleSystem, private readonly people: PlayerAndPeds) {}
@@ -47,15 +51,21 @@ export class Police {
 
   /** Is anybody close enough to keep the search going? */
   public hot(x: number, z: number): boolean {
-    return [...this.crews.values()].flat().some((p) => Math.hypot(p.x - x, p.z - z) < LOST);
+    return [...this.crews.values()].flat().some((p) => !p.lost && Math.hypot(p.x - x, p.z - z) < LOST);
   }
 
   public update(dt: number, wanted: number, suspect: Suspect): PoliceEvent {
     if (this.people.arrested !== null) return null;
     let event: PoliceEvent = null;
     const speed = suspect.vehicle ? Math.abs(suspect.vehicle.speed) : 0;
+    for (const v of this.stranded) {
+      const here = this.vehicles.vehicles.includes(v) && !v.isPlayer && v.wreck === undefined;
+      if (here && Math.hypot(v.x - suspect.x, v.z - suspect.z) < FETCHED) continue;
+      this.stranded.delete(v);
+      v.crewOut = false;
+    }
     for (const v of this.vehicles.vehicles) {
-      if (!v.isPolice || v.guard || v.isPlayer || v.puppet || v.sunk !== undefined || v.held || this.crews.has(v)) continue;
+      if (!v.isPolice || v.guard || v.isPlayer || v.puppet || v.sunk !== undefined || v.held || v.wreck !== undefined || this.crews.has(v) || this.stranded.has(v)) continue;
       const d = Math.hypot(v.x - suspect.x, v.z - suspect.z);
       if (wanted <= 0 || !suspect.within || speed > 5 || (d > GET_OUT && !(d < GIVE_UP_DRIVING && v.stuck > 2))) continue;
       v.crewOut = true;
@@ -116,6 +126,15 @@ export class Police {
       }
       out = true;
     }
+    const hurt = crew.some((p) => p.lost);
+    for (const p of crew.filter((q) => q.lost)) crew.splice(crew.indexOf(p), 1);
+    if (hurt && !crew.length) {
+      // Nobody is left to drive it
+      this.crews.delete(v);
+      if (car) this.stranded.add(v);
+      else v.crewOut = false;
+      return false;
+    }
     for (const p of [...crew]) {
       const d = Math.hypot(p.x - suspect.x, p.z - suspect.z);
       const hunt = wanted > 0 && suspect.within && d < LOST && (!suspect.vehicle || Math.abs(suspect.vehicle.speed) < 9);
@@ -145,6 +164,8 @@ export class Police {
       v.crewOut = false;
     }
     this.crews.clear();
+    for (const v of this.stranded) v.crewOut = false;
+    this.stranded.clear();
     for (const p of this.people.officers) p.chase = null;
     this.atDoor = 0;
   }

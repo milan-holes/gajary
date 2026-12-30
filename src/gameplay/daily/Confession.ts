@@ -32,6 +32,7 @@ function serious(): Partial<Record<Deed, Sin>> {
     theft: [tr(gendered('Požičal som si auto. Bez opýtania.', 'Požičala som si auto. Bez opýtania.'), 'I borrowed a car. Without asking.'), tr('Dúfam, že to nebola tá modrá Octavia pred farou.', 'I do hope it was not the blue Octavia in front of the rectory.')],
     drunk: [tr(gendered('Včera som to prehnal u Čermáka.', 'Včera som to prehnala u Čermáka.'), 'I overdid it at Čermák\'s.'), tr('Viem, videl som. Teda… počul som o tom.', 'I know. I saw you. I mean… I heard about it.')],
     flowers: [tr(gendered('Obtrhal som susede muškáty.', 'Obtrhala som susede muškáty.'), 'I picked my neighbour\'s geraniums.'), tr('Bola tu ráno. Plakala dlhšie ako na pohrebe muža.', 'She was here this morning. She cried longer than at her husband\'s funeral.')],
+    spray: [tr(gendered('Nastriekal som nápis na cudziu stenu.', 'Nastriekala som nápis na cudziu stenu.'), 'I sprayed a tag on somebody else\'s wall.'), tr('Čítal som. Pravopis bol v poriadku, zvyšok nie.', 'I have read it. The spelling was fine, the rest was not.')],
     rude: [tr(gendered('Zrazil som človeka a neospravedlnil sa.', 'Zrazila som človeka a neospravedlnila sa.'), 'I knocked somebody over and did not say sorry.'), tr('A kam ten zhon? Do neba sa beží pomaly.', 'And what was the hurry? One runs slowly to heaven.')],
     arrest: [tr('Odviedli ma v putách.', 'They led me away in handcuffs.'), tr('Celá Hlavná to videla. Tri panie mi volali.', 'The whole of Hlavná saw it. Three ladies rang me up.')],
   };

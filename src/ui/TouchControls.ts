@@ -1,7 +1,7 @@
 import { tr } from '../i18n';
 import { ICONS, type Hint } from './Icons';
 
-export type TouchMode = 'foot' | 'car' | 'bus' | 'drone';
+export type TouchMode = 'foot' | 'car' | 'bus' | 'drone' | 'duel';
 
 export interface TouchHooks {
   /** Finger moved over the picture, in CSS pixels. */
@@ -25,10 +25,10 @@ interface Button {
 }
 
 const BUTTONS: Button[] = [
-  { id: 'use', icon: ICONS.hand, sk: 'Použiť', en: 'Use', kind: 'tap', code: 'KeyF', modes: ['foot', 'car', 'bus'] },
-  { id: 'jump', icon: '<path d="M12 20V6M6 11l6-6 6 6"/>', sk: 'Skok / preliezť / strela', en: 'Jump / climb / shoot', kind: 'hold', modes: ['foot'] },
-  { id: 'fist', icon: '<path d="M6 12V8.5a1.5 1.5 0 0 1 3 0V7a1.5 1.5 0 0 1 3 0v.5a1.5 1.5 0 0 1 3 0V9a1.5 1.5 0 0 1 3 0v5a6 6 0 0 1-6 6h-1a5 5 0 0 1-5-5zM9 8.5V12M12 7.5V12M15 9v3"/>', sk: 'Úder / prihrávka', en: 'Punch / pass', kind: 'tap', code: 'KeyQ', modes: ['foot'] },
-  { id: 'kick', icon: '<path d="M8 3v8l-2 4v2h4l3-1h7a1 1 0 0 0 1-1c0-2-2-3-4-3l-4-2V3M6 20h15"/>', sk: 'Kopnúť', en: 'Kick', kind: 'tap', code: 'KeyL', modes: ['foot'] },
+  { id: 'use', icon: ICONS.hand, sk: 'Použiť', en: 'Use', kind: 'tap', code: 'KeyF', modes: ['duel', 'foot', 'car', 'bus'] },
+  { id: 'jump', icon: '<path d="M12 20V6M6 11l6-6 6 6"/>', sk: 'Skok / preliezť / strela', en: 'Jump / climb / shoot', kind: 'hold', modes: ['duel', 'foot'] },
+  { id: 'fist', icon: '<path d="M6 12V8.5a1.5 1.5 0 0 1 3 0V7a1.5 1.5 0 0 1 3 0v.5a1.5 1.5 0 0 1 3 0V9a1.5 1.5 0 0 1 3 0v5a6 6 0 0 1-6 6h-1a5 5 0 0 1-5-5zM9 8.5V12M12 7.5V12M15 9v3"/>', sk: 'Úder / prihrávka', en: 'Punch / pass', kind: 'tap', code: 'KeyQ', modes: ['duel', 'foot'] },
+  { id: 'kick', icon: '<path d="M8 3v8l-2 4v2h4l3-1h7a1 1 0 0 0 1-1c0-2-2-3-4-3l-4-2V3M6 20h15"/>', sk: 'Kopnúť', en: 'Kick', kind: 'tap', code: 'KeyL', modes: ['duel', 'foot'] },
   { id: 'bell', icon: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0M12 3v2"/>', sk: 'Zazvoniť', en: 'Ring the bell', kind: 'tap', code: 'KeyU', modes: ['foot'], extra: true },
   { id: 'turbo', icon: '<path d="M13 2 5 13h6l-1 9 8-12h-6z"/>', sk: 'Turbo', en: 'Turbo', kind: 'hold', modes: ['car'], extra: true },
   { id: 'fire', icon: ICONS.shell, sk: 'Výstrel', en: 'Fire', kind: 'tap', code: 'KeyQ', modes: ['car'], extra: true },
@@ -37,8 +37,9 @@ const BUTTONS: Button[] = [
   { id: 'horn', icon: '<path d="M4 10v4h3l7 5V5L7 10zM17.5 9a4 4 0 0 1 0 6M20 6.5a8 8 0 0 1 0 11"/>', sk: 'Klaksón', en: 'Horn', kind: 'tap', code: 'KeyH', modes: ['car'] },
   { id: 'torch', icon: ICONS.torch, sk: 'Baterka', en: 'Torch', kind: 'tap', code: 'KeyH', modes: ['foot'], extra: true },
   { id: 'radio', icon: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="m7 8 10-5M14 12h4M14 16h4"/><circle cx="8" cy="14" r="2.6"/>', sk: 'Rádio', en: 'Radio', kind: 'tap', code: 'KeyR', modes: ['car'] },
-  { id: 'view', icon: '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 11 6-3.5v9L15 13"/>', sk: 'Pohľad kamery', en: 'Camera view', kind: 'tap', code: 'KeyC', modes: ['foot', 'car', 'bus'] },
-  { id: 'dance', icon: ICONS.dance, sk: 'Tancovať', en: 'Dance', kind: 'tap', code: 'Period', modes: ['foot'] },
+  { id: 'view', icon: '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 11 6-3.5v9L15 13"/>', sk: 'Pohľad kamery', en: 'Camera view', kind: 'tap', code: 'KeyC', modes: ['duel', 'foot', 'car', 'bus'] },
+  { id: 'dance', icon: ICONS.dance, sk: 'Tancovať', en: 'Dance', kind: 'tap', code: 'Period', modes: ['foot'], extra: true },
+  { id: 'block', icon: '<path d="M12 3 5 5.5V11c0 5 3 8 7 10 4-2 7-5 7-10V5.5z"/>', sk: 'Kryt', en: 'Block', kind: 'hold', modes: ['duel'] },
   { id: 'up', icon: '<path d="M12 21V8M6 13.5 12 7.5l6 6M5 3h14"/>', sk: 'Dron hore', en: 'Drone up', kind: 'hold', modes: ['drone'] },
   { id: 'down', icon: '<path d="M12 3v13M6 10.5l6 6 6-6M5 21h14"/>', sk: 'Dron dole', en: 'Drone down', kind: 'hold', modes: ['drone'] },
   { id: 'photo', icon: ICONS.photo, sk: 'Odfotiť', en: 'Take a picture', kind: 'tap', code: 'KeyL', modes: ['drone'] },
@@ -119,7 +120,7 @@ export class TouchControls {
   }
 
   /** Is the button under a finger right now? */
-  public held(id: 'use' | 'fist' | 'up' | 'down'): boolean {
+  public held(id: 'use' | 'fist' | 'up' | 'down' | 'block'): boolean {
     return this.down.has(id);
   }
 
@@ -146,7 +147,7 @@ export class TouchControls {
   }
 
   /** Show or hide a button that is not always of use. */
-  public offer(id: 'bell' | 'turbo' | 'fire' | 'torch', on: boolean): void {
+  public offer(id: 'bell' | 'turbo' | 'fire' | 'torch' | 'dance', on: boolean): void {
     if (this.offered.has(id) === on) return;
     if (on) this.offered.add(id);
     else {
@@ -166,7 +167,7 @@ export class TouchControls {
   /** Let go of everything, for instance when a menu opens. */
   public release(): void {
     this.x = this.y = 0;
-    for (const id of ['jump', 'brake', 'use', 'fist', 'turbo', 'up', 'down']) {
+    for (const id of ['jump', 'brake', 'use', 'fist', 'turbo', 'up', 'down', 'block']) {
       this.down.delete(id);
       this.buttons.get(id)?.classList.remove('on');
     }
@@ -175,7 +176,7 @@ export class TouchControls {
   private arrange(): void {
     for (const b of BUTTONS) this.buttons.get(b.id)!.classList.toggle('hidden', !b.modes.includes(this.mode) || (b.extra === true && !this.offered.has(b.id)));
     // A finger that is still on a button of the last mode counts no more
-    for (const id of ['jump', 'brake', 'up', 'down', 'fast']) {
+    for (const id of ['jump', 'brake', 'up', 'down', 'fast', 'block']) {
       this.down.delete(id);
       this.buttons.get(id)?.classList.remove('on');
     }

@@ -15,7 +15,9 @@ interface Game {
   shot: number | null;
   wildlife: { beasts: { kind: string; x: number; z: number; mood: string }[]; settle(who: string[], x: number, z: number): void };
   tables: { open(table: unknown): void };
-  duel: { running: boolean; rival: { think: unknown }; duel: { both: { x: number }[] } };
+  duel: { running: boolean; rival: { think: unknown }; duel: { both: { x: number; duck: boolean }[] } };
+  fightWith(foe: unknown, ended: (won: boolean) => void): void;
+  touch: { x: number; y: number; offer(id: string, on: boolean): void };
   friendsMatch: unknown;
   invited: { follow(game: string, code: string): Promise<void> };
   match: { side: number; start(): void; free: unknown; goal(end: number): void; men: { extra: boolean; wait: number; body: { root: { position: { x: number; z: number } } } }[]; running: boolean; friendly: boolean; left: number; score: [number, number] };

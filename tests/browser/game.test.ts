@@ -466,6 +466,42 @@ describe('the game', () => {
     expect(left).toBe(0);
   });
 
+  it('shows the real place in the report form, aimed at the house, and sends the facts along', async () => {
+    const asked: string[] = [];
+    await page.route('https://maps.googleapis.com/**', (route) => { asked.push(route.request().url()); return route.fulfill({ json: { status: 'OK', pano_id: 'pano1', date: '2023-08', location: { lat: 48.4664, lng: 16.92 } }, headers: { 'access-control-allow-origin': '*' } }); });
+    await page.route('https://www.google.com/maps/embed/**', (route) => { asked.push(route.request().url()); return route.fulfill({ contentType: 'text/html', body: '<p>street</p>' }); });
+    await page.evaluate(() => {
+      window.opened.length = 0;
+      localStorage.setItem('gta_gajary_gmaps_key', 'TESTKEY');
+      window.game.command('KeyO');
+      document.getElementById('set-survey')!.click();
+      document.getElementById('btn-close-settings')!.click();
+      window.game.command('KeyY');
+    });
+    // Google is asked only once the player wants to see it
+    expect([asked.length, await page.locator('#survey-frame').count()]).toEqual([0, 0]);
+    await page.evaluate(() => document.getElementById('survey-live')!.click());
+    await page.waitForFunction(() => (document.getElementById('survey-frame') as HTMLIFrameElement | null)?.src.includes('pano=pano1'), null, { timeout: 5000 });
+    await page.evaluate(() => document.querySelector<HTMLElement>('[data-fact="floors-2"]')!.click());
+    expect(await page.evaluate(() => (document.getElementById('survey-frame') as HTMLIFrameElement).src)).toContain('key=TESTKEY');
+    await page.evaluate(() => document.getElementById('survey-send')!.click());
+    await page.waitForFunction(() => window.opened.length > 0, null, { timeout: 5000 });
+    const body = new URL((await page.evaluate(() => window.opened))[0]).searchParams.get('body')!;
+    expect(body).toMatch(/\[Street View\]\(https:\/\/www\.google\.com\/maps\/@\?api=1&map_action=pano&viewpoint=[^)]*pano=pano1\) \(2023-08\)/);
+    expect(body).toMatch(/"facts":\{"floors":"2"\}/);
+    expect(body).not.toContain('TESTKEY');
+    await page.evaluate(() => {
+      document.getElementById('survey-live')!.click();
+      document.getElementById('btn-close-survey')!.click();
+      localStorage.removeItem('gta_gajary_gmaps_key');
+      window.game.command('KeyO');
+      document.getElementById('set-survey')!.click();
+      document.getElementById('btn-close-settings')!.click();
+    });
+    await page.unroute('https://maps.googleapis.com/**');
+    await page.unroute('https://www.google.com/maps/embed/**');
+  });
+
   it('shoots a series at the range: takes the money, counts the holes and lets the player go again', async () => {
     const r = await page.evaluate(() => {
       const g = window.game, a = g.activities.range, s = g.world.range.stands[3];

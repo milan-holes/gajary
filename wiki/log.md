@@ -190,3 +190,11 @@ Protocol 2 with chat, groups and looks; other players stand out; 19 dances on on
 ## [2026-12-30] decision | Visits counted without cookies
 
 Vercel Web Analytics for everybody, Google Analytics only after a yes; free chat is wanted now.
+
+## [2026-12-30] code | Fights with the thumb and through one's own eyes
+
+The run switch no longer blocks and freezes the fighter, the gamepad has a fight mode, dance and torch moved on phones held sideways, and the fight has a first-person view.
+
+## [2026-12-30] decision | Server elsewhere, Street View in reports, weeds, tags, mortal police
+
+Wishes of 2026-12-30. One variable moves the online server; the report form shows Google's own player aimed at the house; weeds to clear for money; tags that stay on walls; officers run over or knocked out stay down.

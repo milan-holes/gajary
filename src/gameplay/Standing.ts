@@ -8,13 +8,13 @@ import { setSettings, settings } from '../settings';
  */
 export type Deed =
   | 'mission' | 'custom' | 'pig' | 'fire' | 'wedding' | 'match' | 'duel' | 'dog' | 'rumour' | 'charm' | 'parents' | 'shake' | 'candle' | 'mass'
-  | 'crime' | 'blow' | 'theft' | 'arrest' | 'drunk' | 'flowers' | 'rude';
+  | 'crime' | 'blow' | 'theft' | 'arrest' | 'drunk' | 'flowers' | 'rude' | 'spray';
 
 /** Points for one deed, and the most that kind counts for on one day. */
 export const WORTH: Record<Deed, { points: number; most: number }> = {
   mission: { points: 5, most: 15 }, custom: { points: 3, most: 9 }, pig: { points: 8, most: 8 }, fire: { points: 6, most: 6 }, wedding: { points: 4, most: 16 }, match: { points: 3, most: 6 },
   duel: { points: 2, most: 6 }, dog: { points: 1, most: 2 }, rumour: { points: 3, most: 6 }, charm: { points: 2, most: 4 }, parents: { points: 6, most: 6 }, shake: { points: 0.5, most: 3 }, candle: { points: 2, most: 4 }, mass: { points: 4, most: 4 },
-  crime: { points: -4, most: 20 }, blow: { points: -3, most: 12 }, theft: { points: -2, most: 6 }, arrest: { points: -5, most: 10 }, drunk: { points: -3, most: 3 }, flowers: { points: -2, most: 6 }, rude: { points: -2, most: 6 },
+  crime: { points: -4, most: 20 }, blow: { points: -3, most: 12 }, theft: { points: -2, most: 6 }, arrest: { points: -5, most: 10 }, drunk: { points: -3, most: 3 }, flowers: { points: -2, most: 6 }, rude: { points: -2, most: 6 }, spray: { points: -3, most: 9 },
 };
 /** Money of somebody who begins, and how far bad blood fades from one day to the next. */
 export const POCKET = 500, FADES = 3;
@@ -98,7 +98,7 @@ export function rumourOf(what: string): string | null {
     fire: tr('Keby horelo, tak volám rovno teba!', 'If there is a fire, I will call you at once!'), wedding: tr(`Na tej svadbe si vraj ${gendered('nevynechal', 'nevynechala')} ani jednu polievku.`, 'They say you did not miss a single soup at that wedding.'),
     duel: tr('Bije sa, ale na férovku. To sa ráta.', 'Fights, but fairly. That counts.'), charm: tr('A kto to s kým tancoval, há?', 'And who was dancing with whom, eh?'), parents: tr('Vraj už sedí u nich v kuchyni!', 'Already sits in their kitchen, they say!'),
     crime: tr('Ja som nič nevidela, ale videla som všetko!', 'I saw nothing, but I saw it all!'), blow: tr('Bije ľudí! Po kom to má?', 'Hits people! Who does that come from?'), theft: tr('Zamkni si bicykel, už ide!', 'Lock your bicycle, here it comes!'),
-    arrest: tr(`V putách ${gendered('ho', 'ju')} viedli, cez celú Hlavnú!`, 'Led away in handcuffs, along the whole of Hlavná!'), drunk: tr(`Na lavičke ${gendered('spal', 'spala')}! Pred kostolom!`, 'Slept on the bench! In front of the church!'), flowers: tr('Kto mi obtrhal muškáty? Ja viem kto!', 'Who picked my geraniums? I know who!'),
+    arrest: tr(`V putách ${gendered('ho', 'ju')} viedli, cez celú Hlavnú!`, 'Led away in handcuffs, along the whole of Hlavná!'), drunk: tr(`Na lavičke ${gendered('spal', 'spala')}! Pred kostolom!`, 'Slept on the bench! In front of the church!'), spray: tr('Kto pomaľoval tú stenu? Môj vnuk má štyri roky a kreslí krajšie.', 'Who painted that wall? My grandson is four and draws better.'), flowers: tr('Kto mi obtrhal muškáty? Ja viem kto!', 'Who picked my geraniums? I know who!'),
   };
   return lines[what as Deed] ?? null;
 }
@@ -106,5 +106,5 @@ export function rumourOf(what: string): string | null {
 /** Everything one has earned or done, back to the first morning. Records, songs and settings stay. */
 export function startAgain(): void {
   today.clear();
-  setSettings({ cash: POCKET, respect: 0, lastDeed: '', crowns: '', mission: 0, house: false, flat: false, duel: 0, sweet: '', love: 0, pair: false, wooed: -1, run: -1, support: 0, pledges: '', mayor: -1, decree: '', paid: -1, pro: -1, season: -1, scores: '', trust: 0, drilled: -1, proGoals: 0, drankAt: -1000 });
+  setSettings({ cash: POCKET, respect: 0, lastDeed: '', crowns: '', mission: 0, house: false, flat: false, duel: 0, sweet: '', love: 0, pair: false, wooed: -1, run: -1, support: 0, pledges: '', mayor: -1, decree: '', paid: -1, pro: -1, season: -1, scores: '', trust: 0, drilled: -1, proGoals: 0, drankAt: -1000, tags: '', mown: '' });
 }

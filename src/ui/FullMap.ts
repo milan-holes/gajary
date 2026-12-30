@@ -22,6 +22,8 @@ export interface MapHost {
   navigate: (goal: Goal | null) => void;
   /** Places the player has noted down as wrong. */
   findings: () => Spot[];
+  /** Where tall weeds pay. */
+  weeds: () => Spot[];
   /** Places for sale, and those the player has bought. */
   estates: () => Estate[];
   travel: (x: number, z: number, label: string, yaw?: number) => void;
@@ -347,6 +349,14 @@ export class FullMap {
       ctx.font = "bold 12px 'Barlow Semi Condensed', sans-serif";
       text(feast.name, mx(feast.x) + 15, mz(feast.z), '#f0c23c');
     }
+    ctx.textAlign = 'center';
+    ctx.font = '12px sans-serif';
+    for (const w of this.host.weeds()) {
+      if (!within(part, w.x, w.z)) continue;
+      dot(w, 9, '#5f8f2f');
+      stamp(ctx, 'weeds', mx(w.x), mz(w.z), 13, '#ffffff');
+    }
+    ctx.textAlign = 'left';
     for (const f of this.host.findings()) dot(f, 5, '#ef4444');
     for (const e of this.host.estates()) {
       if (!within(part, e.x, e.z)) continue;

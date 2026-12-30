@@ -58,14 +58,15 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `browser/village`: a second player on a real connection, messages and a group, dances, the character editor, a gate, doorbells, gossipers, a fight to the ground, beer and blur, both minigames, news, remembered settings, arrow keys in the settings, key caps.
 
 - `manners`: gestures stay within what a body can do and put the hands where they belong; chats, stories, grudges, bumps, rain, and heads that turn no further than a neck allows.
-- `pub`: rules of faraón and chess, positions counted against published numbers, cards of others stay hidden. `friends`: who gets a seat, what a room refuses. `playlist`: which links are YouTube's. `duel`: blows, blocks, combos and the finish of [na férovku](../architecture/fair-fight.md).
+- `pub`: rules of faraón and chess, positions counted against published numbers, cards of others stay hidden. `friends`: who gets a seat, what a room refuses. `playlist`: which links are YouTube's. `duel`: blows, blocks, combos, the finish and the directions through one's own eyes of [na férovku](../architecture/fair-fight.md).
 - `skate`, `drone`, `pub-games`: tricks, points, balance and falls; battery, way home and pictures; every field of the dartboard, the counting of oko and that it stays a fair game, 32 different cards. `browser/leisure` does all of it in the game, the drone also with the buttons of a phone, and checks that a new player gets Slovak.
 - `rescue`, `village-days`: the way of the ambulance and its crew; menus, classrooms, the walk to church, haircuts, candles, flight of a snowball. `browser/days` plays all of that. Keep the kľakanica away (`appear`) in tests after midnight: whoever she catches wakes in the morning.
 - `browser/temper`: a driver honks, shouts, gets out and goes back; somebody run into falls; confession, the flat and the disco from beginning to end.
 - `browser/friends`: two real browsers play cards, chess and football and run the fire attack with each other; the PeerJS service is a stand-in. `browser/fun`: the playlist with a stand-in for YouTube, supporters, the kindergarten, a fair fight won and one given up.
 
 - `league`: fixtures, table, week, bench and wages, a career from contract to dismissal, and reading the real table from a page in the form of 2026-12-29. `jobs`: tips, and that bins stand beside the street in nobody's way. `moves`: figures differ, no jumps, hands down most of the time.
-- `browser/work`: contract, bench, being called in, training, the real table with a stand-in for our server, floodlights, a pizza and a bin.
+- `weeds`, `tags`, `streetview`, `server`: weeds only on free verges, regrowth, reach of the line; where a tag lands, who sees it, what the settings take back; aiming at a house, with stand-ins for Google; addresses of a server elsewhere and who may ask it.
+- `browser/work`: contract, bench, being called in, training, the real table with a stand-in for our server, floodlights, a pizza, a bin, a cleared verge, and a tag with and without a witness.
 - `life`: reputation, the shared knacks, fire attack, wedding, decree of the mayor, courting and election. `browser/life` plays the three new feasts, a courtship and a campaign from beginning to end, each with a hand that never misses: it shows that they can be finished, not how hard they are.
 
 - `pace`: simulated machines (weak card, slow processor, 30 Hz screen), names of graphics cards, and that the changed pieces of the three.js shaders are still there.

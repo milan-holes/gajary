@@ -130,6 +130,12 @@ preventívne=preventývne učil=učiu kráľovná=královná tlieska=tleská vch
 zapotíš=spotíš utieranie=utíráňí behom=během zavlažovač=krópič sliepka=slépka vlna=vuna videa=videja kýchnutie=kýchnutí lakťa=lokca podpätku=opatku hrebeňom=hrebenem
 kolien=kolen kĺby=kuby šiltovka=šiltofka desať=deset neukladajú=neukuádajú neukladá=neukuádá stlmenie=stlmeňí stlmiť=stlmit založ=zauož založiť=zauožit hráčov=hráčú viacerých=vícej
 názov=názef otočiť=otočit chlap=chuap pleť=plet vlasov=vuasú okuliarmi=okulárama dlhý=duhý tielko=tílko kraťasy=kracasy pôvodný=púvodní vzhľad=vzhled upraviť=upravit oblečenie=oblečeňí zariadení=zarízeňí
+uhnúť=uhnút vlastnými=vuastníma očami=očama
+svedkovia=svedkové kolegovia=kolegové pomaľoval=pomalovau krajšie=krajší vložení=vložení kľúčom=klúčem nastriekal=nastríkau cudziu=cudzú nastriekala=nastríkaua čítal=čítau
+žihľave=žihave ležala=ležaua desaťeurovka=desaceurovka žihľava=žihava pálila=páliua zálohované=zálohované hlavy=huavy vynadala=vynadaua odskákala=odskákaua trafila=trefiua stálo=stáuo
+pokladnička=pokuadnička obsahom=obsahem nehlási=nehuásí pokosiť=posékat krovinorezom=krovinorezem ušiach=uších hučať=hučat steblo=stébuo voľbami=volbama narastie=naroste burinou=burinú
+pokosil=posékau pokosila=posékaua sliepku=slepicu spásalo=spásauo kozou=kozú nastriekaš=nastríkáš uvidí=uvidzí striekať=stríkat hliadkou=hlídkú dioptrie=dyjoptrije vyťahuje=vytahuje
+nedovolal=nedovouau maľuje=maluje kredit=kredyt vandal=vandal
 vypnúť=vypnút poriadku=porádku vyhodiť=vyhodzit vodiča=šoféra zavrieť=zavrít zazvoniť=zazvonit zbaliť=sbalit zbohom=zbohem zdieľať=zdzílet zdravie=zdraví zdravotnom=zdravotním zelenom=zeleném zhodiť=shodzit
 zízaš=čumíš zlodej=zuodzej zlodeja=zuodzeja znížiť=znížit znova=zas zobrazenie=zobrazení zobraziť=zobrazit zobudil=zbudziu zobudila=zbudziua
 zobudiť=zbudzit zostaňte=zostante zostavení=zestavení zrazil=zraziu zrazila=zraziua zrušiť=zrušit zvoniť=zvonit žblnk=žbunk žiadne=žádné žiadny=žádný

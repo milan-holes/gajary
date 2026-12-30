@@ -429,6 +429,14 @@ body:has(:is(#settings-modal, #fullmap-modal):not(.hidden)) :is(#hud, #touch) { 
 .avatar-picks input[type='range'] { flex: 1; min-width: 120px; min-height: 40px; accent-color: #fff; }
 .avatar-foot { grid-column: 1 / -1; display: flex; gap: 3px; }
 .avatar-foot .mini-btn { flex: 1; min-height: 46px; }
+.spray-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 4px; margin: 8px 0; }
+.spray-tag { padding: 4px; border: 0; background: #b9ae98; }
+.spray-tag canvas { display: block; width: 100%; }
+.spray-tag.on { outline: 3px solid #fff; outline-offset: -3px; }
+.spray-paints { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.spray-paint { width: 46px; height: 42px; border: 0; }
+.spray-paint.on { outline: 3px solid #fff; outline-offset: -6px; box-shadow: inset 0 0 0 7px #000; }
+.spray-own { width: 100%; min-height: 44px; margin-bottom: 8px; padding: 8px 11px; border: 0; border-bottom: 2px solid #8b8e91; background: rgba(255, 255, 255, 0.08); font-size: 16px; text-transform: uppercase; }
 .barber-dye.own { padding: 0; appearance: none; background: conic-gradient(#e33, #ee3, #3c3, #3cc, #33e, #c3c, #e33); }
 .barber-dye.own::-webkit-color-swatch-wrapper { padding: 9px; }
 .barber-dye.own::-webkit-color-swatch { border: 0; }
@@ -467,6 +475,15 @@ body:has(:is(#settings-modal, #fullmap-modal):not(.hidden)) :is(#hud, #touch) { 
 
 /* What differs from reality */
 #survey-shot { display: block; width: 100%; max-height: 42vh; object-fit: contain; cursor: crosshair; }
+.survey-pair { display: grid; gap: 10px; }
+#survey-street { min-width: 0; }
+#survey-frame { display: block; width: 100%; aspect-ratio: 16 / 10; max-height: 42vh; border: 0; background: rgba(255, 255, 255, 0.08); }
+#survey-street a { color: #fff; }
+.settings-card:has(#survey-frame) { width: min(1180px, 100%); max-width: none; }
+.survey-fact { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 4px 0; }
+.survey-fact > span:first-child { flex: 0 0 150px; color: var(--dim); }
+.survey-fact input { width: 58px; height: 36px; padding: 0; border: 0; background: none; }
+@media (min-width: 900px) { .survey-pair:has(#survey-frame) { grid-template-columns: 1fr 1fr; } }
 #survey-text { display: block; width: 100%; margin: 10px 0; padding: 9px 11px; border: 0; border-bottom: 2px solid #8b8e91; background: rgba(255, 255, 255, 0.08); font-size: 16px; line-height: 1.4; resize: vertical; user-select: text; }
 .survey-photos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .survey-photos > span { position: relative; }
@@ -580,6 +597,7 @@ body:has(:is(#settings-modal, #fullmap-modal):not(.hidden)) :is(#hud, #touch) { 
 .pad-radio { right: 148px; bottom: 62px; width: 50px; height: 50px; font-size: 20px; }
 .pad-kick { right: 164px; bottom: 0; width: 48px; height: 48px; }
 .pad-torch { right: 74px; bottom: 146px; width: 46px; height: 46px; }
+.pad-block { right: 10px; bottom: 92px; width: 62px; height: 62px; }
 .pad-dance { right: 14px; bottom: 154px; width: 46px; height: 46px; }
 .pad-down { right: 0; bottom: 0; width: 76px; height: 76px; }
 .pad-up { right: 0; bottom: 88px; width: 76px; height: 76px; }
@@ -888,7 +906,7 @@ button.card:disabled { cursor: default; }
 
 /* ===== NA FÉROVKU ===== */
 /* Nothing of the rest of the game but the banner, the gamepad and the fight itself */
-body.dueling #hud > :not(#duel), body.dueling .pad-view, body.dueling .pad-run, body.dueling #speech, body.dueling #feed { display: none !important; }
+body.dueling #hud > :not(#duel), body.dueling #speech, body.dueling #feed { display: none !important; }
 #duel { position: absolute; inset: 0; pointer-events: none; }
 #duel.hidden { display: none; }
 .duel-side { position: absolute; top: calc(14px + env(safe-area-inset-top)); left: calc(18px + env(safe-area-inset-left)); width: calc(50% - 66px); color: #fff; font: 700 17px var(--head); text-shadow: var(--edge); }
@@ -1143,4 +1161,12 @@ body.dueling #hud > :not(#duel), body.dueling .pad-view, body.dueling .pad-run, 
   .avatar-picks .choice { margin: 4px 0; }
   .avatar-foot .mini-btn { min-height: 40px; }
   .chat { height: calc(100vh - 170px); }
+}
+
+/* The gamepad on a phone held sideways: the upper corner belongs to the clock, the money and "you and the village" */
+@media (max-height: 560px) {
+  .pad-dance { right: 206px; bottom: 84px; }
+  .pad-torch { right: 200px; bottom: 134px; }
+  .touch .gta-stats { position: relative; }
+  .touch #btn-life { position: absolute; right: calc(100% + 14px); top: 0; white-space: nowrap; }
 }

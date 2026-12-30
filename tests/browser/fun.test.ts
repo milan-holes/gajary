@@ -164,6 +164,64 @@ describe('na férovku', () => {
     expect(r.moved).toBeLessThan(0.1);
   });
 
+  it('fights with the thumb: only buttons that belong to it, with "run" left on, and through one\'s own eyes', async () => {
+    await page.evaluate("import('/src/settings.ts').then((m) => m.setSettings({ touch: 'on' }))");
+    // "Run" is a switch: it stays on into the fight
+    const before = await page.evaluate("window.pass(0.1); [...document.querySelectorAll('.pad-btn')].filter((e) => e.offsetWidth).map((e) => e.className).join()");
+    await page.evaluate("document.querySelector('.pad-run').dispatchEvent(new PointerEvent('pointerdown')); import('/src/gameplay/duel/Fighters.ts').then((m) => window.game.fightWith(m.LADDER[0], () => undefined))");
+    const r = await page.evaluate(() => {
+      const g = window.game, t = g.touch, still = () => ({ x: 0, jump: false, duck: false, block: false, press: null });
+      const shown = () => [...document.querySelectorAll<HTMLElement>('.pad-btn')].filter((e) => e.offsetWidth).map((e) => /pad-(?!btn)(\w+)/.exec(e.className)![1]).sort();
+      g.duel.rival.think = still;
+      window.pass(2.6);
+      const x = () => g.duel.duel.both[0].x, go = (sx: number, sy: number) => { const a = x(); [t.x, t.y] = [sx, sy]; window.pass(0.4); [t.x, t.y] = [0, 0]; return Math.round((x() - a) * 10) / 10; };
+      const side = go(-1, 0), buttons = shown();
+      g.command('KeyC');
+      const forward = go(0, 1), back = go(0, -1);
+      t.x = 1;
+      window.pass(0.1);
+      const { duck } = g.duel.duel.both[0];
+      t.x = 0;
+      g.updateCamera(0.1);
+      const eye = g.camera.position.y - g.playerPeds.state.y;
+      g.command('KeyC');
+      g.command('KeyX');
+      document.querySelector('.pad-run')!.dispatchEvent(new PointerEvent('pointerdown'));
+      window.pass(0.1);
+      return { buttons, side, forward, back, duck, eye, over: !g.duel.running };
+    });
+    expect(before).toContain('pad-dance');
+    expect(r.buttons).toEqual(['block', 'fist', 'jump', 'kick', 'use', 'view']);
+    expect(r).toMatchObject({ duck: true, over: true });
+    expect(r.side).toBeGreaterThan(0.5);
+    expect(r.forward).toBeGreaterThan(0.5);
+    expect(r.back).toBeLessThan(-0.3);
+    expect(r.eye).toBeGreaterThan(0.6);
+    expect(r.eye).toBeLessThan(2);
+  });
+
+  it('puts no button of the gamepad on another one, however the phone is held', async () => {
+    const size = page.viewportSize()!;
+    for (const [width, height] of [[360, 640], [390, 844], [844, 390], [740, 360], [667, 320]]) {
+      await page.setViewportSize({ width, height });
+      const over = await page.evaluate(() => {
+        const t = window.game.touch;
+        for (const b of ['bell', 'torch', 'dance']) t.offer(b, true);
+        const all = [...document.querySelectorAll<HTMLElement>('.pad-btn, #hud button')].filter((e) => e.offsetWidth).map((e) => ({ name: e.id || e.className, r: e.getBoundingClientRect(), pad: e.classList.contains('pad-btn') }));
+        return all.flatMap((a, i) => all.slice(i + 1).filter((b) => {
+          if (!a.pad && !b.pad) return false;
+          const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+          // Two round ones may share a corner of their squares
+          const apart = Math.hypot(a.r.left + a.r.right - b.r.left - b.r.right, a.r.top + a.r.bottom - b.r.top - b.r.bottom) / 2;
+          return w > 1 && h > 1 && !(a.pad && b.pad && apart >= (a.r.width + b.r.width) / 2);
+        }).map((b) => `${a.name} / ${b.name}`));
+      });
+      expect(over, `${width} × ${height}`).toEqual([]);
+    }
+    await page.setViewportSize(size);
+    await page.evaluate("import('/src/settings.ts').then((m) => m.setSettings({ touch: 'off' }))");
+  });
+
   it('can be offered to a villager in the street once they have had their say, and given up', async () => {
     const r = await page.evaluate(() => {
       const g = window.game;

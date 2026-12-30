@@ -1,18 +1,27 @@
 import { findingBody, findingTitle, type FindingKind } from './Report';
+import { SERVER } from '../online/server';
 import { shrink, type Saved } from './SurveyStore';
 
 const AT = '/api/report';
 /** All pictures of one report together; the server takes a little more. */
 const ROOM = 3_900_000;
 
-/** Whether this server can make the issue itself. Pages hosted as plain files cannot. */
-export async function canSend(): Promise<boolean> {
-  try {
-    const r = await fetch(AT, { cache: 'no-store' });
-    return r.ok && ((await r.json()) as { ready?: unknown }).ready === true;
-  } catch {
-    return false;
+/** The server that has said it can. */
+let ready = SERVER.api[0];
+
+/** Whether a server can make the issue itself: the one of the game's own address too, if the other has no token. Pages hosted as plain files cannot. */
+export async function canSend(places = SERVER.api): Promise<boolean> {
+  for (const at of places) {
+    try {
+      const r = await fetch(at + AT, { cache: 'no-store' });
+      if (!r.ok || ((await r.json()) as { ready?: unknown }).ready !== true) continue;
+      ready = at;
+      return true;
+    } catch {
+      // The next one
+    }
   }
+  return false;
 }
 
 /** Pictures as large as fit into one report. */
@@ -32,7 +41,7 @@ export async function sendFinding(f: Saved & { kind: FindingKind }): Promise<{ u
     form.set('title', findingTitle(f));
     form.set('body', findingBody(f, true));
     for (const p of await fitting([...(f.shot ? [f.shot] : []), ...f.photos])) form.append('picture', p, 'picture.jpg');
-    const r = await fetch(AT, { method: 'POST', body: form });
+    const r = await fetch(ready + AT, { method: 'POST', body: form });
     const { url, number } = (await r.json()) as { url?: unknown; number?: unknown };
     return r.ok && typeof url === 'string' && url.startsWith('https://github.com/') ? { url, number: Number(number) } : null;
   } catch {

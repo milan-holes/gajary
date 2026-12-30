@@ -57,7 +57,7 @@ export class Ambulance {
 
   /** Somebody lies on the ground. */
   public call(p: Pedestrian): void {
-    if (p.role === 'officer' || p.child || p.tended || p.robbed || this.waiting.length >= WAITING || this.phase === 'stranded') return;
+    if (p.child || p.tended || p.robbed || this.waiting.length >= WAITING || this.phase === 'stranded') return;
     p.tended = true;
     this.waiting.push(p);
     if (this.phase === 'idle') this.to('called');

@@ -52,6 +52,12 @@ export interface Input {
 }
 export const IDLE: Input = { x: 0, jump: false, duck: false, block: false, press: null };
 
+/** Stick or keys when the player sees through their own eyes: forward goes to the other one, wherever that is, and sideways ducks out of the way. */
+export const throughEyes = (x: number, y: number, towards: number): Pick<Input, 'x' | 'duck'> => {
+  const duck = Math.abs(x) > 0.5 && Math.abs(x) > Math.abs(y);
+  return { duck, x: !duck && Math.abs(y) > 0.25 ? y * towards : 0 };
+};
+
 export interface Duelist {
   x: number;
   y: number;

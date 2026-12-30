@@ -92,7 +92,7 @@ instead of 34. Range, blast and loading time are a **guess**.
 - **Hit:** `explode` in `main.ts`. `VehicleSystem.blast` throws vehicles aside; one that is hit directly or well blows up: `Toss` sends it into the air (light ones turn over and land on the roof), `Wreckage` lets wheels and panels fly and flames and smoke stand over it for 30 and 48 seconds.
   The wreck is replaced after a minute, out of sight. A driver in traffic flies out and lies there. Buildings, the bus and other players stay whole.
 - **People** within 5.5 m fly through the air (`PlayerAndPeds.fling`); who stood within 2.8 m stays dead (`lost`): the ambulance takes them away, and once nobody looks somebody else walks about at their home. The others get up or are fetched. Everyone within earshot scatters,
-  each their own way. Wish of the user of 2026-12-29; no blood. Children only run, animals only take fright, officers get up again.
+  each their own way. Wish of the user of 2026-12-29; no blood. Children only run, animals only take fright. Officers stay down as well since 2026-12-30.
 - **Police:** one star for taking it, two for a shot, three for a hit, four for a police car.
 - Online the others see the tank, but not its turret or its shells.
 

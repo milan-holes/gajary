@@ -2,7 +2,7 @@
 title: "Professional footballer and the league"
 type: architecture
 summary: "Contract with ŠK Gajary, Sunday matches against the real clubs of the VII. liga, training, bench after drinking, and how the real table is fetched."
-updated: 2026-12-29
+updated: 2026-12-30
 tracks: [src/gameplay/league/*.ts, src/gameplay/MatchStaff.ts, api/league.ts, server/league.ts]
 ---
 

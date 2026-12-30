@@ -31,6 +31,7 @@ export interface HudCallbacks {
   /** Places for sale or already bought. */
   estates: () => Estate[];
   findings: () => { x: number; z: number }[];
+  weeds: () => { x: number; z: number }[];
 }
 
 /** The needle of the speedometer: 0 km/h at the lower left, 160 at the lower right. */
@@ -117,6 +118,7 @@ export class HudAndStreetView {
       nav,
       navigate: (goal) => this.cb.onNavigate(goal),
       findings: () => this.cb.findings(),
+      weeds: () => this.cb.weeds(),
       estates: () => this.cb.estates(),
       travel: (x, z, label, yaw) => this.cb.onFastTravel(x, z, label, yaw),
     });

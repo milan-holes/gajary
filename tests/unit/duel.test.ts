@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BLOWS, Duel, FULL, IDLE, POWER, Rival, WINS, type Input, type Told } from '../../src/gameplay/duel/DuelRules';
+import { BLOWS, Duel, FULL, IDLE, POWER, Rival, throughEyes, WINS, type Input, type Told } from '../../src/gameplay/duel/DuelRules';
 
 const DT = 1 / 60;
 const go = (d: Duel, seconds: number, a: Partial<Input> = {}, b: Partial<Input> = {}): Told[] => {
@@ -15,6 +15,17 @@ const started = (gap = 1): Duel => {
   return d;
 };
 const chance = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+describe('through the player\'s own eyes', () => {
+  it('goes forward to the opponent on either side, and ducks sideways', () => {
+    expect(throughEyes(0, 1, 1)).toEqual({ x: 1, duck: false });
+    expect(throughEyes(0, 1, -1)).toEqual({ x: -1, duck: false });
+    expect(throughEyes(0, -1, 1)).toEqual({ x: -1, duck: false });
+    for (const x of [-1, 1]) expect(throughEyes(x, 0.3, 1)).toEqual({ x: 0, duck: true });
+    // A thumb is never quite straight
+    expect(throughEyes(0.55, 0.8, 1)).toEqual({ x: 0.8, duck: false });
+  });
+});
 
 describe('a fair fight', () => {
   it('begins at the gong and not before', () => {

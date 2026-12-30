@@ -1,7 +1,10 @@
 import { picture, rich } from './Rich';
 import { tr } from '../i18n';
-import { FINDING_KINDS, findingUrl, pictureNames, type FindingKind, type FindingPlace } from './Report';
+import { getGoogleMapsApiKey } from '../config/mapsKey';
+import { setSettings, settings } from '../settings';
+import { COLOURS, FACTS, FINDING_KINDS, findingUrl, pictureNames, type Facts, type FindingKind, type FindingPlace } from './Report';
 import { canSend, sendFinding } from './ReportSender';
+import { frameUrl, mapsUrl, refine } from './StreetView';
 import { shrink, store, type Saved } from './SurveyStore';
 
 export interface SurveyHost {
@@ -23,11 +26,16 @@ export class Survey {
   public marks: { x: number; z: number }[] = [];
   private readonly root = document.getElementById('survey-modal')!;
   private readonly body = document.getElementById('survey-body')!;
+  /** The window in three parts: the frame with the real street stays in the page while the rest is drawn anew, or it would load again each time. */
+  private readonly game = document.createElement('div');
+  private readonly street = document.createElement('div');
+  private readonly rest = document.createElement('div');
   private picture: HTMLCanvasElement | null = null;
   private place: FindingPlace | null = null;
   private pin: { u: number; v: number } | null = null;
   private kind: FindingKind = 'shape';
   private text = '';
+  private facts: Facts = {};
   private photos: Blob[] = [];
   private links: string[] = [];
   /** The server makes the issue, pictures included; otherwise GitHub's form opens. */
@@ -38,6 +46,10 @@ export class Survey {
 
   constructor(private readonly host: SurveyHost) {
     document.getElementById('btn-close-survey')!.addEventListener('click', () => this.close());
+    const pair = document.createElement('div');
+    [pair.className, this.street.id] = ['survey-pair', 'survey-street'];
+    pair.append(this.game, this.street);
+    this.body.replaceChildren(pair, this.rest);
     this.root.addEventListener('click', (e) => e.target === this.root && this.close());
     void this.remember();
   }
@@ -56,8 +68,8 @@ export class Survey {
   public open(): void {
     document.exitPointerLock?.();
     this.picture = this.host.shot();
-    this.aim(0.5, 0.5);
     this.root.classList.remove('hidden');
+    this.aim(0.5, 0.5);
     this.news = null;
     this.draw();
     void canSend().then((yes) => {
@@ -70,6 +82,7 @@ export class Survey {
   public close(): void {
     this.root.classList.add('hidden');
     this.forget();
+    this.street.replaceChildren();
     this.host.closed();
   }
 
@@ -80,7 +93,40 @@ export class Survey {
 
   private aim(u: number, v: number): void {
     this.pin = { u, v };
-    this.place = this.host.spot(u, v);
+    this.go(this.host.spot(u, v));
+  }
+
+  private go(place: FindingPlace): void {
+    this.place = place;
+    if (this.isOpen()) this.show();
+  }
+
+  /** The real place beside the one of the game: Google's own frame, aimed from the street at the spot. */
+  private show(): void {
+    const { place, street } = this, key = getGoogleMapsApiKey(), live = settings.surveyStreet && key !== '', look = place?.look;
+    if (!place || !look) return street.replaceChildren();
+    const link = this.node('a', { id: 'survey-maps', href: mapsUrl(look), target: '_blank', rel: 'noopener', textContent: tr('Otvoriť v Google Maps', 'Open in Google Maps') });
+    const line = this.node('p', { className: 'app-line' }, link);
+    if (key) {
+      const flip = this.node('button', { id: 'survey-live', type: 'button', className: 'mini-btn', textContent: live ? tr('Skryť Street View', 'Hide Street View') : tr('Ukázať skutočnosť (Street View)', 'Show reality (Street View)') });
+      flip.setAttribute('aria-pressed', String(live));
+      flip.addEventListener('click', () => {
+        setSettings({ surveyStreet: !live });
+        this.show();
+      });
+      line.prepend(flip, ' ');
+    } else line.append(this.node('span', { className: 'hint', textContent: ` ${tr('Priamo tu sa ukáže po vložení kľúča Google Maps: okno Street View [V], záložka s kľúčom.', 'It shows right here once there is a Google Maps key: Street View window [V], tab with the key.')}` }));
+    if (!live) return street.replaceChildren(line);
+    const frame = this.node('iframe', { id: 'survey-frame', title: 'Google Street View', allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin' });
+    street.replaceChildren(frame, line);
+    void refine(key, look, place).then((better) => {
+      // Aimed at something else meanwhile
+      if (this.place !== place || !frame.isConnected) return;
+      place.look = better;
+      link.href = mapsUrl(better);
+      if (better.date) line.append(` • ${tr('snímka', 'picture of')} ${better.date}`);
+      frame.src = frameUrl(key, better);
+    });
   }
 
   private node<K extends keyof HTMLElementTagNameMap>(tag: K, set: Partial<HTMLElementTagNameMap[K]>, ...inside: (Node | string)[]): HTMLElementTagNameMap[K] {
@@ -134,6 +180,9 @@ export class Survey {
     text.setAttribute('aria-label', tr('Podrobnosti', 'Details'));
     text.addEventListener('input', () => (this.text = text.value));
 
+    const facts = this.node('div', { id: 'survey-facts' });
+    if (this.kind === 'shape' || this.kind === 'look') facts.append(...this.factRows());
+
     const files = this.node('input', { type: 'file', id: 'survey-files', accept: 'image/*', multiple: true, className: 'hidden' });
     files.addEventListener('change', () => void this.add([...(files.files ?? [])]));
     const photos = this.node('div', { className: 'survey-photos' });
@@ -153,19 +202,50 @@ export class Survey {
     const news = this.node('p', { id: 'survey-news', className: 'app-line' }, this.news?.text ?? '');
     news.setAttribute('role', 'status');
     if (this.news?.url) news.append(' ', this.node('a', { href: this.news.url, target: '_blank', rel: 'noopener', textContent: this.news.url.replace('https://github.com/', '') }));
-    this.body.replaceChildren(
-      this.node('p', { className: 'app-line', textContent: tr('Ťukni do obrázka presne na to, čo nesedí.', 'Tap in the picture exactly on what is wrong.') }), view, where,
+    this.game.replaceChildren(view, this.node('p', { className: 'app-line', textContent: tr('Ťukni do obrázka presne na to, čo nesedí.', 'Tap in the picture exactly on what is wrong.') }));
+    this.rest.replaceChildren(
+      where,
       button('survey-here', tr('Radšej miesto, kde stojím', 'Use the place where I stand instead'), () => {
         this.pin = null;
-        this.place = this.host.stand();
+        this.go(this.host.stand());
         this.draw();
       }),
-      this.node('h4', { textContent: tr('Čo nesedí', 'What is wrong') }), kinds, text, photos, files,
+      this.node('h4', { textContent: tr('Čo nesedí', 'What is wrong') }), kinds, facts, text, photos, files,
       this.node('p', { className: 'hint', textContent: tr('Na obrázkoch nech nie sú ľudia ani značky áut.', 'Please no people or number plates in the pictures.') }),
       button('survey-save', tr('Uložiť miesto', 'Save the place'), () => void this.save(false), 'wide'),
       send, ...(this.direct ? [this.node('p', { className: 'hint', textContent: tr('Hlásenie aj s obrázkami bude na GitHube verejné.', 'The report and its pictures will be public on GitHub.') })] : []), news, list,
     );
     void this.saved(list, button);
+  }
+
+  /** What needs no words: number of floors, roof, door, garage, colours. */
+  private factRows(): HTMLElement[] {
+    const pick = (id: keyof Facts, v: string) => {
+      if (this.facts[id] === v) delete this.facts[id];
+      else this.facts[id] = v;
+      this.draw();
+    };
+    const rows = FACTS.map(([id, sk, en, options]) => {
+      const pills = this.node('span', { className: 'set-pills' });
+      for (const [v, a, b] of options) {
+        const on = this.facts[id] === v, one = this.node('button', { type: 'button', className: on ? 'on' : '', textContent: tr(a, b) });
+        one.dataset.fact = `${id}-${v}`;
+        one.setAttribute('aria-pressed', String(on));
+        one.addEventListener('click', () => pick(id, v));
+        pills.append(one);
+      }
+      return this.node('div', { className: 'survey-fact' }, this.node('span', { textContent: tr(sk, en) }), pills);
+    });
+    for (const [id, sk, en] of COLOURS) {
+      const now = this.facts[id], c = this.node('input', { type: 'color', id: `survey-${id}`, value: now ?? '#d8cdb4' });
+      c.addEventListener('change', () => {
+        this.facts[id] = c.value;
+        this.draw();
+      });
+      const row = this.node('label', { className: 'survey-fact' }, this.node('span', { textContent: tr(sk, en) }), c, this.node('small', { textContent: now ?? tr('nevybraná', 'not chosen') }));
+      rows.push(row as HTMLElement as HTMLDivElement);
+    }
+    return rows;
   }
 
   /** The picture with a ring round the place. */
@@ -203,7 +283,7 @@ export class Survey {
     const c = document.createElement('canvas');
     [c.width, c.height] = [picture.width, picture.height];
     this.marked(c);
-    const id = Date.now(), finding: Saved = { ...place, id, made: new Date(id).toISOString(), kind: this.kind, text: this.text.trim(), sent: false, pictures: this.photos.length + 1, photos: this.photos, shot: null };
+    const id = Date.now(), finding: Saved = { ...place, id, made: new Date(id).toISOString(), kind: this.kind, text: this.text.trim(), facts: { ...(this.kind === 'shape' || this.kind === 'look' ? this.facts : {}) }, sent: false, pictures: this.photos.length + 1, photos: this.photos, shot: null };
     // Before anything is waited for, or the browser takes the new window for an advertisement
     if (send && !direct) this.issue(finding);
     finding.shot = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/jpeg', 0.86));
@@ -213,7 +293,7 @@ export class Survey {
       return this.host.said(tr('NEULOŽENÉ', 'NOT SAVED'), tr('Prehliadač nedovolí ukladať.', 'The browser does not allow storing.'));
     }
     if (send && !direct) this.hand(finding);
-    [this.photos, this.text] = [[], ''];
+    [this.photos, this.text, this.facts] = [[], '', {}];
     this.news = { text: `${tr('Uložené', 'Saved')}: ${finding.address || finding.street}` };
     if (direct) return this.post(finding);
     if (this.isOpen()) this.draw();
