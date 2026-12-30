@@ -2,7 +2,7 @@
 title: "Vehicles"
 type: architecture
 summary: "Vehicle kinds, models near and far, traffic and overtaking, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the tank, boats, autocross cars, vintage cars, taxis, the view from the driver's seat, and how parked vehicles are placed."
-updated: 2026-12-29
+updated: 2026-12-30
 tracks: [src/entities/VehicleSystem.ts, src/entities/RoadNet.ts, src/entities/Overtaking.ts, src/entities/VehicleModels.ts, src/entities/ParkedFleet.ts, src/entities/Riders.ts, src/entities/Cockpit.ts, src/entities/Tank.ts, src/gameplay/Cannon.ts, src/entities/Damage.ts, src/gameplay/Taxi.ts, src/gameplay/Carjack.ts, src/entities/Wreckage.ts]
 ---
 
@@ -119,17 +119,19 @@ Wishes of the user of 2026-12-28.
 
 ## The driver's seat
 
-In the [first-person view](runtime.md#views) `Cockpit` adds a dashboard and a steering wheel to the vehicle, leaves out its tinted glass and gives the place of the eyes. Tractor, fire engine and bus have no modelled inside, so there the
-eyes are at the very front. All of it is invented.
+In the [first-person view](runtime.md#views) `Cockpit` adds a dashboard and a steering wheel to the vehicle, leaves out its tinted glass and gives the place of the eyes. Fire engine and bus have no modelled inside, so there the
+eyes are at the very front; the tractor has a wheel of its own. All of it is invented.
 
 ## Parking
 
 A place is used only if a vehicle fits: no wall, not on the carriageway, not in a room (`world.roomAt`), not in a garden closed by a
 hedge, not in a service zone, not among the [ramps](skate-and-drone.md#on-wheels). `RACKS` lists where bicycles, scooters and mopeds lean; `SEEN` holds two cars seen in
-[street pictures](../sources/street-view.md), a dark Golf on Na Riadku and a white Rifter on Hlavná; `SEEN_ON_DRIVES` three on the driveways of 1. mája. Police cars with flashing beacons stand at the [roadblocks](world-building.md#roadblocks). A green tractor waits by the [fields](../places/home-market-fields.md#fields), a red one by the bunker. The rest is a **guess**.
+[street pictures](../sources/street-view.md), a dark Golf on Na Riadku and a white Rifter on Hlavná; `SEEN_ON_DRIVES` three on the driveways of 1. mája. Police cars with flashing beacons stand at the [roadblocks](world-building.md#roadblocks). A blue tractor waits by the [fields](../places/home-market-fields.md#fields), a red one by the bunker. The rest is a **guess**.
 
 Until 2026-12-29 the rest stood on the verge along the streets: 142 of 193 on grass, 37 touching a footpath, 5 in a wall; the user found them in parks, walls and on pavements. Now they stand in driveways, behind real gates of the
 [plot fences](../data/plot-fences.md) that are left open (`Gate.host`), and in the car parks of OSM. Five still touch the edge of a footpath with a corner. Which houses have a car is a **guess**.
+
+Who sits in them, how they honk and get out, the models of the tractors and the place of the fire engine: [Drivers, tractors and fire engine](drivers.md).
 
 A bin lorry (`garbage`) waits near the fire station, for the [dustman](jobs.md#dustman) or a thief.
 The [ambulance](../places/village-days.md#ambulance) (`ambulance`, body `transporter`) exists only while it is called; its blue light flashes under way.

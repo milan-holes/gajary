@@ -2,7 +2,7 @@
 title: "World building"
 type: architecture
 summary: "How map data becomes roads, houses, fences, signs and colliders; which file draws what; how collisions and floors work."
-updated: 2026-12-29
+updated: 2026-12-30
 tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, src/world/HeroLandmarks.ts, src/world/StreetDetails.ts, src/world/Fences.ts, src/world/PlotFences.ts, src/world/Hedge.ts, src/world/RoadSigns.ts, src/world/Kit.ts, src/world/Decorations.ts, src/world/HouseDetails.ts, src/world/Ponds.ts, src/world/SeenPlaces.ts, src/textures.ts, src/world/RoadBlocks.ts, src/world/SeenHouses.ts, src/world/Water.ts, src/world/Church.ts, src/world/TownHall.ts, src/world/Lettering.ts]
 ---
 
@@ -75,7 +75,7 @@ lanes one of each, field tracks only a barrier. They are invented. Roads that go
 
 ## Collisions and floors
 
-- `colliders` are outlines in a 12 m grid. `resolveCircleCollision(x, z, radius, height)` pushes a circle out of them.
+- `colliders` are outlines in a 12 m grid. `resolveCircleCollision(x, z, radius, height)` pushes a circle out of them. A `hole` in one is left free, for the [flat](../places/home-market-fields.md#flat) inside a block.
 - A jump clears what it really gets over: things up to 0.3 m above the soles, in practice low garden fences (1.25 m). Higher ones are
   [climbed](people-and-play.md#climbing). Things lower than 0.4 m stop wheels but not feet.
 - `Paving` reads every flat surface up to 32 cm from the finished scenery before it is baked. `pavingHeight(x, z)` is what vehicles stand on, 5 cm (the aerial photo) where nothing is paved.

@@ -1,12 +1,12 @@
 ---
-title: "Lunch, mass, barber, candles, snow, ambulance"
+title: "Lunch, mass, confession, barber, candles, snow, ambulance"
 type: place
-summary: "Lessons and lunch at the school, Sunday mass, FUČO Barber Studio with haircuts, candles and flowers on graves, the torch, snowballs and snowmen, and the ambulance: when, where, how it works, what is invented."
-updated: 2026-12-29
-tracks: [src/world/Fuco.ts, src/gameplay/daily/Lessons.ts, src/gameplay/daily/Canteen.ts, src/gameplay/daily/CanteenRules.ts, src/gameplay/daily/Mass.ts, src/gameplay/daily/Barber.ts, src/entities/Haircuts.ts, src/gameplay/outdoors/*.ts, src/entities/Torch.ts, src/gameplay/Ambulance.ts, src/gameplay/AmbulanceRules.ts]
+summary: "Lessons and lunch at the school, Sunday mass, confession, FUČO Barber Studio with haircuts, candles and flowers on graves, the torch, snowballs and snowmen, and the ambulance: when, where, how it works, what is invented."
+updated: 2026-12-30
+tracks: [src/world/Fuco.ts, src/gameplay/daily/Lessons.ts, src/gameplay/daily/Canteen.ts, src/gameplay/daily/CanteenRules.ts, src/gameplay/daily/Mass.ts, src/gameplay/daily/Confession.ts, src/gameplay/daily/Barber.ts, src/entities/Haircuts.ts, src/gameplay/outdoors/*.ts, src/entities/Torch.ts, src/gameplay/Ambulance.ts, src/gameplay/AmbulanceRules.ts]
 ---
 
-# Lunch, mass, barber, candles, snow, ambulance
+# Lunch, mass, confession, barber, candles, snow, ambulance
 
 Wishes of the user of 2026-12-29. Whatever is not marked otherwise is **invented**.
 
@@ -15,6 +15,7 @@ Wishes of the user of 2026-12-29. Whatever is not marked otherwise is **invented
 | Lessons: children at the desks, a teacher at the blackboard; F sits down at a spare desk | Weekdays 8:00 to 14:30 | Five classrooms of the [school](school.md) |
 | Lunch, €2: two dishes a day, soup, one second helping free, three lunches a day at most | Weekdays 10:30 to 14:30 | Hatch of the canteen; left half dish 1, right half dish 2; eaten at a table |
 | Mass: seven couples, a priest, organ and bells | Sunday 10:00 to 11:00, on the way from 9:00 or so | [Church](enterable-buildings.md#the-church) |
+| Confession | 7:00 to 20:00, not around Sunday mass | Confessional in the church |
 | Barber | 9:00 to 18:00, not on Sunday | Skuteckého, house 69872383 |
 | Candle €1, flowers €3 | Always | Any of the 1,186 [graves](cemetery.md) |
 | Snowballs and snowmen | While snow lies | Everywhere outside |
@@ -28,6 +29,11 @@ Wishes of the user of 2026-12-29. Whatever is not marked otherwise is **invented
 
 `waysToChurch` takes houses around with a walk of 35 to 175 m along the streets, `onTheWay` says for every hour where a couple is, so the clock can be moved freely. The hour of the real mass was not found: 10:00 is a **guess**.
 Staying to the end is a good [deed](../architecture/reputation.md), once a Sunday. No real priest is meant.
+
+## Confession
+
+Wish of the user of 2026-12-30. A priest in a cassock walks about in the church and goes behind the curtain when the player kneels down (F). Space owns up to three sins: what the player has really done that day (`sinned`), filled up with small ones, by turns (`conscience`). Then
+repentance and a short prayer. `absolve` takes away the police stars, all bad reputation, everybody's grudges and gives full health; a good reputation stays as it was. Priest, hours and words are **invented**, no real priest is meant, and the jokes are about the player, not about faith.
 
 ## FUČO Barber Studio
 

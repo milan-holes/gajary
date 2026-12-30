@@ -11,6 +11,8 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-30, drivers, flat, confession, disco:** people seen [at the wheel](architecture/drivers.md), who honk, shout, point and get out to fight whoever stands in the road; people fall when one runs into them; telephones and video calls; granny holds her back; a red Zetor or
+  blue New Holland; the fire engine out of the wall; a [flat](places/home-market-fields.md#flat) near the community hall; [confession](places/village-days.md#confession) that wipes out sins; a [disco with a DJ](places/traditions.md#disco-at-hody) in the night of Hody.
 - **2026-12-30, analytics on by default:** [Google Analytics](architecture/online.md#google-analytics) counts everybody who does not switch it off. Replaces the rule of 2026-12-25 that asked first.
 - **2026-12-29, online play on a server of its own:** the user wants a step-by-step guide for switching on playing with others and the game in Docker, so that it can be deployed anywhere: [Online server](guides/online-server.md). Until that server runs, the game on Vercel stays without online play.
 - **2026-12-29, tank and stealing:** a [shell](architecture/vehicles.md#the-tank) has to blow up cars and kill or scatter people; before that everybody got up again. When stealing one wants to see how the [driver is thrown out](architecture/vehicles.md#throwing-the-driver-out). Children and animals stay unharmed (our choice).

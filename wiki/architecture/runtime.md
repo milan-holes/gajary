@@ -2,7 +2,7 @@
 title: "Runtime and main loop"
 type: architecture
 summary: "How the page starts, what main.ts owns, the frame loop, keys, saving of settings, and names the test harness relies on."
-updated: 2026-12-29
+updated: 2026-12-30
 tracks: [src/main.ts, src/vite-env.d.ts, vite.config.ts, src/config/mapsKey.ts, src/places.ts]
 ---
 
@@ -47,7 +47,7 @@ While the [drone](skate-and-drone.md#the-drone) flies the camera is in it (`bag.
   second time. Geometry is not kept in main memory, so it cannot be restored.
 - `command(code)` is the one entry for actions; keyboard and [touch buttons](interface.md) both use it.
 - `playerPeds.state` is the player's position; `activeVehicle` and `riding` say whether they drive or sit in the bus.
-- `src/places.ts` lists the starting places and the fast-travel places; [a test](../guides/testing.md) checks that each lies on free ground. The own house is offered as a starting place only once it is bought (setting `house`). `BLACKOUT_BENCH` is where one wakes up without a house.
+- `src/places.ts` lists the starting places and the fast-travel places; [a test](../guides/testing.md) checks that each lies on free ground. House and flat are offered as starting places only once they are bought (settings `house`, `flat`). `BLACKOUT_BENCH` is where one wakes up without a house.
 - F does the nearest thing: sign up for the match, wake a sleeper, [a gate, a beer or a minigame](minigames.md), [skates or somebody to talk to](winter-and-night.md), take a vehicle. While the player sleeps, lies or watches television (`home.busy`) F belongs to the house alone, and Space changes the station. Q strikes, or passes the ball when one has it. With a ball or puck Space winds up and shoots when it is let go (`windUp`).
 - `keepOrder` runs the [police](people-and-play.md#arrest), `runDown` lets vehicles hit the player, `capsize` handles a vehicle in the water. After a blow `hitStop` slows the clock for some hundredths of a second and `shake` moves the camera, not when the player prefers less motion.
 - All settings are saved in the browser, also starting place, radio, aerial photo, camera distance, best results and whether to play [online](online.md). Since 2026-12-27 also money, crowns, the mission on offer and the [reputation](reputation.md#what-is-kept).

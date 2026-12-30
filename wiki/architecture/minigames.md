@@ -2,7 +2,7 @@
 title: "Minigames, beer, gates and gossipers"
 type: architecture
 summary: "Last beer standing, Need for Tractor, autocross, drinking and blurred vision, gates that open, doorbells, and the old ladies on the benches."
-updated: 2026-12-29
+updated: 2026-12-30
 tracks: [src/gameplay/Activities.ts, src/gameplay/Beer.ts, src/gameplay/BeerRules.ts, src/gameplay/Drinking.ts, src/gameplay/Doorbells.ts, src/gameplay/Race.ts, src/gameplay/RaceRules.ts, src/entities/Gossips.ts, src/entities/GossipTales.ts, src/world/Gates.ts, src/ui/GamePanel.ts]
 ---
 
@@ -36,7 +36,7 @@ Beer costs €2 at the bar of Matelko and at the door of the Fabiš pub; [U Čer
 borovička, and falls by 0.4 in 55 seconds; Kofola and food take a little off. From 0.7 the picture blurs (a CSS filter on the canvas) and sways, walking and steering drift; from 2.3 the game warns. At 3.1 the player turns into
 a [chimpanzee](people-and-play.md#the-players-character) (wish of the user of 2026-12-28; in Slovak whoever is drunk "has an ape"), for one hour of the game, 60 seconds of ours (`APE_TIME`). Then, or at once with another glass too many, they pass out: out of the vehicle
 (`Host.alight`; it waits for the end of a match, an arrest or a minigame) and into the dark (`Home.blackout`). Others online go on seeing the human. Seven hours later the
-player, human again, wakes in their own bed, or without a [house](../places/home-market-fields.md) on a bench in front of the church (a real one from the map, `BLACKOUT_BENCH`; a table invented for it was taken away on the user's wish, 2026-12-27), and up to €20 are gone. Driving above 0.4, so from the second beer on, costs a star if a
+player, human again, wakes in their own bed, or without a [house or flat](../places/home-market-fields.md) on a bench in front of the church (a real one from the map, `BLACKOUT_BENCH`; a table invented for it was taken away on the user's wish, 2026-12-27), and up to €20 are gone. Driving above 0.4, so from the second beer on, costs a star if a
 police car is within 38 m. With "reduce motion" on the device nothing sways.
 
 ## Gates

@@ -2,8 +2,8 @@
 title: "Traditions of the village"
 type: place
 summary: "The ten customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented."
-updated: 2026-12-29
-tracks: [src/entities/Moves.ts, src/gameplay/Calendar.ts, src/gameplay/feasts/Feasts.ts, src/gameplay/feasts/Scene.ts, src/gameplay/feasts/Podium.ts, src/gameplay/feasts/Easter.ts, src/gameplay/feasts/Maypole.ts, src/gameplay/feasts/Hody.ts, src/gameplay/feasts/Ficak.ts, src/gameplay/feasts/StrongRules.ts, src/gameplay/feasts/Strongmen.ts, src/gameplay/feasts/Halloween.ts, src/gameplay/feasts/Silvester.ts, src/gameplay/feasts/Basa.ts, src/gameplay/feasts/Props.ts, src/gameplay/Rides.ts, src/gameplay/CoasterRules.ts, src/entities/RideModels.ts, src/world/Fair.ts, src/entities/Masks.ts, src/entities/Fireworks.ts, src/entities/Kroj.ts, src/entities/Veterans.ts, src/gameplay/RideRules.ts]
+updated: 2026-12-30
+tracks: [src/entities/Moves.ts, src/gameplay/Calendar.ts, src/gameplay/daily/Disko.ts, src/gameplay/feasts/Feasts.ts, src/gameplay/feasts/Scene.ts, src/gameplay/feasts/Podium.ts, src/gameplay/feasts/Easter.ts, src/gameplay/feasts/Maypole.ts, src/gameplay/feasts/Hody.ts, src/gameplay/feasts/Ficak.ts, src/gameplay/feasts/StrongRules.ts, src/gameplay/feasts/Strongmen.ts, src/gameplay/feasts/Halloween.ts, src/gameplay/feasts/Silvester.ts, src/gameplay/feasts/Basa.ts, src/gameplay/feasts/Props.ts, src/gameplay/Rides.ts, src/gameplay/CoasterRules.ts, src/entities/RideModels.ts, src/world/Fair.ts, src/entities/Masks.ts, src/entities/Fireworks.ts, src/entities/Kroj.ts, src/entities/Veterans.ts, src/gameplay/RideRules.ts]
 ---
 
 # Traditions of the village
@@ -56,6 +56,11 @@ The lanterns take their turn among the lights of the street lamps, so no light i
 `Silvester.ts`. The only feast that goes on past midnight: `to` is 25.5, and `feastAt` counts its hours on from 24. Rockets go up all evening over gardens around the hall, people count the last ten seconds, and from 0:00 to about 0:50 the sky
 is full. The player can light six rockets for €5. `Fireworks.ts` draws each rocket in one draw call, at most 26 at once; bangs come later than the light, by the speed of sound. Whoever has asked the system for less motion gets
 a fifth of the flashes on the village.
+
+## Disco at Hody
+
+Wish of the user of 2026-12-30. In the night of Hody the [ballroom](enterable-buildings.md) has a disco from 20:00 to 2:00 (`DISCO`, `discoOn`) in place of the usual dance. DJ KOMBAJN, bouncer, ten dancers, lights and prices are **invented**; the three
+tunes are our own and are played by the synthesizer of the [podium](#the-podium). F at the desk asks for another tune (€2). F on the floor starts the dance of `Knacks.ts`; a good one makes the player king or queen of the floor, €20, once a night.
 
 ## Rides on Templ
 
