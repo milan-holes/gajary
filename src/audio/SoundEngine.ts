@@ -286,6 +286,12 @@ export class SoundEngine {
     else this.play('splash', { volume: Math.min(0.9, 0.55 * volume), spread: 0.12 });
   }
 
+  /** A spray can: the ball rattles in it, or the paint comes out. */
+  public playSpray(shake: boolean): void {
+    if (shake) for (let i = 0; i < 5; i++) this.play('ratchet', { volume: 0.3, rate: 0.8, after: i * 0.09, spread: 0.2, echo: 0 });
+    else this.hiss(0.09, 0.4, 5200, 4300);
+  }
+
   /** Line running off the reel. */
   public playReel(): void {
     for (let i = 0; i < 7; i++) this.play('ratchet', { volume: 0.16, rate: 1.5, after: i * 0.045, spread: 0.08, echo: 0 });

@@ -1,12 +1,12 @@
 ---
-title: "Lunch, mass, confession, barber, candles, snow, ambulance"
+title: "Lunch, mass, confession, barber, candles, tags, snow, ambulance"
 type: place
-summary: "Lessons and lunch at the school, Sunday mass, confession, FUČO Barber Studio with haircuts, candles and flowers on graves, the torch, snowballs and snowmen, and the ambulance: when, where, how it works, what is invented."
+summary: "Lessons and lunch at the school, Sunday mass, confession, FUČO Barber Studio with haircuts, candles and flowers on graves, the torch, tags sprayed on walls, snowballs and snowmen, and the ambulance: when, where, how it works, what is invented."
 updated: 2026-12-30
 tracks: [src/world/Fuco.ts, src/gameplay/daily/Lessons.ts, src/gameplay/daily/Canteen.ts, src/gameplay/daily/CanteenRules.ts, src/gameplay/daily/Mass.ts, src/gameplay/daily/Confession.ts, src/gameplay/daily/Barber.ts, src/entities/Haircuts.ts, src/gameplay/outdoors/*.ts, src/entities/Torch.ts, src/gameplay/Ambulance.ts, src/gameplay/AmbulanceRules.ts]
 ---
 
-# Lunch, mass, confession, barber, candles, snow, ambulance
+# Lunch, mass, confession, barber, candles, tags, snow, ambulance
 
 Wishes of the user of 2026-12-29. Whatever is not marked otherwise is **invented**.
 
@@ -51,13 +51,20 @@ The grocery at this place (`Krtek` in OpenStreetMap) is gone (the user). Three S
 
 A candle burns for two days of the game, flowers last five (`graves` in the settings, by number of the grave). The stones stay without names. H switches the torch on; there is one beam, a light of `DayNight`, and it is put away when both hands are needed.
 
+## Tags on walls
+
+Wish of the user of 2026-12-30. The spray cans are in the backpack: six words, four pictures or own words of 14 characters, in seven colours; the comma key sprays the chosen one again. `wallAt` finds the place on the outline of the building one looks at, 1.35 m high; on the church and the chapels the game refuses.
+A tag **stays**: `tags` in the settings, the newest 60. It lies on this player's walls only; others online do not see it, which also keeps strangers' words off everybody's screen. Drawn within 130 m, one sheet for each word and colour. The words are Slovak in both languages, being signs in the village.
+
+Whoever has seen it (`sees`: within 24 m, 12 at night, looking that way, no building between; closer than 4 m one hears the can) shouts and dials for 3.4 s, then there is a star. Knocked down before that, they do not get through. An officer who sees it needs no telephone: two stars. Nobody about, nothing happens. Fences do not hide the player.
+
 ## Snow
 
 F picks up six snowballs, Q or the left mouse button throws at whoever is in front; people throw back, complain or, when they have had enough, get angry; nobody is hurt. Further F rolls a snowman in five stages. Snowmen are kept until the ground is bare. Rules without drawing: `SnowRules.ts`.
 
 ## Ambulance
 
-`PlayerAndPeds.onDown` reports whom the player has knocked down with fists, a gun or a vehicle; not police officers and children (who cannot be hit). They then lie until help comes (`tended`). Whoever a [shell](../architecture/vehicles.md#the-tank) has killed is fetched as well, but does not come back.
+`PlayerAndPeds.onDown` reports whom the player has knocked down with fists, a gun or a vehicle; not children (who cannot be hit). Police officers are fetched as well. They then lie until help comes (`tended`). Whoever a [shell](../architecture/vehicles.md#the-tank) has killed is fetched as well, but does not come back.
 
 - The car enters from the nearer end of the village, 230 m before the patient at most and never in sight. That it comes from Malacky, its crew and its livery are a **guess**; the lettering is our own, 155 is the real number.
 - It drives on the line of `Routes` (`lineOf` looks at it from two points a wheelbase apart, which rounds the corners), passes slower vehicles, and stops for the player.

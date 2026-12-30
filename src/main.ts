@@ -65,6 +65,7 @@ import { type Hint, type Icon } from './ui/Icons';
 import { CalendarPanel } from './ui/CalendarPanel';
 import { daysUntil, feastNow, feastOn, type Feast } from './gameplay/Calendar';
 import { News } from './ui/News';
+import { Tags } from './gameplay/outdoors/Tags';
 import { Backpack } from './gameplay/Backpack';
 import { Activities } from './gameplay/Activities';
 import { MOVES, type Move } from './gameplay/Fight';
@@ -76,8 +77,8 @@ import { bindAnalytics, track } from './analytics';
 import { drawIcons } from './ui/Rich';
 import { bindReports, type FindingPlace } from './ui/Report';
 import { Survey } from './ui/Survey';
-import { Navigator, type Goal } from './gameplay/Navigator';
 import { lookFrom } from './ui/StreetView';
+import { Navigator, type Goal } from './gameplay/Navigator';
 import { tr, translatePage, type Lang } from './i18n';
 import { CLINIC, SPAWNS } from './places';
 import { MARKET } from './gameplay/MarketRules';
@@ -142,6 +143,7 @@ class GtaGajaryGame {
   private activities!: Activities;
   /** Skateboard, roller skates and drone. */
   private bag!: Backpack;
+  private tags!: Tags;
   private online = new OnlinePlay();
   /** Cards, chess and invitations; and the friends who play along. */
   private tables!: TableWindow;
@@ -561,9 +563,9 @@ class GtaGajaryGame {
         onFastTravel: (x, z, label, yaw) => this.fastTravel(x, z, label, yaw),
         onNavigate: (goal) => this.navigate(goal),
         findings: () => (settings.survey ? this.survey.marks : []),
+        weeds: () => this.jobs.weeds.marks,
       });
 
-        weeds: () => this.jobs.weeds.marks,
       this.realityCheck = new RealityCheckOverlay(mapData.meta, (target) => {
         this.cameraSnapTarget = target;
         if (target) {
@@ -1361,6 +1363,8 @@ class GtaGajaryGame {
       else this.stopMission();
     } else if (code === 'KeyU') {
       if (!this.activeVehicle && !this.riding) this.activities.ring(this.playerPeds.state.x, this.playerPeds.state.z);
+    } else if (code === 'Comma') {
+      if (this.unbound && !this.bag.busy) this.tags.spray();
     } else if (code === 'Period') {
       this.dance();
     } else if (code === 'Enter') {
@@ -1735,6 +1739,16 @@ class GtaGajaryGame {
   private packBag(): Backpack {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const game = this, { sound } = this;
+    this.tags = new Tags(this.world, this.playerPeds, this.tables, {
+      get wantedLevel() { return game.wantedLevel; },
+      get night() { return game.dayNight.night; },
+      get yaw() { return game.cameraYaw; },
+      addWanted: (stars) => this.addWanted(stars),
+      banner: (title, text, ms) => this.hud.showBanner(title, text, ms),
+      sound: (what) => ({ shake: () => sound.playSpray(true), spray: () => sound.playSpray(false), beep: () => sound.playBeep(false) })[what](),
+      track,
+    });
+    this.scene.add(this.tags.group);
     const bag = new Backpack(this.world, this.playerPeds, this.tables, {
       earn: (euros) => (this.cash += euros),
       banner: (title, text, ms) => this.hud.showBanner(title, text, ms),
@@ -1763,6 +1777,7 @@ class GtaGajaryGame {
         id: 'torch', icon: 'torch', key: 'H', name: tr('Baterka', 'Torch'), what: tr('Po zotmení, keď obec šetrí na lampách.', 'For after dark, when the municipality saves on street lamps.'),
         button: this.torch.on ? tr('Zhasnúť', 'Switch off') : tr('Zasvietiť', 'Switch on'), use: () => this.switchTorch(),
       },
+      { id: 'spray', icon: 'spray', key: ',', name: tr('Spreje', 'Spray cans'), what: tr('Tvoj podpis na stene ostane navždy. Svedkovia tiež.', 'Your name stays on the wall for ever. So do the witnesses.'), button: tr('Vybrať nápis', 'Choose a tag'), use: () => this.tables.open(this.tags) },
       { id: 'dance', icon: 'dance', key: '.', name: tr('Tanec', 'Dance'), what: tr('Zakaždým iný. Dedina sa zabaví, ty sa zapotíš.', 'A different one each time. The village has fun, you work up a sweat.'), button: tr('Zatancovať', 'Dance'), use: () => this.dance() },
       ...(this.playerPeds.figure.style.tank ? [{ id: 'flex', icon: 'muscle', key: '', name: 'Biceps', what: tr('Dva kusy. Nosíš ich stále so sebou.', 'Two of them. You carry them everywhere.'), button: tr('Ukázať', 'Show off'), use: () => void this.playerPeds.flex() }] : []),
     ]);
@@ -2123,6 +2138,7 @@ class GtaGajaryGame {
     this.lightUp(dt, playerX, playerZ);
     if (this.jobs.busy && (this.match.running || this.season.drilling || this.missions.activeMission || this.playerPeds.arrested !== null)) this.jobs.stop();
     this.jobs.update(dt, this.playerPeds.state);
+    this.tags.update(dt, this.playerPeds.state);
     this.friendsMatch.update(dt, { x: playerX, z: playerZ, yaw: playerYaw, speed: this.stride, slide: this.playerPeds.tackling });
 
     // Fishing, fish and rings on the water
