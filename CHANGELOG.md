@@ -116,6 +116,9 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Dance anywhere in the street (full stop key): 19 dances from odzemok to the combine harvester to an internet video, a different one each time.
 - Change your character: height, halušky, skin, hair, beard, glasses, clothes and colours — in front of a mirror, with a Surprise me button.
 - Fight one against one through your own eyes: camera button or C during the fight, or choose it beforehand.
+- Weeds have grown tall along the roads. Take the brush cutter, clear them and earn money. In a few days they are back.
+- There are spray cans in your backpack: a tag or picture on the wall of a house stays for ever. Whoever sees you calls the police.
+- When you report what differs from reality, the form can show Street View aimed at the house, and floors, roof or colours are picked with a few taps.
 
 ### Fixed and improved
 
@@ -149,6 +152,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - The fire engine no longer sticks in the wall, and the muscleman has no more bumps on his back.
 - In a fight on the phone the stick works again even if running is switched on, and only buttons that belong to a fight are shown — with a new one for blocking.
 - The dance button on the phone no longer lies on another button.
+- Police officers are no longer immortal. Run one over and they stay down until the ambulance comes.
 
 ## 1.1.0 (2026-12-25)
 

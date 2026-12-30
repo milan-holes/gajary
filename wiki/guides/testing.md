@@ -65,7 +65,8 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `browser/friends`: two real browsers play cards, chess and football and run the fire attack with each other; the PeerJS service is a stand-in. `browser/fun`: the playlist with a stand-in for YouTube, supporters, the kindergarten, a fair fight won and one given up.
 
 - `league`: fixtures, table, week, bench and wages, a career from contract to dismissal, and reading the real table from a page in the form of 2026-12-29. `jobs`: tips, and that bins stand beside the street in nobody's way. `moves`: figures differ, no jumps, hands down most of the time.
-- `browser/work`: contract, bench, being called in, training, the real table with a stand-in for our server, floodlights, a pizza and a bin.
+- `weeds`, `tags`, `streetview`, `server`: weeds only on free verges, regrowth, reach of the line; where a tag lands, who sees it, what the settings take back; aiming at a house, with stand-ins for Google; addresses of a server elsewhere and who may ask it.
+- `browser/work`: contract, bench, being called in, training, the real table with a stand-in for our server, floodlights, a pizza, a bin, a cleared verge, and a tag with and without a witness.
 - `life`: reputation, the shared knacks, fire attack, wedding, decree of the mayor, courting and election. `browser/life` plays the three new feasts, a courtship and a campaign from beginning to end, each with a hand that never misses: it shows that they can be finished, not how hard they are.
 
 - `pace`: simulated machines (weak card, slow processor, 30 Hz screen), names of graphics cards, and that the changed pieces of the three.js shaders are still there.

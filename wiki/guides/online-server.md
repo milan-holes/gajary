@@ -2,7 +2,7 @@
 title: "Online server, step by step"
 type: guide
 summary: "How to switch on playing with others: a server in Docker with https, the game on Vercel connected to it, a check, updates, backup and what to do when it fails."
-updated: 2026-12-29
+updated: 2026-12-30
 tracks: [Dockerfile, .dockerignore, deploy/*]
 ---
 

@@ -11,6 +11,9 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-30, server elsewhere, Street View in reports, weeds, sprays, police:** the address of the [online server](guides/online-server.md) is set by one variable, because the game is on Vercel and the server probably at Hostinger; by default it is the game's own address. Reality is to be looked up
+  [inside the report form](architecture/interface.md#noting-what-differs-from-reality), without going to Google Maps for a screenshot. [Weeds](architecture/jobs.md#weeds) to clear for money, [tags](places/village-days.md#tags-on-walls) that stay on walls and are reported by whoever sees them, and officers who
+  [stay down](architecture/people-and-play.md#arrest) when run over.
 - **2026-12-30, fights on a phone and through one's own eyes:** the stick has to work during a fight, only buttons that belong to it may be shown, no button may lie on another, and a [fight can be seen through the player's own eyes](architecture/fair-fight.md).
 - **2026-12-30, messages, groups, dances, own character:** other players [stand out](architecture/online.md#real-people-stand-out), one can [write to them and found groups](architecture/online.md#messages-and-groups), which replaces "no free chat" of 2026-12-25; a [random dance](architecture/avatar-and-dances.md#dances) on one key; the [character](architecture/avatar-and-dances.md) can be changed.
 - **2026-12-30, counting visits:** the user asked whether visits can be tracked without asking. With Google's cookies they cannot, so [everybody is counted without cookies](architecture/online.md#counting-visits) by Vercel, and Google Analytics runs only after a yes. Replaces "on by default" of the same day.
