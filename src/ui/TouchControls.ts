@@ -38,6 +38,7 @@ const BUTTONS: Button[] = [
   { id: 'torch', icon: ICONS.torch, sk: 'Baterka', en: 'Torch', kind: 'tap', code: 'KeyH', modes: ['foot'], extra: true },
   { id: 'radio', icon: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="m7 8 10-5M14 12h4M14 16h4"/><circle cx="8" cy="14" r="2.6"/>', sk: 'Rádio', en: 'Radio', kind: 'tap', code: 'KeyR', modes: ['car'] },
   { id: 'view', icon: '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 11 6-3.5v9L15 13"/>', sk: 'Pohľad kamery', en: 'Camera view', kind: 'tap', code: 'KeyC', modes: ['foot', 'car', 'bus'] },
+  { id: 'dance', icon: ICONS.dance, sk: 'Tancovať', en: 'Dance', kind: 'tap', code: 'Period', modes: ['foot'] },
   { id: 'up', icon: '<path d="M12 21V8M6 13.5 12 7.5l6 6M5 3h14"/>', sk: 'Dron hore', en: 'Drone up', kind: 'hold', modes: ['drone'] },
   { id: 'down', icon: '<path d="M12 3v13M6 10.5l6 6 6-6M5 21h14"/>', sk: 'Dron dole', en: 'Drone down', kind: 'hold', modes: ['drone'] },
   { id: 'photo', icon: ICONS.photo, sk: 'Odfotiť', en: 'Take a picture', kind: 'tap', code: 'KeyL', modes: ['drone'] },

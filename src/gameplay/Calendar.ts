@@ -53,8 +53,8 @@ export const FEASTS: Feast[] = [
   {
     id: 'hody', icon: 'ride', sk: 'Hody', en: 'Parish feast', dateSk: 'posledná augustová nedeľa', dateEn: 'last Sunday in August', from: 12, to: 22, season: 'summer',
     placeSk: 'Templ', placeEn: 'Templ', x: -33, z: -181, yaw: 1.2,
-    whatSk: 'Na Templ prídu kolotočári a s nimi celá dedina. Kolotoče, horská dráha aj autodróm: jazda za €2.',
-    whatEn: 'The fair comes to Templ, and the whole village with it. Carousels, a roller coaster and dodgems: €2 a ride.',
+    whatSk: 'Na Templ prídu kolotočári a s nimi celá dedina. Kolotoče, horská dráha aj autodróm: jazda za €2. A od ôsmej večera do druhej v noci je v spoločenskom dome diskotéka s DJ-om.',
+    whatEn: 'The fair comes to Templ, and the whole village with it. Carousels, a roller coaster and dodgems: €2 a ride. And from eight in the evening until two at night there is a disco with a DJ in the community hall.',
   },
   {
     id: 'ficak', icon: 'flag', sk: 'Gajarský Fičák', en: 'Gajarský Fičák', dateSk: 'sobota v septembri', dateEn: 'a Saturday in September', from: 9, to: 19, season: 'autumn',
@@ -114,6 +114,10 @@ export const feastAt = (day: number, hour: number): { feast: Feast; day: number;
   }
   return null;
 };
+
+/** Hours of the disco in the community hall on the evening of the parish feast; after midnight it is still the same night. */
+export const DISCO = { from: 20, to: 26 };
+export const discoOn = (day: number, hour: number): boolean => (hour >= DISCO.from && feastOn(day).id === 'hody') || (hour < DISCO.to - 24 && feastOn(day - 1).id === 'hody');
 
 export const feastNow = (day: number, hour: number): Feast | null => feastAt(day, hour)?.feast ?? null;
 

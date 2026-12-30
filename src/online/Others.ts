@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { lookOf } from '../entities/Characters';
+import { DANCING, danceAt } from '../entities/Dances';
 import { Humanoid } from '../entities/Humanoid';
 import type { Rival, Speech } from '../entities/PlayerAndPeds';
 import { isVehicleKind, type Vehicle, type VehicleSystem } from '../entities/VehicleSystem';
 import { MOVES, turnTo, type Move } from '../gameplay/Fight';
+import { seatOf, takeSeat } from '../entities/Drivers';
 import { settings } from '../settings';
 import type { GajaryWorld } from '../world/GajaryWorld';
 import { Mode, type Person, type Place } from './protocol';
@@ -27,6 +29,22 @@ interface Other {
   down: number;
   says: string;
   saying: number;
+  dance: { n: number; t: number } | null;
+  mark: Mark;
+}
+
+/** A ring at the feet, and from afar a beam over the roofs: this is a real person. */
+interface Mark { group: THREE.Group; ring: THREE.Mesh; beam: THREE.Mesh; paint: THREE.MeshBasicMaterial; light: THREE.MeshBasicMaterial }
+/** Colours of players, also on the maps: those in a group with this one, and all others. */
+export const MATE = '#f5b82e', PLAYER = '#4fb3ff';
+const RING = new THREE.RingGeometry(0.46, 0.62, 32).rotateX(-Math.PI / 2), BEAM = new THREE.CylinderGeometry(0.22, 0.22, 24, 10, 1, true).translate(0, 12, 0);
+
+function marking(): Mark {
+  const paint = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false }), light = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false });
+  const group = new THREE.Group(), ring = new THREE.Mesh(RING, paint), beam = new THREE.Mesh(BEAM, light);
+  group.add(ring, beam);
+  group.visible = false;
+  return { group, ring, beam, paint, light };
 }
 
 /** The other players in the village: their figures and vehicles, moved smoothly between the reports of the server. */
@@ -34,15 +52,17 @@ export class Others {
   public readonly group = new THREE.Group();
   private readonly list = new Map<number, Other>();
   private time = 0;
+  /** Numbers of those who share a group with the player. */
+  public mates = new Set<number>();
 
   constructor(private readonly world: GajaryWorld, private readonly vehicles: VehicleSystem) {}
 
   public join(who: Person): void {
     this.leave(who.id);
-    const body = new Humanoid(lookOf(who.hero));
+    const body = new Humanoid(lookOf(who.hero, who.look)), mark = marking();
     body.root.visible = false;
-    this.group.add(body.root);
-    this.list.set(who.id, { who, body, seen: [], now: { x: 0, y: 0, z: 0, yaw: 0, speed: 0, mode: Mode.foot, car: '', colour: 0 }, vehicle: null, phase: 0, blow: null, hurt: null, guard: 0, down: 0, says: '', saying: 0 });
+    this.group.add(body.root, mark.group);
+    this.list.set(who.id, { who, body, seen: [], now: { x: 0, y: 0, z: 0, yaw: 0, speed: 0, mode: Mode.foot, car: '', colour: 0 }, vehicle: null, phase: 0, blow: null, hurt: null, guard: 0, down: 0, says: '', saying: 0, dance: null, mark });
   }
 
   public change(who: Person): void {
@@ -55,6 +75,9 @@ export class Others {
     if (!o) return;
     this.list.delete(id);
     if (o.vehicle) this.vehicles.remove(o.vehicle);
+    o.mark.group.removeFromParent();
+    o.mark.paint.dispose();
+    o.mark.light.dispose();
     o.body.root.removeFromParent();
     o.body.dispose();
   }
@@ -84,7 +107,13 @@ export class Others {
 
   public say(id: number, text: string): void {
     const o = this.list.get(id);
-    if (o) [o.says, o.saying] = [text, 3.5];
+    // Long ones take longer to read
+    if (o) [o.says, o.saying] = [text, 3.5 + text.length * 0.05];
+  }
+
+  public dance(id: number, n: number): void {
+    const o = this.list.get(id);
+    if (o) o.dance = n < 0 ? null : { n, t: 0 };
   }
 
   public place(id: number): Place | null {
@@ -93,8 +122,12 @@ export class Others {
   }
 
   /** Everybody whose place is known, for the maps and the list. */
-  public everybody(): { id: number; name: string; x: number; z: number; car: string }[] {
-    return [...this.list.values()].filter((o) => o.seen.length).map((o) => ({ id: o.who.id, name: o.who.name, x: o.now.x, z: o.now.z, car: o.now.car }));
+  public everybody(): { id: number; name: string; x: number; z: number; car: string; colour: string }[] {
+    return [...this.list.values()].filter((o) => o.seen.length).map((o) => ({ id: o.who.id, name: o.who.name, x: o.now.x, z: o.now.z, car: o.now.car, colour: this.colour(o.who.id) }));
+  }
+
+  public colour(id: number): string {
+    return this.mates.has(id) ? MATE : PLAYER;
   }
 
   /** Those who can be hit from here. */
@@ -111,14 +144,30 @@ export class Others {
       this.follow(o);
       const { now } = o, away = Math.hypot(now.x - me.x, now.z - me.z);
       o.saying = Math.max(0, o.saying - dt);
+      this.highlight(o, away);
       this.drive(o, dt);
-      const inside = now.mode === Mode.bus || (o.vehicle !== null && !o.vehicle.spec.bike && !o.vehicle.spec.open);
+      const inside = now.mode === Mode.bus || (o.vehicle !== null && !o.vehicle.spec.bike && !o.vehicle.spec.open && !seatOf(o.vehicle));
       const shown = !inside && away < reach;
       o.body.root.visible = shown;
       if (!shown) continue;
       o.body.setDetail(away < 13);
       this.pose(o, dt);
     }
+  }
+
+  private highlight(o: Other, away: number): void {
+    const { group, ring, beam, paint, light } = o.mark, { now } = o;
+    group.visible = away < 450;
+    if (!group.visible) return;
+    group.position.set(now.x, now.y + 0.05, now.z);
+    paint.color.set(this.colour(o.who.id));
+    light.color.copy(paint.color);
+    ring.visible = away < 90;
+    ring.scale.setScalar((o.vehicle ? 2.6 : 1) * (1 + Math.sin(this.time * 3) * 0.06));
+    // Near by it would only be in the way
+    beam.visible = away > 25;
+    light.opacity = 0.55 * Math.min(1, (away - 25) / 25);
+    beam.scale.set(1 + away / 90, 1, 1 + away / 90);
   }
 
   /** The place between two reports, a moment ago. */
@@ -152,7 +201,9 @@ export class Others {
     const { now, body } = o;
     if (o.vehicle) {
       const seat = this.vehicles.riderSeat(o.vehicle);
-      if (seat) body.mount(seat);
+      if (seat) return body.mount(seat);
+      const wheel = seatOf(o.vehicle);
+      if (wheel) takeSeat(body, o.vehicle, wheel, this.time);
       return;
     }
     o.down = now.mode === Mode.lying ? Math.min(1, o.down + dt * 1.9) : 0;
@@ -177,6 +228,11 @@ export class Others {
         else o.blow = null;
       } else if (o.hurt && (o.hurt.left -= dt) > 0) body.hurt(o.hurt.left / 0.4, o.hurt.move);
       else if (o.guard > 0 && now.speed < 0.3) body.guard(this.time);
+      else if (o.dance) {
+        o.dance.t += dt;
+        if (now.speed > 0.4 || o.dance.t > DANCING) o.dance = null;
+        else body.take(danceAt(o.dance.n, o.dance.t, DANCING - o.dance.t));
+      }
     }
     body.root.position.set(now.x, now.y, now.z);
     body.root.rotation.set(0, now.yaw, 0);
@@ -188,10 +244,10 @@ export class Others {
     for (const o of this.list.values()) {
       if (!o.seen.length) continue;
       const { now } = o, away = Math.hypot(now.x - me.x, now.z - me.z);
-      if (away > 70) continue;
+      if (away > 220) continue;
       const y = now.y + (now.mode === Mode.lying ? 0.9 : now.mode === Mode.water ? 0.7 : o.vehicle ? o.vehicle.spec.height + (o.vehicle.spec.bike ? 1 : 0.4) : 2.05);
-      out.push({ x: now.x, y, z: now.z, text: o.who.name, tag: true });
-      if (o.saying > 0) out.push({ x: now.x, y: y + 0.42, z: now.z, text: o.says });
+      out.push({ x: now.x, y, z: now.z, text: away > 30 ? `${o.who.name} · ${Math.round(away)} m` : o.who.name, tag: true, mate: this.mates.has(o.who.id) });
+      if (o.saying > 0 && away < 60) out.push({ x: now.x, y: y + 0.42, z: now.z, text: o.says });
     }
     return out;
   }

@@ -11,6 +11,11 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-30, messages, groups, dances, own character:** other players [stand out](architecture/online.md#real-people-stand-out), one can [write to them and found groups](architecture/online.md#messages-and-groups), which replaces "no free chat" of 2026-12-25; a [random dance](architecture/avatar-and-dances.md#dances) on one key; the [character](architecture/avatar-and-dances.md) can be changed.
+- **2026-12-30, counting visits:** the user asked whether visits can be tracked without asking. With Google's cookies they cannot, so [everybody is counted without cookies](architecture/online.md#counting-visits) by Vercel, and Google Analytics runs only after a yes. Replaces "on by default" of the same day.
+- **2026-12-30, drivers, flat, confession, disco:** people seen [at the wheel](architecture/drivers.md), who honk, shout, point and get out to fight whoever stands in the road; people fall when one runs into them; telephones and video calls; granny holds her back; a red Zetor or
+  blue New Holland; the fire engine out of the wall; a [flat](places/home-market-fields.md#flat) near the community hall; [confession](places/village-days.md#confession) that wipes out sins; a [disco with a DJ](places/traditions.md#disco-at-hody) in the night of Hody.
+- **2026-12-30, analytics on by default:** [Google Analytics](architecture/online.md#counting-visits) counts everybody who does not switch it off. Replaces the rule of 2026-12-25 that asked first.
 - **2026-12-29, online play on a server of its own:** the user wants a step-by-step guide for switching on playing with others and the game in Docker, so that it can be deployed anywhere: [Online server](guides/online-server.md). Until that server runs, the game on Vercel stays without online play.
 - **2026-12-29, tank and stealing:** a [shell](architecture/vehicles.md#the-tank) has to blow up cars and kill or scatter people; before that everybody got up again. When stealing one wants to see how the [driver is thrown out](architecture/vehicles.md#throwing-the-driver-out). Children and animals stay unharmed (our choice).
 - **2026-12-29, Športová 38:** the [crossing before KOVIAN](places/kovian-crossing.md) has to look as in the user's four pictures.
@@ -74,7 +79,7 @@ Newest first inside each part. Add the date and the reason.
 - **2026-12-25, solid world:** nobody walks through cars, the bus stops for people, nobody rides on water. Riding and fighting have to look real. See [Vehicles](architecture/vehicles.md).
 - **2026-12-25, author:** the settings name the user as developer, with a link to LinkedIn; the user's own wish and the one exception to "no private names". Reports go to the issues of `milan-holes/gajary`.
 - **2026-12-25, online:** people who log in are documented, a counter shows who is online, players see each other and play together, and can be kicked. See [Online play](architecture/online.md).
-- **2026-12-25, analytics:** Google Analytics to see how many people play. It runs only with an id and with the player's consent.
+- **2026-12-25, analytics:** Google Analytics to see how many people play. It runs only with an id. (Asking first was given up on 2026-12-30 and came back the same day.)
 - **2026-12-25, fights:** more realistic. See [Fights](architecture/people-and-play.md#fights-and-the-drunks-in-the-park).
 - **2026-12-25, commits and releases:** Conventional Commits; every deploy is a release with a changelog that is also shown in the game. See [Releasing](guides/releasing.md).
 - **2026-12-25, village life:** too much drink blurs the picture for a while; old gossipers in front of some houses; gates open; doorbells ring. Minigames "Last beer standing" and

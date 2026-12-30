@@ -66,6 +66,11 @@ const one = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
 export const LINES = {
   mended: () => one([tr('Zašili ma. Vraj to bude pekná jazva!', 'They stitched me up. It will be a fine scar!'), tr('Tri lieky a papier na podpis. Som ako nový človek.', 'Three pills and a form to sign. Good as new.'), tr('Doktor povedal, že mám tvrdú hlavu.', 'The doctor said I have a thick skull.')]),
   woken: () => one([tr('Čo ma budíš?!', 'Why did you wake me?!'), tr('Ja som ešte nedospal!', 'I was not done sleeping!'), tr('Kto mi vypil pivo?!', 'Who drank my beer?!'), tr('Teraz uvidíš!', 'Now you will see!')]),
+  /** Knocked over by somebody running, and once they are up again. */
+  toppled: () => one([tr('Ááá!', 'Aaah!'), tr('Moje vajíčka!', 'My eggs!'), tr('Kam letíš?!', 'Where is the fire?!'), tr('Zrazil ma vlak!', 'A train has hit me!'), tr('Ojojój!', 'Ouch, ouch!')]),
+  dusted: () => one([tr('Behať sa chodí na ihrisko!', 'Running is for the football ground!'), tr('Daj si blinker, keď beháš!', 'Use an indicator when you run!'), tr('Kto mi teraz vyperie nohavice?!', 'Who is going to wash my trousers now?!'), tr('Ani traktor by ma tak nezložil!', 'Not even a tractor would have floored me like that!')]),
+  /** The player as an old lady, to nobody in particular. */
+  back: () => one([tr('Jój, moje kríže!', 'Oh, my poor back!'), tr('Zas ma seklo!', 'My back has gone again!'), tr('Bude pršať. Cítim to v krížoch.', 'It is going to rain. I feel it in my back.'), tr('Ja už nemám dvadsať… ani šesťdesiat!', 'I am not twenty any more… nor sixty!'), tr('To máš z toho okopávania zemiakov!', 'That comes from all that potato hoeing!'), tr('Kde mám tú masť z diviaka?!', 'Where is that boar ointment of mine?!')]),
   fight: () => one([tr('Poď sem!', 'Come here!'), tr('Ja ti dám!', 'I will show you!'), tr('Hik!', 'Hic!'), tr('Neutekaj!', 'Stop running!')]),
   beaten: () => one([tr('Dobre, dobre…', 'All right, all right…'), tr('Idem si ľahnúť…', 'I am going to lie down…')]),
   gaveUp: () => one([tr('Kašlem na teba…', 'Forget it…'), tr('Idem spať.', 'Back to sleep.')]),
@@ -89,6 +94,7 @@ export const LINES = {
   home: () => one([tr('Už svitá… idem domov.', 'It is getting light… I am off home.'), tr('Idem spať.', 'Off to bed.')]),
   ape: () => one([tr('Ježišmária, opica!', 'Good heavens, an ape!'), tr('Volajte zoo do Bratislavy!', 'Call the zoo in Bratislava!'), tr('To je od Čermáka, tam býva plno.', 'That one is from Čermák, the place is full of them.'), tr('Už nikdy nepijem!', 'I will never drink again!'), tr('Má starosta nového poslanca?', 'Has the mayor got a new councillor?'), tr('Banán nemám, choď do Jednoty!', 'I have no banana, go to the Jednota!')]),
   muscles: () => one([tr('Jój, ty musíš jesť veľa halušiek!', 'Wow, you must eat a lot of halušky!'), tr('Nebude ti zima, synku?', 'Will you not be cold, son?'), tr('Svaly má, ale drevo porúbať nepríde.', 'Muscles, yes, but he never comes to chop my wood.'), tr('Taký som bol aj ja. Pred vojnou.', 'I looked like that too. Before the war.'), tr('Daj si sveter, prechladneš!', 'Put a sweater on, you will catch a cold!')]),
+  dance: () => one([tr('To mu dal Pán Boh do kolien?', 'Is that the Lord\'s gift to the knees?'), tr('Zavolajte doktora! Alebo kapelu!', 'Call a doctor! Or the band!'), tr('Takto sme tancovali za Husáka.', 'That is how we danced under Husák.'), tr('Nahraj to na internet!', 'Put it on the internet!'), tr('Ešte raz! Ale pomalšie, ja mám kĺby.', 'Once more! But slower, I have joints.'), tr('Toto na omši nerob.', 'Do not do that at mass.')]),
   muscleKid: () => one([tr('Ujo, môžem si chytiť?', 'Can I touch them?'), tr('Zdvihneš aj traktor?', 'Can you lift a tractor?')]),
   apeKid: () => one([tr('Mami, opica!', 'Mum, an ape!'), tr('Môžem si ju nechať?', 'Can I keep it?'), tr('Dáš si banán?', 'Do you want a banana?')]),
   snore: () => 'Zzz…',

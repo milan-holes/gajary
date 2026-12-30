@@ -117,6 +117,9 @@ kbd {
 .splash-langs button.active { color: #fff; box-shadow: inset 0 -3px 0 #fff; }
 .splash-credits { margin-top: 12px; color: #9da0a3; font-size: 11px; line-height: 1.4; }
 
+.splash-consent { margin-top: 8px; color: #9da0a3; font-size: 12px; line-height: 1.4; }
+.splash-consent button { min-height: 30px; padding: 2px 9px; color: #fff; font-weight: 600; text-decoration: underline; }
+
 .splash-part h3 { margin-bottom: 8px; font: 700 22px/1.1 var(--head); }
 .spawn-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; }
 .spawn-pill { min-height: 35px; padding: 5px 12px; background: rgba(255, 255, 255, 0.08); font-weight: 600; font-size: 15px; text-align: left; }
@@ -264,13 +267,17 @@ kbd {
 
 /* Who comes and goes, above the radar */
 #feed { position: absolute; left: calc(22px + env(safe-area-inset-left)); bottom: 268px; display: flex; flex-direction: column; gap: 3px; }
-#feed > div { width: fit-content; max-width: 290px; padding: 3px 10px; background: var(--box); font-weight: 600; font-size: 15px; }
+#feed > div { width: fit-content; max-width: 290px; padding: 3px 10px; background: var(--box); font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+#feed > .said { border-left: 5px solid #4fb3ff; }
+#feed > .to-me { border-color: var(--gold); }
 #hud:has(#nav-box:not(.hidden)) #feed { bottom: 336px; }
 
 /* Speech bubbles, blows and the scoreboard */
 #speech { position: absolute; inset: 0; overflow: hidden; }
 #speech > div { position: absolute; left: 0; top: 0; width: max-content; max-width: 240px; padding: 4px 10px 5px; border: 2px solid #000; border-radius: 4px; background: #fff; color: #000; font-weight: 600; font-size: 15px; line-height: 1.22; text-align: center; }
-#speech > div.tag { padding: 0; border: 0; background: none; color: #fff; font-size: 14px; text-shadow: var(--edge); }
+/* Other players are real people: their names stand out from everything the village says */
+#speech > div.tag { padding: 2px 9px 3px; border: 0; border-left: 5px solid #4fb3ff; border-radius: 0; background: rgba(0, 0, 0, 0.72); color: #fff; font-size: 14px; }
+#speech > div.tag.mate { border-color: var(--gold); }
 #hurt { position: absolute; inset: 0; opacity: 0; box-shadow: inset 0 0 130px 30px rgba(200, 16, 24, 0.85); }
 #hurt.on { animation: hurt 0.55s ease-out; }
 @keyframes hurt { from { opacity: 1; } to { opacity: 0; } }
@@ -382,6 +389,49 @@ body:has(:is(#settings-modal, #fullmap-modal):not(.hidden)) :is(#hud, #touch) { 
 .set-pills button:hover, .set-pills button.on { background: #fff; color: #000; }
 .set-row kbd { margin-left: 5px; }
 .player-row > span { flex: 1; overflow-wrap: anywhere; }
+.player-dot { display: inline-block; width: 11px; height: 11px; margin-right: 9px; border: 2px solid #fff; border-radius: 50%; box-sizing: content-box; vertical-align: -0.1em; }
+.online-tabs { display: flex; gap: 1px; margin: 0 20px 8px; }
+.online-tabs button { flex: 1; min-height: 42px; background: rgba(255, 255, 255, 0.1); font-weight: 600; font-size: 16px; }
+.online-tabs button:hover { background: rgba(255, 255, 255, 0.24); }
+.online-tabs button.on { background: #fff; color: #000; }
+.online-tabs button.unseen::after, .chat-tab.new::after { content: ''; display: inline-block; width: 9px; height: 9px; margin-left: 8px; background: var(--red); }
+#btn-online.unseen { background: var(--red); }
+#online-body.chatting { display: flex; overflow: hidden; }
+.chat { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px; width: 100%; height: min(52vh, 440px); }
+.chat-list { display: flex; flex-direction: column; gap: 1px; overflow-y: auto; }
+.chat-tab { min-height: 40px; padding: 6px 10px; border-left: 5px solid #4fb3ff; background: rgba(255, 255, 255, 0.08); font-weight: 600; font-size: 15px; text-align: left; overflow-wrap: anywhere; }
+.chat-tab.g { border-color: var(--gold); }
+.chat-tab.a { border-color: #fff; }
+.chat-tab.on { background: #fff; color: #000; }
+.chat-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.chat-log { flex: 1; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.chat-log p { padding: 3px 0; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; user-select: text; }
+.chat-log .mine b { color: var(--gold); }
+.chat-empty, .chat-note, .group-ask { color: var(--dim); }
+.chat-note:empty { display: none; }
+.chat-form { display: flex; gap: 3px; margin-top: 8px; }
+.chat-input { flex: 1; min-width: 0; min-height: 44px; padding: 6px 12px; border: 0; border-bottom: 2px solid #8b8e91; background: rgba(255, 255, 255, 0.1); color: #fff; font: 600 16px var(--text); user-select: text; }
+.chat-input:focus { border-color: #fff; outline: 0; }
+.group-box { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.group-people { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 5px; }
+.member { padding: 3px 9px; background: rgba(255, 255, 255, 0.06); color: var(--dim); font-size: 15px; overflow-wrap: anywhere; }
+.member.here { color: #fff; box-shadow: inset 0 -2px 0 #56c271; }
+.member-drop { min-width: 28px; min-height: 28px; margin-left: 4px; }
+
+.settings-card.avatar-card { width: min(860px, 100%); }
+#avatar-body { display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 10px 18px; min-height: 0; padding: 4px 20px 20px; }
+.avatar-side { text-align: center; }
+.avatar-mirror { display: block; width: 100%; aspect-ratio: 15 / 26; object-fit: cover; background: #24344a; }
+.avatar-turns { display: flex; gap: 3px; margin-top: 3px; }
+.avatar-turns .mini-btn { flex: 1; min-height: 42px; }
+.avatar-picks { max-height: 62vh; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; scrollbar-color: #8b8e91 transparent; }
+.avatar-picks .choice > span { flex: 0 0 120px; }
+.avatar-picks input[type='range'] { flex: 1; min-width: 120px; min-height: 40px; accent-color: #fff; }
+.avatar-foot { grid-column: 1 / -1; display: flex; gap: 3px; }
+.avatar-foot .mini-btn { flex: 1; min-height: 46px; }
+.barber-dye.own { padding: 0; appearance: none; background: conic-gradient(#e33, #ee3, #3c3, #3cc, #33e, #c3c, #e33); }
+.barber-dye.own::-webkit-color-swatch-wrapper { padding: 9px; }
+.barber-dye.own::-webkit-color-swatch { border: 0; }
 
 /* ===== WINDOWS ===== */
 .modal { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(0, 0, 0, 0.5); }
@@ -530,6 +580,7 @@ body:has(:is(#settings-modal, #fullmap-modal):not(.hidden)) :is(#hud, #touch) { 
 .pad-radio { right: 148px; bottom: 62px; width: 50px; height: 50px; font-size: 20px; }
 .pad-kick { right: 164px; bottom: 0; width: 48px; height: 48px; }
 .pad-torch { right: 74px; bottom: 146px; width: 46px; height: 46px; }
+.pad-dance { right: 14px; bottom: 154px; width: 46px; height: 46px; }
 .pad-down { right: 0; bottom: 0; width: 76px; height: 76px; }
 .pad-up { right: 0; bottom: 88px; width: 76px; height: 76px; }
 .pad-photo { right: 90px; bottom: 4px; width: 64px; height: 64px; }
@@ -685,6 +736,9 @@ body:has(:is(#settings-modal, #fullmap-modal):not(.hidden)) :is(#hud, #touch) { 
   .touch #match-panel { top: calc(134px + env(safe-area-inset-top)); }
   /* Radar, directions, then what one can do here; a minigame right above the thumbs */
   .touch #hud:has(#nav-box:not(.hidden)) #hud-top-left { top: calc(238px + env(safe-area-inset-top)); }
+  /* What others write: above the thumbs, not over the task */
+  .touch #feed, .touch #hud:has(#nav-box:not(.hidden)) #feed { top: auto; bottom: calc(250px + env(safe-area-inset-bottom)); }
+  .touch #feed > div { max-width: 64vw; }
   .touch #game-panel { top: auto; bottom: calc(262px + env(safe-area-inset-bottom)); }
   .touch #hud-bottom-right { bottom: calc(210px + env(safe-area-inset-bottom)); }
   /* Drone: the figures one below the other under radar and money */
@@ -1061,4 +1115,32 @@ body.dueling #hud > :not(#duel), body.dueling .pad-view, body.dueling .pad-run, 
 
 .btn-sv-open:hover {
   filter: brightness(1.12);
+}
+
+@media (max-width: 640px) {
+  .chat { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); height: min(64vh, 460px); }
+  .chat-list { flex-direction: row; overflow-x: auto; touch-action: pan-x; }
+  .chat-tab { flex: none; max-width: 44vw; }
+}
+
+@media (max-width: 640px) and (min-height: 501px) {
+  #avatar-body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto; padding-inline: 12px; }
+  .avatar-side { display: flex; justify-content: center; gap: 8px; }
+  .avatar-mirror { width: 116px; }
+  .avatar-turns { flex-direction: column; width: 60px; }
+  .avatar-picks { max-height: 40vh; }
+  .avatar-picks .choice > span { flex-basis: 100%; }
+}
+
+/* A phone held sideways: a narrow mirror, and the options get the height */
+@media (max-height: 500px) {
+  .modal:has(.avatar-card) { padding: 0; }
+  .avatar-card .fullmap-header { padding-block: 4px; }
+  #avatar-body { flex: 1; grid-template-columns: 112px minmax(0, 1fr); gap: 6px 12px; padding: 0 12px 8px; }
+  .avatar-side { min-height: 0; }
+  .avatar-mirror { height: calc(100% - 45px); aspect-ratio: auto; }
+  .avatar-picks { max-height: none; }
+  .avatar-picks .choice { margin: 4px 0; }
+  .avatar-foot .mini-btn { min-height: 40px; }
+  .chat { height: calc(100vh - 170px); }
 }

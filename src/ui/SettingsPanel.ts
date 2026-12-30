@@ -1,6 +1,6 @@
 import { tr } from '../i18n';
 import { app, check, install, isApple, isInstalled, onApp, restart, version } from '../offline';
-import { analyticsOffered } from '../analytics';
+import { analyticsOffered, counted, visitsCounted } from '../analytics';
 import { released } from '../changelog';
 import { heroPicker } from './HeroPicker';
 import { button, el } from './Dom';
@@ -134,7 +134,7 @@ export class SettingsPanel {
   private onlinePlay(): void {
     this.check('online', tr('Hrať s ostatnými', 'Play with others'));
     this.check('pvp', tr('Bitky s hráčmi (vypnuté: nikoho neudrieš a nikto neudrie teba)', 'Fights with players (off: you cannot hit anybody, nobody can hit you)'));
-    this.line(tr('Server si o online hráčoch pamätá meno, postavu, časy prihlásenia a odohraný čas. Kto rok nehrá, je zabudnutý.', 'About online players the server remembers name, character, login times and time played. Whoever does not play for a year is forgotten.'));
+    this.line(tr('Server si o online hráčoch pamätá meno, postavu, časy prihlásenia, odohraný čas a skupiny. Správy neukladá. Kto rok nehrá, je zabudnutý.', 'About online players the server remembers name, character, login times, time played and groups. It does not store messages. Whoever does not play for a year is forgotten.'));
     this.button('forget-online', tr('Vymazať môj online profil', 'Delete my online profile'), this.forgetOnline, !settings.online);
   }
 
@@ -175,10 +175,11 @@ export class SettingsPanel {
     this.body.appendChild(this.appBox);
     this.drawApp();
     this.button('settings-news', tr('Čo je nové v hre', 'What is new in the game'), () => document.querySelector<HTMLElement>('.open-news')!.click());
+    if (analyticsOffered || visitsCounted) this.head(tr('Súkromie', 'Privacy'));
+    if (visitsCounted) this.line(tr('Návštevy počíta hosting hry (Vercel) bez cookies: nič sa neukladá v tvojom zariadení a nikto nevie, kto si.', 'Visits are counted by the host of the game (Vercel) without cookies: nothing is stored on your device and nobody knows who you are.'));
     if (!analyticsOffered) return;
-    this.head(tr('Súkromie', 'Privacy'));
-    const id = 'set-analytics', r = this.row(tr('Google Analytics smie počítať moje návštevy', 'Google Analytics may count my visits'), id), i = document.createElement('input');
-    Object.assign(i, { type: 'checkbox', id, checked: settings.analytics === 'yes' });
+    const id = 'set-analytics', r = this.row(tr('Google Analytics smie počítať moje návštevy (s cookies)', 'Google Analytics may count my visits (with cookies)'), id), i = document.createElement('input');
+    Object.assign(i, { type: 'checkbox', id, checked: counted() });
     i.addEventListener('change', () => setSettings({ analytics: i.checked ? 'yes' : 'no' }));
     r.appendChild(i);
   }

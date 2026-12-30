@@ -2,7 +2,7 @@
 title: "Buildings you can enter"
 type: place
 summary: "Church, U Čermáka, Pizzeria Kino, the house one can buy, COOP shops, school, culture house, Dom smútku, Matelko and the football ground: what is known about the inside, what is invented, how rooms are built."
-updated: 2026-12-29
+updated: 2026-12-30
 tracks: [src/world/Interiors.ts, src/world/Shell.ts, src/world/Venues.ts, src/world/Fuco.ts, src/world/ChurchInterior.ts, src/gameplay/Bars.ts, src/gameplay/BarRules.ts, src/world/Shops.ts, src/gameplay/Shopping.ts, src/gameplay/ShopRules.ts]
 ---
 
@@ -22,6 +22,7 @@ tracks: [src/world/Interiors.ts, src/world/Shell.ts, src/world/Venues.ts, src/wo
 | Hostinec U Čermáka (`cermak`) | Counter, tables, landlord; beer, wine, borovička, Kofola, pickled sausage; [faraón, chess, darts and oko](../architecture/playing-with-friends.md) | Outline, height, entrance: see [below](#u-čermáka); the inside is a **guess** |
 | Pizzeria Kino (`kino`) | Counter with oven, tables, pizza | Outline, height, former cinema; the inside is a **guess** |
 | House in Pivovar (`home`) | Bed, kitchen, sofa, television, see [Own house](home-market-fields.md) | Outline, height; the inside is a **guess** |
+| Flat by the community hall (`flat`) | Second floor of the block, see [Flat](home-market-fields.md#flat) | The block and its windows; the inside is a **guess** |
 | Butcher U Býka (`butcher`) | Counter, hanging sausages, butcher | Its sign on the building of the COOP; which door is its own is a **guess** |
 | [FUČO Barber Studio](village-days.md#fučo-barber-studio) (`barber`) | Two chairs, mirrors, waiting bench | Outside after three pictures of July 2026; the inside is a **guess** |
 

@@ -1,10 +1,10 @@
-import { tidyName } from '../names.ts';
+import { tidyName, tidyText } from '../names.ts';
 
 /**
  * What players' browsers and the server say to each other, as JSON over one WebSocket. Used by both sides, so it must not touch the page.
  * The server passes on where people are and what they do; the village itself (traffic, villagers, money) is each player's own.
  */
-export const PROTOCOL = 1;
+export const PROTOCOL = 2;
 export const PATH = '/online';
 /** Milliseconds between two reports of one's own place. */
 export const EVERY = 100;
@@ -24,7 +24,26 @@ export interface Person {
   hero: string;
   /** Takes part in fights between players. */
   pvp: boolean;
+  /** What they have made of the character, see entities/Wardrobe.ts. */
+  look: string;
 }
+
+/** Players who can write to each other whenever they are online. */
+export interface Group {
+  id: number;
+  name: string;
+  /** Who may send others away; the longest member once the founder has left. */
+  owner: number;
+  members: { id: number; name: string }[];
+}
+export const GROUPS = { each: 12, members: 40, name: 24 } as const;
+
+/** To whom a message goes: the whole village, one player or a group. */
+export type Channel = 'all' | `p${number}` | `g${number}`;
+const isChannel = (v: unknown): v is Channel => typeof v === 'string' && /^(all|[pg][1-9]\d{0,9})$/.test(v);
+export const TEXT_MAX = 200;
+/** Most messages of one player within so many milliseconds. */
+export const CHATTER = { count: 5, within: 10_000 } as const;
 
 export interface Place {
   x: number;
@@ -42,7 +61,7 @@ export interface Place {
 export type Row = [number, number, number, number, number, number, number, string, number];
 
 export type FromPlayer =
-  | { t: 'hello'; v: number; name: string; hero: string; secret: string; pvp: boolean }
+  | { t: 'hello'; v: number; name: string; hero: string; look: string; secret: string; pvp: boolean }
   | { t: 'me'; at: number[]; car: string }
   | { t: 'act'; move: MoveName }
   | { t: 'hit'; to: number; move: MoveName }
@@ -50,6 +69,12 @@ export type FromPlayer =
   | { t: 'out'; by: number }
   | { t: 'say'; n: number }
   | { t: 'pvp'; on: boolean }
+  /** One of `DANCES` in entities/Dances.ts; -1 has stopped. */
+  | { t: 'dance'; n: number }
+  | { t: 'chat'; to: Channel; text: string }
+  | { t: 'group'; do: 'make'; name: string }
+  | { t: 'group'; do: 'join' | 'refuse' | 'leave'; id: number }
+  | { t: 'group'; do: 'invite' | 'drop'; id: number; who: number }
   /** Remove everything the server knows about this player. */
   | { t: 'forget' };
 
@@ -65,7 +90,17 @@ export type FromServer =
   | { t: 'struck'; id: number; by: number; move: MoveName }
   | { t: 'out'; id: number; by: number }
   | { t: 'say'; id: number; n: number }
+  | { t: 'dance'; id: number; n: number }
+  /** Comes back to the writer as well: then it has arrived. */
+  | { t: 'chat'; from: number; name: string; to: Channel; text: string }
+  /** A message or a wish was not carried out. */
+  | { t: 'no'; why: Refusal }
+  | { t: 'groups'; list: Group[] }
+  | { t: 'invited'; id: number; name: string; by: string; who: number }
   | { t: 'bye'; why: Goodbye };
+
+/** Too many messages, the other one is not here, the group is full, too many groups. */
+export type Refusal = 'slow' | 'gone' | 'crowded' | 'enough';
 
 export interface Stats {
   online: number;
@@ -75,7 +110,7 @@ export interface Stats {
   peak: number;
 }
 
-/** Quick phrases instead of free chat: nobody has to moderate them. Slovak, English. */
+/** Quick phrases on the keys 1 to 6. Slovak, English. */
 export const PHRASES: readonly [string, string][] = [
   ['Ahoj!', 'Hello!'], ['Poď so mnou!', 'Come with me!'], ['Ideme na pivo?', 'Beer?'], ['Dáme preteky!', 'Let us race!'], ['Dobrý úder!', 'Good punch!'], ['Prepáč!', 'Sorry!'],
 ];
@@ -97,7 +132,7 @@ export function readPlayer(raw: string): FromPlayer | null {
     case 'hello': {
       if (typeof m.name !== 'string' || typeof m.hero !== 'string' || typeof m.secret !== 'string' || !/^[0-9a-f]{32,64}$/.test(m.secret)) return null;
       const name = tidyName(m.name);
-      return name ? { t: 'hello', v: Number(m.v), name, hero: /^[a-z-]{1,20}$/.test(m.hero) ? m.hero : 'driver', secret: m.secret, pvp: m.pvp === true } : null;
+      return name ? { t: 'hello', v: Number(m.v), name, hero: /^[a-z-]{1,20}$/.test(m.hero) ? m.hero : 'driver', look: typeof m.look === 'string' && /^[a-z0-9-]{1,90}$/.test(m.look) ? m.look : '', secret: m.secret, pvp: m.pvp === true } : null;
     }
     case 'me': {
       const { at, car } = m;
@@ -112,6 +147,20 @@ export function readPlayer(raw: string): FromPlayer | null {
     case 'out': return isId(m.by) ? { t: 'out', by: m.by } : null;
     case 'say': return Number.isInteger(m.n) && (m.n as number) >= 0 && (m.n as number) < PHRASES.length ? { t: 'say', n: m.n as number } : null;
     case 'pvp': return { t: 'pvp', on: m.on === true };
+    case 'dance': return Number.isInteger(m.n) && (m.n as number) >= -1 && (m.n as number) < 64 ? { t: 'dance', n: m.n as number } : null;
+    case 'chat': {
+      const text = typeof m.text === 'string' ? tidyText(m.text, TEXT_MAX) : '';
+      return text && isChannel(m.to) ? { t: 'chat', to: m.to, text } : null;
+    }
+    case 'group': {
+      if (m.do === 'make') {
+        const name = typeof m.name === 'string' ? tidyText(m.name, GROUPS.name) : '';
+        return name ? { t: 'group', do: 'make', name } : null;
+      }
+      if (!isId(m.id)) return null;
+      if (m.do === 'join' || m.do === 'refuse' || m.do === 'leave') return { t: 'group', do: m.do, id: m.id };
+      return (m.do === 'invite' || m.do === 'drop') && isId(m.who) ? { t: 'group', do: m.do, id: m.id, who: m.who } : null;
+    }
     case 'forget': return { t: 'forget' };
     default: return null;
   }

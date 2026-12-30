@@ -277,7 +277,7 @@ function buildGeometry(l: Look, warm = false): THREE.BufferGeometry {
       T(0.835, 0.15, 0.098, 0, bottoms, 1), T(0.8, 0.07, 0.05, 0, shade(bottoms, 0.8), 1),
     ], 22));
     // Straps over the shoulders, wide where they leave the shirt, and the back that no jacket fits
-    for (const s of [1, -1] as const) parts.push(strap(chest, s, top), blob(B.spine, top, s * 0.125, 1.28, -0.05, 0.085, 0.095, 0.07, { seg: 12 }));
+    for (const s of [1, -1] as const) parts.push(strap(chest, s, top));
   } else parts.push(loft([
     T(1.505, 0.056, 0.058, -0.012, skin, 0),
     T(1.482, 0.066, 0.066, -0.012, shade(top, 0.8), 0),
@@ -523,6 +523,8 @@ function withoutHead(): THREE.Material {
   return m;
 }
 
+/** Both sides are lit: which one looks at the face depends on the gesture. */
+const SCREEN = new THREE.BoxGeometry(0.058, 0.125, 0.0135), sharedScreen = new THREE.MeshBasicMaterial({ color: 0xbfe0ff });
 const PHONE = new THREE.BoxGeometry(0.07, 0.145, 0.012), sharedPhone = new THREE.MeshStandardMaterial({ color: 0x14171c, roughness: 0.25 });
 
 export class Humanoid {
@@ -1067,6 +1069,7 @@ export class Humanoid {
     if (!on && !this.mobile) return;
     if (!this.mobile) {
       this.mobile = new THREE.Mesh(PHONE, sharedPhone);
+      this.mobile.add(new THREE.Mesh(SCREEN, sharedScreen));
       this.mobile.position.set(0.015, -0.33, 0.035);
       this.hold(this.mobile);
     }
@@ -1277,6 +1280,24 @@ export class Humanoid {
       this.rot(`fore${side}`, -0.95 - up * 0.75, 0, -sign * 0.55 * (1 - up));
     }
     this.shelter(0.016, 0);
+  }
+
+  /** At the wheel of a car: legs to the pedals, hands on the rim. `turn` -1 … 1 is how far it is turned to the left. */
+  drive(time: number, turn: number): void {
+    if (this.brolly) this.fold();
+    const { outside } = this;
+    this.outside = false;
+    this.sit(time, 0.47);
+    this.outside = outside;
+    this.rot('spine', -0.06 + Math.sin(time * 1.4) * 0.01, turn * 0.05);
+    this.rot('head', 0.04, turn * 0.35 + Math.sin(time * 0.43) * 0.12);
+    for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
+      this.rot(`thigh${side}`, -1.42, 0, sign * 0.1);
+      this.rot(`shin${side}`, 0.62);
+      // One hand goes up the rim while the other comes down
+      this.rot(`arm${side}`, -0.86 - turn * sign * -0.26, 0, sign * 0.06);
+      this.rot(`fore${side}`, -0.62, 0, -sign * 0.28);
+    }
   }
 
   /** The glass goes to the mouth, 0 … 1. Laid over sitting or standing. */

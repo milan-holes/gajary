@@ -42,6 +42,8 @@ export function heroPicker(prefix: string): HTMLElement {
   });
   name.addEventListener('keydown', (e) => e.key === 'Enter' && name.blur());
 
-  box.append(row, name);
+  const own = document.createElement('button');
+  Object.assign(own, { type: 'button', id: `${prefix}-own`, className: 'mini-btn wide open-avatar', textContent: tr('Upraviť postavu: vlasy, oblečenie, postavu', 'Change the character: hair, clothes, build') });
+  box.append(row, own, name);
   return box;
 }

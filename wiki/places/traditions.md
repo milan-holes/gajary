@@ -2,8 +2,8 @@
 title: "Traditions of the village"
 type: place
 summary: "The ten customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented."
-updated: 2026-12-29
-tracks: [src/entities/Moves.ts, src/gameplay/Calendar.ts, src/gameplay/feasts/Feasts.ts, src/gameplay/feasts/Scene.ts, src/gameplay/feasts/Podium.ts, src/gameplay/feasts/Easter.ts, src/gameplay/feasts/Maypole.ts, src/gameplay/feasts/Hody.ts, src/gameplay/feasts/Ficak.ts, src/gameplay/feasts/StrongRules.ts, src/gameplay/feasts/Strongmen.ts, src/gameplay/feasts/Halloween.ts, src/gameplay/feasts/Silvester.ts, src/gameplay/feasts/Basa.ts, src/gameplay/feasts/Props.ts, src/gameplay/Rides.ts, src/gameplay/CoasterRules.ts, src/entities/RideModels.ts, src/world/Fair.ts, src/entities/Masks.ts, src/entities/Fireworks.ts, src/entities/Kroj.ts, src/entities/Veterans.ts, src/gameplay/RideRules.ts]
+updated: 2026-12-30
+tracks: [src/entities/Moves.ts, src/gameplay/Calendar.ts, src/gameplay/daily/Disko.ts, src/gameplay/feasts/Feasts.ts, src/gameplay/feasts/Scene.ts, src/gameplay/feasts/Podium.ts, src/gameplay/feasts/Easter.ts, src/gameplay/feasts/Maypole.ts, src/gameplay/feasts/Hody.ts, src/gameplay/feasts/Ficak.ts, src/gameplay/feasts/StrongRules.ts, src/gameplay/feasts/Strongmen.ts, src/gameplay/feasts/Halloween.ts, src/gameplay/feasts/Silvester.ts, src/gameplay/feasts/Basa.ts, src/gameplay/feasts/Props.ts, src/gameplay/Rides.ts, src/gameplay/CoasterRules.ts, src/entities/RideModels.ts, src/world/Fair.ts, src/entities/Masks.ts, src/entities/Fireworks.ts, src/entities/Kroj.ts, src/entities/Veterans.ts, src/gameplay/RideRules.ts]
 ---
 
 # Traditions of the village
@@ -57,6 +57,11 @@ The lanterns take their turn among the lights of the street lamps, so no light i
 is full. The player can light six rockets for €5. `Fireworks.ts` draws each rocket in one draw call, at most 26 at once; bangs come later than the light, by the speed of sound. Whoever has asked the system for less motion gets
 a fifth of the flashes on the village.
 
+## Disco at Hody
+
+Wish of the user of 2026-12-30. In the night of Hody the [ballroom](enterable-buildings.md) has a disco from 20:00 to 2:00 (`DISCO`, `discoOn`) in place of the usual dance. DJ KOMBAJN, bouncer, ten dancers, lights and prices are **invented**; the three
+tunes are our own and are played by the synthesizer of the [podium](#the-podium). F at the desk asks for another tune (€2). F on the floor starts the dance of `Knacks.ts`; a good one makes the player king or queen of the floor, €20, once a night.
+
 ## Rides on Templ
 
 Every ride costs €2 every time, also at Hody (wish of the user, 2026-12-26; before, Hody was free). The rides stand there all year.
@@ -100,4 +105,4 @@ Since 2026-12-26, a wish of the user; before, nobody there could be hit. All num
 ## Dancing
 
 Until 2026-12-29 everybody only raised their hands; the user wanted moves as in Grease. `Moves.ts` holds seven own figures of eight beats: hand jive, an arm to the sky with the hip out, twist, kicks, spin, strut and combing one's hair. `groove` puts them together to a routine
-with soft changes; each dancer begins somewhere else in it. `jive` is the figure of a couple, one the mirror of the other, with small kicks so that nobody is hit. Used at the podium, New Year's Eve, the wedding and the dance in the hall, by guests and by the player.
+with soft changes; each dancer begins somewhere else in it. `jive` is the figure of a couple, one the mirror of the other, with small kicks so that nobody is hit. The key for [dancing anywhere](../architecture/avatar-and-dances.md#dances) has twelve more. Used at the podium, New Year's Eve, the wedding and the dance in the hall, by guests and by the player.

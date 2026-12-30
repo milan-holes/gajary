@@ -6,6 +6,9 @@ export interface DailyHost extends FeastHost {
   readonly day: number;
   /** Takes the money, if there is enough. */
   pay(euros: number): boolean;
+  /** The police and everybody else forget. True if the police were looking for the player. */
+  forgive(): boolean;
+  track(event: string): void;
   /** The scissors close. */
   snip(): void;
   /** One note of the organ in the church. */

@@ -7,7 +7,7 @@ export interface Actor { x: number; y: number; z: number; yaw: number; child: bo
 /** Private parts of the game the tests look at. */
 interface Game {
   hud: { toggleFullMap(): void; showBanner(title: string, sub: string, ms?: number): void };
-  playerPeds: { blast(x: number, z: number, r: number, earshot: number): number; calmDown(): void; guise: { ape?: boolean } | null; state: { x: number; y: number; z: number; yaw: number; hp: number }; others: (Person & { roamer: boolean; gone: boolean; robbed: number })[]; peds: Person[]; talkTo(p: unknown): void; swimming: boolean; depth: number; bed: { x: number; z: number } | null; perch: object | null; arrested: number | null };
+  playerPeds: { dancing: boolean; figure: { style: { build: string; hairStyle: string; lower: string; top: number } }; blast(x: number, z: number, r: number, earshot: number): number; calmDown(): void; guise: { ape?: boolean } | null; state: { x: number; y: number; z: number; yaw: number; hp: number }; others: (Person & { roamer: boolean; gone: boolean; robbed: number })[]; peds: Person[]; talkTo(p: unknown): void; swimming: boolean; depth: number; bed: { x: number; z: number } | null; perch: object | null; arrested: number | null };
   fishing: { phase: string; left: number; caught: number; running: boolean };
   keys: Set<string>;
   dayNight: { hour: number; day: number; set(hour: number): void; jump(days: number, hour: number): void };
@@ -50,7 +50,7 @@ interface Game {
     beer: { contest: { round: number; pause: number; mark: number; zone: number; lives: number; over: string | null } | null; place: { x: number; z: number } };
     gossips: { circles: { x: number; z: number; ladies: { x: number; z: number; body: { root: { visible: boolean } } }[] }[] };
   };
-  online: { on: boolean; update(dt: number): void; everybody(): { x: number; z: number; name: string }[] };
+  online: { on: boolean; client: { groups: { members: unknown[] }[] }; update(dt: number): void; speeches(me: { x: number; y: number; z: number }): { text: string }[]; everybody(): { x: number; z: number; name: string; colour: string }[] };
   renderer: { domElement: HTMLCanvasElement };
   swim(): void;
   bag: { skating: { rider: { v: number; rail: object | null } | null; panel(): { line?: string } | null }; flying: { on: boolean; drone: { x: number; y: number; z: number; homing: boolean } | null; drawn(canvas: HTMLCanvasElement, camera: unknown): void } };

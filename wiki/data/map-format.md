@@ -2,7 +2,7 @@
 title: "Map file format"
 type: data
 summary: "What is in public/data/gajary-map.json: lists, counts, special values, and id ranges of buildings."
-updated: 2026-12-29
+updated: 2026-12-30
 tracks: [src/types.ts, public/data/gajary-map.json]
 ---
 

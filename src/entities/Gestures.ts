@@ -6,7 +6,7 @@ import type { Bone } from './Moves';
  */
 export type Gesture =
   | 'wave' | 'nod' | 'no' | 'shrug' | 'point' | 'crossed' | 'akimbo' | 'scratch' | 'watch' | 'call' | 'text' | 'laugh' | 'tell' | 'size' | 'finger' | 'fist'
-  | 'behind' | 'pockets' | 'palm' | 'bless' | 'stretch' | 'cover' | 'hat' | 'aside';
+  | 'behind' | 'pockets' | 'palm' | 'bless' | 'stretch' | 'cover' | 'hat' | 'aside' | 'facetime' | 'back';
 type Turn = [x: number, y: number, z: number];
 /** Bones it moves; the others go on as they were. */
 export type Part = Partial<Record<Bone, Turn>>;
@@ -18,7 +18,7 @@ const mix = (a: Turn, b: Turn, k: number): Turn => [a[0] + (b[0] - a[0]) * k, a[
 /** Seconds each lasts; the ones people settle into are longer. */
 export const LASTS: Record<Gesture, number> = {
   wave: 1.9, nod: 1.3, no: 1.5, shrug: 1.5, point: 1.8, crossed: 7, akimbo: 6, scratch: 2.4, watch: 2.2, call: 8, text: 7, laugh: 2.2, tell: 3.2, size: 2.4, finger: 2, fist: 2.2,
-  behind: 7, pockets: 7, palm: 1.8, bless: 2.4, stretch: 2.6, cover: 3, hat: 1.5, aside: 2.4,
+  behind: 7, pockets: 7, palm: 1.8, bless: 2.4, stretch: 2.6, cover: 3, hat: 1.5, aside: 2.4, facetime: 12, back: 4.6,
 };
 
 /** Forehead, breast, one shoulder, the other: where the right hand goes, `[arm, forearm]`. */
@@ -71,6 +71,19 @@ export function gesture(what: Gesture, t: number): Part {
     case 'hat': {
       const k = sin(min(1, t / 1.4) * Math.PI);
       return { armR: [-1.15, 0, -0.65], foreR: [-2.15 + k * 0.4, 0, 0.2], head: [0.1 + k * 0.14, 0, 0], spine: [k * 0.1, 0, 0] };
+    }
+    // Telephone held out in front of the face; the other hand talks along
+    case 'facetime': return {
+      armR: [-1.22, 0, 0.06], foreR: [-0.72 + sin(t * 1.3) * 0.03, 0, 0.12], head: [-0.05 + sin(t * 3.4) * 0.05, sin(t * 0.9) * 0.1 - 0.06, sin(t * 1.7) * 0.07], spine: [-0.05, 0, 0],
+      armL: sin(t * 0.8) > 0.35 ? [-0.5, 0, 1.0] : [-0.25, 0, 0.12], foreL: sin(t * 0.8) > 0.35 ? [-1.9, 0, sin(t * 10) * 0.35] : [-0.6 - abs(sin(t * 2.1)) * 0.5, 0, -0.1],
+    };
+    case 'back': {
+      // Bent, one hand on the loins and one on the thigh; then slowly upright with both, and it cracks
+      const up = step(t, 1.5, 1.1) * (1 - step(t, 3.5, 0.8));
+      return {
+        spine: [0.62 - up * 0.86 + sin(t * 7) * 0.012, 0, 0.06 * (1 - up)], head: [-0.22 - up * 0.2, sin(t * 2.2) * 0.12, 0.08], armR: [0.62, 0, -0.42], foreR: [-0.55, 0, 1.3],
+        armL: [-0.5 + up * 1.12, 0, 0.1 + up * 0.32], foreL: [-0.18 - up * 0.37, 0, -0.1 - up * 1.2],
+      };
     }
     case 'aside': return { head: [0.34, 0.5, 0.05], armL: [-0.2, 0, 0.04], foreL: [-0.75, 0, -0.75], armR: [-0.2, 0, -0.04], foreR: [-0.75, 0, 0.75], spine: [0.07, 0.1, 0] };
   }

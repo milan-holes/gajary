@@ -136,6 +136,29 @@ export function personOf(i: number, look: Look): Person {
   return { kind, name: old ? `${female ? 'Teta' : 'Ujo'} ${name}` : name, old, story: i % 3 };
 }
 
+/** One side of a telephone call: that is all the street gets to hear. Invented, like everything they say. */
+export const CALLS: Record<'call' | 'text' | 'facetime', readonly (readonly Line[])[]> = {
+  call: [
+    [['Haló? Haló! …Hovor hlasnejšie, ja ťa počujem!', 'Hello? Hello! …Speak up, I can hear you!'], ['Nie, som na ulici. Celá dedina počúva.', 'No, I am in the street. The whole village is listening.'], ['Dobre, tak ti to poviem potichu… LÚČIM SA!', 'All right, I will say it quietly… GOODBYE!']],
+    [['Mama, už som jedol. …Aj včera.', 'Mum, I have eaten. …Yesterday too.'], ['Áno, aj polievku. …Áno, aj šál.', 'Yes, soup too. …Yes, the scarf too.'], ['Dobre, prídem. Koľko tých rezňov?', 'Fine, I will come. How many schnitzels?']],
+    [['Už som za rohom! O dve minúty som tam.', 'I am just around the corner! Two minutes.'], ['…Kde som? No… ešte doma.', '…Where am I? Well… still at home.']],
+    [['Dobrý deň, volám na ten inzerát, prasiatko.', 'Good day, I am calling about the ad, the piglet.'], ['A na meno počúva? …Karolína?', 'And does it answer to a name? …Karolína?'], ['Tak to ju už nezjeme.', 'Well, then we cannot eat her any more.']],
+    [['Nie, nemám záujem o výhodnejší program.', 'No, I do not want a better tariff.'], ['…A o panvice? Aké panvice?', '…And pans? What kind of pans?'], ['Tri v cene dvoch? Počkajte, zapíšem si to!', 'Three for the price of two? Wait, let me write that down!']],
+  ],
+  text: [
+    [['„Kde si?“ …„Tu.“ …Odoslané.', '“Where are you?” …“Here.” …Sent.'], ['Prečo mi dala len palec?!', 'Why did she only send a thumb?!']],
+    [['Tristo ľudí v skupine a nikto nevie, kedy idú smeti.', 'Three hundred people in the group and nobody knows when the bins go.'], ['Zase sa hádajú o ohňostroj…', 'They are arguing about fireworks again…']],
+    [['Aha, sused predáva kosačku. Moju!', 'Look, the neighbour is selling a mower. Mine!'], ['Píšem mu, že je pokazená.', 'I am telling him it is broken.']],
+    [['Aká je predpoveď? …Dvadsať stupňov. V Egypte.', 'What is the forecast? …Twenty degrees. In Egypt.']],
+  ],
+  facetime: [
+    [['Ahoj! Vidíš ma? Ja vidím len tvoje ucho!', 'Hi! Can you see me? I only see your ear!'], ['Otoč to! …Nie seba, telefón!', 'Turn it round! …Not yourself, the phone!'], ['Aha, tu je kostol. Kývni kostolu!', 'Look, here is the church. Wave to the church!']],
+    [['Pozri, aké mám počasie! A u vás v Rakúsku?', 'Look at my weather! And over there in Austria?'], ['To isté? Veď je to len cez rieku!', 'The same? Well, it is only across the river!']],
+    [['Babi, daj to ďalej od nosa!', 'Gran, hold it further from your nose!'], ['Teraz vidím strop. Pekný strop.', 'Now I see the ceiling. Nice ceiling.'], ['Neplač, veď v nedeľu prídeme!', 'Do not cry, we are coming on Sunday!']],
+    [['Servus, sledovatelia! Som na Hlavnej!', 'Hi followers! I am on Hlavná!'], ['Všetci štyria mi dajte srdiečko!', 'All four of you, send me a heart!']],
+  ],
+};
+
 /** What two of them say to each other in the street, in turn, and what the speaker does with the hands. */
 export const CHATS: readonly (readonly (readonly [Line, Gesture])[])[] = [
   [[['Už vieš? Zdražela múka.', 'Have you heard? Flour has gone up.'], 'tell'], [['Tak budeme piecť menšie koláče.', 'Then we will bake smaller cakes.'], 'shrug'], [['Alebo väčšie, a predáme ich Moravákom!', 'Or bigger ones, and sell them to the Moravians!'], 'laugh']],

@@ -8,6 +8,8 @@ import { LINES, lateHour, roamer, type Bed } from './Drunks';
 import { stick } from './Shapes';
 import { SKATE, glide } from '../gameplay/HockeyRules';
 import { BLADE } from './Skaters';
+import { DANCING, danceAt, nextDance } from './Dances';
+import { LASTS, gesture } from './Gestures';
 import { jogOn, type Jog } from './Runners';
 import { Manners, manner, type Manner } from './Manners';
 import { CHARACTERS, personOf, type Person } from './Personality';
@@ -39,6 +41,8 @@ const UPRIGHT = new THREE.Quaternion();
 
 /** Metres from the hit of a shell within which nobody gets up again. The police have better vests (invented). */
 const DEADLY = 2.8;
+/** Metres a second at which one no longer bumps into people but knocks them over: a sprint is 10, a jog 5.6. */
+const TOPPLE = 7;
 
 /** Puts a body whose waist is over `x, z` there, feet at `y` if it stood upright, tipped by `tip` (0 upright, -π/2 on its back) and looking along `yaw`. */
 export function tipped(root: THREE.Object3D, x: number, y: number, z: number, yaw: number, tip: number): void {
@@ -98,6 +102,8 @@ export interface Pedestrian extends Fighter {
   roamer: boolean;
   /** Not in the village at the moment. */
   gone: boolean;
+  /** Has been run into by the player, and will say so once up again. */
+  tripped: boolean;
   /** Lies there until the ambulance has come, see gameplay/Ambulance.ts; `carried`: on its stretcher, height above the ground and all. */
   tended: boolean;
   carried: { x: number; y: number; z: number; yaw: number } | null;
@@ -194,6 +200,8 @@ export interface Speech {
   text: string;
   /** The name of another player instead of something said. */
   tag?: boolean;
+  /** That player is in a group with this one. */
+  mate?: boolean;
 }
 
 export class PlayerAndPeds {
@@ -244,7 +252,7 @@ export class PlayerAndPeds {
   public carrying: 'box' | 'bin' | null = null;
   public perched: ((body: Humanoid, time: number) => void) | null = null;
   /** Dances, pushes or weeps for so many seconds; the first step ends it. */
-  public act: { pose: (body: Humanoid, time: number) => void; left: number; walking?: boolean } | null = null;
+  public act: { pose: (body: Humanoid, time: number) => void; left: number; walking?: boolean; dance?: boolean } | null = null;
   /** Slide tackle or celebration on the pitch. */
   private stunt: { what: Stunt; t: number; yaw: number } | null = null;
   /** Sways and walks in curves, 0 … 1. */
@@ -353,6 +361,34 @@ export class PlayerAndPeds {
       p.brave = Math.random() < CHARACTERS[p.soul.kind].brave;
       this.peds.push(p);
     }
+  }
+
+  /** The player has run into somebody, who falls over. */
+  public onTopple: ((p: Pedestrian) => void) | null = null;
+
+  /** Whoever is run into at full speed goes down. No harm done, but they have something to say about it. */
+  private topple(p: Pedestrian, yaw: number): void {
+    // They fall the way they are pushed, onto their back
+    p.yaw = this.roomToFall(p.x, p.z, yaw + Math.PI);
+    Object.assign(p, { knockedDown: 2.1, fallen: 0, px: Math.sin(yaw) * 2.6, pz: Math.cos(yaw) * 2.6, tripped: true, move: null, wind: 0, hop: 0 });
+    Object.assign(p.manner, { doing: null, phone: null, punch: null, ear: 0, cool: 7 });
+    this.say(p, LINES.toppled(), 1.8);
+    this.onTopple?.(p);
+  }
+
+  /** Whoever got out of a car because of the player: comes straight for them. `seconds`: how long they stay angry. */
+  public confront(look: Look, x: number, z: number, yaw: number, seconds: number): Pedestrian {
+    const p = this.person('villager', look, x, z, yaw);
+    Object.assign(p, { passer: true, brave: true, idle: 0, cooldown: 0.9 });
+    p.mesh.position.y = this.world.floorHeight(x, z);
+    this.others.push(p);
+    anger(p, seconds);
+    return p;
+  }
+
+  /** Still about, and not cleared away. */
+  public knows(p: Pedestrian): boolean {
+    return this.others.includes(p);
   }
 
   /** The player has knocked somebody down, with fists, a car or a gun. */
@@ -508,7 +544,7 @@ export class PlayerAndPeds {
       phase: Math.random() * 6, idle: Math.random() < 0.4 ? Math.random() * 8 : 0, speed: 1.1 + Math.random() * 0.5, turnTimer: 1 + Math.random() * 4,
       fleeing: 0, knockedDown: 0, hp: 100, mood: 'calm', temper: 0, cooldown: 0, stagger: 0, guard: 0, move: null, wind: 0, retreat: 0, side: Math.random() < 0.5 ? -1 : 1,
       brave: role !== 'villager', swing: 9, striking: 'jab', hitBy: 'jab', px: 0, pz: 0, fallen: 9, rising: 0,
-      bed: null, post: null, says: '', saying: 0, roamer: false, gone: false, tended: false, carried: null, aboard: false, company: 0, robbed: 0, passer: false, guest: false, child: false,
+      bed: null, post: null, says: '', saying: 0, roamer: false, gone: false, tripped: false, tended: false, carried: null, aboard: false, company: 0, robbed: 0, passer: false, guest: false, child: false,
       chase: null, jog: null, held: 0, trail: [x, z], detour: 0, hop: 0, air: null, lost: false,
     };
   }
@@ -710,6 +746,7 @@ export class PlayerAndPeds {
   /** Words to show on the screen, nearest people only. */
   public speeches(): Speech[] {
     const out: Speech[] = [];
+    if (this.words && this.words.until > this.clock && this.playerMesh.visible) out.push({ x: this.state.x, y: this.state.y + 1.95, z: this.state.z, text: this.words.text });
     for (const p of [...this.others, ...this.peds]) {
       if (p.saying <= 0 || !p.mesh.visible || Math.hypot(p.x - (this.watch ?? this.state).x, p.z - (this.watch ?? this.state).z) > 26) continue;
       const lying = p.mood === 'asleep' || p.knockedDown > 0;
@@ -741,6 +778,12 @@ export class PlayerAndPeds {
   /** Everybody calms down, for instance when the player has been carried away. */
   public calmDown(): void {
     for (const p of [...this.others, ...this.peds]) if (p.mood === 'angry') { p.mood = 'calm'; p.temper = 0; }
+  }
+
+  /** Nobody bears the player a grudge any longer. */
+  public forgive(): void {
+    this.calmDown();
+    for (const p of [...this.others, ...this.peds]) p.manner.grudge = false;
   }
 
   /** Put something into the player's hand, or take it away again. */
@@ -914,12 +957,11 @@ export class PlayerAndPeds {
     return this.arms.breath;
   }
 
-  /** Seat the player on a motorbike or bicycle; `null` hides them inside a closed vehicle. */
-  public updatePlayerRiding(
-    bike: Seat | null
-  ): void {
-    this.playerMesh.visible = bike !== null;
+  /** Seat the player on a motorbike or bicycle, or behind the wheel by `drive`; without either they are hidden inside a closed vehicle. */
+  public updatePlayerRiding(bike: Seat | null, drive: ((body: Humanoid) => void) | null = null): void {
+    this.playerMesh.visible = bike !== null || drive !== null;
     if (bike) this.body.mount(bike);
+    else drive?.(this.body);
   }
 
   public hand(side: 'L' | 'R', out: THREE.Vector3): THREE.Vector3 {
@@ -1174,6 +1216,51 @@ export class PlayerAndPeds {
   /** Whoever has such arms cannot stand about for long without showing them. */
   private boast(): void {
     if (this.body.style.tank && this.still > 4 && this.clock > this.boasted) this.flex();
+    else if (this.old && this.still > 3.5 && this.clock > this.boasted) this.groan();
+  }
+
+  /** The player is an old lady. */
+  private get old(): boolean {
+    return !this.guise && hero().id === 'granny';
+  }
+
+  private words: { text: string; until: number } | null = null;
+
+  /** Bent, a hand on the small of the back, then slowly upright again, and what one says to that. */
+  public groan(): boolean {
+    if (!this.old || this.act || this.inAir || this.depth > 0.3 || this.state.inVehicle) return false;
+    let t = 0, last = this.clock;
+    const lasts = LASTS.back;
+    this.boasted = this.clock + lasts + 9 + Math.random() * 9;
+    this.words = { text: LINES.back(), until: this.clock + 3.6 };
+    this.act = { left: lasts, pose: (body, time) => { t += time - last; last = time; body.gesture(gesture('back', t), Math.min(1, t / 0.5, (lasts - t) / 0.5)); } };
+    return true;
+  }
+
+  /** Dance on the spot until the music ends or the player walks off. Another one each time; `null` where nobody can dance. */
+  public dance(): number | null {
+    if (this.inAir || this.depth > 0.3 || this.state.inVehicle || this.down > 0 || this.chair || this.arrested !== null || this.guise?.ape) return null;
+    // With a korbáč or a beer in the hand it goes even better
+    if (this.rod ?? this.carrying ?? this.skates ?? this.glide) return null;
+    const n = (this.danced = nextDance(this.danced)), from = this.clock;
+    this.boasted = this.clock + DANCING + 6;
+    this.act = { left: DANCING, dance: true, pose: (body, time) => body.take(danceAt(n, time - from, DANCING - (time - from))) };
+    // The street has an opinion: some clap, somebody says something
+    const { x, z } = this.state, near = [...this.everybody()].filter((p) => p.role === 'villager' && p.mood === 'calm' && p.saying <= 0 && p.knockedDown <= 0 && Math.hypot(p.x - x, p.z - z) < 9);
+    near.slice(0, 1).forEach((p) => this.say(p, LINES.dance(), 3));
+    near.slice(0, 5).forEach((p, i) => {
+      if (p.child || p.guest) return;
+      p.idle = Math.max(p.idle, 4);
+      p.yaw = Math.atan2(x - p.x, z - p.z);
+      this.manners.do(p, i % 2 ? 'laugh' : 'wave');
+    });
+    return n;
+  }
+
+  private danced = -1;
+  /** Is the player dancing in the street? */
+  public get dancing(): boolean {
+    return this.act?.dance === true;
   }
 
   /** Both biceps. False for whoever has none, or is busy. */
@@ -1360,7 +1447,14 @@ export class PlayerAndPeds {
       if (p.knockedDown <= 0) {
         p.fallen = 9;
         p.mesh.rotation.set(0, p.yaw, 0);
-        if (p.role === 'villager' && !p.robbed) p.fleeing = p.guest ? 7 : 4;
+        if (p.tripped) {
+          p.tripped = false;
+          p.idle = 3;
+          p.yaw = Math.atan2(this.state.x - p.x, this.state.z - p.z);
+          this.say(p, LINES.dusted(), 3.2);
+          if (p.soul) this.manners.do(p, CHARACTERS[p.soul.kind].cross);
+          if (p.brave && away < 9 && Math.random() < 0.35) anger(p, 9);
+        } else if (p.role === 'villager' && !p.robbed) p.fleeing = p.guest ? 7 : 4;
       }
       return;
     }
@@ -1385,6 +1479,10 @@ export class PlayerAndPeds {
       [p.x, p.z] = [car.x, car.z];
       if (!car.v.isPlayer && Math.abs(car.v.speed) > 6 && (Math.sin(car.v.yaw) * car.nx + Math.cos(car.v.yaw) * car.nz) * car.v.speed > 5) return this.runOver(p, car);
     }
+
+    // Somebody running does not stop for them
+    if (onFoot && away < 0.8 && this.gait.speed > TOPPLE && this.gait.speed < 16 && this.down <= 0 && this.state.y < 1 && !p.child && p.role !== 'officer' && !p.bed && p.hop <= 0 && Math.cos(turnTo(this.state.yaw, Math.atan2(p.x - this.state.x, p.z - this.state.z))) > 0.2)
+      return this.topple(p, this.state.yaw);
 
     // Check car danger / collision
     if (playerCar) {

@@ -37,7 +37,8 @@ describe('gestures', () => {
       expect(turn.every(Number.isFinite), `${g} ${bone}`).toBe(true);
       if (bone.startsWith('fore')) expect(turn[0], `${g}: the elbow bends one way only`).toBeLessThanOrEqual(0.001);
       if (bone === 'head') expect(Math.hypot(...turn), g).toBeLessThan(0.8);
-      if (bone === 'spine') expect(Math.hypot(...turn), g).toBeLessThan(0.35);
+      // Only granny bends that low, and it hurts
+      if (bone === 'spine') expect(Math.hypot(...turn), g).toBeLessThan(g === 'back' ? 0.65 : 0.35);
     }
   });
 

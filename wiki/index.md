@@ -12,7 +12,9 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 
 ## How the game works
 
+- [Own character and dances in the street](architecture/avatar-and-dances.md): The editor for the player's body, hair and clothes, how a look is written down and sent, and the 19 dances on one key.
 - [Bus line 260](architecture/bus-line-260.md): The red Arriva bus Gajary - Malacky: real stops and streets, the closed driving path, riding along, stopping for people, overtaking, and what is simplified.
+- [Drivers, tractors and fire engine](architecture/drivers.md): People at the wheel, how they lose their temper with somebody in the road, people run over by a running player, the Zetor and New Holland tractors, and the fire engine.
 - [Na férovku](architecture/fair-fight.md): The fight one against one seen from the side: how it starts, blows and combos, opponents, camera, and what stands still meanwhile.
 - [Professional footballer and the league](architecture/football-career.md): Contract with ŠK Gajary, Sunday matches against the real clubs of the VII. liga, training, bench after drinking, and how the real table is fetched.
 - [Interface, touch and languages](architecture/interface.md): Look of the interface, HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys.
@@ -20,7 +22,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Minigames, beer, gates and gossipers](architecture/minigames.md): Last beer standing, Need for Tractor, autocross, drinking and blurred vision, gates that open, doorbells, and the old ladies on the benches.
 - [Swimming, fishing and animals](architecture/nature.md): Ponds one can swim and fish in, fish, stray dogs, chickens, pigeons, swallows and ducks, and the wild animals of the woods: rules, places, drawing cost, and what is invented.
 - [Installed app, offline play and updates](architecture/offline-app.md): How a build stores itself on the device, how updates are downloaded and applied, what still needs the internet, how to test it.
-- [Online play](architecture/online.md): How players see, meet and hit each other, the counter, what the server stores about them, kick and ban, hosting, limits, and Google Analytics.
+- [Online play](architecture/online.md): How players see, meet, hit and write to each other, groups, the counter, what the server stores about them, kick and ban, hosting, limits, and how visits are counted.
 - [People, missions, football, sound](architecture/people-and-play.md): Player's character and name, villagers, joggers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and sound with the own playlist.
 - [Pub games, and playing with friends](architecture/playing-with-friends.md): Faraón, chess, darts, oko and the pictures of the cards at U Čermáka, and how faraón, chess, football and the fire attack are played with friends straight between browsers: rules, rooms, limits, privacy.
 - [Rendering and performance](architecture/rendering-performance.md): Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls.
@@ -44,7 +46,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 
 - [Cemetery](places/cemetery.md): Village cemetery on Levárska: 1,186 graves measured from the air, paths, wall, gates, opening hours; the Jewish cemetery.
 - [Buildings you can enter](places/enterable-buildings.md): Church, U Čermáka, Pizzeria Kino, the house one can buy, COOP shops, school, culture house, Dom smútku, Matelko and the football ground: what is known about the inside, what is invented, how rooms are built.
-- [Own house, market and fields](places/home-market-fields.md): The house in Pivovar one can buy, sleeping, eating and television, the market by the community hall, and ploughing, sowing and reaping with a tractor.
+- [Own house, flat, market and fields](places/home-market-fields.md): The house in Pivovar and the flat by the community hall one can buy, sleeping, eating and television, the market by the community hall, and ploughing, sowing and reaping with a tractor.
 - [Crossing before KOVIAN](places/kovian-crossing.md): Športová 33, 36, 38, 42 and the front of KOVIAN after four pictures of 2026: what is measured, what changed since the survey, how traffic passes the island.
 - [Landmarks](places/landmarks.md): Public buildings, shops and pubs: address, map id, what is special about them and how the game draws them.
 - [River Morava and the autocross](places/morava.md): The land west of the village: river, embankment, harbour with boathouses and boats, cabins, and the autocross track; what is measured and what is invented.
@@ -55,7 +57,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Football ground ŠK Gajary](places/stadium.md): Pitch, court, stand, open shed with tables and club building on Na Riadku and Športová, with exact pitch data, and what was read from which picture.
 - [Streets](places/streets.md): All 15 named streets: length, look, landmarks, stored street picture, and what is still missing on each.
 - [Traditions of the village](places/traditions.md): The ten customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented.
-- [Lunch, mass, barber, candles, snow, ambulance](places/village-days.md): Lessons and lunch at the school, Sunday mass, FUČO Barber Studio with haircuts, candles and flowers on graves, the torch, snowballs and snowmen, and the ambulance: when, where, how it works, what is invented.
+- [Lunch, mass, confession, barber, candles, snow, ambulance](places/village-days.md): Lessons and lunch at the school, Sunday mass, confession, FUČO Barber Studio with haircuts, candles and flowers on graves, the torch, snowballs and snowmen, and the ambulance: when, where, how it works, what is invented.
 - [Gajary, the village](places/village.md): Location, history in short, recent public works that change how the village looks, and useful Slovak terms.
 
 ## How to

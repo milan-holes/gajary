@@ -11,8 +11,8 @@ export const MENU: Record<Dish, { sk: string; en: string; price: number; strong:
   pizza: { sk: 'Pizza', en: 'Pizza', price: 7, strong: -0.3, hp: 60 },
 };
 
-/** What the house costs, what one meal at home gives back, and how many the refrigerator holds a day. */
-export const HOUSE = 1200, MEAL = 35, MEALS = 3;
+/** What one meal at home gives back, and how many the refrigerator holds a day. */
+export const MEAL = 35, MEALS = 3;
 
 /** When somebody who goes to bed at `hour` gets up again, counted from midnight of that day. */
 export const morning = (hour: number): number => (hour < 5 ? 7 : 31);

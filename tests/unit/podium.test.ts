@@ -2,7 +2,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { GajaryWorld } from '../../src/world/GajaryWorld';
 import type { PlayerAndPeds } from '../../src/entities/PlayerAndPeds';
 import type { VehicleSystem } from '../../src/entities/VehicleSystem';
-import { FEASTS } from '../../src/gameplay/Calendar';
+import { discoOn, FEASTS } from '../../src/gameplay/Calendar';
+import { TRACKS } from '../../src/gameplay/daily/Disko';
 import { Ficak } from '../../src/gameplay/feasts/Ficak';
 import { BANDS, PODIUM, PROGRAMME, fromStage, onStage, type BandId } from '../../src/gameplay/feasts/Podium';
 import type { FeastHost, Scene } from '../../src/gameplay/feasts/Scene';
@@ -36,6 +37,14 @@ describe('the podium by the community hall', () => {
     expect(onStage('ficak', 10)).toBeNull();
     expect(onStage('hody', 18)).toBeNull();
     for (const b of Object.values(BANDS)) expect(b.tune.length).toBe(b.chords.length * 8);
+  });
+
+  it('gives way to the DJ on the night of the parish feast, until two in the morning', () => {
+    const day = FEASTS.findIndex((f) => f.id === 'hody');
+    expect([19.9, 20, 23.9].map((h) => discoOn(day, h))).toEqual([false, true, true]);
+    expect([1.9, 2].map((h) => discoOn(day + 1, h))).toEqual([true, false]);
+    expect(discoOn(day + 1, 21)).toBe(false);
+    for (const t of TRACKS) expect(t.tune.length, t.name).toBe(t.chords.length * 8);
   });
 
   it('stands on free ground, clear of everything else at these feasts', () => {

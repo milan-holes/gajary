@@ -249,6 +249,8 @@ export interface ColliderBox {
   kind: string;
   /** Exact outline. Without it the axis-aligned box itself is solid. */
   pts?: [number, number][];
+  /** Rooms inside a solid block: whoever is in there does not feel it. */
+  hole?: [number, number][];
   /** Height of a fence or wall; a jumping person clears it. */
   top?: number;
   /** The bank of a pond, or the railing of a bridge over it: neither stops a swimmer. `boat`: edge of a jetty, which stops nothing but boats. */

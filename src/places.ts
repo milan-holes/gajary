@@ -34,6 +34,7 @@ export const SPAWNS: TravelPlace[] = [
   { id: 'morava', icon: 'boat', x: -4364, z: 178, yaw: -2.2, sk: 'Rieka Morava — prístav a lodenica', en: 'River Morava — harbour and boathouses' },
   { id: 'autocross', icon: 'flag', x: -1700, z: 515, yaw: -0.5, sk: 'Autokros — trať', en: 'Autocross track' },
   { id: 'home', icon: 'house', x: -601.5, z: 27.5, yaw: 3.05, sk: 'Tvoj dom na Pivovare', en: 'Your house in Pivovar' },
+  { id: 'flat', icon: 'house', x: 114.8, z: 36.0, yaw: -1.9, sk: 'Tvoj byt pri spoločenskom dome', en: 'Your flat by the community hall' },
   { id: 'range', icon: 'target', ...YARD, sk: 'Strelnica Gajary', en: 'Gajary shooting range' },
   { id: 'bunker', icon: 'tank', x: -385, z: -632, yaw: 1.5, sk: 'WWII Bunker LV/147', en: 'WWII bunker LV/147' },
 ];
@@ -43,6 +44,7 @@ export const TRAVEL: TravelPlace[] = [
   { id: 'church', icon: 'church', sk: 'Kostol Zvestovania Pána (dnu)', en: 'Church of the Annunciation (inside)', x: -24, z: 38 },
   { id: 'pizzeria', icon: 'pizza', sk: 'Pizzeria Kino (dnu)', en: 'Pizzeria Kino (inside)', x: -66, z: -12 },
   { id: 'home', icon: 'house', sk: 'Dom na Pivovare — na predaj, alebo už tvoj', en: 'House in Pivovar — for sale, or already yours', x: -601.5, z: 27.5, yaw: 3.05 },
+  { id: 'flat', icon: 'house', sk: 'Byt pri spoločenskom dome — na predaj, alebo už tvoj', en: 'Flat by the community hall — for sale, or already yours', x: 114.8, z: 36.0, yaw: -1.9 },
   { id: 'cermak', icon: 'beer', sk: 'Hostinec U Čermáka (dnu)', en: 'U Čermáka pub (inside)', x: 381.8, z: 194.4, yaw: 2.91 },
   { id: 'fire', icon: 'hose', sk: 'DHZO Gajary (Hasiči)', en: 'DHZO Gajary (fire brigade)', x: 16.7, z: -39.8 },
   { id: 'office', icon: 'office', sk: 'Obecný úrad & Pošta', en: 'Municipal & post office', x: 81, z: 117.6 },

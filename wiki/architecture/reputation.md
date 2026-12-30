@@ -2,7 +2,7 @@
 title: "Saved game, reputation, courting, election"
 type: architecture
 summary: "What is kept between two visits, what the village thinks of the player and what that changes, the dance in the hall, the parents, and how one becomes mayor."
-updated: 2026-12-29
+updated: 2026-12-30
 tracks: [src/gameplay/Standing.ts, src/gameplay/Greetings.ts, src/gameplay/Knacks.ts, src/ui/LifeTable.ts, src/gameplay/dating/*.ts, src/gameplay/election/*.ts, src/gameplay/daily/Zabava.ts]
 ---
 
@@ -19,7 +19,7 @@ Money, found crowns, the mission on offer, reputation, love, office and the [con
 ## Reputation
 
 One number from -100 to 100 (`respect`). `deed(what)` is called where something happens; `WORTH` gives points and the most each kind counts for on one day, so that petting a dog a hundred times makes nobody a saint. Every new day three
-points of bad blood are forgiven (`newDay`).
+points of bad blood are forgiven (`newDay`), and all of it in [confession](../places/village-days.md#confession).
 
 | Rank | From | Prices | What else |
 |---|---|---|---|
@@ -33,7 +33,7 @@ points of bad blood are forgiven (`newDay`).
 
 ## Courting
 
-`Zabava` is a [daily scene](winter-and-night.md#daily-life) in the [hall](../places/enterable-buildings.md) from 19:00 to 1:00, unless a feast needs the place (`TAKEN`). Four invented grown-ups, two women and two men, whatever the player's character.
+`Zabava` is a [daily scene](winter-and-night.md#daily-life) in the [hall](../places/enterable-buildings.md) from 19:00 to 1:00, unless a feast needs the place (`TAKEN`) or there is a [disco](../places/traditions.md#disco-at-hody). Four invented grown-ups, two women and two men, whatever the player's character.
 
 - **Dance:** one press a beat while the hand is in the green (`Dance`). Up to 24 points of love, twice an evening with each; stepping on toes costs some.
 - **Bouquet:** flowers beside some house benches. By day six in ten thefts are seen, by night two in ten; then the dog barks and the reputation suffers. 16 points.

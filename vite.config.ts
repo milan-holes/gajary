@@ -18,6 +18,8 @@ function remindOfRelease() {
 
 export default defineConfig(({ mode }) => ({
   base: '/',
+  // Vercel sets VERCEL while it builds; only there is somebody who counts the visits
+  define: { 'import.meta.env.VITE_VISITS': JSON.stringify(process.env.VERCEL ? 'vercel' : '') },
   server: {
     port: 5173,
     host: true,

@@ -1,7 +1,8 @@
-import { heroName } from '../entities/Characters';
+import { hero, heroName } from '../entities/Characters';
+import { packLook } from '../entities/Wardrobe';
 import { settings } from '../settings';
 import { ONLINE } from './offered';
-import { EVERY, PATH, PROTOCOL, fromRow, packPlace, type FromPlayer, type FromServer, type Goodbye, type MoveName, type Person, type Place, type Stats } from './protocol';
+import { EVERY, PATH, PROTOCOL, fromRow, packPlace, type FromPlayer, type FromServer, type Goodbye, type Group, type MoveName, type Person, type Place, type Refusal, type Stats } from './protocol';
 
 const KEY = 'gta-gajary-online';
 /** Address of the online part when the game itself lies somewhere else; `off` for builds without one. */
@@ -9,6 +10,8 @@ const SERVER = (import.meta.env.VITE_ONLINE_URL ?? '').trim().replace(/\/$/, '')
 const base = (): string => SERVER || location.origin;
 
 export type Status = 'off' | 'connecting' | 'on' | 'waiting' | 'refused';
+
+export type Said = Extract<FromServer, { t: 'chat' }>;
 
 /** What the game wants to know as it happens. */
 export interface OnlineEvents {
@@ -21,6 +24,12 @@ export interface OnlineEvents {
   struck(id: number, by: number, move: MoveName): void;
   out(id: number, by: number): void;
   say(id: number, n: number): void;
+  dance(id: number, n: number): void;
+  chat(m: Said): void;
+  /** The player's groups have changed. */
+  groups(): void;
+  invited(m: Extract<FromServer, { t: 'invited' }>): void;
+  no(why: Refusal): void;
 }
 
 /** A secret by which the server knows this browser again. It stands for the login; there is no password and no e-mail. */
@@ -62,6 +71,7 @@ export class OnlineClient {
   public name = '';
   public online = 0;
   public readonly people = new Map<number, Person>();
+  public groups: Group[] = [];
   private ws: WebSocket | null = null;
   private retry = 0;
   private timer = 0;
@@ -82,7 +92,7 @@ export class OnlineClient {
       return;
     }
     this.ws = ws;
-    ws.addEventListener('open', () => this.send({ t: 'hello', v: PROTOCOL, name: heroName(), hero: settings.hero, secret: secret(), pvp: settings.pvp }));
+    ws.addEventListener('open', () => this.send({ t: 'hello', v: PROTOCOL, name: heroName(), hero: settings.hero, look: packLook(hero().look), secret: secret(), pvp: settings.pvp }));
     ws.addEventListener('message', (e) => this.hear(JSON.parse(String(e.data)) as FromServer));
     ws.addEventListener('close', () => {
       if (this.ws !== ws) return;
@@ -115,6 +125,7 @@ export class OnlineClient {
   private empty(): void {
     for (const p of this.people.values()) this.on.leave(p);
     this.people.clear();
+    this.groups = [];
     this.online = 0;
   }
 
@@ -158,6 +169,14 @@ export class OnlineClient {
       case 'struck': this.on.struck(m.id, m.by, m.move); break;
       case 'out': this.on.out(m.id, m.by); break;
       case 'say': this.on.say(m.id, m.n); break;
+      case 'dance': this.on.dance(m.id, m.n); break;
+      case 'chat': this.on.chat(m); break;
+      case 'groups':
+        this.groups = m.list;
+        this.on.groups();
+        break;
+      case 'invited': this.on.invited(m); break;
+      case 'no': this.on.no(m.why); break;
       case 'bye': this.why = m.why; break;
     }
   }

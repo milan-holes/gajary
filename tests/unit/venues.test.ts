@@ -5,6 +5,7 @@ import { Drinking, FLOORED, TIPSY } from '../../src/gameplay/Drinking';
 import { STATIONS, long, onAir } from '../../src/gameplay/Shows';
 import { alongBench } from '../../src/entities/Drunks';
 import { BLACKOUT_BENCH, TRAVEL } from '../../src/places';
+import { BLOCK } from '../../src/world/Flat';
 import { ENTERABLE } from '../../src/world/Interiors';
 import { map, reachable, village } from './map';
 
@@ -43,6 +44,33 @@ describe('pub, pizzeria and the house for sale', () => {
     const dx = h.tv.x - h.sofa.x, dz = h.tv.z - h.sofa.z, d = Math.hypot(dx, dz);
     expect((Math.sin(h.sofa.yaw) * dx + Math.cos(h.sofa.yaw) * dz) / d).toBeGreaterThan(0.98);
     expect((Math.sin(h.tv.yaw) * dx + Math.cos(h.tv.yaw) * dz) / d).toBeLessThan(-0.98);
+  });
+
+  it('the flat lies behind the third row of windows of the block, and nobody walks into it through the wall', () => {
+    const h = world.flat!, way = h.way!, block = map.buildings.find((b) => b.id === BLOCK)!;
+    for (const p of [h.board, way.street]) {
+      expect(near(p)).toBe(true);
+      expect(world.roomAt(p.x, p.z)).toBeNull();
+    }
+    for (const p of [way.hall, h.bed.up, h.fridge, h.sofa.up]) {
+      expect(near(p)).toBe(false);
+      expect(world.roomAt(p.x, p.z)?.id).toBe('flat');
+      expect(world.resolveCircleCollision(p.x, p.z, 0.38, 6).hit).toBe(false);
+    }
+    const floor = world.floorHeight(way.hall.x, way.hall.z), storey = block.h / block.storeys!;
+    expect(floor).toBeGreaterThan(storey * 2);
+    expect(floor + 2.5).toBeLessThan(storey * 3);
+    for (const p of h.panes!) expect(Math.hypot(p.x - way.street.x, p.z - way.street.z)).toBeLessThan(7);
+    // From the door one gets to bed, table and window without leaving the flat
+    const seen = new Set<string>(), queue = [[way.hall.x, way.hall.z]], got = (p: { x: number; z: number }) => [...seen].some((k) => { const [x, z] = k.split(',').map(Number); return Math.hypot(x / 4 - p.x, z / 4 - p.z) < 0.5; });
+    while (queue.length) {
+      const [x, z] = queue.pop()!, k = `${Math.round(x * 4)},${Math.round(z * 4)}`;
+      if (seen.has(k) || world.resolveCircleCollision(x, z, 0.36, floor).hit) continue;
+      seen.add(k);
+      expect(world.roomAt(x, z)?.id).toBe('flat');
+      for (const [a, b] of [[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]]) queue.push([x + a, z + b]);
+    }
+    for (const p of [h.bed.up, h.fridge, h.sofa.up]) expect(got(p)).toBe(true);
   });
 
   it('whoever wakes up in front of the church lies on a bench that really stands there, nobody else does, and gets off it onto free ground', () => {

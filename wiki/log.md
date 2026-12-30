@@ -174,3 +174,19 @@ A shell blows cars up and kills whoever stands next to the hit; stealing a vehic
 ## [2026-12-29] decision | Docker and a guide for the online server
 
 One image with the game and the server, Caddy for https, tried with two browsers.
+
+## [2026-12-30] decision | Analytics on by default
+
+Counts everybody who does not switch it off; the start screen says so.
+
+## [2026-12-30] code | Drivers, flat, confession, disco
+
+People at the wheel who lose their temper, a flat cut out of a solid block, confession, the disco at Hody, new tractors, the fire engine out of the wall. New page: architecture/drivers.md.
+
+## [2026-12-30] code | Messages, groups, dances, own character
+
+Protocol 2 with chat, groups and looks; other players stand out; 19 dances on one key; editor for the character. New page: architecture/avatar-and-dances.md.
+
+## [2026-12-30] decision | Visits counted without cookies
+
+Vercel Web Analytics for everybody, Google Analytics only after a yes; free chat is wanted now.

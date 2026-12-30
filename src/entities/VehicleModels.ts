@@ -533,6 +533,8 @@ export function simpleBike(kind: BikeKind): THREE.BufferGeometry {
 export const BUS = { len: 12, wid: 2.55, high: 3.12, wheelR: 0.48, axle: [3.35, -2.75] as [number, number], doors: [4.75, -0.2] as [number, number] };
 
 export interface BusParts {
+  /** The windscreen, clear. */
+  screen: THREE.BufferGeometry;
   paint: THREE.BufferGeometry;
   glass: THREE.BufferGeometry;
   trim: THREE.BufferGeometry;
@@ -553,7 +555,10 @@ export function busModel(): BusParts {
   const parts: THREE.BufferGeometry[] = [];
   const pt = (k: number, i: number): P3 => [outline[i][0] * st[k][1], 0.34 + (outline[i][1] - 0.34) * st[k][2], st[k][0]];
   for (let k = 0; k + 1 < st.length; k++) for (let i = 0; i + 1 < outline.length; i++) parts.push(face([pt(k, i), pt(k + 1, i), pt(k + 1, i + 1), pt(k, i + 1)], white));
-  parts.push(face(outline.map((_, i) => pt(0, i)).reverse(), white), face(outline.map((_, i) => pt(st.length - 1, i)), white));
+  // The front has a hole for the windscreen: behind it sits the driver, and behind them a dark wall
+  const front = new THREE.Shape(outline.map((_, i) => { const [x, y] = pt(0, i); return new THREE.Vector2(x, y); }));
+  front.holes.push(new THREE.Path([[-1.08, 1.14], [1.08, 1.14], [1.06, 2.48], [-1.06, 2.48]].map(([x, y]) => new THREE.Vector2(x, y))));
+  parts.push(paintAll(new THREE.ShapeGeometry(front).translate(0, 0, f), white), face(outline.map((_, i) => pt(st.length - 1, i)), white));
   const paint = merge(parts);
 
   const glass: THREE.BufferGeometry[] = [];
@@ -568,7 +573,7 @@ export function busModel(): BusParts {
     pane(-1, from, d - 0.68, 1.32, 2.62);
     from = d + 0.68;
   }
-  glass.push(face([[-1.12, 1.1, f + 0.012], [1.12, 1.1, f + 0.012], [1.1, 2.52, f + 0.006], [-1.1, 2.52, f + 0.006]], white));
+  const screen = face([[-1.12, 1.1, f + 0.012], [1.12, 1.1, f + 0.012], [1.1, 2.52, f + 0.006], [-1.1, 2.52, f + 0.006]], white);
   glass.push(face([[0.95, 1.55, -f - 0.012], [-0.95, 1.55, -f - 0.012], [-0.95, 2.5, -f - 0.012], [0.95, 2.5, -f - 0.012]], white));
   for (const d of BUS.doors) for (const l of [-0.32, 0.32]) glass.push(face([[-o - 0.01, 0.5, d + l - 0.27], [-o - 0.01, 0.5, d + l + 0.27], [-o * 0.99, 2.5, d + l + 0.27], [-o * 0.99, 2.5, d + l - 0.27]], white));
 
@@ -579,6 +584,8 @@ export function busModel(): BusParts {
   }
   // Window pillars, floor line, bumpers, wheel arches, roof units, mirrors, wipers
   for (let z = -4.2; z < 5; z += 1.45) for (const s of [1, -1]) if (s > 0 || BUS.doors.every((d) => Math.abs(z - d) > 0.75)) trim.push(box(0.012, 1.3, 0.05, s * (o + 0.004), 1.97, z, BLACK));
+  // Dashboard, cab floor, seat and the wall behind it
+  trim.push(box(2.2, 0.3, 0.42, 0, 1.12, f - 0.3, PLASTIC), box(2.36, 0.05, 1.8, 0, 0.62, f - 0.95, BLACK), box(2.4, 2.2, 0.04, 0, 1.75, f - 1.9, PLASTIC), box(0.5, 0.75, 0.12, 0.6, 1.5, f - 1.42, BLACK, [-0.12, 0, 0]));
   trim.push(
     box(BUS.wid * 0.98, 0.2, BUS.len - 0.5, 0, 0.36, 0, PLASTIC), box(2.36, 0.24, 0.1, 0, 0.46, f, PLASTIC), box(2.36, 0.24, 0.1, 0, 0.46, -f, PLASTIC),
     box(1.7, 0.2, 2.3, 0, h + 0.1, -1.2, new THREE.Color(0xd9dbdc)), box(1.4, 0.14, 0.9, 0, h + 0.06, 3, new THREE.Color(0xd9dbdc)),
@@ -589,7 +596,7 @@ export function busModel(): BusParts {
     for (const z of BUS.axle) trim.push(paintAll(new THREE.CylinderGeometry(0.6, 0.6, 0.05, 18, 1).rotateZ(Math.PI / 2).translate(s * (w - 0.012), 0.5, z), BLACK));
   }
   bus = {
-    paint, glass: merge(glass), trim: merge(trim),
+    paint, screen, glass: merge(glass), trim: merge(trim),
     head: merge([1, -1].map((s) => ball(0.2, 0.12, 0.05, s * 0.92, 0.78, f + 0.01, white))),
     tail: merge([1, -1].map((s) => box(0.16, 0.5, 0.04, s * 1.05, 1.1, -f - 0.01, white))),
   };

@@ -27,6 +27,7 @@ import { buildStadium } from './Stadium';
 import { buildSchoolGrounds } from './SchoolGrounds';
 import { buildFair } from './Fair';
 import { POST_OFFICE, TOWN_HALL, buildTownHall } from './TownHall';
+import { hollow } from './Flat';
 import { ENTERABLE, ENTERABLE_IDS, buildInteriors, type Door, type Platform, type PubPlan, type Room } from './Interiors';
 import type { ShopPlan } from './Shops';
 import { buildPonds } from './Ponds';
@@ -141,9 +142,10 @@ export class GajaryWorld {
   /** Counter and table of the pub that can be entered. */
   public pub: PubPlan | null = null;
   public addresses!: Addresses;
-  /** Counters where drinks are sold, and the house one can buy. */
+  /** Counters where drinks are sold, and the house and the flat one can buy. */
   public bars: BarPlan[] = [];
   public home: HomePlan | null = null;
+  public flat: HomePlan | null = null;
   public barber: BarberPlan | null = null;
   /** Shops with shelves and a till. */
   public shops: ShopPlan[] = [];
@@ -421,7 +423,7 @@ export class GajaryWorld {
           // Most walls in the cell are nowhere near; two metres are left for being pushed around
           if (box.maxX < x - reach || box.minX > x + reach || box.maxZ < z - reach || box.minZ > z + reach || box.mark === mark) continue;
           box.mark = mark;
-          if (box.off) continue;
+          if (box.off || (box.hole && pointInPolygon(x, z, box.hole))) continue;
           if (box.wet && (box.wet === 'boat' ? water !== 'boat' : water !== 'no' && (box.wet === 'shore' || water === 'in'))) continue;
           // The feet need not be above the top: the knees are drawn up
           if (box.top !== undefined && height > 0.5 && box.top <= height + 0.3) continue;
@@ -918,6 +920,7 @@ export class GajaryWorld {
         cz: b.cz,
         kind: b.kind,
         pts: b.pts,
+        hole: hollow(b),
       });
 
       if (b.kind === 'church') {
@@ -1123,6 +1126,7 @@ export class GajaryWorld {
     this.shops = inside.shops;
     this.bars = inside.bars;
     this.home = inside.home;
+    this.flat = inside.flat;
     this.barber = inside.barber;
     this.doors = inside.doors;
     this.group.add(inside.signs);

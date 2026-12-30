@@ -29,7 +29,8 @@ describe('on foot from the church', () => {
   it('one gets into every room of the village', () => {
     expect(new Set(world.rooms.map((r) => r.id)).size).toBeGreaterThanOrEqual(Object.keys(ENTERABLE).length - 1);
     for (const r of world.rooms) {
-      if (r.id === 'range') continue;
+      // One gets into the flat by its front door only, see venues.test.ts
+      if (r.id === 'range' || r.id === 'flat') continue;
       const xs = r.pts.map((p) => p[0]), zs = r.pts.map((p) => p[1]);
       let inside = 0;
       for (let x = Math.min(...xs); x < Math.max(...xs); x += 0.5) for (let z = Math.min(...zs); z < Math.max(...zs); z += 0.5) if (world.roomAt(x, z) === r && onFoot(x, z)) inside++;

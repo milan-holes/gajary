@@ -18,7 +18,7 @@ export const PODIUM = { x: 51.2, z: 5.5, yaw: 1.4, w: 8.6, d: 5, h: 0.95 };
 export const fromStage = (a: number, b: number): { x: number; z: number } => ({ x: PODIUM.x + Math.cos(PODIUM.yaw) * a + Math.sin(PODIUM.yaw) * b, z: PODIUM.z - Math.sin(PODIUM.yaw) * a + Math.cos(PODIUM.yaw) * b });
 
 type Role = { act: Act; x: number; z: number; look: Partial<Look>; thing?: 'mic' | 'guitar' | 'bass' };
-interface Band {
+export interface Band {
   name: string;
   bpm: number;
   /** Semitones above C3, one for every bar of eight steps; and whether the chord is minor. */
@@ -89,7 +89,7 @@ function thing(kind: NonNullable<Role['thing']>): THREE.Mesh {
 }
 
 /** One eighth note of a whole band. */
-export function playStep(band: Band, step: number, play: (part: Part, semitone: number) => void): void {
+export function playStep(band: Omit<Band, 'roles'>, step: number, play: (part: Part, semitone: number) => void): void {
   const n = step % 8, bar = Math.floor(step / 8), [root, minor] = band.chords[bar % band.chords.length];
   for (const part of ['kick', 'snare', 'hat'] as const) if (band.beat[part]?.includes(n)) play(part, 0);
   if (band.beat.bass?.includes(n)) play('bass', root - 12 + (n === 4 || n === 5 ? 7 : 0) - (root > 6 ? 12 : 0));

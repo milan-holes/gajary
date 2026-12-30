@@ -6,7 +6,8 @@ import { pigPace } from '../../src/gameplay/feasts/Zabijacka';
 import { after, Ransom, type WeddingAct } from '../../src/gameplay/feasts/WeddingRules';
 import { ATTACK, Attack, placeOf, ranking, TEAMS } from '../../src/gameplay/fire/FireRules';
 import { Dance, Fill, Steady, Swing } from '../../src/gameplay/Knacks';
-import { deed, greeting, newDay, POCKET, priced, rank, rumourOf, startAgain, WORTH, type Deed } from '../../src/gameplay/Standing';
+import { conscience } from '../../src/gameplay/daily/Confession';
+import { deed, greeting, newDay, POCKET, priced, rank, rumourOf, startAgain, WORTH, type Deed, absolved, sinned } from '../../src/gameplay/Standing';
 import { setSettings, settings } from '../../src/settings';
 
 const DT = 1 / 30;
@@ -44,10 +45,30 @@ describe('reputation', () => {
     expect(rumourOf('')).toBeNull();
   });
 
-  it('starts again from the first morning, with records and settings kept', () => {
-    setSettings({ cash: 9, respect: 40, house: true, pair: true, mayor: 4, bestFire: 18 });
+  it('is forgiven in confession: bad blood and the sins of the day go, good deeds stay', () => {
     startAgain();
-    expect(settings).toMatchObject({ cash: POCKET, respect: 0, house: false, pair: false, mayor: -1, bestFire: 18 });
+    deed('blow');
+    deed('rude');
+    expect(sinned()[0]).toBe('blow');
+    const list = conscience(3);
+    expect(list).toHaveLength(3);
+    expect(new Set(list.map(([sin]) => sin)).size).toBe(3);
+    expect(settings.respect).toBeLessThan(0);
+    absolved();
+    expect(settings).toMatchObject({ respect: 0, lastDeed: '' });
+    expect(sinned()).toEqual([]);
+    setSettings({ respect: 30 });
+    absolved();
+    expect(settings.respect).toBe(30);
+    // A clear conscience still finds something
+    expect(conscience(8)).toHaveLength(3);
+    setSettings({ respect: 0 });
+  });
+
+  it('starts again from the first morning, with records and settings kept', () => {
+    setSettings({ cash: 9, respect: 40, house: true, flat: true, pair: true, mayor: 4, bestFire: 18 });
+    startAgain();
+    expect(settings).toMatchObject({ cash: POCKET, respect: 0, house: false, flat: false, pair: false, mayor: -1, bestFire: 18 });
   });
 });
 

@@ -2,7 +2,7 @@
 title: "Interface, touch and languages"
 type: architecture
 summary: "Look of the interface, HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys."
-updated: 2026-12-29
+updated: 2026-12-30
 tracks: [src/ui/HeroPicker.ts, src/ui/HudAndStreetView.ts, src/ui/SettingsPanel.ts, src/ui/TouchControls.ts, src/ui/Icons.ts, src/ui/Rich.ts, src/ui/Dom.ts, src/fonts/fonts.css, src/ui/RealityCheckOverlay.ts, src/i18n.ts, src/style.css, index.html, src/ui/Report.ts, src/ui/News.ts, src/ui/FullMap.ts, src/ui/MapView.ts, src/ui/CalendarPanel.ts, src/gameplay/Navigator.ts, src/gameplay/Routes.ts, src/ui/Survey.ts, src/ui/SurveyStore.ts, src/ui/ReportSender.ts, api/report.ts, server/report.ts, src/world/Addresses.ts]
 ---
 
@@ -42,7 +42,7 @@ The search takes a street and number ("Hlavná 105") and leads there; it also kn
 Numbers are the real ones: `num` is the number in the street, `reg` the one in the register of the village, both from the state register by way of [OpenStreetMap](../sources/openstreetmap.md). The plate on a house shows both ("105/67"). That is why the
 municipal office is Hlavná 105, not 67, U Čermáka Hlavná 54 (its [entrance](../places/enterable-buildings.md#u-čermáka); the register says Záhorácka) and the COOP Záhradná 38; earlier texts mixed the two.
 
-**For sale:** `Home.estates` lists what the player can buy, so far the [house in Pivovar](../places/home-market-fields.md). It has a red board with the price on the map, a red € on the radar when it is near, and the first row of the list; a tap leads
+**For sale:** `Home.estates` lists what the player can buy: the [house in Pivovar](../places/home-market-fields.md) and the [flat](../places/home-market-fields.md#flat) by the community hall. It has a red board with the price on the map, a red € on the radar when it is near, and the first row of the list; a tap leads
 there. Once bought it is green. Wish of the user of 2026-12-28; whatever comes to be for sale later belongs into the same list.
 
 ## Directions
@@ -82,7 +82,7 @@ so the place is exact: metres of the game, latitude and longitude, direction, ad
 - `Report.ts`: the buttons for a bug or an idea (the beetle in the game, "Pomoc" in the settings, which the start screen leads to) open GitHub's form for a new issue in `milan-holes/gajary` with place, coordinates and version filled in. The player submits it there and needs a GitHub account.
 - A computer window lower than 620 px gets a smaller radar, which used to cover the mission box.
 - `GamePanel` shows the running [minigame](minigames.md); `News` the [list of changes](../guides/releasing.md), with a red dot until it has been opened.
-- The start screen offers playing alone or online with the number of players, and asks about analytics if the build has an id.
+- The start screen offers playing alone or online with the number of players, and says that visits are counted, with a button to switch it off, if the build has an id.
 - Today's tradition has a sign on the radar and the full map; its button opens the calendar.
 - Radar and full map show the part of the world the player is in: the village, the land down to the [Morava](../places/morava.md) with the autocross track, or the land by the [shooting range](../places/shooting-range.md). The place to go next, on a race or with a [rumour](minigames.md#gossipers), is a yellow dot.
 - On a phone held sideways `GamePanel` stands under the row of buttons (2026-12-27; before, they covered its numbers).
@@ -92,4 +92,4 @@ so the place is exact: metres of the game, latitude and longitude, direction, ad
 ## Keys
 
 W A S D or arrows move, Space jumps and [climbs over walls](people-and-play.md#climbing) or, held, winds up a [shot](people-and-play.md#football), F or E gets in and out, N starts the mission on offer, K skips a mission, X stops it or a match, J hides the mission box, F by a pond [fishes](nature.md) and, held, winds the fish in, or puts on [skates](winter-and-night.md#ice) when it is frozen, Q or the left mouse button strikes, passes or fires the [tank](vehicles.md#the-tank), C goes through the four [views](runtime.md#views) (first person is the second), I the calendar of [traditions](../places/traditions.md), H the horn or bell, on foot the [torch](../places/village-days.md#cemetery-and-torch), T time of day, M the [weather](weather.md), V Street View, B comparison,
-L or the right mouse button kicks, U rings a [doorbell](minigames.md#doorbells), P lists the players [online](online.md), 1 to 6 say a phrase to them, G aerial photo, Z [the player and the village](reputation.md#what-is-kept), 7, 8 and 9 take out the [skateboard, roller skates and drone](skate-and-drone.md), 0 opens the backpack, Y [notes what differs from reality](#noting-what-differs-from-reality) if switched on, O settings, R radio, Tab map.
+L or the right mouse button kicks, U rings a [doorbell](minigames.md#doorbells), P lists the players [online](online.md), Enter writes them a message, the full stop [dances](avatar-and-dances.md#dances), 1 to 6 say a phrase to them, G aerial photo, Z [the player and the village](reputation.md#what-is-kept), 7, 8 and 9 take out the [skateboard, roller skates and drone](skate-and-drone.md), 0 opens the backpack, Y [notes what differs from reality](#noting-what-differs-from-reality) if switched on, O settings, R radio, Tab map.

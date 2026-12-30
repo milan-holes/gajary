@@ -2,7 +2,7 @@
 title: "Testing"
 type: guide
 summary: "Lint, unit tests and the browser tests: what each one checks, how to run them, how to add one, and their traps."
-updated: 2026-12-29
+updated: 2026-12-30
 tracks: [tests/**/*.ts, eslint.config.js, vitest.config.ts, vitest.browser.config.ts]
 ---
 
@@ -30,12 +30,13 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `nature`: in and out of three ponds, dry over and wet under the bridges, animals stay where they belong, drunks come only when switched on. `fishing`: the rules, and that every fish can be landed by giving way.
 - `climbing`: which walls are climbed and which not, never through the wall, and most garden fences of the village in both directions. `floors`: storeys as high as real rooms, and split roofs that stay one house.
 - `carjack`: the way round a car to its door, and how a flying body turns. `tank`: what the gun hits, and a car that blows up, lands on its roof and is replaced later.
+- `analytics`: nothing is loaded from Google before a yes; the hosting counts only in its own builds. `wardrobe`: a look survives writing and reading, rubbish is refused, joints of all dances, never the same dance twice.
 - `docker`: the image holds every file the server loads, and neither secrets nor player records get into it.
 - `match`, `fight`: the rules, that each fist arrives at the face, and eight whole matches with fixed dice in which both sides score; the two kits can be told apart.
 - `street`: cars are solid, bus and cars stop for people, canals and sinking, the whole arrest. `corrections`: what the user found wrong on 2026-12-25 and must not come back: crossing fences, windows, court, office.
 - `venues`: drinks, prices, a night's sleep, the television programme, the way from the portal of the church to its altar, and that U Čermáka is entered from Hlavná. `windows`: every house has windows towards its street and a door or a gate, garages fit their walls, no fence stands right before them. `farm`: market days and stalls, one plot from plough to harvest. `map-view`: zoom, drag and search on the big map.
 - `shops`: one walks to every shelf and till, every public building has a door with free ground on both sides, the basket adds up.
-- `gates`: gates, doorbells, gossipers, falling beside a wall. `minigames`: drinking, the contest and a whole race. `online`: two players and a real server, kick, ban, delete, what is stored. `release`: versions and changelog.
+- `gates`: gates, doorbells, gossipers, falling beside a wall. `minigames`: drinking, the contest and a whole race. `online`: two players and a real server, kick, ban, delete, messages, groups, what is stored. `release`: versions and changelog.
 - `morava`: the river can be reached by road, boats stay on it and people get ashore, vehicles over the embankment, and a whole autocross race. `podium`: the programme fits the feasts, the ground is free, the bands take turns, dancing pays once.
 - `range`: the shooting range stands where the club says, lanes free, nobody gets into the line of fire, points and prizes. `routes`: directions to every address and travel place, turns, planning anew.
 - `daily`: the ice bears, the rinks fit on the ponds, a goal counts only from the front, both hockey teams get the puck; free ways for the school children, places of anglers and night groups; the kľakanica catches walkers and loses runners; animals stay in their woods.
@@ -54,12 +55,13 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `browser/feasts` also drinks at U Čermáka until the player is an ape and later passes out, buys the house, sleeps and watches television, buys at the market and ploughs a field.
 - `browser/feasts` also goes shopping in the COOP: in through the door, pay, and walk out with an unpaid basket.
 - `browser/feasts` also keeps the ball at the feet, plays hockey on Habán, looks for the children at school, enters the south wing and the canteen, drinks with the group at the church, and is caught by the kľakanica.
-- `browser/village`: a second player on a real connection, a gate, doorbells, gossipers, a fight to the ground, beer and blur, both minigames, news, remembered settings, arrow keys in the settings, key caps.
+- `browser/village`: a second player on a real connection, messages and a group, dances, the character editor, a gate, doorbells, gossipers, a fight to the ground, beer and blur, both minigames, news, remembered settings, arrow keys in the settings, key caps.
 
 - `manners`: gestures stay within what a body can do and put the hands where they belong; chats, stories, grudges, bumps, rain, and heads that turn no further than a neck allows.
 - `pub`: rules of faraón and chess, positions counted against published numbers, cards of others stay hidden. `friends`: who gets a seat, what a room refuses. `playlist`: which links are YouTube's. `duel`: blows, blocks, combos and the finish of [na férovku](../architecture/fair-fight.md).
 - `skate`, `drone`, `pub-games`: tricks, points, balance and falls; battery, way home and pictures; every field of the dartboard, the counting of oko and that it stays a fair game, 32 different cards. `browser/leisure` does all of it in the game, the drone also with the buttons of a phone, and checks that a new player gets Slovak.
 - `rescue`, `village-days`: the way of the ambulance and its crew; menus, classrooms, the walk to church, haircuts, candles, flight of a snowball. `browser/days` plays all of that. Keep the kľakanica away (`appear`) in tests after midnight: whoever she catches wakes in the morning.
+- `browser/temper`: a driver honks, shouts, gets out and goes back; somebody run into falls; confession, the flat and the disco from beginning to end.
 - `browser/friends`: two real browsers play cards, chess and football and run the fire attack with each other; the PeerJS service is a stand-in. `browser/fun`: the playlist with a stand-in for YouTube, supporters, the kindergarten, a fair fight won and one given up.
 
 - `league`: fixtures, table, week, bench and wages, a career from contract to dismissal, and reading the real table from a page in the form of 2026-12-29. `jobs`: tips, and that bins stand beside the street in nobody's way. `moves`: figures differ, no jumps, hands down most of the time.

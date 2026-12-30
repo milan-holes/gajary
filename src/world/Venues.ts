@@ -1,10 +1,14 @@
 import { ENTERABLE, chair, partition, type Opening, type Platform, type Room } from './Interiors';
 import type { Kit, Place } from './Kit';
+import type { AddWall } from './Fences';
 import { lettering } from './Lettering';
 import { FLOOR, FRONT, SOUTH, buildFuco } from './Fuco';
 import { Fitter, RED, STEEL, openHouse, type Site } from './Shell';
 
 type Spot = { x: number; z: number };
+
+/** What the house in Pivovar costs. The price is invented. */
+export const HOUSE = 1200;
 
 /** What is sold at a counter, see BarRules.ts. */
 export type Dish = 'beer' | 'wine' | 'spirit' | 'kofola' | 'sausage' | 'pizza';
@@ -32,6 +36,7 @@ export interface BarPlan {
 export interface HomePlan {
   /** The room. */
   id: string;
+  price: number;
   /** Board in front of the house until somebody buys it. */
   board: Spot & { yaw: number };
   door: Spot & { yaw: number };
@@ -41,6 +46,10 @@ export interface HomePlan {
   sofa: Spot & { y: number; yaw: number; up: Spot };
   /** Middle of the screen, `w` by `h` metres, looking along `yaw`. */
   tv: Spot & { y: number; yaw: number; w: number; h: number };
+  /** A home upstairs: where one goes in from the street and where one stands behind one's own door. */
+  way?: { street: Spot & { yaw: number }; hall: Spot & { yaw: number } };
+  /** Window panes that show the light outside, `w` by `h` metres. */
+  panes?: (Spot & { y: number; yaw: number; w: number; h: number })[];
 }
 
 const WOOD = 0x7a4f2d, TOP = 0xa4703f;
@@ -129,6 +138,43 @@ function terrace(site: Site, g: Place, yaw: number, h: number): void {
   const menu = site.out.at(board[0], board[2], yaw + Math.PI / 2 - 0.25);
   menu.box(0.62, 1, 0.05, 0, 0.1, 0, WOOD);
   lettering(signs, menu, ['PIVO'], 0.52, 0.3, 0, 0.7, 0.04, '#26302a', '#f4f1e6');
+}
+
+/** Bed, table, kitchen, sofa and television of a home seven metres wide and ten deep, in its own frame with the living room towards +Z. */
+export function furnish(inn: Kit, g: Place, fit: Fitter, addWall: AddWall, yaw: number, F: number, C: number, tint: { rug: number; sofa: number; back: number; blanket: number }): Pick<HomePlan, 'bed' | 'fridge' | 'sofa' | 'tv'> {
+  partition(inn, g, addWall, [-3.5, -1.25], [3.5, -1.25], C, 0xf1eadb, { at: 5.75, w: 1.1 });
+  // Television on its cabinet at the left wall; the screen itself is drawn by Home.ts
+  g.box(0.45, 0.5, 1.7, -3.2, 0, 2.2, WOOD).box(0.07, 0.82, 1.42, -3.3, 0.62, 2.2, 0x15171a);
+  fit.solid(-3.2, 2.2, 0.45, 1.7, 1.4);
+  // Sofa facing it, low table, rug
+  g.flat([[-2.6, 1], [0.4, 1], [0.4, 3.4], [-2.6, 3.4]], 0.012, tint.rug).flat([[-2.45, 1.15], [0.25, 1.15], [0.25, 3.25], [-2.45, 3.25]], 0.016, 0xd8c8a4);
+  g.box(0.85, 0.42, 2, 0.45, 0.04, 2.2, tint.sofa).box(0.22, 0.85, 2, 0.8, 0.04, 2.2, tint.back).box(0.85, 0.6, 0.18, 0.45, 0.04, 1.2, tint.back).box(0.85, 0.6, 0.18, 0.45, 0.04, 3.2, tint.back);
+  g.box(0.12, 0.34, 0.4, 0.62, 0.46, 1.6, 0xe9c46a, 0, 0.2);
+  fit.solid(0.5, 2.2, 0.8, 2.15, 0.9);
+  g.box(0.5, 0.05, 0.9, -1.15, 0.36, 2.2, TOP).box(0.08, 0.36, 0.6, -1.15, 0, 2.2, WOOD).box(0.05, 0.02, 0.17, -1.1, 0.41, 2, 0x1c1d20);
+  fit.solid(-1.15, 2.2, 0.4, 0.8, 0.42);
+  // Kitchen under the window, refrigerator beside it
+  g.box(0.6, 0.86, 1.3, 3.15, 0, 3.05, 0xf4f3ef).box(0.64, 0.05, 1.32, 3.13, 0.86, 3.05, 0x6d5a48).box(0.4, 0.02, 0.45, 3.15, 0.91, 3.35, 0x1c1d20).box(0.36, 0.03, 0.42, 3.15, 0.9, 2.75, STEEL);
+  for (const z of [2.75, 3.38]) g.box(0.02, 0.7, 0.56, 2.84, 0.1, z, 0xe2ddd0);
+  g.box(0.62, 1.75, 0.65, 3.13, 0, 1.75, 0xf7f8f8).box(0.02, 0.02, 0.62, 2.81, 1.15, 1.75, 0x9aa0a4).box(0.03, 0.35, 0.03, 2.8, 1.2, 1.5, 0x9aa0a4);
+  fit.solid(3.15, 2.55, 0.62, 2.3, 1.7);
+  // Table to eat at
+  table(g, fit, -2.3, -0.2, 'x');
+  g.cyl(0.12, 0.09, 0.06, -2.3, 0.77, -0.2, 0xf4f1e8, 10).ball(0.05, -2.34, 0.85, -0.2, 0xc8352c, 1, 6).ball(0.05, -2.25, 0.85, -0.16, 0xe8c83a, 1, 6);
+  // Bedroom: bed with its head at the left wall, wardrobe, bedside table with a lamp
+  g.box(2.1, 0.32, 1.7, -2.35, 0.08, -3.3, WOOD).box(2, 0.18, 1.6, -2.33, 0.38, -3.3, 0xf4f1ea).box(0.08, 1, 1.75, -3.42, 0, -3.3, WOOD).box(1.35, 0.06, 1.66, -1.95, 0.54, -3.3, tint.blanket);
+  for (const z of [-3.72, -2.88]) g.box(0.42, 0.12, 0.62, -3.05, 0.56, z, 0xffffff);
+  fit.solid(-2.35, -3.3, 2.1, 1.7, 0.6);
+  g.box(1.7, 2.1, 0.55, 0.9, 0, -4.75, 0x8a5b36).box(0.02, 2, 0.02, 0.9, 0.05, -4.46, 0x4a3426).box(0.03, 0.2, 0.03, 0.82, 1, -4.46, STEEL).box(0.03, 0.2, 0.03, 0.98, 1, -4.46, STEEL);
+  fit.solid(0.9, -4.75, 1.7, 0.55, 2.1);
+  g.box(0.45, 0.5, 0.4, -3.2, 0, -4.55, WOOD).cyl(0.04, 0.04, 0.2, -3.2, 0.5, -4.55, 0xb9984f, 6).cyl(0.14, 0.08, 0.16, -3.2, 0.7, -4.55, 0xffe7b0, 8);
+  fit.solid(-3.2, -4.55, 0.45, 0.4, 0.8);
+  for (const z of [2.2, -3.2]) lampOver(g, 0, z, C, 0xe9c46a);
+  return {
+    bed: { ...fit.at(-1.45, -3.3), y: F + 0.62, yaw: yaw + Math.PI / 2, up: fit.at(-0.6, -3.3) },
+    fridge: fit.at(2.35, 1.75), sofa: { ...fit.at(0.32, 2.2), y: F, yaw: yaw - Math.PI / 2, up: fit.at(-0.35, 3.75) },
+    tv: { ...fit.at(-3.25, 2.2), y: F + 1.03, yaw: yaw + Math.PI / 2, w: 1.34, h: 0.754 },
+  };
 }
 
 /**
@@ -274,43 +320,12 @@ export function buildVenues(site: Site, lamps: (Spot & { y: number })[], platfor
   const house = openHouse(site, ENTERABLE.home, { x: -601.7, z: 37.6 }, F, { out: 0xe7e4d8, inn: 0xf1eadb, plinth: 0x8a8178 }, 2.75,
     [window(-1.5, 1.7, 0.95, 2.2), { at: 2.3, w: 1.28, y0: 0, y1: 2.15, door: true, frame: WOOD }], { y0: 1.05, y1: 2.15, no: [3] }, 0xb08251, 0xf4f1ea);
   if (house) {
-    const { up: g, fit, yaw, b } = house, C = 2.75 - F, side = yaw - Math.PI / 2;
-    partition(inn, g, addWall, [-3.5, -1.25], [3.5, -1.25], C, 0xf1eadb, { at: 5.75, w: 1.1 });
-    // Television on its cabinet at the left wall; the screen itself is drawn by Home.ts
-    g.box(0.45, 0.5, 1.7, -3.2, 0, 2.2, WOOD).box(0.07, 0.82, 1.42, -3.3, 0.62, 2.2, 0x15171a);
-    fit.solid(-3.2, 2.2, 0.45, 1.7, 1.4);
-    // Sofa facing it, low table, rug
-    g.flat([[-2.6, 1], [0.4, 1], [0.4, 3.4], [-2.6, 3.4]], 0.012, 0x8c3b3b).flat([[-2.45, 1.15], [0.25, 1.15], [0.25, 3.25], [-2.45, 3.25]], 0.016, 0xd8c8a4);
-    g.box(0.85, 0.42, 2, 0.45, 0.04, 2.2, 0x44607a).box(0.22, 0.85, 2, 0.8, 0.04, 2.2, 0x3b556d).box(0.85, 0.6, 0.18, 0.45, 0.04, 1.2, 0x3b556d).box(0.85, 0.6, 0.18, 0.45, 0.04, 3.2, 0x3b556d);
-    g.box(0.12, 0.34, 0.4, 0.62, 0.46, 1.6, 0xe9c46a, 0, 0.2);
-    fit.solid(0.5, 2.2, 0.8, 2.15, 0.9);
-    g.box(0.5, 0.05, 0.9, -1.15, 0.36, 2.2, TOP).box(0.08, 0.36, 0.6, -1.15, 0, 2.2, WOOD).box(0.05, 0.02, 0.17, -1.1, 0.41, 2, 0x1c1d20);
-    fit.solid(-1.15, 2.2, 0.4, 0.8, 0.42);
-    // Kitchen under the window, refrigerator beside it
-    g.box(0.6, 0.86, 1.3, 3.15, 0, 3.05, 0xf4f3ef).box(0.64, 0.05, 1.32, 3.13, 0.86, 3.05, 0x6d5a48).box(0.4, 0.02, 0.45, 3.15, 0.91, 3.35, 0x1c1d20).box(0.36, 0.03, 0.42, 3.15, 0.9, 2.75, STEEL);
-    for (const z of [2.75, 3.38]) g.box(0.02, 0.7, 0.56, 2.84, 0.1, z, 0xe2ddd0);
-    g.box(0.62, 1.75, 0.65, 3.13, 0, 1.75, 0xf7f8f8).box(0.02, 0.02, 0.62, 2.81, 1.15, 1.75, 0x9aa0a4).box(0.03, 0.35, 0.03, 2.8, 1.2, 1.5, 0x9aa0a4);
-    fit.solid(3.15, 2.55, 0.62, 2.3, 1.7);
-    // Table to eat at
-    table(g, fit, -2.3, -0.2, 'x');
-    g.cyl(0.12, 0.09, 0.06, -2.3, 0.77, -0.2, 0xf4f1e8, 10).ball(0.05, -2.34, 0.85, -0.2, 0xc8352c, 1, 6).ball(0.05, -2.25, 0.85, -0.16, 0xe8c83a, 1, 6);
-    // Bedroom: bed with its head at the left wall, wardrobe, bedside table with a lamp
-    g.box(2.1, 0.32, 1.7, -2.35, 0.08, -3.3, WOOD).box(2, 0.18, 1.6, -2.33, 0.38, -3.3, 0xf4f1ea).box(0.08, 1, 1.75, -3.42, 0, -3.3, WOOD).box(1.35, 0.06, 1.66, -1.95, 0.54, -3.3, 0x5c7f9a);
-    for (const z of [-3.72, -2.88]) g.box(0.42, 0.12, 0.62, -3.05, 0.56, z, 0xffffff);
-    fit.solid(-2.35, -3.3, 2.1, 1.7, 0.6);
-    g.box(1.7, 2.1, 0.55, 0.9, 0, -4.75, 0x8a5b36).box(0.02, 2, 0.02, 0.9, 0.05, -4.46, 0x4a3426).box(0.03, 0.2, 0.03, 0.82, 1, -4.46, STEEL).box(0.03, 0.2, 0.03, 0.98, 1, -4.46, STEEL);
-    fit.solid(0.9, -4.75, 1.7, 0.55, 2.1);
-    g.box(0.45, 0.5, 0.4, -3.2, 0, -4.55, WOOD).cyl(0.04, 0.04, 0.2, -3.2, 0.5, -4.55, 0xb9984f, 6).cyl(0.14, 0.08, 0.16, -3.2, 0.7, -4.55, 0xffe7b0, 8);
-    fit.solid(-3.2, -4.55, 0.45, 0.4, 0.8);
-    for (const z of [2.2, -3.2]) lampOver(g, 0, z, C, 0xe9c46a);
-    lamp(fit, 0, 2.2, 2.2);
-    lamp(fit, 0, -3.2, 2.2);
+    const { up: g, fit, yaw, b } = house;
     home = {
-      id: 'home', board: { ...fit.at(0.4, 6.9), yaw }, door: { ...fit.at(2.3, 6.4), yaw: yaw + Math.PI },
-      bed: { ...fit.at(-1.45, -3.3), y: F + 0.62, yaw: yaw + Math.PI / 2, up: fit.at(-0.6, -3.3) },
-      fridge: fit.at(2.35, 1.75), sofa: { ...fit.at(0.32, 2.2), y: F, yaw: side, up: fit.at(-0.35, 3.75) },
-      tv: { ...fit.at(-3.25, 2.2), y: F + 1.03, yaw: yaw + Math.PI / 2, w: 1.34, h: 0.754 },
+      id: 'home', price: HOUSE, board: { ...fit.at(0.4, 6.9), yaw }, door: { ...fit.at(2.3, 6.4), yaw: yaw + Math.PI },
+      ...furnish(inn, g, fit, addWall, yaw, F, 2.75 - F, { rug: 0x8c3b3b, sofa: 0x44607a, back: 0x3b556d, blanket: 0x5c7f9a }),
     };
+    for (const o of [2.2, -3.2]) lamp(fit, 0, o, 2.2);
     rooms.push({ id: 'home', sk: 'Tvoj dom na Pivovare', en: 'Your house in Pivovar', pts: b.pts, top: 2.7 });
   }
   return { rooms, bars, home, barber };

@@ -15,6 +15,8 @@ import { TANK, TANK_PAINT, TankBody } from './Tank';
 import { HELM, HULL, Wake, buildBoat, float, isBoat, type BoatKind } from './Boats';
 import { BUGGY, BUGGY_SEAT, BUGGY_WHEELS, buildBuggy, stripDown } from './Racers';
 import { GARBAGE, garbageBody } from './GarbageTruck';
+import { FIRE, fireBody, fireText } from './FireEngine';
+import { TRACTOR, TRACTOR_BLUE, TRACTOR_RED, makeOf, tractorBody, tractorGlass, tractorName, tractorWheel } from './FarmTractor';
 import { veteran, type Veteran, type VeteranKind } from './Veterans';
 import { PADDOCK, onClay } from '../world/Autocross';
 import { lanesApart } from '../world/Islands';
@@ -125,9 +127,9 @@ const SPECS: Record<VehicleKind, VehicleSpec> = {
     maxSpeed: 26,
     accel: 13,
     turnSpeed: 1.85,
-    width: 2.45,
-    length: 6.8,
-    height: 2.85,
+    width: FIRE.width,
+    length: FIRE.length,
+    height: FIRE.height,
     maxHp: 260,
   },
   fabia: { kind: 'fabia', name: 'Škoda Fabia', maxSpeed: 29, accel: 15, turnSpeed: 2.6, width: 1.7, length: 3.95, height: 1.45, maxHp: 95 },
@@ -240,6 +242,11 @@ export interface Vehicle {
   paint?: number;
   /** Blown into the air: from where to where, for how long, how high, and how it lies afterwards. Stays until it has been towed away. */
   tossed?: Toss;
+  /** Seconds somebody has been standing in its way, and who. */
+  halted: number;
+  haltedBy: { x: number; z: number } | null;
+  /** A puppet with somebody from the village at the wheel. */
+  crewed?: boolean;
   /** Somebody is pulling its driver out (gameplay/Carjack.ts): it stands still. */
   held?: boolean;
 }
@@ -281,7 +288,7 @@ const MOUNTING = 0.85;
 const DROWNS = 0.55;
 
 /** Vehicle name in the player's language. */
-export const vehicleName = (v: Vehicle): string => kindName(v.spec.kind);
+export const vehicleName = (v: Vehicle): string => (v.spec.kind === 'tractor' && v.coat !== undefined && makeOf(v.coat) === 'newholland' ? tr('Traktor New Holland', 'New Holland Tractor') : kindName(v.spec.kind));
 
 export function kindName(kind: VehicleKind): string {
   const en: Partial<Record<VehicleKind, string>> = {
@@ -302,13 +309,17 @@ export interface DriveControls {
   handbrake: boolean;
 }
 
+/** The gates of the fire station look at Gráfova; seven metres of grass lie between: the engine stands along them. */
+const FIRE_PLACE = { x: 7.8, z: -58.9, yaw: 2.287 };
 /** Place of the bin lorry when nobody drives it. */
 const DEPOT = { x: 35.6, z: -50, yaw: -0.35 };
 
 const STAND_LEAN = 0.13;
 const LEG_LEAN = -0.09;
 const SHARED = {
-  glass: new THREE.MeshStandardMaterial({ color: 0x1b2229, roughness: 0.08, metalness: 0.55, transparent: true, opacity: 0.86, side: THREE.DoubleSide }),
+  glass: new THREE.MeshStandardMaterial({ color: 0x26323b, roughness: 0.08, metalness: 0.5, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }),
+  /** For windows with nothing modelled behind them. */
+  tinted: new THREE.MeshStandardMaterial({ color: 0x1b2229, roughness: 0.08, metalness: 0.55, transparent: true, opacity: 0.86, side: THREE.DoubleSide }),
   trim: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.25, side: THREE.DoubleSide }),
 };
 const MIDDLE = new THREE.Vector3();
@@ -517,15 +528,15 @@ export class VehicleSystem {
       taken.add(near);
       this.spawnVehicle(kind, near.x, near.z, near.yaw, colour, plate);
     }
-    // DHZO Gajary Fire Truck right outside the real Fire Station!
-    this.spawnVehicle('firetruck', 20.8, -36.3, -0.35, 0xdc2626, 'MA-150HZ');
+    // In front of the red gates of the real fire station, ready to leave
+    this.spawnVehicle('firetruck', FIRE_PLACE.x, FIRE_PLACE.z, FIRE_PLACE.yaw, 0xc81e1e, 'MA-150HZ');
     // The bin lorry; that it stands here is a guess, in reality it comes from outside
     this.spawnVehicle('garbage', DEPOT.x, DEPOT.z, DEPOT.yaw, 0xffffff);
     // Zetor Tractor near ŠK Gajary / agricultural edge & Obecný úrad
-    this.spawnVehicle('tractor', -99, -525, 0.65, 0xb91c1c, 'MA-072ZT');
-    this.spawnVehicle('tractor', -385, -628, 0.9, 0xdc2626, 'MA-037ZT'); // Near WWII Bunker
+    this.spawnVehicle('tractor', -99, -525, 0.65, TRACTOR_RED, 'MA-072ZT');
+    this.spawnVehicle('tractor', -385, -628, 0.9, TRACTOR_RED, 'MA-037ZT'); // Near WWII Bunker
     // By the fields of FieldRules.ts
-    this.spawnVehicle('tractor', -340, -782, -1.4, 0x2f7a3a, 'MA-118ZT');
+    this.spawnVehicle('tractor', -340, -782, -1.4, TRACTOR_BLUE, 'MA-118ZT');
     // The tank by the bunker: a wish of the user, there is none in the village
     this.spawnVehicle('tank', -393, -634, 0.785, TANK_PAINT);
 
@@ -554,12 +565,7 @@ export class VehicleSystem {
     for (const v of this.vehicles) {
       v.parked = true;
       // Hand-placed cars: nudge clear of walls and fences
-      for (let i = 0; i < 4 && !v.spec.boat; i++) {
-        const c = this.world.resolveCircleCollision(v.x, v.z, v.spec.width * 0.72);
-        if (!c.hit) break;
-        v.x = c.x;
-        v.z = c.z;
-      }
+      if (!v.spec.boat) this.clear(v);
       this.pose(v);
     }
 
@@ -582,7 +588,8 @@ export class VehicleSystem {
     for (let i = 0; i < 14; i++) {
       const at = enter(i);
       if (!at) break;
-      Object.assign(this.spawnVehicle(kinds[i % kinds.length], at.x, at.z, at.yaw, colors[i % colors.length], `MA-${120 + i * 17}GJ`), at.ai);
+      const kind = kinds[i % kinds.length], colour = kind === 'tractor' ? (i < kinds.length ? TRACTOR_RED : TRACTOR_BLUE) : colors[i % colors.length];
+      Object.assign(this.spawnVehicle(kind, at.x, at.z, at.yaw, colour, `MA-${120 + i * 17}GJ`), at.ai);
     }
 
     // Two green taxis among them: a wish of the user, and rare on purpose
@@ -595,6 +602,22 @@ export class VehicleSystem {
     for (const i of [0, 1]) {
       const at = enter(i + 9);
       if (at) Object.assign(this.spawnVehicle('police', at.x, at.z, at.yaw, 0xffffff, `MA-158P${i + 1}`), at.ai);
+    }
+  }
+
+  /** Shift a parked vehicle until it touches no wall or fence, looking along its whole length. */
+  private clear(v: Vehicle): void {
+    const r = v.spec.width * (v.spec.length > 5.5 ? 0.52 : 0.72), far = Math.max(0, v.spec.length / 2 - r), along = v.spec.length > 5.5 ? [0, far, -far, far / 2, -far / 2] : [0];
+    for (let i = 0; i < 6; i++) {
+      let moved = false;
+      for (const a of along) {
+        const x = v.x + Math.sin(v.yaw) * a, z = v.z + Math.cos(v.yaw) * a, c = this.world.resolveCircleCollision(x, z, r);
+        if (!c.hit) continue;
+        v.x += c.x - x;
+        v.z += c.z - z;
+        moved = true;
+      }
+      if (!moved) return;
     }
   }
 
@@ -631,13 +654,7 @@ export class VehicleSystem {
       metalness: 0.3,
       side: THREE.DoubleSide,
     });
-    const glassMat = new THREE.MeshStandardMaterial({
-      color: 0x1e293b,
-      roughness: 0.15,
-      metalness: 0.6,
-    });
     const darkMat = new THREE.MeshLambertMaterial({ color: 0x18181b });
-    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xd4d4d8, metalness: 0.8, roughness: 0.2 });
     const headlights = new THREE.MeshBasicMaterial({ color: 0xaeb6bd });
     const taillights = new THREE.MeshBasicMaterial({ color: 0x6d1212 });
 
@@ -679,38 +696,9 @@ export class VehicleSystem {
     }
     if (isOldCar(kind)) return this.spawnOldCar(kind, root, bodyMat, headlights, taillights, colorHex, x, z, yaw);
     if (kind === 'garbage') return this.spawnLorry(root, bodyMat, headlights, taillights, x, z, yaw);
-    if (kind === 'tractor') {
-      // Classic Red Zetor 7211 Tractor!
-      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.05, 2.2), bodyMat);
-      hood.position.set(0, 1.15, 0.75);
-      hood.castShadow = true;
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.35, 1.45), glassMat);
-      cab.position.set(0, 1.9, -0.75);
-      cab.userData.glass = true;
-      const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.18, 1.65), new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
-      cabRoof.position.set(0, 2.62, -0.75);
-      const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.4, 6), darkMat);
-      exhaust.position.set(0.58, 1.85, 1.25);
-      root.add(hood, cab, cabRoof, exhaust);
-    } else if (kind === 'firetruck') {
-      // DHZO Gajary Fire Truck
-      const chassis = new THREE.Mesh(new THREE.BoxGeometry(spec.width, 1.75, spec.length), bodyMat);
-      chassis.position.set(0, 1.35, 0);
-      chassis.castShadow = true;
-      const stripe = new THREE.Mesh(
-        new THREE.BoxGeometry(spec.width + 0.04, 0.32, spec.length - 0.1),
-        new THREE.MeshBasicMaterial({ color: 0xf8fafc })
-      );
-      stripe.position.set(0, 1.15, 0);
-      const windshield = new THREE.Mesh(new THREE.BoxGeometry(spec.width - 0.2, 0.72, 0.15), glassMat);
-      windshield.position.set(0, 1.8, spec.length * 0.5 - 0.02);
-      const ladder = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.25, 4.6), chromeMat);
-      ladder.position.set(0, 2.38, -0.7);
-      beaconBlue = new THREE.MeshBasicMaterial({ color: 0x3b82f6 });
-      const lightbar = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.24, 0.32), beaconBlue);
-      lightbar.position.set(0, 2.38, spec.length * 0.36);
-      root.add(chassis, stripe, windshield, ladder, lightbar);
-    } else if (kind === 'bus') {
+    if (kind === 'tractor') return this.spawnTractor(root, bodyMat, headlights, taillights, colorHex, plateCode, x, z, yaw);
+    if (kind === 'firetruck') return this.spawnFireEngine(root, bodyMat, headlights, taillights, plateCode, x, z, yaw);
+    if (kind === 'bus') {
       return this.spawnBus(root, bodyMat, headlights, taillights, plateCode, x, z, yaw);
     } else if (spec.bike) {
       return this.spawnBike(kind as BikeKind, root, bodyMat, headlights, taillights, plateCode, x, z, yaw);
@@ -820,20 +808,7 @@ export class VehicleSystem {
     // Wheels (rotating + front steering pivots)
     const wheels: THREE.Object3D[] = [];
     const frontWheels: THREE.Object3D[] = [];
-    const wheelPositions =
-      kind === 'tractor'
-        ? [
-            { x: -0.92, y: 0.45, z: 1.35, r: 0.45, w: 0.28, front: true },
-            { x: 0.92, y: 0.45, z: 1.35, r: 0.45, w: 0.28, front: true },
-            { x: -1.02, y: 0.8, z: -1.05, r: 0.8, w: 0.46, front: false },
-            { x: 1.02, y: 0.8, z: -1.05, r: 0.8, w: 0.46, front: false },
-          ]
-        : [
-            { x: -spec.width * 0.5, y: 0.36, z: spec.length * 0.32, r: 0.36, w: 0.26, front: true },
-            { x: spec.width * 0.5, y: 0.36, z: spec.length * 0.32, r: 0.36, w: 0.26, front: true },
-            { x: -spec.width * 0.5, y: 0.36, z: -spec.length * 0.32, r: 0.36, w: 0.26, front: false },
-            { x: spec.width * 0.5, y: 0.36, z: -spec.length * 0.32, r: 0.36, w: 0.26, front: false },
-          ];
+    const wheelPositions = [-1, 1].flatMap((side) => [true, false].map((front) => ({ x: side * spec.width * 0.5, y: 0.36, z: spec.length * (front ? 0.32 : -0.32), r: 0.36, w: 0.26, front })));
 
     const carWheels = carBody ? carModel(carBody).wheels.map((w) => ({ ...w, y: w.r, w: 0.2 })) : wheelPositions;
     for (const wp of carWheels) {
@@ -850,7 +825,79 @@ export class VehicleSystem {
     return this.register({ spec, mesh: root, bodyMat, wheels, frontWheels, headlights, taillights, beaconRed, beaconBlue, pilot, x, z, yaw, wheelR: carWheels[carWheels.length - 1].r });
   }
 
-  /** A vintage car as it stands at the meeting, now with an engine that runs. */
+  /** Red Zetor or blue New Holland; the paint is in the model. */
+  private spawnTractor(root: THREE.Group, bodyMat: THREE.MeshStandardMaterial, headlights: THREE.MeshBasicMaterial, taillights: THREE.MeshBasicMaterial, coat: number, plateCode: string, x: number, z: number, yaw: number): Vehicle {
+    const make = makeOf(coat), body = new THREE.Mesh(tractorBody(make, coat), bodyMat), glass = new THREE.Mesh(tractorGlass(), SHARED.glass), wheels: THREE.Object3D[] = [], frontWheels: THREE.Object3D[] = [];
+    Object.assign(bodyMat, { vertexColors: true, roughness: 0.45, metalness: 0.12 });
+    bodyMat.color.setHex(0xffffff);
+    body.castShadow = true;
+    glass.userData.glass = true;
+    root.add(body, glass, ...tractorName(make));
+    for (const which of ['front', 'rear'] as const) for (const s of [1, -1]) {
+      const at = TRACTOR[which], pivot = new THREE.Group(), tyre = new THREE.Mesh(tractorWheel(which, make === 'zetor' ? 0xe9e4d2 : 0xf3f3ef), SHARED.trim);
+      pivot.position.set(s * at.x, at.r, at.z);
+      // The lugs point ahead on both sides
+      if (s < 0) tyre.rotation.y = Math.PI;
+      tyre.castShadow = true;
+      const turn = new THREE.Group();
+      turn.add(tyre);
+      pivot.add(turn);
+      root.add(pivot);
+      wheels.push(turn);
+      if (which === 'front') frontWheels.push(pivot);
+    }
+    for (const s of [-1, 1]) {
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.13, 0.03), headlights), tail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.17, 0.03), taillights);
+      if (make === 'zetor') head.position.set(s * 0.19, 1.28, 1.94);
+      else {
+        head.position.set(s * 0.24, 1.255, 1.865);
+        head.rotation.x = -0.75;
+      }
+      tail.position.set(s * 0.98, 1.05, -1.79);
+      root.add(head, tail);
+    }
+    const plate = this.plate(plateCode);
+    plate.position.set(0, 1.24, -1.53);
+    plate.rotation.y = Math.PI;
+    root.add(plate);
+    return this.register({ spec: SPECS.tractor, mesh: root, bodyMat, wheels, frontWheels, headlights, taillights, x, z, yaw, wheelR: TRACTOR.rear.r, coat });
+  }
+
+  private spawnFireEngine(root: THREE.Group, bodyMat: THREE.MeshStandardMaterial, headlights: THREE.MeshBasicMaterial, taillights: THREE.MeshBasicMaterial, plateCode: string, x: number, z: number, yaw: number): Vehicle {
+    const body = new THREE.Mesh(fireBody(), bodyMat), wheels: THREE.Object3D[] = [], frontWheels: THREE.Object3D[] = [], beaconBlue = new THREE.MeshBasicMaterial({ color: 0x3b82f6 });
+    Object.assign(bodyMat, { vertexColors: true, roughness: 0.42, metalness: 0.12 });
+    bodyMat.color.setHex(0xffffff);
+    body.castShadow = true;
+    root.add(body, ...fireText());
+    for (const [wx, wz] of FIRE.wheels) {
+      const pivot = new THREE.Group(), tyre = new THREE.Mesh(carWheel(FIRE.wheelR), SHARED.trim);
+      pivot.position.set(wx, FIRE.wheelR, wz);
+      tyre.scale.x = 1.4;
+      pivot.add(tyre);
+      root.add(pivot);
+      wheels.push(tyre);
+      if (wz > 0) frontWheels.push(pivot);
+    }
+    for (const s of [-1, 1]) {
+      const light = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.2, 14), beaconBlue), rear = new THREE.Mesh(light.geometry, beaconBlue);
+      light.position.set(s * 0.8, 2.9, 3.1);
+      rear.position.set(s * 1, 3, -3.25);
+      root.add(light, rear);
+      for (const [mat, lz] of [[headlights, 3.67], [taillights, -3.45]] as const) {
+        const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.04), mat);
+        lamp.position.set(s * (lz > 0 ? 0.88 : 1.02), lz > 0 ? 0.96 : 0.72, lz);
+        root.add(lamp);
+      }
+    }
+    for (const lz of [3.75, -3.78]) {
+      const plate = this.plate(plateCode);
+      plate.position.set(0, 0.62, lz);
+      if (lz < 0) plate.rotation.y = Math.PI;
+      root.add(plate);
+    }
+    return this.register({ spec: SPECS.firetruck, mesh: root, bodyMat, wheels, frontWheels, headlights, taillights, beaconBlue, x, z, yaw, wheelR: FIRE.wheelR, coat: 0xc81e1e });
+  }
+
   /** The bin lorry; its paint is in the model. */
   private spawnLorry(root: THREE.Group, bodyMat: THREE.MeshStandardMaterial, headlights: THREE.MeshBasicMaterial, taillights: THREE.MeshBasicMaterial, x: number, z: number, yaw: number): Vehicle {
     const body = new THREE.Mesh(garbageBody(), bodyMat), wheels: THREE.Object3D[] = [], frontWheels: THREE.Object3D[] = [];
@@ -875,6 +922,7 @@ export class VehicleSystem {
     return this.register({ spec: SPECS.garbage, mesh: root, bodyMat, wheels, frontWheels, headlights, taillights, x, z, yaw, wheelR: GARBAGE.wheelR, coat: 0xf07d1a });
   }
 
+  /** A vintage car as it stands at the meeting, now with an engine that runs. */
   private spawnOldCar(kind: OldCar, root: THREE.Group, bodyMat: THREE.MeshStandardMaterial, headlights: THREE.MeshBasicMaterial, taillights: THREE.MeshBasicMaterial, coat: number, x: number, z: number, yaw: number): Vehicle {
     const key = `${kind}${coat}`, m = oldCars.get(key) ?? veteran(kind, coat), body = new THREE.Mesh(m.body, bodyMat), wheels: THREE.Object3D[] = [], frontWheels: THREE.Object3D[] = [];
     oldCars.set(key, m);
@@ -954,7 +1002,7 @@ export class VehicleSystem {
   /** Red ARRIVA bus with its lettering and the amber destination board. */
   private spawnBus(root: THREE.Group, bodyMat: THREE.MeshStandardMaterial, headlights: THREE.MeshBasicMaterial, taillights: THREE.MeshBasicMaterial, plateCode: string, x: number, z: number, yaw: number): Vehicle {
     const m = busModel();
-    for (const [geo, mat] of [[m.paint, bodyMat], [m.glass, SHARED.glass], [m.trim, SHARED.trim], [m.head, headlights], [m.tail, taillights]] as const) {
+    for (const [geo, mat] of [[m.paint, bodyMat], [m.glass, SHARED.tinted], [m.screen, SHARED.glass], [m.trim, SHARED.trim], [m.head, headlights], [m.tail, taillights]] as const) {
       const o = new THREE.Mesh(geo, mat);
       o.castShadow = geo === m.paint;
       root.add(o);
@@ -1027,6 +1075,8 @@ export class VehicleSystem {
       crankAngle: 0,
       shy: 0,
       stuck: 0,
+      halted: 0,
+      haltedBy: null,
       roll: 0,
       sink: 0,
       parked: false,
@@ -1101,7 +1151,7 @@ export class VehicleSystem {
   /** People who are in the street right now. Traffic and bus stop for them; the main loop fills it. */
   public people: { x: number; z: number }[] = [];
   /** Vehicles close to the player; only these are solid for people, who are not simulated further out anyway. */
-  private near: Vehicle[] = [];
+  public near: Vehicle[] = [];
 
   /** Keeps a circle of radius `r` out of every vehicle nearby. `null` when it touches none. */
   public keepOff(x: number, z: number, r: number): Contact | null {
@@ -1709,6 +1759,9 @@ export class VehicleSystem {
     return v !== null && v.spec.kind === 'taxi' && v.aiRoad !== undefined && !v.isPlayer && v.wreck === undefined;
   }
 
+  /** The player, as drivers know them. */
+  public me: { x: number; z: number } | null = null;
+
   private updateTrafficAI(v: Vehicle, dt: number): void {
     const road = v.aiRoad;
     if (!road || road.pts.length < 2) return;
@@ -1728,15 +1781,19 @@ export class VehicleSystem {
       }
     }
 
-    let limit = Infinity;
+    let limit = Infinity, blocked = false;
     // Nobody is run over: stop in front of whoever is in the way, go round them once there is room
     for (const o of this.people) {
       if (Math.abs(o.x - v.x) > 22 || Math.abs(o.z - v.z) > 22) continue;
       const p = seen(o), side = Math.abs(p.left), gap = p.on - v.spec.length / 2;
       if (p.on < 0 || side > v.spec.width / 2 + 0.75) continue;
+      // Whoever stands there, or strolls on right in front of it
+      if (gap < 3.4 && v.speed < 3) [v.halted, v.haltedBy, blocked] = [v.halted + dt, o, true];
       if (gap < 1.6) return brake(9);
       limit = Math.min(limit, Math.sqrt(2 * 3.2 * Math.max(0, gap - 1.4)));
     }
+
+    if (!blocked) v.halted = Math.max(0, v.halted - dt * 2.5);
 
     // Keep behind whoever is slower, also behind the bus at its stop, until there is room to overtake
     let slower: Vehicle | null = null, nearest = 6 + v.speed * 1.3;
@@ -1751,6 +1808,8 @@ export class VehicleSystem {
       if (Math.abs(same) < 0.8 && !v.spec.bike && !o.spec.bike && side < 3 && gap < 5 && o.id < v.id && o.speed > 0.5) limit = Math.min(limit, Math.max(0, gap - 1));
       if (same < 0.3) continue;
       if (same > 0.8 && side < 3.6 && gap < nearest && gap > -1 && !o.puppet) [slower, nearest] = [o, gap];
+      // The player has left a car in the middle of the street, or sleeps at the wheel
+      if (o.isPlayer && side < touching && gap < 4 && Math.abs(o.speed) < 0.5) [v.halted, v.haltedBy] = [v.halted + dt * 3.5, this.me];
       if (side < touching && along < v.speed + 0.5) limit = Math.min(limit, gap < 2 ? Math.max(0, along - 0.6) : along + Math.sqrt(2 * 2.2 * (gap - 2)));
     }
 

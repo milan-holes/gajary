@@ -1,8 +1,8 @@
-import { hero, photograph } from '../../entities/Characters';
-import { COLOURS, STYLES, priceOf, readCuts, withHair, writeCuts, type Hair } from '../../entities/Haircuts';
+import { hero, photograph, trim } from '../../entities/Characters';
+import { COLOURS, STYLES, priceOf, readCuts, withHair, type Hair } from '../../entities/Haircuts';
 import { Humanoid, villagerLook } from '../../entities/Humanoid';
 import { tr } from '../../i18n';
-import { setSettings, settings } from '../../settings';
+import { settings } from '../../settings';
 import { button, el } from '../../ui/Dom';
 import type { PanelState } from '../../ui/GamePanel';
 import type { Hint } from '../../ui/Icons';
@@ -122,7 +122,7 @@ export class Barber extends DailyScene {
     if (Math.ceil(job.left * 2) !== before) host.snip();
     if (job.left > 0) return;
     this.job = null;
-    setSettings({ cuts: writeCuts({ ...readCuts(settings.cuts), [hero().id]: job.hair }) });
+    trim(job.hair);
     host.sound('done');
     host.banner(tr('NOVÝ ÚČES', 'NEW HAIRCUT'), tr('Mama ťa nespozná. Suseda áno.', 'Your mum will not recognise you. The neighbour will.'), 3200);
     if (this.barber) this.say(this.barber, tr('Hotovo. Na zábave budeš hviezda!', 'Done. You will be the star of the dance!'), 4);

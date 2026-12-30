@@ -194,7 +194,7 @@ export class Race {
     const grid = (i: number) => this.course.point(21 - Math.floor(i / 2) * 6.5, i % 2 ? -spread : spread);
     this.drivers = rivals.map(([who, colour, skill, kind, sign], i): Driver => {
       const p = grid(i), v = this.vehicles.spawnVehicle(kind, p.x, p.z, p.yaw, colour, sign);
-      Object.assign(v, { puppet: true, parked: false });
+      Object.assign(v, { puppet: true, parked: false, crewed: !v.pilot });
       if (v.pilot) v.pilot.visible = true;
       return { v, name: who, me: false, skill, lane: (i % 2 ? -0.76 : 0.76) * spread, stuck: 0, s: 21 - Math.floor(i / 2) * 6.5, finished: null };
     });

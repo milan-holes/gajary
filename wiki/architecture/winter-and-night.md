@@ -2,7 +2,7 @@
 title: "Ice, daily life and the kľakanica"
 type: architecture
 summary: "Frozen ponds with skating and hockey, anglers, school children, people with a bottle at night, and the kľakanica: when each is there, where, and what is invented."
-updated: 2026-12-29
+updated: 2026-12-30
 tracks: [src/world/Ice.ts, src/gameplay/Winter.ts, src/gameplay/Hockey.ts, src/gameplay/HockeyRules.ts, src/entities/Skaters.ts, src/gameplay/Klakanica.ts, src/gameplay/daily/*.ts]
 ---
 
@@ -36,7 +36,7 @@ player unless the clock itself has jumped.
 - F has a drink with those at night (0.35, see [Drinking](minigames.md#drinking)) or a chat; anglers and children answer.
 - The lamp of each group is one of the lights of `DayNight.lanterns`.
 
-`FireTrack` ([firemen](../places/more-feasts.md)) and `Zabava` ([dance](reputation.md#courting)) are daily scenes too, and so are lessons, lunch, mass and the barber: [Lunch, mass, barber](../places/village-days.md). A scene that keeps the player busy (`busy`) is never closed under their feet.
+`FireTrack` ([firemen](../places/more-feasts.md)) and `Zabava` ([dance](reputation.md#courting)) are daily scenes too, and so are lessons, lunch, mass, confession, the barber and the [disco](../places/traditions.md#disco-at-hody): [Lunch, mass, barber](../places/village-days.md). A scene that keeps the player busy (`busy`) is never closed under their feet.
 
 ## The kľakanica
 

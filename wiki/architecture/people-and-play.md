@@ -2,7 +2,7 @@
 title: "People, missions, football, sound"
 type: architecture
 summary: "Player's character and name, villagers, joggers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and sound with the own playlist."
-updated: 2026-12-29
+updated: 2026-12-30
 tracks: [src/audio/YouTube.ts, src/ui/Playlist.ts, src/entities/Climbing.ts, src/entities/Stunts.ts, src/entities/Characters.ts, src/entities/Runners.ts, src/entities/Gestures.ts, src/entities/Face.ts, src/entities/Personality.ts, src/entities/Manners.ts, src/gameplay/Greetings.ts, src/entities/Humanoid.ts, src/entities/Ape.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts, src/entities/Drunks.ts, src/gameplay/Fight.ts, src/gameplay/Police.ts, src/entities/Impact.ts, src/gameplay/FootballMatch.ts, src/gameplay/MatchRules.ts, src/ui/Speech.ts]
 ---
 
@@ -23,8 +23,9 @@ Wish of the user of 2026-12-29: people "more realistic, with gestures and own pe
 
 - `Personality.ts`: eight characters (chatty, grump, joker, shy, busy, nosy, dandy, easy), each with a walking speed, habits, a way to stroll, greet and be cross, own words for a bump and three stories in two parts. `personOf(i, look)` always gives the same
   person for the same number. Any character can be a man or a woman, so their lines avoid Slovak forms that fit only one. Old people stoop a little and are neither in a hurry nor vain.
-- `Gestures.ts`: 24 gestures as angles, tried out by eye (**estimated**), laid over standing or walking by `Humanoid.gesture`; for two of them there is a telephone in the hand.
+- `Gestures.ts`: 26 gestures as angles, tried out by eye (**estimated**), laid over standing or walking by `Humanoid.gesture`; for three of them there is a telephone in the hand.
 - `Manners.ts` decides: habits while standing, heads that turn to the player (at most 1.15 rad), chats of two who meet (at most four at once, face to face, taking turns), haste and hands over the head in the rain, a scolding after jumping out of the way of a car,
+  people strolling with a telephone: looking at it, calling or on a video call, with one half of the conversation to be heard (`CALLS`, invented);
   a grudge against whoever has hit them (not saved). Only calm grown-ups have manners; children, drunks, joggers, officers, guests of feasts and fights keep their own rules. Gestures are drawn within 45 m only.
 - [F] beside somebody: they stop, turn and tell a story; once it is told, and as long as one stays, [F] offers [na férovku](fair-fight.md). During the campaign it is the [handshake](reputation.md#election), as before.
 - In passing they greet by [reputation](reputation.md); as long as the village thinks nothing special of the player, mostly in their own words.
@@ -73,7 +74,7 @@ A setting (`nightDrunks`), **off** unless the player switches it on. From 0:00 t
 
 ## The player's character
 
-`Characters.ts` lists nine invented types (`HEROES`: driver, footballer, firefighter, winegrower, student, waitress, cyclist, granny, and the muscleman, who wears a tank top in any weather and flexes when he stands). They are no
+`Characters.ts` lists nine invented types (`HEROES`: driver, footballer, firefighter, winegrower, student, waitress, cyclist, granny, who stops now and then, holds her lower back and complains, and the muscleman, who wears a tank top in any weather and flexes when he stands). Any of them can be [dressed anew](avatar-and-dances.md). They are no
 real people of the village. The choice and the name (at most 20 characters) are settings and stay in the browser. An empty name shows the type.
 The [barber](../places/village-days.md#fučo-barber-studio) changes hair and beard. With [online play](online.md) the others see both. `drawPortraits` photographs all of them with the game's own renderer at start, so there are no image files. Slovak texts about the player go
 through `gendered('Vystúpil', 'Vystúpila')`.
