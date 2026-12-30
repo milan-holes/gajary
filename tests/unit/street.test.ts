@@ -209,6 +209,9 @@ describe('an arrest', () => {
 
   it('officers the player runs over do not get up again: nobody chases any more, their car stays behind, and colleagues fetch it later', () => {
     const police = new Police(fleet, people), car = fleet.vehicles.find((v) => v.isPolice && !v.guard)!, down = people.onDown, called: unknown[] = [], hit: string[] = [];
+    // Reinforcements may drive up at three stars: their crews stay in, this is about one car
+    const rest = fleet.vehicles.filter((v) => v.isPolice && v !== car).map((v) => [v, v.crewOut] as const);
+    for (const [v] of rest) v.crewOut = true;
     people.onDown = (p) => called.push(p);
     Object.assign(people.state, { ...place, y: 0 });
     Object.assign(car, { x: place.x - 13, z: place.z + 2, yaw: 1.5, speed: 0, crewOut: false });
@@ -242,5 +245,6 @@ describe('an arrest', () => {
     people.dismiss(next);
     people.onDown = down;
     police.clear();
+    for (const [v, out] of rest) v.crewOut = out;
   });
 });
