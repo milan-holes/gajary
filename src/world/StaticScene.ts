@@ -55,6 +55,8 @@ interface Item {
   /** Trees: full and simple crown. */
   near?: THREE.BufferGeometry;
   far?: THREE.BufferGeometry;
+  /** Trees close by: single tufts of leaves. */
+  close?: THREE.BufferGeometry;
 }
 
 /** Give the memory of an attribute back once the graphics card has it. */
@@ -109,7 +111,7 @@ export class StaticScene {
       if (g) for (const a of [...Object.values(g.attributes), g.index]) if (a) what((a as THREE.BufferAttribute).array?.buffer);
     });
     each(this.group, (b) => needed.add(b));
-    for (const i of this.items) for (const g of [i.near, i.far]) if (g) each(new THREE.Mesh(g), (b) => needed.add(b));
+    for (const i of this.items) for (const g of [i.near, i.far, i.close]) if (g) each(new THREE.Mesh(g), (b) => needed.add(b));
     each(source, (b) => {
       if (b instanceof ArrayBuffer && !needed.has(b) && b.byteLength > 4096) moved(b, 0);
     });
@@ -186,6 +188,7 @@ export class StaticScene {
       if (m.userData.far) {
         item.near = m.geometry;
         item.far = m.userData.far as THREE.BufferGeometry;
+        item.close = m.userData.close as THREE.BufferGeometry | undefined;
       }
     }
     m.dispose();
@@ -393,11 +396,11 @@ export class StaticScene {
     if (Math.hypot(x - l.x, z - l.z) < 6 && l.view === view && l.detail === detail) return;
     this.last = { x, z, view, detail };
     const reach = [view, Math.min(view, detail * 2), detail];
-    const lod = Math.min(150, detail);
+    const lod = Math.min(150, detail), tufts = Math.min(30, detail / 6);
     for (const it of this.items) {
       const d = Math.hypot(it.x - x, it.z - z) - it.r;
       it.obj.visible = d < reach[it.level];
-      if (it.far) (it.obj as THREE.InstancedMesh).geometry = d < lod ? it.near! : it.far;
+      if (it.far) (it.obj as THREE.InstancedMesh).geometry = it.close && d < tufts ? it.close : d < lod ? it.near! : it.far;
     }
   }
 

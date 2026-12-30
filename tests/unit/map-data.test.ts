@@ -30,6 +30,13 @@ describe('map', () => {
     }
   });
 
+  it('has parking spaces instead of fences in the yard of the block of flats', () => {
+    expect(map.stalls).toHaveLength(28);
+    const yard = map.surfaces!.find((s) => s.kind === 'asphalt' && s.pts[0][0] === 67.9)!;
+    for (const [a, , c] of map.stalls!) expect(Math.hypot(c[0] - a[0], c[1] - a[1])).toBeLessThan(7);
+    for (const f of map.plotFences!) for (const [x, z] of f.pts) expect(pointInPolygon(x, z, yard.pts), `fence at ${x}, ${z}`).toBe(false);
+  });
+
   it('has roads of at least two points with a width', () => {
     for (const r of map.roads) {
       expect(r.pts.length, String(r.id)).toBeGreaterThan(1);

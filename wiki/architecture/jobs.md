@@ -27,6 +27,6 @@ tip follows the heat and the way. The bell of the house is the door: the custome
 Tall grass, nettles and thistles (*burina*) stand on 16 verges. `overgrown` finds the places on the map: beside a named road, at least 34 clumps on bare ground, off every carriageway and path, on the road's side of the fence, off the canal banks, not in front of a gate, 105 m apart.
 The verges are those of the map; that these very ones are overgrown is **invented**. The bare ground lies 5 cm high (`pavingHeight` 0.05), so "not paved" means at most 0.06.
 
-- F in the weeds takes the brush cutter, X puts it away. One walks slowly and the head swings by itself; `cuts` says which clumps the line reaches, `POWER` how many it gets through in a second. A place takes about a quarter of a minute.
+- F in the weeds takes the brush cutter, F again, X or the cross of the panel puts it away; it goes by itself when nothing is left to cut. One walks slowly and the head swings by itself; `cuts` says which clumps the line reaches, `POWER` how many it gets through in a second. A place takes about a quarter of a minute.
 - €1 for each clump, €40 for a place that is 93 % clear, now and then something found in the grass. Then the directions lead to the next place.
 - They grow back within four days of the game (`mown` in the settings, by place and day). In winter they are dry and low and nobody pays for them. The map shows the ripe ones.

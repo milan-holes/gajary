@@ -49,11 +49,11 @@ The grocery at this place (`Krtek` in OpenStreetMap) is gone (the user). Three S
 
 ## Cemetery and torch
 
-A candle burns for two days of the game, flowers last five (`graves` in the settings, by number of the grave). The stones stay without names. H switches the torch on; there is one beam, a light of `DayNight`, and it is put away when both hands are needed.
+A candle burns for two days of the game, flowers last five (`graves` in the settings, by number of the grave). The stones stay without names. H switches the torch on; its beam goes where the player faces, not where the camera looks, except through their own eyes; there is one beam, a light of `DayNight`, and it is put away when both hands are needed.
 
 ## Tags on walls
 
-Wish of the user of 2026-12-30. The spray cans are in the backpack: six words, four pictures or own words of 14 characters, in seven colours; the comma key sprays the chosen one again. `wallAt` finds the place on the outline of the building one looks at, 1.35 m high; on the church and the chapels the game refuses.
+Wish of the user of 2026-12-30. The spray cans are in the backpack: seven words, four pictures or own words of 14 characters, in seven colours; the comma key sprays the chosen one again. `wallAt` finds the place on the outline of the building one looks at, 1.35 m high; on the church and the chapels the game refuses.
 A tag **stays**: `tags` in the settings, the newest 60. It lies on this player's walls only; others online do not see it, which also keeps strangers' words off everybody's screen. Drawn within 130 m, one sheet for each word and colour. The words are Slovak in both languages, being signs in the village.
 
 Whoever has seen it (`sees`: within 24 m, 12 at night, looking that way, no building between; closer than 4 m one hears the can) shouts and dials for 3.4 s, then there is a star. Knocked down before that, they do not get through. An officer who sees it needs no telephone: two stars. Nobody about, nothing happens. Fences do not hide the player.

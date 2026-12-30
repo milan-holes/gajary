@@ -3,11 +3,12 @@ import { openGame, type Opened } from './open';
 
 let o: Opened;
 interface Spot { x: number; z: number }
+type Passer = Spot & { role: string; child: boolean };
 /** The parts of the game that belong to work and league. */
 interface Work {
   cash: number; lit: number; activeVehicle: object | null;
   dayNight: { day: number; hour: number; flood: number };
-  playerPeds: { state: Spot & { yaw: number }; perch: object | null; carrying: string | null; others: (Spot & { role: string; child: boolean })[]; everybody: () => Iterable<object> };
+  playerPeds: { state: Spot & { yaw: number }; perch: object | null; carrying: string | null; everybody: () => Iterable<object>; peds: Passer[]; others: Passer[] };
   activities: { drinking: { level: number } };
   match: { running: boolean; benched: boolean; left: number; score: [number, number]; rival: { name: string } | null; men: { extra: boolean; body: { root: { visible: boolean } } }[] };
   season: { drilling: boolean; sitting: boolean; use(x: number, z: number): boolean; staff: { coach: Spot; judgeAt: { along: number; across: number }; subs: { body: { root: { visible: boolean } } }[]; coaches: object[] }; training: { phase: string } };
@@ -184,6 +185,42 @@ describe('jobs', () => {
     expect(r.earned).toBeGreaterThan(r.all * 0.9);
   });
 
+  it('puts the brush cutter away with F or with the cross, which nothing covers', async () => {
+    const start = () => o.page.evaluate(() => {
+      const g = window.game as unknown as Work, p = g.jobs.weeds.patches[1], s = g.playerPeds.state;
+      g.fastTravel(p.x, p.z, '');
+      window.pass(0.2);
+      g.command('KeyF');
+      window.pass(0.2);
+      return [g.jobs.weeds.running, s.x === p.x];
+    });
+    expect((await start())[0]).toBe(true);
+    const r = await o.page.evaluate(() => {
+      const g = window.game as unknown as Work, says = document.getElementById('interaction-prompt')!.textContent;
+      g.command('KeyF');
+      window.pass(0.1);
+      return { says, on: g.jobs.busy, hands: g.playerPeds.carrying };
+    });
+    expect(r).toEqual({ says: expect.stringContaining('Odložiť krovinorez') as string, on: false, hands: null });
+    const size = o.page.viewportSize()!;
+    // These tests never leave the start screen, which lies over everything
+    const screens = (playing: boolean) => o.page.evaluate(([on, id]) => { document.getElementById(id)!.style.display = on ? 'none' : ''; document.getElementById('hud')!.classList.toggle('hidden', !on); }, [playing, 'splash-screen'] as const);
+    await screens(true);
+    for (const width of [1000, 1280]) {
+      await o.page.setViewportSize({ width, height: 700 });
+      expect((await start())[0]).toBe(true);
+      const hit = await o.page.evaluate(() => {
+        const b = document.getElementById('game-quit')!.getBoundingClientRect(), top = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)!.closest('button')!;
+        top.click();
+        window.pass(0.1);
+        return [top.id, (window.game as unknown as Work).jobs.busy];
+      });
+      expect(hit).toEqual(['game-quit', false]);
+    }
+    await screens(false);
+    await o.page.setViewportSize(size);
+  });
+
   it('sprays a tag that stays on the wall, and is reported only by somebody who saw it', async () => {
     const r = await o.page.evaluate(() => {
       const g = window.game as unknown as Work, s = g.playerPeds.state, { index } = g.world;
@@ -202,7 +239,7 @@ describe('jobs', () => {
       const w = wall(), title = () => document.getElementById('banner-title')!.textContent;
       g.fastTravel(w.x, w.z, '', w.yaw);
       window.pass(0.1);
-      const crowd = g.playerPeds.others;
+      const p = [...g.playerPeds.peds, ...g.playerPeds.others].find((q) => q.role === 'villager' && !q.child)!;
       // Nobody about
       const everybody = g.playerPeds.everybody;
       g.playerPeds.everybody = () => [];
@@ -214,7 +251,6 @@ describe('jobs', () => {
       window.pass(4);
       const quiet = g.wantedLevel;
       // Somebody looks on
-      const p = crowd.find((q) => q.role === 'villager' && !q.child)!;
       g.playerPeds.everybody = () => [p];
       const stand = () => Object.assign(p, { x: w.x + w.nx * 3, z: w.z + w.nz * 3, yaw: w.yaw, knockedDown: 0, mood: 'calm', gone: false });
       stand();

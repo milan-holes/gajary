@@ -294,6 +294,9 @@ kbd {
 #game-title { color: var(--gold); font: 700 18px/1.2 var(--head); }
 #game-line { font: 700 25px/1.2 var(--head); font-variant-numeric: tabular-nums; white-space: nowrap; }
 #game-note { font-size: 15px; line-height: 1.45; }
+/* Its cross has to be reachable, whatever lies beside it */
+#game-panel { z-index: 3; }
+@media (max-width: 1280px) { body:not(.touch) #game-panel { top: calc(62px + env(safe-area-inset-top)); } }
 #game-quit { position: absolute; top: 2px; right: 2px; width: 34px; height: 34px; color: var(--dim); pointer-events: auto; }
 #game-quit:hover { color: #fff; }
 #game-gauge { position: relative; height: 22px; margin: 7px 0 6px; border: 3px solid #000; background: #7d211b; overflow: hidden; }
@@ -663,6 +666,7 @@ body:has(:is(#settings-modal, #fullmap-modal):not(.hidden)) :is(#hud, #touch) { 
 .touch #game-note { font-size: 13px; }
 /* On a phone held sideways: under the buttons, between the news on the left and the money on the right */
 @media (min-width: 641px) { .touch #game-panel { top: calc(50px + env(safe-area-inset-top)); left: auto; right: calc(170px + env(safe-area-inset-right)); transform: none; min-width: 215px; } }
+@media (min-width: 800px) { .touch #game-panel { right: calc(250px + env(safe-area-inset-right)); } }
 /* Upright, the mission card would lie right under it */
 @media (max-width: 600px) { .touch #hud:has(#nav-box:not(.hidden)) :is(#mission-box, #btn-show-mission) { display: none; } }
 

@@ -1915,14 +1915,14 @@ class GtaGajaryGame {
     if (this.torch.on && this.dayNight.night < 0.2 && !this.dayNight.indoors) this.hud.showBanner(tr('BATERKA SVIETI', 'THE TORCH IS ON'), tr('Lenže je deň. Počkaj do večera.', 'But it is daytime. Wait for the evening.'), 1800);
   }
 
-  /** The beam goes where the eyes look; whoever needs both hands puts the torch away meanwhile. */
+  /** The beam goes where the player faces, a little downwards, however the camera turns round them; through their own eyes where these look; whoever needs both hands puts the torch away meanwhile. */
   private shine(): void {
-    const p = this.playerPeds, { x, y, z } = p.state, d = this.dayNight, down = settings.camera === 'first' ? this.cameraPitch : this.cameraPitch - 0.2;
+    const p = this.playerPeds, { x, y, z } = p.state, d = this.dayNight, first = settings.camera === 'first', down = first ? this.cameraPitch : 0.12;
     const lit = this.torch.on && !this.activeVehicle && !this.riding && !p.lying && !p.chair && !p.perch && p.arrested === null && p.depth < 0.6 && !p.guise && !p.carrying && !this.bag.busy;
     this.torch.carry(lit && !p.act ? p.figure : null);
     p.lit = lit ? down : null;
     if (!lit) return void (d.torch = null);
-    const s = Math.sin(this.cameraYaw), c = Math.cos(this.cameraYaw);
+    const yaw = first ? this.cameraYaw : p.state.yaw, s = Math.sin(yaw), c = Math.cos(yaw);
     d.torch ??= { from: new THREE.Vector3(), to: new THREE.Vector3() };
     d.torch.from.set(x + s * 0.55 - c * 0.22, y + 1.25, z + c * 0.55 + s * 0.22);
     d.torch.to.set(x + s * 12 * Math.cos(down), y + 1.25 - 12 * Math.sin(down), z + c * 12 * Math.cos(down));

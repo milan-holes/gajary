@@ -119,6 +119,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Weeds have grown tall along the roads. Take the brush cutter, clear them and earn money. In a few days they are back.
 - There are spray cans in your backpack: a tag or picture on the wall of a house stays for ever. Whoever sees you calls the police.
 - When you report what differs from reality, the form can show Street View aimed at the house, and floors, roof or colours are picked with a few taps.
+- The spray cans have a new tag: GAJARANE.
+- Trees have leaves, boughs and bark, turn yellow in autumn and are bare in winter.
 
 ### Fixed and improved
 
@@ -153,6 +155,10 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - In a fight on the phone the stick works again even if running is switched on, and only buttons that belong to a fight are shown — with a new one for blocking.
 - The dance button on the phone no longer lies on another button.
 - Police officers are no longer immortal. Run one over and they stay down until the ambulance comes.
+- Put the brush cutter away with F or the cross; nothing covers the cross of the minigames any more.
+- Hens are no longer heard all over the village, only when you stand near them.
+- The torch shines where your character faces instead of following the camera.
+- The yard of the block of flats by the church has lost its made-up fences: there are parking spaces and cars instead.
 
 ## 1.1.0 (2026-12-25)
 

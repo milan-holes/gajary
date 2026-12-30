@@ -42,7 +42,7 @@
   "src/gameplay/Navigator.ts": "96bfac7e1f82fe2c",
   "src/gameplay/Routes.ts": "cbf96fcf84bd4a6f",
   "src/i18n.ts": "06f5bac31124ecda",
-  "src/style.css": "8ba745b204974070",
+  "src/style.css": "ec53671cc68d3e79",
   "src/ui/CalendarPanel.ts": "b73080aea91fb1e1",
   "src/ui/Dom.ts": "89fa19f4adee595a",
   "src/ui/FullMap.ts": "7d93ad37cc9ab055",
@@ -70,7 +70,7 @@
   "src/gameplay/jobs/Jobs.ts": "34b2f7ffe60d9909",
   "src/gameplay/jobs/Pizza.ts": "5be4d570b30b68b7",
   "src/gameplay/jobs/WeedRules.ts": "8e6602fe081ef789",
-  "src/gameplay/jobs/Weeds.ts": "48faedd09eaa8975"
+  "src/gameplay/jobs/Weeds.ts": "a17d519e28d465da"
  },
  "wiki/architecture/minigames.md": {
   "src/entities/GossipTales.ts": "96de607d99edb978",
@@ -86,7 +86,7 @@
   "src/world/Gates.ts": "7a6bd73713e37112"
  },
  "wiki/architecture/nature.md": {
-  "src/entities/Animals.ts": "684322cf5b92059d",
+  "src/entities/Animals.ts": "61dd59b111fc73ba",
   "src/entities/FishModels.ts": "0781a017dc303852",
   "src/entities/Shapes.ts": "0d82c6771531bc1f",
   "src/entities/WaterLife.ts": "daf8eee46c2ae567",
@@ -173,7 +173,8 @@
   "src/world/DayNight.ts": "5a9db6c8850cb4c6",
   "src/world/LightShader.ts": "5b06002aab8cbf1e",
   "src/world/SatelliteGround.ts": "1d580c211241eef0",
-  "src/world/StaticScene.ts": "92ef96039663d73b"
+  "src/world/StaticScene.ts": "a49a434e53aa8a8e",
+  "src/world/Trees.ts": "a3b29b2f780efc9f"
  },
  "wiki/architecture/reputation.md": {
   "src/gameplay/Greetings.ts": "1a672bd638979ff5",
@@ -190,7 +191,7 @@
  },
  "wiki/architecture/runtime.md": {
   "src/config/mapsKey.ts": "bd0ab616410b646a",
-  "src/main.ts": "e0a6c4e3016d0c13",
+  "src/main.ts": "3391d5a0b085fac3",
   "src/places.ts": "2be935b6df4a4090",
   "src/vite-env.d.ts": "097532c0eaa9c7fa",
   "vite.config.ts": "2a32c2e8053dd2f6"
@@ -208,7 +209,7 @@
   "src/entities/Cockpit.ts": "35c0f7f108bc514e",
   "src/entities/Damage.ts": "635d591b47819b36",
   "src/entities/Overtaking.ts": "b1dfbd4d8b305e7e",
-  "src/entities/ParkedFleet.ts": "a36eaff073dad1f5",
+  "src/entities/ParkedFleet.ts": "b51ba1109df51c65",
   "src/entities/Riders.ts": "39ad4823f97dee9c",
   "src/entities/RoadNet.ts": "de6c60fd00900e6c",
   "src/entities/Tank.ts": "17271239ec3a44a4",
@@ -254,7 +255,7 @@
   "src/world/Decorations.ts": "e1ce6a427f6898b6",
   "src/world/Fences.ts": "de8b599cf02f8d4a",
   "src/world/Footprint.ts": "f3f341fe813e19ad",
-  "src/world/GajaryWorld.ts": "1b92ab53dcc221a3",
+  "src/world/GajaryWorld.ts": "bc8036eafa3fd9ed",
   "src/world/Hedge.ts": "fd6cf8f634b21963",
   "src/world/HeroLandmarks.ts": "9434d79f57ed1fc2",
   "src/world/HouseDetails.ts": "067fd5af1e0ba616",
@@ -278,18 +279,18 @@
   "scripts/lidar_buildings.py": "e2ce5cdbd8477339"
  },
  "wiki/data/map-format.md": {
-  "public/data/gajary-map.json": "fb339ca3b7ddc32a",
-  "src/types.ts": "6550551302c0bf33"
+  "public/data/gajary-map.json": "291fe57e785847e4",
+  "src/types.ts": "1cb07b6c88d463c6"
  },
  "wiki/data/pipeline.md": {
-  "scripts/build_gajary_map.py": "05d3c3ef71d906c6",
+  "scripts/build_gajary_map.py": "b2f97bc29d2c5d32",
   "scripts/check_buildings.py": "0f46c51c3e376f7c",
   "scripts/derive_aerial_attributes.py": "b418837fc04898b3",
   "scripts/derive_graves.py": "499e0b6270906fba",
   "scripts/extend_west.py": "d5f370ae45d28f09"
  },
  "wiki/data/plot-fences.md": {
-  "scripts/build_gajary_map.py": "05d3c3ef71d906c6",
+  "scripts/build_gajary_map.py": "b2f97bc29d2c5d32",
   "scripts/derive_plot_fences.py": "5658c70145822d58"
  },
  "wiki/data/ways-in.md": {
@@ -312,8 +313,8 @@
  },
  "wiki/guides/testing.md": {
   "eslint.config.js": "95d8092120443926",
-  "tests/browser/days.test.ts": "7ffd530b0c6380e0",
-  "tests/browser/feasts.test.ts": "304ea9930d4c5448",
+  "tests/browser/days.test.ts": "f1007add40087092",
+  "tests/browser/feasts.test.ts": "21fb1effb5b71d5c",
   "tests/browser/friends.test.ts": "8447c38252bf8bee",
   "tests/browser/fun.test.ts": "fb3127eda0d0efd7",
   "tests/browser/game.test.ts": "bd9e0cad22494636",
@@ -323,7 +324,7 @@
   "tests/browser/server.ts": "9dadfb3ace6ba194",
   "tests/browser/temper.test.ts": "004a81011f5f3562",
   "tests/browser/village.test.ts": "d70032d713261e4a",
-  "tests/browser/work.test.ts": "19664e60d353935a",
+  "tests/browser/work.test.ts": "f625a3b95948925b",
   "tests/unit/analytics.test.ts": "7afb75afb7ca627d",
   "tests/unit/carjack.test.ts": "bc64f2b90e1039f2",
   "tests/unit/climbing.test.ts": "83d50cd3475772c2",
@@ -349,14 +350,14 @@
   "tests/unit/league.test.ts": "cd83b580e54a9257",
   "tests/unit/life.test.ts": "72a69080d6e0736f",
   "tests/unit/manners.test.ts": "25a11666dfcddae9",
-  "tests/unit/map-data.test.ts": "cd29fe298230683f",
+  "tests/unit/map-data.test.ts": "b925c03dfdb6f82a",
   "tests/unit/map-view.test.ts": "ef8e8b754d0315e5",
   "tests/unit/map.ts": "26f1aef1940c37c7",
   "tests/unit/match.test.ts": "690d1bf6070295b0",
   "tests/unit/minigames.test.ts": "29db0df94889b780",
   "tests/unit/morava.test.ts": "e17824f81702a0a9",
   "tests/unit/moves.test.ts": "b2533f9bfd2b9491",
-  "tests/unit/nature.test.ts": "250db8613dde5620",
+  "tests/unit/nature.test.ts": "3d50c8c3f81d4c5e",
   "tests/unit/online.test.ts": "88214cf1d7d42f03",
   "tests/unit/overtaking.test.ts": "152eb2073dee420a",
   "tests/unit/pace.test.ts": "1ddb314574196945",
@@ -518,7 +519,7 @@
   "src/gameplay/outdoors/Graves.ts": "e8ec44809b5b3871",
   "src/gameplay/outdoors/Snow.ts": "69cafc059cd2688f",
   "src/gameplay/outdoors/SnowRules.ts": "2578d43bcab66009",
-  "src/gameplay/outdoors/TagRules.ts": "4237b1e1c8d32729",
+  "src/gameplay/outdoors/TagRules.ts": "467582264667b641",
   "src/gameplay/outdoors/Tags.ts": "ee0e6736475e7f73",
   "src/world/Fuco.ts": "438f335cb6de2f6c"
  },

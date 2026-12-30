@@ -14,6 +14,7 @@ import { addSportovaRoofs, buildSportova, ownSaddle } from './Sportova';
 import { StaticScene } from './StaticScene';
 import { settings } from '../settings';
 import { tr } from '../i18n';
+import { Trees } from './Trees';
 import { buildPhase1StreetDetails, cellOf } from './StreetDetails';
 import { Kit } from './Kit';
 import { buildSkatePark, PARK } from './SkatePark';
@@ -640,6 +641,20 @@ export class GajaryWorld {
         mesh.receiveShadow = true;
         this.group.add(mesh);
       }
+    }
+
+    // Lines between single parking spaces: along both long sides of each
+    if (this.mapData.stalls?.length) {
+      const lines = this.mapData.stalls.flatMap((ring) => {
+        const at = (i: number) => ring[i % 4], long = (i: number) => Math.hypot(at(i + 1)[0] - at(i)[0], at(i + 1)[1] - at(i)[1]), first = long(0) > long(1) ? 0 : 1;
+        return [first, first + 2].map((i) => {
+          const [a, b] = [at(i), at(i + 1)];
+          return new THREE.PlaneGeometry(0.1, long(i)).rotateX(-Math.PI / 2).rotateY(Math.atan2(b[0] - a[0], b[1] - a[1])).translate((a[0] + b[0]) / 2, 0.124, (a[1] + b[1]) / 2);
+        });
+      });
+      const mesh = new THREE.Mesh(mergeGeometries(lines, false), new THREE.MeshLambertMaterial({ color: 0xe6e6e0 }));
+      mesh.receiveShadow = true;
+      this.group.add(mesh);
     }
 
     // Forecourts, gravel lots and aprons: above the sidewalks, below the carriageways
@@ -1302,12 +1317,10 @@ export class GajaryWorld {
     });
   }
 
-  private readonly crownMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  private readonly trees = new Trees();
 
-  /** Leaves turn in autumn and are gone in winter: the colour multiplies the green of each crown. */
   public setSeason(season: Feast['season']): void {
-    const [r, g, b] = ({ spring: [1, 1.08, 0.95], summer: [1, 1, 1], autumn: [2.3, 1.02, 0.45], winter: [1.15, 0.7, 0.95] } as const)[season];
-    this.crownMat.color.setRGB(r, g, b);
+    this.trees.setSeason(season);
     this.freeze(season === 'winter');
   }
 
@@ -1355,107 +1368,7 @@ export class GajaryWorld {
     // (Streetlamps, concrete utility poles, overhead power lines, and fences are now built by Phase 1 StreetDetails across all 15 streets!)
 
     // 2. Trees where the aerial photograph shows them
-    let seed = 484666;
-    const rand = () => {
-      seed = (seed * 1664525 + 1013904223) % 4294967296;
-      return seed / 4294967296;
-    };
-    const trees = this.treesOutsideRooms();
-    const [conifers, thujas] = [1, 2].map((kind) => trees.filter((t) => t[3] === kind));
-    this.buildEvergreens(conifers, thujas);
-    // Broadleaf crowns; with a height from a photo they also get their real proportions
-    const treeSpots = trees.filter((t) => !t[3]).map(([x, z, r, , h]) => ({ h, r, x, z, s: (r / 2.5) * (0.85 + rand() * 0.3) }));
-
-    // Grouped by 160 m cell so that only trees near the view are drawn
-    const cells = new Map<string, typeof treeSpots>();
-    for (const t of treeSpots) {
-      const k = this.gridKey(Math.floor(t.x / 160), Math.floor(t.z / 160));
-      const list = cells.get(k);
-      if (list) list.push(t);
-      else cells.set(k, [t]);
-    }
-    const trunkGeo = new THREE.CylinderGeometry(0.16, 0.26, 3.2, 5, 1, true);
-    const trunkMat = new THREE.MeshLambertMaterial({ color: 0x5c4a3b });
-    // Lumpy, smooth-shaded crown: jitter depends only on position so shared corners stay joined
-    const crownGeo = new THREE.IcosahedronGeometry(2.5, 1);
-    const cp = crownGeo.attributes.position;
-    for (let i = 0; i < cp.count; i++) {
-      const [x, y, z] = [cp.getX(i), cp.getY(i), cp.getZ(i)];
-      const k = 1 + 0.13 * Math.sin(x * 2.9 + y * 1.7) * Math.cos(z * 2.3 - y);
-      cp.setXYZ(i, x * k, y * k, z * k);
-      const l = Math.hypot(x, y, z);
-      crownGeo.attributes.normal.setXYZ(i, x / l, y / l, z / l);
-    }
-    // From afar twenty faces look the same as eighty
-    const farCrown = new THREE.IcosahedronGeometry(2.6, 0);
-    const fp = farCrown.attributes.position;
-    for (let i = 0; i < fp.count; i++) {
-      const v = new THREE.Vector3().fromBufferAttribute(fp, i).normalize();
-      farCrown.attributes.normal.setXYZ(i, v.x, v.y, v.z);
-    }
-    const crownMat = this.crownMat;
-    crownMat.userData.bare = -0.8;
-    const leaf = new THREE.Color();
-    const dummy = new THREE.Object3D();
-    for (const spots of cells.values()) {
-      const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, spots.length);
-      const crowns = new THREE.InstancedMesh(crownGeo, crownMat, spots.length);
-      spots.forEach((t, i) => {
-        dummy.rotation.set(0, rand() * Math.PI * 2, 0);
-        // A measured tree is bare to a quarter of its height
-        const wide = t.h ? t.r / 2.5 : t.s, tall = t.h ? (t.h * 0.75) / 5 : t.s * (1.05 + rand() * 0.3);
-        const trunk = t.h ? (t.h * 0.4) / 3.2 : t.s;
-        const foot = this.hills.at(t.x, t.z);
-        dummy.position.set(t.x, foot + 1.6 * trunk, t.z);
-        dummy.scale.set(wide, trunk, wide);
-        dummy.updateMatrix();
-        trunks.setMatrixAt(i, dummy.matrix);
-
-        dummy.position.y = foot + (t.h ? t.h * 0.625 : 4.4 * t.s);
-        dummy.scale.set(wide, tall, wide);
-        dummy.updateMatrix();
-        crowns.setMatrixAt(i, dummy.matrix);
-        crowns.setColorAt(i, leaf.setHSL(0.24 + rand() * 0.07, 0.32 + rand() * 0.12, 0.25 + rand() * 0.1));
-      });
-      crowns.castShadow = true;
-      trunks.userData.trees = crowns.userData.trees = true;
-      trunks.userData.level = 1;
-      crowns.userData.far = farCrown;
-      this.group.add(trunks, crowns);
-    }
-  }
-
-  /** Conifers as stacked skirts, thujas as narrow columns: [x, z, radius, kind, height]. */
-  private buildEvergreens(conifers: NonNullable<GajaryMapData['trees']>, thujas: NonNullable<GajaryMapData['trees']>): void {
-    const skirts = [[0.86, 0.1, 0.36], [1, 0.2, 0.38], [0.88, 0.34, 0.36], [0.7, 0.48, 0.34], [0.5, 0.62, 0.3], [0.3, 0.76, 0.24]].map(([r, y, h], i) => {
-      const cone = new THREE.CylinderGeometry(r * 0.3, r, h, 11, 1);
-      cone.rotateY(i * 0.4);
-      return cone.translate(0, y + h / 2, 0);
-    });
-    // Radius 1, height 1, widest just above the ground and rounded off at the top
-    const column = new THREE.LatheGeometry([[0, 0], [0.75, 0.02], [1, 0.18], [0.95, 0.5], [0.7, 0.8], [0.3, 0.96], [0, 1]].map(([r, y]) => new THREE.Vector2(r, y)), 9);
-    const dummy = new THREE.Object3D();
-    for (const [trees, geo, color] of [[conifers, mergeGeometries(skirts, false), 0x2f4a30], [thujas, column, 0x35522d]] as const) {
-      if (!trees.length) continue;
-      const crowns = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color }), trees.length);
-      trees.forEach(([x, z, r, , h = 6], i) => {
-        dummy.position.set(x, 0, z);
-        dummy.rotation.y = x * 7 + z;
-        dummy.scale.set(r, h, r);
-        dummy.updateMatrix();
-        crowns.setMatrixAt(i, dummy.matrix);
-      });
-      crowns.castShadow = true;
-      crowns.userData.trees = true;
-      this.group.add(crowns);
-    }
-    if (conifers.length) {
-      const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.2, 1.6, 6).translate(0, 0.8, 0), new THREE.MeshLambertMaterial({ color: 0x5c4a3b }), conifers.length);
-      conifers.forEach(([x, z], i) => trunks.setMatrixAt(i, dummy.matrix.makeTranslation(x, 0, z)));
-      trunks.userData.trees = true;
-      trunks.userData.level = 1;
-      this.group.add(trunks);
-    }
+    this.group.add(this.trees.plant(this.treesOutsideRooms(), (x, z) => this.hills.at(x, z)));
   }
 
   private buildServiceZones(): void {

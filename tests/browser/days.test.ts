@@ -140,6 +140,34 @@ describe('days in the village', () => {
     expect(r.lit).toBe(true);
   });
 
+  it('shines where the player faces, not where the camera turns; through their own eyes where they look', async () => {
+    const r = await page.evaluate(() => {
+      const g = window.game as unknown as { command(c: string): void; cameraYaw: number; cameraPitch: number; weatherNow(dt: number, t: number): void; fastTravel(x: number, z: number, l: string, yaw?: number): void; playerPeds: { state: { yaw: number } }; dayNight: { set(h: number): void; torch: { from: { x: number; y: number; z: number }; to: { x: number; y: number; z: number } } | null } };
+      g.dayNight.set(22.5);
+      g.fastTravel(-40, 30, '', 1);
+      window.pass(0.3);
+      g.command('KeyH');
+      const beam = (yaw: number, pitch: number) => {
+        Object.assign(g, { cameraYaw: yaw, cameraPitch: pitch });
+        window.pass(0.2);
+        g.weatherNow(0.03, 1);
+        const { from, to } = g.dayNight.torch!;
+        return [Math.atan2(to.x - from.x, to.z - from.z) - g.playerPeds.state.yaw, to.y - from.y].map((v) => Math.round(v * 10) / 10 + 0);
+      };
+      const ahead = beam(1, 0.28), aside = beam(3, 0.9);
+      g.command('KeyC');
+      const own = beam(2, 0.5);
+      for (let i = 0; i < 3; i++) g.command('KeyC');
+      g.command('KeyH');
+      return { ahead, aside, own, yaw: g.playerPeds.state.yaw };
+    });
+    expect(r.aside).toEqual(r.ahead);
+    expect(Math.abs(r.ahead[0])).toBeLessThan(0.15);
+    expect(Math.abs(r.own[0])).toBeLessThan(0.15);
+    expect(r.own[1]).toBeLessThan(r.ahead[1] - 2);
+    expect(r.yaw).toBeCloseTo(2);
+  });
+
   it('calls the ambulance for somebody knocked down, which takes them to the health centre', async () => {
     const r = await page.evaluate(() => {
       const g = window.game, d = g as unknown as Days, s = g.playerPeds.state, { ambulance } = d.activities;

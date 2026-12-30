@@ -199,7 +199,9 @@ describe('customs, rides and what else is new', () => {
       Object.assign(peds.state, { x: c.x + 60, z: c.z + 60 });
       interface Lady { x: number; z: number; mood: string; hp: number; idle: number; body: { style: { build: string } }; role: string; child: boolean }
       const woman = (peds.peds as unknown as Lady[]).find((p) => p.body.style.build === 'f' && !p.child && p.role === 'villager')!;
-      for (const p of peds.peds) if ((p as unknown) !== woman) Object.assign(p, { x: 900, z: 900 });
+      // Joggers and passers-by as well: another woman would rightly give an egg of her own
+      const alone = () => { for (const p of [...peds.peds, ...peds.others]) if ((p as unknown) !== woman) Object.assign(p, { x: 900, z: 900 }); };
+      alone();
       window.pass(0.3);
       const body = peds as unknown as { arms: { busy: boolean }; act: object | null }, punched = () => body.arms.busy, before = g.cash, seen: boolean[] = [];
       Object.assign(woman, { x: 900, z: 900 });
@@ -207,6 +209,7 @@ describe('customs, rides and what else is new', () => {
       seen.push(punched(), body.act !== null);
       window.pass(1.5);
       for (let i = 0; i < 2; i++) {
+        alone();
         Object.assign(woman, { x: peds.state.x + Math.sin(g.cameraYaw) * 1.3, z: peds.state.z + Math.cos(g.cameraYaw) * 1.3, mood: 'calm', idle: 5 });
         g.command('KeyQ');
         seen.push(punched(), body.act !== null);
