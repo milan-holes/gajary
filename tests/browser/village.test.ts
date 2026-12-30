@@ -228,8 +228,8 @@ describe('the village', () => {
       // Nothing left over from the tests before: neither police nor anybody angry
       g.wantedLevel = 0;
       g.playerPeds.calmDown();
-      // An ambulance may still be about for whoever was hit in the tests before
-      const count = () => g.vehicleSystem.vehicles.filter((v) => v.spec.kind !== 'ambulance').length, cars = count();
+      // Only tractors: cyclists, runabouts and an ambulance come and go meanwhile
+      const count = () => g.vehicleSystem.vehicles.filter((v) => v.spec.kind === 'tractor').length, cars = count();
       Object.assign(g.playerPeds.state, { x: race.signUp.x, z: race.signUp.z });
       window.pass(0.2);
       const prompt = document.getElementById('interaction-prompt')!.textContent;

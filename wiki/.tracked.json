@@ -300,7 +300,7 @@
   "tests/browser/life.test.ts": "3bc3cc58a3486a7b",
   "tests/browser/open.ts": "25c512d8871a3c8e",
   "tests/browser/server.ts": "9dadfb3ace6ba194",
-  "tests/browser/village.test.ts": "1ec9d177f514cedd",
+  "tests/browser/village.test.ts": "0836d8153db3bf6f",
   "tests/browser/work.test.ts": "bb8991a36ca5cf6f",
   "tests/unit/analytics.test.ts": "666d2bf14e51c1a0",
   "tests/unit/carjack.test.ts": "bc64f2b90e1039f2",
