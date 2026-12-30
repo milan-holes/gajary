@@ -2,6 +2,7 @@
  * Counting visits. Everybody is counted without cookies, by the hosting itself (Vercel Web Analytics; only in builds made there): nothing is stored on the device, so
  * nobody has to be asked. Google Analytics 4 sets cookies and therefore starts only after a yes; it needs a measurement id (`VITE_GA_ID`). No advertising, no names, no positions.
  */
+import { inject } from '@vercel/analytics';
 import { setSettings, settings, onSettings } from './settings';
 
 const ID: string = (import.meta.env.VITE_GA_ID ?? '').trim();
@@ -15,7 +16,7 @@ export const visitsCounted: boolean = import.meta.env.VITE_VISITS === 'vercel';
 export const counted = (): boolean => settings.analytics === 'yes';
 
 type Call = (...args: unknown[]) => void;
-const w = window as unknown as { dataLayer?: unknown[]; gtag?: Call; va?: Call; vaq?: unknown[] } & Record<string, unknown>;
+const w = window as unknown as { dataLayer?: unknown[]; gtag?: Call } & Record<string, unknown>;
 
 let started = false;
 
@@ -51,8 +52,8 @@ export function track(event: string, data: Record<string, string | number> = {})
 /** The question stands small at the foot of the start screen until it has been answered; the switch in the settings holds as well. */
 export function bindAnalytics(): void {
   if (visitsCounted) {
-    w.va ??= (...args) => (w.vaq ??= []).push(args);
-    load('/_vercel/insights/script.js');
+    // The code of an invitation to a friend's game stands behind the question mark: nobody else's business
+    inject({ mode: 'production', beforeSend: (e) => ({ ...e, url: e.url.split(/[?#]/)[0] }) }, import.meta.env.VITE_VERCEL_OBSERVABILITY_CLIENT_CONFIG);
   }
   const box = document.getElementById('consent')!;
   const follow = () => {

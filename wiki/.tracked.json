@@ -107,7 +107,7 @@
   "server/players.ts": "c27aea3954b2a995",
   "server/report.ts": "d127a15f4353faea",
   "server/vite.ts": "41241c596f3f023b",
-  "src/analytics.ts": "08db7a8f55012214",
+  "src/analytics.ts": "ca2e259bfb7eee29",
   "src/names.ts": "91338eb40199f630",
   "src/online/Chat.ts": "399b1436a5c5caca",
   "src/online/Client.ts": "c10c6c35bb5956a8",
@@ -187,7 +187,7 @@
   "src/config/mapsKey.ts": "bd0ab616410b646a",
   "src/main.ts": "753ef6b4ce6e31ed",
   "src/places.ts": "2be935b6df4a4090",
-  "src/vite-env.d.ts": "dcdbb2f8243f9f34",
+  "src/vite-env.d.ts": "24a2183957ec7a26",
   "vite.config.ts": "2a32c2e8053dd2f6"
  },
  "wiki/architecture/skate-and-drone.md": {
@@ -319,7 +319,7 @@
   "tests/browser/temper.test.ts": "004a81011f5f3562",
   "tests/browser/village.test.ts": "d70032d713261e4a",
   "tests/browser/work.test.ts": "bb8991a36ca5cf6f",
-  "tests/unit/analytics.test.ts": "0a3565d7abcc50ca",
+  "tests/unit/analytics.test.ts": "7afb75afb7ca627d",
   "tests/unit/carjack.test.ts": "bc64f2b90e1039f2",
   "tests/unit/climbing.test.ts": "83d50cd3475772c2",
   "tests/unit/coaster.test.ts": "90a6449c2d01128a",
@@ -387,7 +387,7 @@
  },
  "wiki/open-gaps.md": {},
  "wiki/overview.md": {
-  "package.json": "f76ead17f2a27742"
+  "package.json": "5711dafaf79aa8f0"
  },
  "wiki/places/cemetery.md": {
   "scripts/gajary_graves.json": "17f5ec6a47ecc157",

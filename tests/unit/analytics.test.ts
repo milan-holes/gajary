@@ -10,8 +10,8 @@ async function page(answer: 'ask' | 'yes' | 'no', id = ID) {
   vi.stubGlobal('window', win);
   vi.stubGlobal('document', {
     getElementById: (name: string) => ({ classList: { toggle: (_: string, hidden: boolean) => (shown.box = !hidden) }, addEventListener: (_: string, f: () => void) => (click[name] = f) }),
-    createElement: () => ({}),
-    head: { appendChild: (s: { src: string }) => loaded.push(s.src) },
+    createElement: () => ({ dataset: {} }),
+    head: { querySelector: () => null, appendChild: (s: { src: string }) => loaded.push(s.src) },
   });
   const { settings } = await import('../../src/settings'), analytics = await import('../../src/analytics');
   settings.analytics = answer;
@@ -44,6 +44,9 @@ describe('Google Analytics', () => {
 
   it('lets the hosting count visits without asking, only in its own builds', async () => {
     vi.stubEnv('VITE_VISITS', 'vercel');
-    expect((await page('no')).loaded).toEqual(['/_vercel/insights/script.js']);
+    const p = await page('no'), [what, change] = (p.win.vaq as [string, (e: { type: string; url: string }) => object][])[0];
+    expect(p.loaded).toEqual(['/_vercel/insights/script.js']);
+    // The code of an invitation stays here
+    expect([what, change({ type: 'pageview', url: 'https://gajary.example/?hra=sach-abcdefghij#x' })]).toEqual(['beforeSend', { type: 'pageview', url: 'https://gajary.example/' }]);
   });
 });

@@ -2,7 +2,7 @@
 title: "Overview"
 type: overview
 summary: "What the game is, how the parts fit together, and which page to open for which task."
-updated: 2026-12-27
+updated: 2026-12-30
 tracks: [package.json]
 ---
 
