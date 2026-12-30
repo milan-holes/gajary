@@ -206,4 +206,41 @@ describe('an arrest', () => {
     expect(car.crewOut).toBe(false);
     police.clear();
   });
+
+  it('officers the player runs over do not get up again: nobody chases any more, their car stays behind, and colleagues fetch it later', () => {
+    const police = new Police(fleet, people), car = fleet.vehicles.find((v) => v.isPolice && !v.guard)!, down = people.onDown, called: unknown[] = [], hit: string[] = [];
+    people.onDown = (p) => called.push(p);
+    Object.assign(people.state, { ...place, y: 0 });
+    Object.assign(car, { x: place.x - 13, z: place.z + 2, yaw: 1.5, speed: 0, crewOut: false });
+    for (let t = 0; t < 1; t += STEP) live(police, 1, [0, 0, false]);
+    const crew = people.officers.filter((p) => p.post === null);
+    expect(crew).toHaveLength(2);
+    // The player's car, felt by those two only
+    const mine = { isPlayer: true, speed: 12, yaw: 0 } as Vehicle, { solid } = people;
+    people.solid = (x, z) => (crew.some((p) => Math.hypot(p.x - x, p.z - z) < 0.3) ? { x, z, v: mine, nx: 1, nz: 0 } : null);
+    people.state.inVehicle = true;
+    people.updatePedestrians(STEP, { x: people.state.x, z: people.state.z, speed: 12 }, (p) => hit.push(p.role), () => undefined);
+    people.solid = solid;
+    people.state.inVehicle = false;
+    expect(hit).toEqual(['officer', 'officer']);
+    expect(called).toEqual(crew);
+    const was = crew.map((p) => [p.x, p.z]);
+    for (let t = 0; t < 14; t += STEP) expect(live(police, 3, [0, 0, false])).toBeNull();
+    expect(crew.every((p) => p.lost && p.knockedDown > 0 && !p.gone)).toBe(true);
+    crew.forEach((p, i) => expect(Math.hypot(p.x - was[i][0], p.z - was[i][1])).toBeLessThan(3));
+    expect(police.hot(people.state.x, people.state.z)).toBe(false);
+    expect(people.officers.some((p) => p.post === null)).toBe(false);
+    expect(car.crewOut).toBe(true);
+    // Far away: the car drives again, and the two are gone from the street
+    people.state.x += 200;
+    for (let t = 0; t < 3; t += STEP) live(police, 0, [0, 0, false]);
+    expect(car.crewOut).toBe(false);
+    expect(crew.every((p) => p.gone)).toBe(true);
+    // The next ones out of a car are on their feet
+    const next = people.patrol(0, place.x, place.z, 0);
+    expect(next).toMatchObject({ lost: false, gone: false, knockedDown: 0 });
+    people.dismiss(next);
+    people.onDown = down;
+    police.clear();
+  });
 });

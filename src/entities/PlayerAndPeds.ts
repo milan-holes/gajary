@@ -130,7 +130,7 @@ export interface Pedestrian extends Fighter {
   hop: number;
   /** Thrown through the air by a shell or by the player. */
   air: Flight | null;
-  /** Hit by a shell too well: does not get up again. The ambulance takes them away, and once nobody looks somebody else walks about in their place. */
+  /** Hit by a shell too well, or an officer knocked down by the player: does not get up again. The ambulance takes them away, and once nobody looks somebody else is there in their place. */
   lost: boolean;
   /** Their character; drunks and officers have none, they have a part to play. */
   soul: Person | null;
@@ -460,6 +460,10 @@ export class PlayerAndPeds {
     for (const p of [...this.others, ...this.peds]) {
       if (!p.lost || p.tended || p.carried) continue;
       if (!p.aboard) p.aboard = Math.hypot(p.x - this.state.x, p.z - this.state.z) > 70;
+      // Out of a patrol car: the next one who gets out is a colleague
+      else if (p.role === 'officer' && !p.post) {
+        if (!p.gone) this.dismiss(p);
+      }
       else if (!p.guest && !p.passer && Math.hypot(p.homeX - this.state.x, p.homeZ - this.state.z) > 90) {
         Object.assign(p, { lost: false, aboard: false, knockedDown: 0, fallen: 9, hp: 100, x: p.homeX, z: p.homeZ, mood: p.bed ? 'asleep' : 'calm' });
         p.mesh.rotation.set(0, p.yaw, 0);
@@ -579,7 +583,7 @@ export class PlayerAndPeds {
   public patrol(i: number, x: number, z: number, yaw: number): Pedestrian {
     const same = this.spare.findIndex((q) => q.body.style.build === officerLook(i).build);
     const p = (same >= 0 ? this.spare.splice(same, 1)[0] : null) ?? this.officer(i, x, z, yaw);
-    Object.assign(p, { x, z, yaw, gone: false, hp: 100, mood: 'calm', knockedDown: 0, fallen: 9, air: null, stagger: 0, saying: 0, held: 0, detour: 0, hop: 0, idle: 0, px: 0, pz: 0 });
+    Object.assign(p, { x, z, yaw, gone: false, lost: false, aboard: false, tended: false, carried: null, hp: 100, mood: 'calm', knockedDown: 0, fallen: 9, air: null, stagger: 0, saying: 0, held: 0, detour: 0, hop: 0, idle: 0, px: 0, pz: 0 });
     p.mesh.position.set(x, this.world.floorHeight(x, z), z);
     this.say(p, LINES.stop());
     return p;
@@ -593,8 +597,9 @@ export class PlayerAndPeds {
     this.spare.push(p);
   }
 
+  /** Those on their feet, or about to be: whoever the player has put out of action is not one of them. */
   public get officers(): Pedestrian[] {
-    return this.others.filter((p) => p.role === 'officer' && !p.gone);
+    return this.others.filter((p) => p.role === 'officer' && !p.gone && !p.lost);
   }
 
   /** The officer has hold of the player. `car`: where they walk to afterwards. */
@@ -899,6 +904,7 @@ export class PlayerAndPeds {
       // They fall away from the fist
       p.yaw = this.roomToFall(p.x, p.z, yaw + Math.PI);
       this.say(p, p.role === 'drunk' ? LINES.beaten() : LINES.hurt());
+      if (p.role === 'officer') p.lost = true;
       this.onDown?.(p);
     } else if (p.role === 'officer') {
       // On an arrest they do not box, they come again
@@ -1365,7 +1371,7 @@ export class PlayerAndPeds {
   public updatePedestrians(
     step: number,
     playerCar: { x: number; z: number; speed: number } | null,
-    onPedestrianHit: () => void,
+    onPedestrianHit: (p: Pedestrian) => void,
     onPlayerHurt: (damage: number, by: Pedestrian, move: Move) => void
   ): void {
     this.tick++;
@@ -1400,7 +1406,7 @@ export class PlayerAndPeds {
 
   private updatePerson(
     p: Pedestrian, i: number, present: boolean, reach: number, step: number, playerCar: { x: number; z: number; speed: number } | null, onFoot: boolean,
-    onPedestrianHit: () => void, onPlayerHurt: (damage: number, by: Pedestrian, move: Move) => void
+    onPedestrianHit: (p: Pedestrian) => void, onPlayerHurt: (damage: number, by: Pedestrian, move: Move) => void
   ): void {
     const away = Math.hypot(p.x - this.state.x, p.z - this.state.z);
     const seen = this.watch ? Math.hypot(p.x - this.watch.x, p.z - this.watch.z) : away, shown = present && !p.gone && !p.aboard && seen < reach;
@@ -1424,7 +1430,7 @@ export class PlayerAndPeds {
       if (p.saying <= 0 && away < 14 && Math.floor(this.clock * 0.5 + i * 1.7) % 3 === 0) this.say(p, LINES.snore(), 1.6);
       if (playerCar && away < 2 && Math.abs(playerCar.speed) > 4.5) {
         this.wake(p);
-        onPedestrianHit();
+        onPedestrianHit(p);
       }
       return;
     }
@@ -1496,7 +1502,7 @@ export class PlayerAndPeds {
       // Whoever runs after the thief from behind does not get run over by them
       const behind = p.robbed > 0 && dx * Math.sin(this.state.yaw) + dz * Math.cos(this.state.yaw) < 0.8;
       if (car?.v.isPlayer && Math.abs(playerCar.speed) > 4.5 && !behind && !p.child) {
-        onPedestrianHit();
+        onPedestrianHit(p);
         return this.runOver(p, car);
       } else if (dist < 11 && Math.abs(playerCar.speed) > 8 && p.role === 'villager' && !p.robbed) {
         p.fleeing = 3.0;
@@ -1686,7 +1692,7 @@ export class PlayerAndPeds {
         if (p.mood === 'asleep') this.wake(p);
         // Straight away from it, but no two the same way
         const a = Math.atan2(dx, dz) + (Math.random() - 0.5) * 0.7, power = Math.min(1, 0.25 + 0.85 * (1 - d / r));
-        Object.assign(p, { knockedDown: 6.5, rising: 0, lost: p.lost || (d < DEADLY && p.role !== 'officer') });
+        Object.assign(p, { knockedDown: 6.5, rising: 0, lost: p.lost || d < DEADLY || p.role === 'officer' });
         this.fling(p, Math.sin(a), Math.cos(a), power);
         this.onDown?.(p);
         down++;
@@ -1700,6 +1706,9 @@ export class PlayerAndPeds {
     if (p.child) return;
     const push = Math.min(9, 2 + Math.abs(by.v.speed) * 0.45);
     Object.assign(p, { knockedDown: 5.5, px: by.nx * push, pz: by.nz * push, move: null, wind: 0 });
-    if (by.v.isPlayer) this.onDown?.(p);
+    if (!by.v.isPlayer) return;
+    // An officer does not get up and go on as if nothing had happened
+    if (p.role === 'officer') p.lost = true;
+    this.onDown?.(p);
   }
 }

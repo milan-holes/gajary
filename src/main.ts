@@ -2144,8 +2144,12 @@ class GtaGajaryGame {
       this.activeVehicle
         ? { x: this.activeVehicle.x, z: this.activeVehicle.z, speed: this.activeVehicle.speed }
         : null,
-      () => {
+      (p) => {
         this.sound.playCrash(0.45);
+        if (p.role === 'officer') {
+          this.addWanted(Math.max(3, this.wantedLevel + 1));
+          return this.hud.showBanner(tr(`${gendered('ZRAZIL', 'ZRAZILA')} SI POLICAJTA!`, 'YOU HIT AN OFFICER!'), tr('Ten už dnes neslúži. Kolegovia ti to spočítajú.', 'He is off duty for today. His colleagues will make you pay.'), 2600);
+        }
         this.addWanted(Math.max(1, this.wantedLevel + 1));
         this.hud.showBanner(tr('POLÍCIA SR VOLANÁ!', 'POLICE CALLED!'), tr(`${gendered('Zrazil', 'Zrazila')} si Gajarana — utekaj do RAJA PNEU!`, 'You knocked down a local — run to RAJA PNEU!'), 2300);
       },
