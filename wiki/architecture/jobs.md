@@ -24,7 +24,7 @@ tip follows the heat and the way. The bell of the house is the door: the custome
 
 ## Weeds
 
-Tall grass, nettles and thistles (*burina*) stand on 16 verges. `overgrown` finds the places on the map: beside a named road, at least 34 clumps on bare ground, off every carriageway and path, on the road's side of the fence, off the canal banks, 105 m apart.
+Tall grass, nettles and thistles (*burina*) stand on 16 verges. `overgrown` finds the places on the map: beside a named road, at least 34 clumps on bare ground, off every carriageway and path, on the road's side of the fence, off the canal banks, not in front of a gate, 105 m apart.
 The verges are those of the map; that these very ones are overgrown is **invented**. The bare ground lies 5 cm high (`pavingHeight` 0.05), so "not paved" means at most 0.06.
 
 - F in the weeds takes the brush cutter, X puts it away. One walks slowly and the head swings by itself; `cuts` says which clumps the line reaches, `POWER` how many it gets through in a second. A place takes about a quarter of a minute.

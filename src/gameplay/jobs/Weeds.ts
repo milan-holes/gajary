@@ -29,10 +29,12 @@ const roll = (a: number, b: number): number => Math.abs(Math.sin(a * 127.1 + b *
  * invented; the verges themselves are those of the map.
  */
 export function overgrown(world: GajaryWorld): Patch[] {
-  const out: Patch[] = [];
+  const out: Patch[] = [], gates = world.gates.list.map(({ a, b }) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.hypot(a[0] - b[0], a[1] - b[1]) / 2 + 2.6] as const);
   const free = (x: number, z: number, from: { x: number; z: number }): boolean => {
     if (world.pavingHeight(x, z) > 0.06 || world.hill(x, z) > 0.05 || world.index.buildingAt(x, z, 1) || world.lakes.under(x, z) || world.resolveCircleCollision(x, z, 0.45).hit) return false;
     if (world.index.nearestRoad(x, z, 7, () => true, 0.5)) return false;
+    // The way in at a gate stays clear
+    if (gates.some(([gx, gz, r]) => Math.hypot(gx - x, gz - z) < r)) return false;
     // On this side of the fence
     for (let k = 0.2; k < 1; k += 0.2) if (world.index.fenceNear(from.x + (x - from.x) * k, from.z + (z - from.z) * k, 0.25)) return false;
     return true;

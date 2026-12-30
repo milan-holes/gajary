@@ -70,7 +70,7 @@
   "src/gameplay/jobs/Jobs.ts": "34b2f7ffe60d9909",
   "src/gameplay/jobs/Pizza.ts": "5be4d570b30b68b7",
   "src/gameplay/jobs/WeedRules.ts": "8e6602fe081ef789",
-  "src/gameplay/jobs/Weeds.ts": "351af06d4ff534c9"
+  "src/gameplay/jobs/Weeds.ts": "48faedd09eaa8975"
  },
  "wiki/architecture/minigames.md": {
   "src/entities/GossipTales.ts": "96de607d99edb978",
@@ -389,7 +389,7 @@
   "tests/unit/wardrobe.test.ts": "d54606e9ea24cff4",
   "tests/unit/weather-clothes.test.ts": "1f4fe52ba4fb10eb",
   "tests/unit/weather.test.ts": "9dc39eb1931dd2c9",
-  "tests/unit/weeds.test.ts": "7007d5ac746984c7",
+  "tests/unit/weeds.test.ts": "cf08466bcd59710d",
   "tests/unit/windows.test.ts": "9cdcb6fdd78d8fc1",
   "vitest.browser.config.ts": "f17977a9ded2680a",
   "vitest.config.ts": "016accd681b45f71"

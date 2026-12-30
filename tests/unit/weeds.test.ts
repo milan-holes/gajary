@@ -44,6 +44,7 @@ describe('weeds', () => {
         expect(world.index.nearestRoad(c.x, c.z, 7, () => true, 0.3), `${p.street} ${c.x} ${c.z}`).toBeNull();
         expect(world.resolveCircleCollision(c.x, c.z, 0.4).hit).toBe(false);
         expect(world.lakes.under(c.x, c.z)).toBeNull();
+        expect(world.gates.list.some(({ a, b }) => Math.hypot((a[0] + b[0]) / 2 - c.x, (a[1] + b[1]) / 2 - c.z) < 2.5), `gate at ${c.x} ${c.z}`).toBe(false);
       }
     }
   });
