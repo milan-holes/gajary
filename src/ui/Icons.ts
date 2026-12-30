@@ -1,7 +1,7 @@
 /** What the button for "use" does at the moment, and what the others change to. */
 export type Icon =
   | 'board' | 'rollers' | 'drone' | 'bag' | 'photo' | 'dart' | 'pizza' | 'bin' | 'target' | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'longPass' | 'tackle' | 'party' | 'dog' | 'wake'
-  | 'heart' | 'candle' | 'torch' | 'snowman' | 'scissors' | 'ambulance' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag' | 'dance' | 'talk' | 'basket' | 'enter' | 'key' | 'tv' | 'skate' | 'puck' | 'cards' | 'chess' | 'duel' | 'pig' | 'pot' | 'hose' | 'flower' | 'ring' | 'vote' | 'water' |
+  | 'weeds' | 'spray' | 'heart' | 'candle' | 'torch' | 'snowman' | 'scissors' | 'ambulance' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag' | 'dance' | 'talk' | 'basket' | 'enter' | 'key' | 'tv' | 'skate' | 'puck' | 'cards' | 'chess' | 'duel' | 'pig' | 'pot' | 'hose' | 'flower' | 'ring' | 'vote' | 'water' |
   'fist' | 'kick' | 'turbo' | 'radio' | 'bass' | 'church' | 'school' | 'house' | 'office' | 'tree' | 'grave' | 'wrench' | 'swim' | 'map' | 'calendar' | 'gear' | 'bug' | 'ruler' | 'compare' | 'pin' | 'satellite' | 'pencil' | 'sun' | 'cloud' | 'rain' | 'snow' | 'moon' | 'dusk' | 'update' | 'people' | 'news' | 'gamepad' | 'trophy' | 'done' | 'todo' | 'jump' | 'less' | 'more' | 'wine' | 'play' | 'pause' | 'back' | 'next' | 'move' | 'close' | 'route' | 'search' | 'ahead' | 'left' | 'right' | 'turn' | 'alone' | 'lock' | 'trash' | 'here';
 
 /**
@@ -10,6 +10,8 @@ export type Icon =
  */
 export const ICONS: Record<Icon, string> = {
   candle: '<path d="M8 11h8v10H8zM12 11V8.5M12 8.5c-1.7 0-2.4-1.4-1.6-2.8L12 3l1.6 2.7c.8 1.4.1 2.8-1.6 2.8zM6 21h12"/>',
+  weeds: '<path d="M4 3l10.5 13.5M2.5 5.5l3-4M7 10l4-2.5M14.5 16.5a3 3 0 1 0 1 .5M12 21h9M18 21c0-3 .6-5.5 2-8M20.5 21c0-2 .4-4 1.5-6"/>',
+  spray: '<path d="M7 10h8v11H7zM8.5 10V7h5v3M10 7V4.5h2.5V7M7 14h8M16 5h.01M19 3.5h.01M19 6.5h.01M21.5 5h.01"/>',
   torch: '<path d="M3 9.5h9l4-3v11l-4-3H3zM6.5 9.5v5M19 12h3M18.5 8l2.5-1.5M18.5 16l2.5 1.5"/>',
   snowman: '<circle cx="12" cy="16.5" r="5"/><circle cx="12" cy="8" r="3.5"/><path d="M8.5 5h7M10 5V2.5h4V5M12 8.3l3.5.9M12 15v.01M12 18v.01M7.5 14.5 3.5 12M16.5 14.5l4-2.5"/>',
   scissors: '<circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M7.5 15.8 17 3M16.5 15.8 7 3"/>',

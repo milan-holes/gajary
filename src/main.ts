@@ -563,6 +563,7 @@ class GtaGajaryGame {
         findings: () => (settings.survey ? this.survey.marks : []),
       });
 
+        weeds: () => this.jobs.weeds.marks,
       this.realityCheck = new RealityCheckOverlay(mapData.meta, (target) => {
         this.cameraSnapTarget = target;
         if (target) {
@@ -1915,7 +1916,8 @@ class GtaGajaryGame {
   /** Engine, siren, steps and everything around. */
   private listen(dt: number, x: number, z: number, room: string | null, metres: number): void {
     const v = this.activeVehicle, chase = this.vehicleSystem.vehicles.filter((c) => c.isPolice && c !== v).map((c) => Math.hypot(c.x - x, c.z - z));
-    this.sound.update(motorOf(v, this.riding !== null), (this.riding ?? v)?.speed ?? 0, this.wantedLevel, Math.min(120, ...chase), this.activities.ambulance.siren(x, z));
+    const { load } = this.jobs.weeds, motor = motorOf(v, this.riding !== null);
+    this.sound.update(motor ?? (load === null ? null : 'cutter'), motor ? (this.riding ?? v)?.speed ?? 0 : 3 + (load ?? 0) * 5, this.wantedLevel, Math.min(120, ...chase), this.activities.ambulance.siren(x, z));
     const now = { x, z, night: this.dayNight.night, hour: this.dayNight.hour, snow: this.weather.cover, rain: this.weather.rain, indoors: this.dayNight.indoors, room, crowd: this.activities.daily.supporters.noise({ x, z }) };
     this.ears.listen(dt, now, this.pub);
     if (!v && !this.riding && this.playerPeds.grounded && this.playerPeds.depth < 0.1 && !this.activities.winter.skating && !this.bag.skating.rider) this.ears.walk(metres, metres / dt, now);

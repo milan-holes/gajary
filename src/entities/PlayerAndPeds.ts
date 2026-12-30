@@ -249,7 +249,9 @@ export class PlayerAndPeds {
   public bed: { x: number; y: number; z: number; yaw: number } | null = null;
   /** How they hold themselves there; sitting if nothing is said. */
   /** What the player has in both hands. Nobody runs fast with a bin. */
-  public carrying: 'box' | 'bin' | null = null;
+  public carrying: 'box' | 'bin' | 'cutter' | null = null;
+  /** -1 … 1: to which side the brush cutter swings. */
+  public sweep = 0;
   public perched: ((body: Humanoid, time: number) => void) | null = null;
   /** Dances, pushes or weeps for so many seconds; the first step ends it. */
   public act: { pose: (body: Humanoid, time: number) => void; left: number; walking?: boolean; dance?: boolean } | null = null;
@@ -1027,6 +1029,7 @@ export class PlayerAndPeds {
 
     const { state } = this;
     this.body.outside = !this.costume && this.world.roomAt(state.x, state.z) === null;
+    if (this.held) this.held.visible = !this.carrying && !this.act;
     this.body.handsFull = this.fists > 0 || this.arms.busy || Boolean(this.held ?? this.rod ?? this.carrying ?? this.skates ?? this.act ?? this.glide) || this.faceCamera || this.inAir || this.depth > 0.3 || this.dribbling;
     this.body.setDetail(true);
     if (this.down > 0 || this.captive || this.perch || this.bed || this.chair) this.stunt = null;
@@ -1108,7 +1111,7 @@ export class PlayerAndPeds {
     }
     const swimming = this.swimming;
     // A touch stick pushed half way means a stroll
-    const speed = (swimming ? (sprint ? 2.9 : 1.7) : this.depth > 0.3 ? (sprint ? 4 : 2.6) : sprint ? (this.dribbling ? 8.6 : 10.5) : 5.6) * Math.min(1, len);
+    const speed = this.carrying === 'cutter' ? (sprint ? 3.6 : 2.2) * Math.min(1, len) : (swimming ? (sprint ? 2.9 : 1.7) : this.depth > 0.3 ? (sprint ? 4 : 2.6) : sprint ? (this.dribbling ? 8.6 : 10.5) : 5.6) * Math.min(1, len);
 
     const onIce = this.skates !== null && state.y < 0.6 && this.world.lakes.icy(state.x, state.z) !== null;
     if (!onIce) this.drift = { x: 0, z: 0 };
@@ -1184,7 +1187,7 @@ export class PlayerAndPeds {
     else if (this.arms.move) this.body.blow(this.arms.t / this.arms.time, this.arms.move);
     else if (this.staggered > 0) this.body.hurt(this.staggered / this.reeling, this.hitBy);
     else if (this.kicking > 0) this.body.kick(1 - this.kicking / 0.32);
-    else if (this.carrying) this.body.carry(this.carrying);
+    else if (this.carrying) this.body.carry(this.carrying, this.sweep);
     else if (this.act && (len < 0.05 || this.act.walking) && !this.inAir) this.act.pose(this.body, this.clock);
     else if (this.fists > 0 && len < 0.05) this.body.guard(this.clock);
     else if (this.lit !== null) this.body.shine(this.lit);

@@ -1384,8 +1384,17 @@ export class Humanoid {
     this.bones[B.hips].position.y = JOINT.hips[1] - 0.42 * low;
   }
 
-  /** Arms while walking with something: a flat box before the chest, or a bin pushed ahead by its handle. Laid over the walk. */
-  carry(what: 'box' | 'bin'): void {
+  /** Arms while walking with something: a flat box before the chest, a bin pushed ahead by its handle, or a brush cutter swung from side to side (`turn` -1 … 1). Laid over the walk. */
+  carry(what: 'box' | 'bin' | 'cutter', turn = 0): void {
+    if (what === 'cutter') {
+      this.rot('spine', 0.12, turn * 0.3);
+      this.rot('head', 0.22, turn * 0.15);
+      this.rot('armR', -0.3, 0, -0.2);
+      this.rot('foreR', -0.95, 0, 0.1);
+      this.rot('armL', -0.62, 0, -0.12);
+      this.rot('foreL', -0.8, 0, -0.35);
+      return;
+    }
     const box = what === 'box';
     for (const [side, sign] of [['L', 1], ['R', -1]] as const) {
       this.rot(`arm${side}`, box ? -0.55 : -0.72, 0, sign * 0.08);

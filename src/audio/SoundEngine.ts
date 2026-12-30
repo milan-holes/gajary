@@ -3,7 +3,7 @@ import { Samples, type Loop, type Play, type Sound } from './Samples';
 import { TEMPO, eighth, type Hit } from './Tunes';
 
 /** What is driven: it decides how the engine sounds. */
-export type Motor = 'car' | 'bike' | 'heavy' | 'boat';
+export type Motor = 'car' | 'bike' | 'heavy' | 'boat' | 'cutter';
 
 /** Speeds at which the gearbox changes up, m/s. */
 const GEARS = [0, 6, 12, 19, 28, 60];
@@ -111,17 +111,17 @@ export class SoundEngine {
     // Nearer and nearer: that is what makes one run
     const siren = wantedLevel > 0 ? 0.05 + 0.32 * Math.max(0, 1 - police / 170) ** 2 : 0, help = 0.24 * Math.max(0, 1 - rescue / 190) ** 2;
     this.level('siren', Math.max(siren, help), 0.25, 3200);
-    if (motor && this.radioStation > 0 && this.radioStation < OWN) this.radio();
+    if (motor && motor !== 'cutter' && this.radioStation > 0 && this.radioStation < OWN) this.radio();
     else this.due = 0;
   }
 
   private engine(motor: Motor | null, speed: number): void {
     if (motor && !this.wasDriving) {
       this.play('car-door', { volume: motor === 'car' || motor === 'heavy' ? 0.4 : 0 });
-      this.play('start', { volume: 0.35, rate: motor === 'bike' ? 1.4 : motor === 'heavy' ? 0.7 : 1, after: 0.25 });
+      this.play('start', { volume: 0.35, rate: motor === 'cutter' ? 1.9 : motor === 'bike' ? 1.4 : motor === 'heavy' ? 0.7 : 1, after: 0.25 });
     }
     this.wasDriving = motor !== null;
-    const r = revs(speed), pitch = motor === 'bike' ? 1.75 : motor === 'heavy' ? 0.62 : motor === 'boat' ? 1.15 : 1;
+    const r = revs(speed), pitch = motor === 'cutter' ? 2.5 : motor === 'bike' ? 1.75 : motor === 'heavy' ? 0.62 : motor === 'boat' ? 1.15 : 1;
     // Under load it is louder than rolling
     const load = Math.min(1, Math.max(0, (Math.abs(speed) - Math.abs(this.lastSpeed)) * 6)), loud = motor ? 0.16 + r * 0.12 + load * 0.06 : 0;
     this.lastSpeed = speed;
