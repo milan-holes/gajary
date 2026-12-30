@@ -32,7 +32,7 @@ on touch devices and can be switched with the gamepad button (setting `touch`: a
 `style.css`. Upright, sideways and narrow windows have rules of their own. The game can be [installed and played offline](offline-app.md).
 
 **The use button shows what it does here** (since 2026-12-26; before, it was a door for everything): car, bicycle, bus, rod, beer, gate, bell, dog and so on, a pale hand where there is nothing to do, red when a fish bites.
-Every offer in the game is a `Hint` (`{ use, text }`, `Icons.ts`): the same icon stands on the button and in the hint. A new thing to do needs an `Icon` there. While the [drone](skate-and-drone.md#the-drone) flies the gamepad has its own set of buttons. The strike button shows the [korbáč](../places/traditions.md#the-korbáč) while one holds it, and in the [tank](vehicles.md#the-tank) there is one more button to fire. Physical gamepads are not supported.
+Every offer in the game is a `Hint` (`{ use, text }`, `Icons.ts`): the same icon stands on the button and in the hint. A new thing to do needs an `Icon` there. While the [drone](skate-and-drone.md#the-drone) flies the gamepad has its own set of buttons, and so it has in a [fight na férovku](fair-fight.md). Buttons that only sometimes make sense are offered (`extra`, `offer`): dancing goes away while fists are up. Held sideways a phone has no room under the money, so there dance and torch stand left of the others and "you and the village" beside the clock; a browser test checks in five phone sizes that no button lies on another. The strike button shows the [korbáč](../places/traditions.md#the-korbáč) while one holds it, and in the [tank](vehicles.md#the-tank) there is one more button to fire. Physical gamepads are not supported.
 
 ## The big map
 

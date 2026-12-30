@@ -17,9 +17,9 @@
  },
  "wiki/architecture/fair-fight.md": {
   "src/gameplay/daily/Challengers.ts": "1ad614f5381dfae9",
-  "src/gameplay/duel/DuelRules.ts": "8078da9f979c20f4",
-  "src/gameplay/duel/DuelScene.ts": "694c5e45ec7b2c88",
-  "src/gameplay/duel/DuelTable.ts": "e154d8b84b19e409",
+  "src/gameplay/duel/DuelRules.ts": "1c87858b6adcd07d",
+  "src/gameplay/duel/DuelScene.ts": "9462de662fb20dd4",
+  "src/gameplay/duel/DuelTable.ts": "892d768b3a23a357",
   "src/gameplay/duel/Fighters.ts": "3be587385a9cbd5e"
  },
  "wiki/architecture/football-career.md": {
@@ -42,7 +42,7 @@
   "src/gameplay/Navigator.ts": "96bfac7e1f82fe2c",
   "src/gameplay/Routes.ts": "cbf96fcf84bd4a6f",
   "src/i18n.ts": "06f5bac31124ecda",
-  "src/style.css": "096d5c9f67ea2983",
+  "src/style.css": "aec327c4128981bc",
   "src/ui/CalendarPanel.ts": "b73080aea91fb1e1",
   "src/ui/Dom.ts": "89fa19f4adee595a",
   "src/ui/FullMap.ts": "a1cdca6251739bc7",
@@ -58,7 +58,7 @@
   "src/ui/SettingsPanel.ts": "98548b165e6c74b6",
   "src/ui/Survey.ts": "b5aa84c41be60dff",
   "src/ui/SurveyStore.ts": "ddc3e7c7306c24ac",
-  "src/ui/TouchControls.ts": "4c41778efbd2f112",
+  "src/ui/TouchControls.ts": "05a5fd50628c5e9e",
   "src/world/Addresses.ts": "d5a079979d967d43"
  },
  "wiki/architecture/jobs.md": {
@@ -129,7 +129,7 @@
   "src/entities/Impact.ts": "fbf228ad69e09bf6",
   "src/entities/Manners.ts": "207b8f9d59fd249e",
   "src/entities/Personality.ts": "4de6bdf361c67918",
-  "src/entities/PlayerAndPeds.ts": "424a33717e9d6ec4",
+  "src/entities/PlayerAndPeds.ts": "45a18b1d2c943a37",
   "src/entities/Runners.ts": "7f760501b7aafb35",
   "src/entities/Stunts.ts": "d3d5cb7a04588555",
   "src/gameplay/Fight.ts": "2460a8abb96c2baa",
@@ -164,7 +164,7 @@
  },
  "wiki/architecture/rendering-performance.md": {
   "src/Pace.ts": "6ca247c9c11b7fe9",
-  "src/settings.ts": "748537f26d446fbd",
+  "src/settings.ts": "14c657986692905c",
   "src/world/DayNight.ts": "5a9db6c8850cb4c6",
   "src/world/LightShader.ts": "5b06002aab8cbf1e",
   "src/world/SatelliteGround.ts": "1d580c211241eef0",
@@ -185,7 +185,7 @@
  },
  "wiki/architecture/runtime.md": {
   "src/config/mapsKey.ts": "bd0ab616410b646a",
-  "src/main.ts": "753ef6b4ce6e31ed",
+  "src/main.ts": "e273a2620e191d84",
   "src/places.ts": "2be935b6df4a4090",
   "src/vite-env.d.ts": "24a2183957ec7a26",
   "vite.config.ts": "2a32c2e8053dd2f6"
@@ -310,11 +310,11 @@
   "tests/browser/days.test.ts": "7ffd530b0c6380e0",
   "tests/browser/feasts.test.ts": "304ea9930d4c5448",
   "tests/browser/friends.test.ts": "8447c38252bf8bee",
-  "tests/browser/fun.test.ts": "b629ddd6ce392ea8",
+  "tests/browser/fun.test.ts": "fb3127eda0d0efd7",
   "tests/browser/game.test.ts": "de2abb25cd0f00f4",
   "tests/browser/leisure.test.ts": "f8ab0c6a42553815",
   "tests/browser/life.test.ts": "3bc3cc58a3486a7b",
-  "tests/browser/open.ts": "52dae177f21865fd",
+  "tests/browser/open.ts": "0be946729345b1a9",
   "tests/browser/server.ts": "9dadfb3ace6ba194",
   "tests/browser/temper.test.ts": "004a81011f5f3562",
   "tests/browser/village.test.ts": "d70032d713261e4a",
@@ -330,7 +330,7 @@
   "tests/unit/docker.test.ts": "59edc839f5be1ca0",
   "tests/unit/driving.test.ts": "f07a39d8b5739f57",
   "tests/unit/drone.test.ts": "db6d6fba821dc3cd",
-  "tests/unit/duel.test.ts": "d68f90977097796e",
+  "tests/unit/duel.test.ts": "6f1d2a4dc76d515c",
   "tests/unit/farm.test.ts": "8090a819e87d4f01",
   "tests/unit/feasts.test.ts": "7a0124afcd7270ca",
   "tests/unit/fight.test.ts": "2f014086ea2096db",
@@ -550,6 +550,6 @@
   "src/world/TownHall.ts": "62753e5755f57819"
  },
  "wiki/sources/zahorie-dialect.md": {
-  "src/zahoractina.ts": "69bfe1f85bf06e08"
+  "src/zahoractina.ts": "406500680bb27828"
  }
 }

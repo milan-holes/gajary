@@ -15,7 +15,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Own character and dances in the street](architecture/avatar-and-dances.md): The editor for the player's body, hair and clothes, how a look is written down and sent, and the 19 dances on one key.
 - [Bus line 260](architecture/bus-line-260.md): The red Arriva bus Gajary - Malacky: real stops and streets, the closed driving path, riding along, stopping for people, overtaking, and what is simplified.
 - [Drivers, tractors and fire engine](architecture/drivers.md): People at the wheel, how they lose their temper with somebody in the road, people run over by a running player, the Zetor and New Holland tractors, and the fire engine.
-- [Na férovku](architecture/fair-fight.md): The fight one against one seen from the side: how it starts, blows and combos, opponents, camera, and what stands still meanwhile.
+- [Na férovku](architecture/fair-fight.md): The fight one against one seen from the side or through one's own eyes: how it starts, blows and combos, opponents, camera, buttons on a phone, and what stands still meanwhile.
 - [Professional footballer and the league](architecture/football-career.md): Contract with ŠK Gajary, Sunday matches against the real clubs of the VII. liga, training, bench after drinking, and how the real table is fetched.
 - [Interface, touch and languages](architecture/interface.md): Look of the interface, HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys.
 - [Jobs: pizza and refuse](architecture/jobs.md): Two jobs one can start and stop at any time: pizza from the Kino on a moped, and emptying real households' bins into a bin lorry.
