@@ -156,10 +156,12 @@ export class SoundEngine {
     else this.samples?.note(h.what, h.midi, h.volume, h.seconds, after, 0.12);
   }
 
-  public playHorn(): void {
+  public playHorn(distance = 0): void {
     this.init();
-    this.play('horn', { volume: 0.5, spread: 0.02 });
-    this.play('horn', { volume: 0.3, rate: 1.26, spread: 0.02 });
+    const near = Math.max(0, 1 - distance / 90) ** 1.5;
+    if (near < 0.02) return;
+    this.play('horn', { volume: 0.5 * near, spread: 0.02 });
+    this.play('horn', { volume: 0.3 * near, rate: 1.26, spread: 0.02 });
   }
 
   /** Foot against ball. */

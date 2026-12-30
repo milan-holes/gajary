@@ -103,6 +103,13 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - The tank really destroys things: a car that is hit blows up, flies into the air and burns out, people are thrown about and everybody else scatters.
 - When you steal a car with a driver or a bicycle with a rider, you see how you pull them out and throw them on the road.
 - Google Analytics counts visits to the game, without names or advertising; you can switch it off on the start screen or in the settings
+- You can see the drivers of cars, buses and tractors. Stand in the road and they honk, then shout and point a finger, and in the end get out and want a fight.
+- You can go to confession in the church: own up, repent and pray, and the village and the police forget everything.
+- You can buy a flat for €900 in the block by the culture house: sleep, eat and watch TV with a view of the village.
+- On the night of the parish feast there is a disco in the culture house: DJ Kombajn, lights, songs on request and a crown for the best on the floor.
+- People look at their phones, make calls and video calls; and whoever you run into at full speed falls over.
+- The tractors are all new: a red Zetor and a blue New Holland.
+- Granny now and then stops, holds her lower back and complains.
 
 ### Fixed and improved
 
@@ -133,6 +140,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Runners no longer get stuck in the wall by the church.
 - On a phone the drone has buttons of its own: up, down, fast, photo and back to you. On a computer its keys are written on the screen.
 - The preview of a picture from the drone goes away after a moment.
+- The fire engine no longer sticks in the wall, and the muscleman has no more bumps on his back.
 
 ## 1.1.0 (2026-12-25)
 

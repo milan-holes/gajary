@@ -64,7 +64,7 @@ export class Ears {
   }
 
   private ground(m: Moment): 'road' | 'grass' | 'snow' | 'wood' {
-    if (m.room === 'cermak' || m.room === 'home' || this.world.onDeck(m.x, m.z)) return 'wood';
+    if (m.room === 'cermak' || m.room === 'home' || m.room === 'flat' || this.world.onDeck(m.x, m.z)) return 'wood';
     if (m.indoors) return 'road';
     if (m.snow > 0.5) return 'snow';
     return this.world.pavingHeight(m.x, m.z) > 0.03 || this.world.index.nearestRoad(m.x, m.z, 9, () => true, 0) ? 'road' : 'grass';

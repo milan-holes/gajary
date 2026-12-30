@@ -34,6 +34,16 @@ export function deed(what: Deed): number {
   return settings.respect - before;
 }
 
+/** What the village holds against the player today, the worst first. */
+export const sinned = (): Deed[] => [...today.keys()].filter((d) => WORTH[d].points < 0 && today.get(d)).sort((a, b) => WORTH[a].points - WORTH[b].points);
+
+/** After confession: bad blood is gone and today's sins with it. Good deeds stay, and nobody gets better than unknown by it. */
+export function absolved(): void {
+  const bad = sinned();
+  setSettings({ respect: Math.max(0, settings.respect), lastDeed: bad.includes(settings.lastDeed as Deed) ? '' : settings.lastDeed });
+  for (const d of bad) today.set(d, 0);
+}
+
 /** A new morning: everything counts again, and the worst is forgiven. */
 export function newDay(): void {
   today.clear();
@@ -96,5 +106,5 @@ export function rumourOf(what: string): string | null {
 /** Everything one has earned or done, back to the first morning. Records, songs and settings stay. */
 export function startAgain(): void {
   today.clear();
-  setSettings({ cash: POCKET, respect: 0, lastDeed: '', crowns: '', mission: 0, house: false, duel: 0, sweet: '', love: 0, pair: false, wooed: -1, run: -1, support: 0, pledges: '', mayor: -1, decree: '', paid: -1, pro: -1, season: -1, scores: '', trust: 0, drilled: -1, proGoals: 0, drankAt: -1000 });
+  setSettings({ cash: POCKET, respect: 0, lastDeed: '', crowns: '', mission: 0, house: false, flat: false, duel: 0, sweet: '', love: 0, pair: false, wooed: -1, run: -1, support: 0, pledges: '', mayor: -1, decree: '', paid: -1, pro: -1, season: -1, scores: '', trust: 0, drilled: -1, proGoals: 0, drankAt: -1000 });
 }

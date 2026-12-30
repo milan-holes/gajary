@@ -1,7 +1,7 @@
 import { turnTo } from '../gameplay/Fight';
 import { CHURCH } from '../world/Church';
 import { LASTS, gesture, type Gesture } from './Gestures';
-import { CHARACTERS, CHATS, MANNERS, one, say, type Line } from './Personality';
+import { CALLS, CHARACTERS, CHATS, MANNERS, one, say, type Line } from './Personality';
 import type { Pedestrian } from './PlayerAndPeds';
 
 /** Two people who have stopped to talk. */
@@ -32,10 +32,14 @@ export interface Manner {
   /** Has had to jump out of the way of a car. */
   fright: boolean;
   chat: Chat | null;
+  /** On the telephone: what one hears of it, how far they have got, and how it is held. */
+  phone: { what: 'call' | 'text' | 'facetime'; lines: readonly Line[]; at: number; left: number; t: number; walks: boolean } | null;
+  /** Seconds until it rings again. */
+  ring: number;
   /** How far the arms have gone over to the way they are held when strolling. */
   held: number;
 }
-export const manner = (): Manner => ({ doing: null, next: Math.random() * 5, rest: 4 + Math.random() * 14, cool: 0, gaze: 0, grudge: false, punch: null, ear: 0, fright: false, chat: null, held: 0 });
+export const manner = (): Manner => ({ doing: null, next: Math.random() * 5, rest: 4 + Math.random() * 14, cool: 0, gaze: 0, grudge: false, punch: null, ear: 0, fright: false, chat: null, phone: null, ring: 3 + Math.random() * 55, held: 0 });
 
 /** Metres between two who talk, from how far they see each other, and how many chats go on at once. */
 export const CHAT = { stand: 1.15, meet: 6, most: 4 };
@@ -80,7 +84,7 @@ export class Manners {
     if ((this.look -= dt) > 0) return;
     this.look = 0.7;
     if (this.chats.length >= CHAT.most || this.rain) return;
-    const open = people.filter((p) => p.mesh.visible && this.free(p) && !p.manner.chat && p.manner.rest <= 0 && p.manner.ear <= 0 && !p.passer);
+    const open = people.filter((p) => p.mesh.visible && this.free(p) && !p.manner.chat && !p.manner.phone && p.manner.rest <= 0 && p.manner.ear <= 0 && !p.passer);
     for (const a of open) for (const b of open) {
       if (a === b || apart(a, b) > CHAT.meet || Math.random() > CHARACTERS[a.soul!.kind].social * CHARACTERS[b.soul!.kind].social) continue;
       const chat: Chat = { a, b, lines: one(CHATS), at: -1, left: PATIENCE };
@@ -136,6 +140,7 @@ export class Manners {
     const m = p.manner, soul = p.soul!;
     p.yaw = at(p, me);
     p.idle = Math.max(p.idle, 8);
+    m.phone = null;
     m.ear = 8;
     m.rest = Math.max(m.rest, 12);
     const i = this.chats.findIndex((c) => c === m.chat);
@@ -168,9 +173,11 @@ export class Manners {
     m.next -= dt;
     m.rest -= dt;
     m.cool = Math.max(0, m.cool - dt);
+    if (!m.phone) m.ring -= dt;
     m.ear = away < 4 ? Math.max(0, m.ear - dt) : 0;
     if (m.fright) {
       m.fright = false;
+      m.phone = null;
       this.speak(p, say(MANNERS.car()), 3);
       this.do(p, kind === 'shy' ? 'palm' : 'fist');
       p.idle = 2.4;
@@ -190,6 +197,7 @@ export class Manners {
     // Walked into: everybody takes it in their own way
     if (me.onFoot && away < 0.7 && me.speed > 1.5 && m.cool <= 0) {
       m.cool = 6;
+      m.phone = null;
       this.speak(p, say(one(c.bumped)), 2.8);
       this.do(p, c.cross);
       p.idle = 1.8;
@@ -204,11 +212,34 @@ export class Manners {
       }
       return { yaw: null, speed: p.speed * (p.body.dry ? 1.15 : 1.7) };
     }
+    if (!m.phone && m.ring <= 0) this.ring(p);
+    if (m.phone) return this.onThePhone(p, dt, away);
     if (p.idle > 0.5 && m.next <= 0 && !m.doing) {
       m.next = 1.5 + Math.random() * 5;
-      this.do(p, p.soul.old && apart(p, { x: CHURCH.gate[0], z: CHURCH.gate[1] }) < 32 && Math.random() < 0.25 ? 'bless' : one(c.habits));
+      this.do(p, p.soul.old && apart(p, { x: CHURCH.gate[0], z: CHURCH.gate[1] }) < 32 && Math.random() < 0.25 ? 'bless' : p.soul.old && Math.random() < 0.3 ? 'back' : one(c.habits));
     }
     return null;
+  }
+
+  /** Somebody rings, writes, or wants to be seen. The old ones have a telephone too, but rarely the kind with a camera. */
+  private ring(p: Pedestrian): void {
+    const m = p.manner, { kind, old } = p.soul!, seen = old ? 0.12 : kind === 'dandy' || kind === 'chatty' ? 0.6 : 0.35;
+    m.ring = (old ? 90 : kind === 'busy' ? 25 : 45) + Math.random() * 70;
+    const what = Math.random() < seen ? 'facetime' : Math.random() < (kind === 'shy' ? 0.8 : 0.35) ? 'text' : 'call';
+    m.phone = { what, lines: one(CALLS[what]), at: -1, left: 1.2, t: 0, walks: Math.random() < 0.55 };
+    m.doing = null;
+  }
+
+  private onThePhone(p: Pedestrian, dt: number, away: number): { yaw: null; speed: number } {
+    const m = p.manner, f = m.phone!;
+    f.t += dt;
+    if ((f.left -= dt) <= 0) {
+      f.at++;
+      f.left = 4.4;
+      if (f.at >= f.lines.length) m.phone = null;
+      else if (away < 24) this.speak(p, say(f.lines[f.at]), 3.4);
+    }
+    return { yaw: null, speed: f.walks ? p.speed * (f.what === 'call' ? 0.8 : 0.55) : 0 };
   }
 
   /** The picture: arms and head, laid over walking. `speed` as they walk now. */
@@ -217,7 +248,7 @@ export class Manners {
     if (!soul) return;
     const c = CHARACTERS[soul.kind], calm = this.free(p);
     // The way they hold themselves while they stroll; whoever runs swings the arms
-    const habit = calm && !m.doing && speed > 0.2 && speed < 2.4 ? (this.rain && !p.body.dry && p.body.style.hairStyle !== 'cap' ? 'cover' : c.stroll) : null;
+    const habit = calm && !m.doing && !m.phone && speed > 0.2 && speed < 2.4 ? (this.rain && !p.body.dry && p.body.style.hairStyle !== 'cap' ? 'cover' : c.stroll) : null;
     m.held += ((habit ? 1 : 0) - m.held) * Math.min(1, dt * 4);
     if (soul.old) body.gesture({ spine: [0.13, 0, 0] }, 0.8);
     if (habit && m.held > 0.02) body.gesture(gesture(habit, p.phase * 0.3), m.held * 0.92);
@@ -230,11 +261,13 @@ export class Manners {
       if (k > 0) body.gesture(gesture(d.what, d.t), k * k * (3 - 2 * k));
       if (d.t >= d.lasts) m.doing = null;
     }
-    const showing = m.doing?.what ?? (m.held > 0.5 ? habit : null);
-    body.phone(showing === 'call' || showing === 'text');
+    if (m.phone && !calm) m.phone = null;
+    if (m.phone) body.gesture(gesture(m.phone.what, m.phone.t), Math.min(1, m.phone.t / 0.5));
+    const showing = m.phone?.what ?? m.doing?.what ?? (m.held > 0.5 ? habit : null);
+    body.phone(showing === 'call' || showing === 'text' || showing === 'facetime');
     const other = m.chat && (m.chat.a === p ? m.chat.b : m.chat.a), away = apart(p, me);
     let to = 0;
-    if (calm && m.doing?.what !== 'text') {
+    if (calm && m.doing?.what !== 'text' && !m.phone) {
       if (other) to = turnTo(p.yaw, at(p, other));
       else if (away < c.notices || m.grudge && away < 12) {
         to = turnTo(p.yaw, at(p, me));

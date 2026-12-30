@@ -1,5 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { BusLine } from '../../src/entities/BusLine';
+import { seatOf } from '../../src/entities/Drivers';
+import { makeOf } from '../../src/entities/FarmTractor';
 import { ARREST, PlayerAndPeds } from '../../src/entities/PlayerAndPeds';
 import { VehicleSystem, type Vehicle } from '../../src/entities/VehicleSystem';
 import { Police } from '../../src/gameplay/Police';
@@ -28,6 +30,29 @@ const inside = (v: Vehicle, x: number, z: number, less = 0) => {
   const dx = x - v.x, dz = z - v.z, s = Math.sin(v.yaw), c = Math.cos(v.yaw);
   return Math.abs(dx * s + dz * c) < v.spec.length / 2 - less && Math.abs(dx * c - dz * s) < v.spec.width / 2 - less;
 };
+
+describe('the vehicles as they stand', () => {
+  it('the fire engine touches neither wall nor road', () => {
+    const v = fleet.vehicles.find((q) => q.spec.kind === 'firetruck')!, s = Math.sin(v.yaw), c = Math.cos(v.yaw);
+    for (let a = -v.spec.length / 2; a <= v.spec.length / 2; a += 0.3) for (const b of [-1, 0, 1]) {
+      const x = v.x + s * a + (c * b * v.spec.width) / 2, z = v.z + c * a - (s * b * v.spec.width) / 2;
+      expect(world.resolveCircleCollision(x, z, 0.2).hit, `${a.toFixed(1)}, ${b}`).toBe(false);
+    }
+    expect(world.index.nearestRoad(v.x, v.z, 30, (r) => r.name === 'Gráfova')).not.toBeNull();
+  });
+
+  it('there is a red Zetor and a blue New Holland, and drivers have a seat under every roof', () => {
+    const makes = fleet.vehicles.filter((v) => v.spec.kind === 'tractor').map((v) => makeOf(v.coat!));
+    expect(new Set(makes)).toEqual(new Set(['zetor', 'newholland']));
+    for (const v of fleet.vehicles) {
+      const seat = seatOf(v);
+      if (!seat) continue;
+      expect(Math.abs(seat.x), v.spec.kind).toBeLessThan(v.spec.width / 2 - 0.2);
+      expect(Math.abs(seat.z), v.spec.kind).toBeLessThan(v.spec.length / 2);
+    }
+    expect(fleet.vehicles.some((v) => v.spec.kind === 'bus' && seatOf(v)!.wheel)).toBe(true);
+  });
+});
 
 describe('cars are solid', () => {
   it('nobody walks through one, from whichever side', () => {

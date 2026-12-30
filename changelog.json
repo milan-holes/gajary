@@ -123,7 +123,15 @@
     { "type": "fix", "sk": "Náhľad fotky z dronu po chvíli zmizne.", "en": "The preview of a picture from the drone goes away after a moment." },
     { "type": "feat", "sk": "Tank poriadne ničí: zasiahnuté auto vybuchne, vyletí do vzduchu a zhorí, ľudia lietajú a ostatní sa rozutekajú na všetky strany.", "en": "The tank really destroys things: a car that is hit blows up, flies into the air and burns out, people are thrown about and everybody else scatters." },
     { "type": "feat", "sk": "Keď kradneš auto s vodičom alebo bicykel s jazdcom, vidíš, ako ho vytiahneš von a odhodíš na cestu.", "en": "When you steal a car with a driver or a bicycle with a rider, you see how you pull them out and throw them on the road." },
-    { "type": "feat", "sk": "Návštevy hry počíta Google Analytics, bez mena a bez reklamy; vypnúť sa to dá na úvodnej obrazovke alebo v nastaveniach", "en": "Google Analytics counts visits to the game, without names or advertising; you can switch it off on the start screen or in the settings" }
+    { "type": "feat", "sk": "Návštevy hry počíta Google Analytics, bez mena a bez reklamy; vypnúť sa to dá na úvodnej obrazovke alebo v nastaveniach", "en": "Google Analytics counts visits to the game, without names or advertising; you can switch it off on the start screen or in the settings" },
+    { "type": "feat", "sk": "V autách, autobuse a traktoroch vidno vodičov. Kto stojí na ceste, na toho trúbia, potom kričia a ukazujú prstom, a nakoniec vystúpia a chcú sa biť.", "en": "You can see the drivers of cars, buses and tractors. Stand in the road and they honk, then shout and point a finger, and in the end get out and want a fight." },
+    { "type": "feat", "sk": "V kostole sa dá ísť na spoveď k farárovi: priznaj sa, oľutuj, pomodli sa a dedina aj polícia na všetko zabudnú.", "en": "You can go to confession in the church: own up, repent and pray, and the village and the police forget everything." },
+    { "type": "feat", "sk": "V bytovke pri kultúrnom dome sa dá kúpiť byt za 900 €: spať, jesť a pozerať telku s výhľadom na dedinu.", "en": "You can buy a flat for €900 in the block by the culture house: sleep, eat and watch TV with a view of the village." },
+    { "type": "feat", "sk": "Cez hody je v noci v kultúrnom dome diskotéka: DJ Kombajn, svetlá, pesničky na želanie a koruna pre najlepšieho na parkete.", "en": "On the night of the parish feast there is a disco in the culture house: DJ Kombajn, lights, songs on request and a crown for the best on the floor." },
+    { "type": "feat", "sk": "Ľudia pozerajú do mobilu, telefonujú a majú videohovory; a keď do niekoho v plnom behu vrazíš, spadne.", "en": "People look at their phones, make calls and video calls; and whoever you run into at full speed falls over." },
+    { "type": "feat", "sk": "Traktory sú celé nové: červený Zetor a modrý New Holland.", "en": "The tractors are all new: a red Zetor and a blue New Holland." },
+    { "type": "feat", "sk": "Babka sa občas zastaví, chytí sa za kríže a posťažuje si.", "en": "Granny now and then stops, holds her lower back and complains." },
+    { "type": "fix", "sk": "Hasičské auto už netrčí zo steny a svalovec nemá na chrbte hrče.", "en": "The fire engine no longer sticks in the wall, and the muscleman has no more bumps on his back." }
   ],
   "releases": [
     {

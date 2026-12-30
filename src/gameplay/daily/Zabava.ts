@@ -5,7 +5,7 @@ import { tr } from '../../i18n';
 import { settings, touchOn } from '../../settings';
 import type { PanelState } from '../../ui/GamePanel';
 import type { Hint } from '../../ui/Icons';
-import type { Feast } from '../Calendar';
+import { discoOn, type Feast } from '../Calendar';
 import type { Dating } from '../dating/Dating';
 import { charm, COURT, danced, invited, sweetheart, SWEETHEARTS, type Sweetheart } from '../dating/Sweethearts';
 import { HallBand, hallOf } from '../feasts/Hall';
@@ -15,7 +15,7 @@ import { deed, rank } from '../Standing';
 import { DailyScene, type DailyHost } from './DailyScene';
 
 /** Evenings on which the hall or the place in front of it belongs to a feast. */
-const TAKEN = ['ficak', 'basa', 'svadba', 'silvester'];
+const TAKEN = ['ficak', 'basa', 'svadba', 'silvester', 'hody'];
 
 /** Half the way from one partner to the other, hand in hand. */
 const REACH = 0.44;
@@ -36,7 +36,7 @@ export class Zabava extends DailyScene {
   }
 
   public due(hour: number, feast: Feast | null): boolean {
-    return (hour >= 19 || hour < 1) && !(feast && TAKEN.includes(feast.id));
+    return (hour >= 19 || hour < 1) && !(feast && TAKEN.includes(feast.id)) && !discoOn(this.host.day, hour);
   }
 
   protected people(): void {

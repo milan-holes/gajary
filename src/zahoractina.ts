@@ -118,6 +118,15 @@ výdrž=výdrž vyhlásia=vyhuásá vylepšenie=vylepšení vymazať=vymazat vyp
 vystúpila=vystúpiua vystúpiť=vystúpit vyšibaná=vyšlahaná vyšibať=vyšlahat vyššie=vyšší vytiahli=vytáhli vytiahnu=vytáhnu vytvoril=udzeuau vzdať=vzdat
 vždy=dycky záhorí=Záhorí záhoria=Záhoria záhrady=zahrady zahrať=zahrát zajtra=zítra základná=základní zákrutách=zatáčkách zaplakať=zapuakat
 započítať=započítat zase=zas zastaviť=zastavit zatancovať=zatancovat zatiaľ=zatým zatknutá=zavretá zatknutý=zavretý zatvorené=zavrené zavolám=zavouám
+priestupok=prestupek policajtom=policajtem nezavadzia=nezavadzá stĺp=stup pásť=pásc kľučke=klice vybaviť=vybavit vystydla=vystydua opustite=opusce letíš=lecíš vlak=vuak behať=behat
+vyperie=vypere nezložil=nesuožiu seklo=sekuo okopávania=okopávání zemiakov=zemákú masť=masc diviaka=dzivočáka hlasnejšie=huasitejš potichu=pocichu jedol=jedeu šál=šál prídem=prijdu
+rezňov=rízkú rohom=rohem prasiatko=prasátko dala=daua predpoveď=predpovjedz stupňov=stupňú rieku=reku neplač=neplač sledovatelia=sledovatelé štyria=štyré srdiečko=srdéčko
+diskotéka=diskotéka druhom=druhém poschodí=poschodzí kľúče=klíče prízemia=prízemí poschodie=poschodzí bytovkou=bytovkú výťah=výtah zavrela=zavreua hnedými=hnedýma vlastne=vuasne
+udrel=uderiu človeka=čuovjeka udrela=uderiua nastaviť=nastavit požičal=pújčiu opýtania=optání požičala=pújčiua farou=farú počul=syšeu susede=súsedze obtrhal=otrhau obtrhala=otrhaua
+plakala=puakaua neospravedlnil=neomuuviu neospravedlnila=neomuuviua odviedli=odvédli panie=paní volali=vouali kosil=kosiu kosila=kosiua nezvýšilo=nezbyuo hriech=hrích hriechy=hríchy
+tretí=trecí milosrdná=milosrdná lož=uež spoveď=zpovjedz kľačíš=klečíš nezbierajú=nezbírajú buď=budz vyparatil=vyparaciu vyparatila=vyparaciua nebesiach=nebesích zaručil=zaručiu
+odkladá=odkuádá priznať=priznat oľutovať=litovat pokánie=pokání záclonkou=záclonkú objednania=objednání nechal=nechau lavicou=lavicú tečie=teče uštiplo=uščípuo spravilo=udzeuauo
+preventívne=preventývne učil=učiu kráľovná=královná tlieska=tleská vchodom=vchodem malačanov=Malačanú biela=bíuá svietiš=svícíš
 vypnúť=vypnút poriadku=porádku vyhodiť=vyhodzit vodiča=šoféra zavrieť=zavrít zazvoniť=zazvonit zbaliť=sbalit zbohom=zbohem zdieľať=zdzílet zdravie=zdraví zdravotnom=zdravotním zelenom=zeleném zhodiť=shodzit
 zízaš=čumíš zlodej=zuodzej zlodeja=zuodzeja znížiť=znížit znova=zas zobrazenie=zobrazení zobraziť=zobrazit zobudil=zbudziu zobudila=zbudziua
 zobudiť=zbudzit zostaňte=zostante zostavení=zestavení zrazil=zraziu zrazila=zraziua zrušiť=zrušit zvoniť=zvonit žblnk=žbunk žiadne=žádné žiadny=žádný
@@ -156,6 +165,7 @@ ide ideme ideš jeden každej kde kolotočári kolotoče kostelník labute lak l
 pizzeria pizzerie plyn profil reklamy reťazák reťazáku šlahačka študentka štýl telocvičňa templ trať ťukaj ťukni úder view vklad vkladu volant
 zvestovania
 čísla číslo malým decembra zvonil plachte vystrašil strašidlo pokladni
+holland octavia felicia
 bratislavy halloween hostinec ilona kofola silvester telka tip
 kľakanica klzisku dvojiciach
 formulára malokalibrovka navigácia navigáciu nesedí položka prehliadači revolver strelnica strelnici terčom vyplnený ďalekohľadom

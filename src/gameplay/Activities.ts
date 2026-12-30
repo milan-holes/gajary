@@ -67,6 +67,8 @@ export interface Host {
   setHour(hour: number): void;
   banner(title: string, text: string, ms: number): void;
   addWanted(stars: number): void;
+  /** Everything is forgiven; true if the police were after the player. */
+  forgive(): boolean;
   /** Put the player into a vehicle, or on the ground at a place. */
   board(v: Vehicle): void;
   place(x: number, z: number, yaw?: number): void;
@@ -211,6 +213,8 @@ export class Activities {
       get hour() { return host.hour; },
       get day() { return host.day; },
       pay: (euros) => host.cash >= euros && ((host.cash -= euros), true),
+      forgive: () => host.forgive(),
+      track: (event) => host.track(event),
       snip: () => sound.playSnip(),
       organ: (semitone, away) => sound.playOrgan(semitone, away),
       setHour: (h) => host.setHour(h),
@@ -478,7 +482,7 @@ export class Activities {
       this.peds.changePlayer();
       host.setHour(host.hour + 7);
       host.track('blackout');
-      host.banner(tr('OKNO', 'BLACKOUT'), settings.house
+      host.banner(tr('OKNO', 'BLACKOUT'), settings.house || settings.flat
         ? tr(`${gendered('Zobudil', 'Zobudila')} si sa doma v posteli. Kto ťa priniesol? • -€${lost}`, `You woke up in your own bed. Who carried you here? • -€${lost}`)
         : tr(`${gendered('Zobudil', 'Zobudila')} si sa na lavičke pred kostolom • -€${lost}`, `You woke up on a bench in front of the church • -€${lost}`), 4600);
     });

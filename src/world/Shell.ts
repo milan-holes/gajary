@@ -13,7 +13,7 @@ const PACKS = [0xd9a441, 0x3b6ea8, 0xc8443a, 0x4f8a4a, 0xf0efe9, 0x7a4a8a, 0xe07
 
 /** Furniture of a shop in its local frame, standing on the floor `F` metres above the ground. */
 export class Fitter {
-  constructor(private readonly g: Place, private readonly F: number, private readonly addWall: AddWall, private readonly signs: THREE.Group) {}
+  constructor(private readonly g: Place, private readonly F: number, private readonly addWall: AddWall, public readonly signs: THREE.Group) {}
 
   /** Something people cannot walk through: a rectangle on the floor. */
   public solid(x: number, z: number, w: number, d: number, h: number): void {

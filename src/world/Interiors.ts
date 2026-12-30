@@ -6,6 +6,7 @@ import { buildChurchInterior } from './ChurchInterior';
 import { Kit, type Place } from './Kit';
 import { buildSchool } from './School';
 import { buildShops, type ShopPlan } from './Shops';
+import { buildFlat } from './Flat';
 import { buildVenues, type BarPlan, type BarberPlan, type HomePlan } from './Venues';
 
 type Pt = [number, number];
@@ -192,7 +193,7 @@ export function block(g: Place, addWall: AddWall, w: number, h: number, d: numbe
  * photographs where those show them. What is known from inside: the hall has a stage where balls are held, a kitchen
  * renovated in grey tiles and steel, and the village library; how they lie inside the walls is a reconstruction.
  */
-export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x: number; y: number; z: number }[]): { kits: { kit: Kit; near: boolean }[]; rooms: Room[]; platforms: Platform[]; pub: PubPlan | null; doors: Door[]; shops: ShopPlan[]; bars: BarPlan[]; home: HomePlan | null; barber: BarberPlan | null; signs: THREE.Group } {
+export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x: number; y: number; z: number }[]): { kits: { kit: Kit; near: boolean }[]; rooms: Room[]; platforms: Platform[]; pub: PubPlan | null; doors: Door[]; shops: ShopPlan[]; bars: BarPlan[]; home: HomePlan | null; flat: HomePlan | null; barber: BarberPlan | null; signs: THREE.Group } {
   doors = [];
   const signs = new THREE.Group();
   const out = new Kit(), inn = new Kit(true);
@@ -224,12 +225,14 @@ export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x:
   const { rooms: shopRooms, shops } = buildShops(map, out, inn, addWall, lamps, signs);
   const venues = buildVenues({ map, out, inn, addWall, signs }, lamps, platforms);
   rooms.push(...shopRooms, ...venues.rooms);
+  const flat = buildFlat(map, inn, addWall, platforms, lamps, signs);
+  if (flat) rooms.push(flat.room);
   const church = buildChurchInterior(map, inn, addWall, platforms, lamps, signs);
   if (church) {
     rooms.push(church.room);
     doors.push(church.door);
   }
-  return { kits: [{ kit: out, near: false }, { kit: inn, near: true }], rooms, platforms, pub: plan, doors, shops, bars: venues.bars, home: venues.home, barber: venues.barber, signs };
+  return { kits: [{ kit: out, near: false }, { kit: inn, near: true }], rooms, platforms, pub: plan, doors, shops, bars: venues.bars, home: venues.home, flat: flat?.plan ?? null, barber: venues.barber, signs };
 }
 
 /** Spoločenský dom, Skuteckého 59. Local frame: X from the west gable eastwards, Z from the north side southwards. */

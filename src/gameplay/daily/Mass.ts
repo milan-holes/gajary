@@ -58,6 +58,9 @@ export function waysToChurch(map: GajaryMapData, door: Pt, routes = new Routes(m
   return out;
 }
 
+/** The lower half of a cassock, down to the ankles. */
+export const hem = (colour: number): THREE.Mesh => new THREE.Mesh(paint(new THREE.CylinderGeometry(0.2, 0.31, 0.62, 14, 1, true).translate(0, -0.56, 0), colour), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+
 /** Place on a line after so many metres. */
 function placeOn(pts: Pt[], s: number): { x: number; z: number; yaw: number } {
   for (let i = 1; i < pts.length; i++) {
@@ -133,6 +136,7 @@ export class Mass extends DailyScene {
     });
     const [x, z] = at(0, L - 28.3 - 2.75), robe = new Humanoid({ ...villagerLook(1601), build: 'm', height: 1.78, girth: 1.14, hair: 0x9a958c, hairStyle: 'short', glasses: true, beard: false, top: 0xf3f0e6, accent: 0xf3f0e6, sleeves: 'long', bottoms: 0xf3f0e6, lower: 'skirt', shoes: 0x1a1715 });
     robe.attach('spine', new THREE.Mesh(join([-1, 1].map((s) => paint(new THREE.BoxGeometry(0.075, 0.5, 0.02).translate(s * 0.085, 0.12, 0.165), 0x2f7a45))), new THREE.MeshLambertMaterial({ vertexColors: true })));
+    robe.attach('hips', hem(0xf3f0e6));
     this.priest = this.actor(robe, x, z, this.yaw, 'stand');
     this.priest.body.outside = false;
     this.priest.pose = (b, t) => {

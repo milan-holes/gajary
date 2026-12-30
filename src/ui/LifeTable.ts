@@ -28,7 +28,7 @@ export class LifeTable implements Table {
     bar.append(mark);
     const off = priced(100) - 100, list = el('ul', 'life-list');
     for (const [icon, text] of [
-      ['{house}', `€${settings.cash}${settings.house ? ` · ${tr('vlastný dom', 'a house of your own')}` : ''}`],
+      ['{house}', `€${settings.cash}${settings.house ? ` · ${tr('vlastný dom', 'a house of your own')}` : ''}${settings.flat ? ` · ${tr('vlastný byt', 'a flat of your own')}` : ''}`],
       ['{beer}', off ? `${tr('Ceny v krčme, obchode a na trhu', 'Prices in the pub, the shop and the market')}: ${off > 0 ? '+' : ''}${off} %` : tr('Platíš ako každý iný', 'You pay what everybody pays')],
       ['{heart}', who ? `${who.name} — ${settings.pair ? tr('chodíte spolu', 'you are together') : `${Math.round(settings.love)} / 100`}` : tr('Srdce voľné — v sále je večer zábava', 'Free heart — there is a dance in the hall tonight')],
       ['{vote}', mayor ? tr(`V úrade ešte ${settings.mayor - day} dní`, `${settings.mayor - day} more days in office`) : settings.run >= 0 ? `${tr('Kampaň', 'Campaign')}: ${Math.round(settings.support)} %` : tr('Kandidovať sa dá na obecnom úrade', 'You can run for mayor at the municipal office')],

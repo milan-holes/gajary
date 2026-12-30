@@ -89,6 +89,8 @@ export interface Settings extends Detail {
   duel: number;
   /** The player has bought the house in Pivovar. */
   house: boolean;
+  /** … and the flat in the block by the community hall. */
+  flat: boolean;
   /** Euros in the pocket, what the village thinks of the player and the last thing it has seen (gameplay/Standing.ts). */
   cash: number;
   respect: number;
@@ -184,7 +186,7 @@ function load(): Settings {
     ...PRESETS[guessPreset()], quality: 'auto', managed: '', lang: 'sk', langPicked: false, adaptive: true, touch: 'auto', sensitivity: 1, fps: false,
     missionBox: true, nightDrunks: false, camera: 'classic',
     hero: 'driver', name: '', spawn: 'church', radio: 0, playlist: [], music: 0.6, day: 0, weather: 'auto', satellite: true, zoom: 1,
-    online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestAutocross: 0, bestLap: 0, bestJump: 0, bestBeer: 0, bestShots: '', duel: 0, house: false, survey: false,
+    online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestAutocross: 0, bestLap: 0, bestJump: 0, bestBeer: 0, bestShots: '', duel: 0, house: false, flat: false, survey: false,
     cash: 500, respect: 0, lastDeed: '', graves: '', snowmen: '', cuts: '', crowns: '', mission: 0, sweet: '', love: 0, pair: false, wooed: -1, run: -1, support: 0, pledges: '', mayor: -1, decree: '', paid: -1, bestFire: 0, bestSkate: 0, bestTrick: 0, aerials: '',
     pro: -1, season: -1, scores: '', trust: 0, drilled: -1, proGoals: 0, drankAt: -1000,
   };

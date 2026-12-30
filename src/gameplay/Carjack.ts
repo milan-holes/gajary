@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { Humanoid, villagerLook, type Seat } from '../entities/Humanoid';
-import { officerLook, tipped, type Pedestrian, type PlayerState } from '../entities/PlayerAndPeds';
+import { Humanoid, type Seat } from '../entities/Humanoid';
+import { tipped, type Pedestrian, type PlayerState } from '../entities/PlayerAndPeds';
 import { carModel } from '../entities/VehicleModels';
+import { driverLook, seatOf, type DriverSeat } from '../entities/Drivers';
 import { CAR_BODY, type Vehicle } from '../entities/VehicleSystem';
 import type { GajaryWorld } from '../world/GajaryWorld';
 
@@ -52,13 +53,18 @@ export class Carjack {
   /** Vehicle, driver and what is drawn for it. */
   private now: {
     v: Vehicle; way: Pt[]; far: number; gone: number; t: number; side: 1 | -1; place: Pt; yaw: number; at: typeof CAR; driver: Humanoid | null; index: number;
-    seat: THREE.Vector3; out: Pt; door: THREE.Group | null; last: Pt; thrown: boolean; heard: Set<string>;
+    seat: THREE.Vector3; wheel: DriverSeat | null; out: Pt; door: THREE.Group | null; last: Pt; thrown: boolean; heard: Set<string>;
   } | null = null;
 
   constructor(private readonly host: CarjackHost) {}
 
   public get on(): boolean {
     return this.now !== null;
+  }
+
+  /** The vehicle whose driver is drawn here at the moment. */
+  public get empties(): Vehicle | null {
+    return this.now && (this.now.driver || this.now.thrown) ? this.now.v : null;
   }
 
   /** Where the camera should look while it goes on: over the player's shoulder along the car, so that car and driver are both in the picture. */
@@ -69,13 +75,13 @@ export class Carjack {
   }
 
   public start(v: Vehicle): void {
-    const { peds, world } = this.host, { state } = peds, s = Math.sin(v.yaw), c = Math.cos(v.yaw), bike = Boolean(v.spec.bike), shape = CAR_BODY[v.spec.kind] ? carModel(CAR_BODY[v.spec.kind]!).shape : null;
+    const { peds, world } = this.host, { state } = peds, s = Math.sin(v.yaw), c = Math.cos(v.yaw), bike = Boolean(v.spec.bike), shape = CAR_BODY[v.spec.kind] ? carModel(CAR_BODY[v.spec.kind]!).shape : null, wheel = seatOf(v);
     const local = (p: Pt): [number, number] => [(p.x - v.x) * c - (p.z - v.z) * s, (p.x - v.x) * s + (p.z - v.z) * c];
     const world2 = ([a, b]: [number, number]): Pt => ({ x: v.x + a * c + b * s, z: v.z - a * s + b * c });
     const me = local(state), bus = v.spec.kind === 'bus';
     // The driver sits on the left, in the bus the door is on the right. A rider is caught from where one stands
     let side: 1 | -1 = bus ? -1 : bike && me[0] < 0 ? -1 : 1;
-    const ahead = bus ? 4.75 : bike ? 0 : shape ? shape.cab[0] - 0.75 : v.spec.length * 0.12, half = v.spec.width / 2;
+    const ahead = bus ? 4.75 : bike ? 0 : shape ? shape.cab[0] - 0.75 : v.spec.kind === 'tractor' ? -0.05 : v.spec.length * 0.12, half = v.spec.width / 2;
     const beside = (k: 1 | -1): Pt => world2([k * (half + (bike ? 0.5 : 0.62)), ahead]);
     // A wall there: then through the other door
     const free = (k: 1 | -1) => !world.resolveCircleCollision(beside(k).x, beside(k).z, 0.34).hit;
@@ -89,7 +95,7 @@ export class Carjack {
     v.speed = 0;
     this.now = {
       v, way, far, gone: 0, t: -1, side, place, yaw: Math.atan2(-c * side, s * side), at: bike ? BIKE : CAR, driver: null, index: v.id % 3,
-      seat: new THREE.Vector3(side * (bike ? 0 : Math.min(0.38, half - 0.4)), bike ? 0 : v.spec.height > 2.2 ? v.spec.height * 0.32 : -0.08, ahead - (bike ? 0 : 0.28)),
+      wheel, seat: wheel ? new THREE.Vector3(wheel.x, wheel.y, wheel.z) : new THREE.Vector3(side * (bike ? 0 : Math.min(0.38, half - 0.4)), bike ? 0 : v.spec.height > 2.2 ? v.spec.height * 0.32 : -0.08, ahead - (bike ? 0 : 0.28)),
       out: { x: ox, z: oz }, door: null, last: { x: state.x, z: state.z }, thrown: false, heard: new Set(),
     };
     if (shape) this.hang(v, side, shape);
@@ -187,7 +193,7 @@ export class Carjack {
 
   private appear(n: NonNullable<typeof this.now>): void {
     const { host } = this, { v } = n;
-    n.driver = v.ridden ? host.rider(v) : new Humanoid(v.isPolice ? officerLook(n.index) : villagerLook(3100 + v.id));
+    n.driver = v.ridden ? host.rider(v) : new Humanoid(driverLook(v));
     if (!n.driver) return;
     n.driver.outside = true;
     host.peds.group.add(n.driver.root);
@@ -203,7 +209,8 @@ export class Carjack {
         const s = this.inside(n);
         d.root.position.copy(s);
         d.root.rotation.set(0, v.yaw + 0.5 * n.side * THREE.MathUtils.smoothstep(t, at.open, at.grip), 0);
-        d.sit(t, 0.47);
+        if (n.wheel) d.drive(t, v.steerAngle);
+        else d.sit(t, 0.47);
         d.setDetail(true);
       }
       return;

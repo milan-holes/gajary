@@ -7,7 +7,9 @@ import { Anglers } from './Anglers';
 import { Barber } from './Barber';
 import { Canteen } from './Canteen';
 import { Challengers } from './Challengers';
+import { Confession } from './Confession';
 import type { DailyHost, DailyScene } from './DailyScene';
+import { Disko } from './Disko';
 import { Kindergarten } from './Kindergarten';
 import { Mass } from './Mass';
 import { HAUNTS, NightOwls } from './NightOwls';
@@ -43,10 +45,12 @@ export class Daily {
       ...CLASSROOMS.map((r, i) => new Lesson(host, r, i)),
       ...[Canteen.of(host)].flatMap((c) => (c ? [c] : [])),
       ...[Mass.of(host)].flatMap((m) => (m ? [m] : [])),
+      ...[Confession.of(host)].flatMap((c) => (c ? [c] : [])),
       ...(host.world.barber ? [new Barber(host, host.world.barber, tables)] : []),
       new Challengers(host),
       this.supporters,
       this.track,
+      new Disko(host),
       new Zabava(host, dating),
       ...ponds.flatMap((w) => [false, true].map((ice) => new Anglers(host, w, ice, RINKS))),
       ...HAUNTS.map((h) => new NightOwls(host, h)),

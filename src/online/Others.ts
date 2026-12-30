@@ -4,6 +4,7 @@ import { Humanoid } from '../entities/Humanoid';
 import type { Rival, Speech } from '../entities/PlayerAndPeds';
 import { isVehicleKind, type Vehicle, type VehicleSystem } from '../entities/VehicleSystem';
 import { MOVES, turnTo, type Move } from '../gameplay/Fight';
+import { seatOf, takeSeat } from '../entities/Drivers';
 import { settings } from '../settings';
 import type { GajaryWorld } from '../world/GajaryWorld';
 import { Mode, type Person, type Place } from './protocol';
@@ -112,7 +113,7 @@ export class Others {
       const { now } = o, away = Math.hypot(now.x - me.x, now.z - me.z);
       o.saying = Math.max(0, o.saying - dt);
       this.drive(o, dt);
-      const inside = now.mode === Mode.bus || (o.vehicle !== null && !o.vehicle.spec.bike && !o.vehicle.spec.open);
+      const inside = now.mode === Mode.bus || (o.vehicle !== null && !o.vehicle.spec.bike && !o.vehicle.spec.open && !seatOf(o.vehicle));
       const shown = !inside && away < reach;
       o.body.root.visible = shown;
       if (!shown) continue;
@@ -152,7 +153,9 @@ export class Others {
     const { now, body } = o;
     if (o.vehicle) {
       const seat = this.vehicles.riderSeat(o.vehicle);
-      if (seat) body.mount(seat);
+      if (seat) return body.mount(seat);
+      const wheel = seatOf(o.vehicle);
+      if (wheel) takeSeat(body, o.vehicle, wheel, this.time);
       return;
     }
     o.down = now.mode === Mode.lying ? Math.min(1, o.down + dt * 1.9) : 0;

@@ -137,7 +137,7 @@ export class Ambulance {
     for (; this.s > 3; this.s -= 12) { const a = best.at(this.s); if (Math.hypot(a.x - me.x, a.z - me.z) > UNSEEN) break; }
     const a = best.at(this.s);
     this.car = vehicles.spawnVehicle('ambulance', a.x, a.z, a.yaw, 0xf6e41e, 'MA-155ZZ');
-    Object.assign(this.car, { puppet: true, parked: false, siren: true, speed: FAST * 0.7 });
+    Object.assign(this.car, { puppet: true, crewed: true, parked: false, siren: true, speed: FAST * 0.7 });
     this.lane = 1.5;
     this.to('coming');
     this.host.banner(tr('ZÁCHRANKA JE NA CESTE', 'THE AMBULANCE IS ON ITS WAY'), tr('Niekto vytočil 155. Ty sa radšej tvár, že tu nie si.', 'Somebody has dialled 155. You had better look as if you were not here.'), 2600);

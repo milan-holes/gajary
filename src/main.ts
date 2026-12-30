@@ -20,6 +20,7 @@ import { Animals } from './entities/Animals';
 import { Wildlife } from './entities/Wildlife';
 import { Cockpit } from './entities/Cockpit';
 import { Riders } from './entities/Riders';
+import { Drivers, seatOf, takeSeat } from './entities/Drivers';
 import { Runners } from './entities/Runners';
 import { WaterLife } from './entities/WaterLife';
 import { BusLine, type LineStop } from './entities/BusLine';
@@ -107,6 +108,7 @@ class GtaGajaryGame {
   private playerPeds!: PlayerAndPeds;
   private bus!: BusLine;
   private riders!: Riders;
+  private drivers!: Drivers;
   private runners!: Runners;
   private carjack!: Carjack;
   private police!: Police;
@@ -269,8 +271,10 @@ class GtaGajaryGame {
         setSettings({ spawn: (pill as HTMLElement).dataset.spawn! });
       });
     });
-    document.querySelector('[data-spawn="home"]')!.classList.toggle('hidden', !settings.house);
-    if (!settings.house && settings.spawn === 'home') settings.spawn = 'church';
+    for (const [id, own] of [['home', settings.house], ['flat', settings.flat]] as const) {
+      document.querySelector(`[data-spawn="${id}"]`)!.classList.toggle('hidden', !own);
+      if (!own && settings.spawn === id) settings.spawn = 'church';
+    }
     this.markSpawn();
     document.getElementById('game-quit')!.addEventListener('click', () => this.command('KeyX'));
     document.querySelectorAll<HTMLElement>('[data-lang]').forEach((b) => b.addEventListener('click', () => setSettings({ lang: b.dataset.lang as Lang })));
@@ -430,8 +434,23 @@ class GtaGajaryGame {
         if (away < 90) this.sound.playCrash(0.9 * (1 - away / 100));
         this.jolt = Math.max(this.jolt, 0.5 * Math.max(0, 1 - away / 40));
       };
+      this.vehicleSystem.me = this.playerPeds.state;
+      this.drivers = new Drivers({
+        world: this.world, fleet: this.vehicleSystem, peds: this.playerPeds,
+        horn: (away) => this.sound.playHorn(away),
+        door: (away) => away < 30 && this.sound.playGate(true),
+        fined: () => {
+          this.addWanted(Math.max(1, this.wantedLevel));
+          this.hud.showBanner(tr('PRIESTUPOK!', 'OFFENCE!'), tr('Policajtom sa na ceste nezavadzia', 'One does not stand in the way of the police'), 2400);
+        },
+      });
+      this.playerPeds.onTopple = () => {
+        this.sound.playThud();
+        this.jolt = Math.max(this.jolt, 0.35);
+        deed('rude');
+      };
       this.runners = new Runners(this.world, this.playerPeds);
-      this.scene.add(this.playerPeds.group, this.riders.group);
+      this.scene.add(this.playerPeds.group, this.riders.group, this.drivers.group);
       this.animals = new Animals(this.world, (what, distance) => this.sound.playAnimal(what, distance));
       this.wildlife = new Wildlife(this.world, (what, distance) => this.sound.playAnimal(what, distance), (from) => {
         this.impact(this.playerPeds.state.x, this.playerPeds.state.z, 'kick', 0.8, from);
@@ -1740,6 +1759,12 @@ class GtaGajaryGame {
       setHour: (h) => this.dayNight.set(h),
       banner: (title, text, ms) => this.hud.showBanner(title, text, ms),
       addWanted: (stars) => this.addWanted(Math.max(stars, this.wantedLevel)),
+      forgive: () => {
+        const wanted = this.wantedLevel > 0;
+        this.wantedLevel = this.missionStars = 0;
+        this.playerPeds.forgive();
+        return wanted;
+      },
       board: (v) => this.climbInto(v),
       alight: () => {
         if (this.match.running || this.playerPeds.arrested !== null || this.playerPeds.lying || this.knockedOut > 0) return false;
@@ -1812,7 +1837,7 @@ class GtaGajaryGame {
     this.swim();
     this.camera.updateMatrixWorld();
     if (!this.paused()) this.weatherNow(dt, elapsed);
-    this.bubbles.update(this.cameraSnapTarget ? [] : [...this.playerPeds.speeches(), ...this.riders.speeches(this.playerPeds.state), ...this.animals.speeches(), ...[...this.match.labels()].map((l) => ({ x: l.x, y: 2.1, z: l.z, text: l.name })), ...this.season.speeches(this.playerPeds.state), ...this.jobs.speeches(this.playerPeds.state), ...this.activities.speeches(this.playerPeds.state), ...this.online.speeches(this.playerPeds.state)], this.camera);
+    this.bubbles.update(this.cameraSnapTarget ? [] : [...this.playerPeds.speeches(), ...this.riders.speeches(this.playerPeds.state), ...this.drivers.speeches(this.playerPeds.state), ...this.animals.speeches(), ...[...this.match.labels()].map((l) => ({ x: l.x, y: 2.1, z: l.z, text: l.name })), ...this.season.speeches(this.playerPeds.state), ...this.jobs.speeches(this.playerPeds.state), ...this.activities.speeches(this.playerPeds.state), ...this.online.speeches(this.playerPeds.state)], this.camera);
     this.world.cull(this.camera.position.x, this.camera.position.z);
     this.draw();
   };
@@ -2013,7 +2038,11 @@ class GtaGajaryGame {
       }
     }
 
-    if (this.activeVehicle) this.playerPeds.updatePlayerRiding(this.vehicleSystem.riderSeat(this.activeVehicle));
+    if (this.activeVehicle) {
+      const v = this.activeVehicle, seat = seatOf(v);
+      this.playerPeds.updatePlayerRiding(this.vehicleSystem.riderSeat(v), seat && settings.camera !== 'first' ? (body) => takeSeat(body, v, seat, elapsed) : null);
+    }
+    this.drivers.update(dt, { x: playerX, z: playerZ }, this.carjack.empties);
 
     this.riders.update(dt, { x: playerX, z: playerZ }, this.activeVehicle, () => {
       this.sound.playCrash(0.45);
