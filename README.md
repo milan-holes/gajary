@@ -111,7 +111,7 @@ These are written into the JavaScript **at build time**. Changing one means buil
 | `VITE_ONLINE` | off | `on` shows online play in the game |
 | `VITE_ONLINE_URL` | same address as the game | Address of the online server if it runs elsewhere, e.g. `https://online.example.com`. `off` disables online play |
 | `VITE_GOOGLE_MAPS_API_KEY` | none | Key for the live Street View panel (Maps Embed API). Restrict it to your domain in the Google Cloud console |
-| `VITE_GA_ID` | set in `.env.production` | Google Analytics 4 measurement id. Counts every visitor unless they switch it off |
+| `VITE_GA_ID` | set in `.env.production` | Google Analytics 4 measurement id. Loaded only for visitors who agree. Visits as such are counted without cookies by Vercel Web Analytics, once you enable it in the Vercel project |
 
 > **Running your own copy?** Put your own id, or an empty `VITE_GA_ID=`, into `.env.production.local`. Otherwise your visitors are counted in this project's analytics.
 

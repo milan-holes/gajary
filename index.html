@@ -24,12 +24,6 @@
         <span data-en="A new version of the game is ready.">Je tu nová verzia hry.</span>
         <button id="btn-update" class="mini-btn go" data-en="Restart">Reštartovať</button>
       </div>
-      <div id="consent" class="update-note hidden" role="group">
-        <span data-en="Google Analytics counts visits, without your name and without advertising. You can switch it off here or later in the settings.">Google Analytics počíta návštevy, bez mena a bez reklamy. Vypnúť sa to dá tu alebo neskôr v nastaveniach.</span>
-        <button id="consent-yes" class="mini-btn" data-en="OK">V poriadku</button>
-        <button id="consent-no" class="mini-btn" data-en="Switch off">Vypnúť</button>
-      </div>
-
       <p id="invite-note" class="hidden"></p>
       <nav class="splash-menu">
         <button id="btn-play" class="btn-play" disabled data-en="Loading the map…">Načítavam mapu…</button>
@@ -48,6 +42,11 @@
         Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> ·
         <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft building footprints</a> · Buildings: LLS: ÚGKK SR (<a href="https://www.freemap.sk/" target="_blank" rel="noopener">Freemap Slovakia</a>, CC BY) · Ortofotomozaika SR, GKÚ, NLC · Plot boundaries: ÚGKK SR (CC BY 4.0) · Esri World Imagery
       </p>
+      <div id="consent" class="splash-consent hidden" role="group">
+        <span data-en="May Google Analytics count your visits, with cookies? No name, no advertising.">Môže tvoje návštevy počítať Google Analytics, s cookies? Bez mena a bez reklamy.</span>
+        <button id="consent-yes" data-en="Yes">Áno</button>
+        <button id="consent-no" data-en="No">Nie</button>
+      </div>
     </div>
     <div class="splash-pick">
       <div class="splash-part">
@@ -81,7 +80,7 @@
           <button class="spawn-pill mode-pill" data-online="off" data-en="Alone">Sám</button>
           <button class="spawn-pill mode-pill" data-online="on"><span data-en="Online with others">Online s ostatnými</span> <b class="online-dot" id="online-count">0</b></button>
         </div>
-        <p id="online-note" class="hint hidden" data-en="Others will see your name, character and place. The server writes down your name, when you logged in and how long you played — no e-mail, no address. You can have it deleted in the settings.">Ostatní uvidia tvoje meno, postavu a miesto. Server si zapíše meno, čas prihlásenia a odohraný čas — žiadny e-mail ani adresu. V nastaveniach to môžeš dať vymazať.</p>
+        <p id="online-note" class="hint hidden" data-en="Others will see your name, character and place. The server writes down your name, when you logged in how long you played and your groups — no e-mail, no address, no messages. You can have it deleted in the settings.">Ostatní uvidia tvoje meno, postavu a miesto. Server si zapíše meno, čas prihlásenia, odohraný čas a skupiny — žiadny e-mail, adresu ani správy. V nastaveniach to môžeš dať vymazať.</p>
       </div>
 
     </div>
@@ -111,7 +110,8 @@
         <div data-en="<kbd>I</kbd> Calendar: customs and feasts, skip to any of their days"><kbd>I</kbd> Kalendár: zvyky a slávnosti, preskočiť na ktorýkoľvek deň</div>
         <div data-en="<kbd>Mouse</kbd> Camera • <kbd>Wheel</kbd> Zoom • <kbd>Esc</kbd> Free the cursor"><kbd>Myš</kbd> Kamera • <kbd>Koliesko</kbd> Priblíženie • <kbd>Esc</kbd> Uvoľniť kurzor</div>
         <div data-en="<kbd>C</kbd> View, also first-person • <kbd>R</kbd> Radio • <kbd>H</kbd> Horn, on foot a torch • <kbd>O</kbd> Settings"><kbd>C</kbd> Pohľad, aj z vlastných očí • <kbd>R</kbd> Rádio • <kbd>H</kbd> Klaksón, pešo baterka • <kbd>O</kbd> Nastavenia</div>
-        <div class="for-online" data-en="<kbd>P</kbd> Players • <kbd>1–6</kbd> Say something"><kbd>P</kbd> Hráči • <kbd>1–6</kbd> Povedať niečo</div>
+        <div data-en="<kbd>.</kbd> Dance, a different one each time"><kbd>.</kbd> Tancovať, zakaždým inak</div>
+        <div class="for-online" data-en="<kbd>Enter</kbd> Write a message • <kbd>P</kbd> Players and groups • <kbd>1–6</kbd> Say something"><kbd>Enter</kbd> Napísať správu • <kbd>P</kbd> Hráči a skupiny • <kbd>1–6</kbd> Povedať niečo</div>
       </div>
       <div class="controls-list for-touch">
         <div data-en="<kbd>Left thumb</kbd> Walk and drive"><kbd>Ľavý palec</kbd> Chôdza a jazda</div>
@@ -120,6 +120,8 @@
         <div data-en="<b data-ico=rod></b> Fishing by the water: hold to wind in, let go when it pulls"><b data-ico=rod></b> Rybačka pri vode: drž a navíjaj, pusti, keď ťahá</div>
         <div data-en="<b data-ico=fist></b> Punch / short pass / slide tackle • <b data-ico=kick></b> kick"><b data-ico=fist></b> Úder päsťou / krátka prihrávka / sklz • <b data-ico=kick></b> kopnúť</div>
         <div data-en="<b data-ico=hand></b> The button shows what it does where you stand"><b data-ico=hand></b> Tlačidlo ukazuje, čo práve robí tam, kde stojíš</div>
+        <div data-en="<b data-ico=dance></b> Dance, a different one each time"><b data-ico=dance></b> Tancovať, zakaždým inak</div>
+        <div data-en="<b data-ico=people></b> Online: players, messages and groups" class="for-online"><b data-ico=people></b> Online: hráči, správy a skupiny</div>
         <div data-en="<b data-ico=gamepad></b> Show or hide the gamepad"><b data-ico=gamepad></b> Ukázať alebo skryť gamepad</div>
       </div>
   </div>
@@ -317,6 +319,17 @@
     </div>
   </div>
 
+  <!-- The player's own character -->
+  <div id="avatar-modal" class="modal hidden">
+    <div class="settings-card avatar-card" role="dialog" aria-modal="true" aria-labelledby="avatar-title">
+      <div class="fullmap-header">
+        <h3 id="avatar-title" data-en="Your character">Tvoja postava</h3>
+        <button id="btn-close-avatar" class="close-btn" aria-label="Zavrieť" data-ico="close"></button>
+      </div>
+      <div id="avatar-body"></div>
+    </div>
+  </div>
+
   <!-- Players online -->
   <div id="online-modal" class="modal hidden">
     <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="online-title">
@@ -324,6 +337,7 @@
         <h3 id="online-title" data-en="Players online">Hráči online</h3>
         <button id="btn-close-online" class="close-btn" aria-label="Zavrieť" data-ico="close"></button>
       </div>
+      <div id="online-tabs" class="online-tabs hidden"></div>
       <div id="online-body"></div>
     </div>
   </div>

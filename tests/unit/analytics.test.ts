@@ -23,11 +23,13 @@ async function page(answer: 'ask' | 'yes' | 'no', id = ID) {
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 describe('Google Analytics', () => {
-  it('counts by default and says so, until the player switches it off', async () => {
+  it('loads nothing before a yes, and stops after a no', async () => {
     const p = await page('ask');
-    expect([p.loaded.length, p.shown.box]).toEqual([1, true]);
     p.track('beer');
-    expect(p.events()).toBe(1);
+    expect([p.loaded, p.shown.box, p.events()]).toEqual([[], true, 0]);
+    p.click['consent-yes']();
+    p.track('beer');
+    expect([p.loaded.length, p.shown.box, p.events(), p.win[`ga-disable-${ID}`]]).toEqual([1, false, 1, false]);
     p.click['consent-no']();
     p.track('beer');
     expect([p.events(), p.shown.box, p.win[`ga-disable-${ID}`]]).toEqual([1, false, true]);
@@ -38,5 +40,10 @@ describe('Google Analytics', () => {
       p.track('beer');
       expect([p.loaded, p.shown.box, p.events()]).toEqual([[], false, 0]);
     }
+  });
+
+  it('lets the hosting count visits without asking, only in its own builds', async () => {
+    vi.stubEnv('VITE_VISITS', 'vercel');
+    expect((await page('no')).loaded).toEqual(['/_vercel/insights/script.js']);
   });
 });
