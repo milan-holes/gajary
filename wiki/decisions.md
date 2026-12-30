@@ -11,6 +11,7 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-30, yard of the flats, trees:** no invented [fences](data/plot-fences.md) behind the block by the church, and more realistic [trees](architecture/rendering-performance.md).
 - **2026-12-30, server elsewhere, Street View in reports, weeds, sprays, police:** the address of the [online server](guides/online-server.md) is set by one variable, because the game is on Vercel and the server probably at Hostinger; by default it is the game's own address. Reality is to be looked up
   [inside the report form](architecture/interface.md#noting-what-differs-from-reality), without going to Google Maps for a screenshot. [Weeds](architecture/jobs.md#weeds) to clear for money, [tags](places/village-days.md#tags-on-walls) that stay on walls and are reported by whoever sees them, and officers who
   [stay down](architecture/people-and-play.md#arrest) when run over.

@@ -173,7 +173,8 @@
   "src/world/DayNight.ts": "5a9db6c8850cb4c6",
   "src/world/LightShader.ts": "5b06002aab8cbf1e",
   "src/world/SatelliteGround.ts": "1d580c211241eef0",
-  "src/world/StaticScene.ts": "92ef96039663d73b"
+  "src/world/StaticScene.ts": "a49a434e53aa8a8e",
+  "src/world/Trees.ts": "a3b29b2f780efc9f"
  },
  "wiki/architecture/reputation.md": {
   "src/gameplay/Greetings.ts": "1a672bd638979ff5",
@@ -208,7 +209,7 @@
   "src/entities/Cockpit.ts": "35c0f7f108bc514e",
   "src/entities/Damage.ts": "635d591b47819b36",
   "src/entities/Overtaking.ts": "b1dfbd4d8b305e7e",
-  "src/entities/ParkedFleet.ts": "a36eaff073dad1f5",
+  "src/entities/ParkedFleet.ts": "b51ba1109df51c65",
   "src/entities/Riders.ts": "39ad4823f97dee9c",
   "src/entities/RoadNet.ts": "de6c60fd00900e6c",
   "src/entities/Tank.ts": "17271239ec3a44a4",
@@ -254,7 +255,7 @@
   "src/world/Decorations.ts": "e1ce6a427f6898b6",
   "src/world/Fences.ts": "de8b599cf02f8d4a",
   "src/world/Footprint.ts": "f3f341fe813e19ad",
-  "src/world/GajaryWorld.ts": "1b92ab53dcc221a3",
+  "src/world/GajaryWorld.ts": "bc8036eafa3fd9ed",
   "src/world/Hedge.ts": "fd6cf8f634b21963",
   "src/world/HeroLandmarks.ts": "9434d79f57ed1fc2",
   "src/world/HouseDetails.ts": "067fd5af1e0ba616",
@@ -278,18 +279,18 @@
   "scripts/lidar_buildings.py": "e2ce5cdbd8477339"
  },
  "wiki/data/map-format.md": {
-  "public/data/gajary-map.json": "fb339ca3b7ddc32a",
-  "src/types.ts": "6550551302c0bf33"
+  "public/data/gajary-map.json": "291fe57e785847e4",
+  "src/types.ts": "1cb07b6c88d463c6"
  },
  "wiki/data/pipeline.md": {
-  "scripts/build_gajary_map.py": "05d3c3ef71d906c6",
+  "scripts/build_gajary_map.py": "b2f97bc29d2c5d32",
   "scripts/check_buildings.py": "0f46c51c3e376f7c",
   "scripts/derive_aerial_attributes.py": "b418837fc04898b3",
   "scripts/derive_graves.py": "499e0b6270906fba",
   "scripts/extend_west.py": "d5f370ae45d28f09"
  },
  "wiki/data/plot-fences.md": {
-  "scripts/build_gajary_map.py": "05d3c3ef71d906c6",
+  "scripts/build_gajary_map.py": "b2f97bc29d2c5d32",
   "scripts/derive_plot_fences.py": "5658c70145822d58"
  },
  "wiki/data/ways-in.md": {
@@ -349,7 +350,7 @@
   "tests/unit/league.test.ts": "cd83b580e54a9257",
   "tests/unit/life.test.ts": "72a69080d6e0736f",
   "tests/unit/manners.test.ts": "25a11666dfcddae9",
-  "tests/unit/map-data.test.ts": "cd29fe298230683f",
+  "tests/unit/map-data.test.ts": "b925c03dfdb6f82a",
   "tests/unit/map-view.test.ts": "ef8e8b754d0315e5",
   "tests/unit/map.ts": "26f1aef1940c37c7",
   "tests/unit/match.test.ts": "690d1bf6070295b0",

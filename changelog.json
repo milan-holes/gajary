@@ -147,7 +147,9 @@
     { "type": "fix", "sk": "Krovinorez odložíš klávesou F alebo krížikom; krížik v okienku minihier už nič nezakrýva.", "en": "Put the brush cutter away with F or the cross; nothing covers the cross of the minigames any more." },
     { "type": "fix", "sk": "Sliepky už nepočuť po celej dedine, len keď stojíš pri nich.", "en": "Hens are no longer heard all over the village, only when you stand near them." },
     { "type": "fix", "sk": "Baterka svieti tam, kam je postava otočená, nie za kamerou.", "en": "The torch shines where your character faces instead of following the camera." },
-    { "type": "feat", "sk": "Medzi sprejmi pribudol nápis GAJARANE.", "en": "The spray cans have a new tag: GAJARANE." }
+    { "type": "feat", "sk": "Medzi sprejmi pribudol nápis GAJARANE.", "en": "The spray cans have a new tag: GAJARANE." },
+    { "type": "fix", "sk": "Dvor bytovky pri kostole je bez vymyslených plotov: sú tam parkovacie miesta a autá.", "en": "The yard of the block of flats by the church has lost its made-up fences: there are parking spaces and cars instead." },
+    { "type": "feat", "sk": "Stromy majú lístie, konáre a kôru, na jeseň zožltnú a v zime sú holé.", "en": "Trees have leaves, boughs and bark, turn yellow in autumn and are bare in winter." }
   ],
   "releases": [
     {
