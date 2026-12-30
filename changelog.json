@@ -143,7 +143,9 @@
     { "type": "feat", "sk": "Na krajoch ciest vyrástla burina. Vezmi krovinorez, pokos ju a zarobíš. O pár dní je tam zas.", "en": "Weeds have grown tall along the roads. Take the brush cutter, clear them and earn money. In a few days they are back." },
     { "type": "feat", "sk": "V batohu máš spreje: nápis alebo obrázok na stene domu ostane navždy. Kto ťa pri tom uvidí, zavolá políciu.", "en": "There are spray cans in your backpack: a tag or picture on the wall of a house stays for ever. Whoever sees you calls the police." },
     { "type": "feat", "sk": "Pri hlásení, čo nesedí so skutočnosťou, si priamo v okne ukážeš Street View namierený na dom a pár ťuknutiami vyberieš poschodia, strechu či farby.", "en": "When you report what differs from reality, the form can show Street View aimed at the house, and floors, roof or colours are picked with a few taps." },
-    { "type": "fix", "sk": "Policajti už nie sú nesmrteľní. Koho zrazíš autom, ten ostane ležať a príde preňho sanitka.", "en": "Police officers are no longer immortal. Run one over and they stay down until the ambulance comes." }
+    { "type": "fix", "sk": "Policajti už nie sú nesmrteľní. Koho zrazíš autom, ten ostane ležať a príde preňho sanitka.", "en": "Police officers are no longer immortal. Run one over and they stay down until the ambulance comes." },
+    { "type": "fix", "sk": "Krovinorez odložíš klávesou F alebo krížikom; krížik v okienku minihier už nič nezakrýva.", "en": "Put the brush cutter away with F or the cross; nothing covers the cross of the minigames any more." },
+    { "type": "fix", "sk": "Sliepky už nepočuť po celej dedine, len keď stojíš pri nich.", "en": "Hens are no longer heard all over the village, only when you stand near them." }
   ],
   "releases": [
     {

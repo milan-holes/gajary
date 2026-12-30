@@ -81,6 +81,7 @@ so the place is exact: metres of the game, latitude and longitude, direction, ad
 - `RealityCheckOverlay` (key B): puts the camera where a stored [street picture](../sources/street-view.md) was taken and lays the
   picture over the game. Works only with the dev server.
 - The mission box shows the mission on offer with Start and Skip, or the running one with Skip and Stop. ✕ or J hides it (setting `missionBox`, remembered); a small button stays and shows distance and time of a running mission. With the mouse caught by the game, use the keys or press Esc first.
+- `#game-panel`: the strip of a running minigame or job. Its cross ends it and must stay free: it lies above the other parts of the HUD, and below 1280 px under the row of buttons (until 2026-12-30 the toolbar and the name of the rank covered it).
 - `Report.ts`: the buttons for a bug or an idea (the beetle in the game, "Pomoc" in the settings, which the start screen leads to) open GitHub's form for a new issue in `milan-holes/gajary` with place, coordinates and version filled in. The player submits it there and needs a GitHub account.
 - A computer window lower than 620 px gets a smaller radar, which used to cover the mission box.
 - `GamePanel` shows the running [minigame](minigames.md); `News` the [list of changes](../guides/releasing.md), with a red dot until it has been opened.

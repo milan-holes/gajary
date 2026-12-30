@@ -153,6 +153,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - In a fight on the phone the stick works again even if running is switched on, and only buttons that belong to a fight are shown — with a new one for blocking.
 - The dance button on the phone no longer lies on another button.
 - Police officers are no longer immortal. Run one over and they stay down until the ambulance comes.
+- Put the brush cutter away with F or the cross; nothing covers the cross of the minigames any more.
+- Hens are no longer heard all over the village, only when you stand near them.
 
 ## 1.1.0 (2026-12-25)
 

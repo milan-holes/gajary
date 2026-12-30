@@ -173,13 +173,17 @@ export class Weeds {
   }
 
   public prompt(x: number, z: number): Hint | null {
-    if (this.running) return null;
+    if (this.running) return { use: 'weeds', text: tr('Odložiť krovinorez', 'Put the brush cutter away') };
     const p = this.at(x, z);
     return p ? { use: 'weeds', text: `${tr('Pokosiť burinu krovinorezom', 'Clear the weeds with the brush cutter')} (≈ €${p.clumps.length * PER_CLUMP + PLACE_BONUS})` } : null;
   }
 
   public use(x: number, z: number): boolean {
     if (!this.prompt(x, z)) return false;
+    if (this.running) {
+      this.stop();
+      return true;
+    }
     const { host } = this;
     if (host.occupied) {
       host.banner(tr('NAJPRV DOKONČI, ČO ROBÍŠ', 'FINISH WHAT YOU ARE DOING FIRST'), tr('Burina počká. Tá čaká od jari.', 'The weeds will wait. They have been waiting since spring.'), 1800);
@@ -276,6 +280,8 @@ export class Weeds {
     this.led = next;
     host.lead(next && { x: next.x, z: next.z, label: next.label, street: next.street });
     host.banner(tr('POKOSENÉ AKO PRED VOĽBAMI!', 'MOWN AS IF BEFORE AN ELECTION!'), `+ €${PLACE_BONUS} ${tr('prémia', 'bonus')} • ${next ? `${tr('ďalšia burina', 'more weeds')}: ${next.label}` : tr('viac jej dnes nie je. O pár dní narastie.', 'that is all for today. It will be back in a few days.')}`, 4600);
+    // Nothing left to do: no need to carry it about
+    if (!next) this.stop(true);
   }
 
   /** Green bits fly to the side the head is moving to. */

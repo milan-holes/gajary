@@ -42,7 +42,7 @@
   "src/gameplay/Navigator.ts": "96bfac7e1f82fe2c",
   "src/gameplay/Routes.ts": "cbf96fcf84bd4a6f",
   "src/i18n.ts": "06f5bac31124ecda",
-  "src/style.css": "8ba745b204974070",
+  "src/style.css": "ec53671cc68d3e79",
   "src/ui/CalendarPanel.ts": "b73080aea91fb1e1",
   "src/ui/Dom.ts": "89fa19f4adee595a",
   "src/ui/FullMap.ts": "7d93ad37cc9ab055",
@@ -70,7 +70,7 @@
   "src/gameplay/jobs/Jobs.ts": "34b2f7ffe60d9909",
   "src/gameplay/jobs/Pizza.ts": "5be4d570b30b68b7",
   "src/gameplay/jobs/WeedRules.ts": "8e6602fe081ef789",
-  "src/gameplay/jobs/Weeds.ts": "48faedd09eaa8975"
+  "src/gameplay/jobs/Weeds.ts": "a17d519e28d465da"
  },
  "wiki/architecture/minigames.md": {
   "src/entities/GossipTales.ts": "96de607d99edb978",
@@ -86,7 +86,7 @@
   "src/world/Gates.ts": "7a6bd73713e37112"
  },
  "wiki/architecture/nature.md": {
-  "src/entities/Animals.ts": "684322cf5b92059d",
+  "src/entities/Animals.ts": "61dd59b111fc73ba",
   "src/entities/FishModels.ts": "0781a017dc303852",
   "src/entities/Shapes.ts": "0d82c6771531bc1f",
   "src/entities/WaterLife.ts": "daf8eee46c2ae567",
@@ -323,7 +323,7 @@
   "tests/browser/server.ts": "9dadfb3ace6ba194",
   "tests/browser/temper.test.ts": "004a81011f5f3562",
   "tests/browser/village.test.ts": "d70032d713261e4a",
-  "tests/browser/work.test.ts": "19664e60d353935a",
+  "tests/browser/work.test.ts": "f625a3b95948925b",
   "tests/unit/analytics.test.ts": "7afb75afb7ca627d",
   "tests/unit/carjack.test.ts": "bc64f2b90e1039f2",
   "tests/unit/climbing.test.ts": "83d50cd3475772c2",
@@ -356,7 +356,7 @@
   "tests/unit/minigames.test.ts": "29db0df94889b780",
   "tests/unit/morava.test.ts": "e17824f81702a0a9",
   "tests/unit/moves.test.ts": "b2533f9bfd2b9491",
-  "tests/unit/nature.test.ts": "250db8613dde5620",
+  "tests/unit/nature.test.ts": "3d50c8c3f81d4c5e",
   "tests/unit/online.test.ts": "88214cf1d7d42f03",
   "tests/unit/overtaking.test.ts": "152eb2073dee420a",
   "tests/unit/pace.test.ts": "1ddb314574196945",
