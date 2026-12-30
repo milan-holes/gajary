@@ -82,6 +82,18 @@ describe('swimming', () => {
 describe('animals', () => {
   const around = (x: number, z: number): Around => ({ x, z, speed: 0, onFoot: true, swimming: false, hour: 10, cars: [] });
 
+  it('hens are heard only beside them, seldom, and not because of a car', () => {
+    const heard: string[] = [], zoo = new Animals(world, (what) => heard.push(what)), h = zoo.hens[0], home = { x: h.x, z: h.z }, clucks = () => heard.splice(0).filter((w) => w === 'cluck').length;
+    const minute = (off: number, cars: Around['cars'] = []) => { for (let t = 0; t < 60; t += 1 / 20) zoo.update(1 / 20, { ...around(home.x + off, home.z), cars }); };
+    minute(6);
+    const near = clucks();
+    expect(near).toBeGreaterThan(0);
+    expect(near).toBeLessThan(12);
+    // Traffic frightens them, 40 m away nobody hears it
+    minute(40, [{ x: home.x, z: home.z }] as Around['cars']);
+    expect(clucks()).toBe(0);
+  });
+
   it('live where they belong and stay there', () => {
     const zoo = new Animals(world, () => undefined);
     expect(zoo.dogs.length).toBeGreaterThan(5);

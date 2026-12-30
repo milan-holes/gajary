@@ -21,6 +21,9 @@ export interface Around {
   cars: { x: number; z: number; speed: number }[];
 }
 
+/** Metres up to which a hen is heard. */
+const HEARD = 16;
+
 export type AnimalSound = 'bark' | 'whine' | 'cluck' | 'crow' | 'flutter' | 'quack' | 'chirp';
 
 export interface Dog {
@@ -134,7 +137,8 @@ export class Animals {
   private time = 0;
   private flock = { x: 0, z: 0 };
   private nextChirp = 5;
-  private nextCluck = 2;
+  private nextCluck = 6;
+  private clucked = 0;
   private crowed = 0;
 
   constructor(private readonly world: GajaryWorld, private readonly sound: (what: AnimalSound, distance: number) => void) {
@@ -293,17 +297,24 @@ export class Animals {
     }
     this.nextCluck -= dt;
     if (this.nextCluck <= 0) {
-      this.nextCluck = 1.2 + Math.random() * 3;
+      this.nextCluck = 9 + Math.random() * 16;
       const h = day ? one(this.hens) : null;
       const near = h && this.hens.find((o) => Math.hypot(o.x - a.x, o.z - a.z) < 16);
-      if (near) this.sound('cluck', Math.hypot(near.x - a.x, near.z - a.z));
+      if (near) this.cluck(Math.hypot(near.x - a.x, near.z - a.z));
     }
     // Cocks crow at dawn, one after the other
     if (a.hour > 4.4 && a.hour < 7.2 && this.time > this.crowed) {
-      this.crowed = this.time + 9 + Math.random() * 14;
+      this.crowed = this.time + 25 + Math.random() * 35;
       const d = Math.min(...this.hens.filter((h) => h.rooster).map((h) => Math.hypot(h.x - a.x, h.z - a.z)));
-      if (d < 160) this.sound('crow', d * 0.4);
+      if (d < 90) this.sound('crow', d * 0.7);
     }
+  }
+
+  /** Hens are quiet birds: heard in the yard next to one, and one of the flock at a time. Every car frightening every hen could be heard all over the village. */
+  private cluck(away: number): void {
+    if (away > HEARD || this.time < this.clucked) return;
+    this.clucked = this.time + 3;
+    this.sound('cluck', 25 + (away / HEARD) * 30);
   }
 
   private dog(d: Dog, i: number, dt: number, a: Around, cars: Around['cars']): void {
@@ -398,7 +409,7 @@ export class Animals {
     const away = Math.hypot(h.x - a.x, h.z - a.z);
     const from = away < 2.6 ? a : cars.find((c) => Math.hypot(c.x - h.x, c.z - h.z) < 7) ?? this.dogs.find((d) => Math.hypot(d.x - h.x, d.z - h.z) < 2.4);
     if (from) {
-      if (!h.scared) this.sound('cluck', away);
+      if (!h.scared && from === a) this.cluck(away);
       h.scared = 1.4;
       h.yaw = Math.atan2(h.x - from.x, h.z - from.z) + Math.sin(this.time * 9 + h.phase) * 0.5;
     }
