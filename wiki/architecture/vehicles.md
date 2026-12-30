@@ -129,7 +129,7 @@ hedge, not in a service zone, not among the [ramps](skate-and-drone.md#on-wheels
 [street pictures](../sources/street-view.md), a dark Golf on Na Riadku and a white Rifter on Hlavná; `SEEN_ON_DRIVES` three on the driveways of 1. mája. Police cars with flashing beacons stand at the [roadblocks](world-building.md#roadblocks). A blue tractor waits by the [fields](../places/home-market-fields.md#fields), a red one by the bunker. The rest is a **guess**.
 
 Until 2026-12-29 the rest stood on the verge along the streets: 142 of 193 on grass, 37 touching a footpath, 5 in a wall; the user found them in parks, walls and on pavements. Now they stand in driveways, behind real gates of the
-[plot fences](../data/plot-fences.md) that are left open (`Gate.host`), and in the car parks of OSM. Five still touch the edge of a footpath with a corner. Which houses have a car is a **guess**.
+[plot fences](../data/plot-fences.md) that are left open (`Gate.host`), in the car parks of OSM, and on every third [parking space](../data/plot-fences.md) behind the block of flats. Five still touch the edge of a footpath with a corner. Which houses have a car is a **guess**.
 
 Who sits in them, how they honk and get out, the models of the tractors and the place of the fire engine: [Drivers, tractors and fire engine](drivers.md).
 

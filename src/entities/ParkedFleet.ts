@@ -150,6 +150,13 @@ export function planParkedFleet(world: GajaryWorld): ParkedSpot[] {
 
   world.gates.leaveOpen();
 
+  // Every third space of the block of flats is taken. Own numbers again; which ones is a guess
+  (world.mapData.stalls ?? []).forEach((ring, i) => {
+    const [a, b, c] = ring, along = Math.hypot(b[0] - a[0], b[1] - a[1]) > Math.hypot(c[0] - b[0], c[1] - b[1]) ? [a, b] : [b, c];
+    const x = (a[0] + c[0]) / 2, z = (a[1] + c[1]) / 2, yaw = Math.atan2(along[1][0] - along[0][0], along[1][1] - along[0][1]) + (i % 2 ? Math.PI : 0);
+    if ((i * 7) % 5 < 2 && fits(x, z, yaw, 0.2)) spots.push({ kind: CAR_KINDS[(i * 3) % CAR_KINDS.length], x, z, yaw, color: CAR_COLOURS[(i * 5) % CAR_COLOURS.length], plate: `MA ${310 + i * 17} BD` });
+  });
+
   for (const k of RACKS) {
     const at = world.resolveCircleCollision(k.x, k.z, 1.2);
     let placed = 0;

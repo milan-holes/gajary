@@ -643,6 +643,20 @@ export class GajaryWorld {
     }
 
     // Forecourts, gravel lots and aprons: above the sidewalks, below the carriageways
+    // Lines between single parking spaces: along both long sides of each
+    if (this.mapData.stalls?.length) {
+      const lines = this.mapData.stalls.flatMap((ring) => {
+        const at = (i: number) => ring[i % 4], long = (i: number) => Math.hypot(at(i + 1)[0] - at(i)[0], at(i + 1)[1] - at(i)[1]), first = long(0) > long(1) ? 0 : 1;
+        return [first, first + 2].map((i) => {
+          const [a, b] = [at(i), at(i + 1)];
+          return new THREE.PlaneGeometry(0.1, long(i)).rotateX(-Math.PI / 2).rotateY(Math.atan2(b[0] - a[0], b[1] - a[1])).translate((a[0] + b[0]) / 2, 0.124, (a[1] + b[1]) / 2);
+        });
+      });
+      const mesh = new THREE.Mesh(mergeGeometries(lines, false), new THREE.MeshLambertMaterial({ color: 0xe6e6e0 }));
+      mesh.receiveShadow = true;
+      this.group.add(mesh);
+    }
+
     const surfaceLook = {
       asphalt: { map: this.textures.asphaltSide, color: 0xffffff, y: 0.112, scale: 0.22 },
       gravel: { map: this.textures.gravel, color: 0xffffff, y: 0.108, scale: 0.3 },

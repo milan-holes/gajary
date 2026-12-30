@@ -202,6 +202,8 @@ export interface GajaryMapData {
   barriers?: BarrierData[];
   plotFences?: PlotFenceData[];
   parkings?: ParkingData[];
+  /** Single parking spaces, four corners each. */
+  stalls?: [number, number][][];
   crossings?: [number, number][];
   powerPoles?: [number, number][];
   pois: PoiData[];

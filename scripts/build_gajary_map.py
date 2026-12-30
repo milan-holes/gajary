@@ -496,6 +496,33 @@ SURFACES = [
     {"kind": "open", "pts": [[363.5, 443.5], [374.6, 443.5], [374.6, 463.0], [363.5, 463.0]]},              # Továrenská 15, baskets of stone instead (SeenPlaces.ts)
 ]
 
+# Block of flats by the community hall, built after the orthophoto. Its parking spaces are plots of their own in the cadastre, one to a flat, and until
+# 2026-12-30 each had a fence round it; the user knows the place without any. What the older photo shows on the lawn before the hall is open as well.
+# Places and sizes of the spaces are measured (cadastre); the asphalt between them is a guess.
+FLATS_YARD = [[67.9, 25.1], [92.0, 35.3], [111.3, 42.2], [110.1, 46.2], [93.0, 40.2], [88.4, 44.6], [86.9, 49.3], [70.0, 50.0], [65.4, 52.4], [64.7, 55.1], [59.1, 56.2], [64.6, 34.2], [66.1, 30.2]]
+SURFACES += [
+    {"kind": "asphalt", "pts": FLATS_YARD},
+    {"kind": "open", "pts": [[52.0, 66.5], [56.0, 56.0], [60.0, 47.0], [64.0, 31.0], [67.0, 24.0], [121.0, 25.0], [121.0, 35.0], [114.0, 60.0], [95.0, 53.5], [67.5, 56.5], [62.0, 57.0], [58.0, 61.0], [55.0, 67.5]]},
+    {"kind": "open", "pts": [[76.0, 75.0], [89.0, 75.5], [89.0, 81.5], [76.0, 79.0]]},
+]
+
+
+def parking_stalls():
+    """Plots of 2.2 to 3.7 by 4.2 to 6.2 m in the yard of the flats, as outlines."""
+    from shapely.geometry import Point, Polygon
+    yard = Polygon(FLATS_YARD).buffer(1.5)
+    with open(PARCELS_PATH, "r", encoding="utf-8") as f:
+        plots = [Polygon(p["rings"][0]) for p in json.load(f) if len(p["rings"][0]) > 3]
+    stalls = []
+    for plot in plots:
+        if not 9 < plot.area < 20 or not yard.contains(Point(plot.centroid)):
+            continue
+        ring = list(plot.minimum_rotated_rectangle.exterior.coords)[:4]
+        if plot.area > 0.93 * plot.minimum_rotated_rectangle.area:
+            stalls.append([[round(x, 2), round(z, 2)] for x, z in ring])
+    return stalls
+
+
 # Garages and gates read by eye off the aerial photo, where the ground before the wall does not tell (a drive that bends, a car or a tree in the way):
 # building -> [side, middle in metres from its first corner, width, kind]. Whether a door hangs there is estimated, that one drives there is seen.
 WAYS_SEEN = {
@@ -2040,6 +2067,7 @@ def main():
         "barriers": clear_barriers(barriers + EXTRA_BARRIERS, buildings),
         "plotFences": plot_fences,
         "parkings": parkings,
+        "stalls": parking_stalls(),
         "crossings": crossings,
         "powerPoles": power_poles,
         "pois": pois,
