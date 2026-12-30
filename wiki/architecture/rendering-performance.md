@@ -2,7 +2,7 @@
 title: "Rendering and performance"
 type: architecture
 summary: "Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls."
-updated: 2026-12-29
+updated: 2026-12-30
 tracks: [src/world/StaticScene.ts, src/world/SatelliteGround.ts, src/world/DayNight.ts, src/world/LightShader.ts, src/settings.ts, src/Pace.ts]
 ---
 

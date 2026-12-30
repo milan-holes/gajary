@@ -174,3 +174,7 @@ A shell blows cars up and kills whoever stands next to the hit; stealing a vehic
 ## [2026-12-29] decision | Docker and a guide for the online server
 
 One image with the game and the server, Caddy for https, tried with two browsers.
+
+## [2026-12-30] decision | Analytics on by default
+
+Counts everybody who does not switch it off; the start screen says so.

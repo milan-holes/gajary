@@ -2,7 +2,7 @@
 title: "Testing"
 type: guide
 summary: "Lint, unit tests and the browser tests: what each one checks, how to run them, how to add one, and their traps."
-updated: 2026-12-29
+updated: 2026-12-30
 tracks: [tests/**/*.ts, eslint.config.js, vitest.config.ts, vitest.browser.config.ts]
 ---
 
@@ -30,6 +30,7 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `nature`: in and out of three ponds, dry over and wet under the bridges, animals stay where they belong, drunks come only when switched on. `fishing`: the rules, and that every fish can be landed by giving way.
 - `climbing`: which walls are climbed and which not, never through the wall, and most garden fences of the village in both directions. `floors`: storeys as high as real rooms, and split roofs that stay one house.
 - `carjack`: the way round a car to its door, and how a flying body turns. `tank`: what the gun hits, and a car that blows up, lands on its roof and is replaced later.
+- `analytics`: visits are counted by default, and nothing is loaded after a refusal or without an id.
 - `docker`: the image holds every file the server loads, and neither secrets nor player records get into it.
 - `match`, `fight`: the rules, that each fist arrives at the face, and eight whole matches with fixed dice in which both sides score; the two kits can be told apart.
 - `street`: cars are solid, bus and cars stop for people, canals and sinking, the whole arrest. `corrections`: what the user found wrong on 2026-12-25 and must not come back: crossing fences, windows, court, office.

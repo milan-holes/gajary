@@ -24,7 +24,7 @@
  },
  "wiki/architecture/interface.md": {
   "api/report.ts": "067b0fee09eb4691",
-  "index.html": "649a798b885935e7",
+  "index.html": "7f22adc6a963b176",
   "server/report.ts": "d127a15f4353faea",
   "src/fonts/fonts.css": "23c80a471b1cb225",
   "src/gameplay/Navigator.ts": "96bfac7e1f82fe2c",
@@ -43,7 +43,7 @@
   "src/ui/Report.ts": "49b0ca34fabae401",
   "src/ui/ReportSender.ts": "0981554da950646f",
   "src/ui/Rich.ts": "add4f0a0a8a46e3b",
-  "src/ui/SettingsPanel.ts": "c24a42bbe31ebbb6",
+  "src/ui/SettingsPanel.ts": "71b7ddb15f1a364c",
   "src/ui/Survey.ts": "b5aa84c41be60dff",
   "src/ui/SurveyStore.ts": "ddc3e7c7306c24ac",
   "src/ui/TouchControls.ts": "3fb98ba116d2540f",
@@ -94,7 +94,7 @@
   "server/players.ts": "c27aea3954b2a995",
   "server/report.ts": "d127a15f4353faea",
   "server/vite.ts": "41241c596f3f023b",
-  "src/analytics.ts": "17b262c1b1288bee",
+  "src/analytics.ts": "905d7930250df0fa",
   "src/names.ts": "8aee7fc2a4cd2955",
   "src/online/Client.ts": "4ccf941aecc4d06e",
   "src/online/OnlinePlay.ts": "f2b5d0615ac652dd",
@@ -150,7 +150,7 @@
  },
  "wiki/architecture/rendering-performance.md": {
   "src/Pace.ts": "6ca247c9c11b7fe9",
-  "src/settings.ts": "07a08e6d7a05445a",
+  "src/settings.ts": "4b52a5d743d65f6d",
   "src/world/DayNight.ts": "5a9db6c8850cb4c6",
   "src/world/LightShader.ts": "5b06002aab8cbf1e",
   "src/world/SatelliteGround.ts": "1d580c211241eef0",
@@ -302,6 +302,7 @@
   "tests/browser/server.ts": "9dadfb3ace6ba194",
   "tests/browser/village.test.ts": "1ec9d177f514cedd",
   "tests/browser/work.test.ts": "bb8991a36ca5cf6f",
+  "tests/unit/analytics.test.ts": "666d2bf14e51c1a0",
   "tests/unit/carjack.test.ts": "bc64f2b90e1039f2",
   "tests/unit/climbing.test.ts": "83d50cd3475772c2",
   "tests/unit/coaster.test.ts": "90a6449c2d01128a",
@@ -528,6 +529,6 @@
   "src/world/TownHall.ts": "62753e5755f57819"
  },
  "wiki/sources/zahorie-dialect.md": {
-  "src/zahoractina.ts": "907a72c0ef878ec3"
+  "src/zahoractina.ts": "c1139aa61c2f8776"
  }
 }

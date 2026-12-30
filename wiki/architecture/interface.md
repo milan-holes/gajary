@@ -2,7 +2,7 @@
 title: "Interface, touch and languages"
 type: architecture
 summary: "Look of the interface, HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys."
-updated: 2026-12-29
+updated: 2026-12-30
 tracks: [src/ui/HeroPicker.ts, src/ui/HudAndStreetView.ts, src/ui/SettingsPanel.ts, src/ui/TouchControls.ts, src/ui/Icons.ts, src/ui/Rich.ts, src/ui/Dom.ts, src/fonts/fonts.css, src/ui/RealityCheckOverlay.ts, src/i18n.ts, src/style.css, index.html, src/ui/Report.ts, src/ui/News.ts, src/ui/FullMap.ts, src/ui/MapView.ts, src/ui/CalendarPanel.ts, src/gameplay/Navigator.ts, src/gameplay/Routes.ts, src/ui/Survey.ts, src/ui/SurveyStore.ts, src/ui/ReportSender.ts, api/report.ts, server/report.ts, src/world/Addresses.ts]
 ---
 
@@ -82,7 +82,7 @@ so the place is exact: metres of the game, latitude and longitude, direction, ad
 - `Report.ts`: the buttons for a bug or an idea (the beetle in the game, "Pomoc" in the settings, which the start screen leads to) open GitHub's form for a new issue in `milan-holes/gajary` with place, coordinates and version filled in. The player submits it there and needs a GitHub account.
 - A computer window lower than 620 px gets a smaller radar, which used to cover the mission box.
 - `GamePanel` shows the running [minigame](minigames.md); `News` the [list of changes](../guides/releasing.md), with a red dot until it has been opened.
-- The start screen offers playing alone or online with the number of players, and asks about analytics if the build has an id.
+- The start screen offers playing alone or online with the number of players, and says that visits are counted, with a button to switch it off, if the build has an id.
 - Today's tradition has a sign on the radar and the full map; its button opens the calendar.
 - Radar and full map show the part of the world the player is in: the village, the land down to the [Morava](../places/morava.md) with the autocross track, or the land by the [shooting range](../places/shooting-range.md). The place to go next, on a race or with a [rumour](minigames.md#gossipers), is a yellow dot.
 - On a phone held sideways `GamePanel` stands under the row of buttons (2026-12-27; before, they covered its numbers).

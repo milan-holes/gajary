@@ -102,6 +102,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - An ambulance comes for whoever you knock out or run over: siren, two paramedics, a stretcher and a ride. It can be stolen, too.
 - The tank really destroys things: a car that is hit blows up, flies into the air and burns out, people are thrown about and everybody else scatters.
 - When you steal a car with a driver or a bicycle with a rider, you see how you pull them out and throw them on the road.
+- Google Analytics counts visits to the game, without names or advertising; you can switch it off on the start screen or in the settings
 
 ### Fixed and improved
 

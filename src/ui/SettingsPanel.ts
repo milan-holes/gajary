@@ -1,6 +1,6 @@
 import { tr } from '../i18n';
 import { app, check, install, isApple, isInstalled, onApp, restart, version } from '../offline';
-import { analyticsOffered } from '../analytics';
+import { analyticsOffered, counted } from '../analytics';
 import { released } from '../changelog';
 import { heroPicker } from './HeroPicker';
 import { button, el } from './Dom';
@@ -177,8 +177,8 @@ export class SettingsPanel {
     this.button('settings-news', tr('Čo je nové v hre', 'What is new in the game'), () => document.querySelector<HTMLElement>('.open-news')!.click());
     if (!analyticsOffered) return;
     this.head(tr('Súkromie', 'Privacy'));
-    const id = 'set-analytics', r = this.row(tr('Google Analytics smie počítať moje návštevy', 'Google Analytics may count my visits'), id), i = document.createElement('input');
-    Object.assign(i, { type: 'checkbox', id, checked: settings.analytics === 'yes' });
+    const id = 'set-analytics', r = this.row(tr('Google Analytics počíta moje návštevy', 'Google Analytics counts my visits'), id), i = document.createElement('input');
+    Object.assign(i, { type: 'checkbox', id, checked: counted() });
     i.addEventListener('change', () => setSettings({ analytics: i.checked ? 'yes' : 'no' }));
     r.appendChild(i);
   }

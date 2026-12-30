@@ -69,7 +69,7 @@ export interface Settings extends Detail {
   online: boolean;
   /** Fights between players. Whoever switches it off can neither hit nor be hit. */
   pvp: boolean;
-  /** Counting of visits by Google Analytics: not asked yet, allowed or refused. */
+  /** Counting of visits by Google Analytics: `ask` = not answered yet, which counts as allowed; `no` = refused. */
   analytics: 'ask' | 'yes' | 'no';
   /** Newest version whose list of changes the player has opened. */
   seenNews: string;

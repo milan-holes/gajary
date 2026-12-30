@@ -122,7 +122,8 @@
     { "type": "fix", "sk": "Dron má na mobile vlastné tlačidlá: hore, dole, rýchlo, fotka a návrat ku tebe. Na počítači sú jeho klávesy napísané na obrazovke.", "en": "On a phone the drone has buttons of its own: up, down, fast, photo and back to you. On a computer its keys are written on the screen." },
     { "type": "fix", "sk": "Náhľad fotky z dronu po chvíli zmizne.", "en": "The preview of a picture from the drone goes away after a moment." },
     { "type": "feat", "sk": "Tank poriadne ničí: zasiahnuté auto vybuchne, vyletí do vzduchu a zhorí, ľudia lietajú a ostatní sa rozutekajú na všetky strany.", "en": "The tank really destroys things: a car that is hit blows up, flies into the air and burns out, people are thrown about and everybody else scatters." },
-    { "type": "feat", "sk": "Keď kradneš auto s vodičom alebo bicykel s jazdcom, vidíš, ako ho vytiahneš von a odhodíš na cestu.", "en": "When you steal a car with a driver or a bicycle with a rider, you see how you pull them out and throw them on the road." }
+    { "type": "feat", "sk": "Keď kradneš auto s vodičom alebo bicykel s jazdcom, vidíš, ako ho vytiahneš von a odhodíš na cestu.", "en": "When you steal a car with a driver or a bicycle with a rider, you see how you pull them out and throw them on the road." },
+    { "type": "feat", "sk": "Návštevy hry počíta Google Analytics, bez mena a bez reklamy; vypnúť sa to dá na úvodnej obrazovke alebo v nastaveniach", "en": "Google Analytics counts visits to the game, without names or advertising; you can switch it off on the start screen or in the settings" }
   ],
   "releases": [
     {

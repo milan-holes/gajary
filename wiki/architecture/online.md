@@ -2,7 +2,7 @@
 title: "Online play"
 type: architecture
 summary: "How players see, meet and hit each other, the counter, what the server stores about them, kick and ban, hosting, limits, and Google Analytics."
-updated: 2026-12-29
+updated: 2026-12-30
 tracks: [src/online/*.ts, src/names.ts, src/analytics.ts, server/*.ts]
 ---
 
@@ -55,5 +55,5 @@ Step by step, with Docker and https: [Online server](../guides/online-server.md)
 
 ## Google Analytics
 
-`src/analytics.ts`, active only when the build got a `VITE_GA_ID`. The id stands in `.env.production`, which only `npm run build` reads, so development and tests are not counted. The start screen asks once, and nothing is loaded before the player agrees, so the numbers are **lower than the real
-ones**. Sent are visits and events: the start of a game with character type and chosen starting place, a beer, start and result of a minigame. Never the player's name or position. For the true number of online players use the counter and `npm run players`.
+`src/analytics.ts`, active only when the build got a `VITE_GA_ID`. The id stands in `.env.production`, which only `npm run build` reads, so development and tests are not counted. It is **on by default** since 2026-12-30, by the user's wish; before that it asked first. The start screen says so until the
+player presses OK or switches it off, and the settings have the same switch. Whoever refused earlier stays uncounted, and so do browsers that block Google, so the numbers are **somewhat lower than the real ones**. Google sets its cookies without asking first: EU rules (in Slovakia § 109 of act 452/2021) ask for consent before that, and the user has been told so. Sent are visits and events: the start of a game with character type and chosen starting place, a beer, start and result of a minigame. Never the player's name or position. For the true number of online players use the counter and `npm run players`.
