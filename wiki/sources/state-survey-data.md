@@ -2,7 +2,7 @@
 title: "Source: state survey data"
 type: source
 summary: "Lidar, orthophoto and cadastre of Slovakia, plus Esri and Microsoft data: addresses, licences, credits that must be shown."
-updated: 2026-12-27
+updated: 2026-12-31
 ---
 
 # Source: state survey data
@@ -29,4 +29,6 @@ All credits stand on the start screen (`.splash-credits` in `index.html`) and ha
 Read from the service on 2026-12-27: zoom 19 is a picture by GKU, NLC of 2020-08-22 with 0.25 m a pixel, good for ridges and outlines; up to zoom 18 it is Vantor of 2024-08-23, coarser, good for colours as they are now. Number 37 on Mládežnícka
 has got its red roof between the two. Compare both before calling a colour wrong.
 
-On 2026-12-31 neither Freemap nor the cadastre could be reached from the cloud session (not allowed by its network), so the [other places](../data/other-places.md) lack their data.
+## Other places
+
+Fetched on 2026-12-31 after the user allowed both servers for the cloud session: lidar squares `-600000_-1260000` (Jakubov, west of Kostolište) and `-580000_-1260000` (Malacky, east of Kostolište), and the same cadastre file, where Kostolište is `826626.gml`, Jakubov `821888.gml` and Malacky `835196.gml`. The Slovak grid is converted with PROJ (EPSG:8353 to 4326); at Gajary that agrees with the older fitted formula within a millimetre. Extracts: `scripts/places/<id>_lidar.json` and `_plots.json`, see [Maps of the other places](../data/other-places.md).

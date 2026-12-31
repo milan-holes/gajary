@@ -202,3 +202,7 @@ Wishes of 2026-12-30. One variable moves the online server; the report form show
 ## [2026-12-31] decision | Kostolište, Jakubov, Malacky, trains
 
 Wish of 2026-12-31. Each place is a map of its own with one file for its differences; bus 260 goes on to Malacky, 240 joins Jakubov, trains stop in Malacky. Heights are estimated until the state surveys can be reached.
+
+## [2026-12-31] code | Measured roofs and fences for Kostolište, Jakubov and Malacky
+
+place_survey.py leads the lidar and cadastre rules of Gajary to the other places. Fences only where a home borders on the line: 93 km in Malacky belonged to nobody. Name plates of a street share one picture.

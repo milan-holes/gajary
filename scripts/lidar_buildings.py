@@ -167,7 +167,9 @@ def wings_of(poly):
         d = ((b[0] - a[0]) / ln, (b[1] - a[1]) / ln)
         if all(max(abs(d[0] * e[0] + d[1] * e[1]), abs(d[0] * e[1] - d[1] * e[0])) < 0.995 for e in dirs):
             dirs.append(d)
-    while rest.area > max(3.0, total * 0.05) and len(out) < 5:
+    tries = 0
+    # A sliver can be found again and again when its fitted form covers none of the rest
+    while rest.area > max(3.0, total * 0.05) and len(out) < 5 and (tries := tries + 1) < 30:
         best = None
         for ux, uz in dirs[:5]:
             loc = [(x * ux + z * uz, -x * uz + z * ux) for x, z in pts]
@@ -426,14 +428,17 @@ def join_halves(raw, pairs, pieces, polys):
     return joined, forms
 
 
-def merge(osm, road_dist):
-    """`osm`: building dicts of the game map; `road_dist(x, z)`: metres to the nearest named street."""
-    with open(RAW, encoding="utf-8") as f:
-        data = json.load(f)
+def merge(osm, road_dist, data=None, tint=neutral):
+    """`osm`: building dicts of the game map; `road_dist(x, z)`: metres to the nearest named street. `data`: roofs of another place, whose colours `tint` corrects."""
+    home = data is None
+    if home:
+        with open(RAW, encoding="utf-8") as f:
+            data = json.load(f)
     raw, later, gone = data["roofs"], data["later"], set(data["gone"])
     # Appended, never mixed in: `pairs` and the ids of unnamed buildings count on the order of the roofs
-    with open(WEST, encoding="utf-8") as f:
-        raw = raw + json.load(f)["roofs"]
+    if home:
+        with open(WEST, encoding="utf-8") as f:
+            raw = raw + json.load(f)["roofs"]
     osm = [dict(b) for b in osm if b["id"] not in gone]
     op = [Polygon(b["pts"]).buffer(0) for b in osm]
     roofs = []
@@ -507,7 +512,7 @@ def merge(osm, road_dist):
             pieces[cand[1]] = (r, q, b, False)
 
     polys = [q for _, q, _, _ in pieces]
-    joined, forms = join_halves(raw, data.get("pairs", []), pieces, polys)
+    joined, forms = join_halves(raw, data.get("pairs", []), pieces, polys) if home else (set(), {})
     pt = STRtree(polys)
     # One roof over several outlines: fit it to all of them together, each house then carries its own part
     mates = {}
@@ -556,7 +561,7 @@ def merge(osm, road_dist):
         single = ""
         if n in forms:
             shape, single = ("gabled", "one") if forms[n] in ("one", "box") else (forms[n], "")
-        elif ident in FORMS:
+        elif home and ident in FORMS:
             shape, single = FORMS[ident]
         ratio = m / H
         # Untagged roofs: a visible ridge (one half lit, one dark) decides, the height ratio only when it is unclear
@@ -677,7 +682,7 @@ def merge(osm, road_dist):
         b = {
             "id": ident, "name": o["name"] if o and not annex else "", "street": o["street"] if o and not annex else "",
             "num": o["num"] if o and not annex else "", "wall": o["wall"] if o else PLASTER[int(abs(cx * 7 + cz * 13)) % len(PLASTER)],
-            "roof": roof, "roofColor": neutral(r["c"]), "kind": kind, "h": round(h, 2),
+            "roof": roof, "roofColor": tint(r["c"]), "kind": kind, "h": round(h, 2),
             "source": "lidar", "heightSource": "lidar", "cx": round(cx, 2), "cz": round(cz, 2),
             "area": round(area, 1), "pts": pts,
         }

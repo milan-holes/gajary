@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { BuildingData } from '../../types';
 import { pointInPolygon } from '../Footprint';
-import { type Kit, type Place } from '../Kit';
+import { Kit, type Place } from '../Kit';
 
 export type Pt = [number, number];
 
@@ -45,4 +45,13 @@ export function arch(kit: Kit, g: Place, x: number, y: number, z: number, w: num
     const [s, t] = [(i / 8) * Math.PI, ((i + 1) / 8) * Math.PI];
     kit.tri(g.p(x, y + up, z), g.p(x + Math.cos(s) * r, y + up + Math.sin(s) * r, z), g.p(x + Math.cos(t) * r, y + up + Math.sin(t) * r, z), c);
   }
+}
+
+/** The same kit, with everything drawn through it made taller by `k`. For a model whose proportions are known better than its size. */
+export function stretched(kit: Kit, k: number): Kit {
+  const up = (p: number[]) => [p[0], p[1] * k, p[2]];
+  return new (class extends Kit {
+    override tri(a: number[], b: number[], c: number[], col: THREE.Color): void { kit.tri(up(a), up(b), up(c), col); }
+    override quad(a: number[], b: number[], c: number[], d: number[], col: THREE.Color | number | string): void { kit.quad(up(a), up(b), up(c), up(d), col); }
+  })();
 }

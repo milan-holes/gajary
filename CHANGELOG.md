@@ -125,6 +125,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Bus 260 really goes through Kostolište to Malacky, and line 240 comes from Jakubov; you can also go by car, on foot or over the big map
 - Trains run in Malacky: board at the station for €2, and stay off the tracks
 - Choose on the start screen which place you start in
+- Houses in Kostolište, Jakubov and Malacky have heights and roofs from the state laser survey, gardens have fences after the land register, and the synagogue, churches and blocks of flats have their real height
 
 ### Fixed and improved
 
@@ -164,6 +165,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - The torch shines where your character faces instead of following the camera.
 - The yard of the block of flats by the church has lost its made-up fences: there are parking spaces and cars instead.
 - The police no longer lead you away in the middle of a confession
+- Street name plates take up far less memory on the graphics card
 
 ## 1.1.0 (2026-12-25)
 

@@ -11,7 +11,7 @@ const SPAWNS: TravelPlace[] = [
   { id: 'centre', icon: 'office', x: 7068, z: 3386, yaw: 0, sk: 'Centrum mesta', en: 'Town centre' },
 ];
 
-/** Malacky, the district town. Streets, houses and tracks are mapped; heights are estimated, and only the synagogue was modelled after photographs. */
+/** Malacky, the district town. Streets, houses, heights and tracks are measured or mapped; only the synagogue was modelled after photographs. */
 export const malacky: Town = {
   id: 'malacky', area: [5540, 1560, 8480, 5380], map: 'malacky-map', name: 'Malacky', into: 'do Malaciek', edge: 'Okraj mesta Malacky', board: 'MESTO MALACKY', icon: 'train', home: false,
   spawns: SPAWNS,
@@ -42,7 +42,7 @@ export const malacky: Town = {
     162141501: synagogue,
     9000000396322: chateau, 19000000396322: nothing,
     // Renaissance and baroque, with the monastery behind it, since 1653 (e-obce.sk): one wide hall without a tower
-    61520509: church({ front: [6984, 3411.9], altar: [7012, 3417.4], half: 14.6, eave: 11.5, ridge: 19.5, low: 6, plaster: 0xf0e4c8, trim: 0xfffaf0, roof: 0xd9703e }),
-    61517894: church({ front: [6485.2, 2901.8], altar: [6505.6, 2915.8], half: 5, eave: 7.8, ridge: 12.8, low: 4.6, tower: { at: [6488.6, 2911.6], half: 3, height: 19, cap: 'helm', capHeight: 7.5, colour: 0x4b4e54 }, plaster: 0xf3efe5, trim: 0xffffff, roof: 0xa84f38 }),
+    61520509: church({ front: [6984, 3411.9], altar: [7012, 3417.4], half: 14.6, eave: 14, ridge: 23.6, low: 6, plaster: 0xf0e4c8, trim: 0xfffaf0, roof: 0xd9703e }),
+    61517894: church({ front: [6485.2, 2901.8], altar: [6505.6, 2915.8], half: 5, eave: 7.8, ridge: 13, low: 4.6, tower: { at: [6488.6, 2911.6], half: 3, height: 25, cap: 'helm', capHeight: 10, colour: 0x4b4e54 }, plaster: 0xf3efe5, trim: 0xffffff, roof: 0xa84f38 }),
   },
 };

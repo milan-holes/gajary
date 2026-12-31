@@ -3,8 +3,8 @@ import type { Landmark, Pt } from './Landmark';
 import { arch, block, sides } from './Landmark';
 
 /**
- * What a church is drawn from. Outline, axis and place of the tower are read off OpenStreetMap and the aerial photograph; heights and the shape of the
- * windows are estimated, because no photograph from the street could be looked at.
+ * What a church is drawn from. Outline, axis and place of the tower are read off OpenStreetMap and the aerial photograph; ridges and tops of the towers
+ * are from the lidar; the eaves, the split between tower and cap and the shape of the windows are estimated, because no photograph from the street could be looked at.
  */
 export interface ChurchPlan {
   /** Middle line of the nave from its front to the altar, and half its width. */

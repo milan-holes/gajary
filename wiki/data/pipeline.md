@@ -2,7 +2,7 @@
 title: "Data pipeline"
 type: data
 summary: "Which script makes which file, in which order to run them, what they need, and which inputs are hand-made."
-updated: 2026-12-30
+updated: 2026-12-31
 tracks: [scripts/extend_west.py, scripts/check_buildings.py, scripts/build_gajary_map.py, scripts/derive_aerial_attributes.py, scripts/derive_graves.py]
 ---
 
@@ -41,7 +41,7 @@ Without shapely the builder uses the stored result in `gajary_lidar_buildings.js
 | `derive_plot_fences.py extract`, then `fences` | Houses, `open` areas or the cadastre change. See [Plot fences](plot-fences.md) | cadastre zip, orthophoto |
 | `derive_ways_in.py` | Houses, walls or streets change. See [Garages, gates and paths](ways-in.md) | pillow, numpy, shapely, network |
 | `derive_graves.py` | A newer orthophoto appears | orthophoto, scipy |
-| `extend_west.py` | Only if the west extract has to be made anew | Overpass extract, Freemap lidar square, network |
+| `extend_west.py` | Only if the west extract has to be made anew; its photo and roof functions also serve the [other places](other-places.md) | Overpass extract, Freemap lidar square, network |
 | `check_buildings.py` | After a rebuild. Compares with OSM and lists missing, overlapping and doubled buildings; changes nothing | shapely, numpy |
 | `lidar_buildings.py` | Imported by the builder. See [Buildings](buildings.md) | shapely, numpy |
 

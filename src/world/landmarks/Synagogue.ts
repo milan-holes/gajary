@@ -1,14 +1,15 @@
 import type { Landmark } from './Landmark';
-import { arch, block, sides } from './Landmark';
+import { arch, block, sides, stretched } from './Landmark';
 
 const CREAM = 0xf3ead2, PINK = 0xd07a78, OCHRE = 0xe0b45c, SCALES = 0x2c2f38, LACE = 0xc9ccd0, OAK = 0x4a1f1e, GLASS = 0x232a33, TILE = 0xb5653c, STONE = 0xd9d5c8;
 
 /**
  * The synagogue of Malacky (1886, Wilhelm Stiassny) in its Moorish dress, after two photographs on Wikimedia Commons: striped front with two square towers
- * under black onion domes, horseshoe arches, tablets of the law above the middle. Width and depth are the outline in OpenStreetMap; the heights were taken
- * from the proportions in the photograph.
+ * under black onion domes, horseshoe arches, tablets of the law above the middle. Width and depth are the outline of the lidar (OpenStreetMap leaves out the front with the towers); the heights follow the
+ * proportions in the photograph, raised to the ridge the lidar measured (14.9 m; the towers 17.4 m without their thin spikes).
  */
-export const synagogue: Landmark = (b, kit) => {
+export const synagogue: Landmark = (b, full) => {
+  const kit = stretched(full, 14.9 / 12.6);
   const all = block(kit, b.pts, 9.8, CREAM, TILE);
   // The front is the wall in the west
   const front = all.reduce((m, s) => (s.a[0] + s.b[0] < m.a[0] + m.b[0] ? s : m)), g = front.g, W = front.length, T = 3.9, mid = W - T * 2;
@@ -72,7 +73,7 @@ export const synagogue: Landmark = (b, kit) => {
 /** The château of the Pálffys: four wings round a courtyard. The map holds it in two halves, because its source has no holes; the first one draws it all. */
 export const chateau: Landmark = (_b, kit) => {
   const outer: [number, number][] = [[7868.6, 2966.1], [7896.9, 3024.9], [7955.9, 2996.3], [7927.4, 2936.7]], inner: [number, number][] = [[7882.7, 2971.3], [7900.5, 3007.8], [7941.4, 2990.9], [7922.4, 2951.6]];
-  const H = 8.6, R = 13.4, WALL = 0xe9dfc2, ROOF = 0xb0532f, FRAME = 0xf6f3ea;
+  const H = 9.2, R = 14.5, WALL = 0xe9dfc2, ROOF = 0xb0532f, FRAME = 0xf6f3ea;
   const ridge = outer.map((p, i): [number, number] => [(p[0] + inner[i][0]) / 2, (p[1] + inner[i][1]) / 2]);
   for (const [ring, out] of [[outer, 1], [inner, -1]] as const) for (const [i, s] of sides(kit, ring).entries()) {
     // The walls of the courtyard look inwards: into the ring they were found in

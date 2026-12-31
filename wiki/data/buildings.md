@@ -2,7 +2,7 @@
 title: "Buildings from lidar"
 type: data
 summary: "How outlines, roofs, wall heights and colours are derived, how exact they are, and known faults."
-updated: 2026-12-25
+updated: 2026-12-31
 tracks: [scripts/lidar_buildings.py, scripts/gajary_lidar_raw.json, scripts/gajary_lidar_west.json, scripts/gajary_wall_colours.json]
 ---
 

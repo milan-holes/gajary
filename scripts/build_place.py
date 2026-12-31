@@ -26,7 +26,8 @@ import shapely
 from shapely.geometry import LineString, Point, Polygon, box, shape
 from shapely.strtree import STRtree
 
-from build_gajary_map import PLASTER, road_width, roof_colour, squareness
+from build_gajary_map import PLASTER, drop_doubles, paint_annexes, road_width, roof_colour, squareness
+import place_survey
 from overture import COS, K, LAT0, LON0, RELEASE, parts, reader, ring
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -571,7 +572,7 @@ def lines(conf, roads, stops):
     return out
 
 
-def build(ident, conf):
+def build(ident, conf, bare=False):
     raw = load(at(ident, "_overture"))
     air = load(at(ident, "_aerial"))
     data = shapes(raw, conf)
@@ -587,7 +588,9 @@ def build(ident, conf):
                           "wall": b["wallTag"] if re.match(r"#[0-9a-f]{6}$", b.get("wallTag") or "") else PLASTER[(b["id"] * 2654435761 >> 7) % len(PLASTER)],
                           "roof": b.get("roof") or roof(b, look), "roofColor": b["roofPaint"] if re.match(r"#[0-9a-f]{6}$", b.get("roofPaint") or "") else roof_colour(look[0]), "kind": b["kind"], "h": h, "source": b["source"], "heightSource": source,
                           "cx": b["cx"], "cz": b["cz"], "area": b["area"], "pts": b["pts"]})
-    fronts(buildings, roads)
+    buildings = place_survey.measured_roofs(ident, buildings, [LineString(r["pts"]) for r in roads if r["drivable"] and r["name"] and len(r["pts"]) > 1], conf.get("keep", []), roof_colour)
+    buildings = drop_doubles(buildings)
+    paint_annexes(buildings)
 
     things = lambda *kinds: [(t, shape(t["g"])) for t in raw["things"] if t["class"] in kinds]
     points = lambda *kinds: [[round(g.centroid.x, 1), round(g.centroid.y, 1)] for t, g in things(*kinds) if inside(g.centroid.x, g.centroid.y)]
@@ -608,6 +611,9 @@ def build(ident, conf):
         for p in parts(g.difference(ways).difference(solid), "LineString"):
             if p.length > 1.5:
                 barriers.append({"kind": "hedge" if t["class"] == "hedge" else "fence" if t["class"] == "fence" else "wall", "pts": ring(p.coords)})
+    fences = place_survey.yards(ident, buildings, barriers, roads, bare)
+    if fences is None:
+        fronts(buildings, roads)
     parkings = [{"cx": round(g.centroid.x, 2), "cz": round(g.centroid.y, 2), "pts": ring(p.exterior.coords[:-1])} for t, g in things("parking") for p in parts(g.difference(solid), "Polygon") if p.area > 25]
     stalls = [ring(g.minimum_rotated_rectangle.exterior.coords[:4]) for t, g in things("parking_space") if g.geom_type == "Polygon" and g.area < 40]
 
@@ -655,7 +661,7 @@ def build(ident, conf):
         r.pop("sub", None)
     out = {
         "meta": {"village": conf["name"], "district": "Malacky", "region": "Záhorie / Bratislavský kraj, Slovakia", "lat0": LAT0, "lon0": LON0, "cosLat": COS, "metersPerDeg": K, "bounds": {"minX": x0, "maxX": x1, "minZ": z0, "maxZ": z1}, "place": ident},
-        "roads": roads, "buildings": buildings, "areas": areas, "waterways": data["waterways"], "barriers": barriers, "parkings": parkings, "stalls": stalls, "crossings": crossings, "powerPoles": points("power_pole"), "pois": pois,
+        "roads": roads, "buildings": buildings, "areas": areas, "waterways": data["waterways"], "barriers": barriers, "plotFences": fences or [], "parkings": parkings, "stalls": stalls, "crossings": crossings, "powerPoles": points("power_pole"), "pois": pois,
         "benches": points("bench"), "busStops": stops, "cityLimits": limits(conf, raw, roads), "trees": trees, "lines": lines(conf, roads, stops), "rails": data["rails"], "railPlatforms": platforms, "signals": points("traffic_signals"),
     }
     print(ident, {k: len(v) for k, v in out.items() if k != "meta"}, dict(Counter(b["kind"] for b in buildings)))
@@ -665,4 +671,4 @@ def build(ident, conf):
 if __name__ == "__main__":
     step, ids = sys.argv[1], sys.argv[2:]
     for one in ids or ["kostoliste", "jakubov", "malacky"]:
-        {"fetch": fetch, "aerial": aerial, "map": build}[step](one, load(at(one, "")))
+        {"fetch": fetch, "aerial": aerial, "map": build, "bare": lambda *a: build(*a, bare=True)}[step](one, load(at(one, "")))

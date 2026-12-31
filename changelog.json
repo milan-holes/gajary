@@ -154,7 +154,9 @@
     { "type": "feat", "sk": "Autobus 260 ide naozaj cez Kostolište až do Malaciek a linka 240 z Jakubova; prejsť sa dá aj autom, pešo alebo cez veľkú mapu", "en": "Bus 260 really goes through Kostolište to Malacky, and line 240 comes from Jakubov; you can also go by car, on foot or over the big map" },
     { "type": "feat", "sk": "V Malackách jazdia vlaky: nastúp na stanici za €2, a na koľaje sa nestavaj", "en": "Trains run in Malacky: board at the station for €2, and stay off the tracks" },
     { "type": "feat", "sk": "Na úvodnej obrazovke si vyberieš, v ktorej obci začneš", "en": "Choose on the start screen which place you start in" },
-    { "type": "fix", "sk": "Polícia ťa už neodvedie uprostred spovede", "en": "The police no longer lead you away in the middle of a confession" }
+    { "type": "fix", "sk": "Polícia ťa už neodvedie uprostred spovede", "en": "The police no longer lead you away in the middle of a confession" },
+    { "type": "feat", "sk": "Domy v Kostolišti, Jakubove a Malackách majú výšky a strechy podľa laserového merania štátu, záhrady ploty podľa katastra a synagóga, kostoly a paneláky skutočnú výšku", "en": "Houses in Kostolište, Jakubov and Malacky have heights and roofs from the state laser survey, gardens have fences after the land register, and the synagogue, churches and blocks of flats have their real height" },
+    { "type": "fix", "sk": "Tabuľky s názvami ulíc zaberajú oveľa menej pamäte grafickej karty", "en": "Street name plates take up far less memory on the graphics card" }
   ],
   "releases": [
     {

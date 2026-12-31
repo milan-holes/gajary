@@ -1,3 +1,4 @@
+import type * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { Buses } from '../../src/entities/BusLine';
 import { Trains } from '../../src/entities/Trains';
@@ -5,6 +6,7 @@ import { VehicleSystem } from '../../src/entities/VehicleSystem';
 import { distance, pack, townAt, unpack, type Trip } from '../../src/gameplay/Travel';
 import { createTextureBundle } from '../../src/textures';
 import { TOWNS, type TownId } from '../../src/towns';
+import { streetNamePlate } from '../../src/world/RoadSigns';
 import { place, village } from './map';
 
 const nothing = () => undefined;
@@ -59,6 +61,39 @@ describe.each(['kostoliste', 'jakubov', 'malacky'] as TownId[])('%s', (id) => {
     expect(inside).toEqual([]);
   }, 60000);
 
+  it('most houses have a measured height, and none an impossible one', async () => {
+    const { buildings } = (await built).mapData, houses = buildings.filter((b) => b.kind === 'house' && b.num);
+    expect(houses.length).toBeGreaterThan(500);
+    expect(houses.filter((b) => b.heightSource === 'lidar').length / houses.length).toBeGreaterThan(0.75);
+    expect(houses.filter((b) => b.h < 1.8 || b.h > 22).map((b) => b.num)).toEqual([]);
+    expect(new Set(buildings.map((b) => b.id)).size).toBe(buildings.length);
+    for (const l of Object.keys(town.landmarks)) expect(buildings.some((b) => b.id === +l), l).toBe(true);
+  }, 60000);
+
+  it('gardens are fenced, streets and the grounds of the landmarks are not', async () => {
+    const { mapData: m } = await built, fences = m.plotFences!, near = (x: number, z: number) => (r: { pts: [number, number][] }) => r.pts.some((p) => Math.hypot(p[0] - x, p[1] - z) < 15);
+    expect(fences.length).toBeGreaterThan(2000);
+    const roads = m.roads.filter((r) => r.drivable && r.name), cross = (a: number[], b: number[], c: number[], d: number[]) => {
+      const side = (p: number[], q: number[], r: number[]) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+      return side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b);
+    };
+    const cells = new Map<string, [number[], number[]][]>(), key = (x: number, z: number) => `${Math.floor(x / 40)},${Math.floor(z / 40)}`;
+    for (const r of roads) for (let i = 1; i < r.pts.length; i++) {
+      const [a, b] = [r.pts[i - 1], r.pts[i]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 15) || 1;
+      for (let k = 0; k <= n; k++) for (const dx of [-20, 20]) for (const dz of [-20, 20]) {
+        const c = key(a[0] + ((b[0] - a[0]) * k) / n + dx, a[1] + ((b[1] - a[1]) * k) / n + dz), l = cells.get(c) ?? [];
+        if (l[l.length - 1]?.[0] !== a) l.push([a, b]);
+        cells.set(c, l);
+      }
+    }
+    const over = fences.filter((f) => f.pts.some((q, i) => i > 0 && (cells.get(key(q[0], q[1])) ?? []).some(([a, b]) => cross(f.pts[i - 1], q, a, b))));
+    expect(over.map((f) => f.pts[0])).toEqual([]);
+    for (const l of Object.keys(town.landmarks)) {
+      const b = m.buildings.find((q) => q.id === +l)!;
+      expect(fences.filter((f) => f.front && near(b.cx, b.cz)(f)).length, b.name).toBe(0);
+    }
+  }, 60000);
+
   it('every road to a neighbour is open, all the others end at the police', async () => {
     const w = await built;
     expect(w.exits.map((e) => e.link.to).sort()).toEqual(town.links.map((l) => l.to).sort());
@@ -86,6 +121,12 @@ describe.each(['kostoliste', 'jakubov', 'malacky'] as TownId[])('%s', (id) => {
     expect(edges).toBe(1);
     expect(seen.size).toBeGreaterThanOrEqual(line.stops.filter((s) => s.out === line.stops[0].out).length);
   }, 60000);
+});
+
+it('all plates of one street share one picture', () => {
+  const pictures = (name: string) => { const all = new Set<unknown>(); for (let i = 0; i < 3; i++) streetNamePlate(name).traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (m?.map) all.add(m.map); }); return all; };
+  expect(pictures('Záhorácka').size).toBe(1);
+  expect([...pictures('Brnianska')][0]).not.toBe([...pictures('Záhorácka')][0]);
 });
 
 describe('railway of Malacky', () => {

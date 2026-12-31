@@ -130,10 +130,12 @@ export function planParkedFleet(world: GajaryWorld): ParkedSpot[] {
   // In the driveways: behind a real gate of the cadastre, which stands open for it. Until 2026-12-29 they stood on the verge of the street,
   // that is on pavements and lawns
   const drives = world.gates.list.filter((g) => g.leaves === 2);
+  // In a town with thousands of gates a smaller share of them, or its cars would weigh more than its houses
+  const every = Math.max(7, Math.round(drives.length / 220));
   let since = 3;
   for (const g of drives) {
     since++;
-    if (since < 7 || rand() < 0.4) continue;
+    if (since < every || rand() < 0.4) continue;
     const mx = (g.a[0] + g.b[0]) / 2, mz = (g.a[1] + g.b[1]) / 2, road = world.index.nearestRoad(mx, mz, 30, (r) => r.drivable && r.name !== '');
     if (!road) continue;
     const l = Math.hypot(g.b[0] - g.a[0], g.b[1] - g.a[1]);

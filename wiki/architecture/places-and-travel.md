@@ -34,13 +34,13 @@ The clock moves on by the kilometres between two maps: 2 km Gajary to Kostolišt
 
 | Building | Known | From |
 |---|---|---|
-| Kostolište, St Martin | White tower on the south side, green cap | Aerial photograph; tower 17th century, rebuilt 1775 ([e-obce.sk](https://www.e-obce.sk/obec/kostoliste/4-kulturne_dedicstvo.html)) |
-| Jakubov, Sts Philip and James | Nave from north-west to south-east, orange spire at its north-west end | Aerial photograph |
-| Malacky, Franciscan church | Wide hall with an orange roof, no tower; pilasters and windows of the front are a **guess** | Aerial photograph; 1653 ([e-obce.sk](https://www.e-obce.sk/obec/malacky/4-kulturne_dedicstvo.html)) |
-| Malacky, Holy Trinity | White tower with dark cap in the west | Aerial photograph |
-| Malacky, synagogue | Striped front, two towers, horseshoe arches | Two photographs, looked at only |
-| Malacky, château | Four wings round a yard, red roof | Aerial photograph; rows of windows are a **guess** |
+| Kostolište, St Martin | White tower on the south side, green cap, 29.4 m | Aerial photograph, lidar; tower 17th century, rebuilt 1775 ([e-obce.sk](https://www.e-obce.sk/obec/kostoliste/4-kulturne_dedicstvo.html)) |
+| Jakubov, Sts Philip and James | Nave from north-west to south-east, orange spire at its north-west end, 35 m | Aerial photograph, lidar |
+| Malacky, Franciscan church | Wide hall with an orange roof, ridge 23.6 m, no tower; pilasters and windows of the front are a **guess** | Aerial photograph; 1653 ([e-obce.sk](https://www.e-obce.sk/obec/malacky/4-kulturne_dedicstvo.html)) |
+| Malacky, Holy Trinity | White tower with dark cap in the west, 35 m | Aerial photograph, lidar |
+| Malacky, synagogue | Striped front, two towers of 17.4 m, horseshoe arches | Two photographs, looked at only; outline and height from the lidar |
+| Malacky, château | Four wings round a yard, red roof, ridge **estimated** at 14.5 m | Aerial photograph; the lidar gives one height for the whole, 21.9 m, which seems to be a turret or a tree; rows of windows are a **guess** |
 
 ## Size
 
-Malacky has 7,943 buildings and 716 vehicles. A step of the simulation takes as long as in Gajary (1.9 and 2.2 ms), 385 draw calls against 393 at the starting place (2026-12-31, headless). The aerial photograph is coarse everywhere and fine only where somebody goes, see [Rendering](rendering-performance.md).
+Malacky has 12,182 buildings and 905 vehicles. A step of the simulation takes as long as in Gajary (2.4 and 2.3 ms), 419 draw calls against 384 at the starting place. Memory after a collection: 460 MB against 260 MB. With the measured buildings it was 510 MB and 1,170 pictures on the graphics card at first; now all name plates of a street share one picture, and in a town with many gates a car stands behind fewer of them (2026-12-31, headless). The aerial photograph is coarse everywhere and fine only where somebody goes, see [Rendering](rendering-performance.md).
