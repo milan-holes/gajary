@@ -46,7 +46,7 @@ export interface RaceSetup {
 }
 
 export const TRACTORS: RaceSetup = {
-  title: 'Need for Tractor', course: (world) => routeAlong(world.mapData.roads, VIA),
+  title: 'Need for Tractor', course: (world) => (world.town.home ? routeAlong(world.mapData.roads, VIA) : [{ x: 0, z: 0 }, { x: 10, z: 0 }]),
   rivals: [['Traktorista Turbo', 0x2563eb, 0.98, 'tractor', 'NFT-001'], ['Kombajn Express', 0x16a34a, 0.93, 'tractor', 'NFT-002'], ['Strýko Diesel', 0xd97706, 0.89, 'tractor', 'NFT-003'], ['Pluh Racing', 0x7c3aed, 0.85, 'tractor', 'NFT-004']],
   mine: ['tractor', 0xdc2626, 'GAJARY 1'], top: 17.5, turn: 2.1, radius: 1.4, spread: 1.7, off: OFF_COURSE, ahead: 90, turbos: TURBOS, streets: true, best: 'bestRace',
 };

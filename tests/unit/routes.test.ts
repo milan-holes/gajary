@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Navigator } from '../../src/gameplay/Navigator';
 import { Routes, along } from '../../src/gameplay/Routes';
-import { TRAVEL } from '../../src/places';
+import { TRAVEL } from '../../src/towns/gajary';
 import type { GajaryMapData, RoadData } from '../../src/types';
 import { Addresses } from '../../src/world/Addresses';
 import { whole } from './map';

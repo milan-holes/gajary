@@ -24,6 +24,7 @@ was made by searching the code for each item on 2026-12-25; "no trace" means the
 
 ## Weak spots of what is there
 
+- [Kostolište, Jakubov and Malacky](data/other-places.md): heights of nearly all houses are estimated and plots have no fences until the state surveys can be reached; no picture from the street was looked at but two of the synagogue. The hospital, schools, shops and rooms there have no model of their own.
 - Windows, doors, chimneys, kinds and colours of fences nearly everywhere: only 16 street pictures exist, so a rule decides, not a look at the house. See [Street View](sources/street-view.md).
 - Small differences still seen beside the 16 pictures: the half-hipped roof of the health centre, the porch of COOP on Hlavná, plants and
   dormers in detail, glass that looks darker than in the photos.

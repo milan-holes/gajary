@@ -491,8 +491,9 @@ export class Activities {
       this.peds.changePlayer();
       host.setHour(host.hour + 7);
       host.track('blackout');
-      host.banner(tr('OKNO', 'BLACKOUT'), settings.house || settings.flat
+      host.banner(tr('OKNO', 'BLACKOUT'), this.world.town.home && (settings.house || settings.flat)
         ? tr(`${gendered('Zobudil', 'Zobudila')} si sa doma v posteli. Kto ťa priniesol? • -€${lost}`, `You woke up in your own bed. Who carried you here? • -€${lost}`)
+        : !this.world.town.home ? tr(`${gendered('Zobudil', 'Zobudila')} si sa na lavičke pod holým nebom • -€${lost}`, `You woke up on a bench under the open sky • -€${lost}`)
         : tr(`${gendered('Zobudil', 'Zobudila')} si sa na lavičke pred kostolom • -€${lost}`, `You woke up on a bench in front of the church • -€${lost}`), 4600);
     });
   }
@@ -631,7 +632,7 @@ export class Activities {
     if (this.range.on && (vehicle || (!this.range.aiming && Math.hypot(steering.x, steering.z) > 0.3))) this.range.leave();
     this.range.update(dt, me, boost);
     this.fields.update(host.day * 24 + host.hour, me, vehicle);
-    if (this.market.update(dt, host.day, host.hour, me) && this.elapsed > 4.5) host.banner(`${tr('TRH PRI SPOLOČENSKOM DOME', 'MARKET BY THE COMMUNITY HALL')}`, `${tr('Ovocie, zelenina, med', 'Fruit, vegetables, honey')} • ${MARKET.from}:00 – ${MARKET.to}:00`, 4200);
+    if (this.market.update(dt, host.day, host.hour, me) && this.world.town.home && this.elapsed > 4.5) host.banner(`${tr('TRH PRI SPOLOČENSKOM DOME', 'MARKET BY THE COMMUNITY HALL')}`, `${tr('Ovocie, zelenina, med', 'Fruit, vegetables, honey')} • ${MARKET.from}:00 – ${MARKET.to}:00`, 4200);
     this.home.update(dt, me, vehicle !== null || Math.hypot(steering.x, steering.z) > 0.3);
     const begun = this.elapsed > 4.5 ? this.news : null;
     if (begun) {

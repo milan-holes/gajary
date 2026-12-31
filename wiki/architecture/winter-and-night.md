@@ -2,7 +2,7 @@
 title: "Ice, daily life and the kľakanica"
 type: architecture
 summary: "Frozen ponds with skating and hockey, anglers, school children, people with a bottle at night, and the kľakanica: when each is there, where, and what is invented."
-updated: 2026-12-30
+updated: 2026-12-31
 tracks: [src/world/Ice.ts, src/gameplay/Winter.ts, src/gameplay/Hockey.ts, src/gameplay/HockeyRules.ts, src/entities/Skaters.ts, src/gameplay/Klakanica.ts, src/gameplay/daily/*.ts]
 ---
 

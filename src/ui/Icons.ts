@@ -1,6 +1,6 @@
 /** What the button for "use" does at the moment, and what the others change to. */
 export type Icon =
-  | 'board' | 'rollers' | 'drone' | 'bag' | 'photo' | 'dart' | 'pizza' | 'bin' | 'target' | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'longPass' | 'tackle' | 'party' | 'dog' | 'wake'
+  | 'board' | 'rollers' | 'drone' | 'bag' | 'photo' | 'dart' | 'pizza' | 'bin' | 'target' | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'train' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'longPass' | 'tackle' | 'party' | 'dog' | 'wake'
   | 'weeds' | 'spray' | 'heart' | 'candle' | 'torch' | 'snowman' | 'scissors' | 'ambulance' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag' | 'dance' | 'talk' | 'basket' | 'enter' | 'key' | 'tv' | 'skate' | 'puck' | 'cards' | 'chess' | 'duel' | 'pig' | 'pot' | 'hose' | 'flower' | 'ring' | 'vote' | 'water' |
   'fist' | 'kick' | 'turbo' | 'radio' | 'bass' | 'church' | 'school' | 'house' | 'office' | 'tree' | 'grave' | 'wrench' | 'swim' | 'map' | 'calendar' | 'gear' | 'bug' | 'ruler' | 'compare' | 'pin' | 'satellite' | 'pencil' | 'sun' | 'cloud' | 'rain' | 'snow' | 'moon' | 'dusk' | 'update' | 'people' | 'news' | 'gamepad' | 'trophy' | 'done' | 'todo' | 'jump' | 'less' | 'more' | 'wine' | 'play' | 'pause' | 'back' | 'next' | 'move' | 'close' | 'route' | 'search' | 'ahead' | 'left' | 'right' | 'turn' | 'alone' | 'lock' | 'trash' | 'here';
 
@@ -44,6 +44,7 @@ export const ICONS: Record<Icon, string> = {
   motorbike: '<circle cx="5.5" cy="16" r="3"/><circle cx="18.5" cy="16" r="3"/><path d="M5.5 16 9 11h6l3.5 5M15 11l-1.5-4H16M9 11 6 9.5M10 16h4l1-5"/>',
   bicycle: '<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 9 9h6l3.5 7M9 9l3 7h-6.5M12 16l3-7-1-2.5h2.5M7.5 7.5h3"/>',
   scooter: '<circle cx="5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/><path d="M7 18.5h7.5c0-2.5 1-3.5 2.5-4L15 4h-3"/>',
+  train: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10h14M12 3v7M8.5 13.5h.01M15.5 13.5h.01M8 17l-3 4M16 17l3 4M6.5 19h11"/>',
   bus: '<rect x="4" y="4" width="16" height="13.5" rx="2"/><path d="M4 12h16M12 4v8M7.5 15h.01M16.5 15h.01M6.5 17.5V20M17.5 17.5V20"/>',
   tractor: '<circle cx="7.5" cy="15.5" r="4.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M6 11V4.5h6.5L14 11h6v4M12 16.5h4M17 11V6.5"/>',
   exit: '<path d="M13 21H5V3h8v4M13 17v4M9.5 12H21M17.5 8.5 21 12l-3.5 3.5"/>',

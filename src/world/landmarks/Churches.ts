@@ -1,0 +1,83 @@
+import * as THREE from 'three';
+import type { Landmark, Pt } from './Landmark';
+import { arch, block, sides } from './Landmark';
+
+/**
+ * What a church is drawn from. Outline, axis and place of the tower are read off OpenStreetMap and the aerial photograph; heights and the shape of the
+ * windows are estimated, because no photograph from the street could be looked at.
+ */
+export interface ChurchPlan {
+  /** Middle line of the nave from its front to the altar, and half its width. */
+  front: Pt;
+  altar: Pt;
+  half: number;
+  eave: number;
+  ridge: number;
+  /** Height of the sacristy, porches and chapels along the outline. */
+  low: number;
+  tower?: { at: Pt; half: number; height: number; cap: 'helm' | 'spire' | 'onion'; capHeight: number; colour: number };
+  plaster: number;
+  trim: number;
+  roof: number;
+}
+
+const GLASS = 0x2b3640, OAK = 0x4c3222, GOLD = 0xd8b04a, DIAL = 0xf2efe4;
+
+export const church = (o: ChurchPlan): Landmark => (b, kit) => {
+  block(kit, b.pts, o.low, o.plaster, o.roof);
+  const dx = o.altar[0] - o.front[0], dz = o.altar[1] - o.front[1], length = Math.hypot(dx, dz);
+  // The frame looks out of the front door
+  const g = kit.at((o.front[0] + o.altar[0]) / 2, (o.front[1] + o.altar[1]) / 2, Math.atan2(-dx, -dz)), L = length / 2, W = o.half, E = o.eave, R = o.ridge;
+  g.box(W * 2, E, length, 0, 0, 0, o.plaster);
+  for (const s of [-1, 1]) {
+    kit.quad(g.p(s * (W + 0.35), E - 0.2, L + 0.2), g.p(s * (W + 0.35), E - 0.2, -L - 0.2), g.p(0, R, -L - 0.2), g.p(0, R, L + 0.2), o.roof);
+    kit.quad(g.p(-W, E, s * L), g.p(W, E, s * L), g.p(0, R - 0.15, s * L), g.p(0, R - 0.15, s * L), o.plaster);
+    g.box(0.3, 0.35, length + 0.2, s * (W + 0.1), E - 0.45, 0, o.trim);
+    const n = Math.max(2, Math.round(length / 5.2)), side = kit.at(...(([x, , z]) => [x, z] as const)(g.p(s * W, 0, 0) as [number, number, number]), Math.atan2(-dx, -dz) + (s * Math.PI) / 2);
+    for (let i = 0; i < n; i++) {
+      const x = ((i + 0.5) / n - 0.5) * (length - 1.5);
+      arch(kit, side, x, o.low * 0.62, 0.04, 1.7, E * 0.52, o.trim);
+      arch(kit, side, x, o.low * 0.62 + 0.15, 0.08, 1.3, E * 0.52 - 0.35, GLASS);
+    }
+  }
+  // Front: door, round window, cross on the gable
+  arch(kit, g, 0, 0, L + 0.06, 2.5, 3.9, o.trim);
+  arch(kit, g, 0, 0, L + 0.1, 1.9, 3.4, OAK);
+  arch(kit, g, 0, E * 0.62, L + 0.06, 1.5, 2.1, GLASS);
+  g.box(0.12, 1.7, 0.12, 0, R, L - 0.2, GOLD).box(0.85, 0.12, 0.12, 0, R + 1.05, L - 0.2, GOLD);
+  for (const s of [-1, 1]) g.box(0.5, E, 0.16, s * (W - 0.3), 0, L + 0.05, o.trim);
+
+  const t = o.tower;
+  if (!t) {
+    // A broad baroque front: pilasters, a cornice under the gable, two rows of windows and niches
+    for (const x of [-0.62, -0.24, 0.24, 0.62]) g.box(0.7, E, 0.22, x * W, 0, L + 0.08, o.trim).box(0.95, 0.35, 0.34, x * W, E - 0.75, L + 0.12, o.trim).box(0.95, 0.6, 0.34, x * W, 0, L + 0.12, o.trim);
+    g.box(W * 2 + 0.3, 0.45, 0.5, 0, E - 0.35, L + 0.12, o.trim).box(W * 1.1, 0.35, 0.36, 0, E + (R - E) * 0.45, L + 0.08, o.trim);
+    for (const x of [-0.43, 0.43]) for (const [y, h] of [[2, 2.6], [E * 0.58, 2.8]]) {
+      arch(kit, g, x * W, y - 0.15, L + 0.06, 1.9, h + 0.35, o.trim);
+      arch(kit, g, x * W, y, L + 0.1, 1.4, h, GLASS);
+    }
+    arch(kit, g, 0, E + 1, L + 0.06, 1.7, 2.6, o.trim);
+    arch(kit, g, 0, E + 1.15, L + 0.1, 1.25, 2.2, 0x8d8573);
+    // Churches of the Franciscans only have a small turret on the ridge
+    g.box(1.5, 2, 1.5, 0, R - 0.5, -L * 0.45, o.roof).cyl(1.15, 0.001, 2.6, 0, R + 1.5, -L * 0.45, 0x46524c, 8).box(0.08, 1.1, 0.08, 0, R + 4, -L * 0.45, GOLD);
+    return;
+  }
+  const u = kit.at(t.at[0], t.at[1], Math.atan2(-dx, -dz)), T = t.half, H = t.height;
+  u.box(T * 2, H, T * 2, 0, 0, 0, o.plaster);
+  for (const y of [H * 0.36, H * 0.68, H - 0.4]) u.box(T * 2 + 0.36, 0.34, T * 2 + 0.36, 0, y, 0, o.trim);
+  for (const { g: w } of sides(kit, [[-T, -T], [T, -T], [T, T], [-T, T]].map(([x, z]) => (([a, , c]) => [a, c] as Pt)(u.p(x, 0, z) as [number, number, number])))) {
+    arch(kit, w, 0, H * 0.72, 0.06, 1.6, H * 0.17, GLASS);
+    arch(kit, w, 0, H * 0.44, 0.06, 0.9, 1.7, GLASS);
+    for (const [size, z, col] of [[0.98, 0.06, 0x3a3428], [0.86, 0.075, DIAL]]) for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2, c = ((i + 1) / 16) * Math.PI * 2, y = H * 0.93;
+      kit.tri(w.p(0, y, z), w.p(Math.cos(a) * size, y + Math.sin(a) * size, z), w.p(Math.cos(c) * size, y + Math.sin(c) * size, z), new THREE.Color(col));
+    }
+    w.box(0.07, 0.62, 0.03, 0, H * 0.93, 0.1, 0x1c1c1c).box(0.42, 0.07, 0.03, 0.2, H * 0.93, 0.1, 0x1c1c1c);
+  }
+  // Cap: rings of a turned body, eight-sided
+  const C = t.capHeight, k = t.cap === 'spire' ? [[1.42, 0], [1.05, 0.12], [0.001, 1]]
+    : t.cap === 'helm' ? [[1.42, 0], [1.25, 0.16], [0.6, 0.38], [0.5, 0.42], [0.5, 0.62], [0.68, 0.66], [0.36, 0.82], [0.001, 1]]
+      : [[1.42, 0], [1.3, 0.1], [0.75, 0.2], [1.1, 0.34], [1.12, 0.46], [0.7, 0.62], [0.22, 0.74], [0.3, 0.8], [0.001, 1]];
+  for (let i = 1; i < k.length; i++) u.cyl(k[i - 1][0] * T, k[i][0] * T, (k[i][1] - k[i - 1][1]) * C, 0, H + k[i - 1][1] * C, 0, t.colour, 8);
+  u.cyl(0.2, 0.2, 0.4, 0, H + C - 0.1, 0, GOLD, 6).box(0.1, 1.6, 0.1, 0, H + C + 0.2, 0, GOLD).box(0.8, 0.1, 0.1, 0, H + C + 1.15, 0, GOLD);
+};

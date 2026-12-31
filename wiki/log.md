@@ -198,3 +198,7 @@ The run switch no longer blocks and freezes the fighter, the gamepad has a fight
 ## [2026-12-30] decision | Server elsewhere, Street View in reports, weeds, tags, mortal police
 
 Wishes of 2026-12-30. One variable moves the online server; the report form shows Google's own player aimed at the house; weeds to clear for money; tags that stay on walls; officers run over or knocked out stay down.
+
+## [2026-12-31] decision | Kostolište, Jakubov, Malacky, trains
+
+Wish of 2026-12-31. Each place is a map of its own with one file for its differences; bus 260 goes on to Malacky, 240 joins Jakubov, trains stop in Malacky. Heights are estimated until the state surveys can be reached.

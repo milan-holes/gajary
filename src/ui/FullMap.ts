@@ -3,7 +3,7 @@ import { picture, rich, stamp } from './Rich';
 import type { Estate } from '../gameplay/Home';
 import { LENGTH, PLOTS, WIDTH, fromPlot } from '../gameplay/FieldRules';
 import { tr } from '../i18n';
-import { TRAVEL } from '../places';
+import { TOWNS, townOf } from '../towns';
 import { touchOn } from '../settings';
 import type { GajaryMapData, MapBounds } from '../types';
 import type { Addresses } from '../world/Addresses';
@@ -194,7 +194,7 @@ export class FullMap {
   }
 
   private house(a: { x: number; z: number; street: string; num: string }): Goal {
-    return { x: a.x, z: a.z, street: a.street, label: a.street ? `${a.street} ${a.num}` : `Gajary ${a.num}` };
+    return { x: a.x, z: a.z, street: a.street, label: a.street ? `${a.street} ${a.num}` : `${townOf(this.map.meta).name} ${a.num}` };
   }
 
   private redraw(): void {
@@ -436,7 +436,7 @@ export class FullMap {
       for (const e of list) button(`${tr(e.sk, e.en)}${this.address(e)}${own ? '' : ` — €${e.price}`}`, () => this.aim({ x: e.x, z: e.z, label: tr(e.sk, e.en) }), 'estate');
     }
     const bare = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-    const places = TRAVEL.filter((f) => bare(`${f.sk} ${f.en}`).includes(bare(asked)));
+    const places = townOf(this.map.meta).travel.filter((f) => bare(`${f.sk} ${f.en}`).includes(bare(asked)));
     // Shops, pubs and offices of the map; those one can travel to have a line of their own
     const pois = asked ? this.map.pois.filter((p) => bare(p.name).includes(bare(asked)) && !places.some((f) => Math.hypot(f.x - p.x, f.z - p.z) < 25)).slice(0, 8) : [];
     if (pois.length) title(tr('MIESTA', 'PLACES'));
@@ -453,7 +453,11 @@ export class FullMap {
       row.append(box.lastElementChild!, way);
       box.append(row);
     }
-    if (!houses.length && !places.length && !pois.length) title(tr('Nič také v Gajaroch nie je', 'There is no such thing in Gajary'));
+    // The other places have maps of their own; choosing one loads it
+    const here = townOf(this.map.meta), others = Object.values(TOWNS).filter((t) => t !== here).flatMap((t) => (asked ? t.travel.filter((f) => bare(`${f.sk} ${f.en}`).includes(bare(asked))) : [t.spawns[0]]).map((f) => ({ t, f }))).slice(0, 8);
+    if (others.length) title(tr('INÉ OBCE — PRESUN', 'OTHER PLACES — TRAVEL'));
+    for (const { t, f } of others) button(`${t.name} — ${tr(f.sk, f.en)}`, () => this.go(f.x, f.z, `${t.name} — ${tr(f.sk, f.en)}`, f.yaw), 'elsewhere');
+    if (!houses.length && !places.length && !pois.length && !others.length) title(tr('Nič také tu nie je', 'There is no such thing here'));
     // Typing needs the keyboard of the phone; the list must not jump there by itself
     this.search.tabIndex = touchOn() ? -1 : 0;
   }

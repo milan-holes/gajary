@@ -2,7 +2,7 @@
 title: "Vehicles"
 type: architecture
 summary: "Vehicle kinds, models near and far, traffic and overtaking, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the tank, boats, autocross cars, vintage cars, taxis, the view from the driver's seat, and how parked vehicles are placed."
-updated: 2026-12-30
+updated: 2026-12-31
 tracks: [src/entities/VehicleSystem.ts, src/entities/RoadNet.ts, src/entities/Overtaking.ts, src/entities/VehicleModels.ts, src/entities/ParkedFleet.ts, src/entities/Riders.ts, src/entities/Cockpit.ts, src/entities/Tank.ts, src/gameplay/Cannon.ts, src/entities/Damage.ts, src/gameplay/Taxi.ts, src/gameplay/Carjack.ts, src/entities/Wreckage.ts]
 ---
 

@@ -33,6 +33,14 @@ export function village(): Promise<{ world: GajaryWorld; built: THREE.Object3D }
   })());
 }
 
+/** One of the other places, built the same way. */
+export async function place(id: string): Promise<GajaryWorld> {
+  StaticScene.prototype.bakeAll = () => Promise.resolve();
+  const world = new GajaryWorld(data(`${id}-map`) as GajaryMapData, createTextureBundle());
+  await world.build(() => undefined);
+  return world;
+}
+
 /** Everything somebody of this width can get to from the church, on a grid of `S` metres; or from another place, within some other area. */
 export function reachable(world: GajaryWorld, radius: number, S = 0.5, from: [number, number] = [-24, 38], b = world.mapData.meta.bounds): (x: number, z: number) => boolean {
   const nx = Math.ceil((b.maxX - b.minX) / S), nz = Math.ceil((b.maxZ - b.minZ) / S);

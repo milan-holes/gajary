@@ -2,7 +2,7 @@
 title: "Rendering and performance"
 type: architecture
 summary: "Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls."
-updated: 2026-12-30
+updated: 2026-12-31
 tracks: [src/world/Trees.ts, src/world/StaticScene.ts, src/world/SatelliteGround.ts, src/world/DayNight.ts, src/world/LightShader.ts, src/settings.ts, src/Pace.ts]
 ---
 
@@ -98,4 +98,4 @@ High at the church: 844 / 785 (four directions). Memory of the page fell from 22
   Clouds, snow and shorter winter days are laid over it, see [weather](weather.md). `skip` (key T) always stops shortly after midnight too, for the [kľakanica](winter-and-night.md#the-kľakanica) and the drunks.
   `indoors` switches to warm, brighter light, because rooms were too dark at night.
 
-The aerial photo of the village is fetched at once; that of the land by the [Morava](../places/morava.md) and the [shooting range](../places/shooting-range.md) (the range itself at 18) at zoom 17 and only when the eye comes near (`SatelliteGround.near`).
+In a place larger than 6 km² ([Malacky](places-and-travel.md#size)) the aerial photo is coarse (zoom 16) everywhere and fine only near the player. The aerial photo of the village is fetched at once; that of the land by the [Morava](../places/morava.md) and the [shooting range](../places/shooting-range.md) (the range itself at 18) at zoom 17 and only when the eye comes near (`SatelliteGround.near`).

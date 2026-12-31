@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { CLINIC, SPAWNS, TRAVEL } from '../../src/places';
+import { CLINIC, SPAWNS, TRAVEL } from '../../src/towns/gajary';
 import { GAJARY_MISSIONS } from '../../src/gameplay/MissionSystem';
 import { SIGN_UP } from '../../src/gameplay/FootballMatch';
 import type { GajaryWorld } from '../../src/world/GajaryWorld';

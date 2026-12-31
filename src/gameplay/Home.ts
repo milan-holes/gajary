@@ -5,7 +5,6 @@ import { setSettings, settings, touchOn } from '../settings';
 import type { PanelState } from '../ui/GamePanel';
 import type { Hint } from '../ui/Icons';
 import { alongBench } from '../entities/Drunks';
-import { BLACKOUT_BENCH } from '../places';
 import type { GajaryWorld } from '../world/GajaryWorld';
 import { Kit } from '../world/Kit';
 import { lettering } from '../world/Lettering';
@@ -223,10 +222,10 @@ export class Home {
   public blackout(done: () => void): void {
     this.sleep(() => {
       done();
-      const home = this.here = this.own();
+      const { town } = this.world, home = this.here = town.home ? this.own() : null;
       if (home) this.lie(home.plan.bed, home.plan.bed.up);
       else {
-        const bench = alongBench(this.world.index, [BLACKOUT_BENCH.x, BLACKOUT_BENCH.z]);
+        const bench = alongBench(this.world.index, [town.bench.x, town.bench.z]);
         this.lie(bench, bench.up);
       }
     });

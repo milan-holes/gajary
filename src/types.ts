@@ -21,6 +21,8 @@ export interface MapMeta {
   lon0: number;
   cosLat: number;
   metersPerDeg: number;
+  /** Which place this is (src/towns); Gajary is not named. */
+  place?: string;
   /** The village. */
   bounds: MapBounds;
   /** Further parts of the playable world that touch the village: the fields and the river in the west, the shooting range in the east. */
@@ -36,6 +38,10 @@ export interface RoadData {
   widthSource?: 'osm' | 'aerial-estimate' | 'default';
   lanes?: number;
   surface: string;
+  /** 1 = only in the direction of its points, -1 = only against it. */
+  oneway?: 1 | -1;
+  /** Drawn on the ground like any other road, because the ground is flat. */
+  bridge?: 1;
   pts: [number, number][];
 }
 
@@ -193,6 +199,25 @@ export interface SurfaceData {
   pts: [number, number][];
 }
 
+/** One bus line in a place, driven from stop to stop along the streets (scripts/build_place.py). */
+export interface LineData {
+  no: string;
+  /** Places the line comes from and goes on to; '' where it ends here. */
+  from: string;
+  to: string;
+  /** Middle of the street on the way out and on the way back. */
+  out: [number, number][];
+  back: [number, number][];
+  stopsOut: [name: string, x: number, z: number][];
+  stopsBack: [name: string, x: number, z: number][];
+}
+
+export interface RailData {
+  /** Running line, as against sidings. */
+  main: 0 | 1;
+  pts: [number, number][];
+}
+
 export interface GajaryMapData {
   meta: MapMeta;
   roads: RoadData[];
@@ -222,6 +247,12 @@ export interface GajaryMapData {
   /** Bus waiting at the terminus in the orthophoto: x, z, yaw. */
   parkedBus?: [number, number, number];
   spek?: SpekData;
+  lines?: LineData[];
+  rails?: RailData[];
+  /** Outlines of the platforms. */
+  railPlatforms?: [number, number][][];
+  /** Traffic lights. */
+  signals?: [number, number][];
   /** The river and what stands there (world/Morava.ts). */
   morava?: MoravaData;
   /** The land around the shooting range (world/ShootingRange.ts). */

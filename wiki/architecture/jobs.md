@@ -2,7 +2,7 @@
 title: "Jobs: pizza, refuse and weeds"
 type: architecture
 summary: "Three jobs one can start and stop at any time: pizza from the Kino on a moped, emptying real households' bins into a bin lorry, and clearing weeds with a brush cutter."
-updated: 2026-12-30
+updated: 2026-12-31
 tracks: [src/gameplay/jobs/*.ts, src/entities/GarbageTruck.ts]
 ---
 

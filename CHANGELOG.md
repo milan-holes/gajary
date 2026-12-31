@@ -121,6 +121,10 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - When you report what differs from reality, the form can show Street View aimed at the house, and floors, roof or colours are picked with a few taps.
 - The spray cans have a new tag: GAJARANE.
 - Trees have leaves, boughs and bark, turn yellow in autumn and are bare in winter.
+- Three new places: Kostolište, Jakubov and the town of Malacky, with streets, houses, churches, the synagogue, the château and the station after maps and the aerial photograph
+- Bus 260 really goes through Kostolište to Malacky, and line 240 comes from Jakubov; you can also go by car, on foot or over the big map
+- Trains run in Malacky: board at the station for €2, and stay off the tracks
+- Choose on the start screen which place you start in
 
 ### Fixed and improved
 
@@ -159,6 +163,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Hens are no longer heard all over the village, only when you stand near them.
 - The torch shines where your character faces instead of following the camera.
 - The yard of the block of flats by the church has lost its made-up fences: there are parking spaces and cars instead.
+- The police no longer lead you away in the middle of a confession
 
 ## 1.1.0 (2026-12-25)
 

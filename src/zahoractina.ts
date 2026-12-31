@@ -6,6 +6,7 @@
  * spelling; the written `u` for hard `l` (byua, huava) follows those sources. A native speaker has not read it.
  */
 const WORDS = `
+koľajach=kolejách sprievodca=pruvodčí čierneho=černého pasažiera=pasažéra nezoberie=nezebere tadiaľto=tadýma slobodu=svobodu vlaku=vuaku holým=holým nebom=nebem námestie=námjescí jakubov=jakubov kulturňák=kulturňák martina=martina hrišti=hrišti františkánsky=františkánský kláštor=kláštor pálffyovský=pálffyovský kaštieľ=kaštél najsvätejšej=najsvjatejší kultúrne=kulturní kaufland=kaufland malavia=malavia
 odfotiť=odfotit ostať=ostat
 studio=studio lampách=lampách zhasnúť=zhasnút zasvietiť=zasvícit svalovec=svalovec hlavu=huavu jesť=jest halušiek=halušek svaly=svaly porúbať=porúbat nepríde=nepríde vojnou=vojnú pútcom=púcem gélom=gélem ofinou=ofinú dlhé=duhé drdola=drdola dohola=dohoua blond=blond šedivá=šedzivá drogérie=drogérije vytočil=vytočiu pozeranie=dzívání prstov=prstú bolt=bolt
 vyzerať=vypadat vlastná=vuastná bradou=bradú hviezda=hvjezda sadnúť=sednút ostrihať=ostríhat kľud=klid vlasy=vuasy posedieť=posedzet najedený=najedzený mlada=muada dupľa=dupla chutilo=chuciuo dupľu=duplu radosť=radost lyžica=lžica tanier=talér obedov=objedú zlatko=zuatko vedela=vjedzeua prídeš=prídeš zjesť=zjest

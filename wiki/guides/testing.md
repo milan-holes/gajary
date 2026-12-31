@@ -2,7 +2,7 @@
 title: "Testing"
 type: guide
 summary: "Lint, unit tests and the browser tests: what each one checks, how to run them, how to add one, and their traps."
-updated: 2026-12-30
+updated: 2026-12-31
 tracks: [tests/**/*.ts, eslint.config.js, vitest.config.ts, vitest.browser.config.ts]
 ---
 
@@ -22,6 +22,7 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 
 - `map-data`: 15 streets, sound outlines, buildings that can be entered still at their ids, [Špek](../places/spek.md) in several parts, the roofs of Mládežnícka, no tree in the water.
 - `walking`: from the church one reaches every starting and travel place, every street, every room, every mission step, every bridge and every table in the [shed at the football ground](../places/stadium.md).
+- `towns`: roads between places lead both ways, everything one can start at lies on free ground, buses and trains go round, the bridge is smooth. `browser/towns` drives to Kostolište, takes the bus to Malacky and a train, and returns over the map (40 s).
 - `driving`: the same by car for streets and missions; [roadblocks](../architecture/world-building.md#roadblocks) close every road out of the map from side to side.
 - `ground`: wheels of every parked vehicle touch the drawn surface, and no bicycle stands in anything. It reads the finished scenery, not the lookup under test.
 - `riders`: 90 seconds of traffic in which bicycles and scooters keep to their streets and every car gets on; theft and accident; hands on the bar of all four two-wheelers for three body heights.

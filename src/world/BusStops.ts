@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import type { BusStopData } from '../types';
+import type { BusStopData, LineData } from '../types';
+import { TOWNS, isTown } from '../towns';
 import type { AddWall } from './Fences';
 import type { MapIndex } from './Footprint';
 import type { Kit } from './Kit';
@@ -8,7 +9,7 @@ import { textPanel } from './RoadSigns';
 const STEEL = 0xb6babd, DARK = 0x3a3e43, WOOD = 0x9a6b42, PAVING = 0x5b5e61, TACTILE = 0xb9502f, KERB = 0xe4e3de;
 
 /** Blue-framed IDS BK stop plate: bus symbol, stop name, line and direction. */
-function stopPlate(name: string, out: boolean): THREE.Group {
+function stopPlate(town: string, name: string, line: string, to: string): THREE.Group {
   return textPanel(0.52, 0.72, '#f7f7f4', '#0b57a4', (c, w, h) => {
     c.fillStyle = '#0b57a4';
     c.fillRect(0, 0, w, h * 0.4);
@@ -26,7 +27,7 @@ function stopPlate(name: string, out: boolean): THREE.Group {
     c.fillStyle = '#14181c';
     c.textAlign = 'center';
     c.font = `bold ${h * 0.085}px Arial, sans-serif`;
-    c.fillText('Gajary', w / 2, h * 0.49, w * 0.9);
+    c.fillText(town, w / 2, h * 0.49, w * 0.9);
     c.font = `bold ${h * 0.115}px Arial, sans-serif`;
     c.fillText(name, w / 2, h * 0.6, w * 0.9);
     c.fillStyle = '#d8232a';
@@ -34,24 +35,24 @@ function stopPlate(name: string, out: boolean): THREE.Group {
     c.roundRect(w * 0.08, h * 0.7, w * 0.34, h * 0.14, 6);
     c.fill();
     c.fillStyle = '#ffffff';
-    c.fillText('260', w * 0.25, h * 0.777);
+    c.fillText(line, w * 0.25, h * 0.777);
     c.fillStyle = '#14181c';
     c.font = `${h * 0.07}px Arial, sans-serif`;
-    c.fillText(out ? '→ Malacky' : '→ Garáže', w * 0.7, h * 0.777, w * 0.5);
+    c.fillText(`→ ${to}`, w * 0.7, h * 0.777, w * 0.5);
     c.font = `bold ${h * 0.07}px Arial, sans-serif`;
     c.fillStyle = '#0b57a4';
     c.fillText('IDS BK', w / 2, h * 0.93);
   });
 }
 
-function timetable(): THREE.Group {
+function timetable(line: string): THREE.Group {
   return textPanel(0.34, 0.5, '#fbfbf8', '#3a3e43', (c, w, h) => {
     c.fillStyle = '#d8232a';
     c.fillRect(10, 10, w - 20, h * 0.13);
     c.fillStyle = '#ffffff';
     c.textAlign = 'center';
     c.font = `bold ${h * 0.08}px Arial, sans-serif`;
-    c.fillText('260 ARRIVA', w / 2, h * 0.09);
+    c.fillText(`${line} ARRIVA`, w / 2, h * 0.09);
     c.fillStyle = '#23272b';
     // Columns of small print; the real departures are at idsbk.sk
     for (let i = 0; i < 11; i++) for (let k = 0; k < 4; k++) if ((i * 5 + k * 3) % 7) c.fillRect(w * (0.12 + k * 0.2), h * (0.22 + i * 0.062), w * 0.13, h * 0.022);
@@ -62,13 +63,13 @@ function timetable(): THREE.Group {
  * The village's real stops of line 260. Shelters, bike shelters, planters and paving follow the photographs of
  * the 2024 rebuild on gajary.sk.
  */
-export function buildBusStops(stops: BusStopData[], index: MapIndex, kit: Kit, addWall: AddWall): THREE.Group {
+export function buildBusStops(stops: BusStopData[], index: MapIndex, kit: Kit, addWall: AddWall, net?: { town: string; lines: LineData[] }): THREE.Group {
   const signs = new THREE.Group();
   signs.userData.level = 1;
   for (const s of stops) {
     const road = index.nearestRoad(s.x, s.z, 30, (r) => r.drivable && r.type === 'tertiary') ?? index.nearestRoad(s.x, s.z, 30, (r) => r.drivable);
-    const to = s.face ?? (road ? [road.x, road.z] : [s.x, s.z + 1]);
-    const yaw = Math.atan2(to[0] - s.x, to[1] - s.z);
+    const look = s.face ?? (road ? [road.x, road.z] : [s.x, s.z + 1]);
+    const yaw = Math.atan2(look[0] - s.x, look[1] - s.z);
     const g = kit.at(s.x, s.z, yaw);
     const wall = (x0: number, z0: number, x1: number, z1: number, top: number) => {
       const [a, b] = [g.p(x0, 0, z0), g.p(x1, 0, z1)];
@@ -78,6 +79,10 @@ export function buildBusStops(stops: BusStopData[], index: MapIndex, kit: Kit, a
     const edge = s.face ? 3.1 : Math.max(1.4, (road ? road.d - road.road.width / 2 : 3) - 0.1);
     const out = s.x < -700 || s.z > (road?.z ?? 0) || /Riadku/.test(s.name);
     const name = s.name.replace('Gajary, ', '');
+    // Outside Gajary the map says which line stops here, and which way it goes
+    const served = net?.lines.flatMap((l) => [{ l, to: l.to, at: l.to ? l.stopsOut : l.stopsOut.slice(0, -1) }, ...(l.to ? [] : [{ l, to: l.from, at: l.stopsOut.slice(-1) }]), { l, to: l.from, at: l.stopsBack }]).filter((q) => q.at.some((p) => Math.hypot(p[1] - s.x, p[2] - s.z) < 14))[0];
+    const line = net ? served?.l.no ?? s.route.split(/[;,]/)[0].slice(0, 5) : '260';
+    const to = net ? served && (isTown(served.to) ? TOWNS[served.to].name : served.to || 'Žel. stanica') : out ? 'Malacky' : 'Garáže';
 
     // Block paving with the warning strip and the white boarding kerb
     const left = s.extras ? -8.2 : -3.4, right = 4.6;
@@ -90,8 +95,8 @@ export function buildBusStops(stops: BusStopData[], index: MapIndex, kit: Kit, a
     const px = 3.4, pz = Math.min(edge - 0.95, 1.5);
     g.cyl(0.045, 0.045, 3, px, 0.17, pz, DARK, 8).cyl(0.16, 0.16, 0.05, px, 0.17, pz, DARK, 10);
     for (const face of [1, -1]) {
-      const plate = stopPlate(name, out);
-      const box = timetable();
+      const plate = stopPlate(net?.town ?? 'Gajary', name, line, to ?? 'IDS BK');
+      const box = timetable(line);
       for (const [m, y] of [[plate, 2.72], [box, 1.6]] as const) {
         const at = g.p(px, y, pz + face * 0.07);
         m.position.set(at[0], at[1], at[2]);

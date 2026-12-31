@@ -2,7 +2,7 @@
 title: "People, missions, football, sound"
 type: architecture
 summary: "Player's character and name, villagers, joggers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and sound with the own playlist."
-updated: 2026-12-30
+updated: 2026-12-31
 tracks: [src/audio/YouTube.ts, src/ui/Playlist.ts, src/entities/Climbing.ts, src/entities/Stunts.ts, src/entities/Characters.ts, src/entities/Runners.ts, src/entities/Gestures.ts, src/entities/Face.ts, src/entities/Personality.ts, src/entities/Manners.ts, src/gameplay/Greetings.ts, src/entities/Humanoid.ts, src/entities/Ape.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts, src/entities/Drunks.ts, src/gameplay/Fight.ts, src/gameplay/Police.ts, src/entities/Impact.ts, src/gameplay/FootballMatch.ts, src/gameplay/MatchRules.ts, src/ui/Speech.ts]
 ---
 
@@ -61,7 +61,7 @@ or the fist button strikes, L, the right button or the boot kicks. The rules are
 
 1. Within 15 m, or 60 m when the car is stuck, two officers get out and run at 7 m/s: faster than jogging, slower than a sprint. They climb fences and go round cars and houses.
 2. From a car that stands still they pull the player out after 1.1 seconds.
-3. At arm's length one seizes the player: turned round, hands behind the back, handcuffs after 1.35 s, led to the car, fine of up to €150 after 5 s (`ARREST`).
+3. At arm's length one seizes the player, unless they sit in a [train](railway.md) or kneel at [confession](../places/village-days.md#confession): turned round, hands behind the back, handcuffs after 1.35 s, led to the car, fine of up to €150 after 5 s (`ARREST`).
 
 Once nobody is wanted any more, a crew still braking stays in the car (until 2026-12-29 they got out and shouted).
 

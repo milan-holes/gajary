@@ -74,7 +74,11 @@ export class SatelliteGround {
     this.waiting = [];
     this.last.x = Infinity;
     const { bounds, beyond = [] } = this.meta;
-    this.loadTiles(this.meta, bounds, settings.fineGround ? 18 : 17, null);
+    // A whole town is far more photograph than a village: coarse everywhere at first, and fine only where somebody goes
+    if ((bounds.maxX - bounds.minX) * (bounds.maxZ - bounds.minZ) > 6e6) {
+      this.loadTiles(this.meta, bounds, 16, null, 120, 0.02);
+      this.loadTiles(this.meta, bounds, settings.fineGround ? 18 : 17, 0.04);
+    } else this.loadTiles(this.meta, bounds, settings.fineGround ? 18 : 17, null);
     for (const part of beyond) {
       this.loadTiles(this.meta, part, 17, 0.01);
       if (part.fine && settings.fineGround) this.loadTiles(this.meta, part.fine, 18, 0.03, 0);
@@ -93,7 +97,7 @@ export class SatelliteGround {
   }
 
   /** `later`: height of ground whose photograph waits until somebody comes near; it lies under that of the village. */
-  private loadTiles(meta: MapMeta, area: MapBounds, zoom: number, later: number | null, margin = 120): void {
+  private loadTiles(meta: MapMeta, area: MapBounds, zoom: number, later: number | null, margin = 120, height = later ?? 0.04): void {
     const block = 4; // tiles per side stitched into one 1024 px texture
     const { minX, maxX, minZ, maxZ } = area;
 
@@ -118,7 +122,7 @@ export class SatelliteGround {
         const x1 = toWorldX(tileXToLon(bx + block, zoom));
         const z0 = toWorldZ(tileYToLat(by, zoom));
         const z1 = toWorldZ(tileYToLat(by + block, zoom));
-        const load = () => this.loadBlock(bx, by, block, zoom, { x0, x1, z0, z1 }, later ?? 0.04);
+        const load = () => this.loadBlock(bx, by, block, zoom, { x0, x1, z0, z1 }, height);
         if (later !== null) this.waiting.push({ x0, x1, z0, z1, load });
         else load();
       }

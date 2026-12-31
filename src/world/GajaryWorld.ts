@@ -47,6 +47,9 @@ import { detailHouses } from './HouseDetails';
 import { buildSeenHouses } from './SeenHouses';
 import { buildSeenPlaces } from './SeenPlaces';
 import { buildKindergarten, buildMonuments, buildPlayground, buildTrafficGround, decorateHouses, dressBenches, hangBells, plantBeds } from './Decorations';
+import { TOWNS, townOf, type Link, type Town } from '../towns';
+import { buildFlyover, passUnder, planFlyovers, type Flyover } from './Flyover';
+import { buildRailway } from './Railway';
 import type { Bell } from '../gameplay/Doorbells';
 import type { Gates } from './Gates';
 
@@ -100,6 +103,8 @@ export class GajaryWorld {
   public trafficGround: GajaryMapData['trafficGround'];
   public readonly group = new THREE.Group();
   public readonly mapData: GajaryMapData;
+  /** What is true of this place only. */
+  public readonly town: Town;
   public readonly satellite: SatelliteGround;
   public readonly colliders: ColliderBox[] = [];
   public readonly serviceZones: ServiceZone[] = [];
@@ -125,6 +130,7 @@ export class GajaryWorld {
   private readonly platforms: Platform[] = [];
   private readonly paving = new Paving();
   /** Embankment and humps of the race track; everything else is flat. */
+  private readonly flyovers: Flyover[];
   private readonly hills: Relief;
   /** Where boats lie on the river. */
   public moorings: Mooring[] = [];
@@ -135,6 +141,8 @@ export class GajaryWorld {
   private readonly water = waterMaterial();
   /** Police barriers where roads leave the map. */
   public readonly roadBlocks: RoadBlock[];
+  /** Where a road goes on into the next place. */
+  public readonly exits: (RoadBlock & { link: Link })[];
   /** Places in the park where someone is sleeping. */
   public beds: Bed[] = [];
   private readonly fronts: HouseFront[] = [];
@@ -158,19 +166,26 @@ export class GajaryWorld {
   public readonly houseBenches: { x: number; z: number; yaw: number }[] = [];
 
   constructor(mapData: GajaryMapData, textures: TextureBundle) {
-    this.mapData = mapData;
+    this.town = townOf(mapData.meta);
+    this.flyovers = planFlyovers(mapData, this.town.flyovers ?? []);
+    this.mapData = mapData = this.flyovers.length ? passUnder(mapData, this.flyovers) : mapData;
     this.addresses = new Addresses(mapData);
     this.textures = textures;
     this.index = new MapIndex(mapData);
-    this.hills = new Relief([...(mapData.morava ? [...leveeRidges(mapData.morava), ...trackRidges()] : []), ...(mapData.range ? rangeRidges() : [])]);
+    this.hills = new Relief([...(mapData.morava ? [...leveeRidges(mapData.morava), ...trackRidges()] : []), ...(mapData.range ? rangeRidges() : []), ...this.flyovers.map((f) => f.ridge)]);
     this.lakes = new Lakes(mapData, (x, z, beside) => this.index.nearestRoad(x, z, 12, () => true, beside) !== null);
     this.drivableRoads = mapData.roads.filter((r) => r.drivable && r.pts.length >= 2);
     this.streetLampLights = new THREE.MeshBasicMaterial({ color: 0xffe49e });
-    this.roadBlocks = planRoadBlocks(mapData);
+    const blocks = planRoadBlocks(mapData, this.town.links);
+    this.roadBlocks = blocks.filter((b) => !b.link);
+    this.exits = blocks.filter((b): b is RoadBlock & { link: Link } => b.link !== undefined);
 
     // Base procedural Záhorie ground plane (always present beneath satellite)
     // (subdivided and sunk a little: one huge quad loses depth precision and covers the thin layers above)
-    const groundGeo = new THREE.PlaneGeometry(3400, 3400, 34, 34);
+    const b = mapData.meta.bounds, [mx, mz] = this.town.home ? [150, -150] : [(b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2];
+    const size = this.town.home ? 3400 : Math.ceil((Math.max(b.maxX - b.minX, b.maxZ - b.minZ) + 1500) / 100) * 100;
+    const groundGeo = new THREE.PlaneGeometry(size, size, size / 100, size / 100);
+    if (size !== 3400) groundGeo.attributes.uv.array.forEach((v, i, all) => (all[i] = (v * size) / 3400));
     // One more for each part outside the village; the seam lies between two rows of points
     const more = (mapData.meta.beyond ?? []).map((part) => {
       const west = part.minX < mapData.meta.bounds.minX, wide = west ? 150 - 1700 - (part.minX - 600) : part.maxX + 600 - (150 + 1700), far = part.maxZ - part.minZ + 1200;
@@ -183,7 +198,7 @@ export class GajaryWorld {
     const groundMat = new THREE.MeshLambertMaterial({ map: textures.grassBase });
     const ground = new THREE.Mesh(groundGeo, groundMat);
     ground.rotation.x = -Math.PI / 2;
-    ground.position.set(150, -0.25, -150);
+    ground.position.set(mx, -0.25, mz);
     ground.receiveShadow = true;
     this.group.add(ground);
 
@@ -193,7 +208,7 @@ export class GajaryWorld {
       new THREE.MeshLambertMaterial({ map: textures.groundSpeckle, transparent: true, depthWrite: false })
     );
     speckle.rotation.x = -Math.PI / 2;
-    speckle.position.set(150, 0.05, -150);
+    speckle.position.set(mx, 0.05, mz);
     speckle.receiveShadow = true;
     ground.userData.live = speckle.userData.live = true;
     this.group.add(speckle);
@@ -214,10 +229,10 @@ export class GajaryWorld {
       () => this.buildBuildings(),
       () => {
         this.buildHeroLandmarks();
-        this.group.add(buildPhase2HeroLandmarks(this.mapData, this.textures));
+        if (this.town.home) this.group.add(buildPhase2HeroLandmarks(this.mapData, this.textures));
       },
       () => {
-        const street = buildPhase1StreetDetails(this.mapData, this.textures, this.streetLampLights, this.index, this.addWall, this.lamps);
+        const street = buildPhase1StreetDetails(this.town, this.mapData, this.textures, this.streetLampLights, this.index, this.addWall, this.lamps);
         street.userData.level = 1;
         walks = street.userData.walks as Set<string>;
         this.gates = street.userData.gates as Gates;
@@ -229,9 +244,12 @@ export class GajaryWorld {
       () => {
         this.buildRiver();
         this.buildRange();
-        this.buildPark();
+        if (this.town.home) this.buildPark();
+        if (this.mapData.rails?.length) this.group.add(...buildRailway(this.mapData, this.town.name, this.addWall, this.platforms, this.lamps));
+        for (const f of this.flyovers) this.group.add(buildFlyover(f, this.addWall));
         const grass = new THREE.MeshLambertMaterial({ map: this.textures.grassBase, side: THREE.DoubleSide });
-        this.group.add(...leveeSkin(this.hills.ridges.filter((r) => r.height > 1.2), grass));
+        const banks = this.hills.ridges.filter((r) => r.height > 1.2 && !r.rise);
+        if (banks.length) this.group.add(...leveeSkin(banks, grass));
       },
       () => {
         this.buildServiceZones();
@@ -311,7 +329,7 @@ export class GajaryWorld {
 
   /** Height of the church tower over a place, 0 beside it. */
   public towerAt(x: number, z: number): number {
-    const b = this.mapData.buildings.find((q) => q.kind === 'church');
+    const b = this.town.home ? this.mapData.buildings.find((q) => q.kind === 'church') : undefined;
     if (!b) return 0;
     const f = churchFrame(b), T = CHURCH.towerHalf, dx = x - f.x, dz = z - f.z, s = Math.sin(f.yaw), c = Math.cos(f.yaw);
     return Math.abs(dx * c - dz * s) < T + 0.4 && Math.abs(dx * s + dz * c - (f.L - T)) < T + 0.4 ? CHURCH.top : 0;
@@ -585,11 +603,11 @@ export class GajaryWorld {
 
   public getNearestStreet(x: number, z: number): { street: string; zone: string } {
     const near = this.index.nearestRoad(x, z, 160, (r) => r.name !== '');
-    const bestStreet = near ? near.road.name : tr('Okraj obce Gajary', 'Edge of Gajary');
+    const bestStreet = near ? near.road.name : tr(this.town.edge, `Edge of ${this.town.name}`);
 
     const room = this.roomAt(x, z);
     if (room) return { street: bestStreet, zone: tr(room.sk, room.en) };
-    let nearestPoi = 'Gajary • Záhorie';
+    let nearestPoi = `${this.town.name} • Záhorie`;
     let bestPoiD = 120 * 120;
     for (const p of this.mapData.pois) {
       const d = (p.x - x) ** 2 + (p.z - z) ** 2;
@@ -679,15 +697,17 @@ export class GajaryWorld {
     }
 
     // Walls, fences, hedges and gates. The churchyard wall is modelled on its own, with its gates.
-    const barriers = (this.mapData.barriers ?? []).filter((b) => b.kind === 'hedge' || b.pts.some(([x, z]) => Math.hypot(x, z) > 60));
+    const barriers = (this.mapData.barriers ?? []).filter((b) => !this.town.home || b.kind === 'hedge' || b.pts.some(([x, z]) => Math.hypot(x, z) > 60));
     this.group.add(buildBarriers(barriers, this.addWall));
 
     for (const a of this.mapData.areas) {
       if (a.pts.length < 3) continue;
 
       if (a.kind === 'pitch_soccer') {
-        this.buildMuralWall();
-        continue;
+        if (this.town.home) {
+          this.buildMuralWall();
+          continue;
+        }
       }
 
       const shape = new THREE.Shape();
@@ -698,13 +718,13 @@ export class GajaryWorld {
       shape.closePath();
 
       let color: number, y: number;
-      if (a.kind === 'park' || a.kind === 'playground') {
+      if (a.kind === 'park' || a.kind === 'playground' || a.kind === 'pitch_soccer') {
         color = 0x4e8c42;
         y = 0.062;
       } else if (a.kind === 'pitch_tennis') {
         color = 0xb95838; // Clay tennis court behind ZŠ Gajary!
         y = 0.07;
-      } else if (a.kind === 'industrial') {
+      } else if (a.kind === 'industrial' && this.town.home) {
         color = 0x6b7075;
         y = 0.055;
       } else {
@@ -921,6 +941,7 @@ export class GajaryWorld {
       fronts: this.fronts,
     };
 
+    const landmarks = new Kit();
     for (const b of this.mapData.buildings) {
       if (isSacristy(b)) continue;
       const xs = b.pts.map((p) => p[0]);
@@ -938,7 +959,12 @@ export class GajaryWorld {
         hole: hollow(b),
       });
 
-      if (b.kind === 'church') {
+      const own = this.town.landmarks[b.id];
+      if (own) {
+        own(b, landmarks);
+        continue;
+      }
+      if (b.kind === 'church' && this.town.home) {
         this.group.add(buildChurch(b, this.mapData.buildings.filter((q) => q.kind === 'bastion'), this.textures, this.index, this.addWall, this.platforms));
         continue;
       }
@@ -950,6 +976,7 @@ export class GajaryWorld {
       addBuilding(b, front, buckets, (x, z) => { const o = this.index.buildingAt(x, z); return o !== null && o !== b; }, OWN_FRONT_IDS.has(b.id), ENTERABLE_IDS.has(b.id),
         OWN_FRONT_IDS.has(b.id) ? ownFrontOf(this.mapData, b) : null, (x, z) => this.index.fenceNear(x, z, 0.35), ownRoof(b.id) || ownSaddle(b.id));
     }
+    this.group.add(landmarks.build(0, true));
     addFucoRoofs(this.mapData, buckets);
     addSportovaRoofs(this.mapData, buckets);
 
@@ -1016,16 +1043,16 @@ export class GajaryWorld {
     const poleMat = new THREE.MeshLambertMaterial({ color: 0x64748b });
 
     const signStyles: Record<string, { bg: string; fg: string; border: string; sub: string }> = {
-      shop: { bg: '#c82829', fg: '#ffffff', border: '#f4f4f0', sub: 'POTRAVINY GAJARY' },
-      restaurant: { bg: '#1d1e20', fg: '#ffffff', border: '#c82829', sub: 'REŠTAURÁCIA / PIZZA' },
+      shop: { bg: '#c82829', fg: '#ffffff', border: '#f4f4f0', sub: this.town.home ? 'POTRAVINY GAJARY' : 'PREDAJŇA' },
+      restaurant: { bg: '#1d1e20', fg: '#ffffff', border: '#c82829', sub: this.town.home ? 'REŠTAURÁCIA / PIZZA' : 'REŠTAURÁCIA' },
       pub: { bg: '#6e2b2a', fg: '#f2efe9', border: '#d4b483', sub: 'HOSTINEC • PIVO' },
       cafe: { bg: '#4c1d95', fg: '#f5f3ff', border: '#c4b5fd', sub: 'KAVIAREŇ' },
-      car_repair: { bg: '#1d4ed8', fg: '#ffffff', border: '#38bdf8', sub: 'AUTOSERVIS • PAY N SPRAY' },
-      post_office: { bg: '#f2c229', fg: '#1a1a1a', border: '#1d4ed8', sub: 'OBECNÝ ÚRAD • POŠTA 67' },
+      car_repair: { bg: '#1d4ed8', fg: '#ffffff', border: '#38bdf8', sub: this.town.home ? 'AUTOSERVIS • PAY N SPRAY' : 'AUTOSERVIS' },
+      post_office: { bg: '#f2c229', fg: '#1a1a1a', border: '#1d4ed8', sub: this.town.home ? 'OBECNÝ ÚRAD • POŠTA 67' : 'SLOVENSKÁ POŠTA' },
       fire_station: { bg: '#dc2626', fg: '#ffffff', border: '#fef08a', sub: 'HASIČSKÁ ZBROJNICA' },
       school: { bg: '#0f766e', fg: '#ffffff', border: '#99f6e4', sub: 'ZÁKLADNÁ ŠKOLA' },
-      community: { bg: '#e6dec1', fg: '#2b2d2f', border: '#b6a868', sub: 'KULTÚRNY DOM GAJARY' },
-      clinic: { bg: '#059669', fg: '#ffffff', border: '#ffffff', sub: 'ZDRAVIE • MEDKIT' },
+      community: { bg: '#e6dec1', fg: '#2b2d2f', border: '#b6a868', sub: this.town.home ? 'KULTÚRNY DOM GAJARY' : 'KULTÚRNY DOM' },
+      clinic: { bg: '#059669', fg: '#ffffff', border: '#ffffff', sub: this.town.home ? 'ZDRAVIE • MEDKIT' : 'ZDRAVIE' },
     };
 
     for (const p of this.mapData.pois) {
@@ -1070,9 +1097,9 @@ export class GajaryWorld {
     const welcomeSpots = (this.mapData.cityLimits ?? []).map(([x, z]) => {
       const road = this.index.nearestRoad(x, z, 30, (r) => r.drivable);
       // Stand on the right-hand verge and face traffic arriving from outside the village.
-      const len = Math.hypot(x, z);
-      const ox = x / len;
-      const oz = z / len;
+      const [cx, cz] = this.town.home ? [0, 0] : [this.town.spawns[0].x, this.town.spawns[0].z], len = Math.hypot(x - cx, z - cz);
+      const ox = (x - cx) / len;
+      const oz = (z - cz) / len;
       const near = road ? this.index.nearestRoad(x + ox * 12, z + oz * 12, 30, (r) => r.id === road.road.id) : null;
       const dx = near && road ? near.x - road.x : ox;
       const dz = near && road ? near.z - road.z : oz;
@@ -1080,8 +1107,8 @@ export class GajaryWorld {
       const side = (road?.road.width ?? 6) / 2 + 2.4;
       return { x: (road?.x ?? x) + (dz / l) * side, z: (road?.z ?? z) - (dx / l) * side, rot: Math.atan2(dx, dz) };
     });
-    const welcomeTex = this.textures.createSignTexture('GAJARY', '', '#ffffff', '#1a1a1a', '#1a1a1a');
-    const shieldTex = this.textures.createSignTexture('ERB', 'OBEC GAJARY', '#2b6a3e', '#f4f2ec', '#c9a449');
+    const welcomeTex = this.textures.createSignTexture(this.town.name.toUpperCase(), '', '#ffffff', '#1a1a1a', '#1a1a1a');
+    const shieldTex = this.textures.createSignTexture('ERB', this.town.board, '#2b6a3e', '#f4f2ec', '#c9a449');
     for (const ws of welcomeSpots) {
       const g = new THREE.Group();
       g.position.set(ws.x, 0, ws.z);
@@ -1121,7 +1148,7 @@ export class GajaryWorld {
     if (isAlza) {
       part(len, 2.15, 0.8, 0, 1.12, 0, { color: 0xf1f1ee });
       for (let i = 0; i < 5; i++) part(len / 5 - 0.05, 1.45, 0.02, (i - 2) * (len / 5), 0.9, 0.4, { color: 0x58a82e });
-      part(1.6, 0.4, 0.02, 0, 1.92, 0.41, { map: this.textures.createSignTexture('ALZABOX', '24/7 GAJARY', '#15803d', '#ffffff', '#a3e635') });
+      part(1.6, 0.4, 0.02, 0, 1.92, 0.41, { map: this.textures.createSignTexture('ALZABOX', `24/7 ${this.town.name.toUpperCase()}`, '#15803d', '#ffffff', '#a3e635') });
     } else {
       // White cabinet with grey door joints and a small red logo in the top corner
       part(len, 2.15, 0.7, 0, 1.12, 0, { color: 0xf1f1ee });
@@ -1148,30 +1175,15 @@ export class GajaryWorld {
     this.platforms.push(...inside.platforms);
     for (const { kit, near } of inside.kits) this.group.add(kit.build(near ? 1 : 0, !near));
 
-    const ground = new Kit();
-    this.group.add(buildStadium(ground, addWall, this.platforms, this.lamps));
-    this.group.add(ground.build(1, true));
-
-    const school = new Kit(), details = new Kit();
-    buildSchoolGrounds(school, details, addWall, this.group);
-    this.group.add(school.build(1, true), details.build(2, true));
-
-    const fair = new Kit();
-    buildFair(fair, addWall, this.platforms, this.lamps, this.textures, this.group);
-    this.group.add(fair.build(0, true));
-
     const small = new Kit();
-    const office = map.buildings.find((b) => b.id === TOWN_HALL);
-    if (office) {
-      const front = new Kit();
-      buildTownHall(office, map.buildings.find((b) => b.id === POST_OFFICE), front, small, addWall);
-      this.group.add(front.build(0, true));
-    }
-    this.group.add(buildBusStops(map.busStops, index, small, addWall));
+    if (this.town.home) this.buildHome(small);
+    this.group.add(buildBusStops(map.busStops, index, small, addWall, map.lines && { town: this.town.name, lines: map.lines }));
     if (map.graves) buildCemetery(map.graves, small, addWall);
-    buildMonuments(map, small, addWall);
-    buildPlayground(small, addWall);
-    buildKindergarten(small, addWall);
+    if (this.town.home) {
+      buildMonuments(map, small, addWall);
+      buildPlayground(small, addWall);
+      buildKindergarten(small, addWall);
+    }
     buildTrafficGround(map, small);
     this.trafficGround = map.trafficGround;
     plantBeds(map, small);
@@ -1189,7 +1201,7 @@ export class GajaryWorld {
     const places = new Kit();
     buildPonds(map, places, small, addWall, this.platforms);
     this.closeCanals();
-    this.beds = beds(map, index);
+    if (this.town.home) this.beds = beds(map, index);
     bottles(small, this.beds);
     const warning = new THREE.MeshLambertMaterial({ map: this.textures.createSignTexture('STOP — POLÍCIA', 'CESTA UZAVRETÁ', '#f4f3ee', '#b3202c', '#cf2230') });
     buildRoadBlocks(this.roadBlocks, places, small, addWall, (x, z, y, yaw) => {
@@ -1199,10 +1211,34 @@ export class GajaryWorld {
       m.userData.level = 1;
       this.group.add(m);
     }, (x, z) => this.hills.at(x, z));
-    buildSeenHouses(map, places, small, index, addWall);
-    buildSportova(map, places, small, this.group, addWall);
-    buildSeenPlaces(map, places, small, this.textures, index, addWall, this.group);
+    for (const e of this.exits) this.buildExit(e, small);
+    if (this.town.home) buildSeenHouses(map, places, small, index, addWall);
+    if (this.town.home) buildSportova(map, places, small, this.group, addWall);
+    if (this.town.home) buildSeenPlaces(map, places, small, this.textures, index, addWall, this.group);
     this.group.add(places.build(1), small.build(2, true));
+  }
+
+  /** Football ground, school, fair and the municipal office of Gajary. */
+  private buildHome(small: Kit): void {
+    const { mapData: map, addWall } = this;
+    const ground = new Kit();
+    this.group.add(buildStadium(ground, addWall, this.platforms, this.lamps));
+    this.group.add(ground.build(1, true));
+
+    const school = new Kit(), details = new Kit();
+    buildSchoolGrounds(school, details, addWall, this.group);
+    this.group.add(school.build(1, true), details.build(2, true));
+
+    const fair = new Kit();
+    buildFair(fair, addWall, this.platforms, this.lamps, this.textures, this.group);
+    this.group.add(fair.build(0, true));
+
+    const office = map.buildings.find((b) => b.id === TOWN_HALL);
+    if (office) {
+      const front = new Kit();
+      buildTownHall(office, map.buildings.find((b) => b.id === POST_OFFICE), front, small, addWall);
+      this.group.add(front.build(0, true));
+    }
   }
 
   /** The banks of the canals hold villagers, animals and traffic back, like those of the ponds. The player may walk, or drive, into the water. */
@@ -1371,15 +1407,28 @@ export class GajaryWorld {
     this.group.add(this.trees.plant(this.treesOutsideRooms(), (x, z) => this.hills.at(x, z)));
   }
 
-  private buildServiceZones(): void {
-    const zones: { id: string; kind: 'repair' | 'heal'; name: string; en: string; x: number; z: number }[] = [
-      { id: 'raja', kind: 'repair', name: 'RAJA PNEU — Pay & Spray (Oprava + Zrušiť Políciu €100)', en: 'RAJA PNEU — Pay & Spray (repair + lose the police, €100)', x: 185.4, z: -222.0 },
-      { id: 'cermak_auto', kind: 'repair', name: 'Autoservis Čermák — Pay & Spray (€100)', en: 'Čermák Garage — Pay & Spray (€100)', x: 365.0, z: 16.0 },
-      { id: 'harmonia', kind: 'heal', name: 'Lekáreň Harmónia — Plné zdravie HP', en: 'Harmónia Pharmacy — full health', x: 3.6, z: 79.0 },
-      { id: 'zdravotne', kind: 'heal', name: 'Zdravotné stredisko Gajary — Plné zdravie HP', en: 'Gajary Health Centre — full health', x: 65.0, z: -60.0 },
-    ];
+  /** Blue board where the road goes on into the next place. */
+  private buildExit(e: RoadBlock & { link: Link }, small: Kit): void {
+    const next = TOWNS[e.link.to], half = e.width / 2 + 1.9, g = small.at(e.x, e.z, e.yaw);
+    for (const x of [-1.05, 1.05]) g.cyl(0.05, 0.05, 2.9, half + x, 0, 3, 0x6b7075, 6);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.85, 0.08), new THREE.MeshLambertMaterial({ map: this.textures.createSignTexture(next.name, `${e.link.km} km`, '#0b57a4', '#ffffff', '#ffffff') }));
+    const [x, y, z] = g.p(half, 2.45, 3.08);
+    m.position.set(x, y, z);
+    m.rotation.y = e.yaw;
+    m.userData.level = 1;
+    this.group.add(m);
+  }
 
-    for (const z of zones) {
+  /** The next place, for whoever has gone past the board at the end of the map. */
+  public exitAt(x: number, z: number): (RoadBlock & { link: Link }) | null {
+    return this.exits.find((e) => {
+      const dx = x - e.x, dz = z - e.z, s = Math.sin(e.yaw), c = Math.cos(e.yaw);
+      return dx * s + dz * c < -5 && dx * s + dz * c > -40 && Math.abs(dx * c - dz * s) < e.width / 2 + 5;
+    }) ?? null;
+  }
+
+  private buildServiceZones(): void {
+    for (const z of this.town.zones) {
       const color = z.kind === 'repair' ? 0x38bdf8 : 0x22c55e;
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(3.4, 0.22, 8, 28),
@@ -1395,17 +1444,10 @@ export class GajaryWorld {
   }
 
   private buildStuntRamps(): void {
-    // Fun GTA stunt jumps near the football stadium, Hlavná wide stretch, and Kovian industrial yard!
-    const ramps: StuntRamp[] = [
-      { x: -115, z: -510, yaw: 0, length: 11, width: 5.5, height: 2.6 },
-      { x: 120, z: -545, yaw: 0.4, length: 11, width: 5.5, height: 2.8 },
-      { x: 255, z: 155, yaw: -1.1, length: 10, width: 5.0, height: 2.4 },
-    ];
-
     const rampMat = new THREE.MeshLambertMaterial({ color: 0xf59e0b });
     const stripeMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
 
-    for (const r of ramps) {
+    for (const r of this.town.ramps) {
       this.stuntRamps.push(r);
       const shape = new THREE.Shape();
       shape.moveTo(-r.length / 2, 0);
@@ -1431,20 +1473,6 @@ export class GajaryWorld {
   }
 
   private buildCollectibles(): void {
-    // 10 Hidden Golden "Záhorácke Koruny" across famous real Gajary landmarks
-    const spots = [
-      { x: -12, z: 26, label: 'Kostol Zvestovania Pána' },
-      { x: -69, z: -12, label: 'Pizzeria Kino' },
-      { x: 84, z: 118, label: 'Z-Box & Pošta Hlavná 105' },
-      { x: 97, z: 84, label: 'COOP Jednota Centrum' },
-      { x: -76.5, z: -541, label: 'Tribúna ŠK Gajary' },
-      { x: -395, z: -644, label: 'WWII Bunker LV/147' },
-      { x: 184, z: -992, label: 'WWII Bunker LV/238' },
-      { x: 389.5, z: 197, label: 'Pohostinstvo Čermák' },
-      { x: -386, z: -372.8, label: 'Pohostinstvo Fabiš' },
-      { x: 219.8, z: -333.2, label: 'Dom smútku / Levárska' },
-    ];
-
     const goldMat = new THREE.MeshStandardMaterial({
       color: 0xfacc15,
       emissive: 0xca8a04,
@@ -1453,7 +1481,7 @@ export class GajaryWorld {
       roughness: 0.2,
     });
 
-    spots.forEach((s, idx) => {
+    this.town.crowns.forEach((s, idx) => {
       const g = new THREE.Group();
       const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.9, 0), goldMat);
       gem.position.y = 1.6;

@@ -30,7 +30,7 @@ export class Feasts {
 
   /** Returns the feast that has just begun. */
   public update(dt: number, day: number, hour: number, me: { x: number; z: number }): Feast | null {
-    const at = feastAt(day, hour), due = at?.feast ?? null;
+    const at = this.host.world.town.home ? feastAt(day, hour) : null, due = at?.feast ?? null;
     if (at) ({ day, hour } = at);
     let begun: Feast | null = null;
     if (this.now && (this.now.feast !== due || this.day !== day)) {

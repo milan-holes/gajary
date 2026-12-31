@@ -2,7 +2,7 @@
 title: "Shooting range"
 type: place
 summary: "Strelnica Gajary by the wood in the east: where it is, what was measured from the air, what is invented, and how shooting there works."
-updated: 2026-12-29
+updated: 2026-12-31
 tracks: [src/world/ShootingRange.ts, src/gameplay/Range.ts, src/gameplay/RangeRules.ts, src/entities/Guns.ts, src/ui/Sights.ts, scripts/build_range.py, scripts/overture.py, scripts/gajary_overture_range.json, public/data/range.json]
 ---
 

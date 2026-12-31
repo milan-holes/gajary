@@ -28,3 +28,5 @@ All credits stand on the start screen (`.splash-credits` in `index.html`) and ha
 
 Read from the service on 2026-12-27: zoom 19 is a picture by GKU, NLC of 2020-08-22 with 0.25 m a pixel, good for ridges and outlines; up to zoom 18 it is Vantor of 2024-08-23, coarser, good for colours as they are now. Number 37 on Mládežnícka
 has got its red roof between the two. Compare both before calling a colour wrong.
+
+On 2026-12-31 neither Freemap nor the cadastre could be reached from the cloud session (not allowed by its network), so the [other places](../data/other-places.md) lack their data.

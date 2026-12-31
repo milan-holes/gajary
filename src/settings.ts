@@ -1,3 +1,4 @@
+import type { TownId } from './towns/Town';
 import { CHOICES, type WeatherChoice } from './gameplay/WeatherRules';
 import { tidySongs, type Song } from './audio/YouTube';
 import { tidyName } from './names';
@@ -50,8 +51,10 @@ export interface Settings extends Detail {
   hero: string;
   /** Name the player gave the character; may be empty. Leaves this browser only if the player goes online. */
   name: string;
-  /** Starting place chosen last (`SPAWNS` in places.ts). */
+  /** Starting place chosen last (`spawns` of the town). */
   spawn: string;
+  /** The place the player is in (src/towns). */
+  town: TownId;
   /** Radio station, 0 is off. */
   radio: number;
   /** Songs of the player's own station, and how loud they are, 0 … 1. */
@@ -197,7 +200,7 @@ function load(): Settings {
   const base: Settings = {
     ...PRESETS[guessPreset()], quality: 'auto', managed: '', lang: 'sk', langPicked: false, adaptive: true, touch: 'auto', sensitivity: 1, fps: false,
     missionBox: true, nightDrunks: false, camera: 'classic',
-    hero: 'driver', name: '', spawn: 'church', radio: 0, playlist: [], music: 0.6, day: 0, weather: 'auto', satellite: true, zoom: 1,
+    hero: 'driver', name: '', spawn: 'church', town: 'gajary', radio: 0, playlist: [], music: 0.6, day: 0, weather: 'auto', satellite: true, zoom: 1,
     online: false, pvp: true, analytics: 'ask', seenNews: '', bestRace: 0, bestAutocross: 0, bestLap: 0, bestJump: 0, bestBeer: 0, bestShots: '', duel: 0, house: false, flat: false, survey: false, surveyStreet: false, tags: '', mown: '',
     cash: 500, respect: 0, lastDeed: '', graves: '', snowmen: '', cuts: '', looks: '', duelEyes: false, muted: '', crowns: '', mission: 0, sweet: '', love: 0, pair: false, wooed: -1, run: -1, support: 0, pledges: '', mayor: -1, decree: '', paid: -1, bestFire: 0, bestSkate: 0, bestTrick: 0, aerials: '',
     pro: -1, season: -1, scores: '', trust: 0, drilled: -1, proGoals: 0, drankAt: -1000,

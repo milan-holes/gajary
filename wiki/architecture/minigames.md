@@ -2,7 +2,7 @@
 title: "Minigames, beer, gates and gossipers"
 type: architecture
 summary: "Last beer standing, Need for Tractor, autocross, drinking and blurred vision, gates that open, doorbells, and the old ladies on the benches."
-updated: 2026-12-30
+updated: 2026-12-31
 tracks: [src/gameplay/Activities.ts, src/gameplay/Beer.ts, src/gameplay/BeerRules.ts, src/gameplay/Drinking.ts, src/gameplay/Doorbells.ts, src/gameplay/Race.ts, src/gameplay/RaceRules.ts, src/entities/Gossips.ts, src/entities/GossipTales.ts, src/world/Gates.ts, src/ui/GamePanel.ts]
 ---
 
