@@ -1,0 +1,159 @@
+{
+ "name": "Malacky",
+ "bounds": [
+  5540,
+  1560,
+  8480,
+  5380
+ ],
+ "lines": [
+  {
+   "no": "260",
+   "from": "kostoliste",
+   "to": "",
+   "out": [
+    [
+     5540,
+     2505
+    ],
+    [
+     5950,
+     2554
+    ],
+    [
+     6420,
+     2880
+    ],
+    [
+     6690,
+     3090
+    ],
+    [
+     6888,
+     3211
+    ],
+    [
+     7068,
+     3382
+    ],
+    [
+     7286,
+     3766
+    ]
+   ],
+   "back": [
+    [
+     7286,
+     3766
+    ],
+    [
+     6690,
+     3087
+    ],
+    [
+     6420,
+     2880
+    ],
+    [
+     5955,
+     2550
+    ],
+    [
+     5540,
+     2505
+    ]
+   ]
+  },
+  {
+   "no": "240",
+   "from": "kostoliste",
+   "to": "",
+   "out": [
+    [
+     5540,
+     2505
+    ],
+    [
+     5950,
+     2554
+    ],
+    [
+     6420,
+     2880
+    ],
+    [
+     6690,
+     3090
+    ],
+    [
+     6888,
+     3211
+    ],
+    [
+     7068,
+     3382
+    ],
+    [
+     7286,
+     3766
+    ]
+   ],
+   "back": [
+    [
+     7286,
+     3766
+    ],
+    [
+     6690,
+     3087
+    ],
+    [
+     6420,
+     2880
+    ],
+    [
+     5955,
+     2550
+    ],
+    [
+     5540,
+     2505
+    ]
+   ]
+  }
+ ],
+ "notPlaces": [
+  "Azylové centrum Betánia",
+  "Chirurgické oddelenie",
+  "Invia Malacky",
+  "Tesco",
+  "TAM Autohof",
+  "Malacky - OC Malavia",
+  "Dr. Max",
+  "Studena kuchyna",
+  "Legalio",
+  "Eurowag",
+  "Pharmacy Harmony Malacky",
+  "Pharmacy at St. Severino",
+  "ELSAT Tv • Net • Cam",
+  "DBS Slovakia s.r.o.",
+  "Klubovňa",
+  "Srdiečko",
+  "Topcleanfix",
+  "DEICHMANN",
+  "Bufet Vierka"
+ ],
+ "unnamed": [
+  "28bfe0df09",
+  "375870414e",
+  "47d476f33d",
+  "64088f9d54",
+  "8dc68679d9",
+  "922b1297f5",
+  "95e77fa965",
+  "abadf4429d",
+  "b7db05168d",
+  "ce61fef90b",
+  "e11a1ffa36"
+ ]
+}
