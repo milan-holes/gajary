@@ -165,6 +165,8 @@ export interface Vehicle {
   spec: VehicleSpec;
   mesh: THREE.Group;
   bodyMat: THREE.MeshStandardMaterial;
+  /** Number plate. */
+  plate?: string;
   wheels: THREE.Object3D[];
   frontWheels: THREE.Object3D[];
   headlights: THREE.MeshBasicMaterial;
@@ -312,7 +314,7 @@ export interface DriveControls {
 /** The gates of the fire station look at Gráfova; seven metres of grass lie between: the engine stands along them. */
 const FIRE_PLACE = { x: 7.8, z: -58.9, yaw: 2.287 };
 /** Place of the bin lorry when nobody drives it. */
-const DEPOT = { x: 35.6, z: -50, yaw: -0.35 };
+export const DEPOT = { x: 35.6, z: -50, yaw: -0.35 };
 
 const STAND_LEAN = 0.13;
 const LEG_LEAN = -0.09;
@@ -515,30 +517,8 @@ export class VehicleSystem {
   }
 
   private spawnInitialVillageFleet(): void {
-    // 1. Hero parked cars right in central Gajary so players have immediate choices!
-    // On the parking place or driveway nearest to the church, the Kino, COOP Jednota, RAJA PNEU and Čermák
     const plan = planParkedFleet(this.world), taken = new Set<ParkedSpot>();
-    const choices: [VehicleKind, number, number, number, string][] = [
-      ['sport', -20, 38, 0xdc2626, 'MA-777GJ'], ['octavia', -54, 24, 0xcbd5e1, 'MA-420GJ'], ['felicia', -66, -12, 0xeab308, 'MA-102GA'],
-      ['octavia', 72, 81, 0x2563eb, 'MA-315GJ'], ['sport', 176, -214, 0xf97316, 'MA-999GJ'], ['felicia', 396, 200, 0x16a34a, 'MA-214GA'],
-    ];
-    for (const [kind, x, z, colour, plate] of choices) {
-      const near = plan.filter((p) => CAR_BODY[p.kind] && !taken.has(p)).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
-      if (!near) continue;
-      taken.add(near);
-      this.spawnVehicle(kind, near.x, near.z, near.yaw, colour, plate);
-    }
-    // In front of the red gates of the real fire station, ready to leave
-    this.spawnVehicle('firetruck', FIRE_PLACE.x, FIRE_PLACE.z, FIRE_PLACE.yaw, 0xc81e1e, 'MA-150HZ');
-    // The bin lorry; that it stands here is a guess, in reality it comes from outside
-    this.spawnVehicle('garbage', DEPOT.x, DEPOT.z, DEPOT.yaw, 0xffffff);
-    // Zetor Tractor near ŠK Gajary / agricultural edge & Obecný úrad
-    this.spawnVehicle('tractor', -99, -525, 0.65, TRACTOR_RED, 'MA-072ZT');
-    this.spawnVehicle('tractor', -385, -628, 0.9, TRACTOR_RED, 'MA-037ZT'); // Near WWII Bunker
-    // By the fields of FieldRules.ts
-    this.spawnVehicle('tractor', -340, -782, -1.4, TRACTOR_BLUE, 'MA-118ZT');
-    // The tank by the bunker: a wish of the user, there is none in the village
-    this.spawnVehicle('tank', -393, -634, 0.785, TANK_PAINT);
+    if (this.world.town.home) this.spawnHome(plan, taken);
 
     // Boats on the river, and the cars of the motor club beside its track
     this.world.moorings.forEach((m, i) => {
@@ -569,10 +549,10 @@ export class VehicleSystem {
       this.pose(v);
     }
 
-    // 2. AI Traffic cars cruising real Gajary streets!
+    // Traffic
     const { bounds } = this.world.mapData.meta, inside = ([x, z]: [number, number]) => x > bounds.minX && x < bounds.maxX && z > bounds.minZ && z < bounds.maxZ;
     this.net = new RoadNet(this.world.drivableRoads.filter((r) => r.name && r.width >= 4 && r.type !== 'track' && r.pts.every(inside)));
-    const busy = ['Hlavná', 'Levárska', 'Športová', 'Záhorácka', 'Skuteckého', 'Záhradná', 'Gagarinova'];
+    const { busy, cars } = this.world.town;
     const legs = this.net.legs(), long = (l: Leg) => Math.hypot(l.road.pts[l.seg + l.dir][0] - l.road.pts[l.seg][0], l.road.pts[l.seg + l.dir][1] - l.road.pts[l.seg][1]) > 14;
     /** On the right half of a piece of one of the busy streets, the `n`-th choice. */
     const enter = (n: number, name = busy[n % busy.length]) => {
@@ -585,7 +565,7 @@ export class VehicleSystem {
     const colors = [0x94a3b8, 0x1e3a8a, 0x991b1b, 0x065f46, 0xf8fafc, 0x334155, 0xd97706];
     const kinds: VehicleKind[] = ['octavia', 'felicia', 'suv', 'golf', 'van', 'tractor', 'fabia'];
 
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < cars; i++) {
       const at = enter(i);
       if (!at) break;
       const kind = kinds[i % kinds.length], colour = kind === 'tractor' ? (i < kinds.length ? TRACTOR_RED : TRACTOR_BLUE) : colors[i % colors.length];
@@ -593,16 +573,42 @@ export class VehicleSystem {
     }
 
     // Two green taxis among them: a wish of the user, and rare on purpose
-    for (const [i, name] of ['Hlavná', 'Levárska'].entries()) {
+    for (const [i, name] of busy.slice(0, 2).entries()) {
       const at = enter(i + 3, name);
       if (at) Object.assign(this.spawnVehicle('taxi', at.x, at.z, at.yaw, 0xf4f5f3, `MA-${801 + i}BT`), at.ai);
     }
 
-    // 3. Two Slovak POLÍCIA SR Patrol Cars patrolling Gajary!
-    for (const i of [0, 1]) {
+    // Patrol cars
+    for (let i = 0; i < Math.max(2, Math.round(cars / 7)); i++) {
       const at = enter(i + 9);
       if (at) Object.assign(this.spawnVehicle('police', at.x, at.z, at.yaw, 0xffffff, `MA-158P${i + 1}`), at.ai);
     }
+  }
+
+  /** What stands ready in Gajary: cars at the landmarks, fire engine, bin lorry, tractors and the tank. */
+  private spawnHome(plan: ParkedSpot[], taken: Set<ParkedSpot>): void {
+    // On the parking place or driveway nearest to the church, the Kino, COOP Jednota, RAJA PNEU and Čermák
+    const choices: [VehicleKind, number, number, number, string][] = [
+      ['sport', -20, 38, 0xdc2626, 'MA-777GJ'], ['octavia', -54, 24, 0xcbd5e1, 'MA-420GJ'], ['felicia', -66, -12, 0xeab308, 'MA-102GA'],
+      ['octavia', 72, 81, 0x2563eb, 'MA-315GJ'], ['sport', 176, -214, 0xf97316, 'MA-999GJ'], ['felicia', 396, 200, 0x16a34a, 'MA-214GA'],
+    ];
+    for (const [kind, x, z, colour, plate] of choices) {
+      const near = plan.filter((p) => CAR_BODY[p.kind] && !taken.has(p)).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
+      if (!near) continue;
+      taken.add(near);
+      this.spawnVehicle(kind, near.x, near.z, near.yaw, colour, plate);
+    }
+    // In front of the red gates of the real fire station, ready to leave
+    this.spawnVehicle('firetruck', FIRE_PLACE.x, FIRE_PLACE.z, FIRE_PLACE.yaw, 0xc81e1e, 'MA-150HZ');
+    // The bin lorry; that it stands here is a guess, in reality it comes from outside
+    this.spawnVehicle('garbage', DEPOT.x, DEPOT.z, DEPOT.yaw, 0xffffff);
+    // Zetor Tractor near ŠK Gajary / agricultural edge & Obecný úrad
+    this.spawnVehicle('tractor', -99, -525, 0.65, TRACTOR_RED, 'MA-072ZT');
+    this.spawnVehicle('tractor', -385, -628, 0.9, TRACTOR_RED, 'MA-037ZT'); // Near WWII Bunker
+    // By the fields of FieldRules.ts
+    this.spawnVehicle('tractor', -340, -782, -1.4, TRACTOR_BLUE, 'MA-118ZT');
+    // The tank by the bunker: a wish of the user, there is none in the village
+    this.spawnVehicle('tank', -393, -634, 0.785, TANK_PAINT);
   }
 
   /** Shift a parked vehicle until it touches no wall or fence, looking along its whole length. */
@@ -633,13 +639,17 @@ export class VehicleSystem {
     return v.leg.next;
   }
 
-  public spawnVehicle(
+  public spawnVehicle(kind: VehicleKind, x: number, z: number, yaw: number, colorHex: number, plateCode = 'MA-420GJ'): Vehicle {
+    return Object.assign(this.assemble(kind, x, z, yaw, colorHex, plateCode), { plate: plateCode });
+  }
+
+  private assemble(
     kind: VehicleKind,
     x: number,
     z: number,
     yaw: number,
     colorHex: number,
-    plateCode = 'MA-420GJ'
+    plateCode: string
   ): Vehicle {
     const spec = SPECS[kind];
     const root = new THREE.Group();

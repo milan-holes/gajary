@@ -100,8 +100,8 @@ export class Shopping {
       let body = this.clerks.get(shop);
       if (!near && !body) continue;
       if (!body) {
-        const look = villagerLook(shop.id === 'butcher' ? 72 : shop.id === 'coop' ? 81 : 87);
-        body = new Humanoid(shop.id === 'butcher'
+        const look = villagerLook(shop.id === 'butcher' ? 72 : shop.id === 'coop' ? 81 : 87 + (this.world.town.home ? 0 : this.world.shops.indexOf(shop) * 4));
+        body = new Humanoid(shop.look ? { ...look, ...shop.look } : shop.id === 'butcher'
           ? { ...look, build: 'm', girth: 1.2, top: 0xf2f2ee, accent: 0xc4232b, hairStyle: 'cap', sleeves: 'short', lower: 'trousers' }
           : { ...look, build: 'f', hairStyle: 'bun', beard: false, top: 0xc82829, accent: 0xf2f2ee, sleeves: 'short', lower: 'trousers' });
         body.root.position.set(shop.clerk.x, shop.clerk.y, shop.clerk.z);

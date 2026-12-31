@@ -4,7 +4,7 @@ import { MENU, morning } from '../../src/gameplay/BarRules';
 import { Drinking, FLOORED, TIPSY } from '../../src/gameplay/Drinking';
 import { STATIONS, long, onAir } from '../../src/gameplay/Shows';
 import { alongBench } from '../../src/entities/Drunks';
-import { BLACKOUT_BENCH, TRAVEL } from '../../src/places';
+import { BLACKOUT_BENCH, TRAVEL } from '../../src/towns/gajary';
 import { BLOCK } from '../../src/world/Flat';
 import { ENTERABLE } from '../../src/world/Interiors';
 import { map, reachable, village } from './map';

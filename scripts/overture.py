@@ -1,5 +1,5 @@
 """
-Pieces of OpenStreetMap by way of Overture Maps, for ground around the village map. Shared by build_morava.py and build_range.py; nothing in here is particular to
+Pieces of OpenStreetMap by way of Overture Maps, for ground around the village map. Shared by build_morava.py, build_range.py and build_place.py; nothing in here is particular to
 Gajary but the point the metres are counted from.
 """
 
@@ -17,24 +17,34 @@ RELEASE = "2026-12-16.0"
 LAT0, LON0, COS, K = 48.46667, 16.92399, 0.66305562, 111320.0
 
 
-def extract(bounds, path):
+def reader(bounds):
+    """`rows(theme, kind)`: every record of one layer that touches the bounds, with its shape in the metres of the game.
+
+    OVERTURE_DIR may name a folder with copies of the layers (`<kind>.parquet`), so that several places need only one download."""
     import pyarrow.compute as pc
     import pyarrow.dataset as ds
     import pyarrow.fs as fs
 
-    s3 = fs.S3FileSystem(anonymous=True, region="us-west-2", proxy_options=os.environ.get("HTTPS_PROXY") or None, tls_ca_file_path=os.environ.get("SSL_CERT_FILE"))
+    local = os.environ.get("OVERTURE_DIR")
+    s3 = None if local else fs.S3FileSystem(anonymous=True, region="us-west-2", proxy_options=os.environ.get("HTTPS_PROXY") or None, tls_ca_file_path=os.environ.get("SSL_CERT_FILE"))
     lon = lambda x: LON0 + x / (K * COS)
     lat = lambda z: LAT0 - z / K
-    w, n, e, s = bounds.buffer(150).bounds
-    area, out = box(w, n, e, s), {"release": RELEASE}
+    w, n, e, s = bounds.bounds
+    area = box(w, n, e, s)
 
     def rows(theme, kind):
         f = lambda k: pc.field("bbox", k)
-        data = ds.dataset(f"overturemaps-us-west-2/release/{RELEASE}/theme={theme}/type={kind}/", filesystem=s3)
+        data = ds.dataset(f"{local}/{kind}.parquet") if local else ds.dataset(f"overturemaps-us-west-2/release/{RELEASE}/theme={theme}/type={kind}/", filesystem=s3)
         for r in data.to_table(filter=(f("xmin") < lon(e)) & (f("xmax") > lon(w)) & (f("ymin") < lat(n)) & (f("ymax") > lat(s))).to_pylist():
             g = affine_transform(shapely.from_wkb(r["geometry"]), [K * COS, 0, 0, -K, -LON0 * K * COS, LAT0 * K]).intersection(area)
             if not g.is_empty:
                 yield r, g
+
+    return rows
+
+
+def extract(bounds, path):
+    rows, out = reader(bounds.buffer(150)), {"release": RELEASE}
 
     def item(r, g, **more):
         src = (r.get("sources") or [{}])[0].get("record_id") or ""

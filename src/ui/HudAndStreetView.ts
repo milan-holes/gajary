@@ -352,7 +352,8 @@ export class HudAndStreetView {
     allVehicles: Vehicle[];
     mission: MissionDef | null;
     /** The mission that can be started now. */
-    offer: { mission: MissionDef; no: number; of: number };
+    /** The mission one could start; `null` in places without any. */
+    offer: { mission: MissionDef; no: number; of: number } | null;
     missionStep: MissionStep | null;
     missionTimeLeft: number;
     interactionPrompt: string | null;
@@ -416,8 +417,9 @@ export class HudAndStreetView {
     this.text('zone-name', opts.zone);
 
     // Mission panel, or only a button in its place
-    this.toggle('mission-box', !settings.missionBox);
-    this.toggle('btn-show-mission', settings.missionBox);
+    const none = !opts.mission && !opts.offer;
+    this.toggle('mission-box', !settings.missionBox || none);
+    this.toggle('btn-show-mission', settings.missionBox || none);
     this.toggle('btn-start-mission', Boolean(opts.mission));
     this.toggle('btn-stop-mission', !opts.mission);
     if (opts.mission && opts.missionStep) {
@@ -432,7 +434,7 @@ export class HudAndStreetView {
         const left = Math.max(0, Math.floor(opts.missionTimeLeft));
         this.text('mission-timer', `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`);
       }
-    } else {
+    } else if (opts.offer) {
       const { mission, no, of } = opts.offer;
       this.text('btn-show-mission', '{target}');
       this.text('mission-tag', tr('Voľná jazda', 'Free roam'));

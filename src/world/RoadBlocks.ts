@@ -2,11 +2,14 @@ import type { GajaryMapData, RoadData } from '../types';
 import type { AddWall } from './Fences';
 import type { Kit } from './Kit';
 import { insideWorld, within } from './Bounds';
+import type { Link } from '../towns/Town';
 
 type Pt = [number, number];
 
 /** Police roadblock where a road leaves the map. */
 export interface RoadBlock {
+  /** The road goes on into the next place: no barrier, only a board. */
+  link?: Link;
   x: number;
   z: number;
   /** Direction from the barrier back into the village. */
@@ -24,7 +27,7 @@ export const SETBACK = 13;
 const rank = (r: RoadData): 0 | 1 | 2 => (r.name || ['primary', 'secondary', 'tertiary', 'residential', 'unclassified'].includes(r.type) ? 2 : ['asphalt', 'concrete', 'concrete:plates'].includes(r.surface) ? 1 : 0);
 
 /** Every place where a drivable road crosses the edge of the map, seen from the map data alone. */
-export function planRoadBlocks(map: Pick<GajaryMapData, 'roads' | 'meta'>): RoadBlock[] {
+export function planRoadBlocks(map: Pick<GajaryMapData, 'roads' | 'meta'>, links: Link[] = []): RoadBlock[] {
   const inside = ([x, z]: Pt) => insideWorld(map.meta, x, z);
   const found: RoadBlock[] = [];
   const roads = map.roads.filter((r) => r.drivable).sort((p, q) => rank(q) - rank(p));
@@ -53,6 +56,11 @@ export function planRoadBlocks(map: Pick<GajaryMapData, 'roads' | 'meta'>): Road
     const yaw = Math.atan2(at[0] - from[0], at[1] - from[1]);
     // Out in the fields a barrier will do, except on the main roads
     const size = within(map.meta.bounds, a[0], a[1]) || /primary|secondary|tertiary/.test(road.type) ? rank(road) : 0;
+    const link = size === 2 ? links.find((l) => Math.hypot(l.x - at[0], l.z - at[1]) < 60) : undefined;
+    if (link) {
+      found.push({ link, x: at[0], z: at[1], yaw, width: road.width, size, cars: [], officers: [] });
+      continue;
+    }
     const place = (u: number, v: number, turn: number) => ({ x: at[0] + Math.cos(yaw) * u + Math.sin(yaw) * v, z: at[1] - Math.sin(yaw) * u + Math.cos(yaw) * v, yaw: yaw + turn });
     found.push({
       x: at[0], z: at[1], yaw, width: road.width, size,

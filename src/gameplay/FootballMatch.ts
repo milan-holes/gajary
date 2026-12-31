@@ -72,7 +72,7 @@ const TACKLE = 0.3;
 const TUMBLE = 1.7, PARTY_TIME = 5.5;
 
 /** Where the player signs up: by the touchline on the side of the stand. */
-export const SIGN_UP = fromPitch(8, -28.4);
+export const signUp = (): { x: number; z: number } => fromPitch(8, 2.6 - PITCH.halfWidth);
 
 /** A real opponent from the league, in colours of its own. */
 export interface Rival { name: string; kit: Partial<Look>; strength: number }
@@ -107,12 +107,13 @@ export class FootballMatch {
   constructor(private readonly ball: Football, private readonly on: MatchEvents) {
     this.ring = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.07, 6, 36), new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.85 }));
     this.ring.rotation.x = Math.PI / 2;
-    this.ring.position.set(SIGN_UP.x, 0.14, SIGN_UP.z);
+    const { x, z } = signUp();
+    this.ring.position.set(x, 0.14, z);
     this.group.add(this.ring);
   }
 
   public nearSignUp(x: number, z: number): boolean {
-    return !this.running && Math.hypot(x - SIGN_UP.x, z - SIGN_UP.z) < 3;
+    return !this.running && Math.hypot(x - this.ring.position.x, z - this.ring.position.z) < 3;
   }
 
   /** Club that plays against us in the league; `null` for the nameless guests. */

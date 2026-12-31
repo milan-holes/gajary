@@ -2,7 +2,7 @@
 title: "Rendering and performance"
 type: architecture
 summary: "Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls."
-updated: 2026-12-30
+updated: 2026-12-31
 tracks: [src/world/Trees.ts, src/world/StaticScene.ts, src/world/SatelliteGround.ts, src/world/DayNight.ts, src/world/LightShader.ts, src/settings.ts, src/Pace.ts]
 ---
 
@@ -57,7 +57,7 @@ The user reported on 2026-12-29 that moving stutters and that the game takes mor
 
 - **People** were built in the very frame in which they came near, up to 180 ms. `buildPeople` makes them in a queue with 3 ms a frame, at most 40 keep the detailed shape, and their data take half the room (`pack`). Whoever needs a person at once passes `setDetail(near, true)`.
 - **Painted textures** (signs, façades) stayed in memory as canvases, 223 MB. `StaticScene.hangUp` sends them to the card while loading and shrinks the canvas; it cannot be painted again afterwards.
-- **Baking** grouped growing lists of numbers and kept its sources. Now typed arrays that grow, one shared scratch sheet, and `clearAway` lets go of each source as soon as it is baked.
+- **Baking** grouped growing lists of numbers and kept its sources. Now typed arrays that grow, one shared scratch sheet, and `clearAway` lets go of each source as soon as it is baked; the unbaked village is taken apart too, because one sign held by a room kept all of it.
 - **The aerial photo** has 16 instead of 32 bits a pixel (RGB565, sRGB decoded in the shader). Compared by eye: no steps to be seen.
 - three.js asked after each new shader whether it was all right, which makes the browser wait; only the development server still does.
 
@@ -98,4 +98,4 @@ High at the church: 844 / 785 (four directions). Memory of the page fell from 22
   Clouds, snow and shorter winter days are laid over it, see [weather](weather.md). `skip` (key T) always stops shortly after midnight too, for the [kľakanica](winter-and-night.md#the-kľakanica) and the drunks.
   `indoors` switches to warm, brighter light, because rooms were too dark at night.
 
-The aerial photo of the village is fetched at once; that of the land by the [Morava](../places/morava.md) and the [shooting range](../places/shooting-range.md) (the range itself at 18) at zoom 17 and only when the eye comes near (`SatelliteGround.near`).
+In a place larger than 6 km² ([Malacky](places-and-travel.md#size)) the aerial photo is coarse (zoom 16) everywhere and fine only near the player. The aerial photo of the village is fetched at once; that of the land by the [Morava](../places/morava.md) and the [shooting range](../places/shooting-range.md) (the range itself at 18) at zoom 17 and only when the eye comes near (`SatelliteGround.near`).

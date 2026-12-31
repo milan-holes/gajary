@@ -224,6 +224,8 @@ export class PlayerAndPeds {
   /** A short scene that moves and poses the player by itself (gameplay/Carjack.ts); ends when it returns false. */
   public scene: ((dt: number, body: Humanoid) => boolean) | null = null;
   public solid: ((x: number, z: number, r: number) => Contact | null) | null = null;
+  /** The same for a train, which is no vehicle one could take. */
+  public barred: ((x: number, z: number, r: number) => { x: number; z: number; nx: number; nz: number } | null) | null = null;
   /** Seized by an officer: nothing can be done any more but walk along. */
   private captive: { by: Pedestrian; t: number; yaw: number; car: { x: number; z: number } | null; at: [number, number]; told: boolean } | null = null;
   /** Fist or foot has arrived; also told when it hit nobody. */
@@ -340,19 +342,7 @@ export class PlayerAndPeds {
 
   /** Bring the number of villagers up to the setting; the surplus just stays hidden. */
   public spawnVillagers(): void {
-    // Spawn lively Gajary locals around real landmarks: Kostol, Pizzeria Kino, COOP Jednota, Spoločenský dom, ŠK Gajary, pubs!
-    const hubs = [
-      { x: -16, z: 32 },   // Kostol / Hlavná
-      { x: -64, z: -16 },  // Pizzeria Kino
-      { x: 96, z: 72 },    // COOP Jednota
-      { x: 76, z: 112 },   // Pošta / Obecný úrad
-      { x: 86, z: -20 },   // Spoločenský dom / Fontána
-      { x: 16, z: -42 },   // DHZO Gajary
-      { x: -34, z: -603 }, // Na Riadku in front of ŠK Gajary; the ground itself belongs to the footballers
-      { x: 385, z: 197 },  // Pohostinstvo Čermák
-      { x: -390, z: -380 },// Pohostinstvo Fabiš
-      { x: 188, z: -220 }, // RAJA PNEU / Levárska
-    ];
+    const { hubs } = this.world.town;
 
     for (let i = this.peds.length; i < settings.people; i++) {
       const hub = hubs[i % hubs.length];
@@ -1113,7 +1103,7 @@ export class PlayerAndPeds {
     // A touch stick pushed half way means a stroll
     const speed = this.carrying === 'cutter' ? (sprint ? 3.6 : 2.2) * Math.min(1, len) : (swimming ? (sprint ? 2.9 : 1.7) : this.depth > 0.3 ? (sprint ? 4 : 2.6) : sprint ? (this.dribbling ? 8.6 : 10.5) : 5.6) * Math.min(1, len);
 
-    const onIce = this.skates !== null && state.y < 0.6 && this.world.lakes.icy(state.x, state.z) !== null;
+    const onIce = this.skates !== null && state.y < 0.6 && this.world.icy(state.x, state.z);
     if (!onIce) this.drift = { x: 0, z: 0 };
     if (onIce) this.skate(dt, len > 0.05 ? cameraYaw + Math.atan2(moveX, moveZ) : null, (sprint ? SKATE.fast : SKATE.easy) * Math.min(1, len) * (this.dribbling ? 0.88 : 1));
     else if (len > 0.05) {
@@ -1141,7 +1131,7 @@ export class PlayerAndPeds {
     if (this.faceCamera) state.yaw = cameraYaw;
 
     // Cars are solid
-    const off = this.solid?.(state.x, state.z, 0.36);
+    const off = (this.solid?.(state.x, state.z, 0.36) ?? this.barred?.(state.x, state.z, 0.36));
     if (off) {
       const to = this.world.resolveCircleCollision(off.x, off.z, 0.36, Math.max(0, state.y), this.depth > 0 ? 'in' : 'enter');
       [state.x, state.z] = [to.x, to.z];

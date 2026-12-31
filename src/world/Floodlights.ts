@@ -4,12 +4,12 @@ import type { Place } from './Kit';
 import { PITCH } from './Stadium';
 
 /** Four masts at the corners of the pitch, from its middle: metres across and along. A wish of the user (2026-12-29); that the ground has them is not known, so places and height are a guess. */
-const MASTS: [number, number][] = [[-35.4, -40], [-35.4, 40], [34.2, -40], [34.2, 40]];
+const masts = (): [number, number][] => [-40, 40].flatMap((v): [number, number][] => [[-PITCH.halfWidth - 4.4, v], [PITCH.halfWidth + 3.2, v]]);
 const HEIGHT = 15.5;
 
 export function buildMasts(rail: Place, addWall: AddWall): THREE.Object3D {
   const group = new THREE.Group(), glass = new THREE.BoxGeometry(0.5, 0.36, 0.05), lenses: THREE.Matrix4[] = [];
-  for (const [u, v] of MASTS) {
+  for (const [u, v] of masts()) {
     rail.cyl(0.13, 0.2, HEIGHT, u, 0, v, 0x8f969b, 8).box(0.7, 0.35, 0.7, u, 0, v, 0xaaa79f);
     const s = -Math.sign(u), turn = Math.atan2(-u, -v);
     for (const row of [0, 1]) {
@@ -40,7 +40,7 @@ const GLOW = new THREE.SpriteMaterial({ color: 0xfff4d8, transparent: true, opac
 /** The shine round the lamps; not part of the village, whose parts are melted together. */
 export function glows(): THREE.Object3D {
   const group = new THREE.Group(), s = Math.sin(PITCH.yaw), c = Math.cos(PITCH.yaw);
-  for (const [u, v] of MASTS) {
+  for (const [u, v] of masts()) {
     const g = new THREE.Sprite(GLOW);
     g.position.set(PITCH.x + u * c + v * s, HEIGHT, PITCH.z - u * s + v * c);
     g.scale.setScalar(11);

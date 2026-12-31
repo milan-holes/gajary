@@ -2,7 +2,7 @@
 title: "Ice, daily life and the kľakanica"
 type: architecture
 summary: "Frozen ponds with skating and hockey, anglers, school children, people with a bottle at night, and the kľakanica: when each is there, where, and what is invented."
-updated: 2026-12-30
+updated: 2026-12-31
 tracks: [src/world/Ice.ts, src/gameplay/Winter.ts, src/gameplay/Hockey.ts, src/gameplay/HockeyRules.ts, src/entities/Skaters.ts, src/gameplay/Klakanica.ts, src/gameplay/daily/*.ts]
 ---
 
@@ -15,13 +15,15 @@ All of it is a wish of the user of 2026-12-27. That these things happen at the p
 `GajaryWorld.setSeason` freezes the ponds in winter, also when the player fixes the [weather](weather.md) to snow (`Lakes.frozen`). Still waters bear people and cars: depth 0, no fishing, no swimming, no ducks and fish. The
 Morava and the canal of Zohor flow on (`Lakes.still`). The sheet lies 4 cm above the water so that it covers the floating leaves (`ICE`); it is built the first time it is needed.
 
-- **Skating:** F within 3.5 m of the bank puts skates on, and takes them off there. `glide` makes the speed follow the legs slowly: 7.6 m/s at ease, 11.5 with Shift, and about a second and a half to come to rest. Off the ice the skates are gone.
+- **Skating:** F within 3.5 m of the bank puts skates on, and takes them off there. `glide` makes the speed follow the legs slowly: 7.6 m/s at ease, 11.5 with Shift, and about a second and a half to come to rest. Off the ice the skates are gone. In the [sports arena of Malacky](../places/malacky.md) the same works all year (`indoor` rink).
 - **Hockey:** a rink of 38 by 18 m on Habán and one of 40 by 20 m on Špek (`RINKS`), where the ponds are widest; both are smaller than a real one. F on the rink starts a game of 2½ minutes, four against four with keepers. Space
   shoots, harder the longer it is held, Q passes, X gives up. A win pays €200, a draw €80, each own goal €20. By day the teams play on their own while nobody takes part.
 - `HockeyRules.ts` draws nothing. Places are `along` and `across` the rink. The puck counts only through the front of the goal, and nobody can carry it in (`keepOut`). A try at somebody else's puck succeeds four times in ten.
 - Whoever is asked first gets the puck when two reach for it, so `Hockey.play` turns the order round every frame. Without that the home team had it twenty times as often.
 
 ## Daily life
+
+In the other places `Daily` opens one `PlaceScene` for each [venue](places-and-travel.md) instead of everything below.
 
 `DailyScene` is a [feast](../places/traditions.md) scene without a feast: people exist only while the player is near, can be fought with, run and come back. `Daily` opens and closes the scenes by the clock, never within 60 m of the
 player unless the clock itself has jumped.

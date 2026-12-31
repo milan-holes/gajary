@@ -97,6 +97,8 @@ export class StaticScene {
     }
     this.flush();
     this.clearAway(source);
+    // Rooms keep a link to their signs, and each sign one to everything it was built with: 50 MB in Malacky
+    source.clear();
     // Nothing here moves as a whole: otherwise three.js reckons the place of every wall anew in every frame
     this.group.updateMatrixWorld(true);
     this.group.matrixAutoUpdate = false;

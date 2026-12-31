@@ -60,6 +60,8 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | [Reputation, courting, election](architecture/reputation.md) | Invented | | Nothing to do with real people or the real mayor |
 | [Lunch, lessons, mass, snowmen, ambulance](places/village-days.md) | Invented | Wishes of the user | Hour of the mass, menu and prices are a **guess** |
 | [FUČO Barber Studio](places/village-days.md#fučo-barber-studio) | Name, doors, windows, colours, roofs: pictures of July 2026 from the user; width and ridge: orthophoto | Heights ± 0.4 m | Inside, prices and hours are a **guess** |
+| [Kostolište, Jakubov, Malacky](data/other-places.md): outlines, ridges, plots, streets, numbers, stops, tracks | Measured | Lidar and cadastre of ÚGKK SR, Overture Maps, December 2026 | Eaves and gates estimated; walls, windows and kinds of fence a **guess** |
+| [Trains](architecture/railway.md) | Tracks measured, trains **invented** | OpenStreetMap | Timetable, livery and speed are ours |
 | Police roadblocks, drunks, match | Invented | Part of the game | |
 | Kits of the footballers | Observed, shorts by wish | Photographs of the club, 2019 | Real shorts were black |
 | [League](architecture/football-career.md): clubs and real table | Measured | Futbalnet, asked hourly | Colours and strength of the clubs are a guess, results of the player's season invented |

@@ -2,7 +2,7 @@
 title: "People, missions, football, sound"
 type: architecture
 summary: "Player's character and name, villagers, joggers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and sound with the own playlist."
-updated: 2026-12-30
+updated: 2026-12-31
 tracks: [src/audio/YouTube.ts, src/ui/Playlist.ts, src/entities/Climbing.ts, src/entities/Stunts.ts, src/entities/Characters.ts, src/entities/Runners.ts, src/entities/Gestures.ts, src/entities/Face.ts, src/entities/Personality.ts, src/entities/Manners.ts, src/gameplay/Greetings.ts, src/entities/Humanoid.ts, src/entities/Ape.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts, src/entities/Drunks.ts, src/gameplay/Fight.ts, src/gameplay/Police.ts, src/entities/Impact.ts, src/gameplay/FootballMatch.ts, src/gameplay/MatchRules.ts, src/ui/Speech.ts]
 ---
 
@@ -61,7 +61,7 @@ or the fist button strikes, L, the right button or the boot kicks. The rules are
 
 1. Within 15 m, or 60 m when the car is stuck, two officers get out and run at 7 m/s: faster than jogging, slower than a sprint. They climb fences and go round cars and houses.
 2. From a car that stands still they pull the player out after 1.1 seconds.
-3. At arm's length one seizes the player: turned round, hands behind the back, handcuffs after 1.35 s, led to the car, fine of up to €150 after 5 s (`ARREST`).
+3. At arm's length one seizes the player, unless they sit in a [train](railway.md) or kneel at [confession](../places/village-days.md#confession): turned round, hands behind the back, handcuffs after 1.35 s, led to the car, fine of up to €150 after 5 s (`ARREST`).
 
 Once nobody is wanted any more, a crew still braking stays in the car (until 2026-12-29 they got out and shouted).
 
@@ -103,13 +103,13 @@ with it (`missionStars` in `main.ts`), stars the player earned stay.
 A new mission needs its English text and checkpoints on open ground; [a test](../guides/testing.md) checks that each can be reached.
 
 Service zones (in `GajaryWorld`): RAJA PNEU and Autoservis Čermák repair the car and lose the police, Lekáreň Harmónia and the
-health centre restore health. Ten packages are hidden in the village.
+health centre restore health. In the [other places](places-and-travel.md) there are two more kinds: `fuel` (€20, the car is whole again) and `wash` (€8, dents out). Ten packages are hidden in the village.
 
 ## Football
 
 `Football` is made once per pitch (`Pitch`): one ball at the stadium, one on the [small pitch by the school](../places/school.md#sport). The nearer one counts as `game.football`.
 
-`Football` is a ball on the real [pitch](../places/stadium.md); goals are counted. Since 2026-12-27 it is **carried**, because the user found that one only pushed it: within 1.15 m the feet take it (`held`), it runs half a metre to a
+`Football` is a ball on the real [pitch](../places/stadium.md); goals are counted. Malacky, Kostolište and Jakubov have a pitch of their own: `useGround` moves `PITCH` there before anything is built, and `town.club` is the name on the board. Since 2026-12-27 it is **carried**, because the user found that one only pushed it: within 1.15 m the feet take it (`held`), it runs half a metre to a
 metre ahead, swings round the player in a turn, and is lost beyond 2.3 m. With the ball one sprints at 8.6 m/s instead of 10.5. Space shoots where one looks, harder the longer it is held (`shotAfter`, full after 0.85 s, shown as a bar), Q
 passes, L or the right mouse button lobs. Vehicles still push it.
 

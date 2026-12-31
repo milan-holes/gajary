@@ -121,6 +121,16 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - When you report what differs from reality, the form can show Street View aimed at the house, and floors, roof or colours are picked with a few taps.
 - The spray cans have a new tag: GAJARANE.
 - Trees have leaves, boughs and bark, turn yellow in autumn and are bare in winter.
+- Three new places: Kostolište, Jakubov and the town of Malacky, with streets, houses, churches, the synagogue, the château and the station after maps and the aerial photograph
+- Bus 260 really goes through Kostolište to Malacky, and line 240 comes from Jakubov; you can also go by car, on foot or over the big map
+- Trains run in Malacky: board at the station for €2, and stay off the tracks
+- Choose on the start screen which place you start in
+- Houses in Kostolište, Jakubov and Malacky have heights and roofs from the state laser survey, gardens have fences after the land register, and the synagogue, churches and blocks of flats have their real height
+- In Malacky you can enter Malina, the sports arena, the hospital, the station, Billa, Lidl, Hotel Atrium, the police and shops by Malavia: swim, play hockey all year, sleep in the hotel or in a cell
+- Five petrol stations in Malacky stand where they really are: fill up, wash the car and have a baguette
+- In Kostolište you can milk a cow at Jakos, eat at Pizzeria Žaba and enter St Martin's church
+- In Jakubov the primary school with its gym and the church of St Philip and St James are open
+- You can play football at the grounds of Malacky, Kostolište and Jakubov too, with stands and clubhouses
 
 ### Fixed and improved
 
@@ -159,6 +169,9 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Hens are no longer heard all over the village, only when you stand near them.
 - The torch shines where your character faces instead of following the camera.
 - The yard of the block of flats by the church has lost its made-up fences: there are parking spaces and cars instead.
+- The police no longer lead you away in the middle of a confession
+- Street name plates take up far less memory on the graphics card
+- Malina in Malacky is a sports hall, not a culture centre
 
 ## 1.1.0 (2026-12-25)
 

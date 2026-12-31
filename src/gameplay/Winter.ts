@@ -8,7 +8,7 @@ import { touchOn } from '../settings';
 import type { PanelState } from '../ui/GamePanel';
 import type { Hint } from '../ui/Icons';
 import type { GajaryWorld } from '../world/GajaryWorld';
-import { RINKS, fromRink, onRink } from '../world/Ice';
+import { fromRink, onRink } from '../world/Ice';
 import { Hockey } from './Hockey';
 import { DRAW, shotSpeed } from './HockeyRules';
 
@@ -35,20 +35,20 @@ export class Winter {
   private drawn: number | null = null;
 
   constructor(private readonly world: GajaryWorld, private readonly peds: PlayerAndPeds, private readonly host: WinterHost) {
-    this.games = RINKS.map((r) => new Hockey(r, {
+    this.games = world.rinks.map((r) => new Hockey(r, {
       hit: () => this.near(r.x, r.z) && host.sound('hit'),
       whistle: () => this.near(r.x, r.z) && host.sound('whistle'),
       goal: (team, [home, guests], playing) => {
         if (!playing) return;
         if (team === 0) host.earn(20);
-        host.banner(team === 0 ? tr('GÓÓÓL!', 'GOAL!') : tr('GÓL HOSTÍ', 'GOAL FOR THE GUESTS'), `Gajary ${home} : ${guests} ${tr('Hostia', 'Guests')}${team === 0 ? ' • + €20' : ''}`, 2200);
+        host.banner(team === 0 ? tr('GÓÓÓL!', 'GOAL!') : tr('GÓL HOSTÍ', 'GOAL FOR THE GUESTS'), `${this.world.town.name} ${home} : ${guests} ${tr('Hostia', 'Guests')}${team === 0 ? ' • + €20' : ''}`, 2200);
       },
       end: (home, guests, euros) => {
         this.leave();
         host.earn(euros);
         host.track('hockey_end', { home, guests });
         if (home > guests) host.sound('done');
-        host.banner(home > guests ? tr('VÍŤAZSTVO!', 'VICTORY!') : home === guests ? tr('REMÍZA', 'A DRAW') : tr('PREHRA', 'DEFEAT'), `Gajary ${home} : ${guests} ${tr('Hostia', 'Guests')}${euros ? ` • + €${euros}` : ''}`, 4200);
+        host.banner(home > guests ? tr('VÍŤAZSTVO!', 'VICTORY!') : home === guests ? tr('REMÍZA', 'A DRAW') : tr('PREHRA', 'DEFEAT'), `${this.world.town.name} ${home} : ${guests} ${tr('Hostia', 'Guests')}${euros ? ` • + €${euros}` : ''}`, 4200);
       },
     }));
     this.group.add(...this.games.map((g) => g.group));
@@ -83,6 +83,7 @@ export class Winter {
   /** On the ice, or close enough to sit down and change shoes. */
   private byIce(x: number, z: number): boolean {
     const { lakes } = this.world;
+    if (this.world.hallAt(x, z, BANK)) return true;
     if (!lakes.frozen) return false;
     if (lakes.icy(x, z)) return true;
     const b = lakes.bank(x, z);
@@ -117,7 +118,7 @@ export class Winter {
     this.peds.figure.root.add(this.stick);
     this.peds.skates = { armed: true };
     this.host.track('hockey_start');
-    this.host.banner(`${tr('HOKEJ', 'HOCKEY')} GAJARY – ${tr('HOSTIA', 'GUESTS')}`, touchOn() ? tr('Drž skok = tvrdšia strela, päsť = prihrávka.', 'Hold jump = harder shot, fist = pass.') : tr('[Space] strela (drž = tvrdšia), [Q] prihrávka, [Shift] rýchlejšie, [X] koniec.', '[Space] shoot (hold = harder), [Q] pass, [Shift] faster, [X] give up.'), 4200);
+    this.host.banner(`${tr('HOKEJ', 'HOCKEY')} ${this.world.town.name.toUpperCase()} – ${tr('HOSTIA', 'GUESTS')}`, touchOn() ? tr('Drž skok = tvrdšia strela, päsť = prihrávka.', 'Hold jump = harder shot, fist = pass.') : tr('[Space] strela (drž = tvrdšia), [Q] prihrávka, [Shift] rýchlejšie, [X] koniec.', '[Space] shoot (hold = harder), [Q] pass, [Shift] faster, [X] give up.'), 4200);
     return true;
   }
 
@@ -169,9 +170,9 @@ export class Winter {
 
   /** `hour`: by day others play there; `foot`: the player is on their feet and not in a vehicle. */
   public update(dt: number, me: { x: number; z: number; yaw: number }, hour: number, foot: boolean): void {
-    const { frozen } = this.world.lakes;
-    if (this.skating && (!frozen || !foot || !this.byIce(me.x, me.z))) {
-      const quiet = !frozen || !foot;
+    const { frozen } = this.world.lakes, ice = frozen || this.world.hallAt(me.x, me.z, BANK) !== null;
+    if (this.skating && (!ice || !foot || !this.byIce(me.x, me.z))) {
+      const quiet = !ice || !foot;
       if (this.game) this.leave();
       this.takeOff();
       if (!quiet) this.host.banner(tr('KORČULE DOLE', 'SKATES OFF'), tr(`${gendered('Zišiel', 'Zišla')} si z ľadu`, 'You left the ice'), 1500);
@@ -189,7 +190,7 @@ export class Winter {
       this.host.banner(tr('ZÁPAS UKONČENÝ', 'MATCH ABANDONED'), tr('Zahrať si môžeš kedykoľvek znova', 'You can play again any time'), 2200);
     }
     for (const g of this.games) {
-      const seen = frozen && (g.running || (hour > 8 && hour < 20 && Math.hypot(me.x - g.rink.x, me.z - g.rink.z) < 150));
+      const seen = (frozen || g.rink.indoor === true) && (g.running || (hour > 8 && hour < 20 && Math.hypot(me.x - g.rink.x, me.z - g.rink.z) < 150));
       g.show(seen);
       g.update(dt, me, foot);
     }
@@ -204,7 +205,7 @@ export class Winter {
     if (!g) return null;
     const left = Math.max(0, Math.ceil(g.left)), n = this.drawn === null ? 0 : Math.round(Math.min(1, this.drawn / DRAW) * 10);
     return {
-      title: `Gajary ${g.score[0]} : ${g.score[1]} ${tr('Hostia', 'Guests')}`, line: this.drawn === null ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '▰'.repeat(n) + '▱'.repeat(10 - n),
+      title: `${this.world.town.name} ${g.score[0]} : ${g.score[1]} ${tr('Hostia', 'Guests')}`, line: this.drawn === null ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '▰'.repeat(n) + '▱'.repeat(10 - n),
       note: g.held ? (touchOn() ? tr('Drž skok a pusti: strela', 'Hold jump and let go: shot') : tr('[Space] strela • [Q] prihrávka', '[Space] shoot • [Q] pass')) : tr('Vezmi si puk', 'Get the puck'),
     };
   }

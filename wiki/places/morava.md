@@ -2,7 +2,7 @@
 title: "River Morava and the autocross"
 type: place
 summary: "The land west of the village: river, embankment, harbour with boathouses and boats, cabins, and the autocross track; what is measured and what is invented."
-updated: 2026-12-27
+updated: 2026-12-31
 tracks: [src/world/Morava.ts, src/world/Autocross.ts, src/world/Relief.ts, src/world/Bounds.ts, src/entities/Boats.ts, src/entities/Racers.ts, scripts/build_morava.py, public/data/morava.json]
 ---
 
@@ -40,4 +40,4 @@ A clay track of 833 m with three humps in the fields south-west of the crossroad
 
 - **Free driving:** two buggies and two stripped Felicias stand in the paddock at (-1722, 520). Taking one is no theft, and hitting tyres there does not call the police.
 - **Race:** F in front of the race office, three laps against four rivals with invented names; rules in [Minigames](../architecture/minigames.md#autocross).
-- `Relief` holds everything that rises from the flat ground as a line with a height and a slope (`Ridge`): embankment, humps, bank for spectators. The clay is draped over it, and vehicles tilt and fly by it.
+- `Relief` holds everything that rises from the flat ground as a line with a height and a slope (`Ridge`; `rise` gives a height per point, for the [bridge in Malacky](../architecture/railway.md#the-bridge)): embankment, humps, bank for spectators. The clay is draped over it, and vehicles tilt and fly by it.

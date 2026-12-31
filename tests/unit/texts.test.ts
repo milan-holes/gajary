@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { HEROES, heroName } from '../../src/entities/Characters';
 import { GAJARY_MISSIONS, missionInLanguage } from '../../src/gameplay/MissionSystem';
 import { tr } from '../../src/i18n';
-import { SPAWNS, TRAVEL } from '../../src/places';
+import { SPAWNS, TRAVEL } from '../../src/towns/gajary';
 import { NAME_MAX, tidyName } from '../../src/names';
 import { PRESETS, setSettings, settings } from '../../src/settings';
 import { ICONS } from '../../src/ui/Icons';

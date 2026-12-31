@@ -47,28 +47,29 @@ def local(pts):
     return np.c_[np.ones(len(d)), d, d ** 2, d.prod(1)] @ FIT
 
 
-def px(x, z):
+def px(x, z, world=WORLD):
     lat = np.radians(LAT0 - np.asarray(z) / MPD)
     lon = LON0 + np.asarray(x) / (MPD * COS)
-    return (lon + 180) / 360 * WORLD, (1 - np.arcsinh(np.tan(lat)) / math.pi) / 2 * WORLD
+    return (lon + 180) / 360 * world, (1 - np.arcsinh(np.tan(lat)) / math.pi) / 2 * world
 
 
 class Photo:
     """Tiles are read once and kept in the cache directory."""
 
-    def __init__(self, cache, x0, z0, x1, z1):
+    def __init__(self, cache, x0, z0, x1, z1, zoom=Z):
         os.makedirs(cache, exist_ok=True)
-        (a, b), (c, d) = px(x0, z0), px(x1, z1)
+        self.world = 2 ** zoom * 256
+        (a, b), (c, d) = px(x0, z0, self.world), px(x1, z1, self.world)
         self.u0, self.v0, u1, v1 = int(a // 256), int(b // 256), int(c // 256), int(d // 256)
-        self.im = Image.new("RGB", ((u1 - self.u0 + 1) * 256, (v1 - self.v0 + 1) * 256))
+        im = Image.new("RGB", ((u1 - self.u0 + 1) * 256, (v1 - self.v0 + 1) * 256))
 
         def tile(t):
-            f = os.path.join(cache, f"z{Z}_{t[0]}_{t[1]}.jpg")
+            f = os.path.join(cache, f"z{zoom}_{t[0]}_{t[1]}.jpg")
             for _ in range(3):
                 if os.path.exists(f):
                     break
                 try:
-                    raw = urllib.request.urlopen(URL.format(z=Z, y=t[1], x=t[0]), timeout=10).read()
+                    raw = urllib.request.urlopen(URL.format(z=zoom, y=t[1], x=t[0]), timeout=10).read()
                     with open(f, "wb") as fh:
                         fh.write(raw)
                 except OSError:
@@ -77,8 +78,8 @@ class Photo:
 
         with cf.ThreadPoolExecutor(8) as ex:
             for t, part in ex.map(tile, [(u, v) for u in range(self.u0, u1 + 1) for v in range(self.v0, v1 + 1)]):
-                self.im.paste(part, ((t[0] - self.u0) * 256, (t[1] - self.v0) * 256))
-        self.arr = np.asarray(self.im, dtype=np.float32)
+                im.paste(part, ((t[0] - self.u0) * 256, (t[1] - self.v0) * 256))
+        self.arr = np.asarray(im)
 
     def inside(self, poly):
         """Colours inside an outline with their place across it, -1 to 1 from one eave to the other."""
@@ -87,17 +88,17 @@ class Photo:
         e0, e1 = c[1] - c[0], c[2] - c[1]
         long_, short = (e0, e1) if np.hypot(*e0) >= np.hypot(*e1) else (e1, e0)
         o = np.array(r.centroid.coords[0])
-        u, v = px(*np.array(poly.exterior.coords).T)
+        u, v = px(*np.array(poly.exterior.coords).T, self.world)
         u, v = u - self.u0 * 256, v - self.v0 * 256
         a, b = int(u.min()), int(v.min())
         mask = Image.new("1", (int(u.max()) - a + 2, int(v.max()) - b + 2))
         ImageDraw.Draw(mask).polygon(list(zip(u - a, v - b)), fill=1)
         vv, uu = np.nonzero(np.array(mask))
-        mpp = 1 / (px(1, 0)[0] - px(0, 0)[0])
-        ox, oz = px(0, 0)
+        mpp = 1 / (px(1, 0, self.world)[0] - px(0, 0, self.world)[0])
+        ox, oz = px(0, 0, self.world)
         w = np.stack([(uu + a + self.u0 * 256 + 0.5 - ox) * mpp, (vv + b + self.v0 * 256 + 0.5 - oz) * mpp], 1) - o
         L, S = np.hypot(*long_), np.hypot(*short)
-        return self.arr[vv + b, uu + a], w @ (short / S) / (S / 2), w @ (long_ / L) / (L / 2), long_ / L, short / S, S / 2, L / 2
+        return self.arr[vv + b, uu + a].astype(np.float32), w @ (short / S) / (S / 2), w @ (long_ / L) / (L / 2), long_ / L, short / S, S / 2, L / 2
 
 
 def look(photo, poly):
@@ -115,6 +116,38 @@ def look(photo, poly):
     qa, qc = step(s), step(t)
     turned = hl / hs < 1.35 and qc > 1.6 * qa
     return col, green, min(2.0, max(qa, qc if turned else 0)), (across if turned else along), (hl if turned else hs)
+
+
+def record(t, pts, p, seen=None, tint=lambda c: c):
+    """One roof of the survey in the form lidar_buildings.py reads: `t` its properties, `seen` what `look` says of it, `tint` corrects the colour of the photo."""
+    rec = {"pts": pts.round(2).tolist(), "h": t["height"], "m": 0, "s": t.get("roof:shape", ""), "x": int(t.get("roof:orientation") == "across"), "c": "#9a8478", "g": 0.0, "d": 0}
+    side = min(math.dist(a, b) for a, b in zip(p.minimum_rotated_rectangle.exterior.coords, list(p.minimum_rotated_rectangle.exterior.coords)[1:])) / 2
+    ridge = None
+    if seen:
+        col, green, q, ridge, side = seen
+        rec["c"] = "#%02x%02x%02x" % tuple(int(v) for v in tint(col))
+        rec["g"] = round(green, 2)
+        if not rec["s"]:
+            # On 134 roofs with a surveyed shape this tells gable from flat in 81 %
+            pitched = q > 0.8 or col[0] - col[2] > 20
+            rec["q"] = round(max(q, 0.7) if pitched else min(q, 0.5), 2)
+    if rec["s"] in ("gabled", "hipped") and ridge is not None:
+        u = np.array(p.minimum_rotated_rectangle.exterior.coords)
+        e0, e1 = u[1] - u[0], u[2] - u[1]
+        la, sh = (e0, e1) if np.hypot(*e0) >= np.hypot(*e1) else (e1, e0)
+        ridge = (sh if rec["x"] else la) / np.hypot(*(sh if rec["x"] else la))
+        side = np.hypot(*(la if rec["x"] else sh)) / 2
+    if ridge is not None and (rec["s"] in ("gabled", "hipped") or rec.get("q", 0) > 0.6):
+        rec["d"] = [round(float(v), 3) for v in ridge]
+    flat = rec["s"] == "flat" or not rec["s"] and rec.get("q", 0) <= 0.6 and p.area > 0.88 * p.minimum_rotated_rectangle.area
+    # The survey's roof height counts from the lowest edge point: 1.14 per metre where the relief shows 0.73 (468 gables, r = 0.58)
+    slope = SLOPE if "roof:height" not in t else 0.73 + 0.58 * (0.64 * max(0.3, min(2.0, t["roof:height"] / max(0.5, side))) - 0.73)
+    rise = min(slope * max(0.5, side - 0.3), t["height"] - 1.8)
+    third = 1 / 3 if rec["s"] == "pyramidal" else 0.42 if rec["s"] == "hipped" else 0.5
+    rec["m"] = round(t["height"] - (0.1 if flat else (1 - third) * max(0.2, rise)), 2)
+    if t.get("roof:height") and rec["s"] in ("gabled", "hipped", "pyramidal"):
+        rec["t"] = round(slope, 2)
+    return rec
 
 
 def main():
@@ -161,33 +194,7 @@ def main():
         if p.geom_type != "Polygon" or p.area < 6 or any(old[j].intersection(p).area > 0.3 * p.area for j in tree.query(p)):
             continue
         t = f["properties"]
-        rec = {"pts": pts.round(2).tolist(), "h": t["height"], "m": 0, "s": t.get("roof:shape", ""), "x": int(t.get("roof:orientation") == "across"), "c": "#9a8478", "g": 0.0, "d": 0}
-        side = min(math.dist(a, b) for a, b in zip(p.minimum_rotated_rectangle.exterior.coords, list(p.minimum_rotated_rectangle.exterior.coords)[1:])) / 2
-        ridge = None
-        if NORTH < c0[1] < SOUTH:
-            col, green, q, ridge, side = look(photo, p)
-            rec["c"] = "#%02x%02x%02x" % tuple(int(v) for v in np.clip(np.array([*col, 1]) @ k, 0, 255))
-            rec["g"] = round(green, 2)
-            if not rec["s"]:
-                # On 134 roofs with a surveyed shape this tells gable from flat in 81 %
-                pitched = q > 0.8 or col[0] - col[2] > 20
-                rec["q"] = round(max(q, 0.7) if pitched else min(q, 0.5), 2)
-        if rec["s"] in ("gabled", "hipped") and ridge is not None:
-            u = np.array(p.minimum_rotated_rectangle.exterior.coords)
-            e0, e1 = u[1] - u[0], u[2] - u[1]
-            la, sh = (e0, e1) if np.hypot(*e0) >= np.hypot(*e1) else (e1, e0)
-            ridge = (sh if rec["x"] else la) / np.hypot(*(sh if rec["x"] else la))
-            side = np.hypot(*(la if rec["x"] else sh)) / 2
-        if ridge is not None and (rec["s"] in ("gabled", "hipped") or rec.get("q", 0) > 0.6):
-            rec["d"] = [round(float(v), 3) for v in ridge]
-        flat = rec["s"] == "flat" or not rec["s"] and rec.get("q", 0) <= 0.6 and p.area > 0.88 * p.minimum_rotated_rectangle.area
-        # The survey's roof height counts from the lowest edge point: 1.14 per metre where the relief shows 0.73 (468 gables, r = 0.58)
-        slope = SLOPE if "roof:height" not in t else 0.73 + 0.58 * (0.64 * max(0.3, min(2.0, t["roof:height"] / max(0.5, side))) - 0.73)
-        rise = min(slope * max(0.5, side - 0.3), t["height"] - 1.8)
-        third = 1 / 3 if rec["s"] == "pyramidal" else 0.42 if rec["s"] == "hipped" else 0.5
-        rec["m"] = round(t["height"] - (0.1 if flat else (1 - third) * max(0.2, rise)), 2)
-        if t.get("roof:height") and rec["s"] in ("gabled", "hipped", "pyramidal"):
-            rec["t"] = round(slope, 2)
+        rec = record(t, pts, p, look(photo, p) if NORTH < c0[1] < SOUTH else None, lambda c: np.clip(np.array([*c, 1]) @ k, 0, 255))
         out.append(rec)
     with open(os.path.join(HERE, "gajary_lidar_west.json"), "w", encoding="utf-8") as f:
         json.dump({"about": "West end of Gajary, made by extend_west.py. Credit: LLS: ÚGKK SR (outlines traced by Freemap Slovakia roof-trace, CC BY 4.0); colours: Esri World Imagery, matched to the state orthophoto. Fields as in gajary_lidar_raw.json; m is estimated here.",

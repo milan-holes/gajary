@@ -149,7 +149,20 @@
     { "type": "fix", "sk": "Baterka svieti tam, kam je postava otočená, nie za kamerou.", "en": "The torch shines where your character faces instead of following the camera." },
     { "type": "feat", "sk": "Medzi sprejmi pribudol nápis GAJARANE.", "en": "The spray cans have a new tag: GAJARANE." },
     { "type": "fix", "sk": "Dvor bytovky pri kostole je bez vymyslených plotov: sú tam parkovacie miesta a autá.", "en": "The yard of the block of flats by the church has lost its made-up fences: there are parking spaces and cars instead." },
-    { "type": "feat", "sk": "Stromy majú lístie, konáre a kôru, na jeseň zožltnú a v zime sú holé.", "en": "Trees have leaves, boughs and bark, turn yellow in autumn and are bare in winter." }
+    { "type": "feat", "sk": "Stromy majú lístie, konáre a kôru, na jeseň zožltnú a v zime sú holé.", "en": "Trees have leaves, boughs and bark, turn yellow in autumn and are bare in winter." },
+    { "type": "feat", "sk": "Tri nové miesta: Kostolište, Jakubov a mesto Malacky, s ulicami, domami, kostolmi, synagógou, kaštieľom a stanicou podľa máp a leteckej snímky", "en": "Three new places: Kostolište, Jakubov and the town of Malacky, with streets, houses, churches, the synagogue, the château and the station after maps and the aerial photograph" },
+    { "type": "feat", "sk": "Autobus 260 ide naozaj cez Kostolište až do Malaciek a linka 240 z Jakubova; prejsť sa dá aj autom, pešo alebo cez veľkú mapu", "en": "Bus 260 really goes through Kostolište to Malacky, and line 240 comes from Jakubov; you can also go by car, on foot or over the big map" },
+    { "type": "feat", "sk": "V Malackách jazdia vlaky: nastúp na stanici za €2, a na koľaje sa nestavaj", "en": "Trains run in Malacky: board at the station for €2, and stay off the tracks" },
+    { "type": "feat", "sk": "Na úvodnej obrazovke si vyberieš, v ktorej obci začneš", "en": "Choose on the start screen which place you start in" },
+    { "type": "fix", "sk": "Polícia ťa už neodvedie uprostred spovede", "en": "The police no longer lead you away in the middle of a confession" },
+    { "type": "feat", "sk": "Domy v Kostolišti, Jakubove a Malackách majú výšky a strechy podľa laserového merania štátu, záhrady ploty podľa katastra a synagóga, kostoly a paneláky skutočnú výšku", "en": "Houses in Kostolište, Jakubov and Malacky have heights and roofs from the state laser survey, gardens have fences after the land register, and the synagogue, churches and blocks of flats have their real height" },
+    { "type": "fix", "sk": "Tabuľky s názvami ulíc zaberajú oveľa menej pamäte grafickej karty", "en": "Street name plates take up far less memory on the graphics card" },
+    { "type": "feat", "sk": "V Malackách vojdeš do Maliny, Šport arény, nemocnice, stanice, Billy, Lidla, Hotela Atrium, na políciu a do obchodov pri Malavii — zaplávaš si, zahráš hokej celý rok, vyspíš sa v hoteli aj v cele", "en": "In Malacky you can enter Malina, the sports arena, the hospital, the station, Billa, Lidl, Hotel Atrium, the police and shops by Malavia: swim, play hockey all year, sleep in the hotel or in a cell" },
+    { "type": "feat", "sk": "Päť čerpacích staníc v Malackách stojí na skutočných miestach: natankuj, umy auto a daj si bagetu", "en": "Five petrol stations in Malacky stand where they really are: fill up, wash the car and have a baguette" },
+    { "type": "feat", "sk": "V Kostolišti podojíš kravu v Jakose, naješ sa v Pizzérii Žaba a vojdeš do kostola sv. Martina", "en": "In Kostolište you can milk a cow at Jakos, eat at Pizzeria Žaba and enter St Martin's church" },
+    { "type": "feat", "sk": "V Jakubove je otvorená základná škola s telocvičňou a kostol sv. Filipa a Jakuba", "en": "In Jakubov the primary school with its gym and the church of St Philip and St James are open" },
+    { "type": "feat", "sk": "Futbal si zahráš aj na štadiónoch v Malackách, Kostolišti a Jakubove, s tribúnami a klubovňami", "en": "You can play football at the grounds of Malacky, Kostolište and Jakubov too, with stands and clubhouses" },
+    { "type": "fix", "sk": "Malina v Malackách je športová hala, nie kultúrne centrum", "en": "Malina in Malacky is a sports hall, not a culture centre" }
   ],
   "releases": [
     {

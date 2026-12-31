@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Kit } from './Kit';
+import { Kit, type Place } from './Kit';
 import { WATER_LEVEL, type Lakes } from './Lakes';
 
 /** Top of the ice, where one stands: over the leaves that float on the ponds in summer. */
@@ -7,7 +7,9 @@ export const ICE = WATER_LEVEL + 0.04;
 
 /** Swept for hockey: `yaw` is the direction from one goal to the other. */
 export interface Rink {
-  id: 'haban' | 'spek';
+  id: 'haban' | 'spek' | 'arena';
+  /** In a hall: ice in summer too. */
+  indoor?: boolean;
   x: number;
   z: number;
   yaw: number;
@@ -78,6 +80,24 @@ function iceTexture(): THREE.CanvasTexture {
   return t;
 }
 
+/** Goal with its line at `z`, open towards the middle: red frame, white net. */
+export function hockeyGoal(g: Place, z: number, s: number): void {
+  const RED = 0xc02a2e;
+  const w = GOAL.width / 2, h = GOAL.height, back = z + s * 1.05;
+  for (const e of [-w, w]) g.bar([e, 0, z], [e, h, z], 0.03, RED, 7).bar([e, h, z], [e * 0.95, h * 0.75, back - s * 0.45], 0.02, RED, 5).bar([e * 0.95, h * 0.75, back - s * 0.45], [e * 0.9, 0, back], 0.02, RED, 5).bar([e, 0.02, z], [e * 0.9, 0.02, back], 0.02, RED, 5);
+  g.bar([-w, h, z], [w, h, z], 0.03, RED, 7).bar([-w * 0.9, 0.02, back], [w * 0.9, 0.02, back], 0.02, RED, 5);
+  for (let i = 1; i < 12; i++) {
+    const x = -w * 0.95 + (i / 12) * w * 1.9;
+    g.bar([x, h * 0.76, back - s * 0.45], [x * 0.95, 0.02, back], 0.006, 0xe9edf0, 3);
+    g.bar([x, h, z], [x, h * 0.76, back - s * 0.45], 0.006, 0xe9edf0, 3);
+  }
+  for (let i = 1; i < 7; i++) {
+    const y = (h * 0.76 * i) / 7, at = back - (s * 0.45 * i) / 7;
+    g.bar([-w * 0.92, y, at], [w * 0.92, y, at], 0.006, 0xe9edf0, 3);
+    for (const e of [-w, w]) g.bar([e * 0.96, y, z], [e * 0.92, y, at], 0.006, 0xe9edf0, 3);
+  }
+}
+
 /** The lid on the still waters in winter, with the two rinks marked on it, their goals, and benches of snow around them. */
 export function buildIce(lakes: Lakes): THREE.Group {
   const all = new THREE.Group(), pos: number[] = [], uv: number[] = [];
@@ -105,20 +125,7 @@ export function buildIce(lakes: Lakes): THREE.Group {
     for (const s of [-1, 1]) {
       line(s * L * 0.33, 0.3, BLUE);
       line(s * (L - GOAL.line), 0.06, RED);
-      // Goal: red frame, white net
-      const z = s * (L - GOAL.line), w = GOAL.width / 2, h = GOAL.height, back = z + s * 1.05;
-      for (const e of [-w, w]) g.bar([e, 0, z], [e, h, z], 0.03, RED, 7).bar([e, h, z], [e * 0.95, h * 0.75, back - s * 0.45], 0.02, RED, 5).bar([e * 0.95, h * 0.75, back - s * 0.45], [e * 0.9, 0, back], 0.02, RED, 5).bar([e, 0.02, z], [e * 0.9, 0.02, back], 0.02, RED, 5);
-      g.bar([-w, h, z], [w, h, z], 0.03, RED, 7).bar([-w * 0.9, 0.02, back], [w * 0.9, 0.02, back], 0.02, RED, 5);
-      for (let i = 1; i < 12; i++) {
-        const x = -w * 0.95 + (i / 12) * w * 1.9;
-        g.bar([x, h * 0.76, back - s * 0.45], [x * 0.95, 0.02, back], 0.006, 0xe9edf0, 3);
-        g.bar([x, h, z], [x, h * 0.76, back - s * 0.45], 0.006, 0xe9edf0, 3);
-      }
-      for (let i = 1; i < 7; i++) {
-        const y = (h * 0.76 * i) / 7, at = back - (s * 0.45 * i) / 7;
-        g.bar([-w * 0.92, y, at], [w * 0.92, y, at], 0.006, 0xe9edf0, 3);
-        for (const e of [-w, w]) g.bar([e * 0.96, y, z], [e * 0.92, y, at], 0.006, 0xe9edf0, 3);
-      }
+      hockeyGoal(g, s * (L - GOAL.line), s);
     }
     marks.flat(Array.from({ length: 24 }, (_, i): [number, number] => [Math.cos(i * 0.262) * 0.25, Math.sin(i * 0.262) * 0.25]), 0.006, BLUE);
     // Snow pushed aside, with gaps to skate in and out

@@ -2,7 +2,7 @@
 title: "Decisions"
 type: overview
 summary: "What the user asked for or ruled out, and technical choices with their reasons. Read before proposing something new."
-updated: 2026-12-29
+updated: 2026-12-31
 ---
 
 # Decisions
@@ -11,6 +11,8 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2026-12-31, places to enter:** in [Malacky](places/malacky.md): Malina, sports arena, hospital and park, station, stadium, Billa, Lidl, Hotel Atrium, police, Malavia and the petrol stations; in [Kostolište and Jakubov](places/kostoliste-jakubov.md): stadiums, churches, Jakos, Pizzeria Žaba, the school. With real data from the web, things to do inside, and further places written down.
+- **2026-12-31, more places:** [Kostolište, Jakubov and Malacky](architecture/places-and-travel.md) as precise as possible, the bus through Kostolište to Malacky, a [train](architecture/railway.md) in Malacky, and code in which a difference applies to one place only. Each place is a map of its own that is loaded on arrival (our choice, for memory); missions and feasts stay in Gajary.
 - **2026-12-30, yard of the flats, trees:** no invented [fences](data/plot-fences.md) behind the block by the church, and more realistic [trees](architecture/rendering-performance.md).
 - **2026-12-30, server elsewhere, Street View in reports, weeds, sprays, police:** the address of the [online server](guides/online-server.md) is set by one variable, because the game is on Vercel and the server probably at Hostinger; by default it is the game's own address. Reality is to be looked up
   [inside the report form](architecture/interface.md#noting-what-differs-from-reality), without going to Google Maps for a screenshot. [Weeds](architecture/jobs.md#weeds) to clear for money, [tags](places/village-days.md#tags-on-walls) that stay on walls and are reported by whoever sees them, and officers who

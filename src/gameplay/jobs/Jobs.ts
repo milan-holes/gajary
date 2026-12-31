@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Speech } from '../../entities/PlayerAndPeds';
 import type { PanelState } from '../../ui/GamePanel';
 import type { Hint } from '../../ui/Icons';
+import { DEPOT } from '../../entities/VehicleSystem';
 import { Garbage } from './Garbage';
 import type { JobHost } from './Job';
 import { Pizza } from './Pizza';
@@ -15,9 +16,9 @@ export class Jobs {
   public readonly weeds: Weeds;
 
   constructor(host: JobHost) {
-    const { vehicles } = host, lorry = vehicles.vehicles.find((v) => v.spec.kind === 'garbage')!;
+    const { vehicles } = host, lorry = vehicles.vehicles.find((v) => v.spec.kind === 'garbage');
     this.pizza = new Pizza(host);
-    this.garbage = new Garbage(host, { x: lorry.x, z: lorry.z, yaw: lorry.yaw }, () => (vehicles.vehicles.includes(lorry) && !lorry.wreck && lorry.sunk === undefined ? lorry : null));
+    this.garbage = new Garbage(host, lorry ? { x: lorry.x, z: lorry.z, yaw: lorry.yaw } : DEPOT, () => (lorry && vehicles.vehicles.includes(lorry) && !lorry.wreck && lorry.sunk === undefined ? lorry : null));
     this.weeds = new Weeds(host);
     this.group.add(this.pizza.group, this.garbage.group, this.weeds.group);
   }

@@ -1,8 +1,8 @@
 ---
 title: "Bus line 260"
 type: architecture
-summary: "The red Arriva bus Gajary - Malacky: real stops and streets, the closed driving path, riding along, stopping for people, overtaking, and what is simplified."
-updated: 2026-12-29
+summary: "The red Arriva buses 260 and 240 through all four places: real stops and streets, the closed driving path, riding along, stopping for people, overtaking, and what is simplified."
+updated: 2026-12-31
 tracks: [src/entities/BusLine.ts, src/world/BusStops.ts]
 ---
 
@@ -13,10 +13,18 @@ a third stands at the Garáže terminus, as in the orthophoto.
 
 ## Path and stops
 
-`BusLine` builds one closed path of about 4.4 km from the real road ways, in the right-hand lane: Garáže, Na Riadku, along Hlavná to
-the edge of the map, and back. Corners are rounded; the speed limit at each metre follows from the curve. Order of stops:
+`BusLine` builds one closed path from the real road ways, in the right-hand lane; in Gajary 5.5 km: Garáže, Na Riadku, along Hlavná to
+where the road to Kostolište leaves the map, and back. Corners are rounded; the speed limit at each metre follows from the curve. Order of stops:
 
 Na Riadku, Kostol, Záhorácka, Gagarinova, (Malacky), Gagarinova, Záhorácka, Kostol, Na Riadku, Garáže.
+
+## The other places
+
+Since 2026-12-31 (wish of the user) the line is a `Route`: `gajaryRoute` is the hand-made one above, `mappedRoute` reads `lines` of a [map](../data/other-places.md) made by `build_place.py`, which finds the way along real streets and the stops served on the right-hand side. Line 260 runs Gajary, Kostolište, Malacky station; line 240 Jakubov, Kostolište, Malacky. `Buses` holds all lines of a place. Which streets they take through Malacky is **estimated** from the stops that carry their number.
+
+A bus that reaches the edge calls `edge`: with the player on board the next place is loaded and the player sits in the same line there ([travel](places-and-travel.md)); without, it comes back 48 minutes later.
+
+## Details
 
 At Na Riadku the bus goes round the flower bed, so that the shelter is on its door side both ways.
 
@@ -40,7 +48,6 @@ and there is no bend. The two drivers go at different speeds. In the test it get
 
 ## Simplified
 
-- The bus turns before the [police roadblock](world-building.md#roadblocks) at the edge of the map, never nearer than 28 m. It skips 48 minutes on the clock and comes back.
 - Departure times are a **guess**.
 
 Test of 2026-12-25: 11 stops in a row served in order, no collision on the path, never blocked.

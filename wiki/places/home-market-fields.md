@@ -2,7 +2,7 @@
 title: "Own house, flat, market and fields"
 type: place
 summary: "The house in Pivovar and the flat by the community hall one can buy, sleeping, eating and television, the market by the community hall, and ploughing, sowing and reaping with a tractor."
-updated: 2026-12-30
+updated: 2026-12-31
 tracks: [src/gameplay/Home.ts, src/world/Flat.ts, src/gameplay/Television.ts, src/gameplay/Shows.ts, src/gameplay/Market.ts, src/gameplay/MarketRules.ts, src/gameplay/Fields.ts, src/gameplay/FieldRules.ts]
 ---
 
@@ -24,7 +24,7 @@ A house in Pivovar (map id 771889647, near (-602, 19)) carries a board NA PREDAJ
 Wish of the user of 2026-12-30: a flat in the building near the community hall. It is in the block of flats next to it (map id 1463401347), €900, setting `flat`. The block, its height and rows of windows are measured or observed; the flat, its floor plan, price and that it is for sale are **invented**.
 
 - It lies behind the third row of windows in the east gable (floor at 5.95 m). F at the brown front door leads up, F in the hall down; the stairwell is not built, the picture goes dark instead.
-- The block is one solid collider. `hollow` cuts the flat out of it (`ColliderBox.hole`), so one can walk in there and still not through the outer wall.
+- The block is one solid collider. `hollow` cuts the flat out of it (`ColliderBox.holes`), so one can walk in there and still not through the outer wall.
 - Furniture comes from the same `furnish` as in the house, and bed, refrigerator and television work alike. The windows show day or night. With both, one wakes up in the nearer one.
 
 ## Market

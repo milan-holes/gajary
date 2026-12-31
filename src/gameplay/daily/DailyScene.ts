@@ -9,6 +9,10 @@ export interface DailyHost extends FeastHost {
   /** The police and everybody else forget. True if the police were looking for the player. */
   forgive(): boolean;
   track(event: string): void;
+  /** Opens the wardrobe. */
+  dress(): void;
+  /** The next ride by train is paid. */
+  ticket(): void;
   /** The scissors close. */
   snip(): void;
   /** One note of the organ in the church. */
@@ -38,5 +42,10 @@ export abstract class DailyScene extends Scene<null> {
   /** How far away the player is. */
   public away(me: { x: number; z: number }): number {
     return Math.hypot(this.middle.x - me.x, this.middle.z - me.z);
+  }
+
+  /** The police wait while the player is at it. */
+  public get sanctuary(): boolean {
+    return false;
   }
 }

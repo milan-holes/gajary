@@ -1,5 +1,6 @@
 import { ENTERABLE, chair, partition, type Opening, type Platform, type Room } from './Interiors';
 import type { Kit, Place } from './Kit';
+import type { Look } from '../entities/Humanoid';
 import type { AddWall } from './Fences';
 import { lettering } from './Lettering';
 import { FLOOR, FRONT, SOUTH, buildFuco } from './Fuco';
@@ -11,7 +12,7 @@ type Spot = { x: number; z: number };
 export const HOUSE = 1200;
 
 /** What is sold at a counter, see BarRules.ts. */
-export type Dish = 'beer' | 'wine' | 'spirit' | 'kofola' | 'sausage' | 'pizza';
+export type Dish = 'beer' | 'wine' | 'spirit' | 'kofola' | 'sausage' | 'pizza' | 'coffee' | 'icecream' | 'soup' | 'schnitzel' | 'cheese' | 'hotdog';
 
 export type PubGame = 'faraon' | 'sach' | 'sipky' | 'oko';
 
@@ -28,6 +29,9 @@ export interface BarPlan {
   id: string;
   spots: (Spot & { dish: Dish })[];
   keeper: Spot & { y: number; yaw: number };
+  /** How the keeper looks and greets, if not like a landlord. */
+  look?: Partial<Look>;
+  hello?: [sk: string, en: string];
   /** Tables where something is played: where one sits down, and who already sits there. */
   games: (Spot & { id: PubGame; regulars: (Spot & { y: number; yaw: number; stands?: boolean })[] })[];
 }

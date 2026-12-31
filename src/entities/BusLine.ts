@@ -1,8 +1,11 @@
 import * as THREE from 'three';
 import { apart, effort, wayFree } from './Overtaking';
+import { insideWorld } from '../world/Bounds';
 import { SETBACK } from '../world/RoadBlocks';
 import type { GajaryWorld } from '../world/GajaryWorld';
 import type { Vehicle, VehicleSystem } from './VehicleSystem';
+import { TOWNS, isTown, type TownId } from '../towns';
+import type { LineData } from '../types';
 
 type Pt = [number, number];
 
@@ -17,10 +20,36 @@ export interface LineStop {
   name: string;
   /** Distance along the round trip where the front door stands at the sign. */
   s: number;
-  /** Towards Malacky or back to the terminus. */
+  /** On the way out or on the way back. */
   out: boolean;
+  /** Number of the line, and where this bus is going. */
+  no: string;
+  to: string;
+  /** The bus waits a little longer: here it turns. */
+  last: boolean;
   x: number;
   z: number;
+}
+
+/** An end of the round trip: the terminus, or the edge of the map, where the bus drives on into another place. */
+interface End {
+  s: number;
+  leaves: boolean;
+  town: TownId | null;
+}
+
+/** What a line is driven from: one closed way in the lane, with its stops in order. */
+interface Route {
+  no: string;
+  way: Pt[];
+  stops: [name: string, x: number, z: number, out: boolean][];
+  /** Where it turns round to come back, and where the round begins. */
+  far: Omit<End, 's'>;
+  near: Omit<End, 's'>;
+  /** Point at which the way back begins. */
+  turn: Pt;
+  /** On the front of the bus and at the stops. */
+  boards: [out: string, back: string];
 }
 
 interface Run {
@@ -41,8 +70,8 @@ interface Run {
 }
 
 /**
- * Line 260 (Gajary – Malacky) on its real streets and stops. The buses follow one smooth closed path in
- * the right-hand lane: from Garáže through Na Riadku and along Hlavná to the village boundary and back.
+ * One bus line in this place on its real streets and stops. The buses follow one smooth closed path in the right-hand lane, out and back.
+ * Where the path ends at the edge of the map the bus drives on into the next place, and whoever sits in it goes there with it.
  */
 export class BusLine {
   public readonly stops: LineStop[] = [];
@@ -51,37 +80,16 @@ export class BusLine {
   /** Highest speed at every path point, from its curvature. */
   private readonly limit: number[] = [];
   private readonly length: number;
-  /** Where the buses leave the map on the way to Malacky. */
+  /** Where the way back begins. */
   private readonly edge: number;
+  private readonly far: End;
+  private readonly near: End;
+  private readonly boardTexts: [string, string];
   private readonly runs: Run[] = [];
   private readonly boards = new Map<string, THREE.Texture>();
 
-  constructor(private readonly world: GajaryWorld, private readonly fleet: VehicleSystem) {
-    const road = (id: number): Pt[] => world.mapData.roads.find((r) => r.id === id)?.pts ?? [];
-    // It turns in front of the police roadblock at the edge of the map
-    const ends = world.mapData.meta.bounds.maxX - SETBACK - 17;
-    const main: Pt[] = [...road(326740782), ...road(326740781).slice(1)]; // Garáže, bend, …, junction, bend, Hlavná
-    const hlavna = [...road(175842946), ...[...road(171941328)].reverse().slice(1)];
-    const east = [...road(24672422)].reverse().slice(1);
-    const last = east.findIndex((p) => p[0] > ends);
-    if (last > 0) {
-      const [a, b] = [east[last - 1], east[last]], t = (ends - a[0]) / (b[0] - a[0]);
-      east.splice(last, east.length, [ends, a[1] + (b[1] - a[1]) * t]);
-    }
-    // Round the flower bed at Na Riadku, so that the shelter is on the door side in both directions
-    const bend: Pt[] = [[-597, -198], [-603.5, -205.6], [-611, -205], [-614.8, -198]];
-    const loop: Pt[] = [[-594, -186], ...bend, [-615.6, -190], [-611, -183.4], [-602, -180.9], [-592, -188], [-620.4, -186], [-627, -175.6]];
-    const garage: Pt[] = [[-811.6, -18.4], [-813.4, -8], [-815.8, 8], [-820.4, 14.8], [-829, 9.6], [-835.5, 1.6], [-831, -4]];
-    const out: Pt[] = [...main.slice(1, 5), loop[0], ...bend, ...loop.slice(5, 8), main[5], ...hlavna.slice(1), ...east];
-    const back: Pt[] = [...[...east].reverse(), ...[...hlavna].reverse(), loop[8], ...bend, ...loop.slice(9), main[2]];
-    const lane = (pts: Pt[], o: number): Pt[] => clean(pts).map((p, i, l) => {
-      const a = l[Math.max(0, i - 1)], b = l[Math.min(l.length - 1, i + 1)];
-      const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-      // Right-hand side of travel; the turning loops are already drawn where the bus drives
-      const k = [...loop, ...garage].some((q) => q[0] === p[0] && q[1] === p[1]) ? 0 : o;
-      return [p[0] - ((b[1] - a[1]) / d) * k, p[1] + ((b[0] - a[0]) / d) * k];
-    });
-    const rounded = round([...lane(out, 1.75), ...lane(back, 1.75), ...garage]);
+  constructor(world: GajaryWorld, private readonly fleet: VehicleSystem, private readonly route: Route = gajaryRoute(world)) {
+    const rounded = round(route.way);
     // Even steps of one metre
     let total = 0;
     for (let i = 0; i < rounded.length; i++) {
@@ -95,7 +103,11 @@ export class BusLine {
       total += d;
     }
     this.length = total;
-    this.edge = this.at[this.path.reduce((m, p, i) => (p[0] > this.path[m][0] ? i : m), 0)];
+    const turn = route.turn, off = (p: Pt) => Math.hypot(p[0] - turn[0], p[1] - turn[1]);
+    this.edge = this.at[this.path.reduce((m, p, i) => (off(p) < off(this.path[m]) ? i : m), 0)];
+    this.far = { ...route.far, s: this.edge };
+    this.near = { ...route.near, s: 0 };
+    this.boardTexts = [`${route.no}  ${route.boards[0].toUpperCase()}`, `${route.no}  ${route.boards[1].toUpperCase()}`];
     for (let i = 0; i < this.path.length; i++) {
       const n = this.path.length;
       const [a, b, c] = [this.path[(i + n - 5) % n], this.path[i], this.path[(i + 5) % n]];
@@ -114,14 +126,12 @@ export class BusLine {
       return best;
     };
     let s = 0;
-    for (const [name, x, z, out] of [
-      ['Na Riadku', -615.5, -198, true], ['Kostol', -130.5, 2, true], ['Záhorácka', 298, 183, true], ['Gagarinova', 640, 266, true],
-      ['Gagarinova', 649, 260, false], ['Záhorácka', 293, 174, false], ['Kostol', -134, -11, false], ['Na Riadku', -615.5, -198, false], ['Garáže', -831, 9, false],
-    ] as [string, number, number, boolean][]) {
+    route.stops.forEach(([name, x, z, out], i, all) => {
       s = near(x, z, s + 15, out ? this.edge : this.length);
       const p = this.point(s);
-      this.stops.push({ name, s, out, x: p.x, z: p.z });
-    }
+      const last = out ? !route.far.leaves && !all[i + 1]?.[3] : !route.near.leaves && i === all.length - 1;
+      this.stops.push({ name, s, out, x: p.x, z: p.z, no: route.no, to: last ? route.boards[out ? 1 : 0] : !out && world.town.home ? 'Garáže' : route.boards[out ? 0 : 1], last });
+    });
 
     for (const [i, start] of [0.02, 0.52].entries()) this.runs.push({ bus: this.spawn(start * total), s: start * total, next: this.after(start * total), wait: 0, blocked: 0, away: 0, doors: false, cruise: i ? 11 : CRUISE, passing: null, left: 0 });
 
@@ -137,7 +147,7 @@ export class BusLine {
     const p = this.point(s);
     const v = this.fleet.spawnVehicle('bus', p.x, p.z, p.yaw, RED, `MA-${260 + this.runs.length * 11}BK`);
     v.onLine = true;
-    this.destination(v, s < this.edge ? '260  MALACKY' : '260  GAJARY');
+    this.destination(v, this.boardTexts[s < this.edge ? 0 : 1]);
     return v;
   }
 
@@ -188,6 +198,26 @@ export class BusLine {
     mesh.material.map = tex;
   }
 
+  public get no(): string {
+    return this.route.no;
+  }
+
+  /** Somebody arrives from another place in this bus: it drives in at that end of the line. */
+  public enter(from: TownId): Vehicle | null {
+    const end = [this.near, this.far].find((e) => e.leaves && e.town === from), r = this.runs[0];
+    if (!end) return null;
+    r.s = end.s + 16;
+    r.next = this.after(r.s);
+    r.away = r.wait = r.blocked = r.left = 0;
+    r.doors = false;
+    r.passing = null;
+    r.bus ??= this.spawn(r.s);
+    r.bus.speed = 6;
+    this.destination(r.bus, this.boardTexts[end === this.near ? 0 : 1]);
+    this.place(r.bus, r.s, 0);
+    return r.bus;
+  }
+
   /** Is this bus standing at a stop with its doors open? */
   public stoppedAt(v: Vehicle): LineStop | null {
     const r = this.runs.find((o) => o.bus === v);
@@ -200,7 +230,7 @@ export class BusLine {
   }
 
   /** The nearest stop sign and how long until a bus gets there. */
-  public arrival(x: number, z: number): { name: string; seconds: number; out: boolean } | null {
+  public arrival(x: number, z: number): { name: string; seconds: number; no: string; to: string } | null {
     const here = this.stops.map((p) => ({ p, d: Math.hypot(p.x - x, p.z - z) })).filter((o) => o.d < 13).sort((a, b) => a.d - b.d)[0];
     if (!here) return null;
     let best = Infinity;
@@ -208,13 +238,13 @@ export class BusLine {
       if (!r.bus) continue;
       const gap = (here.p.s - r.s + this.length) % this.length;
       const between = this.stops.filter((p) => (p.s - r.s + this.length) % this.length < gap - 1).length;
-      const viaMalacky = r.s < this.edge && here.p.s > this.edge ? 25 : 0;
-      best = Math.min(best, r.doors && gap < 3 ? 0 : gap / 9.5 + between * (DWELL + 3) + viaMalacky + r.away);
+      const beyond = (this.far.leaves && r.s < this.edge && here.p.s > this.edge ? 25 : 0) + (this.near.leaves && here.p.s < r.s ? 25 : 0);
+      best = Math.min(best, r.doors && gap < 3 ? 0 : gap / 9.5 + between * (DWELL + 3) + beyond + r.away);
     }
-    return { name: here.p.name, seconds: Math.round(best), out: here.p.out };
+    return { name: here.p.name, seconds: Math.round(best), no: here.p.no, to: here.p.to };
   }
 
-  public update(dt: number, player: { x: number; z: number }, passenger: Vehicle | null, hooks: { horn: () => void; arrive: (v: Vehicle, s: LineStop) => void; edge: (v: Vehicle) => void }): void {
+  public update(dt: number, player: { x: number; z: number }, passenger: Vehicle | null, hooks: { horn: () => void; arrive: (v: Vehicle, s: LineStop) => void; edge: (v: Vehicle, town: TownId | null, line: string) => void }): void {
     for (const r of this.runs) {
       let v = r.bus;
       if (v && (v.isPlayer || !v.onLine)) {
@@ -244,7 +274,7 @@ export class BusLine {
         if (r.wait <= 0) {
           r.doors = false;
           r.next = (r.next + 1) % this.stops.length;
-          if (r.next === 0) this.destination(v, '260  MALACKY');
+          if (r.next === 0 && !this.near.leaves) this.destination(v, this.boardTexts[0]);
         }
         this.place(v, r.s, dt);
         continue;
@@ -269,19 +299,23 @@ export class BusLine {
       v.speed += THREE.MathUtils.clamp(want - v.speed, (person < 14 ? -7.5 : -4.5) * dt, 1.35 * dt);
       v.speed = Math.max(0, v.speed);
       r.s += v.speed * dt;
-      if (r.s >= this.length) r.s -= this.length;
+      const round = r.s >= this.length;
+      if (round) r.s -= this.length;
       if (toStop < 0.7 || (toStop < 2 && v.speed < 0.3)) {
         r.doors = true;
-        r.wait = stop.name === 'Garáže' ? 14 : DWELL;
+        r.wait = stop.last ? 14 : DWELL;
         v.speed = 0;
         hooks.arrive(v, stop);
       }
-      if (r.s >= this.edge && r.s - v.speed * dt < this.edge) {
-        this.destination(v, '260  GAJARY');
-        if (passenger === v) hooks.edge(v);
-        else r.away = 25;
-        v.speed = 6;
-        r.s += 14;
+      const end = round ? this.near : r.s >= this.edge && r.s - v.speed * dt < this.edge ? this.far : null;
+      if (end) {
+        this.destination(v, this.boardTexts[round ? 0 : 1]);
+        if (end.leaves) {
+          if (passenger === v) hooks.edge(v, end.town, this.route.no);
+          else r.away = 25;
+          v.speed = 6;
+          r.s += 14;
+        }
       }
       const sway = v.speed > 1 ? Math.atan2(r.left - before, v.speed * dt) : 0;
       this.place(v, r.s, dt, r.left, sway);
@@ -359,9 +393,112 @@ export class BusLine {
   /** No bend and not the end of the map for so many metres. */
   private even(s: number, metres: number): boolean {
     const yaw = this.point(s).yaw;
-    if (s < this.edge && s + metres > this.edge - 10) return false;
+    if ((s < this.edge && s + metres > this.edge - 10) || (this.near.leaves && s + metres > this.length - 10)) return false;
     for (let k = 10; k < metres; k += 10) if (Math.cos(this.point(s + k).yaw - yaw) < 0.955) return false;
     return true;
+  }
+}
+
+/** The right-hand lane of a street given by its middle; `drawn`: points that already lie where the bus drives. */
+const lane = (pts: Pt[], drawn: Pt[] = []): Pt[] => clean(pts).map((p, i, l) => {
+  const a = l[Math.max(0, i - 1)], b = l[Math.min(l.length - 1, i + 1)];
+  const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const k = drawn.some((q) => q[0] === p[0] && q[1] === p[1]) ? 0 : 1.75;
+  return [p[0] - ((b[1] - a[1]) / d) * k, p[1] + ((b[0] - a[0]) / d) * k];
+});
+
+/** Line 260 in Gajary: from Garáže through Na Riadku and along Hlavná to the edge of the village and back. Read off the map and the orthophoto. */
+function gajaryRoute(world: GajaryWorld): Route {
+  const road = (id: number): Pt[] => world.mapData.roads.find((r) => r.id === id)?.pts ?? [];
+  // As far as this map goes; there the bus drives on to Kostolište
+  const ends = (world.exits[0]?.x ?? world.mapData.meta.bounds.maxX - SETBACK) - 17;
+  const main: Pt[] = [...road(326740782), ...road(326740781).slice(1)]; // Garáže, bend, …, junction, bend, Hlavná
+  const hlavna = [...road(175842946), ...[...road(171941328)].reverse().slice(1)];
+  const east = [...road(24672422)].reverse().slice(1);
+  const last = east.findIndex((p) => p[0] > ends);
+  if (last > 0) {
+    const [a, b] = [east[last - 1], east[last]], t = (ends - a[0]) / (b[0] - a[0]);
+    east.splice(last, east.length, [ends, a[1] + (b[1] - a[1]) * t]);
+  }
+  // Round the flower bed at Na Riadku, so that the shelter is on the door side in both directions
+  const bend: Pt[] = [[-597, -198], [-603.5, -205.6], [-611, -205], [-614.8, -198]];
+  const loop: Pt[] = [[-594, -186], ...bend, [-615.6, -190], [-611, -183.4], [-602, -180.9], [-592, -188], [-620.4, -186], [-627, -175.6]];
+  const garage: Pt[] = [[-811.6, -18.4], [-813.4, -8], [-815.8, 8], [-820.4, 14.8], [-829, 9.6], [-835.5, 1.6], [-831, -4]];
+  const out: Pt[] = [...main.slice(1, 5), loop[0], ...bend, ...loop.slice(5, 8), main[5], ...hlavna.slice(1), ...east];
+  const back: Pt[] = [...[...east].reverse(), ...[...hlavna].reverse(), loop[8], ...bend, ...loop.slice(9), main[2]];
+  // The way back begins where the bus is furthest in the east
+  const way = [...lane(out, [...loop, ...garage]), ...lane(back, [...loop, ...garage]), ...garage], turn = way.reduce((m, p) => (p[0] > m[0] ? p : m));
+  return {
+    no: '260', way, turn, boards: ['Malacky', 'Gajary'], far: { leaves: true, town: 'kostoliste' }, near: { leaves: false, town: null },
+    stops: [
+      ['Na Riadku', -615.5, -198, true], ['Kostol', -130.5, 2, true], ['Záhorácka', 298, 183, true], ['Gagarinova', 640, 266, true],
+      ['Gagarinova', 649, 260, false], ['Záhorácka', 293, 174, false], ['Kostol', -134, -11, false], ['Na Riadku', -615.5, -198, false], ['Garáže', -831, 9, false],
+    ],
+  };
+}
+
+/** Where a line of this number starts and ends, whatever place one looks at it in. */
+const TERMINI: Record<string, [out: string, back: string]> = { 260: ['Malacky', 'Gajary'], 240: ['Malacky', 'Jakubov'] };
+
+/** A line as the map gives it. An end close to the edge of the map leads on; any other is a terminus. */
+function mappedRoute(world: GajaryWorld, l: LineData): Route {
+  const { bounds: b } = world.mapData.meta, edge = ([x, z]: Pt) => Math.min(x - b.minX, b.maxX - x, z - b.minZ, b.maxZ - z) < 45;
+  /** The map knows a little more of the street than there is land under it. */
+  const cut = (pts: Pt[]): Pt[] => pts.flatMap((p, i): Pt[] => {
+    if (insideWorld(world.mapData.meta, ...p)) return [p];
+    const q = [pts[i - 1], pts[i + 1]].find((n) => n && insideWorld(world.mapData.meta, ...n));
+    if (!q) return [];
+    let [lo, hi] = [0, 1];
+    for (let k = 0; k < 20; k++) {
+      const m = (lo + hi) / 2;
+      if (insideWorld(world.mapData.meta, q[0] + (p[0] - q[0]) * m, q[1] + (p[1] - q[1]) * m)) lo = m;
+      else hi = m;
+    }
+    return [[q[0] + (p[0] - q[0]) * lo, q[1] + (p[1] - q[1]) * lo]];
+  });
+  const out = lane(cut(l.out)), back = lane(cut(l.back)), town = (id: string) => (isTown(id) ? id : null), [there, home] = TERMINI[l.no] ?? [TOWNS[l.to as TownId]?.name ?? world.town.name, TOWNS[l.from as TownId]?.name ?? world.town.name];
+  return {
+    no: l.no, way: [...out, ...back], turn: back[0], boards: [edge(out[out.length - 1]) ? there : 'Žel. stanica', home],
+    far: { leaves: edge(out[out.length - 1]), town: town(l.to) }, near: { leaves: edge(out[0]), town: town(l.from) },
+    stops: [...l.stopsOut.map((p): Route['stops'][0] => [...p, true]), ...l.stopsBack.map((p): Route['stops'][0] => [...p, false])],
+  };
+}
+
+type Hooks = Parameters<BusLine['update']>[3];
+
+/** All the bus lines of this place. */
+export class Buses {
+  public readonly lines: BusLine[];
+
+  constructor(world: GajaryWorld, fleet: VehicleSystem) {
+    this.lines = world.mapData.lines ? world.mapData.lines.map((l) => new BusLine(world, fleet, mappedRoute(world, l))) : [new BusLine(world, fleet)];
+  }
+
+  public get stops(): LineStop[] {
+    return this.lines.flatMap((l) => l.stops);
+  }
+
+  public stoppedAt(v: Vehicle): LineStop | null {
+    for (const l of this.lines) { const s = l.stoppedAt(v); if (s) return s; }
+    return null;
+  }
+
+  public nextStop(v: Vehicle): LineStop | null {
+    for (const l of this.lines) { const s = l.nextStop(v); if (s) return s; }
+    return null;
+  }
+
+  /** The next bus at the stop close by, whichever line it is. */
+  public arrival(x: number, z: number): ReturnType<BusLine['arrival']> {
+    return this.lines.flatMap((l) => l.arrival(x, z) ?? []).sort((a, b) => a.seconds - b.seconds)[0] ?? null;
+  }
+
+  public enter(from: TownId, no: string): Vehicle | null {
+    return (this.lines.find((l) => l.no === no) ?? this.lines[0]).enter(from);
+  }
+
+  public update(dt: number, player: { x: number; z: number }, passenger: Vehicle | null, hooks: Hooks): void {
+    for (const l of this.lines) l.update(dt, player, passenger, hooks);
   }
 }
 

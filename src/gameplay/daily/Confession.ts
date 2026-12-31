@@ -190,6 +190,10 @@ export class Confession extends DailyScene {
     return this.talk !== null;
   }
 
+  public override get sanctuary(): boolean {
+    return this.talk !== null;
+  }
+
   public override leave(): void {
     if (!this.talk) return;
     this.talk = null;

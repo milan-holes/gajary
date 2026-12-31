@@ -142,7 +142,7 @@ def visible(photo, a, b):
 
 
 def fences(png, meta, west=None):
-    photo = Photo(png, meta)
+    photo = png if isinstance(png, Photo) else Photo(png, meta)
     with open(MAP, encoding="utf-8") as f:
         game = json.load(f)
     with open(PARCELS, encoding="utf-8") as f:
@@ -163,7 +163,7 @@ def fences(png, meta, west=None):
     # Nothing on a carriageway or a mapped footway
     keep_out = Near([LineString(r["pts"]).buffer(r["width"] / 2 + 0.5) for r in drive]
                            + [LineString(r["pts"]).buffer(1.1) for r in game["roads"] if not r["drivable"]]
-                           + [Polygon(s["pts"]).buffer(0.3) for s in game["surfaces"]] + [Polygon(p["pts"]).buffer(0.3) for p in game["parkings"]]
+                           + [Polygon(s["pts"]).buffer(0.3) for s in game.get("surfaces", [])] + [Polygon(p["pts"]).buffer(0.3) for p in game["parkings"]]
                            + [Polygon(a["pts"]).buffer(0).buffer(1.5) for a in game["areas"] if a["kind"] in ("park", "playground", "cemetery", "forest", "water") or a["kind"].startswith("pitch")]
                            + [LineString(b["pts"]).buffer(3.5) for b in game["barriers"] if len(b["pts"]) > 1])
 

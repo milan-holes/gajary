@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { GAJARY_MISSIONS } from '../../src/gameplay/MissionSystem';
 import type { GajaryWorld } from '../../src/world/GajaryWorld';
 import { SETBACK, planRoadBlocks } from '../../src/world/RoadBlocks';
+import { TOWNS } from '../../src/towns';
 import { insideWorld, partsOf } from '../../src/world/Bounds';
 import { reachable, village, whole as everything } from './map';
 
@@ -33,7 +34,7 @@ describe('by car from the church', () => {
 
 describe('police roadblocks', () => {
   // The roads to the river and to the shooting range are open since one can go there
-  const whole = everything(), blocks = planRoadBlocks(whole), parts = partsOf(whole.meta);
+  const whole = everything(), blocks = planRoadBlocks(whole, TOWNS.gajary.links), parts = partsOf(whole.meta);
 
   it('stand on every road that leaves the map', () => {
     const inside = ([x, z]: [number, number]) => insideWorld(whole.meta, x, z);
@@ -47,6 +48,7 @@ describe('police roadblocks', () => {
       expect(Math.min(...blocks.map(away)), `${r.name || r.id}`).toBeLessThan(21);
     }
     expect(crossings).toBeGreaterThan(10);
+    expect(blocks.filter((q) => q.link).map((q) => q.link!.to)).toEqual(['kostoliste']);
     expect(blocks.filter((q) => q.size === 2).length).toBeGreaterThanOrEqual(2);
   });
 
@@ -54,7 +56,8 @@ describe('police roadblocks', () => {
     for (const q of blocks) {
       expect(Math.min(...parts.map((e) => Math.min(...[q.x - e.minX, e.maxX - q.x, q.z - e.minZ, e.maxZ - q.z].map(Math.abs))))).toBeLessThan(SETBACK + 1);
       for (let u = -q.width / 2; u <= q.width / 2; u += 0.5) {
-        expect(world.resolveCircleCollision(q.x + Math.cos(q.yaw) * u, q.z - Math.sin(q.yaw) * u, 0.6).hit, `${q.x.toFixed(0)}, ${q.z.toFixed(0)}`).toBe(true);
+        // Only the road to Kostolište is open
+        expect(world.resolveCircleCollision(q.x + Math.cos(q.yaw) * u, q.z - Math.sin(q.yaw) * u, 0.6).hit, `${q.x.toFixed(0)}, ${q.z.toFixed(0)}`).toBe(!q.link);
       }
     }
   });

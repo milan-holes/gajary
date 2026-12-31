@@ -221,20 +221,26 @@ export function textPanel(w: number, h: number, bg: string, fg: string, draw: (c
   return g;
 }
 
+const names = new Map<string, THREE.Group>();
+
+/** Both sides, and every corner of the street, share one picture: in a town there are hundreds of these plates. */
 export function streetNamePlate(name: string): THREE.Group {
   const w = Math.min(1.25, 0.42 + name.length * 0.066);
-  const one = (yaw: number) => {
-    const p = textPanel(w, 0.24, BLUE, '#ffffff', (c, pw, ph) => {
+  let panel = names.get(name);
+  if (!panel) {
+    names.set(name, (panel = textPanel(w, 0.24, BLUE, '#ffffff', (c, pw, ph) => {
       c.font = `600 ${Math.round(ph * 0.52)}px "Arial Narrow", Arial, sans-serif`;
       c.textAlign = 'center';
       c.fillText(name, pw / 2, ph * 0.54, pw * 0.9);
-    });
+    })));
+  }
+  const g = new THREE.Group();
+  for (const yaw of [0, Math.PI]) {
+    const p = panel.clone();
     p.rotation.y = yaw;
     p.position.z = yaw ? -0.04 : 0.04;
-    return p;
-  };
-  const g = new THREE.Group();
-  g.add(one(0), one(Math.PI));
+    g.add(p);
+  }
   return g;
 }
 

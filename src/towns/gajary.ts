@@ -1,17 +1,5 @@
-import type { Icon } from './ui/Icons';
-import { YARD } from './world/ShootingRange';
-
-/** Places the player can start at or jump to. Each lies on free ground outside every wall; tests check that. */
-export interface TravelPlace {
-  id: string;
-  icon: Icon;
-  sk: string;
-  en: string;
-  x: number;
-  z: number;
-  /** Way the player looks on arrival; 0 is south. */
-  yaw?: number;
-}
+import { YARD } from '../world/ShootingRange';
+import type { StreetProfile, Town, TravelPlace } from './Town';
 
 /** Where the player wakes up after a lost fight: in front of the health centre on Skuteckého. */
 export const CLINIC = { x: 65, z: -60, yaw: 0.4 };
@@ -79,3 +67,69 @@ export const TRAVEL: TravelPlace[] = [
   { id: 'bunker147', icon: 'tank', sk: 'WWII Bunker LV/147', en: 'WWII Bunker LV/147', x: -395, z: -644 },
   { id: 'bunker238', icon: 'tank', sk: 'WWII Bunker LV/238', en: 'WWII Bunker LV/238', x: 184, z: -992 },
 ];
+
+/** Read off the Street View frames and audit in docs/STREETVIEW_AUDIT.md. */
+const STREETS: Record<string, StreetProfile> = {
+  'Hlavná': { walk: { side: 'both', verge: 3.2, tan: true }, kerb: true, fences: ['masonry', 'wood', 'masonry', 'concrete'] },
+  'Gráfova': { fences: ['masonry', 'masonry', 'wood'] },
+  'Skuteckého': { walk: { side: 'N', verge: 0.2 }, kerb: true, fences: ['masonry', 'wood', 'concrete'] },
+  'Levárska': { walk: { side: 'S', verge: 2.4 }, fences: ['corrugated', 'concrete', 'corrugated'] },
+  'Športová': { fences: ['masonry', 'concrete', 'masonry'] },
+  'Na Riadku': { fences: ['masonry', 'masonry', 'wood'] },
+  'Záhradná': { fences: ['wood', 'concrete', 'masonry'] },
+  'Záhorácka': { fences: ['corrugated', 'concrete', 'masonry'] },
+  'Továrenská': { fences: ['masonry', 'concrete', 'wood'] },
+  '1. mája': { walk: { side: 'N', verge: 0.2 }, kerb: true, fences: ['hedge', 'hedge', 'wood'] },
+  'Pivovar': { fences: ['concrete', 'wood', 'masonry'] },
+  'Mládežnícka': { fences: ['masonry', 'corrugated', 'masonry'] },
+  'Štúrova': { fences: ['wood', 'wood', 'masonry'] },
+  'Gagarinova': { walk: { side: 'both', verge: 0.2 }, kerb: true, fences: ['masonry', 'wood'] },
+  'Štefánikova': { walk: { side: 'both', verge: 0.9 }, kerb: true, fences: ['masonry', 'wood', 'masonry'] },
+};
+
+const PLAIN: StreetProfile = { fences: ['wood', 'concrete', 'masonry'] };
+
+export const gajary: Town = {
+  id: 'gajary', area: [-1340, -1050, 1120, 800], map: 'gajary-map', name: 'Gajary', club: 'ŠK Gajary', into: 'do Gajár', edge: 'Okraj obce Gajary', board: 'OBEC GAJARY', icon: 'church', home: true,
+  spawns: SPAWNS, travel: TRAVEL, clinic: CLINIC, bench: BLACKOUT_BENCH,
+  hubs: [
+    { x: -16, z: 32 }, // church, Hlavná
+    { x: -64, z: -16 }, // Pizzeria Kino
+    { x: 96, z: 72 }, // COOP Jednota
+    { x: 76, z: 112 }, // post office, municipal office
+    { x: 86, z: -20 }, // community hall, fountain
+    { x: 16, z: -42 }, // fire station
+    { x: -34, z: -603 }, // Na Riadku in front of ŠK Gajary; the ground itself belongs to the footballers
+    { x: 385, z: 197 }, // U Čermáka
+    { x: -390, z: -380 }, // Fabiš
+    { x: 188, z: -220 }, // RAJA PNEU, Levárska
+  ],
+  busy: ['Hlavná', 'Levárska', 'Športová', 'Záhorácka', 'Skuteckého', 'Záhradná', 'Gagarinova'], cars: 14, main: 'Hlavná',
+  streets: STREETS, plain: { major: PLAIN, minor: PLAIN },
+  links: [{ to: 'kostoliste', x: 1573, z: 793, km: 2 }],
+  zones: [
+    { id: 'raja', kind: 'repair', name: 'RAJA PNEU — Pay & Spray (Oprava + Zrušiť Políciu €100)', en: 'RAJA PNEU — Pay & Spray (repair + lose the police, €100)', x: 185.4, z: -222.0 },
+    { id: 'cermak_auto', kind: 'repair', name: 'Autoservis Čermák — Pay & Spray (€100)', en: 'Čermák Garage — Pay & Spray (€100)', x: 365.0, z: 16.0 },
+    { id: 'harmonia', kind: 'heal', name: 'Lekáreň Harmónia — Plné zdravie HP', en: 'Harmónia Pharmacy — full health', x: 3.6, z: 79.0 },
+    { id: 'zdravotne', kind: 'heal', name: 'Zdravotné stredisko Gajary — Plné zdravie HP', en: 'Gajary Health Centre — full health', x: 65.0, z: -60.0 },
+  ],
+  // Near the football ground, the wide stretch of Hlavná and the yard of Kovian: part of the game, not of the village
+  ramps: [
+    { x: -115, z: -510, yaw: 0, length: 11, width: 5.5, height: 2.6 },
+    { x: 120, z: -545, yaw: 0.4, length: 11, width: 5.5, height: 2.8 },
+    { x: 255, z: 155, yaw: -1.1, length: 10, width: 5.0, height: 2.4 },
+  ],
+  crowns: [
+    { x: -12, z: 26, label: 'Kostol Zvestovania Pána' },
+    { x: -69, z: -12, label: 'Pizzeria Kino' },
+    { x: 84, z: 118, label: 'Z-Box & Pošta Hlavná 105' },
+    { x: 97, z: 84, label: 'COOP Jednota Centrum' },
+    { x: -76.5, z: -541, label: 'Tribúna ŠK Gajary' },
+    { x: -395, z: -644, label: 'WWII Bunker LV/147' },
+    { x: 184, z: -992, label: 'WWII Bunker LV/238' },
+    { x: 389.5, z: 197, label: 'Pohostinstvo Čermák' },
+    { x: -386, z: -372.8, label: 'Pohostinstvo Fabiš' },
+    { x: 219.8, z: -333.2, label: 'Dom smútku / Levárska' },
+  ],
+  landmarks: {},
+};

@@ -2,7 +2,7 @@
 title: "World building"
 type: architecture
 summary: "How map data becomes roads, houses, fences, signs and colliders; which file draws what; how collisions and floors work."
-updated: 2026-12-30
+updated: 2026-12-31
 tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, src/world/HeroLandmarks.ts, src/world/StreetDetails.ts, src/world/Fences.ts, src/world/PlotFences.ts, src/world/Hedge.ts, src/world/RoadSigns.ts, src/world/Kit.ts, src/world/Decorations.ts, src/world/HouseDetails.ts, src/world/Ponds.ts, src/world/SeenPlaces.ts, src/textures.ts, src/world/RoadBlocks.ts, src/world/SeenHouses.ts, src/world/Water.ts, src/world/Church.ts, src/world/TownHall.ts, src/world/Lettering.ts]
 ---
 
@@ -15,7 +15,7 @@ tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, 
 | Areas, water, roads | Fields, canal, carriageways | `GajaryWorld.ts` |
 | Buildings | Walls on the exact outline, fitted roofs, windows, numbers | `Footprint.ts` (`addBuilding`) |
 | Landmarks | Shop fronts, fire station tower, chapel, kiosk, signs; [church](../places/landmarks.md); municipal and post office | `HeroLandmarks.ts`, `Church.ts` (inside: `ChurchInterior.ts`), `TownHall.ts` |
-| Street details | Pavements, poles and wires, crossings, traffic signs, mirrors | `StreetDetails.ts`, `RoadSigns.ts` |
+| Street details | Pavements, poles and wires, crossings, traffic signs, name plates (one picture for each street), mirrors | `StreetDetails.ts`, `RoadSigns.ts` |
 | Fences | Mapped and seen barriers; plot boundaries; [gates that open](minigames.md#gates) | `Fences.ts`, `PlotFences.ts`, `Gates.ts` |
 | Places | [Rooms](../places/enterable-buildings.md), [cemetery](../places/cemetery.md), [stadium](../places/stadium.md), [bus stops](bus-line-260.md), playground, beds, house decorations | `Interiors.ts`, `Cemetery.ts`, `Stadium.ts`, `BusStops.ts`, `Decorations.ts` |
 | Shops | Both COOP shops and the butcher from inside, with their walls | `Shops.ts` |
@@ -37,6 +37,9 @@ hand; `OWN_FRONT_IDS` (both COOP shops, Pizzeria Kino, the fire station) get a f
 
 Roofs come as `wings`, fitted by [the pipeline](../data/buildings.md). `addCutRoof` cuts a roof piece to the outline and carries the
 wall up to it. Before that, gable walls were missing on 389 buildings.
+
+In the [other places](places-and-travel.md) `TownPlaces` changes single buildings: colour of walls and roof (`skins`), no drawn walls at all (`bare`), no sign from the map point (`signed`). Where a room runs through two buildings, the wall
+between them begins above it (`headroom`).
 
 Front doors and gate posts carry a bell push (`world.bells`, `hangBells`), and the benches are returned for the [gossipers](minigames.md#gossipers).
 
@@ -62,8 +65,10 @@ Only 16 street pictures exist, so most windows stay a **guess**. The rules below
 
 ## Roadblocks
 
+Roads to a neighbouring place (`town.links`) are open and have a blue board instead, see [Four places](places-and-travel.md).
+
 `planRoadBlocks` finds every place where a drivable road leaves the map and puts a police roadblock 13 m before it: 25 on 2026-12-25. Named streets get two cars and two officers, paved
-lanes one of each, field tracks only a barrier. They are invented. Roads that go on into the land by the [Morava](../places/morava.md) and to the [shooting range](../places/shooting-range.md) have none; those at the far edges do, and there only main roads get cars and officers. The [bus](bus-line-260.md) turns before them.
+lanes one of each, field tracks only a barrier. They are invented. Roads that go on into the land by the [Morava](../places/morava.md) and to the [shooting range](../places/shooting-range.md) have none; those at the far edges do, and there only main roads get cars and officers. 
 
 ## Helpers
 
@@ -75,10 +80,11 @@ lanes one of each, field tracks only a barrier. They are invented. Roads that go
 
 ## Collisions and floors
 
-- `colliders` are outlines in a 12 m grid. `resolveCircleCollision(x, z, radius, height)` pushes a circle out of them. A `hole` in one is left free, for the [flat](../places/home-market-fields.md#flat) inside a block.
+- `colliders` are outlines in a 12 m grid. `resolveCircleCollision(x, z, radius, height)` pushes a circle out of them. `holes` in one are left free, for the [flat](../places/home-market-fields.md#flat) inside a block and for the [rooms of other places](places-and-travel.md#rooms).
 - A jump clears what it really gets over: things up to 0.3 m above the soles, in practice low garden fences (1.25 m). Higher ones are
   [climbed](people-and-play.md#climbing). Things lower than 0.4 m stop wheels but not feet.
 - `Paving` reads every flat surface up to 32 cm from the finished scenery before it is baked. `pavingHeight(x, z)` is what vehicles stand on, 5 cm (the aerial photo) where nothing is paved.
+- A building in `town.landmarks` is drawn by [its own model](places-and-travel.md#landmarks) and keeps its outline as wall.
 - `Relief` adds everything that rises from the flat ground, see [Morava](../places/morava.md#autocross).
 - `floorHeight(x, z)` adds ramps, stage, steps and stand rows; people and animals stand on it.
 - Colliders with `wet` belong to ponds, see [Swimming](nature.md). `roomAt(x, z)` tells in which room a point lies.

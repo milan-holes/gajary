@@ -4,38 +4,15 @@ import type { GajaryMapData, RoadData } from '../types';
 import type { TextureBundle } from '../textures';
 import { closestOnSegment, pointInPolygon, type MapIndex } from './Footprint';
 import type { AddWall } from './Fences';
-import { SegmentGrid, buildPlotFences, type FenceKind } from './PlotFences';
+import { SegmentGrid, buildPlotFences } from './PlotFences';
+import type { StreetProfile, Town } from '../towns/Town';
 import { directionBoard, roadSign, signPost, streetNamePlate, type SignKind } from './RoadSigns';
 
-interface StreetProfile {
-  /** Paved sidewalk: which side (compass, or both) and how wide the verge between it and the kerb is. */
-  walk?: { side: 'N' | 'S' | 'both'; verge: number; tan?: boolean };
-  kerb?: boolean;
-  /** Fence types seen on the street, repeated in proportion. */
-  fences: FenceKind[];
-}
-
-/** Read off the Street View frames and audit in docs/STREETVIEW_AUDIT.md. */
-const PROFILES: Record<string, StreetProfile> = {
-  'Hlavná': { walk: { side: 'both', verge: 3.2, tan: true }, kerb: true, fences: ['masonry', 'wood', 'masonry', 'concrete'] },
-  'Gráfova': { fences: ['masonry', 'masonry', 'wood'] },
-  'Skuteckého': { walk: { side: 'N', verge: 0.2 }, kerb: true, fences: ['masonry', 'wood', 'concrete'] },
-  'Levárska': { walk: { side: 'S', verge: 2.4 }, fences: ['corrugated', 'concrete', 'corrugated'] },
-  'Športová': { fences: ['masonry', 'concrete', 'masonry'] },
-  'Na Riadku': { fences: ['masonry', 'masonry', 'wood'] },
-  'Záhradná': { fences: ['wood', 'concrete', 'masonry'] },
-  'Záhorácka': { fences: ['corrugated', 'concrete', 'masonry'] },
-  'Továrenská': { fences: ['masonry', 'concrete', 'wood'] },
-  '1. mája': { walk: { side: 'N', verge: 0.2 }, kerb: true, fences: ['hedge', 'hedge', 'wood'] },
-  'Pivovar': { fences: ['concrete', 'wood', 'masonry'] },
-  'Mládežnícka': { fences: ['masonry', 'corrugated', 'masonry'] },
-  'Štúrova': { fences: ['wood', 'wood', 'masonry'] },
-  'Gagarinova': { walk: { side: 'both', verge: 0.2 }, kerb: true, fences: ['masonry', 'wood'] },
-  'Štefánikova': { walk: { side: 'both', verge: 0.9 }, kerb: true, fences: ['masonry', 'wood', 'masonry'] },
-};
 /** Direction board and the Street View position it was read from. */
 const BOARD = { x: -66, z: -13.5, lookX: -47, lookZ: -23 };
-const DEFAULT_PROFILE: StreetProfile = { fences: ['wood', 'concrete', 'masonry'] };
+
+/** Lanes to garages and yards have neither pavement nor kerb anywhere. */
+const BARE: StreetProfile = { fences: ['wood', 'concrete', 'masonry'] };
 
 interface Station {
   x: number;
@@ -66,7 +43,11 @@ function walkRoad(r: RoadData, step: number): Station[] {
 /** Half-metre cell of a point; the group's `userData.walks` lists the cells under generated pavements. */
 export const cellOf = (x: number, z: number): string => `${Math.round(x * 2)},${Math.round(z * 2)}`;
 
+/** Streets one drives through a place on, as against those one lives in. */
+const MAJOR = /^(primary|secondary|tertiary|unclassified)/;
+
 export function buildPhase1StreetDetails(
+  town: Town,
   mapData: GajaryMapData,
   textures: TextureBundle,
   lampGlowMat: THREE.MeshBasicMaterial,
@@ -76,6 +57,7 @@ export function buildPhase1StreetDetails(
 ): THREE.Group {
   const group = new THREE.Group();
   group.name = 'Phase1StreetDetails';
+  const profile = (r: RoadData): StreetProfile => town.streets[r.name] ?? (r.type === 'residential' || r.type === 'living_street' ? town.plain.minor : MAJOR.test(r.type) ? town.plain.major : BARE);
   const streets = mapData.roads.filter((r) => r.drivable && r.name);
   const bounds = mapData.meta.bounds;
   const inMap = (x: number, z: number) => x > bounds.minX && x < bounds.maxX && z > bounds.minZ && z < bounds.maxZ;
@@ -110,7 +92,7 @@ export function buildPhase1StreetDetails(
     return geo;
   };
   for (const r of streets) {
-    const prof = PROFILES[r.name] ?? DEFAULT_PROFILE;
+    const prof = profile(r);
     if (!prof.walk && !prof.kerb) continue;
     for (const st of walkRoad(r, STEP)) {
       if (!inMap(st.x, st.z)) continue;
@@ -151,7 +133,7 @@ export function buildPhase1StreetDetails(
 
   // 2. FENCES, WALLS AND GATES on the plot boundaries
   const dummy = new THREE.Object3D();
-  const fences = buildPlotFences(mapData.plotFences ?? [], textures, (street) => (PROFILES[street] ?? DEFAULT_PROFILE).fences, addWall);
+  const fences = buildPlotFences(mapData.plotFences ?? [], textures, (street) => (town.streets[street] ?? town.plain.minor).fences, addWall);
   group.add(fences.group);
   group.userData.gates = fences.gates;
   group.userData.bells = fences.bells;
@@ -268,7 +250,7 @@ export function buildPhase1StreetDetails(
   }
 
   // 5. STREET-NAME PLATES AND YIELD SIGNS where a street ends on another one
-  const rank = (r: RoadData) => (r.name === 'Hlavná' ? 3 : r.type === 'tertiary' ? 2 : 1);
+  const rank = (r: RoadData) => (r.name === town.main ? 3 : r.type === 'tertiary' ? 2 : 1);
   const priorities: { x: number; z: number; road: RoadData }[] = [];
   const done: { x: number; z: number; name: string }[] = [];
   for (const r of streets) {
@@ -326,6 +308,17 @@ export function buildPhase1StreetDetails(
       if (at) beside(['priority'], at.x, at.z, p.road, dx * d, dz * d);
     }
   }
+  // Car parks: a P at the end nearest the street
+  for (const lot of mapData.parkings ?? []) {
+    let best: { x: number; z: number; d: number; rx: number; rz: number } | null = null;
+    for (const [x, z] of lot.pts) {
+      const r = index.nearestRoad(x, z, 60, (o) => o.drivable);
+      if (r && (!best || r.d < best.d) && !onRoad(x, z, 0.5) && !index.buildingAt(x, z, 0.5)) best = { x, z, d: r.d, rx: r.x, rz: r.z };
+    }
+    if (best) group.add(roadSign(['parking'], best.x, best.z, Math.atan2(best.rx - best.x, best.rz - best.z)));
+  }
+  // What was seen only in the streets of Gajary
+  if (!town.home) return group;
   // "Deti" warnings on the approaches to the school and the kindergarten
   for (const [x, z, street, away] of [[190, -25, 'Skuteckého', 70], [131, 15, 'Športová', 62], [-205, -35, 'Hlavná', 62]] as const) {
     const at = index.nearestRoad(x, z, 40, (r) => r.name === street);
@@ -338,15 +331,6 @@ export function buildPhase1StreetDetails(
       const s = Math.sign(hx * dx + hz * dz) || 1;
       beside(['children'], p.x, p.z, p.road, hx * d * s, hz * d * s);
     }
-  }
-  // Car parks: a P at the end nearest the street
-  for (const lot of mapData.parkings ?? []) {
-    let best: { x: number; z: number; d: number; rx: number; rz: number } | null = null;
-    for (const [x, z] of lot.pts) {
-      const r = index.nearestRoad(x, z, 60, (o) => o.drivable);
-      if (r && (!best || r.d < best.d) && !onRoad(x, z, 0.5) && !index.buildingAt(x, z, 0.5)) best = { x, z, d: r.d, rx: r.x, rz: r.z };
-    }
-    if (best) group.add(roadSign(['parking'], best.x, best.z, Math.atan2(best.rx - best.x, best.rz - best.z)));
   }
   // Direction board by Pizzeria Kino, as in the Gráfova 1 frame
   {

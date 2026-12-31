@@ -5,21 +5,34 @@ import type { Platform } from './Interiors';
 import { buildMasts } from './Floodlights';
 import { lettering } from './Lettering';
 
-/** Pitch of ŠK Gajary, from the orthophoto: middle, direction of play and half sizes in metres. */
+/** Ground of another place: pitch, and the team shelters `[x, z, width]` of the guests and of the home team, measured in the orthophoto. */
+export interface GroundPlan { x: number; z: number; yaw: number; halfLength: number; halfWidth: number; shelters: [guests: [number, number, number], home: [number, number, number]] }
+
+/** Pitch of ŠK Gajary, from the orthophoto: middle, direction of play and half sizes in metres. In the other places `useGround` puts theirs here. */
 export const PITCH = { x: -109.14, z: -583.8, yaw: Math.atan2(82.89, 63.16), halfLength: 50.7, halfWidth: 31, goalWidth: 7.32, goalHeight: 2.44 };
 
 /** The whole fenced ground: pitch, stand and court, with `margin` metres around. By the user's wish only footballers are to be met here. */
 export function onGround(x: number, z: number, margin = 0): boolean {
+  if (away) return Math.hypot(x - PITCH.x, z - PITCH.z) < 64 + margin;
   const s = Math.sin(PITCH.yaw), c = Math.cos(PITCH.yaw), dx = x - PITCH.x, dz = z - PITCH.z;
   const along = dx * s + dz * c, across = dx * c - dz * s;
   return (Math.abs(along) < 57 + margin && across > -48 - margin && across < 36 + margin) || (along > 0 && along < 89 + margin && across > -24 - margin && across < 16 + margin);
+}
+
+/** Shelters of the ground in use, if it is not that of Gajary. */
+let away: GroundPlan['shelters'] | null = null;
+
+/** Everything about football looks at `PITCH`; this moves it to the ground of the place the game is in, once, before anything is built. */
+export function useGround({ shelters, ...pitch }: GroundPlan): void {
+  Object.assign(PITCH, pitch);
+  away = shelters;
 }
 
 /** Height at which the grass of the pitch is drawn. */
 export const GRASS = 0.07;
 
 /** Mown grass with thin worn lines, as it looks from the air. */
-function pitchTexture(): THREE.CanvasTexture {
+export function pitchTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = 700;
   c.height = 1040;
@@ -107,7 +120,7 @@ function courtTexture(): THREE.CanvasTexture {
   return t;
 }
 
-function netMaterial(): THREE.MeshLambertMaterial {
+export function netMaterial(): THREE.MeshLambertMaterial {
   const c = document.createElement('canvas');
   c.width = c.height = 64;
   const g = c.getContext('2d')!;
@@ -314,7 +327,7 @@ export const STAND = { left: -26.4, right: 16, rows: 4, tread: 0.8, floor: 1.5, 
 const SHELTERS = [[-146.4, -567.6, 4.6, 0], [-137.6, -565.6, 4.4, 1], [-113.8, -543.4, 4.4, 0]];
 /** Seat `i` of 0 … 4 on the bench of a team, 1 metre from the next. */
 export const benchSeat = (side: 0 | 1, i: number): { x: number; z: number; yaw: number } => {
-  const [x, z] = SHELTERS[side ? 0 : 2], yaw = PITCH.yaw + Math.PI / 2, a = (i - 2) * 0.86, b = -0.36;
+  const [x, z] = away ? away[side ? 0 : 1] : SHELTERS[side ? 0 : 2], yaw = PITCH.yaw + Math.PI / 2, a = (i - 2) * 0.86, b = -0.36;
   return { x: x + a * Math.cos(yaw) + b * Math.sin(yaw), z: z - a * Math.sin(yaw) + b * Math.cos(yaw), yaw };
 };
 
