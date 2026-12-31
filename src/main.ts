@@ -452,7 +452,7 @@ class GtaGajaryGame {
       this.world = new GajaryWorld(mapData, textures);
       playBtn.removeAttribute('data-en');
       const progress = (share: number) => (playBtn.textContent = `${tr('Načítavam mapu…', 'Loading the map…')} ${Math.round(share * 90)} %`);
-      await this.world.build(progress);
+      await this.world.build(progress, this.middle);
       this.scene.add(this.world.group);
       // Neither ever moves; what is in them still does
       this.scene.matrixAutoUpdate = this.world.group.matrixAutoUpdate = false;
@@ -671,11 +671,11 @@ class GtaGajaryGame {
       this.bindControls();
 
       buildPeople(Infinity);
-      await this.world.scenery.hangUp(this.renderer, () => new Promise((done) => setTimeout(done)));
+      await this.world.hangUp(this.renderer, () => new Promise((done) => setTimeout(done)));
       // Prepare the shaders now; otherwise the first steps in the village would stutter
       const { middle } = this;
       this.dayNight.update(0, 0, middle, null);
-      this.world.cull(middle.x, middle.z);
+      this.world.cull(middle.x, middle.z, true);
       this.weather.group.children.forEach((o) => (o.visible = true));
       await this.renderer.compileAsync(this.scene, this.camera);
       this.ready = true;
@@ -796,6 +796,7 @@ class GtaGajaryGame {
     this.playerPeds.state.x = preset.x;
     this.playerPeds.state.z = preset.z;
     this.playerPeds.state.yaw = this.cameraYaw = preset.yaw ?? 0;
+    this.world.cull(preset.x, preset.z, true);
     this.arrangeControls();
     this.captureMouse();
     if (isTouchDevice()) void this.fullScreen();
@@ -902,6 +903,7 @@ class GtaGajaryGame {
       this.playerPeds.state.x = col.x;
       this.playerPeds.state.z = col.z;
     }
+    this.world.cull(col.x, col.z, true);
     this.hud.showBanner(tr('RÝCHLY PRESUN', 'FAST TRAVEL'), label, 2200);
   }
 
@@ -2019,10 +2021,10 @@ class GtaGajaryGame {
       const ang = elapsed * 0.14;
       const mid = this.middle;
       this.camera.position.set(mid.x + Math.sin(ang) * 95, 42, mid.z + Math.cos(ang) * 95);
-      this.camera.lookAt(0, 12, 4);
+      this.camera.lookAt(mid.x, 12, mid.z + 4);
       this.world.updateVisuals(elapsed);
-      this.world.cull(0, 0);
-      this.dayNight.update(dt * 0.2, elapsed, { x: 0, z: 0 }, null);
+      this.world.cull(mid.x, mid.z);
+      this.dayNight.update(dt * 0.2, elapsed, mid, null);
       this.weatherNow(dt, elapsed);
       this.draw();
       return;

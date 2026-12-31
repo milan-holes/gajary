@@ -23,8 +23,11 @@ function tileYToLat(ty: number, z: number): number {
   return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
 }
 
-/** From this far on a block of the photograph is fetched; what lies outside the village is only loaded for whoever goes there. */
-const FETCH = 700;
+/** Minimum/maximum radius (in metres) around the camera where fine aerial blocks are streamed in. */
+const MIN_FETCH = 260;
+const MAX_FETCH = 460;
+/** Extra margin beyond load radius before an active fine block is evicted and disposed. */
+const EVICT_MARGIN = 180;
 
 /** Blocks whose picture has to go to the graphics card. One at a time: each is four megabytes, and dozens at once stop the game. */
 const uploads: (() => void)[] = [];
@@ -40,6 +43,28 @@ function send(upload: () => void): void {
   }, 70);
 }
 
+interface ActiveBlock {
+  mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial>;
+  tex: THREE.CanvasTexture;
+  canvas: HTMLCanvasElement;
+  imgs: HTMLImageElement[];
+  timer: number;
+  disposed: boolean;
+}
+
+interface BlockSlot {
+  bx: number;
+  by: number;
+  block: number;
+  zoom: number;
+  x0: number;
+  x1: number;
+  z0: number;
+  z1: number;
+  height: number;
+  active: ActiveBlock | null;
+}
+
 export class SatelliteGround {
   /** Who sends the photograph to the graphics card; without one (tests) it stays where it is. */
   public static renderer: THREE.WebGLRenderer | null = null;
@@ -47,9 +72,11 @@ export class SatelliteGround {
   private tilesLoaded = 0;
   /** Some tiles could not be fetched. */
   private missing = false;
-  /** Blocks outside the village that nobody has come near to yet. */
-  private waiting: { x0: number; x1: number; z0: number; z1: number; load: () => void }[] = [];
-  private last = { x: Infinity, z: Infinity };
+  /** Coarse base blocks that stay loaded for distant ground cover. */
+  private baseBlocks: ActiveBlock[] = [];
+  /** Fine blocks streamed around the camera and evicted when far away. */
+  private slots: BlockSlot[] = [];
+  private last = { x: Infinity, z: Infinity, loadR: 0 };
 
   constructor(private readonly meta: MapMeta) {
     this.group.name = 'SatelliteGround';
@@ -58,45 +85,72 @@ export class SatelliteGround {
     window.addEventListener('online', () => this.missing && this.reload());
   }
 
+  private disposeBlock(active: ActiveBlock): void {
+    active.disposed = true;
+    clearTimeout(active.timer);
+    for (const img of active.imgs) {
+      img.onload = img.onerror = null;
+      img.src = '';
+    }
+    active.imgs.length = 0;
+    active.canvas.width = active.canvas.height = 1;
+    active.tex.dispose();
+    active.mesh.material.dispose();
+    active.mesh.geometry.dispose();
+    this.group.remove(active.mesh);
+  }
+
   /** Fetch the photograph again in the resolution the settings now ask for. */
   public reload(): void {
-    for (const m of [...this.group.children] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial>[]) {
-      m.material.map?.dispose();
-      m.material.dispose();
-      m.geometry.dispose();
-      this.group.remove(m);
+    const prevX = this.last.x, prevZ = this.last.z;
+    for (const active of this.baseBlocks) this.disposeBlock(active);
+    this.baseBlocks = [];
+    for (const slot of this.slots) {
+      if (slot.active) {
+        this.disposeBlock(slot.active);
+        slot.active = null;
+      }
     }
+    this.slots = [];
     this.loadAll();
+    if (Number.isFinite(prevX) && Number.isFinite(prevZ)) this.near(prevX, prevZ);
   }
 
   private loadAll(): void {
     this.missing = false;
-    this.waiting = [];
-    this.last.x = Infinity;
+    this.last = { x: Infinity, z: Infinity, loadR: 0 };
     const { bounds, beyond = [] } = this.meta;
-    // A whole town is far more photograph than a village: coarse everywhere at first, and fine only where somebody goes
-    if ((bounds.maxX - bounds.minX) * (bounds.maxZ - bounds.minZ) > 6e6) {
-      this.loadTiles(this.meta, bounds, 16, null, 120, 0.02);
-      this.loadTiles(this.meta, bounds, settings.fineGround ? 18 : 17, 0.04);
-    } else this.loadTiles(this.meta, bounds, settings.fineGround ? 18 : 17, null);
+    // Always keep a tiny coarse base layer (4–6 blocks) for the horizon, and stream + evict all fine blocks by radius
+    const huge = (bounds.maxX - bounds.minX) * (bounds.maxZ - bounds.minZ) > 6e6;
+    this.loadTiles(this.meta, bounds, huge ? 15 : 16, null, 120, 0.02);
+    this.loadTiles(this.meta, bounds, settings.fineGround ? 18 : 17, 0.04);
     for (const part of beyond) {
       this.loadTiles(this.meta, part, 17, 0.01);
       if (part.fine && settings.fineGround) this.loadTiles(this.meta, part.fine, 18, 0.03, 0);
     }
   }
 
-  /** Fetch what the eye is getting close to. */
+  /** Stream fine blocks near the camera and evict + dispose distant ones to keep memory flat. */
   public near(x: number, z: number): void {
-    if (!this.waiting.length || Math.hypot(x - this.last.x, z - this.last.z) < 40) return;
-    this.last = { x, z };
-    this.waiting = this.waiting.filter((b) => {
-      if (x < b.x0 - FETCH || x > b.x1 + FETCH || z < b.z0 - FETCH || z > b.z1 + FETCH) return true;
-      b.load();
-      return false;
-    });
+    if (!this.group.visible || !this.slots.length) return;
+    const loadR = Math.min(Math.max(settings.view + 80, MIN_FETCH), MAX_FETCH);
+    if (Math.hypot(x - this.last.x, z - this.last.z) < 30 && this.last.loadR === loadR) return;
+    this.last = { x, z, loadR };
+    const evictR = loadR + EVICT_MARGIN;
+    for (const slot of this.slots) {
+      const dx = Math.max(slot.x0 - x, 0, x - slot.x1);
+      const dz = Math.max(slot.z0 - z, 0, z - slot.z1);
+      const dist = Math.hypot(dx, dz);
+      if (!slot.active && dist <= loadR) {
+        slot.active = this.loadBlock(slot.bx, slot.by, slot.block, slot.zoom, slot, slot.height);
+      } else if (slot.active && dist > evictR) {
+        this.disposeBlock(slot.active);
+        slot.active = null;
+      }
+    }
   }
 
-  /** `later`: height of ground whose photograph waits until somebody comes near; it lies under that of the village. */
+  /** `later`: height of ground whose photograph waits until somebody comes near; `null` loads immediately into the coarse base layer. */
   private loadTiles(meta: MapMeta, area: MapBounds, zoom: number, later: number | null, margin = 120, height = later ?? 0.04): void {
     const block = 4; // tiles per side stitched into one 1024 px texture
     const { minX, maxX, minZ, maxZ } = area;
@@ -122,14 +176,16 @@ export class SatelliteGround {
         const x1 = toWorldX(tileXToLon(bx + block, zoom));
         const z0 = toWorldZ(tileYToLat(by, zoom));
         const z1 = toWorldZ(tileYToLat(by + block, zoom));
-        const load = () => this.loadBlock(bx, by, block, zoom, { x0, x1, z0, z1 }, height);
-        if (later !== null) this.waiting.push({ x0, x1, z0, z1, load });
-        else load();
+        if (later !== null) {
+          this.slots.push({ bx, by, block, zoom, x0, x1, z0, z1, height, active: null });
+        } else {
+          this.baseBlocks.push(this.loadBlock(bx, by, block, zoom, { x0, x1, z0, z1 }, height));
+        }
       }
     }
   }
 
-  private loadBlock(bx: number, by: number, block: number, zoom: number, { x0, x1, z0, z1 }: { x0: number; x1: number; z0: number; z1: number }, height: number): void {
+  private loadBlock(bx: number, by: number, block: number, zoom: number, { x0, x1, z0, z1 }: { x0: number; x1: number; z0: number; z1: number }, height: number): ActiveBlock {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 256 * block;
     const ctx = canvas.getContext('2d')!;
@@ -154,22 +210,26 @@ export class SatelliteGround {
         'vec4 photo = texture2D(map, vMapUv);\n diffuseColor.rgb *= sRGBTransferEOTF(photo).rgb;\n diffuseColor.rgb = pow(diffuseColor.rgb, vec3(0.72)) * 0.86 + vec3(0.035, 0.036, 0.02);'
       );
     };
+    mat.customProgramCacheKey = () => 'sat-rgb565';
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), mat);
     mesh.rotation.x = -Math.PI / 2;
     mesh.position.set((x0 + x1) / 2, height, (z0 + z1) / 2);
     mesh.receiveShadow = true;
     this.group.add(mesh);
 
+    const active: ActiveBlock = { mesh, tex, canvas, imgs: [], timer: 0, disposed: false };
+
     // Show tiles as they come in, batching uploads; a tile that fails just stays meadow-coloured,
     // and a block without any gives way to the drawn ground beneath.
-    let timer = 0;
     const refresh = () => {
-      if (timer && left > 0) return;
-      window.clearTimeout(timer);
+      if (active.disposed) return;
+      if (active.timer && left > 0) return;
+      window.clearTimeout(active.timer);
       // A slow connection shows what is there after a while; otherwise the block goes up once, when it is complete
-      timer = window.setTimeout(() => {
-        timer = 0;
+      active.timer = window.setTimeout(() => {
+        active.timer = 0;
         send(() => {
+          if (active.disposed) return;
           tex.needsUpdate = true;
           // Complete: once it is on the graphics card, the copy in main memory can go. Not waiting until somebody looks that way
           const card = SatelliteGround.renderer;
@@ -184,13 +244,16 @@ export class SatelliteGround {
         // Public ESRI World Imagery orthophoto tiles (CORS enabled)
         const img = new Image();
         img.crossOrigin = 'anonymous';
+        active.imgs.push(img);
         img.onload = () => {
+          if (active.disposed) return;
           ctx.drawImage(img, i * 256, j * 256);
           this.tilesLoaded++;
           left--;
           refresh();
         };
         img.onerror = () => {
+          if (active.disposed) return;
           left--;
           this.missing = true;
           if (++failed === block * block) mesh.visible = false;
@@ -199,10 +262,12 @@ export class SatelliteGround {
         img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${by + j}/${bx + i}`;
       }
     }
+    return active;
   }
 
   public setVisible(visible: boolean): void {
     this.group.visible = visible;
+    if (visible) this.last.x = Infinity;
   }
 
   public isVisible(): boolean {
@@ -211,5 +276,12 @@ export class SatelliteGround {
 
   public getLoadedCount(): number {
     return this.tilesLoaded;
+  }
+
+  /** Number of fine aerial blocks currently held in memory. */
+  public getActiveBlocks(): number {
+    let n = 0;
+    for (const s of this.slots) if (s.active) n++;
+    return n;
   }
 }

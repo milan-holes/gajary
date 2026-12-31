@@ -6,7 +6,9 @@ import { PlayerAndPeds } from '../../src/entities/PlayerAndPeds';
 import { Doorbells, reply, type Reply } from '../../src/gameplay/Doorbells';
 import type { GajaryWorld } from '../../src/world/GajaryWorld';
 import { Gates } from '../../src/world/Gates';
-import { village } from './map';
+import { buildPlotFences } from '../../src/world/PlotFences';
+import { createTextureBundle } from '../../src/textures';
+import { map, village } from './map';
 
 let world: GajaryWorld;
 beforeAll(async () => { world = (await village()).world; }, 60_000);
@@ -182,5 +184,48 @@ describe('knocked out beside a wall', () => {
     p.knockOut();
     p.getUp();
     expect(p.strike('punch', 0)).toBe(true);
+  });
+});
+
+describe('verified Gajary fences and yard doors', () => {
+  it('respects explicit kind, wallColor, door: false, and numeric door position in PlotFences', () => {
+    const tex = createTextureBundle();
+    const dummyWall = () => ({ cx: 0, cz: 0, halfW: 0.1, halfD: 0.1, cos: 1, sin: 0, top: 1.8 });
+    const built = buildPlotFences([
+      { pts: [[0, 0], [10, 0]], front: 'high', kind: 'concrete', wallColor: '#c8cbc9', gate: 4, colour: '#5e6468', door: false },
+      { pts: [[0, 10], [10, 10]], front: 'high', kind: 'railing', wallColor: '#cfc9bd', h: 1.45, gate: 3, colour: '#32363a', door: 7.5 },
+    ], tex, () => ['masonry'], dummyWall);
+    // First fence suppressed its pedestrian door (1 double gate only); second has both double gate and pedestrian door
+    expect(built.gates.list.length).toBe(3);
+    expect(built.gates.list.filter((g) => g.leaves === 2).length).toBe(2);
+    expect(built.gates.list.filter((g) => g.leaves === 1).length).toBe(1);
+    expect(built.gates.list[0].colour.getHexString()).not.toBe('000000');
+  });
+
+  it('prunes phantom fences in verified open spots and keeps Street View fence specs in gajary-map.json', () => {
+    const frontMids = (map.plotFences ?? []).filter((f) => f.front).map((f) => {
+      const a = f.pts[0], b = f.pts[f.pts.length - 1];
+      return { f, mx: (a[0] + b[0]) / 2, mz: (a[1] + b[1]) / 2 };
+    });
+    // Harmónia clinic on Hlavná and COOP Jednota Záhradná have open frontages
+    expect(frontMids.filter((m) => m.f.s === 'Hlavná' && Math.hypot(m.mx - 10, m.mz - 88) < 18)).toHaveLength(0);
+    expect(frontMids.filter((m) => m.f.s === 'Záhradná' && Math.hypot(m.mx - 419, m.mz + 192) < 12)).toHaveLength(0);
+    // Hlavná far-east farmland and Športová KOVIAN north parking have no phantom field fences
+    expect(frontMids.filter((m) => m.f.s === 'Hlavná' && Math.hypot(m.mx - 955, m.mz - 390) < 70)).toHaveLength(0);
+    expect(frontMids.filter((m) => m.f.s === 'Športová' && Math.hypot(m.mx - 220, m.mz + 565) < 60)).toHaveLength(0);
+    // Verified Street View overrides (e.g. Športová 21-23 crimson gate, 1. mája south railing, #511 white wall) are present
+    expect((map.plotFences ?? []).filter((f) => f.kind && f.wallColor).length).toBeGreaterThanOrEqual(20);
+    // Štúrova 25 & 27 (issue fix): 2-storey height (6.4 m) with terracotta gabled roof and open front driveway
+    const st25 = map.buildings.find((b) => b.id === 69871402);
+    const st27 = map.buildings.find((b) => b.id === 69870414);
+    expect(st25?.h).toBe(6.4);
+    expect(st25?.storeys).toBe(2);
+    expect(st25?.roof).toBe('gable');
+    expect(st27?.h).toBe(6.4);
+    const drivewayFences = (map.plotFences ?? []).filter((f) => {
+      const a = f.pts[0], b = f.pts[f.pts.length - 1];
+      return Math.hypot((a[0] + b[0]) / 2 + 237, (a[1] + b[1]) / 2 + 308) < 7.5;
+    });
+    expect(drivewayFences).toHaveLength(0);
   });
 });

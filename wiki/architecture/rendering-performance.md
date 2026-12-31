@@ -3,7 +3,7 @@ title: "Rendering and performance"
 type: architecture
 summary: "Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls."
 updated: 2026-12-31
-tracks: [src/world/Trees.ts, src/world/StaticScene.ts, src/world/SatelliteGround.ts, src/world/DayNight.ts, src/world/LightShader.ts, src/settings.ts, src/Pace.ts]
+tracks: [src/world/Trees.ts, src/world/StaticScene.ts, src/world/RegionStreamer.ts, src/world/SatelliteGround.ts, src/world/DayNight.ts, src/world/LightShader.ts, src/settings.ts, src/Pace.ts]
 ---
 
 # Rendering and performance
@@ -17,8 +17,7 @@ the cells near enough. A group says what it is through `userData`:
 - `live = true` keeps a group out of the merging. Needed for anything that moves or changes.
 - `bare` belongs to a material, not a group: how much [snow](weather.md#how-it-is-drawn) it takes. Materials that differ in it are not merged.
 
-Trees (`Trees.ts`) stay instanced with three crowns: tufts of leaves on cards within about 30 m of a cell (46 cards, 1 to 3 % more triangles on 2026-12-30), a lumpy ball with a picture of foliage, and a simple ball from afar. All share one picture with holes; in winter another with bare twigs takes its place. Attribute arrays are freed after upload (`dropAfterUpload`) to save
-memory; as a result geometry can no longer be read back.
+Trees (`Trees.ts`) and utility poles (`StreetDetails.ts`) stay instanced per 160 m cell. Trees have three crowns: tufts of leaves on cards within about 30 m of a cell (46 cards, 1 to 3 % more triangles on 2026-12-30), a lumpy ball with a picture of foliage, and a simple ball from afar. All share one picture with holes; in winter another with bare twigs takes its place. Attribute arrays and index buffers are freed after GPU upload (`dropAfterUpload`) to save memory; as a result geometry can no longer be read back. `GajaryWorld.hangUp` uploads and shrinks static, tree (`Trees.hangUp`), and streamed (`RegionStreamer.hangUp`) canvases after startup.
 
 ## Presets
 
@@ -27,8 +26,8 @@ Changing a single value makes the quality "custom". Settings are stored under `g
 
 | | Low | Medium | High |
 |---|---|---|---|
-| View distance | 320 m | 600 m | 1,300 m |
-| Small things | 70 m | 130 m | 260 m |
+| View distance | 250 m | 400 m | 650 m |
+| Small things | 60 m | 110 m | 170 m |
 | Shadows | off | near, soft | wide, fine |
 | Most pixels, if adjusting is on | 1.44 M | 2.3 M | 3.69 M |
 | Lamps that really shine | 0 | 2 | 4 |
@@ -91,11 +90,28 @@ After Špek, school, roadblocks and match (same day, one direction each): 298 ca
 High at the church: 844 / 785 (four directions). Memory of the page fell from 225 to 123 MB. Loading a production build took
 12 s on a machine without a graphics card, 19 s before. **Not measured:** frames per second on a real phone.
 
+## Radius-based streaming and memory cap (2026-12-31)
+
+After adding Malacky (11,786 buildings, 11,969 plot fences), desktop RAM approached 1 GB and degraded as the player explored, because all buildings, fences, house details and fine aerial tiles were held in memory permanently. Changed on 2026-12-31:
+
+- **Neighborhood streaming (`RegionStreamer.ts`):** when `GajaryWorld.build(progress, streamAt)` receives a starting point (`main.ts`), regular buildings (L0), plot fences (`planPlotFences` / `buildPlotFenceMeshes`, L1), and house details/decorations (L2) are built lazily in 240 m × 240 m cells at each tier's own distance (`view + 60 m`, `detail × 2 + 50 m`, `detail + 50 m`) and **disposed** beyond a hysteresis margin. Global colliders, gates, gate bells, roads, landmarks and interiors remain always loaded; door bells and house benches are appended once per visited cell. Each cell paints only its own tiny house-number texture (~0.5 MB vs 41 MB global in Malacky).
+- **Compact indexed geometry (`Footprint.ts` `MeshBucket`):** emits 4 indexed vertices per quad with normalized `Int8Array` normals, `Uint8Array` colours, `Uint16Array` indices where `verts ≤ 65535`, and omits UVs on untextured materials (~50–65 % smaller buffers).
+- **Aerial tile eviction (`SatelliteGround.ts`):** always loads a tiny coarse base layer (4–6 blocks at zoom 15/16) and streams + disposes fine blocks (zoom 17/18) within `min(max(view + 80, 260), 460) m`, with a shared `sat-rgb565` shader cache key.
+- **Compact paving & HUD (`Paving.ts`, `HudAndStreetView.ts`):** `Paving` packs triangles into a trimmed `Float32Array` and 8 m cells into one flat `Int32Array`; the offscreen minimap canvas is capped at 2048 px.
+- **Tighter presets & canvas cleanup:** `high` preset lowered from `view 1300 / detail 260` to `650 / 170` (sliders still reach 1300 / 300); `Trees.hangUp` frees ~8 MB of crown canvases and `dropAfterUpload` also frees index buffers.
+
+Measured in Node/Vitest (HIGH preset, without GPU `dropAfterUpload` freeing CPU buffers):
+
+| Metric | Gajary before → after | Malacky before → after |
+|---|---|---|
+| Build time | 8.1 s → 6.9 s | 24.4 s → 10.9 s |
+| Active geometry buffers | 103.9 MB (1.87M tris) → 77.1 MB (1.42M tris) | 232.4 MB (4.15M tris) → 100.8 MB (1.87M tris) |
+| `Paving` height grid | 34.1 MB (470k cells) → 8.6 MB (126k cells) | 40.7 MB (365k cells) → 15.2 MB (98k cells) |
+| `SatelliteGround` fine blocks | 42 eager (~168 MB) → 10 active, evicted on move | 88 unbounded (~352 MB) → 12 active, evicted on move |
+
 ## Ground and light
 
-- `SatelliteGround` loads Esri World Imagery tiles in the browser at zoom 17, or 18 with "fine ground" (four times the memory). Blocks that got no tile at all are hidden and tried again when the internet returns, see [offline play](offline-app.md).
+- `SatelliteGround` loads Esri World Imagery tiles in the browser: a small coarse base layer (zoom 15 for towns > 6 km², zoom 16 for villages) stays loaded, while fine blocks (zoom 17, or 18 with "fine ground") stream within radius via `SatelliteGround.near` and are disposed when far away. Blocks that got no tile at all are hidden and tried again when the internet returns, see [offline play](offline-app.md).
 - `DayNight`: one day lasts 24 minutes. The light follows key colours by hour; `night` (0 to 1) drives lamps and lit windows.
   Clouds, snow and shorter winter days are laid over it, see [weather](weather.md). `skip` (key T) always stops shortly after midnight too, for the [kľakanica](winter-and-night.md#the-kľakanica) and the drunks.
   `indoors` switches to warm, brighter light, because rooms were too dark at night.
-
-In a place larger than 6 km² ([Malacky](places-and-travel.md#size)) the aerial photo is coarse (zoom 16) everywhere and fine only near the player. The aerial photo of the village is fetched at once; that of the land by the [Morava](../places/morava.md) and the [shooting range](../places/shooting-range.md) (the range itself at 18) at zoom 17 and only when the eye comes near (`SatelliteGround.near`).

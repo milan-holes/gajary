@@ -68,6 +68,14 @@ describe.each(['kostoliste', 'jakubov', 'malacky'] as TownId[])('%s', (id) => {
     expect(houses.filter((b) => b.h < 1.8 || b.h > 22).map((b) => b.num)).toEqual([]);
     expect(new Set(buildings.map((b) => b.id)).size).toBe(buildings.length);
     for (const l of Object.keys(town.landmarks)) expect(buildings.some((b) => b.id === +l), l).toBe(true);
+    // Street-by-street sanity checks: no collapsed wide buildings, no narrow residential streets, no case-duplicate street names
+    const collapsed = buildings.filter((b) => b.kind !== 'shed' && b.area > 120 && b.h <= 2.0 && (b.wings?.some((w) => w[8] >= 3.5) ?? false));
+    expect(collapsed.map((b) => b.id)).toEqual([]);
+    const roads = (await built).mapData.roads;
+    const narrow = roads.filter((r) => r.drivable && (r.type === 'residential' || r.type === 'living_street') && r.width < 3.5);
+    expect(narrow.map((r) => r.name)).toEqual([]);
+    const names = [...new Set(roads.map((r) => r.name).filter(Boolean))];
+    expect(new Set(names.map((n) => n.toLowerCase())).size).toBe(names.length);
   }, 60000);
 
   it('gardens are fenced, streets and the grounds of the landmarks are not', async () => {

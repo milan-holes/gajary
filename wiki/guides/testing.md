@@ -22,7 +22,7 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 
 - `map-data`: 15 streets, sound outlines, buildings that can be entered still at their ids, [Špek](../places/spek.md) in several parts, the roofs of Mládežnícka, no tree in the water.
 - `walking`: from the church one reaches every starting and travel place, every street, every room, every mission step, every bridge and every table in the [shed at the football ground](../places/stadium.md).
-- `towns`: roads between places lead both ways, everything one can start at lies on free ground, buses and trains go round, the bridge is smooth. `browser/towns` drives to Kostolište, takes the bus to Malacky and a train, and returns over the map (40 s).
+- `towns`: roads between places lead both ways, everything one can start at lies on free ground, no collapsed wide buildings, narrow residential streets or case-duplicate street names, buses and trains go round, the bridge is smooth. `browser/towns` drives to Kostolište, takes the bus to Malacky and a train, and returns over the map (40 s).
 - `driving`: the same by car for streets and missions; [roadblocks](../architecture/world-building.md#roadblocks) close every road out of the map from side to side.
 - `ground`: wheels of every parked vehicle touch the drawn surface, and no bicycle stands in anything. It reads the finished scenery, not the lookup under test.
 - `riders`: 90 seconds of traffic in which bicycles and scooters keep to their streets and every car gets on; theft and accident; hands on the bar of all four two-wheelers for three body heights.
@@ -37,7 +37,7 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `street`: cars are solid, bus and cars stop for people, canals and sinking, the whole arrest. `corrections`: what the user found wrong on 2026-12-25 and must not come back: crossing fences, windows, court, office.
 - `venues`: drinks, prices, a night's sleep, the television programme, the way from the portal of the church to its altar, and that U Čermáka is entered from Hlavná. `windows`: every house has windows towards its street and a door or a gate, garages fit their walls, no fence stands right before them. `farm`: market days and stalls, one plot from plough to harvest. `map-view`: zoom, drag and search on the big map.
 - `shops`: one walks to every shelf and till, every public building has a door with free ground on both sides, the basket adds up.
-- `gates`: gates, doorbells, gossipers, falling beside a wall. `minigames`: drinking, the contest and a whole race. `online`: two players and a real server, kick, ban, delete, messages, groups, what is stored. `release`: versions and changelog.
+- `gates`: gates, doorbells, gossipers, falling beside a wall, explicit `PlotFences` material/colour/door overrides, and Street View phantom-fence pruning in Gajary. `minigames`: drinking, the contest and a whole race. `online`: two players and a real server, kick, ban, delete, messages, groups, what is stored. `release`: versions and changelog.
 - `morava`: the river can be reached by road, boats stay on it and people get ashore, vehicles over the embankment, and a whole autocross race. `podium`: the programme fits the feasts, the ground is free, the bands take turns, dancing pays once.
 - `range`: the shooting range stands where the club says, lanes free, nobody gets into the line of fire, points and prizes. `routes`: directions to every address and travel place, turns, planning anew.
 - `daily`: the ice bears, the rinks fit on the ponds, a goal counts only from the front, both hockey teams get the puck; free ways for the school children, places of anglers and night groups; the kľakanica catches walkers and loses runners; animals stay in their woods.
@@ -72,6 +72,7 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `life`: reputation, the shared knacks, fire attack, wedding, decree of the mayor, courting and election. `browser/life` plays the three new feasts, a courtship and a campaign from beginning to end, each with a hand that never misses: it shows that they can be finished, not how hard they are.
 
 - `pace`: simulated machines (weak card, slow processor, 30 Hz screen), names of graphics cards, and that the changed pieces of the three.js shaders are still there.
+- `streaming`: `Paving` compact height grid, `SatelliteGround` radius loading and eviction, and `RegionStreamer` L0/L1/L2 radius streaming, eviction, and non-duplicating reload of doorbells and house benches.
 
 On the first run they found four fast-travel points inside walls.
 

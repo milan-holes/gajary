@@ -15,7 +15,7 @@ Everything else is a system it creates and calls.
 
 1. The start screen works at once: character and name, starting place, language, settings. The portraits appear once the renderer exists.
 2. `boot()` fetches [`gajary-map.json`](../data/map-format.md) [`morava.json`](../places/morava.md#data) and [`range.json`](../places/shooting-range.md#data), joins them and creates `GajaryWorld`. Its constructor only prepares;
-   `await world.build(progress)` builds the village in steps with pauses, so the page stays alive and shows a percentage.
+   `await world.build(progress, this.middle)` builds the static scenery in steps and streams regular buildings, fences and house details around `this.middle` (and immediately reloads around the destination on `startGame` and `fastTravel`). `world.hangUp` then uploads and shrinks static, tree and streamed canvases before `compileAsync`.
 3. Then vehicles, bus, people, football, missions, HUD, comparison view and day/night, in that order.
 4. `renderer.compileAsync` prepares the shaders before the play button is enabled. Without it the first steps stutter.
 5. The loop runs from then on, so the village is visible behind the start screen.

@@ -52,7 +52,37 @@
  "unnamed": [
   "5f2f117f23"
  ],
+ "unfenced": [
+  [
+   134,
+   5968,
+   28
+  ]
+ ],
  "keep": [
   34722931
- ]
+ ],
+ "buildings": {
+  "71729561": {
+   "name": "Kultúrny dom",
+   "kind": "community",
+   "wall": "#c8bfa8",
+   "roofColor": "#6d655c"
+  },
+  "681928691": {
+   "name": "Obecný úrad Jakubov",
+   "kind": "municipal",
+   "wall": "#eae8e3",
+   "roofColor": "#c95c34"
+  },
+  "71729526": {
+   "name": "Pošta Jakubov",
+   "kind": "municipal",
+   "wall": "#f2f2ef"
+  },
+  "723981218": {
+   "name": "Materská škola Jakubov",
+   "kind": "kindergarten"
+  }
+ }
 }

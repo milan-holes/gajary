@@ -483,7 +483,7 @@ export class HudAndStreetView {
   private drawRadarMap(b: MapBounds): HTMLCanvasElement {
     const sharp = Math.min(2, Math.max(1, window.devicePixelRatio || 1), Math.max(1, settings.pixels));
     this.minimapCanvas.width = this.minimapCanvas.height = Math.round(210 * sharp);
-    const s = (this.radarScale = Math.min(RADAR * sharp, 4000 / Math.max(b.maxX - b.minX, b.maxZ - b.minZ)));
+    const s = (this.radarScale = Math.min(RADAR * sharp, 2048 / Math.max(b.maxX - b.minX, b.maxZ - b.minZ)));
     const c = document.createElement('canvas');
     c.width = Math.ceil((b.maxX - b.minX) * s);
     c.height = Math.ceil((b.maxZ - b.minZ) * s);

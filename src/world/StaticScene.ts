@@ -63,10 +63,11 @@ interface Item {
 export function dropAfterUpload(geo: THREE.BufferGeometry): void {
   geo.computeBoundingSphere();
   const free = function (this: THREE.BufferAttribute) {
-    moved(this.array.buffer, 0);
+    if (this.array?.buffer) moved(this.array.buffer, 0);
     (this as unknown as { array: unknown }).array = null;
   };
   for (const a of Object.values(geo.attributes)) (a as THREE.BufferAttribute).onUpload(free);
+  if (geo.index) geo.index.onUpload(free);
 }
 
 /**

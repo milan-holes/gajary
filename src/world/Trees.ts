@@ -189,6 +189,18 @@ export class Trees {
   private readonly summer = crownPicture(false);
   private readonly winter = crownPicture(true);
   private readonly leaves = leafy(this.summer, 0xffffff, true);
+  private readonly extraTextures: THREE.CanvasTexture[] = [];
+
+  /** Upload painted tree textures to the graphics card and release their backing canvases (~8 MB). */
+  hangUp(renderer: THREE.WebGLRenderer): void {
+    for (const tex of [this.summer, this.winter, ...this.extraTextures]) {
+      const canvas = tex.image as unknown;
+      if (canvas instanceof HTMLCanvasElement && canvas.width > 1) {
+        renderer.initTexture(tex);
+        canvas.width = canvas.height = 1;
+      }
+    }
+  }
 
   /** Leaves turn in autumn and are gone in winter; the colour multiplies the green of each crown. */
   setSeason(season: Feast['season']): void {
@@ -208,7 +220,9 @@ export class Trees {
       if (!cells.has(k)) cells.set(k, []);
       cells.get(k)!.push(t);
     }
-    const trunk = stem(), wood = new THREE.MeshLambertMaterial({ map: bark(), color: 0x8a7663 });
+    const barkTex = bark();
+    this.extraTextures.push(barkTex);
+    const trunk = stem(), wood = new THREE.MeshLambertMaterial({ map: barkTex, color: 0x8a7663 });
     const close = tufts(), near = ball(CROWN, 1, 0, 0.9), far = ball(CROWN * 1.04, 0, 0.5, 0.9);
     this.leaves.userData.bare = -0.8;
     const tint = new THREE.Color(), it = new THREE.Object3D();
@@ -240,6 +254,7 @@ export class Trees {
   /** Conifers as tiers of hanging twigs, thujas as narrow columns: [x, z, radius, kind, height]. */
   private evergreens(group: THREE.Group, conifers: Tree[], thujas: Tree[]): void {
     const fringe = needles();
+    this.extraTextures.push(fringe);
     fringe.wrapS = THREE.RepeatWrapping;
     // Radius 1, height 1
     const white = (g: THREE.BufferGeometry, light: number) => g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(light), 3));

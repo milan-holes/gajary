@@ -42,7 +42,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Map file format](data/map-format.md): What is in public/data/gajary-map.json: lists, counts, special values, and id ranges of buildings.
 - [Maps of the other places](data/other-places.md): How build_place.py and place_survey.py make the maps of Kostolište, Jakubov and Malacky, and what in them is measured, estimated or guessed.
 - [Data pipeline](data/pipeline.md): Which script makes which file, in which order to run them, what they need, and which inputs are hand-made.
-- [Plot fences from the cadastre](data/plot-fences.md): Where fence and garden wall lines come from, how gates and low fronts are decided, and how to remove a wrong fence.
+- [Plot fences from the cadastre](data/plot-fences.md): Where fence and garden wall lines come from, how phantom fences are pruned, how gates and doors are decided, and how Street View overrides work.
 - [Garages, gates and paths](data/ways-in.md): How garages, gates through houses, driveways and doors on the street are read off the aerial photo, what is only estimated, and how to correct one.
 
 ## Places in Gajary
@@ -81,7 +81,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Source: OpenStreetMap](sources/openstreetmap.md): Extract of 2026-12-22 for Gajary: what is taken from it, licence, and how it is corrected.
 - [Source: recorded sounds](sources/sounds.md): Which free recordings the game uses since 2026-12-27, their licences and the credit that must be shown, and how the files are made.
 - [Source: state survey data](sources/state-survey-data.md): Lidar, orthophoto and cadastre of Slovakia, plus Esri and Microsoft data: addresses, licences, credits that must be shown.
-- [Source: Google Street View](sources/street-view.md): 16 stored pictures and 932 camera positions of July 2026: how they may be used, how to measure in them, what they cannot tell.
+- [Source: Google Street View](sources/street-view.md): 16 stored pictures, 932 camera positions of July 2026, and free-tier-only Street View API validation rules.
 - [Source: Street View audit](sources/streetview-audit.md): docs/STREETVIEW_AUDIT.md, the record of all accuracy work up to 2026-12-25; how to read it, and where it contradicts itself.
 - [Source: pictures on the web](sources/web-pictures.md): Photos of the church, the municipal office and the football ground found outside Street View: where they are, what was measured or read from them, how they may be used.
 - [Source: dialect of Záhorie](sources/zahorie-dialect.md): Word lists behind Záhoráčtina: which were read, which words they confirm, what is only derived, and what could not be read.

@@ -106,7 +106,31 @@
    ]
   }
  ],
+ "unfenced": [
+  [
+   4658,
+   2174,
+   24
+  ]
+ ],
  "keep": [
   152780460
- ]
+ ],
+ "buildings": {
+  "152780907": {
+   "name": "Obecný úrad a Materská škola"
+  },
+  "320482644": {
+   "wall": "#ece4d2",
+   "roofColor": "#a65a3c"
+  },
+  "791728440": {
+   "kind": "commercial"
+  },
+  "152781451": {
+   "kind": "commercial",
+   "wall": "#d8be6a",
+   "roofColor": "#9c4d35"
+  }
+ }
 }

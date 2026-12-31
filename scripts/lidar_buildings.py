@@ -555,7 +555,14 @@ def merge(osm, road_dist, data=None, tint=neutral):
                 whole = walls_inside(u, [], 0.3)
                 H = max(pieces[k][0]["h"] for k in mates[n])
                 m = min(H, sum(pieces[k][0]["m"] * polys[k].area for k in mates[n]) / sum(polys[k].area for k in mates[n]))
-                shape = "gabled"
+                # Do not force flat-roofed apartment blocks carved into entrances into gabled roofs
+                if shape != "flat" and not any(pieces[k][0]["s"] == "flat" for k in mates[n]):
+                    shape = "gabled"
+        if not home and o is not None and not shape and o.get("roofTag") in ("flat", "gabled", "hipped", "pyramidal"):
+            shape = o["roofTag"]
+        if not home and not shape and H >= 15.0 and kind in ("apartments", "commercial", "municipal", "clinic", "industrial", "community", "gym"):
+            # Tall modern blocks and halls in Malacky have flat roofs; rooftop plant/shadows mislead aerial ridge detection
+            shape = "flat"
         if LOOK.get(ident, {}).get("roof") == "hip":
             shape = "hipped"
         single = ""
@@ -654,6 +661,30 @@ def merge(osm, road_dist, data=None, tint=neutral):
                     k = min(0.65, 0.15 * (hs - 4.4), rise - 0.27 * hs)
                     if k > 0:
                         h, rise = h + k, rise - k
+            if not home and roof != "mono":
+                # Outside Gajary `m` is estimated from a residential gable slope, which collapses wide halls and blocks to 1.8 m eaves
+                if kind in ("industrial", "commercial", "gym", "fire_station", "municipal", "community", "school", "kindergarten", "clinic"):
+                    cap = min(3.8, max(0.6, 0.36 * H), max(0.6, hs * 0.38))
+                    floor = min(3.0, max(1.8, H - 0.6))
+                    if rise > cap or h < floor:
+                        rise = min(rise, cap)
+                        h = max(floor, H - rise)
+                        rise = max(0.3, H - h)
+                elif kind == "apartments":
+                    cap = min(4.2, max(0.6, 0.34 * H), max(0.6, hs * 0.45))
+                    floor = min(3.2, max(2.2, H - 0.6))
+                    if rise > cap or h < floor:
+                        rise = min(rise, cap)
+                        h = max(floor, H - rise)
+                        rise = max(0.3, H - h)
+                elif kind == "house" and H >= 4.8 and h < 2.8 and rise > 3.5 and "t" not in r:
+                    rise = min(rise, 4.2, H - 2.8)
+                    h = max(2.8, H - rise)
+                    rise = max(0.3, H - h)
+                elif kind == "shed" and H >= 3.2 and h < 2.0 and rise > 2.5:
+                    rise = min(rise, 3.0, H - 2.0)
+                    h = max(2.0, H - rise)
+                    rise = max(0.25, H - h)
         side = 0
         wings = []
         for k, q in enumerate(quads):

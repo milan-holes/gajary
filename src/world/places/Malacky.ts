@@ -1,4 +1,5 @@
 import { hockeyGoal, type Rink } from '../Ice';
+import { paintSign } from '../Lettering';
 import { station } from './Fuel';
 import { basket, benchPress, dumbbells, grandstand, treadmill } from './Fittings';
 import { ends, shopFront, shopText } from './Fronts';
@@ -48,9 +49,50 @@ function malina(site: PlaceSite): void {
   const d = openRoom(site, 'malina', ROOMS.malina);
   if (!d) return;
   const { g } = d, SKY = 0x3f9fd0;
-  // Bands of glass and red fields instead of rows of windows
-  for (const y of [4.4, 9.4, 14.4]) for (let i = 0; i < 6; i++) d.street.box(3.2, 3, 0.08, -1.2 + i * 3.7, y, 0.4, 0x3d5563).box(0.4, 4.6, 0.12, 0.7 + i * 3.7, y - 0.8, 0.41, i % 2 ? 0xb9322c : 0xe9ebe8);
-  d.board('ŠPORTOVÁ HALA MALINA', 9, 0.9, 6, 3.1, '#c4322b', '#ffffff').canopy(4.6, 2.2, 2.85, 0xb9322c);
+  // Street View (2026-07, pano CFFrHfytpQpj2eolf1kP0g & 2022-10, 14im8PHQ1wA2x8usXd_fNQ):
+  // 1) Tall off-white hall with deep high-contrast vertical fluted ribs (alternating bright ribs & shaded grey troughs), dark-framed lower glass band, shrubs
+  for (let i = 0; i < 20; i++) {
+    const x = -2.2 + i * 1.12;
+    d.street.box(0.54, 17.2, 0.36, x, 0.4, 0.34, 0xf0f2ee);
+    if (i < 19) d.street.box(0.58, 17.2, 0.14, x + 0.56, 0.4, 0.18, 0xb4bac0);
+  }
+  d.street.box(22.4, 0.32, 0.46, 8.6, 17.35, 0.36, 0x8a9096);
+  // Wide dark-framed glass band on the lower right of the fluted hall
+  d.street.box(13.8, 3.8, 0.14, 11.8, 1.4, 0.48, 0x2c3c44);
+  for (let x = 5.1; x <= 18.6; x += 1.35) d.street.box(0.08, 3.8, 0.18, x, 1.4, 0.52, 0xcfd4d8);
+  d.street.box(13.8, 0.1, 0.18, 11.8, 3.3, 0.52, 0xcfd4d8);
+  // 2) Smooth cool slate-grey west wing (14.4 m) with warmer beige-taupe lower band, 5-panel EMS poster strip, 3-pane ground window, borderless two-line "malina / ŠPORTOVÁ HALA" lettering
+  d.street.box(12.6, 9.8, 0.24, -9.2, 4.6, 0.36, 0x9aa4ac).box(12.6, 4.6, 0.24, -9.2, 0, 0.36, 0xbab5a8).box(12.7, 0.24, 0.34, -9.2, 14.3, 0.38, 0x565c62);
+  d.street.box(8.8, 1.55, 0.12, -9.2, 4.75, 0.5, 0xe8eae6);
+  for (let i = 0; i < 5; i++) d.street.box(1.55, 1.3, 0.14, -12.6 + i * 1.7, 4.88, 0.52, i % 2 ? 0x3b2a2a : 0x2d3236);
+  // 3-pane white-framed ground window
+  d.street.box(7.8, 2.35, 0.12, -9.6, 1.15, 0.5, 0xebedea).box(7.5, 2.1, 0.14, -9.6, 1.27, 0.52, 0xa8b4bc);
+  for (const x of [-12.1, -9.6, -7.1]) d.street.box(0.08, 2.2, 0.16, x, 1.22, 0.54, 0xebedea);
+  // Two horizontal ribbon-window bands on the west side wall of the slate-grey wing
+  for (const y of [7.4, 10.6]) {
+    d.street.box(0.14, 1.5, 13.5, -15.55, y, -7.2, 0x5a4c44);
+    for (let z = -13.5; z <= -0.8; z += 1.6) d.street.box(0.18, 1.5, 0.08, -15.58, y, z, 0xd8dcd8);
+  }
+  // Borderless two-line "malina / ŠPORTOVÁ HALA" lettering directly on the slate-grey wall
+  paintSign(site.signs, d.street, 7.6, 3.0, -9.2, 9.5, 0.56, (ctx, cw, ch) => {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 132px Arial, sans-serif';
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = '#d4dcd8';
+    ctx.strokeText('malina', cw / 2, ch * 0.38);
+    ctx.fillStyle = '#33403a';
+    ctx.fillText('malina', cw / 2, ch * 0.38);
+    ctx.font = '900 44px Arial, sans-serif';
+    ctx.fillStyle = '#202624';
+    ctx.fillText('ŠPORTOVÁ HALA', cw / 2, ch * 0.78);
+  }, 0, true, 512);
+  // Free-standing dark-steel & glass bicycle shelter on the forecourt (just like Street View)
+  for (let i = 0; i < 4; i++) {
+    const x = -4.2 + i * 3.1;
+    d.street.box(0.08, 2.25, 0.08, x, 0, 3.2, 0x262c30).box(0.08, 1.85, 0.08, x, 0, 5.0, 0x262c30);
+  }
+  d.street.box(9.8, 0.08, 2.0, 0.45, 2.1, 4.1, 0x3b4d52, 0.2);
   d.partition([-2.9, -9], [19.5, -9], 0xf2f0e6, [[2.5, 1.6], [15, 2.4]]).partition([6.6, -9], [6.6, -44], 0xf2f0e6, [[27.5, 1.6]]).partition([-2.9, -33.5], [6.6, -33.5], 0xf2f0e6, [[7.6, 1.6]]).partition([6.6, -34.4], [19.5, -34.4], 0xf2f0e6, [[3, 2]]);
   // Lobby: reception, buffet, table with leaflets
   d.desk(5.4, 8.6, -5.6, 0xc4322b).sign('RECEPCIA', 1.8, 0.35, 7, 2.6, -8.9, '#c4322b').green(-2.3, -8.2).green(18.8, -0.8);
@@ -118,9 +160,13 @@ function arena(site: PlaceSite): void {
   const d = openRoom(site, 'arena', ROOMS.arena);
   if (!d) return;
   const { g } = d, NAVY = 0x22314f, YELLOW = 0xf2c229, [L, W, cx, cz] = [28, 13.4, -36, -19.6];
-  for (let x = -66; x < 26; x += 1.2) d.street.box(0.08, 7, 0.06, x, 0.2, 0.4, 0x4d5a6c);
-  d.street.box(93, 1.1, 0.12, -20.4, 6.1, 0.42, 0x1d2c4a).box(9.6, 5.6, 0.14, 0, 0.3, 0.42, 0x35505e);
-  d.board('ŠPORT ARÉNA MALACKY', 12, 1.1, 0, 4.6, '#1d2c4a', '#ffffff').canopy(7, 3, 3.1, 0x1d2c4a);
+  // Street View (2026-07, panos YBZ41CfOGsLWDfW_MoyByw & OEZ79KnFw5OpPpcojhro5w):
+  // crisp off-white architectural concrete lower facade & central core, warm rust-copper/corten vertical slats along upper half of both wings, dark anthracite portal
+  d.street.box(58, 3.4, 0.12, -37.2, 4.0, 0.34, 0x5c341a).box(20.5, 3.4, 0.12, 15.6, 4.0, 0.34, 0x5c341a);
+  for (let x = -66; x <= -8.6; x += 0.75) d.street.box(0.18, 3.45, 0.22, x, 4.0, 0.42, 0x9e5a2b);
+  for (let x = 5.6; x <= 25.6; x += 0.75) d.street.box(0.18, 3.45, 0.22, x, 4.0, 0.42, 0x9e5a2b);
+  d.street.box(12.2, 7.5, 0.28, -1.2, 0, 0.26, 0xdfe1de).box(5.4, 3.1, 0.18, -1.2, 3.9, 0.42, 0x354954);
+  d.board('ŠPORT ARÉNA MALACKY', 11.4, 1.0, -1.2, 3.3, '#2c3035', '#f2f3f0').canopy(7, 3, 2.95, 0x2c3035);
   d.partition([-5.4, 0], [-5.4, -44.4], NAVY, [[8, 3]]).partition([6, 0], [6, -44.4], NAVY, [[8, 2.4]]).partition([-5.4, -14], [6, -14], NAVY, [[9.8, 1.6]]);
   // Vestibule: reception that also rents out skates, tables, a hockey simulator
   d.desk(-3.4, 1.2, -9.8, 0xf2c229, 0x26282b).sign('RECEPCIA · POŽIČOVŇA KORČÚĽ', 4.4, 0.4, -1.1, 2.9, -13.9, '#f2c229', '#1d2c4a');
@@ -202,7 +248,11 @@ function hospital(site: PlaceSite): void {
   const d = openRoom(site, 'hospital', ROOMS.hospital);
   if (!d) return;
   const { g } = d, GREEN = 0x3f9a7a;
-  d.board('POLIKLINIKA', 4, 0.7, 5.6, 2.9, '#ffffff', '#1f7a5c');
+  // Street View (2020-02, pano CAoSFkNJSE0wb2dLRUlDQWdJRHNndWplSnc.): sky-blue bays, crisp white pilasters & eaves overhang, grey-beige flat canopy with red POLIKLINIKA sign
+  d.street.box(26, 0.5, 0.45, 5, 8.2, 0.25, 0xf2f4f6);
+  for (let x = -7; x <= 17; x += 4.8) d.street.box(0.5, 8.2, 0.16, x, 0.2, 0.32, 0xf2f4f6);
+  d.canopy(7.4, 3.2, 3.2, 0xc8c5bc);
+  d.board('POLIKLINIKA', 4.6, 0.65, 0, 3.0, '#a82428', '#ffffff');
   d.partition([-7.6, -8.4], [17.5, -8.4], 0xe9f0ec, [[4, 1.3], [12, 1.3], [20, 1.3]]).partition([0.2, -8.4], [0.2, -16.5], 0xe9f0ec).partition([8.6, -8.4], [8.6, -16.5], 0xe9f0ec);
   d.desk(-4.4, -1.6, -5.6, GREEN, 0xf4f5f5).sign('INFORMÁCIE', 2, 0.35, -3, 2.6, -8.3, '#1f7a5c').desk(12.4, 15.8, -6.4, 0x8d5a34).sign('BUFET', 1.4, 0.35, 14.1, 2.6, -8.3, '#4a2c1c');
   d.chairs(2, 6, -7.7, 0, GREEN).chairs(2.6, 6, -1, Math.PI, GREEN).chairs(8.4, 4, -1, Math.PI, GREEN).green(1.6, -0.8).table(13.4, -2.6);
@@ -254,8 +304,51 @@ function markets(site: PlaceSite): void {
   const b = openRoom(site, 'billa', ROOMS.billa), RED = 0xc4161c, YELLOW = 0xffd200;
   if (b) {
     const { fit } = b;
-    b.street.box(4.4, 2.2, 0.1, 5.2, 0.7, 0.36, 0x3d5563);
-    b.board('BILLA', 5.2, 1.4, 0, 3.5, '#ffd200', '#c4161c');
+    // Street View (2026-07, panos OjYUwViaKTIY8P2htxKeug, GeQgIt_nDET6CiakboZJjg & Sasinkova front):
+    // 1) East service/entrance side (ROOMS.billa)
+    b.street.box(5.6, 2.4, 0.1, 4.6, 0.5, 0.36, 0x38464e).box(15.2, 0.35, 0.22, 0.4, 5.7, 0.24, 0x565c62);
+    b.board('BILLA', 4.6, 1.2, 0, 4.7, '#ffd200', '#c4161c');
+    // 2) Real west front entrance facing Sasinkova & Malina (61519584 + 61517219 west wall):
+    // full-width dark charcoal cantilevered canopy, dark steel columns, full-width dark glass storefront, freestanding yellow BILLA rooftop letters
+    const wf = site.out.at(7220.2, 3148.2, Math.atan2(-0.991, 0.135));
+    wf.box(27.2, 0.85, 3.6, 0, 4.65, 1.8, 0x343a40).box(27.4, 0.14, 3.8, 0, 5.45, 1.8, 0x22262a);
+    for (let x = -12.6; x <= 12.6; x += 4.2) wf.box(0.18, 4.7, 0.18, x, 0, 3.3, 0x343a40);
+    wf.box(25.4, 4.5, 0.16, 0, 0, 0.2, 0x28343c);
+    for (let x = -12.4; x <= 12.4; x += 2.25) wf.box(0.08, 4.5, 0.2, x, 0, 0.24, 0x545c64);
+    wf.box(25.4, 0.1, 0.2, 0, 2.75, 0.24, 0x545c64);
+    paintSign(site.signs, wf, 6.8, 1.65, 0, 5.5, 3.55, (ctx, cw, ch) => {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 132px Arial, sans-serif';
+      ctx.fillStyle = '#ffd200';
+      ctx.fillText('BILLA', cw / 2, ch * 0.58);
+      // Iconic small yellow leaf accent above the 'A'
+      ctx.beginPath();
+      ctx.ellipse(cw * 0.77, ch * 0.16, 16, 9, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }, 0, true, 512);
+    paintSign(site.signs, wf, 3.6, 0.9, 0, 3.0, 0.42, (ctx, cw, ch) => {
+      ctx.fillStyle = '#ffd200';
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.fillStyle = '#c4161c';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 90px Arial, sans-serif';
+      ctx.fillText('BILLA', cw / 2, ch * 0.54);
+    }, 0, false, 384);
+    // 3) South overpass wall: wide, non-squished dark-green BILLA · ČERSTVOSŤ billboard
+    paintSign(site.signs, b.street, 14.5, 3.0, -13.45, 2.4, -41.5, (ctx, cw, ch) => {
+      ctx.fillStyle = '#173228';
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffd200';
+      ctx.font = '900 66px Arial, sans-serif';
+      ctx.fillText('BILLA', cw / 2, ch * 0.3);
+      ctx.fillStyle = '#f4f6f4';
+      ctx.font = '800 58px Arial, sans-serif';
+      ctx.fillText('ČERSTVOSŤ', cw / 2, ch * 0.72);
+    }, -Math.PI / 2, false, 768);
     for (let x = -5; x < 7; x += 2.6) for (const [z0, z1] of [[-17, -8.4], [-28.6, -19.2]]) fit.gondola(x, z0, z1, Math.round(x * 5 + z0) + 90);
     fit.fridge(-6.6, 1.4, -33.9, 4);
     fit.bread(2, 7.4, -33.9);
@@ -270,8 +363,53 @@ function markets(site: PlaceSite): void {
   const l = openRoom(site, 'lidl', ROOMS.lidl), BLUE = 0x0050aa;
   if (!l) return;
   const { fit } = l;
-  l.street.box(27, 1.1, 0.1, -6, 6.4, 0.4, 0x0050aa).box(16, 2.4, 0.1, -10.6, 0.8, 0.4, 0x3d5563);
-  l.board('LIDL', 3.4, 1.5, 0, 4, '#0050aa', '#fff000').canopy(6, 2.6, 3.2, 0x5b6166);
+  // Street View (2022-10 pano U5OQkxmVld3dmjZX0NRIYw & 2026-07 uAqvkSkp-lNFko_nBJ0ivg):
+  // modern grey Lidl with gently sloped silver-grey metallic fascia rising toward the north/left entrance corner (6.9 m -> 4.9 m),
+  // full-width canopy overhang on slim steel columns, recessed glazed storefront, and blue/yellow/red LIDL cube logos ON FRONT of the fascia
+  const [xL, xR, yBot, yL, yR, zF] = [-24.2, 8.3, 3.65, 6.9, 4.9, 2.35];
+  // Sloped silver metallic front fascia + soffit + top cap + north/south returns
+  const sq = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, cx: number, cy: number, cz: number, dx: number, dy: number, dz: number, col: number) =>
+    site.out.quad(l.street.p(ax, ay, az), l.street.p(bx, by, bz), l.street.p(cx, cy, cz), l.street.p(dx, dy, dz), col);
+  sq(xL, yBot, zF, xR, yBot, zF, xR, yR, zF, xL, yL, zF, 0xa8b0b8);
+  sq(xL, yL, 0.05, xR, yR, 0.05, xR, yR, zF, xL, yL, zF, 0x8a929a);
+  sq(xL, yBot, zF, xR, yBot, zF, xR, yBot, 0.05, xL, yBot, 0.05, 0x5c646c);
+  sq(xL, yBot, 0.05, xL, yBot, zF, xL, yL, zF, xL, yL, 0.05, 0x9aa2aa);
+  sq(xR, yBot, zF, xR, yBot, 0.05, xR, yR, 0.05, xR, yR, zF, 0x9aa2aa);
+  // Crisp vertical panel seams along the silver fascia
+  for (let x = xL + 2.5; x < xR - 0.5; x += 2.5) {
+    const t = (x - xL) / (xR - xL), top = yL + (yR - yL) * t;
+    l.street.box(0.05, top - yBot, 0.05, x, yBot, zF + 0.02, 0x767e86);
+  }
+  // Slim steel canopy posts along the front overhang
+  for (const x of [-23.4, -18.2, -13.0, -7.8, -2.6, 2.2]) l.street.box(0.14, yBot, 0.14, x, 0, zF - 0.16, 0x5a626a);
+  // Recessed dark glass storefront with mullions & promotional red/yellow posters (cleanly in front of outer wall at z = 0.35)
+  l.street.box(22.2, 3.55, 0.16, -11.4, 0.05, 0.42, 0x26323a);
+  for (let x = -22.2; x <= -0.4; x += 2.2) l.street.box(0.07, 3.55, 0.2, x, 0.05, 0.46, 0x626a72);
+  l.street.box(22.2, 0.09, 0.2, -11.4, 2.55, 0.46, 0x626a72);
+  for (const [px, col] of [[-18.8, 0xd8232a], [-15.2, 0xffd200], [-11.0, 0xd8232a]] as const) l.street.box(1.1, 1.5, 0.04, px, 0.85, 0.54, col);
+  // Authentic LIDL logo (blue square, yellow circle with red rim, blue/red lettering) cleanly IN FRONT of the fascia
+  const drawLidl = (ctx: CanvasRenderingContext2D, cw: number, ch: number) => {
+    ctx.fillStyle = '#0050aa';
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.fillStyle = '#ffd200';
+    ctx.strokeStyle = '#e30613';
+    ctx.lineWidth = cw * 0.045;
+    ctx.beginPath();
+    ctx.arc(cw / 2, ch / 2, cw * 0.41, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `900 ${Math.round(cw * 0.31)}px Arial, sans-serif`;
+    ctx.fillStyle = '#0050aa';
+    ctx.fillText('L', cw * 0.25, ch * 0.54);
+    ctx.fillText('D', cw * 0.58, ch * 0.54);
+    ctx.fillText('L', cw * 0.78, ch * 0.54);
+    ctx.fillStyle = '#e30613';
+    ctx.fillText('i', cw * 0.41, ch * 0.52);
+  };
+  paintSign(site.signs, l.street, 2.35, 2.35, -18.4, 4.05, zF + 0.08, drawLidl, 0, false, 256);
+  paintSign(site.signs, l.street, 1.65, 1.65, xL - 0.08, 4.45, 1.15, drawLidl, -Math.PI / 2, false, 256);
   for (let x = -17.4; x < 3; x += 2.9) for (const [z0, z1] of [[-17.5, -9], [-29, -20]]) fit.gondola(x, z0, z1, Math.round(x * 3 + z0) + 120);
   fit.fridge(-18.8, -8, -32.9, 8);
   fit.fridge(-7.4, 3.4, -32.9, 9);
@@ -301,7 +439,11 @@ function hotel(site: PlaceSite): void {
   const d = openRoom(site, 'atrium', ROOMS.atrium), up = openRoom(site, 'suite', ROOMS.suite), WINE = 0x7a1f2a;
   if (!d || !up) return;
   const { g } = d;
-  d.board('HOTEL ATRIUM', 6.4, 0.9, 0, 3.2, '#5a1a22', '#e9c877').canopy(4.6, 2, 2.8, 0x5a1a22);
+  // Street View (2026-07 pano uAj0yiXHsLw5MqDzxh1__w): warm tan-ochre ground podium (#9e7b56), continuous light-grey balcony bands & dark bronze mullions, blue/white Hotel ATRIUM rooftop sign
+  d.street.box(28, 3.4, 0.24, -0.5, 0, 0.2, 0x9e7b56);
+  for (const y of [6.4, 9.6, 12.8]) d.street.box(28.4, 1.05, 0.55, -0.5, y, 0.42, 0xd4d2ca);
+  for (let x = -14; x <= 13; x += 3.4) d.street.box(0.14, 9.6, 0.6, x, 6.2, 0.44, 0x584c3e);
+  d.board('Hotel ATRIUM', 6.4, 1.1, 8.6, 16.2, '#e8f1f8', '#0e5aa7').canopy(5.4, 2.2, 3.1, 0x9e7b56);
   d.partition([4.4, 0], [4.4, -11.5], 0xf0e4cc, [[3, 2]]);
   d.desk(-3, 1.4, -8.6, 0x5a3a26).sign('RECEPCIA 24 h', 2.4, 0.36, -0.8, 2.75, -11.4, '#5a1a22', '#e9c877');
   for (let r = 0; r < 3; r++) for (let i = 0; i < 10; i++) g.box(0.3, 0.3, 0.05, -2.7 + i * 0.42, 1.2 + r * 0.42, -11.35, 0x8a5c36).box(0.05, 0.12, 0.03, -2.7 + i * 0.42, 1.24 + r * 0.42, -11.3, 0xd2a748);
@@ -341,7 +483,15 @@ function police(site: PlaceSite): void {
   const d = openRoom(site, 'police', ROOMS.police);
   if (!d) return;
   const { g } = d, GREEN = 0x2f6b4a;
-  d.board('POLÍCIA', 3, 0.7, 0, 2.95, '#1f5a3c', '#ffffff');
+  // Street View (2022-10 pano oy0H_kL0veM-qObiVcO6Ng & 2026-07 uAqvkSkp-lNFko_nBJ0ivg):
+  // 5-storey sage-green plaster block (17.2 m) with maroon-burgundy mansard top, rooftop lattice radio mast, maroon entrance porch canopy on dark grey pillars + white POLÍCIA sign
+  d.street.box(5.4, 0.85, 3.2, 0, 3.15, 1.6, 0x752d2a).box(0.45, 3.2, 0.45, -2.3, 0, 2.8, 0x4b5154).box(0.45, 3.2, 0.45, 2.3, 0, 2.8, 0x4b5154);
+  d.board('POLÍCIA', 2.8, 0.65, 0, 4.35, '#f4f5f5', '#1d242a');
+  // Rooftop maroon mansard rim & silver lattice radio mast (seen behind Lidl in Street View)
+  const mast = site.out.at(7192.5, 3256.5, Math.atan2(0.41, 0.91));
+  mast.box(14, 1.5, 11, 0, 17.2, 0, 0x752d2a);
+  for (const [mx, mz] of [[-0.6, -0.6], [0.6, -0.6], [0.6, 0.6], [-0.6, 0.6]]) mast.bar([mx, 18.8, mz], [mx * 0.45, 29.5, mz * 0.45], 0.05, 0xb4bac0, 4);
+  for (const y of [21, 24, 27, 29.2]) mast.box(1.6, 0.08, 1.6, 0, y, 0, 0xb4bac0);
   d.partition([-5.2, -7], [4.2, -7], 0xe7ece9, [[7.6, 1.2]]).partition([-0.4, -7], [-0.4, -13], 0xe7ece9, [[1.6, 1.2]]);
   d.desk(-3.4, 0.6, -4.4, GREEN, 0xb98a55).sign('STÁLA SLUŽBA', 2.2, 0.34, -1.4, 2.6, -6.9, '#1f5a3c').chairs(-4.6, 4, -0.7, Math.PI, 0x3d4348).chairsZ(3.8, -4.4, 4, -Math.PI / 2, 0x3d4348);
   // Wanted posters: nobody real
@@ -364,8 +514,8 @@ function police(site: PlaceSite): void {
 
 function malavia(site: PlaceSite): void {
   const shops: [string, string, string, number, number][] = [
-    // Along the two fronts of the real centre; JYSK, Deichmann and Takko are on the map, the others only in the list of the centre; which shop is behind which window is a guess
-    ['JYSK', '#1f3f8f', '#ffffff', 7703.5, 3701], ['TAKKO', '#e4002b', '#ffffff', 7711.8, 3692.9], ['DEICHMANN', '#0a7a4b', '#ffffff', 7731, 3673.7], ['DRÁČIK', '#f2c229', '#1f5fae', 7740, 3664.7],
+    // Street View (2026-07 panos gxf1Pqny7S_d0TlKjftLhw, 69_WCo7Qh7A7WlPgD2Nx7Q): silver-grey fascia, dark charcoal canopy, white/green Deichmann, royal-blue JYSK, dark Gate
+    ['JYSK', '#1a438a', '#ffffff', 7703.5, 3701], ['TAKKO', '#e4002b', '#ffffff', 7711.8, 3692.9], ['DEICHMANN', '#f4f6f4', '#0a7a4b', 7731, 3673.7], ['DRÁČIK', '#f2c229', '#1f5fae', 7740, 3664.7],
     ['OKAY ELEKTRO', '#1f5fae', '#ffffff', 7695.5, 3732.6], ['dm', '#ffffff', '#7a1f6a', 7703.5, 3741], ['GATE', '#16181b', '#ffffff', 7713.5, 3751.4], ['LIBRI', '#c8772e', '#ffffff', 7735.6, 3774.4],
   ];
   const plan = (door: [number, number]): RoomPlan => ({ sk: '', en: '', b: 282546958, door, x0: -1, x1: 1, deep: 1, top: 2 });
@@ -397,7 +547,9 @@ function malavia(site: PlaceSite): void {
   }
   const p = openRoom(site, 'bargain', ROOMS.bargain);
   if (p) {
-    p.board('PEPCO', 4, 1, 0, 4.3, '#1f5fae', '#ffffff');
+    // Street View (2026-07 pano 2JtNrF-Mm_yUuG5cdbYPxg): light silver-grey panel fascia, dark charcoal overhanging canopy, sky-blue pepco sign
+    p.street.box(16, 1.5, 0.35, 0, 4.1, 0.35, 0xd4d8dc);
+    p.board('pepco', 4.2, 1.25, 0, 4.8, '#3a7fd5', '#ffffff').canopy(15.6, 2.2, 3.6, 0x383d42);
     for (const x of [-5.6, -2.8, 0, 2.8]) p.fit.gondola(x, -13, -5.6, Math.round(x * 9) + 200);
     p.clothes(6, -5, 2.6, COLS).clothes(6, -8, 2.6, COLS).lights([-5, 0, 5], [-3, -8, -13]).window(-4.8, 0, 4, 2.4, 0.5, Math.PI);
     p.fit.till(4.6, -2.8, 1);
@@ -483,10 +635,23 @@ export const MALACKY: TownPlaces = {
   signed: new Set(['Hotel Atrium', 'Lidl', 'Billa', 'Malina', 'New Yorker', 'Pepco', 'Takko Fashion', 'Deichmann', 'JYSK Malacky']),
   bare: new Set([61516599, 8000004441, 8000004442, 8000007566, 8000007529, 8000009160, 8000009163, 8000009164]),
   skins: {
-    171005572: { wall: 0xd9dcd8, blank: true }, 8000005960: { wall: 0xd9dcd8, blank: true }, 8000005954: { wall: 0xc9ccc8 }, 1263542215: { wall: 0x5f6d80, blank: true },
-    8000005917: { wall: 0xf1f2f2, blank: true }, 38910344: { wall: 0xf1f2f2, blank: true }, 61519584: { wall: 0xf0eee6, blank: true }, 8000005933: { wall: 0xf0eee6, blank: true },
-    8000005932: { roof: 0xc4161c }, 8000005934: { roof: 0xc4161c }, 282546958: { wall: 0xb9bec2, blank: true }, 9000010245628: { wall: 0xe6e8e4 },
-    61520563: { wall: 0xe9ebeb, blank: true }, 365925267: { wall: 0xe9ebeb, blank: true }, 61519726: { wall: 0xe9ebeb, blank: true }, 724808769: { wall: 0xc9ced1, blank: true }, 724808771: { wall: 0xc9ced1, blank: true }, 335170734: { wall: 0xe9ebeb, blank: true },
+    // Street View verified (2026-07 / 2022-10): Malina, Šport aréna, Lidl, Billa, OC Malavia, Pepco, New Yorker, Hospital, Petrol stations
+    171005572: { wall: 0xe6e8e4, roof: 0x888c90, blank: true }, 8000005960: { wall: 0xe6e8e4, roof: 0x888c90, blank: true },
+    8000005954: { wall: 0x9aa4ac, roof: 0x7c848a, blank: true }, 8000005956: { wall: 0x9aa4ac, roof: 0x7c848a, blank: true },
+    8000005957: { wall: 0x9aa4ac, roof: 0x7c848a, blank: true }, 8000005959: { wall: 0x9aa4ac, roof: 0x7c848a, blank: true },
+    8000005955: { wall: 0x9aa4ac, roof: 0x7c848a, blank: true }, 380671953: { wall: 0xdfe1de, roof: 0x888c90, blank: true },
+    1263542215: { wall: 0xdfe1de, roof: 0x7a7e82, blank: true },
+    8000005917: { wall: 0xd8dad8, roof: 0x8c9094, blank: true }, 38910344: { wall: 0xd8dad8, roof: 0x8c9094, blank: true },
+    8000005919: { wall: 0xd8dad8, roof: 0x8c9094, blank: true }, 8000005916: { wall: 0xd8dad8, roof: 0x8c9094, blank: true },
+    61519584: { wall: 0x949aa0, roof: 0x767c82, blank: true }, 8000005933: { wall: 0x949aa0, roof: 0x767c82, blank: true },
+    8000005935: { wall: 0x949aa0, roof: 0x767c82, blank: true }, 61517219: { wall: 0x949aa0, roof: 0x767c82, blank: true },
+    8000005932: { wall: 0x949aa0, roof: 0xc53d34 }, 8000005934: { wall: 0x949aa0, roof: 0xc53d34 },
+    282546958: { wall: 0xc6cacd, roof: 0x787c80, blank: true }, 9000010245628: { wall: 0x9ec0dc, roof: 0x9aa0a6 },
+    61520563: { wall: 0xe9ebeb, blank: true }, 365925267: { wall: 0xe9ebeb, blank: true }, 61519726: { wall: 0xe9ebeb, blank: true },
+    724808769: { wall: 0xd4d8dc, roof: 0x868b90, blank: true }, 724808771: { wall: 0xd4d8dc, roof: 0x868b90, blank: true },
+    335170734: { wall: 0xe9ebeb, blank: true },
+    61517533: { wall: 0x5b6269, roof: 0x72777c, blank: true }, 8000001511: { wall: 0xcdd2d6, roof: 0x72777c, blank: true },
+    61518415: { wall: 0xd6d7d2, roof: 0x8e9296, blank: true }, 501796542: { wall: 0xd8dcde, roof: 0x8e9296, blank: true },
   },
   build(site) {
     malina(site);

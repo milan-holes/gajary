@@ -56,6 +56,8 @@ import { buildFlyover, passUnder, planFlyovers, type Flyover } from './Flyover';
 import { buildRailway } from './Railway';
 import type { Bell } from '../gameplay/Doorbells';
 import type { Gates } from './Gates';
+import type { FenceMaterials, PlannedFence } from './PlotFences';
+import { RegionStreamer, type SharedBuildingMaterials, type StreamedBuilding } from './RegionStreamer';
 
 /** POIs whose hero model already carries its own sign. */
 const HERO_SIGNED_POIS = new Set([
@@ -129,6 +131,11 @@ export class GajaryWorld {
   public readonly index: MapIndex;
   /** The merged village, culled by distance. */
   public scenery!: StaticScene;
+  /** Radius-based neighborhood streamer for regular buildings, house details and plot fences. */
+  public streamer: RegionStreamer | null = null;
+  private buildingMats: SharedBuildingMaterials | null = null;
+  private streamedBuildings: StreamedBuilding[] = [];
+  private roomHeadroom: (x: number, z: number) => number = () => 0;
 
   /** Rooms that can be walked into. */
   public readonly rooms: Room[] = [];
@@ -229,27 +236,38 @@ export class GajaryWorld {
 
   }
 
-  /** Build the village step by step; the page stays alive in between and can show how far it is. */
-  public async build(progress: (share: number) => void): Promise<void> {
+  /** Build the village step by step; the page stays alive in between and can show how far it is.
+   *  When `streamAt` is provided, heavy per-house buildings, details and plot fences are streamed in 240 m cells
+   *  around the camera and evicted when far away instead of baking the whole town upfront. */
+  public async build(progress: (share: number) => void, streamAt?: { x: number; z: number }): Promise<void> {
+    const stream = streamAt !== undefined;
     let walks = new Set<string>();
+    const fenceHolder: { value: { planned: PlannedFence[]; mats: FenceMaterials } | null } = { value: null };
+    let isFree: (x: number, z: number, r: number) => boolean = () => false;
+    let isPaved: (x: number, z: number) => boolean = () => false;
     const steps: (() => void)[] = [
       () => this.buildAreasAndWater(),
       () => this.buildRoads(),
-      () => this.buildBuildings(),
+      () => this.buildBuildings(stream),
       () => {
         this.buildHeroLandmarks();
         if (this.town.home) this.group.add(buildPhase2HeroLandmarks(this.mapData, this.textures));
       },
       () => {
-        const street = buildPhase1StreetDetails(this.town, this.mapData, this.textures, this.streetLampLights, this.index, this.addWall, this.lamps);
+        const street = buildPhase1StreetDetails(this.town, this.mapData, this.textures, this.streetLampLights, this.index, this.addWall, this.lamps, stream);
         street.userData.level = 1;
         walks = street.userData.walks as Set<string>;
         this.gates = street.userData.gates as Gates;
         for (const [x, z] of street.userData.bells as [number, number][]) this.bells.push({ x, z, y: 1.7, gate: true });
+        if (stream) fenceHolder.value = street.userData.plannedFences as { planned: PlannedFence[]; mats: FenceMaterials };
         this.group.add(street);
       },
       () => this.buildStreetFurnitureAndTrees(),
-      () => this.buildPlaces(walks),
+      () => {
+        const hooks = this.buildPlaces(walks, stream);
+        isFree = hooks.free;
+        isPaved = hooks.isPaved;
+      },
       () => {
         this.buildRiver();
         this.buildRange();
@@ -281,6 +299,25 @@ export class GajaryWorld {
       await breathe();
     });
     this.group.add(this.scenery.group, this.gates.group);
+    const plannedFences = fenceHolder.value;
+    if (stream && this.buildingMats && plannedFences) {
+      this.streamer = new RegionStreamer(this.streamedBuildings, plannedFences.planned, {
+        buildingMats: this.buildingMats,
+        fenceMats: plannedFences.mats,
+        occupied: (x, z, self) => { const o = this.index.buildingAt(x, z); return o !== null && o !== self; },
+        fenced: (x, z) => this.index.fenceNear(x, z, 0.35),
+        roomAt: this.roomHeadroom,
+        isFree,
+        isPaved,
+        onFirstLoad: (bells, benches) => {
+          this.bells.push(...bells);
+          this.houseBenches.push(...benches);
+        },
+      });
+      this.streamedBuildings = [];
+      this.group.add(this.streamer.group);
+      this.streamer.update(streamAt.x, streamAt.z, settings.view, settings.detail, true);
+    }
   }
 
   /** Harbour, cabins and embankment of the Morava, and the race track on the way there. */
@@ -923,38 +960,62 @@ export class GajaryWorld {
     addMerged(asphaltGeos, this.textures.asphaltSide, 0.66);
   }
 
-  private buildBuildings(): void {
-    // Pack the real mapped house numbers into one texture and one mesh.
-    const numbers = [...new Set(this.mapData.buildings.filter((b) => b.num).map(plateOf))].sort();
-    const columns = 32;
-    const cellW = 64;
-    const cellH = 40;
-    const canvas = document.createElement('canvas');
-    canvas.width = columns * cellW;
-    canvas.height = Math.max(1, Math.ceil(numbers.length / columns)) * cellH;
-    const ctx = canvas.getContext('2d')!;
+  private buildBuildings(stream: boolean): void {
+    const t = this.textures;
+    const mat = (map: THREE.Texture | null) =>
+      new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide });
+    const sharedMats: SharedBuildingMaterials = {
+      walls: {
+        doubleWhite: this.litWall(t.walls.doubleWhite),
+        doubleBrown: this.litWall(t.walls.doubleBrown),
+        wideWhite: this.litWall(t.walls.wideWhite),
+        wideBrown: this.litWall(t.walls.wideBrown),
+        raisedWhite: this.litWall(t.walls.raisedWhite),
+        raisedBrown: this.litWall(t.walls.raisedBrown),
+        civic: this.litWall(t.walls.civic),
+      },
+      plain: mat(t.wallPlain),
+      roof: mat(t.roofTiles),
+      flatRoof: mat(t.roofFelt),
+      dark: mat(null),
+    };
+    this.buildingMats = sharedMats;
+
     const addressUV = new Map<string, [number, number, number, number]>();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    for (const [i, plate] of numbers.entries()) {
-      const [num, reg] = plate.split('/');
-      const x = (i % columns) * cellW;
-      const y = Math.floor(i / columns) * cellH;
-      ctx.fillStyle = '#e9e9df';
-      ctx.fillRect(x, y, cellW, cellH);
-      ctx.fillStyle = '#254768';
-      ctx.fillRect(x + 2, y + 2, cellW - 4, cellH - 4);
-      ctx.fillStyle = '#fff';
-      ctx.font = `bold ${reg ? 25 : 28}px Arial, sans-serif`;
-      ctx.fillText(num, x + cellW / 2, y + cellH / 2 + (reg ? -5 : 1), cellW - 8);
-      // The number of the register small underneath
-      ctx.font = 'bold 10px Arial, sans-serif';
-      if (reg) ctx.fillText(reg, x + cellW / 2, y + cellH - 8, cellW - 8);
-      addressUV.set(plate, [(x + 1) / canvas.width, 1 - (y + cellH - 1) / canvas.height, (x + cellW - 1) / canvas.width, 1 - (y + 1) / canvas.height]);
+    let addressTexture: THREE.CanvasTexture | null = null;
+    if (!stream) {
+      // Pack the real mapped house numbers into one texture and one mesh.
+      const numbers = [...new Set(this.mapData.buildings.filter((b) => b.num).map(plateOf))].sort();
+      const columns = 32;
+      const cellW = 64;
+      const cellH = 40;
+      const canvas = document.createElement('canvas');
+      canvas.width = columns * cellW;
+      canvas.height = Math.max(1, Math.ceil(numbers.length / columns)) * cellH;
+      const ctx = canvas.getContext('2d')!;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (const [i, plate] of numbers.entries()) {
+        const [num, reg] = plate.split('/');
+        const x = (i % columns) * cellW;
+        const y = Math.floor(i / columns) * cellH;
+        ctx.fillStyle = '#e9e9df';
+        ctx.fillRect(x, y, cellW, cellH);
+        ctx.fillStyle = '#254768';
+        ctx.fillRect(x + 2, y + 2, cellW - 4, cellH - 4);
+        ctx.fillStyle = '#fff';
+        ctx.font = `bold ${reg ? 25 : 28}px Arial, sans-serif`;
+        ctx.fillText(num, x + cellW / 2, y + cellH / 2 + (reg ? -5 : 1), cellW - 8);
+        // The number of the register small underneath
+        ctx.font = 'bold 10px Arial, sans-serif';
+        if (reg) ctx.fillText(reg, x + cellW / 2, y + cellH - 8, cellW - 8);
+        addressUV.set(plate, [(x + 1) / canvas.width, 1 - (y + cellH - 1) / canvas.height, (x + cellW - 1) / canvas.width, 1 - (y + 1) / canvas.height]);
+      }
+      addressTexture = new THREE.CanvasTexture(canvas);
+      addressTexture.colorSpace = THREE.SRGBColorSpace;
+      addressTexture.anisotropy = 4;
     }
-    const addressTexture = new THREE.CanvasTexture(canvas);
-    addressTexture.colorSpace = THREE.SRGBColorSpace;
-    addressTexture.anisotropy = 4;
+
     const buckets = {
       walls: {
         doubleWhite: new MeshBucket(), doubleBrown: new MeshBucket(), wideWhite: new MeshBucket(), wideBrown: new MeshBucket(),
@@ -970,6 +1031,7 @@ export class GajaryWorld {
     };
 
     const landmarks = new Kit(), rooms = holesOf(this.town.places, this.mapData.buildings), high = headroom(this.town.places, this.mapData.buildings);
+    this.roomHeadroom = high;
     for (const b of this.mapData.buildings) {
       if (isSacristy(b)) continue;
       const xs = b.pts.map((p) => p[0]);
@@ -1005,23 +1067,27 @@ export class GajaryWorld {
       const skin = this.town.places?.skins?.[b.id];
       const shown = !skin && !within(rooms, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)) ? b
         : { ...b, door: 0 as const, ...(skin?.wall === undefined ? {} : { wall: hex(skin.wall) }), ...(skin?.roof === undefined ? {} : { roofColor: hex(skin.roof) }), ...(skin?.blank ? { blank: 'all' as const } : {}) };
-      addBuilding(shown, front, buckets, (x, z) => { const o = this.index.buildingAt(x, z); return o !== null && o !== b; }, OWN_FRONT_IDS.has(b.id), open,
-        OWN_FRONT_IDS.has(b.id) ? ownFrontOf(this.mapData, b) : null, (x, z) => this.index.fenceNear(x, z, 0.35), ownRoof(b.id) || ownSaddle(b.id), high);
+      const ownFront = OWN_FRONT_IDS.has(b.id);
+      const modelled = ownFront ? ownFrontOf(this.mapData, b) : null;
+      const ownRoofFlag = ownRoof(b.id) || ownSaddle(b.id);
+      if (stream) {
+        this.streamedBuildings.push({ b, shown, front, ownFront, open, modelled, ownRoof: ownRoofFlag });
+      } else {
+        addBuilding(shown, front, buckets, (x, z) => { const o = this.index.buildingAt(x, z); return o !== null && o !== b; }, ownFront, open,
+          modelled, (x, z) => this.index.fenceNear(x, z, 0.35), ownRoofFlag, high);
+      }
     }
     this.group.add(landmarks.build(0, true));
     addFucoRoofs(this.mapData, buckets);
     addSportovaRoofs(this.mapData, buckets);
 
-    const t = this.textures;
-    const mat = (map: THREE.Texture | null) =>
-      new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide });
     for (const mesh of [
-      ...(Object.keys(buckets.walls) as WallStyle[]).map((k) => buckets.walls[k].build(this.litWall(t.walls[k]))),
-      buckets.plain.build(mat(t.wallPlain)),
-      buckets.roof.build(mat(t.roofTiles)),
-      buckets.flatRoof.build(mat(t.roofFelt)),
-      buckets.dark.build(mat(null)),
-      buckets.addresses.build(mat(addressTexture)),
+      ...(Object.keys(buckets.walls) as WallStyle[]).map((k) => buckets.walls[k].build(sharedMats.walls[k])),
+      buckets.plain.build(sharedMats.plain),
+      buckets.roof.build(sharedMats.roof),
+      buckets.flatRoof.build(sharedMats.flatRoof),
+      buckets.dark.build(sharedMats.dark),
+      addressTexture ? buckets.addresses.build(mat(addressTexture)) : null,
     ]) {
       if (mesh) this.group.add(mesh);
     }
@@ -1041,6 +1107,7 @@ export class GajaryWorld {
           totalEmissiveRadiance *= windowGlow * step(0.62, bay) * (0.45 + 0.75 * fract(bay * 17.0));`
         );
     };
+    mat.customProgramCacheKey = () => 'lit-wall';
     return mat;
   }
 
@@ -1192,7 +1259,7 @@ export class GajaryWorld {
   }
 
   /** Bus stops, cemetery, football ground, rooms, playground and everything that decorates the village. */
-  private buildPlaces(walks: Set<string>): void {
+  private buildPlaces(walks: Set<string>, stream: boolean): { free: (x: number, z: number, r: number) => boolean; isPaved: (x: number, z: number) => boolean } {
     const { mapData: map, index, addWall } = this;
     const inside = buildInteriors(map, addWall, this.lamps, this.town.places);
     this.venues = inside.venues;
@@ -1231,10 +1298,13 @@ export class GajaryWorld {
       && index.nearestRoad(x, z, 12, () => true, r + 0.05) === null
       && !walks.has(cellOf(x, z))
       && !paved.some((s) => pointInPolygon(x, z, s.pts));
-    this.houseBenches.push(...decorateHouses(this.fronts, small, free));
-    this.bells.push(...hangBells(this.fronts, small));
+    const isPaved = (x: number, z: number): boolean => walks.has(cellOf(x, z)) || index.nearestRoad(x, z, 8, () => true, 0) !== null;
+    if (!stream) {
+      this.houseBenches.push(...decorateHouses(this.fronts, small, free));
+      this.bells.push(...hangBells(this.fronts, small));
+      detailHouses(this.fronts, map.buildings, small, isPaved);
+    }
     dressBenches(map, index, small, free);
-    detailHouses(this.fronts, map.buildings, small, (x, z) => walks.has(cellOf(x, z)) || index.nearestRoad(x, z, 8, () => true, 0) !== null);
     const places = new Kit();
     buildPonds(map, places, small, addWall, this.platforms);
     this.closeCanals();
@@ -1253,6 +1323,7 @@ export class GajaryWorld {
     if (this.town.home) buildSportova(map, places, small, this.group, addWall);
     if (this.town.home) buildSeenPlaces(map, places, small, this.textures, index, addWall, this.group);
     this.group.add(places.build(1), small.build(2, true));
+    return { free, isPaved };
   }
 
   /** Football ground, school, fair and the municipal office of Gajary. */
@@ -1544,9 +1615,17 @@ export class GajaryWorld {
     });
   }
 
-  /** Hide what is too far from the eye to matter. */
-  public cull(x: number, z: number): void {
+  /** Upload static, tree and streamed shared textures to GPU and free their backing canvases. */
+  public async hangUp(renderer: THREE.WebGLRenderer, pause: () => Promise<void>): Promise<void> {
+    await this.scenery.hangUp(renderer, pause);
+    this.trees.hangUp(renderer);
+    this.streamer?.hangUp(renderer);
+  }
+
+  /** Hide what is too far from the eye to matter, and stream/evict nearby neighborhood cells and aerial blocks. */
+  public cull(x: number, z: number, immediate = false): void {
     this.scenery.update(x, z, settings.view, settings.detail);
+    this.streamer?.update(x, z, settings.view, settings.detail, immediate);
     this.satellite.near(x, z);
   }
 

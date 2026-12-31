@@ -137,6 +137,16 @@
    8414,
    4175,
    30
+  ],
+  [
+   7380,
+   3432,
+   32
+  ],
+  [
+   7068,
+   3386,
+   12
   ]
  ],
  "notPlaces": [
@@ -173,6 +183,10 @@
   "ce61fef90b",
   "e11a1ffa36"
  ],
+ "streetNames": {
+  "Na Brehu": "Na brehu",
+  "J. Kráľa": "Janka Kráľa"
+ },
  "keep": [
   162141501,
   9000000396322,
@@ -203,6 +217,261 @@
    "cx": 7150.3,
    "cz": 3260.49,
    "area": 242.4
+  },
+  "166275000": {
+   "h": 17.2,
+   "roof": "flat",
+   "wall": "#93ac8c",
+   "roofColor": "#752d2a"
+  },
+  "8000005906": {
+   "h": 17.2,
+   "roof": "flat",
+   "wall": "#93ac8c",
+   "roofColor": "#752d2a"
+  },
+  "8000005908": {
+   "h": 17.2,
+   "roof": "flat",
+   "wall": "#93ac8c",
+   "roofColor": "#752d2a"
+  },
+  "8000005909": {
+   "h": 14.5,
+   "roof": "flat",
+   "wall": "#93ac8c",
+   "roofColor": "#752d2a"
+  },
+  "8000005905": {
+   "h": 17.2,
+   "roof": "flat",
+   "wall": "#93ac8c",
+   "roofColor": "#752d2a"
+  },
+  "48958437": {
+   "name": "Mestský úrad Malacky (Inkubátor)",
+   "wall": "#9ec4d8",
+   "roofColor": "#b8bcc0"
+  },
+  "48958439": {
+   "wall": "#c8b08a",
+   "roofColor": "#9c4e32"
+  },
+  "61519981": {
+   "wall": "#d3dbe0",
+   "roofColor": "#5a5047"
+  },
+  "61518563": {
+   "wall": "#cfc9bc",
+   "roofColor": "#8c867e"
+  },
+  "1263542215": {
+   "wall": "#dfe1de",
+   "roofColor": "#7a7e82"
+  },
+  "38910344": {
+   "h": 4.9,
+   "roof": "flat",
+   "wall": "#d8dad8",
+   "roofColor": "#8c9094"
+  },
+  "8000005917": {
+   "h": 4.9,
+   "roof": "flat",
+   "wall": "#d8dad8",
+   "roofColor": "#8c9094"
+  },
+  "8000005919": {
+   "h": 4.9,
+   "roof": "flat",
+   "wall": "#d8dad8",
+   "roofColor": "#8c9094"
+  },
+  "8000005916": {
+   "h": 4.6,
+   "roof": "flat",
+   "wall": "#d8dad8",
+   "roofColor": "#8c9094"
+  },
+  "61519584": {
+   "name": "Billa",
+   "h": 5.5,
+   "roof": "flat",
+   "wall": "#949aa0",
+   "roofColor": "#767c82"
+  },
+  "8000005933": {
+   "h": 5.5,
+   "roof": "flat",
+   "wall": "#949aa0",
+   "roofColor": "#767c82"
+  },
+  "8000005935": {
+   "h": 6.8,
+   "roof": "flat",
+   "wall": "#949aa0",
+   "roofColor": "#767c82"
+  },
+  "61517219": {
+   "h": 5.5,
+   "roof": "flat",
+   "wall": "#949aa0",
+   "roofColor": "#767c82"
+  },
+  "8000005932": {
+   "h": 4.6,
+   "roof": "flat",
+   "wall": "#949aa0",
+   "roofColor": "#c53d34"
+  },
+  "8000005934": {
+   "h": 4.6,
+   "roof": "flat",
+   "wall": "#949aa0",
+   "roofColor": "#c53d34"
+  },
+  "171005572": {
+   "h": 17.6,
+   "roof": "flat",
+   "wall": "#e6e8e4",
+   "roofColor": "#888c90"
+  },
+  "8000005960": {
+   "h": 17.6,
+   "roof": "flat",
+   "wall": "#e6e8e4",
+   "roofColor": "#888c90"
+  },
+  "8000005954": {
+   "h": 14.4,
+   "roof": "flat",
+   "wall": "#9aa4ac",
+   "roofColor": "#7c848a"
+  },
+  "8000005956": {
+   "h": 14.4,
+   "roof": "flat",
+   "wall": "#9aa4ac",
+   "roofColor": "#7c848a"
+  },
+  "8000005957": {
+   "h": 14.4,
+   "roof": "flat",
+   "wall": "#9aa4ac",
+   "roofColor": "#7c848a"
+  },
+  "8000005959": {
+   "h": 14.4,
+   "roof": "flat",
+   "wall": "#9aa4ac",
+   "roofColor": "#7c848a"
+  },
+  "8000005955": {
+   "h": 14.4,
+   "roof": "flat",
+   "wall": "#9aa4ac",
+   "roofColor": "#7c848a"
+  },
+  "380671953": {
+   "h": 17.6,
+   "roof": "flat",
+   "wall": "#dfe1de",
+   "roofColor": "#888c90"
+  },
+  "61517533": {
+   "wall": "#5b6269",
+   "roofColor": "#72777c"
+  },
+  "8000001511": {
+   "wall": "#cdd2d6",
+   "roofColor": "#72777c"
+  },
+  "61518415": {
+   "name": "Tesco Hypermarket Malacky",
+   "wall": "#d6d7d2",
+   "roofColor": "#8e9296"
+  },
+  "282546958": {
+   "wall": "#c6cacd",
+   "roofColor": "#787c80"
+  },
+  "724808769": {
+   "wall": "#d4d8dc",
+   "roofColor": "#868b90"
+  },
+  "724808771": {
+   "wall": "#d4d8dc",
+   "roofColor": "#868b90"
+  },
+  "501796542": {
+   "wall": "#d8dcde",
+   "roofColor": "#8e9296"
+  },
+  "9000010245628": {
+   "wall": "#9ec0dc",
+   "roofColor": "#9aa0a6"
+  },
+  "19000010245628": {
+   "wall": "#9ec0dc",
+   "roofColor": "#9aa0a6"
+  },
+  "48910894": {
+   "wall": "#f0f2f4",
+   "roofColor": "#9aa0a6"
+  },
+  "48910895": {
+   "wall": "#f0f2f4",
+   "roofColor": "#9aa0a6"
+  },
+  "48910896": {
+   "wall": "#f0f2f4",
+   "roofColor": "#9aa0a6"
+  },
+  "48910900": {
+   "wall": "#f0f2f4",
+   "roofColor": "#9aa0a6"
+  },
+  "49000021": {
+   "wall": "#f0f2f4",
+   "roofColor": "#9aa0a6"
+  },
+  "1134628641": {
+   "wall": "#969a9c",
+   "roofColor": "#686c70"
+  },
+  "61520478": {
+   "wall": "#d8dcde",
+   "roofColor": "#7a7e82"
+  },
+  "61519298": {
+   "wall": "#4f626e",
+   "roofColor": "#5a6066"
+  },
+  "61517913": {
+   "roof": "flat",
+   "wall": "#dfc2a2",
+   "roofColor": "#7a746c"
+  },
+  "61519040": {
+   "wall": "#dedcd6",
+   "roofColor": "#c55233"
+  },
+  "61520409": {
+   "wall": "#eceee9",
+   "roofColor": "#9c4e32"
+  },
+  "8000005980": {
+   "wall": "#c4c6c4",
+   "roofColor": "#7c8084"
+  },
+  "61519902": {
+   "kind": "community"
+  },
+  "335854502": {
+   "kind": "community"
+  },
+  "738449441": {
+   "kind": "commercial"
   }
  }
 }

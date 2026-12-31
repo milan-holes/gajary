@@ -3,12 +3,12 @@ title: "World building"
 type: architecture
 summary: "How map data becomes roads, houses, fences, signs and colliders; which file draws what; how collisions and floors work."
 updated: 2026-12-31
-tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, src/world/HeroLandmarks.ts, src/world/StreetDetails.ts, src/world/Fences.ts, src/world/PlotFences.ts, src/world/Hedge.ts, src/world/RoadSigns.ts, src/world/Kit.ts, src/world/Decorations.ts, src/world/HouseDetails.ts, src/world/Ponds.ts, src/world/SeenPlaces.ts, src/textures.ts, src/world/RoadBlocks.ts, src/world/SeenHouses.ts, src/world/Water.ts, src/world/Church.ts, src/world/TownHall.ts, src/world/Lettering.ts]
+tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/RegionStreamer.ts, src/world/Footprint.ts, src/world/HeroLandmarks.ts, src/world/StreetDetails.ts, src/world/Fences.ts, src/world/PlotFences.ts, src/world/Hedge.ts, src/world/RoadSigns.ts, src/world/Kit.ts, src/world/Decorations.ts, src/world/HouseDetails.ts, src/world/Ponds.ts, src/world/SeenPlaces.ts, src/textures.ts, src/world/RoadBlocks.ts, src/world/SeenHouses.ts, src/world/Water.ts, src/world/Church.ts, src/world/TownHall.ts, src/world/Lettering.ts]
 ---
 
 # World building
 
-`GajaryWorld.build()` runs these steps, then hands everything to [StaticScene](rendering-performance.md) for baking.
+`GajaryWorld.build(progress, streamAt?)` runs these steps, then hands static scenery to [StaticScene](rendering-performance.md) for baking. When `streamAt` is passed (browser gameplay), regular buildings, plot fences (`planPlotFences` / `buildPlotFenceMeshes`) and per-house details/decorations are handed to [`RegionStreamer`](rendering-performance.md#radius-based-streaming-and-memory-cap-2026-12-31) instead of baking the whole town upfront; all colliders, gates and gate bells are still registered globally.
 
 | Step | Draws | File |
 |---|---|---|
@@ -16,7 +16,7 @@ tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/Footprint.ts, 
 | Buildings | Walls on the exact outline, fitted roofs, windows, numbers | `Footprint.ts` (`addBuilding`) |
 | Landmarks | Shop fronts, fire station tower, chapel, kiosk, signs; [church](../places/landmarks.md); municipal and post office | `HeroLandmarks.ts`, `Church.ts` (inside: `ChurchInterior.ts`), `TownHall.ts` |
 | Street details | Pavements, poles and wires, crossings, traffic signs, name plates (one picture for each street), mirrors | `StreetDetails.ts`, `RoadSigns.ts` |
-| Fences | Mapped and seen barriers; plot boundaries; [gates that open](minigames.md#gates) | `Fences.ts`, `PlotFences.ts`, `Gates.ts` |
+| Fences | Mapped and seen barriers; plot boundaries (with optional Street View–verified `kind`, `wallColor`, `railing`, `door`); [gates that open](minigames.md#gates) | `Fences.ts`, `PlotFences.ts`, `Gates.ts` |
 | Places | [Rooms](../places/enterable-buildings.md), [cemetery](../places/cemetery.md), [stadium](../places/stadium.md), [bus stops](bus-line-260.md), playground, beds, house decorations | `Interiors.ts`, `Cemetery.ts`, `Stadium.ts`, `BusStops.ts`, `Decorations.ts` |
 | Shops | Both COOP shops and the butcher from inside, with their walls | `Shops.ts` |
 | Lettering | Boards with Slovak text, outside or lit in rooms; used by the football ground and the shops | `Lettering.ts` |
@@ -83,7 +83,7 @@ lanes one of each, field tracks only a barrier. They are invented. Roads that go
 - `colliders` are outlines in a 12 m grid. `resolveCircleCollision(x, z, radius, height)` pushes a circle out of them. `holes` in one are left free, for the [flat](../places/home-market-fields.md#flat) inside a block and for the [rooms of other places](places-and-travel.md#rooms).
 - A jump clears what it really gets over: things up to 0.3 m above the soles, in practice low garden fences (1.25 m). Higher ones are
   [climbed](people-and-play.md#climbing). Things lower than 0.4 m stop wheels but not feet.
-- `Paving` reads every flat surface up to 32 cm from the finished scenery before it is baked. `pavingHeight(x, z)` is what vehicles stand on, 5 cm (the aerial photo) where nothing is paved.
+- `Paving` reads every flat surface up to 32 cm from the finished scenery before it is baked, packing triangles into a `Float32Array` and 8 m cells into one `Int32Array`. `pavingHeight(x, z)` is what vehicles stand on, 5 cm (the aerial photo) where nothing is paved.
 - A building in `town.landmarks` is drawn by [its own model](places-and-travel.md#landmarks) and keeps its outline as wall.
 - `Relief` adds everything that rises from the flat ground, see [Morava](../places/morava.md#autocross).
 - `floorHeight(x, z)` adds ramps, stage, steps and stand rows; people and animals stand on it.

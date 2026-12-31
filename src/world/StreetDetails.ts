@@ -4,7 +4,7 @@ import type { GajaryMapData, RoadData } from '../types';
 import type { TextureBundle } from '../textures';
 import { closestOnSegment, pointInPolygon, type MapIndex } from './Footprint';
 import type { AddWall } from './Fences';
-import { SegmentGrid, buildPlotFences } from './PlotFences';
+import { SegmentGrid, buildPlotFences, planPlotFences } from './PlotFences';
 import type { StreetProfile, Town } from '../towns/Town';
 import { directionBoard, roadSign, signPost, streetNamePlate, type SignKind } from './RoadSigns';
 
@@ -53,7 +53,8 @@ export function buildPhase1StreetDetails(
   lampGlowMat: THREE.MeshBasicMaterial,
   index: MapIndex,
   addWall: AddWall,
-  lamps: { x: number; y: number; z: number }[]
+  lamps: { x: number; y: number; z: number }[],
+  deferFences = false
 ): THREE.Group {
   const group = new THREE.Group();
   group.name = 'Phase1StreetDetails';
@@ -133,10 +134,18 @@ export function buildPhase1StreetDetails(
 
   // 2. FENCES, WALLS AND GATES on the plot boundaries
   const dummy = new THREE.Object3D();
-  const fences = buildPlotFences(mapData.plotFences ?? [], textures, (street) => (town.streets[street] ?? town.plain.minor).fences, addWall);
-  group.add(fences.group);
-  group.userData.gates = fences.gates;
-  group.userData.bells = fences.bells;
+  const kindsOf = (street: string) => (town.streets[street] ?? town.plain.minor).fences;
+  if (deferFences) {
+    const planned = planPlotFences(mapData.plotFences ?? [], textures, kindsOf, addWall);
+    group.userData.gates = planned.gates;
+    group.userData.bells = planned.bells;
+    group.userData.plannedFences = { planned: planned.planned, mats: planned.mats };
+  } else {
+    const fences = buildPlotFences(mapData.plotFences ?? [], textures, kindsOf, addWall);
+    group.add(fences.group);
+    group.userData.gates = fences.gates;
+    group.userData.bells = fences.bells;
+  }
   // Surveyed walls and fences
   const known = (mapData.barriers ?? []).flatMap((b) => b.pts.slice(1).map((p, i) => [...b.pts[i], ...p]));
 
@@ -187,6 +196,7 @@ export function buildPhase1StreetDetails(
   const place = (geo: THREE.BufferGeometry, mat: THREE.Material, list: typeof poles, y: number, set?: (p: (typeof poles)[0]) => void) => {
     if (!list.length) return;
     const inst = new THREE.InstancedMesh(geo, mat, list.length);
+    inst.userData.trees = true;
     list.forEach((p, i) => {
       dummy.position.set(p.x, y, p.z);
       dummy.rotation.set(0, 0, 0);

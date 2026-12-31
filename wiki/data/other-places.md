@@ -14,25 +14,25 @@ tracks: [scripts/build_place.py, scripts/place_survey.py, scripts/places/*.json,
 
 | | Kostolište | Jakubov | Malacky |
 |---|---|---|---|
-| Buildings | 2,088 | 2,407 | 12,182 |
+| Buildings | 2,042 | 2,330 | 11,786 |
 | Numbered houses with a measured height | 80 % | 86 % | 95 % |
-| Pieces of fence | 3,252 | 2,989 | 11,960 |
-| Trees | 4,045 | 2,357 | 15,582 |
+| Pieces of fence | 3,247 | 2,982 | 11,969 |
+| Trees | 4,045 | 2,357 | 15,293 |
 | Bus stops | 10 | 6 | 55 |
 
-`scripts/places/<id>.json` is the only input made by hand: edges, points the bus passes, corrections (`buildings`), and `keep`, the landmarks whose outline stays that of their model. `unfenced` lists circles where no fence is guessed, the forecourts of petrol stations. `notPlaces` lists names that are not shown; `unnamed` holds fingerprints of firms named after private people, which `fetch` drops so that they never enter the repository.
+`scripts/places/<id>.json` is the only input made by hand: edges, points the bus passes, street-name normalisations (`streetNames`), corrections (`buildings`, supporting `wallColor`, `roofColor`, `roof`, `kind`, and observed `h` heights that set `heightSource: "observed"` and drop `wings` on `flat` roofs), and `keep`, the landmarks whose outline stays that of their model. `unfenced` lists circles where no plot fence or stale barrier is kept (petrol station forecourts, Kostolište's churchyard, Jakubov's cultural hall square, and the entrance of Šport aréna Malacky where OSM still carried the old sawmill wall). `notPlaces` lists names that are not shown; `unnamed` holds fingerprints of firms named after private people, which `fetch` drops so that they never enter the repository.
 
 ## How sure it is
 
 - **Measured:** outlines, heights of ridges, form of about half the roofs, plot boundaries, streets, house numbers, stops, tracks, platforms.
 - **From the aerial photograph (Esri):** colours, form of the other roofs, trees, paved ways to doors and garages.
-- **Estimated:** eaves, heights of the houses the lidar has no outline of, gates, which house is a block of flats (walls above 9.5 m, or above 8 m and 300 m²), width of streets, where the name boards stand.
+- **Estimated:** eaves (bounded by realistic roof pitch per building kind so wide halls do not collapse to 1.8 m walls), heights of the houses the lidar has no outline of, gates, which house is a block of flats (walls above 9.5 m, or above 8 m and 300 m²), width of streets (clamped to ≥ 4.2 m on residential roads and narrowed where real houses stand closer than default width), where the name boards stand.
 - **Guess:** colours of walls, windows, kind of fence, and that a home is fenced at all.
 
 ## Differences to Gajary
 
-- **Fences only at homes.** A town divides verges, squares, church grounds and lawns between blocks into plots too. Drawn as in Gajary, Malacky had 93 km of fence that belongs to nobody, the mistake the user reported at the [flats in Gajary](plot-fences.md). `private()` keeps a line only where one side is the plot of a house or a garden or shed beside one.
-- **Halls.** Roofs with dozens of small steps are simplified until wings can be fitted (`calm()`).
+- **Fences only at homes.** A town divides verges, squares, church grounds and lawns between blocks into plots too. Drawn as in Gajary, Malacky had 93 km of fence that belongs to nobody, the mistake the user reported at the [flats in Gajary](plot-fences.md). `private()` keeps a line only where one side is the plot of a house or a garden or shed beside one, and `unfenced` removes stray fences or stale barriers around public squares and new buildings.
+- **Halls and tower blocks.** Roofs with dozens of small steps are simplified until wings can be fitted (`calm()`). Multi-entrance flat-roofed apartment blocks keep flat roofs when carved by address, tall unmatched lidar annexes inherit their neighbour's kind instead of becoming 30 m sheds, lidar tree canopies (`g ≥ 0.45`, < 85 m²) and road-blocking ML footprints are dropped, and trees are kept off drivable roads and paved walkways.
 - **Synagogue.** OpenStreetMap leaves out its front with the towers; the outline is that of the lidar.
 
 ## What is missing

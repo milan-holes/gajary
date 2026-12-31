@@ -9,7 +9,7 @@ const SPAWNS: TravelPlace[] = [
   { id: 'school', icon: 'school', x: -470, z: 5706, yaw: -1.6, sk: 'Základná škola Jakubov', en: 'Jakubov primary school' },
 ];
 
-/** Jakubov, south of Gajary. Everything here is from the map, the lidar and the aerial photograph; only the church, whose colours are those of published photographs, was seen from the street. */
+/** Jakubov, south of Gajary. Streets, houses and heights are from the map, lidar and aerial photo; road alignment, church, Kulturňák, municipal office, post office and school checked against Google Street View (2022–2026). */
 export const jakubov: Town = {
   ...VILLAGE,
   id: 'jakubov', area: [-1040, 5190, 1220, 6240], map: 'jakubov-map', name: 'Jakubov', club: 'TJ Záhoran Jakubov', into: 'do Jakubova', edge: 'Okraj obce Jakubov', board: 'OBEC JAKUBOV', icon: 'church',

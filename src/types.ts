@@ -179,10 +179,22 @@ export interface PlotFenceData {
   pts: [number, number][];
   /** On the street side: "low" in front of a house set back from the street, "high" between houses on the building line. */
   front?: 'low' | 'high';
+  /** Observed fence or wall material (overrides the street profile guess). */
+  kind?: 'concrete' | 'masonry' | 'corrugated' | 'wood' | 'hedge' | 'picket' | 'mesh' | 'railing';
+  /** Observed wall, slab or slat colour (hex, overrides the street palette). */
+  wallColor?: string;
+  /** Observed height in metres. */
+  h?: number;
   /** Middle of the driveway gate, in metres along the line. */
   gate?: number;
+  /** Observed driveway gate width in metres. */
+  gateW?: number;
   /** Colour of the gate, seen in a street photo. */
   colour?: string;
+  /** Observed pedestrian door to the yard (metres along the line), or false when none exists. */
+  door?: number | false;
+  /** Observed pedestrian door colour when different from the main gate. */
+  doorColor?: string;
   /** Street it looks on, for its usual kind of fence. */
   s?: string;
 }

@@ -221,4 +221,39 @@ export function buildSeenHouses(map: GajaryMapData, kit: Kit, small: Kit, index:
       f.box(w, h, 0.012, x, y, 0.006, c).box(w * 0.6, h * 1.5, 0.012, x + w * 0.12, y - h * 0.2, 0.007, c);
     }
   }
+
+  // Štúrova 25 (reality report + July 2026 Street View pano cFMaAIcPAUL1uppdVOyYmA): symmetric 2-storey semi-detached gable front
+  // with white left / dark-brown right joinery, central taupe band, twin basement garages with ramp curbs, recessed balconies, and twin attic windows.
+  const st25 = byId.get(69871402);
+  const stFront = st25 && facingWall(st25, -230, -314, kit);
+  if (st25 && stFront) {
+    const taupe = 0x9a816b, darkFrame = 0x3b2d26, railDark = 0x4b4f54, curb = 0xb9afa2;
+    // Central taupe vertical band dividing the twin halves (garage level up to 1st-floor balcony ceiling)
+    stFront.box(0.85, 6.2, 0.05, 0, 0, 0.025, taupe);
+    // Basement garages: left white sectional door, right dark-brown door, flanked by low concrete ramp retaining walls
+    stFront.box(2.7, 2.0, 0.06, -2.05, 0, 0.02, 0x3e3a36).box(2.54, 1.9, 0.04, -2.05, 0.04, 0.05, 0xeae9e3);
+    stFront.box(2.7, 2.0, 0.06, 2.05, 0, 0.02, 0x26201d).box(2.54, 1.9, 0.04, 2.05, 0.04, 0.05, 0x332824);
+    for (const s of [-1, 1]) {
+      stFront.box(0.24, 0.55, 3.6, s * 3.85, 0, 1.8, curb);
+      const [ra, rb] = [stFront.p(s * 3.85, 0, 0.2), stFront.p(s * 3.85, 0, 3.5)];
+      addWall(ra[0], ra[2], rb[0], rb[2], 0.25, 0.55);
+    }
+    // Ground-floor wide windows: white-framed on left, dark-brown on right, plus outer horizontal slit windows
+    windowIn(stFront, -2.05, 2.35, 2.25, 1.32, FRAME);
+    windowIn(stFront, 2.05, 2.35, 2.25, 1.32, darkFrame);
+    windowIn(stFront, -5.5, 2.8, 1.05, 0.42, FRAME);
+    windowIn(stFront, 5.5, 2.8, 1.05, 0.42, darkFrame);
+    // 1st-floor twin recessed balconies: white balustrade left, dark-grey railing right, plus outer slit windows
+    stFront.box(2.8, 2.05, 0.05, -2.05, 4.15, 0.02, 0xd8d5ce);
+    windowIn(stFront, -2.05, 4.25, 2.2, 1.8, FRAME);
+    stFront.box(2.82, 0.92, 0.08, -2.05, 4.15, 0.14, 0xeae9e4);
+    stFront.box(2.8, 2.05, 0.05, 2.05, 4.15, 0.02, 0x433b36);
+    windowIn(stFront, 2.05, 4.25, 2.2, 1.8, darkFrame);
+    stFront.box(2.82, 0.92, 0.08, 2.05, 4.15, 0.14, railDark);
+    windowIn(stFront, -5.5, 4.95, 1.0, 0.4, FRAME);
+    windowIn(stFront, 5.5, 4.95, 1.0, 0.4, darkFrame);
+    // Attic gable: twin square windows under the ridge (white left, dark-brown right)
+    windowIn(stFront, -1.85, st25.h + 0.65, 1.2, 1.25, FRAME);
+    windowIn(stFront, 1.85, st25.h + 0.65, 1.2, 1.25, darkFrame);
+  }
 }

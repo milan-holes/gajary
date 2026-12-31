@@ -30,3 +30,10 @@ Not built: the lookout tower west of the village at about 3215, 1880, a former m
 | Church of Sts Philip and James | 1641 to 1644, tower of 1903, furnishings of 1903, baroque pulpit ([pamiatkynaslovensku.sk](https://www.pamiatkynaslovensku.sk/jakubov-kostol-sv-filipa-a-jakuba)) | Way in through the tower, nave, pulpit, confession, candles |
 
 Not built: Jewish cemetery at -217, 5720, the ponds Jakubovské rybníky, the lake Štrkovisko, the Kulturňák with two halls.
+
+## Street View verification (2026-12-31)
+
+Checked via free [Street View Metadata](../sources/street-view.md) (Kostolište: 211 outdoor panos on 26/26 named streets; Jakubov: 165 panos on 23/23 named streets — **0 road offsets > 6.5 m, 0 building hits, 0 fence hits** in both villages) plus ephemeral Static spot-checks (no images stored):
+
+- **Kostolište (July 2026):** St Martin's church (`152780460`, `hvvIL6GqDUNfkOOnmOKMqQ`) warm cream plaster, terracotta gable roof, dark green onion dome, open paved steps; Martin Benka's birthplace (`320482644`, `5OJfOrJQfQDxhWYte4aF5g`) weathered cream plaster with aged red-clay roof; Pizzeria Žaba (`152781451`, `eEyt8s_FIauPVMDEZAfKuQ`) yellow-ochre walls with brown-red tiled roof.
+- **Jakubov (2022–2026):** Church of Sts Philip and James (`34722931`, `C-D17flkHpHmHlVQg92vzQ`) peach-cream plaster with terracotta buttresses (matches model); Kultúrny dom (`71729561`, `XoAVOT5HKA5k1-4LV7Bp3w`) muted beige-grey plaster, dark grey-brown low gable roof, open unfenced lawn; Obecný úrad (`681928691`, `9Pmu8qVWGH8GHIDoKG2BjQ`) off-white with terracotta roof; Pošta Jakubov (`71729526`, `9Pmu8qVWGH8GHIDoKG2BjQ`) white 1-storey flat roof; Primary school (`71729111`, `ArlE50PxsYydXv_dc2ZFrA`) 2-storey cream with terracotta roof behind metal fence.

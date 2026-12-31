@@ -15,12 +15,14 @@ export const OWN_FRONT_IDS = new Set<number>([
   69870151,   // DHZO Gajary
   69871598,   // Obecný úrad (TownHall.ts)
   7000000532, // Pošta (TownHall.ts)
+  69871402,   // Štúrova 25 (SeenHouses.ts)
 ]);
 
 /** Which way the modelled front of such a building looks. Its other walls get ordinary windows; `null`: all walls are modelled. */
 export function ownFrontOf(mapData: GajaryMapData, b: BuildingData): [number, number] | null {
   if (b.id === 69871598) return null;
   if (b.id === 7000000532) return [0.93, 0.37]; // the side on the lane, see `buildPost`
+  if (b.id === 69871402) return [0.384, -0.923]; // front gable on Štúrova, see `SeenHouses.ts`
   const at = b.id === 69871937 ? COOP_EAST_LOOKS_AT : findNearestRoadPoint(mapData, b.cx, b.cz, b.id === 69871708 ? 'Hlavná' : undefined);
   const { roadDirX, roadDirZ } = computeMinOBB(b.pts, b.area, at);
   return [roadDirX, roadDirZ];

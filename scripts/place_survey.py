@@ -221,6 +221,34 @@ def measured_roofs(ident, buildings, streets, keep, tint):
         # Numbers the game knows single houses of Gajary by
         if 7_000_000_000 <= b["id"] < 7_500_000_000:
             b["id"] += 1_000_000_000
+    # Tall unmatched lidar parts (>= 6.5 m) are never garden sheds: inherit adjacent building kind or mark as industrial/apartments
+    dpolys = [Polygon(b["pts"]).buffer(0) for b in done]
+    dtree = STRtree(dpolys)
+    for i, b in enumerate(done):
+        if b["kind"] == "shed" and b["h"] >= 6.5:
+            p = dpolys[i]
+            nbrs = [done[k] for k in dtree.query(p.buffer(1.0)) if k != i and done[k]["kind"] != "shed" and dpolys[k].distance(p) < 1.0]
+            if nbrs:
+                nk = max(nbrs, key=lambda x: x["area"])["kind"]
+                b["kind"] = "apartments" if b["h"] >= 9.5 and nk == "house" else nk
+            elif b["h"] >= 9.5:
+                b["kind"] = "industrial"
+    # Drop lidar tree canopies falsely traced as small unmatched buildings (after IDs are assigned so no ID shifts)
+    g_pts = [(Point(Polygon(r["pts"]).centroid), r.get("g", 0.0)) for r in free if r.get("g", 0.0) >= 0.45]
+    if g_pts:
+        gtree = STRtree([pt for pt, _ in g_pts])
+        kept_done = []
+        dropped_trees = 0
+        for b in done:
+            if b["id"] >= 8_000_000_000 and not b["num"] and not b["name"] and b["area"] < 85:
+                pt = Point(b["cx"], b["cz"])
+                if any(g_pts[k][0].distance(pt) < 1.5 for k in gtree.query(pt.buffer(1.5))):
+                    dropped_trees += 1
+                    continue
+            kept_done.append(b)
+        if dropped_trees:
+            print(f"  dropped {dropped_trees} green tree canopies traced by lidar")
+        done = kept_done
     return done + own
 
 
@@ -237,6 +265,10 @@ def yards(ident, buildings, barriers, roads, bare=False):
     home.ways_in(buildings, out, roads, *owners)
     out = home.keep_ways_free(home.gates_before(out, buildings, roads), buildings, roads)
     home.yards_reached(out, buildings, *owners[:2])
+    from shapely.geometry import LineString, Point
+    open_ground = [Point(x, z).buffer(r) for x, z, r in load(at(ident, "")).get("unfenced", [])]
+    if open_ground:
+        out = [f for f in out if not any(LineString(f["pts"]).intersects(q) for q in open_ground)]
     return out
 
 

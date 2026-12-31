@@ -22,6 +22,7 @@ PLOT_FENCES_PATH = os.path.join(HERE, "gajary_plot_fences.json")  # made by deri
 GRAVES_PATH = os.path.join(os.path.dirname(PLOT_FENCES_PATH), "gajary_graves.json")
 PARCELS_PATH = os.path.join(HERE, "gajary_parcels.json")
 OPENINGS_PATH = os.path.join(HERE, "gajary_fence_openings.json")
+SEEN_FENCES_PATH = os.path.join(HERE, "gajary_fences_seen.json")
 WEST_TREES_PATH = os.path.join(HERE, "gajary_trees_west.json")   # derive_aerial_attributes.py on the wider map, x < WEST_EDGE
 WAYS_IN_PATH = os.path.join(HERE, "gajary_ways_in.json")   # derive_ways_in.py: paved ground before the walls on a street
 WEST_EDGE = -818.0
@@ -47,6 +48,9 @@ def to_xz(lat: float, lon: float):
 # Only what is visible in a frame belongs here: wall colour, eave height, roof form.
 # "eave" is measured in the frame with the map outlines laid over it and overrides the lidar height.
 OBSERVED = {
+    # Štúrova 25 & 27 (reality report + July 2026 Street View cFMaAIcPAUL1uppdVOyYmA): 2-storey semi-detached + attic gable + basement garages; front in SeenHouses.ts
+    69871402: {"wall": "#e6e5e0", "roofColor": "#b85e3e", "storeys": 2, "door": 0},
+    69870414: {"wall": "#e6e5e0", "roofColor": "#b85e3e", "storeys": 2},
     # Crossing on Športová before KOVIAN, four Street View pictures of July 2026 sent by the user; what is on the walls is in src/world/Sportova.ts
     69871286: {"wall": "#55585e", "blank": "all"},                             # KOVIAN, number 40, anthracite cladding
     69871178: {"wall": "#c9c1b1", "blank": "all"},                             # Športová 38, block of flats, grey-beige render
@@ -134,7 +138,11 @@ OBSERVED_AT = [
 # the middle of the second and third (a lean-to is low along the first two), the height of the ridge over the eave, and 1 or 2 for an end inside the house.
 _REAR_13 = [-85.3, -495.0, -97.0, -506.3, -104.2, -498.8, -92.5, -487.5, 3.1, 1]
 _ROOF_32 = [84.5, -454.0, 99.5, -443.2, 93.4, -434.7, 78.4, -445.5, 2.9, 0]
+# Štúrova 25 & 27: shared symmetric gabled roof running NNW-SSE, eave 6.4 m + rise 3.6 m = 10.0 m peak (July 2026 Street View cFMaAIcPAUL1uppdVOyYmA)
+_STUROVA_25 = [-248.31, -290.76, -242.9, -303.85, -230.08, -298.51, -235.49, -285.42, 3.6, 64]
 SEEN_ROOFS = {
+    69871402: {"roof": "gable", "h": 6.4, "roofColor": "#b85e3e", "wings": [_STUROVA_25]},
+    69870414: {"roof": "gable", "h": 6.4, "roofColor": "#b85e3e", "wings": [_STUROVA_25]},
     # FUČO: the gable is 9.45 m wide on the orthophoto, 0.8 m more than the survey gave; the roof itself is drawn in src/world/Fuco.ts. Heights: ridge line and doors in
     # the pictures, which agree with the 8.9 m the survey has for the top of the tower. What the survey took for a shed between the houses is the south end of 16A.
     69872383: {"roof": "gable", "h": 3.8, "pts": [[162.47, -42.72], [175.43, -39.25], [177.61, -47.37], [175.72, -47.88], [175.4, -49.05], [164.91, -51.85]],
@@ -526,6 +534,7 @@ def parking_stalls():
 # Garages and gates read by eye off the aerial photo, where the ground before the wall does not tell (a drive that bends, a car or a tree in the way):
 # building -> [side, middle in metres from its first corner, width, kind]. Whether a door hangs there is estimated, that one drives there is seen.
 WAYS_SEEN = {
+    69871402: [],                                              # Štúrova 25: twin basement garages modelled in SeenHouses.ts
     7000001268: [[1, 3.2, 2.7, "garage"]],                     # Mládežnícka 11, white annex, paved drive before it
     7000001259: [[2, 2.95, 2.7, "garage"]],                    # Mládežnícka 29, flat grey annex at the corner to the street
     7000002473: [[3, 2.35, 2.7, "garage"]],                    # between Mládežnícka 33 and 35
@@ -1665,6 +1674,86 @@ def yards_reached(fences, buildings, homes, owner):
     print(f"  {len(best)} yards without a way in got a gate; {len(left)} houses are open to the street or stand wall to wall, {len(shut)} of them near a street fence")
 
 
+def prune_phantom_fences(fences, buildings, areas, seen):
+    """Drop cadastral fences that Street View shows do not exist: lines in farmland/meadow/water,
+    on unbuilt parcels far from any building, giant field-edge lines, or verified open zones."""
+    from shapely.geometry import LineString, Polygon
+    from shapely.strtree import STRtree
+
+    with open(PARCELS_PATH, "r", encoding="utf-8") as f:
+        parcels = [Polygon(r["rings"][0], r["rings"][1:]).buffer(0) for r in json.load(f) if len(r["rings"][0]) >= 4]
+    b_polys = [Polygon(b["pts"]).buffer(0) for b in buildings]
+    h_polys = [Polygon(b["pts"]).buffer(0) for b in buildings if b.get("kind") == "house" and b.get("area", 0) > 35]
+    bt, ht, pt = STRtree(b_polys), STRtree(h_polys), STRtree(parcels)
+    has_bldg = [any(parcels[i].intersection(b_polys[k]).area > 8 for k in bt.query(parcels[i])) for i in range(len(parcels))]
+    bad_areas = [Polygon(a["pts"]).buffer(0) for a in areas if a.get("kind") in ("farmland", "meadow", "water") and len(a.get("pts", [])) >= 3]
+    at = STRtree(bad_areas) if bad_areas else None
+    removes = seen.get("remove", [])
+
+    kept, dropped = [], {"area": 0, "unbuilt": 0, "field": 0, "seen": 0}
+    for f in fences:
+        ln = LineString(f["pts"])
+        mid = ln.interpolate(0.5, normalized=True)
+        # 1. Verified open zones from July 2026 Street View
+        if any(
+            (not r.get("frontOnly") or f.get("front"))
+            and (not r.get("street") or f.get("s") == r["street"])
+            and math.hypot(mid.x - r["x"], mid.y - r["z"]) <= r["r"]
+            for r in removes
+        ):
+            dropped["seen"] += 1
+            continue
+        # 2. Fences cutting through farmland, meadow, or water
+        if at is not None and any(bad_areas[k].intersects(ln) and bad_areas[k].intersection(ln).length > 1.0 for k in at.query(ln)):
+            dropped["area"] += 1
+            continue
+        # 3. Unbuilt parcels far from any building
+        near_p = [k for k in pt.query(mid.buffer(1.2)) if parcels[k].distance(mid) < 1.2]
+        if not any(has_bldg[k] for k in near_p):
+            d_b = min((b_polys[k].distance(ln) for k in bt.query(ln.buffer(25))), default=99.0)
+            if d_b > 12.0:
+                dropped["unbuilt"] += 1
+                continue
+        # 4. Giant field/industrial-edge front lines (> 45 m) far from any house
+        if f.get("front") and ln.length > 45.0:
+            d_h = min((h_polys[k].distance(ln) for k in ht.query(ln.buffer(30))), default=99.0)
+            if d_h > 14.0:
+                dropped["field"] += 1
+                continue
+        kept.append(f)
+    print(f"  pruned phantom fences: {dropped['area']} in farmland/meadow/water, {dropped['unbuilt']} on unbuilt lots, {dropped['field']} field-edge, {dropped['seen']} Street View verified open")
+    return kept
+
+
+def apply_seen_fences(fences, seen):
+    """Apply July 2026 Street View verified fence materials, colours, gates, and yard doors."""
+    from shapely.geometry import LineString, Point
+
+    applied = 0
+    for ov in seen.get("overrides", []):
+        target = Point(ov["x"], ov["z"])
+        best_i, best_d = None, ov.get("r", 10.0)
+        for i, f in enumerate(fences):
+            if ov.get("street") and f.get("s") != ov["street"]:
+                continue
+            if not f.get("front"):
+                continue
+            d = LineString(f["pts"]).distance(target)
+            if d < best_d:
+                best_i, best_d = i, d
+        if best_i is not None:
+            for k in ("kind", "wallColor", "h", "gate", "gateW", "colour", "door", "doorColor"):
+                if k in ov:
+                    fences[best_i][k] = ov[k]
+            applied += 1
+    added = 0
+    for item in seen.get("add", []):
+        fences.append({k: v for k, v in item.items() if k not in ("panoId", "date", "note")})
+        added += 1
+    print(f"  applied Street View fence specs: {applied} updated, {added} added")
+    return fences
+
+
 def main():
     from shapely.geometry import LineString, Point, Polygon, box
     from shapely.ops import unary_union
@@ -2021,6 +2110,8 @@ def main():
                    and not any(inside(*middle(f["pts"]), area) for area in NO_FENCES)]
     with open(OPENINGS_PATH, "r", encoding="utf-8") as f:
         openings = json.load(f)["openings"]
+    seen_fences = json.load(open(SEEN_FENCES_PATH, "r", encoding="utf-8")) if os.path.exists(SEEN_FENCES_PATH) else {}
+    plot_fences = prune_phantom_fences(plot_fences, buildings, areas, seen_fences)
     plot_fences = close_yards(open_ways(plot_fences, roads, openings), buildings, barriers + EXTRA_BARRIERS, roads)
     plot_fences = [f for f in plot_fences if not any(s["kind"] == "open" and inside(*middle(f["pts"]), s["pts"]) for s in SURFACES)]
     plot_fences = tidy_fences(plot_fences, buildings, barriers + EXTRA_BARRIERS)
@@ -2030,10 +2121,12 @@ def main():
     ways_in(buildings, plot_fences, roads, *owners)
     plot_fences = gates_before(plot_fences, buildings, roads)
     plot_fences = keep_ways_free(plot_fences, buildings, roads)
-    # Once more: cutting leaves short remains
+    # Once more: cutting leaves short remains, and close_yards may add lines in verified open zones
     plot_fences = [f for f in plot_fences if not any(s["kind"] == "open" and inside(*middle(f["pts"]), s["pts"]) for s in SURFACES)]
+    plot_fences = prune_phantom_fences(plot_fences, buildings, areas, seen_fences)
     plot_fences += [dict(f) for f in SEEN_FENCES]
     yards_reached(plot_fences, buildings, *owners[:2])
+    plot_fences = apply_seen_fences(plot_fences, seen_fences)
     # Both numbers of the state register: the one along the street is `num`, the one of the village `reg`
     registered = {(t.get("addr:street", ""), t.get("addr:streetnumber") or t["addr:conscriptionnumber"]): t["addr:conscriptionnumber"]
                   for t in (e.get("tags", {}) for e in data["elements"]) if t.get("addr:conscriptionnumber")}

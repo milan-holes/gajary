@@ -1,7 +1,7 @@
 import type { Landmark } from './Landmark';
 import { arch, block, sides, stretched } from './Landmark';
 
-const CREAM = 0xf3ead2, PINK = 0xd07a78, OCHRE = 0xe0b45c, SCALES = 0x2c2f38, LACE = 0xc9ccd0, OAK = 0x4a1f1e, GLASS = 0x232a33, TILE = 0xb5653c, STONE = 0xd9d5c8;
+const CREAM = 0xf0e8d2, PINK = 0xcf7a63, OCHRE = 0xe0b45c, SCALES = 0x2c2f38, LACE = 0xc9ccd0, OAK = 0x4a1f1e, GLASS = 0x232a33, TILE = 0xb5653c, STONE = 0xd9d5c8;
 
 /**
  * The synagogue of Malacky (1886, Wilhelm Stiassny) in its Moorish dress, after two photographs on Wikimedia Commons: striped front with two square towers

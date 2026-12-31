@@ -19,8 +19,16 @@ the single set of instructions for all three (`CLAUDE.md` only imports it).
 ## Rules
 
 - Prefer measured data to invention. Say plainly what is measured, observed or guessed, in code comments and in the wiki.
-- Google Street View: no scraping, no bulk download, no way around its refusal of automated browsers. Do not run
-  `scripts/capture_streetview_frames.mjs`. The user will not take photos by hand, so do not suggest it.
+- Google Maps / Street View API (**free usage tier only**): official API calls using `VITE_GOOGLE_MAPS_API_KEY` from `.env` /
+  `.env.local` are allowed for live viewing and reality validation, strictly within Google's free tier (never incur charges):
+  - Maps Embed API (`maps/embed/v1/streetview`) and Street View Metadata API (`/streetview/metadata`) are free and unlimited;
+    always query `/metadata` before any Static API call.
+  - Street View Static API (`/streetview` images) has a 10,000 requests/month free cap: use only for targeted, hard-capped
+    spot-checks (never bulk-fetch whole towns; keep dev audits well below the cap, e.g. ≤ 200 calls per audit, leaving headroom
+    for live players). Per Google Maps Platform ToS, never save, cache, commit or ship Static API images — inspect ephemerally
+    and record only `pano_id` and derived factual notes (storeys, roof shape, colours, fences, signs).
+  - No scraping, no bulk download, no way around automated-browser refusal. Do not run `scripts/capture_streetview_frames.mjs`.
+    The user will not take photos by hand, so do not suggest it.
 - Pictures from gajary.sk are references only and are never shipped. No names of private people in the game or the wiki.
 - Never print, copy or commit `.env`. Keep the map credits on the start screen (`.splash-credits` in `index.html`).
 - Player-facing texts need both languages: `tr('slovensky', 'English')` or `data-en`. Signs inside the village stay Slovak.
@@ -67,8 +75,9 @@ run `python3 scripts/wiki.py search <words>`. If a page and the code disagree, t
 log entry when the change is worth remembering. Stamp only pages you have really compared with the files they track.
 Record decisions and preferences of the user in [decisions](wiki/decisions.md).
 
-**Workflows:** `wiki-ingest` (new source), `wiki-query` (question; good answers become pages), `wiki-lint` (health check).
-Claude Code and Antigravity: `/wiki-ingest`. Codex: `$wiki-ingest`.
+**Workflows:** `wiki-ingest` (new source), `wiki-query` (question; good answers become pages), `wiki-lint` (health check),
+`place-research` (gather real data, traditions, known places and 1:1 validation for another city or village).
+Claude Code and Antigravity: `/wiki-ingest`, `/place-research`. Codex: `$wiki-ingest`, `$place-research`.
 
 ### Page format
 

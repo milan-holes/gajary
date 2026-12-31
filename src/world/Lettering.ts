@@ -25,3 +25,37 @@ export function lettering(group: THREE.Group, g: Place, text: string[], w: numbe
   m.userData.level = 1;
   group.add(m);
 }
+
+/** Custom-painted sign plane (logos, borderless lettering, freestanding roof letters via `cutout`). */
+export function paintSign(
+  group: THREE.Group,
+  g: Place,
+  w: number,
+  h: number,
+  x: number,
+  y: number,
+  z: number,
+  paint: (ctx: CanvasRenderingContext2D, cw: number, ch: number) => void,
+  turn = 0,
+  cutout = false,
+  px = 512
+): void {
+  const c = document.createElement('canvas');
+  c.width = px;
+  c.height = Math.max(32, Math.round((px * h) / w));
+  const ctx = c.getContext('2d')!;
+  paint(ctx, c.width, c.height);
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  const mat = new THREE.MeshLambertMaterial({
+    map,
+    ...(cutout ? { alphaTest: 0.35, side: THREE.DoubleSide } : {}),
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  const [p, q] = [g.p(x, y + h / 2, z), g.p(x + Math.sin(turn), 0, z + Math.cos(turn))];
+  m.position.set(p[0], p[1], p[2]);
+  m.rotation.y = Math.atan2(q[0] - p[0], q[2] - p[2]);
+  m.userData.level = 1;
+  group.add(m);
+}

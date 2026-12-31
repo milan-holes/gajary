@@ -134,6 +134,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 
 ### Fixed and improved
 
+- Key buildings in Malacky now match Google Street View: Billa (grey hall with red entrance canopy), Lidl (modern grey fascia with corner logo), Malina sports hall (white fluted hall and slate-grey wing), Šport aréna (off-white with copper-rust slatted cladding), hospital, Hotel Atrium, police HQ, OC Malavia, Neo Zona, Kaufland, Tesco and the Black Monastery church.
+- Houses, fences, house details and fine aerial tiles now stream only within a radius around the player and are freed when moving away, cutting desktop RAM use and keeping performance steady in larger towns.
 - The Calypso is what it should be: a leaning plate, crosses turning against it, tubs for two and a painted wall behind.
 - The houses at Mládežnícka 7, 13, 14, 15, 17, 32 and 34 have roofs as in the aerial photos.
 - The Záhorie dialect is corrected: the first word of a sentence is in dialect too, and wrong words are gone.
@@ -172,6 +174,10 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - The police no longer lead you away in the middle of a confession
 - Street name plates take up far less memory on the graphics card
 - Malina in Malacky is a sports hall, not a culture centre
+- Street-by-street fixes across Malacky, Kostolište and Jakubov: the Franciscan church has its baroque tower, tower blocks have flat roofs, the fire station and cultural hall have full walls, and trees in roads and pavements, the old wall blocking Šport aréna, the fence trapping the Kostolište church spawn and overly narrow lanes are gone.
+- Refined real facade and roof colours across Malacky, Kostolište and Jakubov from Street View: the sky-blue town hall, police tower block, new Šport aréna, railway station, Hotel Atrium, Billa, Lidl, Kulturňák, post office, churches, Pizzeria Žaba and Martin Benka's birthplace.
+- Removed over 750 non-existent fences across Gajary from fields, unbuilt plots and open frontages (Harmónia pharmacy, COOP on Záhradná, KOVIAN, 1. mája, Pivovar and the east end of Hlavná), and gave verified walls, fences and yard gates their real materials and colours from Street View.
+- The semi-detached house at Štúrova 25 (with no. 27) now has its real two-storey height, symmetric terracotta gabled roof, twin garages with ramp curbs, balconies, attic windows and an open front driveway without phantom fences.
 
 ## 1.1.0 (2026-12-25)
 

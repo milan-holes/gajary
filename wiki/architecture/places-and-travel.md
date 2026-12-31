@@ -36,7 +36,7 @@ The clock moves on by the kilometres between two maps: 2 km Gajary to Kostolišt
 |---|---|---|
 | Kostolište, St Martin | White tower on the south side, green cap, 29.4 m | Aerial photograph, lidar; tower 17th century, rebuilt 1775 ([e-obce.sk](https://www.e-obce.sk/obec/kostoliste/4-kulturne_dedicstvo.html)) |
 | Jakubov, Sts Philip and James | Nave from north-west to south-east, orange spire at its north-west end, 35 m | Aerial photograph, lidar |
-| Malacky, Franciscan church | Wide hall with an orange roof, ridge 23.6 m, no tower; pilasters and windows of the front are a **guess** | Aerial photograph; 1653 ([e-obce.sk](https://www.e-obce.sk/obec/malacky/4-kulturne_dedicstvo.html)) |
+| Malacky, Franciscan church | Weathered slate-grey baroque front (*Čierny kláštor*) with white window trim, terracotta roof (ridge 23.6 m), and single 17th-century baroque tower behind the sanctuary (OSM way `61520508`, 30 m) topped by a papal triple cross | Aerial photograph, OSM, Street View (`CAoSF0NJSE0wb2dLRUlDQWdJQ01vSl9JeHdF`); 1653 ([e-obce.sk](https://www.e-obce.sk/obec/malacky/4-kulturne_dedicstvo.html), [malackepohlady.sk](https://malackepohlady.sk/)) |
 | Malacky, Holy Trinity | White tower with dark cap in the west, 35 m | Aerial photograph, lidar |
 | Malacky, synagogue | Striped front, two towers of 17.4 m, horseshoe arches | Two photographs, looked at only; outline and height from the lidar |
 | Malacky, château | Four wings round a yard, red roof, ridge **estimated** at 14.5 m | Aerial photograph; the lidar gives one height for the whole, 21.9 m, which seems to be a turret or a tree; rows of windows are a **guess** |

@@ -75,7 +75,7 @@ so the place is exact: metres of the game, latitude and longitude, direction, ad
 
 ## Parts
 
-- `HudAndStreetView`: radar and full map (drawn once, then reused), money, health, alerts (`showBanner`: a small box in the left column since 2026-12-27, before that large in the middle, where it hid a chase on a phone), fast travel, live Street View panel.
+- `HudAndStreetView`: radar (offscreen map drawn once, capped at 2,048 px, then reused) and full map, money, health, alerts (`showBanner`: a small box in the left column since 2026-12-27, before that large in the middle, where it hid a chase on a phone), fast travel, live Street View panel.
 - The line under the stars shows what the village [thinks](reputation.md#reputation), with a short ▲ or ▼ after a deed; it opens "Ty a dedina".
 - `SettingsPanel`: everything in [`settings.ts`](rendering-performance.md), in tabs by purpose (game, character, music, graphics, controls, online, app, help); online only when the build offers it.
   Its last lines name the author with a link to LinkedIn.

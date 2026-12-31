@@ -152,9 +152,9 @@ export const VIEWS = ['classic', 'first', 'close', 'high'] as const;
 export type CameraView = (typeof VIEWS)[number];
 
 export const PRESETS: Record<'low' | 'medium' | 'high', Detail> = {
-  low: { view: 320, detail: 70, shadows: 0, pixels: 1.25, fineGround: false, carDetail: 20, lights: 0, people: 16 },
-  medium: { view: 600, detail: 130, shadows: 1, pixels: 1.5, fineGround: true, carDetail: 34, lights: 2, people: 28 },
-  high: { view: 1300, detail: 260, shadows: 2, pixels: 2, fineGround: true, carDetail: 60, lights: 4, people: 36 },
+  low: { view: 250, detail: 60, shadows: 0, pixels: 1.25, fineGround: false, carDetail: 20, lights: 0, people: 16 },
+  medium: { view: 400, detail: 110, shadows: 1, pixels: 1.5, fineGround: true, carDetail: 34, lights: 2, people: 28 },
+  high: { view: 650, detail: 170, shadows: 2, pixels: 2, fineGround: true, carDetail: 60, lights: 4, people: 36 },
 };
 
 export const isTouchDevice = (): boolean => matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && !matchMedia('(any-pointer: fine)').matches);

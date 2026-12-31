@@ -16,7 +16,9 @@ export interface ChurchPlan {
   ridge: number;
   /** Height of the sacristy, porches and chapels along the outline. */
   low: number;
-  tower?: { at: Pt; half: number; height: number; cap: 'helm' | 'spire' | 'onion'; capHeight: number; colour: number };
+  tower?: { at: Pt; half: number; height: number; cap: 'helm' | 'spire' | 'onion'; capHeight: number; colour: number; tripleCross?: boolean };
+  /** Broad baroque facade with pilasters and two rows of windows (e.g. Franciscan church in Malacky). */
+  broadFront?: boolean;
   /** The nave has a room (world/places): the roof over the outline leaves it free; `through`: the way to it leads through a tower before the front. */
   inside?: 'direct' | 'through';
   plaster: number;
@@ -85,7 +87,7 @@ export const church = (o: ChurchPlan): Landmark => (b, kit) => {
   for (const s of [-1, 1]) g.box(0.5, E, 0.16, s * (W - 0.3), 0, L + 0.05, o.trim);
 
   const t = o.tower;
-  if (!t) {
+  if (!t || o.broadFront) {
     // A broad baroque front: pilasters, a cornice under the gable, two rows of windows and niches
     for (const x of [-0.62, -0.24, 0.24, 0.62]) g.box(0.7, E, 0.22, x * W, 0, L + 0.08, o.trim).box(0.95, 0.35, 0.34, x * W, E - 0.75, L + 0.12, o.trim).box(0.95, 0.6, 0.34, x * W, 0, L + 0.12, o.trim);
     g.box(W * 2 + 0.3, 0.45, 0.5, 0, E - 0.35, L + 0.12, o.trim).box(W * 1.1, 0.35, 0.36, 0, E + (R - E) * 0.45, L + 0.08, o.trim);
@@ -95,9 +97,10 @@ export const church = (o: ChurchPlan): Landmark => (b, kit) => {
     }
     arch(kit, g, 0, E + 1, L + 0.06, 1.7, 2.6, o.trim);
     arch(kit, g, 0, E + 1.15, L + 0.1, 1.25, 2.2, 0x8d8573);
-    // Churches of the Franciscans only have a small turret on the ridge
-    g.box(1.5, 2, 1.5, 0, R - 0.5, -L * 0.45, o.roof).cyl(1.15, 0.001, 2.6, 0, R + 1.5, -L * 0.45, 0x46524c, 8).box(0.08, 1.1, 0.08, 0, R + 4, -L * 0.45, GOLD);
-    return;
+    if (!t) {
+      g.box(1.5, 2, 1.5, 0, R - 0.5, -L * 0.45, o.roof).cyl(1.15, 0.001, 2.6, 0, R + 1.5, -L * 0.45, 0x46524c, 8).box(0.08, 1.1, 0.08, 0, R + 4, -L * 0.45, GOLD);
+      return;
+    }
   }
   const u = kit.at(t.at[0], t.at[1], Math.atan2(-dx, -dz)), T = t.half, H = t.height;
   if (o.inside === 'through') hull(u, T, T, H, o.plaster, [-T, T]);
@@ -117,5 +120,10 @@ export const church = (o: ChurchPlan): Landmark => (b, kit) => {
     : t.cap === 'helm' ? [[1.42, 0], [1.25, 0.16], [0.6, 0.38], [0.5, 0.42], [0.5, 0.62], [0.68, 0.66], [0.36, 0.82], [0.001, 1]]
       : [[1.42, 0], [1.3, 0.1], [0.75, 0.2], [1.1, 0.34], [1.12, 0.46], [0.7, 0.62], [0.22, 0.74], [0.3, 0.8], [0.001, 1]];
   for (let i = 1; i < k.length; i++) u.cyl(k[i - 1][0] * T, k[i][0] * T, (k[i][1] - k[i - 1][1]) * C, 0, H + k[i - 1][1] * C, 0, t.colour, 8);
-  u.cyl(0.2, 0.2, 0.4, 0, H + C - 0.1, 0, GOLD, 6).box(0.1, 1.6, 0.1, 0, H + C + 0.2, 0, GOLD).box(0.8, 0.1, 0.1, 0, H + C + 1.15, 0, GOLD);
+  u.cyl(0.2, 0.2, 0.4, 0, H + C - 0.1, 0, GOLD, 6).box(0.1, t.tripleCross ? 2.1 : 1.6, 0.1, 0, H + C + 0.2, 0, GOLD);
+  if (t.tripleCross) {
+    u.box(0.55, 0.1, 0.1, 0, H + C + 1.75, 0, GOLD).box(0.75, 0.1, 0.1, 0, H + C + 1.35, 0, GOLD).box(0.95, 0.1, 0.1, 0, H + C + 0.95, 0, GOLD);
+  } else {
+    u.box(0.8, 0.1, 0.1, 0, H + C + 1.15, 0, GOLD);
+  }
 };

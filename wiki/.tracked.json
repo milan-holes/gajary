@@ -47,7 +47,7 @@
   "src/ui/Dom.ts": "89fa19f4adee595a",
   "src/ui/FullMap.ts": "a7c990a5b0abe600",
   "src/ui/HeroPicker.ts": "b5aa9bbf365a5cfc",
-  "src/ui/HudAndStreetView.ts": "b2da3f37146e8346",
+  "src/ui/HudAndStreetView.ts": "425f9651be8a7e66",
   "src/ui/Icons.ts": "42cfef27499e0d1b",
   "src/ui/MapView.ts": "6cd105037f15b607",
   "src/ui/News.ts": "c8be648d836e2348",
@@ -154,19 +154,19 @@
   "src/towns/common.ts": "9bef1fdfc120fb49",
   "src/towns/gajary.ts": "01536d70122a591e",
   "src/towns/index.ts": "7bc63160dc7b73fa",
-  "src/towns/jakubov.ts": "ac227d65e86b4a6d",
-  "src/towns/kostoliste.ts": "7cc8d457ed65af37",
-  "src/towns/malacky.ts": "87bee705d366a624",
-  "src/world/landmarks/Churches.ts": "32e0ba2f1386a664",
+  "src/towns/jakubov.ts": "a1c98119438cadf6",
+  "src/towns/kostoliste.ts": "98e9b7760bb831b4",
+  "src/towns/malacky.ts": "783e92217cb5f27c",
+  "src/world/landmarks/Churches.ts": "b481c1e6d9bb3aa5",
   "src/world/landmarks/Landmark.ts": "1262e814092b48b6",
-  "src/world/landmarks/Synagogue.ts": "87c6b1e28b10dd64",
+  "src/world/landmarks/Synagogue.ts": "a942d93e3520f5f6",
   "src/world/places/Decor.ts": "301ab0572bd60a3c",
   "src/world/places/Ground.ts": "ee9ab6df749f692c",
   "src/world/places/Rooms.ts": "99f15887e8d7b4e5",
   "src/world/places/Venue.ts": "f2d5f2b84fb370a7",
   "tests/browser/towns.test.ts": "c6e592c20d369552",
   "tests/unit/places.test.ts": "7c9027481f1c3729",
-  "tests/unit/towns.test.ts": "73b4a91a43fa39e8"
+  "tests/unit/towns.test.ts": "1c207e0d025f522a"
  },
  "wiki/architecture/playing-with-friends.md": {
   "src/friends/Friends.ts": "47cb8bf2e1cbf4d4",
@@ -195,12 +195,13 @@
  },
  "wiki/architecture/rendering-performance.md": {
   "src/Pace.ts": "6ca247c9c11b7fe9",
-  "src/settings.ts": "b18f8334b72391a7",
+  "src/settings.ts": "7d3f1b83fd10b9ff",
   "src/world/DayNight.ts": "5a9db6c8850cb4c6",
   "src/world/LightShader.ts": "5b06002aab8cbf1e",
-  "src/world/SatelliteGround.ts": "0087a35dbfdfcf81",
-  "src/world/StaticScene.ts": "de10802f4bf36e57",
-  "src/world/Trees.ts": "a3b29b2f780efc9f"
+  "src/world/RegionStreamer.ts": "bde0609b15900ff8",
+  "src/world/SatelliteGround.ts": "3c6485ff5abad67e",
+  "src/world/StaticScene.ts": "060450d63db6f005",
+  "src/world/Trees.ts": "25a302ae252fc732"
  },
  "wiki/architecture/reputation.md": {
   "src/gameplay/Greetings.ts": "1a672bd638979ff5",
@@ -217,7 +218,7 @@
  },
  "wiki/architecture/runtime.md": {
   "src/config/mapsKey.ts": "bd0ab616410b646a",
-  "src/main.ts": "8eb23d3ad50b178f",
+  "src/main.ts": "4df3b279c8d8d0bf",
   "src/vite-env.d.ts": "097532c0eaa9c7fa",
   "vite.config.ts": "2a32c2e8053dd2f6"
  },
@@ -280,21 +281,22 @@
   "src/world/Church.ts": "34aef05d7520a5ac",
   "src/world/Decorations.ts": "e1ce6a427f6898b6",
   "src/world/Fences.ts": "de8b599cf02f8d4a",
-  "src/world/Footprint.ts": "12095991a0a1a52a",
-  "src/world/GajaryWorld.ts": "8754fcb4f516d849",
+  "src/world/Footprint.ts": "afa9937fee9ffa2e",
+  "src/world/GajaryWorld.ts": "0225399d07d9cd9c",
   "src/world/Hedge.ts": "fd6cf8f634b21963",
-  "src/world/HeroLandmarks.ts": "9434d79f57ed1fc2",
+  "src/world/HeroLandmarks.ts": "516ede896d084dde",
   "src/world/HouseDetails.ts": "067fd5af1e0ba616",
   "src/world/Kit.ts": "19ed2551eb9baca7",
-  "src/world/Lettering.ts": "6a65bdd6a1dcf610",
-  "src/world/Paving.ts": "a2b709019f02d963",
-  "src/world/PlotFences.ts": "066ba7c02fbbd02d",
+  "src/world/Lettering.ts": "c2f1396e2d2b642b",
+  "src/world/Paving.ts": "a7978770e5cc4b00",
+  "src/world/PlotFences.ts": "c502a8cb35fabcaf",
   "src/world/Ponds.ts": "09efd1592a6dab69",
+  "src/world/RegionStreamer.ts": "bde0609b15900ff8",
   "src/world/RoadBlocks.ts": "c042629e9cf8f823",
   "src/world/RoadSigns.ts": "5403868c0d89f7a3",
-  "src/world/SeenHouses.ts": "d7c2dfd79f7258e5",
+  "src/world/SeenHouses.ts": "bde9984d5cf8c58e",
   "src/world/SeenPlaces.ts": "a3113e733687536d",
-  "src/world/StreetDetails.ts": "bd2e88493377a779",
+  "src/world/StreetDetails.ts": "7aae726a9b6e370e",
   "src/world/TownHall.ts": "62753e5755f57819",
   "src/world/Water.ts": "cda581a72d70f704"
  },
@@ -302,33 +304,33 @@
   "scripts/gajary_lidar_raw.json": "0564003782ead0ae",
   "scripts/gajary_lidar_west.json": "739549d8a7c74d9a",
   "scripts/gajary_wall_colours.json": "28a7cf50fa5e49c2",
-  "scripts/lidar_buildings.py": "d75f2441904bd9a8"
+  "scripts/lidar_buildings.py": "e3eea83e8e69a332"
  },
  "wiki/data/map-format.md": {
-  "public/data/gajary-map.json": "291fe57e785847e4",
-  "src/types.ts": "a5f03db4f40ef576"
+  "public/data/gajary-map.json": "0bc0a9ba4c717634",
+  "src/types.ts": "e926f8bec28d0b05"
  },
  "wiki/data/other-places.md": {
-  "public/data/jakubov-map.json": "857ba2f1eb898f3d",
-  "public/data/kostoliste-map.json": "11f56fa85b0b2ecd",
-  "public/data/malacky-map.json": "a83c92eb41926140",
-  "scripts/build_place.py": "508d775f4375a11e",
-  "scripts/place_survey.py": "0fb920095c105091",
-  "scripts/places/jakubov.json": "edd02d8e6a0218a6",
+  "public/data/jakubov-map.json": "3929e9755e409458",
+  "public/data/kostoliste-map.json": "0552701045182d10",
+  "public/data/malacky-map.json": "b81cf1580923700a",
+  "scripts/build_place.py": "1e18a5d16a990ef6",
+  "scripts/place_survey.py": "4a37b8b6d0c8d54b",
+  "scripts/places/jakubov.json": "a0e6a0782235436f",
   "scripts/places/jakubov_aerial.json": "2e58685440a9a2b1",
   "scripts/places/jakubov_fences.json": "73ccba645a11a4fe",
   "scripts/places/jakubov_lidar.json": "e76077c3eb764abb",
   "scripts/places/jakubov_overture.json": "0ecfa0b3b98af74c",
   "scripts/places/jakubov_plots.json": "7c4e8ad0d6282429",
   "scripts/places/jakubov_ways.json": "ea8072075b3be069",
-  "scripts/places/kostoliste.json": "f9f95bf03367f8f4",
+  "scripts/places/kostoliste.json": "8513c2bf1c00b18d",
   "scripts/places/kostoliste_aerial.json": "9f3aba0832a733a6",
   "scripts/places/kostoliste_fences.json": "3238580a18d3f76b",
   "scripts/places/kostoliste_lidar.json": "c96e1f2434c30b91",
   "scripts/places/kostoliste_overture.json": "475ae980903b30dd",
   "scripts/places/kostoliste_plots.json": "63616fc9a65d60be",
   "scripts/places/kostoliste_ways.json": "937ee2b0b60bd533",
-  "scripts/places/malacky.json": "20e46ed7c63d3f0d",
+  "scripts/places/malacky.json": "96987dcaa0fcbfc9",
   "scripts/places/malacky_aerial.json": "807d8032487f5e0d",
   "scripts/places/malacky_fences.json": "d32e6c72f7f1496b",
   "scripts/places/malacky_lidar.json": "3d19726963b916cb",
@@ -337,21 +339,23 @@
   "scripts/places/malacky_ways.json": "16ea38a89ed8a847"
  },
  "wiki/data/pipeline.md": {
-  "scripts/build_gajary_map.py": "b2f97bc29d2c5d32",
+  "scripts/build_gajary_map.py": "53b1d6ad5dfa797e",
   "scripts/check_buildings.py": "0f46c51c3e376f7c",
   "scripts/derive_aerial_attributes.py": "b418837fc04898b3",
   "scripts/derive_graves.py": "499e0b6270906fba",
   "scripts/extend_west.py": "44ea007b766aa469"
  },
  "wiki/data/plot-fences.md": {
-  "scripts/build_gajary_map.py": "b2f97bc29d2c5d32",
-  "scripts/derive_plot_fences.py": "f8a4b3b72ea557d6"
+  "scripts/build_gajary_map.py": "53b1d6ad5dfa797e",
+  "scripts/derive_plot_fences.py": "f8a4b3b72ea557d6",
+  "scripts/gajary_fences_seen.json": "55c04593bfe58cb0"
  },
  "wiki/data/ways-in.md": {
   "scripts/derive_ways_in.py": "5fe8427a77831941",
   "scripts/gajary_ways_in.json": "8f9c3ce49402930f"
  },
  "wiki/decisions.md": {},
+ "wiki/guides/another-village.md": {},
  "wiki/guides/correcting-the-map.md": {},
  "wiki/guides/online-server.md": {
   ".dockerignore": "a07c06bc1eab6d4c",
@@ -399,7 +403,7 @@
   "tests/unit/fishing.test.ts": "0ab043378d4a1e7c",
   "tests/unit/floors.test.ts": "edabfa76d4e75fac",
   "tests/unit/friends.test.ts": "3666f5d4038fd604",
-  "tests/unit/gates.test.ts": "b6070a30998d63e0",
+  "tests/unit/gates.test.ts": "afe12f15fa57211c",
   "tests/unit/ground.test.ts": "56def0837b7f6bd2",
   "tests/unit/jobs.test.ts": "042a588b5441cf99",
   "tests/unit/lanes.test.ts": "eca3277a2d25162e",
@@ -434,13 +438,14 @@
   "tests/unit/shops.test.ts": "ceed6545325f1766",
   "tests/unit/skate.test.ts": "f662e769dcbf3ad9",
   "tests/unit/sound.test.ts": "3849306b7cfa79ac",
+  "tests/unit/streaming.test.ts": "d90c82b56aca7a79",
   "tests/unit/street.test.ts": "6f18d426de104994",
   "tests/unit/streetview.test.ts": "f3a0387cc270f4d2",
   "tests/unit/strongman.test.ts": "48a2740bf6089876",
   "tests/unit/tags.test.ts": "3baa13c97d0f4442",
   "tests/unit/tank.test.ts": "efe5e042b969fbf8",
   "tests/unit/texts.test.ts": "bbb374a8610b1c64",
-  "tests/unit/towns.test.ts": "73b4a91a43fa39e8",
+  "tests/unit/towns.test.ts": "1c207e0d025f522a",
   "tests/unit/updates.test.ts": "09bea6fe8351b828",
   "tests/unit/venues.test.ts": "753ab8286ed045dd",
   "tests/unit/village-days.test.ts": "64aa1619361e1324",
@@ -494,9 +499,9 @@
  },
  "wiki/places/landmarks.md": {},
  "wiki/places/malacky.md": {
-  "src/world/places/Fronts.ts": "14f42bcc38547f68",
+  "src/world/places/Fronts.ts": "221fe22765dc8d64",
   "src/world/places/Fuel.ts": "7afd28b392943cde",
-  "src/world/places/Malacky.ts": "6badb4b62408fb63"
+  "src/world/places/Malacky.ts": "4d2ec2b171f3b5e8"
  },
  "wiki/places/morava.md": {
   "public/data/morava.json": "f39e84dd68a7a833",
@@ -620,7 +625,8 @@
   "references/streetview/manifest.json": "065929b48da63eb1",
   "scripts/capture_streetview_frames.mjs": "0a58ef9fccc73a28",
   "scripts/fetch_dense_gsv_metadata.py": "e31dd8b7d6ea9f66",
-  "scripts/plan_streetview_frames.py": "ed66f4a0c44c0fd6"
+  "scripts/plan_streetview_frames.py": "ed66f4a0c44c0fd6",
+  "src/ui/StreetView.ts": "644aa37f329e3f32"
  },
  "wiki/sources/streetview-audit.md": {
   "docs/STREETVIEW_AUDIT.md": "5abc7f94f75008f0"

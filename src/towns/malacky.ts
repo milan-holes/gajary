@@ -12,7 +12,7 @@ const SPAWNS: TravelPlace[] = [
   { id: 'centre', icon: 'office', x: 7068, z: 3386, yaw: 0, sk: 'Centrum mesta', en: 'Town centre' },
 ];
 
-/** Malacky, the district town. Streets, houses, heights and tracks are measured or mapped; only the synagogue was modelled after photographs. */
+/** Malacky, the district town. Streets, houses, heights and tracks are measured or mapped; synagogue modelled after photographs; road alignment and key landmarks (Holy Trinity church, station, town hall, police HQ, Šport aréna, Atrium, Billa, Lidl) checked against Google Street View (2022–2026). */
 export const malacky: Town = {
   id: 'malacky', area: [5540, 1560, 8480, 5380], map: 'malacky-map', name: 'Malacky', club: 'FC Žolík Malacky', into: 'do Malaciek', edge: 'Okraj mesta Malacky', board: 'MESTO MALACKY', icon: 'train', home: false,
   spawns: SPAWNS,
@@ -39,7 +39,7 @@ export const malacky: Town = {
   ],
   clinic: { x: 8060, z: 2968, yaw: 0 }, bench: { x: 7070, z: 3392 },
   hubs: [{ x: 7280, z: 3765 }, { x: 7068, z: 3386 }, { x: 6966, z: 3408 }, { x: 6900, z: 3215 }, { x: 7020, z: 3250 }, { x: 7131, z: 3111 }, { x: 6420, z: 2690 }, { x: 7700, z: 3790 }],
-  busy: ['Záhorácka', 'Štefánikova', 'Stupavská', 'Pezinská', 'Radlinského', 'Zámocká', 'Družstevná', 'Sasinkova', 'Duklianskych hrdinov'], cars: 22, main: 'Štefánikova',
+  busy: ['Záhorácka', 'gen. M. R. Štefánika', 'Štefánikova', 'Stupavská', 'Pezinská', 'Radlinského', 'Zámocká', 'Družstevná', 'Sasinkova', 'Duklianskych hrdinov', 'Na brehu', 'Brnianska', 'Mierové námestie'], cars: 22, main: 'Záhorácka',
   streets: {}, plain: PAVED,
   links: [{ to: 'kostoliste', x: 5540, z: 2506, km: 1 }],
   // Mapped as a bridge; the height is what trains under wires need, not measured
@@ -60,8 +60,10 @@ export const malacky: Town = {
   landmarks: {
     162141501: synagogue,
     9000000396322: chateau, 19000000396322: nothing,
-    // Renaissance and baroque, with the monastery behind it, since 1653 (e-obce.sk): one wide hall without a tower
-    61520509: church({ front: [6984, 3411.9], altar: [7012, 3417.4], half: 14.6, eave: 14, ridge: 23.6, low: 6, plaster: 0xf0e4c8, trim: 0xfffaf0, roof: 0xd9703e }),
-    61517894: church({ front: [6485.2, 2901.8], altar: [6505.6, 2915.8], half: 5, eave: 7.8, ridge: 13, low: 4.6, tower: { at: [6488.6, 2911.6], half: 3, height: 25, cap: 'helm', capHeight: 10, colour: 0x4b4e54 }, plaster: 0xf3efe5, trim: 0xffffff, roof: 0xa84f38 }),
+    // Renaissance and baroque Black Monastery church (1653, malackepohlady.sk, Street View pano CAoSF0NJSE0wb2dLRUlDQWdJQ01vSl9JeHdF): weathered slate-grey facade with crisp white window trim, terracotta roof (ridge 23.6 m), and single 17th-century baroque tower at the sanctuary (OSM way 61520508, 30 m) topped by a papal triple cross
+    61520509: church({ front: [6984, 3411.9], altar: [7012, 3417.4], half: 14.6, eave: 14, ridge: 23.6, low: 6, broadFront: true, tower: { at: [7029.93, 3418.81], half: 3.05, height: 22.5, cap: 'onion', capHeight: 9.5, colour: 0x46524c, tripleCross: true }, plaster: 0x7a808c, trim: 0xf0f2f4, roof: 0xc55233 }),
+    61520508: nothing,
+    // Colours checked against July 2026 Street View (pano I4MMFWHPBw7_Um3dm0NVJw): crisp white plaster and bright terracotta clay tiles
+    61517894: church({ front: [6485.2, 2901.8], altar: [6505.6, 2915.8], half: 5, eave: 7.8, ridge: 13, low: 4.6, tower: { at: [6488.6, 2911.6], half: 3, height: 25, cap: 'helm', capHeight: 10, colour: 0x4b4e54 }, plaster: 0xf6f5f0, trim: 0xffffff, roof: 0xc55233 }),
   },
 };

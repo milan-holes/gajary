@@ -210,3 +210,35 @@ place_survey.py leads the lidar and cadastre rules of Gajary to the other places
 ## [2026-12-31] code | Rooms, stadiums and petrol stations in Malacky, Kostolište and Jakubov
 
 Asked for by the user on 2026-12-31. Rooms are cut out of the measured houses (src/world/places/), people and errands play as PlaceScene. Pepco and New Yorker stand by their points in OpenStreetMap, which contradicts the list of shops of OC Malavia. The rooms first cost 130 MB in Malacky because they held what they were drawn from; now 15 MB.
+
+## [2026-12-31] code | Street-by-street validation of Malacky, Kostolište and Jakubov
+
+Validated all 162 named streets across Kostolište (26), Jakubov (23) and Malacky (113) against lidar, OSM, public web records and headless Chromium renders. Fixed 55 giant collapsed-eave A-frame buildings (including Malacky fire station and Jakubov cultural hall), restored flat roofs on multi-entrance paneláky carved by address, added the real 17th-century baroque tower with papal triple cross to Malacky Franciscan church (hiding the 30 m generic shed 61520508), removed 484 lidar tree-canopy false positives and 35 road-blocking footprints, removed 17 road trees and 191 paved-sidewalk trees, normalised Na brehu and Janka Kráľa street names, widened Kostolište's six 2.5 m residential streets, narrowed clipped default-width village lanes, fixed POI types and municipal building names, and cleared blocking fences/walls at Kostolište church spawn, Jakubov Kulturňák and Šport aréna Malacky.
+
+## [2026-12-31] decision | Free-tier Street View API rule and place-research skill
+
+Added free-tier-only Google Maps/Street View API rule to AGENTS.md and wiki/sources/street-view.md; created .agents/skills/place-research/ (symlinked in .claude/skills/) for 1:1 city/village data, traditions, known places, and street-by-street validation.
+
+## [2026-12-31] code | Street View validation for Malacky, Kostolište and Jakubov
+
+Ran free Street View Metadata road-alignment sweep (1,095 outdoor panos across 159/160 named streets) and 24 ephemeral Static API landmark spot-checks (deleted immediately); updated real facade and roof colours across all three places.
+
+## [2026-12-31] code | Gajary fence, wall and yard-door Street View audit
+
+Audited all 15 named streets of Gajary via 48 ephemeral July 2026 Street View checks; pruned 780 non-existent fences (farmland/meadow/water, unbuilt lots, field edges, verified open frontages), extended PlotFences with exact kind/wallColor/railing/door overrides, and applied 24 verified specs via scripts/gajary_fences_seen.json.
+
+## [2026-12-31] code | Fix Štúrova 25 (69871402) & 27 (69870414)
+
+Fixed height (8.44 m -> 6.4 m, 2 storeys) and shared terracotta gabled roof (+3.6 m rise), modelled symmetric front facade (garages, ramp curbs, balconies, outer slits, twin attic windows) in SeenHouses.ts, and removed two phantom driveway fences.
+
+## [2026-12-31] code | Radius-based streaming and memory eviction
+
+Added 3-tier RegionStreamer, SatelliteGround eviction, compact Paving/MeshBucket, instanced utility poles, and tighter presets to cut desktop RAM and keep memory flat across Gajary and Malacky.
+
+## [2026-12-31] code | Malacky: Street View facades and building skins
+
+Replaced guessed colours/facades with July 2026 / Oct 2022 Google Street View observations for Billa, Lidl, Malina, Šport aréna, Kaufland, Tesco, OC Malavia, Pepco, Neo Zona, hospital, Hotel Atrium, Police HQ, Franciscan church and town-centre landmarks.
+
+## [2026-12-31] code | Malacky: 1:1 Lidl, Billa, Malina and Police HQ refinements
+
+Fixed build_place.py h overrides, added paintSign, matched Lidl sloped silver fascia + logo, Billa Sasinkova west entrance + overpass billboard, Malina fluted white hall + borderless logo, and 5-storey Police HQ against user Street View screenshots, and sped up MeshBucket and Paving.read.

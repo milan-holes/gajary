@@ -2,7 +2,7 @@
 title: "Streets"
 type: place
 summary: "All 15 named streets: length, look, landmarks, stored street picture, and what is still missing on each."
-updated: 2026-12-27
+updated: 2026-12-31
 ---
 
 # Streets
@@ -53,6 +53,8 @@ Added on 2026-12-25 from the other pictures, also **observed**: Gagarinova 17 (o
 (weathered gable), grey gate between 36 and 38; Štefánikova 12 (gable with one window, framed brown gate, cellar windows); Hlavná 217 (flower garden instead
 of a fence); Pivovar 2 (caravan, which the survey took for a building); Levárska (sheet-metal fence without a gap); Továrenská 2 (hipped roof, low railing);
 Záhorácka 25 (roof sloping sideways, pillars in the block wall). Positions are good to about half a metre.
+
+Added on 2026-12-31 from a reality report and July 2026 Street View (`pano cFMaAIcPAUL1uppdVOyYmA`), **observed**: **Štúrova 25** (`69871402`) and rear half **27** (`69870414`) — 2-storey semi-detached house (`h = 6.4 m`, shared terracotta gabled roof `rise = 3.6 m`, pale plaster `#e6e5e0`), symmetric front in `SeenHouses.ts` (central taupe band, white left / dark-brown right basement garages with ramp curbs, twin balconies, outer slit windows, twin attic gable windows), and open front driveway without phantom cadastre fences.
 
 All other houses of both streets are measured in outline, height and roof, but their windows, doors and fences are still a guess.
 

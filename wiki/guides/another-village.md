@@ -7,7 +7,7 @@ updated: 2026-12-31
 
 # Another village with this engine
 
-Evaluated on 2026-12-27 with Jakubov as a trial, built on 2026-12-31 for [three places](../architecture/places-and-travel.md). The recommendation of then, one file per place, landmarks as plug-ins, one pipeline with a parameter, is what the code does now.
+Evaluated on 2026-12-27 with Jakubov as a trial, built on 2026-12-31 for [three places](../architecture/places-and-travel.md). The recommendation of then, one file per place, landmarks as plug-ins, one pipeline with a parameter, is what the code does now. For the full research, traditions, and 1:1 street-by-street validation workflow (including free-tier [Google Street View](../sources/street-view.md) checks), use the [`place-research`](../../.agents/skills/place-research/SKILL.md) skill.
 
 ## Steps
 

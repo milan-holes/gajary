@@ -16,43 +16,175 @@ interface Wing {
   ridgeU?: boolean;
 }
 
-/** Growing vertex buffers for one merged mesh. */
+/** Growing vertex buffers for one merged mesh, emitted as compact indexed geometry with byte normals/colours. */
 export class MeshBucket {
-  private pos: number[] = [];
-  private uv: number[] = [];
-  private col: number[] = [];
+  private pos = new Float32Array(0);
+  private nor = new Int8Array(0);
+  private uv = new Float32Array(0);
+  private col = new Uint8Array(0);
+  private idx = new Uint32Array(0);
+  private vCap = 0;
+  private iCap = 0;
+  private verts = 0;
+  private indices = 0;
 
-  tri(a: number[], b: number[], c: number[], uvs: number[], color: THREE.Color): void {
-    this.pos.push(...a, ...b, ...c);
-    this.uv.push(...uvs);
-    for (let i = 0; i < 3; i++) this.col.push(color.r, color.g, color.b);
+  private ensureVerts(extra: number): void {
+    const need = this.verts + extra;
+    if (need <= this.vCap) return;
+    let next = this.vCap ? this.vCap * 2 : 256;
+    while (next < need) next *= 2;
+    const pos = new Float32Array(next * 3);
+    const nor = new Int8Array(next * 4);
+    const uv = new Float32Array(next * 2);
+    const col = new Uint8Array(next * 4);
+    if (this.verts) {
+      pos.set(this.pos.subarray(0, this.verts * 3));
+      nor.set(this.nor.subarray(0, this.verts * 4));
+      uv.set(this.uv.subarray(0, this.verts * 2));
+      col.set(this.col.subarray(0, this.verts * 4));
+    }
+    this.pos = pos;
+    this.nor = nor;
+    this.uv = uv;
+    this.col = col;
+    this.vCap = next;
   }
 
-  /** a-b is the bottom edge, d-c the top edge. */
+  private ensureIdx(extra: number): void {
+    const need = this.indices + extra;
+    if (need <= this.iCap) return;
+    let next = this.iCap ? this.iCap * 2 : 384;
+    while (next < need) next *= 2;
+    const idx = new Uint32Array(next);
+    if (this.indices) idx.set(this.idx.subarray(0, this.indices));
+    this.idx = idx;
+    this.iCap = next;
+  }
+
+  tri(a: number[], b: number[], c: number[], uvs: number[], color: THREE.Color): void {
+    const ax = a[0], ay = a[1], az = a[2];
+    const bx = b[0], by = b[1], bz = b[2];
+    const cx = c[0], cy = c[1], cz = c[2];
+    const ux = bx - ax, uy = by - ay, uz = bz - az;
+    const vx = cx - ax, vy = cy - ay, vz = cz - az;
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const inv = 127 / (Math.hypot(nx, ny, nz) || 1);
+    nx = Math.max(-127, Math.min(127, Math.round(nx * inv)));
+    ny = Math.max(-127, Math.min(127, Math.round(ny * inv)));
+    nz = Math.max(-127, Math.min(127, Math.round(nz * inv)));
+    const r = Math.max(0, Math.min(255, Math.round(color.r * 255)));
+    const g = Math.max(0, Math.min(255, Math.round(color.g * 255)));
+    const bl = Math.max(0, Math.min(255, Math.round(color.b * 255)));
+    this.ensureVerts(3);
+    this.ensureIdx(3);
+    const base = this.verts;
+    const p = base * 3, n = base * 4, t = base * 2;
+    const pos = this.pos, nor = this.nor, uv = this.uv, col = this.col;
+    pos[p] = ax; pos[p + 1] = ay; pos[p + 2] = az;
+    pos[p + 3] = bx; pos[p + 4] = by; pos[p + 5] = bz;
+    pos[p + 6] = cx; pos[p + 7] = cy; pos[p + 8] = cz;
+    nor[n] = nx; nor[n + 1] = ny; nor[n + 2] = nz; nor[n + 3] = 0;
+    nor[n + 4] = nx; nor[n + 5] = ny; nor[n + 6] = nz; nor[n + 7] = 0;
+    nor[n + 8] = nx; nor[n + 9] = ny; nor[n + 10] = nz; nor[n + 11] = 0;
+    col[n] = r; col[n + 1] = g; col[n + 2] = bl; col[n + 3] = 255;
+    col[n + 4] = r; col[n + 5] = g; col[n + 6] = bl; col[n + 7] = 255;
+    col[n + 8] = r; col[n + 9] = g; col[n + 10] = bl; col[n + 11] = 255;
+    uv[t] = uvs[0]; uv[t + 1] = uvs[1];
+    uv[t + 2] = uvs[2]; uv[t + 3] = uvs[3];
+    uv[t + 4] = uvs[4]; uv[t + 5] = uvs[5];
+    const k = this.indices;
+    this.idx[k] = base; this.idx[k + 1] = base + 1; this.idx[k + 2] = base + 2;
+    this.verts = base + 3;
+    this.indices = k + 3;
+  }
+
+  private quadRaw(
+    ax: number, ay: number, az: number,
+    bx: number, by: number, bz: number,
+    cx: number, cy: number, cz: number,
+    dx: number, dy: number, dz: number,
+    u: number, v0: number, v1: number,
+    color: THREE.Color, u0: number
+  ): void {
+    const ux = bx - ax, uy = by - ay, uz = bz - az;
+    const vx = cx - ax, vy = cy - ay, vz = cz - az;
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const inv = 127 / (Math.hypot(nx, ny, nz) || 1);
+    nx = Math.max(-127, Math.min(127, Math.round(nx * inv)));
+    ny = Math.max(-127, Math.min(127, Math.round(ny * inv)));
+    nz = Math.max(-127, Math.min(127, Math.round(nz * inv)));
+    const r = Math.max(0, Math.min(255, Math.round(color.r * 255)));
+    const g = Math.max(0, Math.min(255, Math.round(color.g * 255)));
+    const bl = Math.max(0, Math.min(255, Math.round(color.b * 255)));
+    this.ensureVerts(4);
+    this.ensureIdx(6);
+    const base = this.verts;
+    const p = base * 3, n = base * 4, t = base * 2;
+    const pos = this.pos, nor = this.nor, uv = this.uv, col = this.col;
+    pos[p] = ax; pos[p + 1] = ay; pos[p + 2] = az;
+    pos[p + 3] = bx; pos[p + 4] = by; pos[p + 5] = bz;
+    pos[p + 6] = cx; pos[p + 7] = cy; pos[p + 8] = cz;
+    pos[p + 9] = dx; pos[p + 10] = dy; pos[p + 11] = dz;
+    nor[n] = nx; nor[n + 1] = ny; nor[n + 2] = nz; nor[n + 3] = 0;
+    nor[n + 4] = nx; nor[n + 5] = ny; nor[n + 6] = nz; nor[n + 7] = 0;
+    nor[n + 8] = nx; nor[n + 9] = ny; nor[n + 10] = nz; nor[n + 11] = 0;
+    nor[n + 12] = nx; nor[n + 13] = ny; nor[n + 14] = nz; nor[n + 15] = 0;
+    col[n] = r; col[n + 1] = g; col[n + 2] = bl; col[n + 3] = 255;
+    col[n + 4] = r; col[n + 5] = g; col[n + 6] = bl; col[n + 7] = 255;
+    col[n + 8] = r; col[n + 9] = g; col[n + 10] = bl; col[n + 11] = 255;
+    col[n + 12] = r; col[n + 13] = g; col[n + 14] = bl; col[n + 15] = 255;
+    const u1 = u0 + u;
+    uv[t] = u0; uv[t + 1] = v0;
+    uv[t + 2] = u1; uv[t + 3] = v0;
+    uv[t + 4] = u1; uv[t + 5] = v1;
+    uv[t + 6] = u0; uv[t + 7] = v1;
+    const k = this.indices;
+    this.idx[k] = base; this.idx[k + 1] = base + 1; this.idx[k + 2] = base + 2;
+    this.idx[k + 3] = base; this.idx[k + 4] = base + 2; this.idx[k + 5] = base + 3;
+    this.verts = base + 4;
+    this.indices = k + 6;
+  }
+
+  /** a-b is the bottom edge, d-c the top edge. Emits 4 indexed vertices instead of 6. */
   quad(a: number[], b: number[], c: number[], d: number[], u: number, v0: number, v1: number, color: THREE.Color, u0 = 0): void {
-    this.tri(a, b, c, [u0, v0, u0 + u, v0, u0 + u, v1], color);
-    this.tri(a, c, d, [u0, v0, u0 + u, v1, u0, v1], color);
+    this.quadRaw(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], d[0], d[1], d[2], u, v0, v1, color, u0);
   }
 
   /** Upright box: centre (x, z), half extents along unit direction (dx, dz) and across it. */
   box(x: number, z: number, dx: number, dz: number, hl: number, hw: number, y0: number, y1: number, color: THREE.Color): void {
-    const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([l, w]) => [x + dx * hl * l - dz * hw * w, z + dz * hl * l + dx * hw * w]);
-    for (let i = 0; i < 4; i++) {
-      const p = c[i], q = c[(i + 1) % 4];
-      this.quad([q[0], y0, q[1]], [p[0], y0, p[1]], [p[0], y1, p[1]], [q[0], y1, q[1]], 1, 0, 1, color);
-    }
-    this.quad([c[3][0], y1, c[3][1]], [c[2][0], y1, c[2][1]], [c[1][0], y1, c[1][1]], [c[0][0], y1, c[0][1]], 1, 0, 1, color);
+    const lx = dx * hl, lz = dz * hl, wx = -dz * hw, wz = dx * hw;
+    const x0 = x - lx - wx, z0 = z - lz - wz;
+    const x1 = x + lx - wx, z1 = z + lz - wz;
+    const x2 = x + lx + wx, z2 = z + lz + wz;
+    const x3 = x - lx + wx, z3 = z - lz + wz;
+    this.quadRaw(x1, y0, z1, x0, y0, z0, x0, y1, z0, x1, y1, z1, 1, 0, 1, color, 0);
+    this.quadRaw(x2, y0, z2, x1, y0, z1, x1, y1, z1, x2, y1, z2, 1, 0, 1, color, 0);
+    this.quadRaw(x3, y0, z3, x2, y0, z2, x2, y1, z2, x3, y1, z3, 1, 0, 1, color, 0);
+    this.quadRaw(x0, y0, z0, x3, y0, z3, x3, y1, z3, x0, y1, z0, 1, 0, 1, color, 0);
+    this.quadRaw(x3, y1, z3, x2, y1, z2, x1, y1, z1, x0, y1, z0, 1, 0, 1, color, 0);
   }
 
   build(material: THREE.Material): THREE.Mesh | null {
-    if (!this.pos.length) return null;
+    if (!this.verts) return null;
+    const v = this.verts, n = this.indices;
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    const mat = material as THREE.MeshLambertMaterial;
+    const needsUv = Boolean(mat.map || mat.emissiveMap);
+    geo.setAttribute('position', new THREE.BufferAttribute(this.pos.slice(0, v * 3), 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(this.nor.slice(0, v * 4), 4, true));
+    geo.setAttribute('color', new THREE.BufferAttribute(this.col.slice(0, v * 4), 4, true));
+    if (needsUv) geo.setAttribute('uv', new THREE.BufferAttribute(this.uv.slice(0, v * 2), 2));
+    geo.setIndex(new THREE.BufferAttribute(v > 65535 ? this.idx.slice(0, n) : new Uint16Array(this.idx.subarray(0, n)), 1));
     // Whoever still holds this bucket, such as the way of somebody walking in a room, does not hold the numbers
-    [this.pos, this.uv, this.col] = [[], [], []];
-    geo.computeVertexNormals();
+    this.pos = new Float32Array(0);
+    this.nor = new Int8Array(0);
+    this.uv = new Float32Array(0);
+    this.col = new Uint8Array(0);
+    this.idx = new Uint32Array(0);
+    this.vCap = 0;
+    this.iCap = 0;
+    this.verts = 0;
+    this.indices = 0;
     const mesh = new THREE.Mesh(geo, material);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
