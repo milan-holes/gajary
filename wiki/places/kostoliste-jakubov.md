@@ -16,7 +16,7 @@ Outlines and heights are [measured](../data/other-places.md); **doors and the di
 |---|---|---|
 | Football ground, TJ Záhoran | V. liga; about 1,500 places | Pitch as on the aerial photograph, stand, clubhouse with a bar, terrace. Colours of club and seats are a **guess** |
 | Jakos a.s. | Founded 1991, about 2,600 ha in Jakubov, Gajary and Kostolište, milk sold to Rajo ([finstat.sk](https://www.finstat.sk/17642931)) | Cowshed: milk a cow, throw hay, drink milk. Which of the barns holds cows is a **guess** |
-| Pizzéria Žaba, no. 67 | Lunch menu 11 to 14 h for €6.50, schnitzel, fried cheese, soup, room for family feasts, open from 11 h ([pizzazaba.webnode.sk](https://pizzazaba.webnode.sk/)) | Dining room, pizza oven, a christening party, lunch menu for a rounded €7. The frog over the door is invented |
+| Pizzéria Žaba, no. 67 | Lunch menu 11 to 14 h for €6.50, schnitzel, fried cheese, soup, room for family feasts, open from 11 h ([pizzazaba.webnode.sk](https://pizzazaba.webnode.sk/)) | Dining room, pizza oven, a christening party, lunch menu for a rounded €7. The look of the house front and the frog over the door are a **guess**: the picture on that page shows a pizza, not the house (seen 2026-12-31) |
 | Church of St Martin | First named 1563, altar painting of St Martin by Martin Benka, 1930 ([ZMO](https://zmo-zahorie.sk/kostoliste/)) | Nave with a painting drawn for the game, priest, confession, candles |
 
 Not built: the lookout tower west of the village at about 3215, 1880, a former military steel tower of some 30 m with three ladders, always open ([kamnavylety.sk](https://www.kamnavylety.sk/rozhladna-kostoliste/)), which lies just outside the map; the birthplace of Martin Benka, now a museum.
