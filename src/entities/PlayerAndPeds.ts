@@ -1103,7 +1103,7 @@ export class PlayerAndPeds {
     // A touch stick pushed half way means a stroll
     const speed = this.carrying === 'cutter' ? (sprint ? 3.6 : 2.2) * Math.min(1, len) : (swimming ? (sprint ? 2.9 : 1.7) : this.depth > 0.3 ? (sprint ? 4 : 2.6) : sprint ? (this.dribbling ? 8.6 : 10.5) : 5.6) * Math.min(1, len);
 
-    const onIce = this.skates !== null && state.y < 0.6 && this.world.lakes.icy(state.x, state.z) !== null;
+    const onIce = this.skates !== null && state.y < 0.6 && this.world.icy(state.x, state.z);
     if (!onIce) this.drift = { x: 0, z: 0 };
     if (onIce) this.skate(dt, len > 0.05 ? cameraYaw + Math.atan2(moveX, moveZ) : null, (sprint ? SKATE.fast : SKATE.easy) * Math.min(1, len) * (this.dribbling ? 0.88 : 1));
     else if (len > 0.05) {

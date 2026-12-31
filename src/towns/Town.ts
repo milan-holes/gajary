@@ -1,5 +1,8 @@
 import type { Icon } from '../ui/Icons';
 import type { FenceKind } from '../world/PlotFences';
+import type { Rink } from '../world/Ice';
+import type { TownPlaces } from '../world/places/Rooms';
+import type { GroundPlan } from '../world/Stadium';
 import type { Landmark } from '../world/landmarks/Landmark';
 
 export type TownId = 'gajary' | 'kostoliste' | 'jakubov' | 'malacky';
@@ -33,7 +36,7 @@ export interface Link {
   km: number;
 }
 
-export interface ZonePlan { id: string; kind: 'repair' | 'heal'; name: string; en: string; x: number; z: number }
+export interface ZonePlan { id: string; kind: 'repair' | 'heal' | 'fuel' | 'wash'; name: string; en: string; x: number; z: number }
 export interface RampPlan { x: number; z: number; yaw: number; length: number; width: number; height: number }
 
 /**
@@ -53,7 +56,7 @@ export interface Town {
   icon: Icon;
   /** West, north, east and south edge of the map, metres in the coordinates of Gajary. */
   area: [number, number, number, number];
-  /** The village the game is about: feasts, missions, jobs, football, rooms one can enter and everything modelled by hand are there and nowhere else. */
+  /** The village the game is about: feasts, missions, jobs, the league and most of what is modelled by hand are there and nowhere else. */
   home: boolean;
   /** The first spawn is where one arrives without having chosen anything. */
   spawns: TravelPlace[];
@@ -78,6 +81,15 @@ export interface Town {
   ramps: RampPlan[];
   /** Hidden golden crowns. */
   crowns: { x: number; z: number; label: string }[];
+  /** Football ground: club, and pitch if it is not that of Gajary. */
+  club: string;
+  pitch?: GroundPlan;
+  /** Lanes of a running track round it. */
+  track?: number;
+  /** Rinks, if they are not the ponds of Gajary. */
+  rinks?: readonly Rink[];
+  /** Rooms and grounds of its own, see world/places. */
+  places?: TownPlaces;
   /** Buildings with a model of their own, by their id in the map. */
   landmarks: Record<number, Landmark>;
 }

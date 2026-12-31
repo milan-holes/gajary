@@ -1,5 +1,6 @@
 import type * as THREE from 'three';
 import type { GajaryMapData } from '../types';
+import type { Look } from '../entities/Humanoid';
 import type { AddWall } from './Fences';
 import { ENTERABLE, partition, type Opening, type Room } from './Interiors';
 import type { Kit, Place } from './Kit';
@@ -9,7 +10,7 @@ import { RED, STEEL, openHouse, type Fitter, type Side } from './Shell';
 type Lamp = { x: number; y: number; z: number };
 
 /** What can be taken from a shelf, in the shops of ShopRules.ts. */
-export type Ware = 'roll' | 'apples' | 'kofola' | 'wafer' | 'sausage';
+export type Ware = 'roll' | 'apples' | 'kofola' | 'wafer' | 'sausage' | 'baguette' | 'coffee' | 'milk' | 'beans';
 
 export interface ShopPlan {
   /** The room it fills. */
@@ -18,6 +19,7 @@ export interface ShopPlan {
   till: { x: number; z: number };
   clerk: { x: number; y: number; z: number; yaw: number };
   spots: { x: number; z: number; ware: Ware }[];
+  look?: Partial<Look>;
 }
 
 /** Openings of the front of a shop, in metres from the middle of its bounding box, as the photographs show them. */

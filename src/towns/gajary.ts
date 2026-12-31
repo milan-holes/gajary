@@ -90,7 +90,7 @@ const STREETS: Record<string, StreetProfile> = {
 const PLAIN: StreetProfile = { fences: ['wood', 'concrete', 'masonry'] };
 
 export const gajary: Town = {
-  id: 'gajary', area: [-1340, -1050, 1120, 800], map: 'gajary-map', name: 'Gajary', into: 'do Gajár', edge: 'Okraj obce Gajary', board: 'OBEC GAJARY', icon: 'church', home: true,
+  id: 'gajary', area: [-1340, -1050, 1120, 800], map: 'gajary-map', name: 'Gajary', club: 'ŠK Gajary', into: 'do Gajár', edge: 'Okraj obce Gajary', board: 'OBEC GAJARY', icon: 'church', home: true,
   spawns: SPAWNS, travel: TRAVEL, clinic: CLINIC, bench: BLACKOUT_BENCH,
   hubs: [
     { x: -16, z: 32 }, // church, Hlavná

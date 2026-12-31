@@ -102,6 +102,9 @@ const vehicleIcon = (v: Vehicle): Icon => (v.spec.boat ? 'boat' : v.spec.kind ==
 letItSnow();
 thriftyLights();
 
+/** A fill-up at a petrol station also mends what is broken; a wash takes the dents out. */
+const FUEL = 20, WASH = 8;
+
 class GtaGajaryGame {
   private renderer!: THREE.WebGLRenderer;
   private scene!: THREE.Scene;
@@ -541,7 +544,7 @@ class GtaGajaryGame {
         note: (kind, side) => {
           const what = { throw: tr('AUT', 'THROW-IN'), corner: tr('ROH', 'CORNER'), goalkick: tr('KOP OD BRÁNY', 'GOAL KICK'), foul: tr('FAUL', 'FOUL') }[kind];
           if (kind === 'foul') this.season.whistle('foul');
-          this.hud.showBanner(what, kind === 'foul' ? tr('Trafil si nohy, nie loptu — kopú hostia', 'You hit the legs, not the ball — free kick for the guests') : side === 0 ? 'ŠK Gajary' : this.guests, kind === 'foul' ? 1900 : 1100);
+          this.hud.showBanner(what, kind === 'foul' ? tr('Trafil si nohy, nie loptu — kopú hostia', 'You hit the legs, not the ball — free kick for the guests') : side === 0 ? this.town.club : this.guests, kind === 'foul' ? 1900 : 1100);
         },
         end: (home, guests, reward) => {
           if (this.season.finished(home, guests)) return;
@@ -551,7 +554,7 @@ class GtaGajaryGame {
           const won = (home - guests) * (this.playedFor ? -1 : 1), title = won > 0 ? tr('VÍŤAZSTVO!', 'VICTORY!') : won === 0 ? tr('REMÍZA', 'A DRAW') : tr('PREHRA', 'DEFEAT');
           if (won >= 0) this.sound.playMissionComplete();
           else this.sound.playLost();
-          this.hud.showBanner(title, `ŠK Gajary ${home} : ${guests} ${tr('Hostia', 'Guests')}${reward ? ` • + €${reward}` : ''}`, 4500);
+          this.hud.showBanner(title, `${this.town.club} ${home} : ${guests} ${tr('Hostia', 'Guests')}${reward ? ` • + €${reward}` : ''}`, 4500);
         },
         enter: (at, side) => this.enterPitch(at, side),
         goal: (end) => this.scored(end),
@@ -952,7 +955,7 @@ class GtaGajaryGame {
     const [home, guests] = this.match.score, ours = (end > 0) === (this.playedFor === 0);
     this.season.goal(end);
     // The friend's browser reports the goal before the new score
-    this.hud.showBanner(ours ? tr('GÓÓÓL!', 'GOAL!') : end > 0 ? tr('GÓL GAJAROV', 'GOAL FOR GAJARY') : tr('GÓL HOSTÍ', 'GOAL FOR THE GUESTS'), this.friends.joining ? 'ŠK Gajary' : `ŠK Gajary ${home} : ${guests} ${this.guests}`, 2800);
+    this.hud.showBanner(ours ? tr('GÓÓÓL!', 'GOAL!') : end > 0 ? (this.town.home ? tr('GÓL GAJAROV', 'GOAL FOR GAJARY') : tr('GÓL DOMÁCICH', 'GOAL FOR THE HOME TEAM')) : tr('GÓL HOSTÍ', 'GOAL FOR THE GUESTS'), this.friends.joining ? this.town.club : `${this.town.club} ${home} : ${guests} ${this.guests}`, 2800);
     if (!ours || this.match.benched) return;
     this.glory = 5;
     this.cash += 20;
@@ -1562,11 +1565,15 @@ class GtaGajaryGame {
     if (stop) this.hud.showBanner(stop.name.toUpperCase(), tr(`${gendered('Vystúpil', 'Vystúpila')} si z autobusu`, 'You got off the bus'), 1800);
   }
 
+  /** Bought at the station. */
+  private ticket = false;
+
   private takeTrain(x: number, z: number): void {
-    if (this.cash < TICKET) return this.hud.showBanner(tr('LÍSTOK €2', 'A TICKET IS €2'), tr('Sprievodca čierneho pasažiera nezoberie', 'The conductor takes no fare dodgers'), 2200);
+    if (!this.ticket && this.cash < TICKET) return this.hud.showBanner(tr('LÍSTOK €2', 'A TICKET IS €2'), tr('Sprievodca čierneho pasažiera nezoberie', 'The conductor takes no fare dodgers'), 2200);
     const to = this.trains.enter(x, z);
     if (!to) return;
-    this.cash -= TICKET;
+    if (!this.ticket) this.cash -= TICKET;
+    this.ticket = false;
     this.stopMission();
     this.playerPeds.perch = this.trains.seat;
     this.sound.playChime();
@@ -1860,6 +1867,7 @@ class GtaGajaryGame {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const game = this;
     return {
+      home: game.town.home,
       get day() { return game.dayNight.day; },
       get hour() { return game.dayNight.hour; },
       get drink() { return game.activities.drinking.level + (game.activities.ape === null ? 0 : 2); },
@@ -1954,6 +1962,8 @@ class GtaGajaryGame {
       setHour: (h) => this.dayNight.set(h),
       banner: (title, text, ms) => this.hud.showBanner(title, text, ms),
       addWanted: (stars) => this.addWanted(Math.max(stars, this.wantedLevel)),
+      dress: () => this.avatar.open(),
+      ticket: () => (this.ticket = true),
       forgive: () => {
         const wanted = this.wantedLevel > 0;
         this.wantedLevel = this.missionStars = 0;
@@ -2271,7 +2281,7 @@ class GtaGajaryGame {
       if (this.season.drilling) return void this.season.goal(end);
       if (this.match.friendly) {
         this.match.goal(end);
-        if (onGround(playerX, playerZ)) this.hud.showBanner(tr('GÓL!', 'GOAL!'), `ŠK Gajary ${this.match.score[0]} : ${this.match.score[1]} ${tr('Hostia', 'Guests')}`, 2000);
+        if (onGround(playerX, playerZ)) this.hud.showBanner(tr('GÓL!', 'GOAL!'), `${this.town.club} ${this.match.score[0]} : ${this.match.score[1]} ${tr('Hostia', 'Guests')}`, 2000);
         return;
       }
       // A ball that rolls in by itself is nobody's goal at the other end of the village
@@ -2279,7 +2289,7 @@ class GtaGajaryGame {
       this.glory = 3.4;
       this.cash += 20;
       this.sound.playMissionComplete();
-      this.hud.showBanner(tr('GÓÓÓL!', 'GOAL!'), `ŠK Gajary · ${goals} · + €20`, 2600);
+      this.hud.showBanner(tr('GÓÓÓL!', 'GOAL!'), `${this.town.club} · ${goals} · + €20`, 2600);
     });
 
     if (this.match.running && (this.activeVehicle || this.riding || Math.hypot(playerX - PITCH.x, playerZ - PITCH.z) > 95)) this.abandonMatch();
@@ -2416,7 +2426,7 @@ class GtaGajaryGame {
           this.action = long;
           prompt = moves;
         } else if (this.match.theirs && !this.football.celebrating && this.football.near(playerX, playerZ, 7)) prompt = touchOn() ? `${tr('Sklz po lopte', 'Slide for the ball')}` : `[Q] ${tr('Sklz: traf loptu, nie nohy', 'Slide tackle: hit the ball, not the legs')}`;
-      } else if (this.match.nearSignUp(playerX, playerZ)) prompt = offer('ball', tr('Zahrať zápas ŠK Gajary – Hostia (3 min)', 'Play the match ŠK Gajary – Guests (3 min)'));
+      } else if (this.match.nearSignUp(playerX, playerZ)) prompt = offer('ball', tr(`Zahrať zápas ${this.town.club} – Hostia (3 min)`, `Play the match ${this.town.club} – Guests (3 min)`));
       else if (this.bag.busy) prompt = null;
       else if (ramps) prompt = offer(ramps.use, ramps.text);
       else if (coachSays) prompt = offer(coachSays.use, coachSays.text);
@@ -2474,6 +2484,19 @@ class GtaGajaryGame {
               this.sound.playMissionComplete();
               this.hud.showBanner(tr('PAY & SPRAY HOTOVO!', 'PAY & SPRAY DONE!'), tr('Auto opravené, nový lak a Polícia zrušená!', 'Car repaired, new paint and no more police!'), 2800);
             }
+          } else if (sz.kind === 'fuel' && this.activeVehicle && this.activeVehicle.hp < this.activeVehicle.spec.maxHp && this.cash >= FUEL) {
+            const v = this.activeVehicle;
+            this.cash -= FUEL;
+            v.hp = v.spec.maxHp;
+            this.serviceCooldown = 8;
+            this.sound.playPickup();
+            this.hud.showBanner(tr('PLNÁ NÁDRŽ', 'TANK FULL'), tr(`Benzín, olej aj čisté sklo • -€${FUEL}`, `Petrol, oil and a clean windscreen • -€${FUEL}`), 2400);
+          } else if (sz.kind === 'wash' && this.activeVehicle && this.cash >= WASH) {
+            this.cash -= WASH;
+            this.vehicleSystem.damage.repair(this.activeVehicle);
+            this.serviceCooldown = 12;
+            this.sound.playSplash(0.6);
+            this.hud.showBanner(tr('AUTO AKO NOVÉ', 'THE CAR IS LIKE NEW'), tr(`Umyté aj s blatom z Gajár • -€${WASH}`, `Washed, mud from Gajary included • -€${WASH}`), 2400);
           } else if (sz.kind === 'heal' && this.playerPeds.state.hp < 100) {
             this.playerPeds.state.hp = 100;
             this.serviceCooldown = 5;

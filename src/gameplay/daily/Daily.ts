@@ -14,6 +14,7 @@ import { Kindergarten } from './Kindergarten';
 import { Mass } from './Mass';
 import { HAUNTS, NightOwls } from './NightOwls';
 import { CLASSROOMS, Lesson } from './Lessons';
+import { PlaceScene } from './PlaceScene';
 import { SchoolKids } from './SchoolKids';
 import { Supporters } from './Supporters';
 import { Zabava } from './Zabava';
@@ -39,7 +40,7 @@ export class Daily {
     const ponds = host.world.lakes.waters.filter((w) => (w.name === 'Habán' && w.cx > -1000) || w.name === 'Špek');
     this.supporters = new Supporters(host);
     this.track = new FireTrack(host, tables, friends);
-    this.scenes = !host.world.town.home ? [] : [
+    this.scenes = !host.world.town.home ? host.world.venues.map((v) => new PlaceScene(host, v)) : [
       new SchoolKids(host),
       new Kindergarten(host),
       ...CLASSROOMS.map((r, i) => new Lesson(host, r, i)),

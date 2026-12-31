@@ -50,6 +50,8 @@ export class MeshBucket {
     geo.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     geo.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    // Whoever still holds this bucket, such as the way of somebody walking in a room, does not hold the numbers
+    [this.pos, this.uv, this.col] = [[], [], []];
     geo.computeVertexNormals();
     const mesh = new THREE.Mesh(geo, material);
     mesh.castShadow = true;
@@ -494,7 +496,9 @@ export function addBuilding(
   /** A fence stands here, so nobody could walk through a door. */
   fenced: (x: number, z: number) => boolean = () => false,
   /** Its roof is drawn elsewhere (Fuco.ts). */
-  ownRoof = false
+  ownRoof = false,
+  /** How high a room at this point reaches (places/Rooms.ts): the wall between two buildings begins above it. 0: none. */
+  roomAt: (x: number, z: number) => number = () => 0
 ): void {
   const pts = b.pts;
   let signed = 0;
@@ -593,6 +597,17 @@ export function addBuilding(
       && !(modelled && nx * modelled[0] + nz * modelled[1] > 0.5);
     const quad = (y0: number, y1: number, bucket: MeshBucket, u: number, v0: number, u0 = 0, colour = wall) =>
       bucket.quad([x1, y0, z1], [x2, y0, z2], [x2, y1, z2], [x1, y1, z1], u, v0, 1, colour, u0);
+    if (party) {
+      const over = Math.max(...Array.from({ length: Math.ceil(len) + 1 }, (_, k) => {
+        const [x, z] = [x1 + ((x2 - x1) * k) / Math.ceil(len), z1 + ((z2 - z1) * k) / Math.ceil(len)];
+        // Only where the room goes on behind the wall; a door in it is no reason to take it away
+        return Math.min(roomAt(x - nx * 0.6, z - nz * 0.6), roomAt(x + nx * 0.6, z + nz * 0.6));
+      }));
+      if (over > 0) {
+        if (over < b.h) quad(over, b.h, out.plain, len / WINDOW_BAY, 0.5);
+        continue;
+      }
+    }
     const cellar = (y1: number) => out.plain.quad([x1, 0, z1], [x2, 0, z2], [x2, y1, z2], [x1, y1, z1], len / WINDOW_BAY, 0.3, 0.45, wall.clone().multiplyScalar(0.66));
     const ways = party ? [] : waysOf(i, len), closed: [number, number][] = [];
     const wallPanel = (l0: number, l1: number, y0: number, y1: number, o: number, colour: THREE.Color) => {

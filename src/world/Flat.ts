@@ -23,10 +23,10 @@ function frame(b: BuildingData): { x: number; z: number; yaw: number; at: (x: nu
 }
 
 /** The part of the solid block in which people can be. */
-export function hollow(b: BuildingData): Pt[] | undefined {
+export function hollow(b: BuildingData): Pt[][] | undefined {
   if (b.id !== BLOCK) return undefined;
   const { at } = frame(b), w = HALF + 0.1;
-  return [at(-w, NEAR + 0.1), at(w, NEAR + 0.1), at(w, FAR - 0.1), at(-w, FAR - 0.1)];
+  return [[at(-w, NEAR + 0.1), at(w, NEAR + 0.1), at(w, FAR - 0.1), at(-w, FAR - 0.1)]];
 }
 
 /** The flat one can buy. That there are flats is certain; what this one looks like is invented, and one gets into it only through its door, without a staircase. */

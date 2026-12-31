@@ -166,10 +166,14 @@ neuložené=neuuožené ukladať=ukuádat stiahnu=stáhnu navedie=navede
 silnejšia=silnejšá oblúkom=oblúkem zvonilo=zvoniuo nechala=nechaua obuť=obut vyzuť=vyzut tvrdšia=tvrdšá ľadu=ledu ľad=led zišiel=zešeu zišla=zešua opýtať=opýtat plašíš=plašíš mal=meu pláva=pláve skúšal=skúšau pivom=pivem ťuk=ťuk hodinky=hodzinky zobudíš=zbudzíš pamätáš=pamatuješ desiatej=desátej hviezd=hvjezd lepšie=lepší fľašu=flašu hlavne=huavne pustíme=puscíme platí=plací nepustí=nepuscí pokecať=pokecat pripiť=pripit dlhá=duhá nechoď=nechodz nami=nama zabudol=zapomeu úlohu=úuohu netlačiť=netuačit odpísať=opsat matiku=matyku šmykľavke=šmýkačce
 faul=faul trafil=trefiu loptu=balón lopty=balóna lopte=balóne loptou=balónem tlačidlá=tuačítka tlačidlom=tuačítkem sklz=skuz oslavu=osuavu osláviť=osuávit osláv=osuav tvojom=tvojem vráti=vrácí
 odosielam=posílám obrázkami=obrázkama odoslať=poslat odoslané=poslané neodoslané=neposlané hlásenie=huášení
+sklo=skuo blatom=buatem zemiakovým=zemákovým šalátom=šalátem tatárkou=tatárkú mlieko=mléko fazuľa=fazula futbalový=fotbalový štadión=stadijon školy=školy hala=haua strede=strede vyspovedať=vyspovjedat pomodliť=pomodlit prečítať=prečítat hádzať=házat kôš=koš
+fandiť=fandit pizzéria=pizérija oslavou=osuavú podojiť=podojit nahádzať=naházat mlieka=mléka kofolou=kofolú riaditeľstvo=reditelstvo preplávať=prepuavat tlaky=tuaky vyliezť=vylézt nabrúsiť=nabrúsit simulátor=simulátor regenerácia=regenerácija vypýtať=vypýtat ošetriť=ošetrit čakať=čekat
+prehrabať=prehrabat uličkou=uličkú zľavnených=zlevjených ubytovať=ubytovat hotelovú=hotelovú televíziu=televizu recepciu=recepciju pozrieť=podzívat hľadaných=hledaných vyskúšať=zkusit slnečnica=suunečnica napiť=napit tabuľu=tabulu oddýchnuť=oddechnút
 `;
 
 /** Words the sound rules would spoil: names, loan words and everyday words people say the Slovak way. */
 const SAME = `
+billa lidl hotel brnianska slovnaft shell delikana
 cookies hosting vercel
 analytics apríla autíčka bude budeš budov build calypso classic close controls custom deň detaily dev filter formulár gól góóól help hlavná hlavnej
 ide ideme ideš jeden každej kde kolotočári kolotoče kostelník labute lak lásky lls low mail malacky matelko matelku medium nebude neprejdeš obnov

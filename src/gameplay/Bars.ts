@@ -54,7 +54,7 @@ export class Bars {
     const room = this.world.roomAt(me.x, me.z)?.id, now = this.world.bars.find((b) => b.id === room) ?? null;
     if (now !== this.inside) {
       this.inside = now;
-      if (now) this.say(now.id === 'kino' ? tr('Dobrý deň! Dáte si pizzu?', 'Good day! Would you like a pizza?') : tr('Vitaj! Čo to bude?', 'Welcome! What will it be?'));
+      if (now) this.say(now.hello ? tr(...now.hello) : now.id === 'kino' ? tr('Dobrý deň! Dáte si pizzu?', 'Good day! Would you like a pizza?') : tr('Vitaj! Čo to bude?', 'Welcome! What will it be?'));
     }
     this.world.bars.forEach((bar, i) => {
       const { keeper } = bar, near = Math.hypot(keeper.x - me.x, keeper.z - me.z) < 45;
@@ -62,7 +62,7 @@ export class Bars {
       if (!near && !body) return;
       if (!body) {
         const look = villagerLook(61 + i * 9);
-        body = new Humanoid(bar.id === 'kino'
+        body = new Humanoid(bar.look ? { ...look, ...bar.look } : bar.id === 'kino'
           ? { ...look, build: 'f', hairStyle: 'bun', beard: false, top: 0x1d1e20, accent: 0xc82829, sleeves: 'short', lower: 'trousers' }
           : { ...look, build: 'm', girth: 1.15, hairStyle: 'short', beard: true, top: 0xf2efe9, accent: 0x6e2b2a, sleeves: 'short', lower: 'trousers' });
         body.root.position.set(keeper.x, keeper.y, keeper.z);

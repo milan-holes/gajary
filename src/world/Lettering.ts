@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import type { Place } from './Kit';
 
-/** Lettering on a board of its own, `w` by `h` metres, facing +Z of the frame turned by `turn`. Signs in the village stay Slovak. `lit`: readable without light, for rooms. */
-export function lettering(group: THREE.Group, g: Place, text: string[], w: number, h: number, x: number, y: number, z: number, paper: string, ink: string, turn = 0, lit = false): void {
+/** Lettering on a board of its own, `w` by `h` metres, facing +Z of the frame turned by `turn`. Signs in the village stay Slovak. `lit`: readable without light, for rooms. `px`: pixels across. */
+export function lettering(group: THREE.Group, g: Place, text: string[], w: number, h: number, x: number, y: number, z: number, paper: string, ink: string, turn = 0, lit = false, px = 1024): void {
   const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = Math.round((1024 * h) / w);
+  c.width = px;
+  c.height = Math.max(16, Math.round((px * h) / w));
   const t = c.getContext('2d')!;
   t.fillStyle = paper;
   t.fillRect(0, 0, c.width, c.height);

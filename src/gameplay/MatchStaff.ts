@@ -16,8 +16,8 @@ const COACH: Partial<Look>[] = [
   { build: 'm', height: 1.8, girth: 1.02, hairStyle: 'short', beard: false, top: 0x4a4d52, accent: 0xe07a2c, sleeves: 'long', bottoms: 0x2a2c30, lower: 'trousers', shoes: 0xf0f0ee },
 ];
 /** Where the trainers stand, by the touchline in front of their benches. */
-const LINE: Spot[] = [{ along: 17, across: -32.6 }, { along: -16, across: -32.6 }];
-export const COACH_AT = fromPitch(LINE[0].along, LINE[0].across);
+const touchline = (i: number): Spot => ({ along: i ? -16 : 17, across: -PITCH.halfWidth - 1.6 });
+export const coachAt = (): { x: number; z: number } => fromPitch(touchline(0).along, touchline(0).across);
 
 /** How fast he runs, how long he can, and how long he has to stand bent over afterwards, s. */
 const PACE = 5.1, WIND = 7, REST = 3.2;
@@ -56,7 +56,7 @@ export class MatchStaff {
     };
     this.referee = { body: put(REFEREE, 610), along: -3, across: -6, yaw: PITCH.yaw, phase: 0, speed: 0 };
     this.referee.body.attach('foreR', this.paper);
-    this.coaches = COACH.map((look, i) => ({ body: put(look, 620 + i), ...LINE[i], yaw: PITCH.yaw + Math.PI / 2, phase: i * 2, speed: 0 }));
+    this.coaches = COACH.map((look, i) => ({ body: put(look, 620 + i), ...touchline(i), yaw: PITCH.yaw + Math.PI / 2, phase: i * 2, speed: 0 }));
     for (const side of [0, 1] as Side[]) for (let i = 0; i < 4; i++) {
       this.subs.push({ body: put({ ...(side ? GUEST_KIT : HOME_KIT), hairStyle: i === 2 ? 'bald' : 'short', hair: [0x2b1d14, 0x6a4a2c, 0x1c1a19, 0xa87f4e][i], build: 'm', ...(i === 1 && side === 0 ? { girth: 1.25 } : {}) }, 640 + side * 20 + i * 3), at: benchSeat(side, i), side, phase: i * 1.9 + side });
     }
@@ -166,11 +166,11 @@ export class MatchStaff {
 
   /** A trainer walks up and down his line, waves and shouts. */
   private direct(c: Body, i: number, dt: number, ball: Spot | null, me: Spot, near: number): void {
-    const line = LINE[i], to = ball ? line.along + Math.sin(this.time * 0.23 + i * 2) * 5 : line.along, d = to - c.along, talks = i === 0 && near < 3;
+    const base = touchline(i), to = ball ? base.along + Math.sin(this.time * 0.23 + i * 2) * 5 : base.along, d = to - c.along, talks = i === 0 && near < 3;
     const want = talks || Math.abs(d) < 0.4 ? 0 : 1.3;
     c.speed += (want - c.speed) * Math.min(1, dt * 5);
     c.along += Math.sign(d) * c.speed * dt;
-    const look = talks ? me : ball ?? { along: line.along, across: 0 }, face = c.speed > 0.6 ? (d > 0 ? 0 : Math.PI) : Math.atan2(look.across - c.across, look.along - c.along);
+    const look = talks ? me : ball ?? { along: base.along, across: 0 }, face = c.speed > 0.6 ? (d > 0 ? 0 : Math.PI) : Math.atan2(look.across - c.across, look.along - c.along);
     c.yaw += turnTo(c.yaw, PITCH.yaw + face) * Math.min(1, dt * 6);
     c.body.setDetail(near < 14);
     this.place(c, dt);
@@ -201,7 +201,7 @@ export class MatchStaff {
   /** Where the home trainer stands at the moment. */
   public get coach(): { x: number; z: number } {
     const c = this.coaches[0];
-    return c ? fromPitch(c.along, c.across) : COACH_AT;
+    return c ? fromPitch(c.along, c.across) : coachAt();
   }
 
   public speeches(me: { x: number; z: number }): Speech[] {

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Kit, Place } from '../Kit';
 import type { Landmark, Pt } from './Landmark';
 import { arch, block, sides } from './Landmark';
 
@@ -16,6 +17,8 @@ export interface ChurchPlan {
   /** Height of the sacristy, porches and chapels along the outline. */
   low: number;
   tower?: { at: Pt; half: number; height: number; cap: 'helm' | 'spire' | 'onion'; capHeight: number; colour: number };
+  /** The nave has a room (world/places): the roof over the outline leaves it free; `through`: the way to it leads through a tower before the front. */
+  inside?: 'direct' | 'through';
   plaster: number;
   trim: number;
   roof: number;
@@ -23,12 +26,44 @@ export interface ChurchPlan {
 
 const GLASS = 0x2b3640, OAK = 0x4c3222, GOLD = 0xd8b04a, DIAL = 0xf2efe4;
 
+/** Walls of a hall of 2 `W` by 2 `L` metres without floor and lid; those ends in `gaps` have a doorway in the middle. */
+function hull(g: Place, W: number, L: number, h: number, col: number, gaps: number[]): void {
+  for (const s of [-1, 1]) g.box(0.04, h, L * 2, s * (W - 0.02), 0, 0, col);
+  for (const z of [-L, L]) {
+    if (!gaps.includes(z)) g.box(W * 2, h, 0.04, 0, 0, z, col);
+    else {
+      for (const s of [-1, 1]) g.box(W - 0.95, h, 0.04, s * (W + 0.95) / 2, 0, z, col);
+      g.box(1.9, h - 2.5, 0.04, 0, 2.5, z, col);
+    }
+  }
+}
+
+/** Flat roof over an outline with a hole in it. */
+function lid(kit: Kit, pts: Pt[], hole: Pt[], y: number, col: number): void {
+  const v = (p: Pt) => new THREE.Vector2(p[0], -p[1]);
+  const [a, b] = [pts.map(v), hole.map(v)];
+  if (THREE.ShapeUtils.isClockWise(a)) a.reverse();
+  if (!THREE.ShapeUtils.isClockWise(b)) b.reverse();
+  const all = [...a, ...b], c = new THREE.Color(col);
+  for (const f of THREE.ShapeUtils.triangulateShape(a, [b])) {
+    const [i, j, k] = f.map((n) => [all[n].x, y, -all[n].y]);
+    kit.tri(i, j, k, c);
+  }
+}
+
 export const church = (o: ChurchPlan): Landmark => (b, kit) => {
-  block(kit, b.pts, o.low, o.plaster, o.roof);
   const dx = o.altar[0] - o.front[0], dz = o.altar[1] - o.front[1], length = Math.hypot(dx, dz);
   // The frame looks out of the front door
   const g = kit.at((o.front[0] + o.altar[0]) / 2, (o.front[1] + o.altar[1]) / 2, Math.atan2(-dx, -dz)), L = length / 2, W = o.half, E = o.eave, R = o.ridge;
-  g.box(W * 2, E, length, 0, 0, 0, o.plaster);
+  const world = (x: number, z: number): Pt => { const p = g.p(x, 0, z); return [p[0], p[2]]; };
+  if (!o.inside) {
+    block(kit, b.pts, o.low, o.plaster, o.roof);
+    g.box(W * 2, E, length, 0, 0, 0, o.plaster);
+  } else {
+    for (const { a, b: c } of sides(kit, b.pts)) kit.quad([a[0], 0, a[1]], [c[0], 0, c[1]], [c[0], o.low, c[1]], [a[0], o.low, a[1]], o.plaster);
+    lid(kit, b.pts, [world(-W + 0.05, -L + 0.05), world(W - 0.05, -L + 0.05), world(W - 0.05, L - 0.05), world(-W + 0.05, L - 0.05)], o.low, o.roof);
+    hull(g, W, L, E, o.plaster, o.inside === 'through' ? [L] : []);
+  }
   for (const s of [-1, 1]) {
     kit.quad(g.p(s * (W + 0.35), E - 0.2, L + 0.2), g.p(s * (W + 0.35), E - 0.2, -L - 0.2), g.p(0, R, -L - 0.2), g.p(0, R, L + 0.2), o.roof);
     kit.quad(g.p(-W, E, s * L), g.p(W, E, s * L), g.p(0, R - 0.15, s * L), g.p(0, R - 0.15, s * L), o.plaster);
@@ -41,8 +76,10 @@ export const church = (o: ChurchPlan): Landmark => (b, kit) => {
     }
   }
   // Front: door, round window, cross on the gable
-  arch(kit, g, 0, 0, L + 0.06, 2.5, 3.9, o.trim);
-  arch(kit, g, 0, 0, L + 0.1, 1.9, 3.4, OAK);
+  if (!o.inside) {
+    arch(kit, g, 0, 0, L + 0.06, 2.5, 3.9, o.trim);
+    arch(kit, g, 0, 0, L + 0.1, 1.9, 3.4, OAK);
+  }
   arch(kit, g, 0, E * 0.62, L + 0.06, 1.5, 2.1, GLASS);
   g.box(0.12, 1.7, 0.12, 0, R, L - 0.2, GOLD).box(0.85, 0.12, 0.12, 0, R + 1.05, L - 0.2, GOLD);
   for (const s of [-1, 1]) g.box(0.5, E, 0.16, s * (W - 0.3), 0, L + 0.05, o.trim);
@@ -63,7 +100,8 @@ export const church = (o: ChurchPlan): Landmark => (b, kit) => {
     return;
   }
   const u = kit.at(t.at[0], t.at[1], Math.atan2(-dx, -dz)), T = t.half, H = t.height;
-  u.box(T * 2, H, T * 2, 0, 0, 0, o.plaster);
+  if (o.inside === 'through') hull(u, T, T, H, o.plaster, [-T, T]);
+  else u.box(T * 2, H, T * 2, 0, 0, 0, o.plaster);
   for (const y of [H * 0.36, H * 0.68, H - 0.4]) u.box(T * 2 + 0.36, 0.34, T * 2 + 0.36, 0, y, 0, o.trim);
   for (const { g: w } of sides(kit, [[-T, -T], [T, -T], [T, T], [-T, T]].map(([x, z]) => (([a, , c]) => [a, c] as Pt)(u.p(x, 0, z) as [number, number, number])))) {
     arch(kit, w, 0, H * 0.72, 0.06, 1.6, H * 0.17, GLASS);

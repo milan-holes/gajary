@@ -69,6 +69,10 @@ export interface Host {
   addWanted(stars: number): void;
   /** Everything is forgiven; true if the police were after the player. */
   forgive(): boolean;
+  /** Opens the wardrobe. */
+  dress(): void;
+  /** The next ride by train is paid. */
+  ticket(): void;
   /** Put the player into a vehicle, or on the ground at a place. */
   board(v: Vehicle): void;
   place(x: number, z: number, yaw?: number): void;
@@ -214,6 +218,8 @@ export class Activities {
       get day() { return host.day; },
       pay: (euros) => host.cash >= euros && ((host.cash -= euros), true),
       forgive: () => host.forgive(),
+      dress: () => host.dress(),
+      ticket: () => host.ticket(),
       track: (event) => host.track(event),
       snip: () => sound.playSnip(),
       organ: (semitone, away) => sound.playOrgan(semitone, away),

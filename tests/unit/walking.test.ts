@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CLINIC, SPAWNS, TRAVEL } from '../../src/towns/gajary';
 import { GAJARY_MISSIONS } from '../../src/gameplay/MissionSystem';
-import { SIGN_UP } from '../../src/gameplay/FootballMatch';
+import { signUp } from '../../src/gameplay/FootballMatch';
 import type { GajaryWorld } from '../../src/world/GajaryWorld';
 import { within } from '../../src/world/Bounds';
 import { CHURCH } from '../../src/world/Church';
@@ -89,7 +89,7 @@ describe('on foot from the church', () => {
   });
 
   it('one can sign up for the match and reach every mission step', () => {
-    expect(near(SIGN_UP.x, SIGN_UP.z, 1)).toBe(true);
+    expect(near(signUp().x, signUp().z, 1)).toBe(true);
     for (const m of GAJARY_MISSIONS) for (const s of m.steps) expect(near(s.x, s.z, Math.min(3, s.radius)), `${m.id}: ${s.label}`).toBe(true);
   });
 });

@@ -8,6 +8,10 @@ export const WARES: Record<Ware, { sk: string; en: string; price: number; hp: nu
   kofola: { sk: 'Kofola', en: 'Kofola', price: 2, hp: 14 },
   wafer: { sk: 'Keksík', en: 'Wafer bar', price: 1, hp: 6 },
   sausage: { sk: 'Klobása', en: 'Sausage', price: 4, hp: 35 },
+  baguette: { sk: 'Bageta', en: 'Baguette', price: 4, hp: 30 },
+  coffee: { sk: 'Káva z automatu', en: 'Coffee from the machine', price: 2, hp: 8 },
+  milk: { sk: 'Mlieko', en: 'Milk', price: 1, hp: 10 },
+  beans: { sk: 'Fazuľa v konzerve', en: 'Tinned beans', price: 2, hp: 20 },
 };
 
 /** What fits into the basket. */

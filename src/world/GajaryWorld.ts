@@ -24,17 +24,20 @@ import { buildCemetery } from './Cemetery';
 import { buildChurch, CHURCH } from './Church';
 import { churchFrame } from './ChurchInterior';
 import { isSacristy } from './ChurchInterior';
-import { buildStadium } from './Stadium';
+import { buildStadium, useGround } from './Stadium';
+import { buildGround } from './places/Ground';
 import { buildSchoolGrounds } from './SchoolGrounds';
 import { buildFair } from './Fair';
 import { POST_OFFICE, TOWN_HALL, buildTownHall } from './TownHall';
 import { hollow } from './Flat';
+import { headroom, holesOf, within } from './places/Rooms';
+import type { VenuePlan } from './places/Venue';
 import { ENTERABLE, ENTERABLE_IDS, buildInteriors, type Door, type Platform, type PubPlan, type Room } from './Interiors';
 import type { ShopPlan } from './Shops';
 import { buildPonds } from './Ponds';
 import { beds, bottles, type Bed } from '../entities/Drunks';
 import { buildRoadBlocks, planRoadBlocks, type RoadBlock } from './RoadBlocks';
-import { ICE, buildIce } from './Ice';
+import { ICE, RINKS, buildIce, onRink, type Rink } from './Ice';
 import { CANAL_HALF, Lakes, WATER_LEVEL } from './Lakes';
 import { buildAutocross, LAP, TRACK_WIDTH, trackRidges } from './Autocross';
 import { holdInside } from './Bounds';
@@ -48,6 +51,7 @@ import { buildSeenHouses } from './SeenHouses';
 import { buildSeenPlaces } from './SeenPlaces';
 import { buildKindergarten, buildMonuments, buildPlayground, buildTrafficGround, decorateHouses, dressBenches, hangBells, plantBeds } from './Decorations';
 import { TOWNS, townOf, type Link, type Town } from '../towns';
+import type { ZonePlan } from '../towns/Town';
 import { buildFlyover, passUnder, planFlyovers, type Flyover } from './Flyover';
 import { buildRailway } from './Railway';
 import type { Bell } from '../gameplay/Doorbells';
@@ -66,12 +70,14 @@ const HERO_SIGNED_POIS = new Set([
   'FUČO Barber Studio',
 ]);
 
+const hex = (c: number): string => `#${c.toString(16).padStart(6, '0')}`;
+
 /** Let the browser draw and answer to touches. */
 const breathe = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 
 export interface ServiceZone {
   id: string;
-  kind: 'repair' | 'heal';
+  kind: ZonePlan['kind'];
   name: string;
   en: string;
   x: number;
@@ -153,6 +159,8 @@ export class GajaryWorld {
   public addresses!: Addresses;
   /** Counters where drinks are sold, and the house and the flat one can buy. */
   public bars: BarPlan[] = [];
+  /** People and errands in the places of the other towns. */
+  public venues: VenuePlan[] = [];
   public home: HomePlan | null = null;
   public flat: HomePlan | null = null;
   public barber: BarberPlan | null = null;
@@ -167,6 +175,7 @@ export class GajaryWorld {
 
   constructor(mapData: GajaryMapData, textures: TextureBundle) {
     this.town = townOf(mapData.meta);
+    if (this.town.pitch) useGround(this.town.pitch);
     this.flyovers = planFlyovers(mapData, this.town.flyovers ?? []);
     this.mapData = mapData = this.flyovers.length ? passUnder(mapData, this.flyovers) : mapData;
     this.addresses = new Addresses(mapData);
@@ -442,7 +451,7 @@ export class GajaryWorld {
           // Most walls in the cell are nowhere near; two metres are left for being pushed around
           if (box.maxX < x - reach || box.minX > x + reach || box.maxZ < z - reach || box.minZ > z + reach || box.mark === mark) continue;
           box.mark = mark;
-          if (box.off || (box.hole && pointInPolygon(x, z, box.hole))) continue;
+          if (box.off || box.holes?.some((h) => pointInPolygon(x, z, h))) continue;
           if (box.wet && (box.wet === 'boat' ? water !== 'boat' : water !== 'no' && (box.wet === 'shore' || water === 'in'))) continue;
           // The feet need not be above the top: the knees are drawn up
           if (box.top !== undefined && height > 0.5 && box.top <= height + 0.3) continue;
@@ -575,7 +584,7 @@ export class GajaryWorld {
 
   /** Height of the floor under someone's feet: ramps, steps, the stage, the rows of the stand. */
   public floorHeight(x: number, z: number): number {
-    let y = Math.max(this.getRampHeight(x, z), this.pavingHeight(x, z), this.lakes.icy(x, z) ? ICE : 0);
+    let y = Math.max(this.getRampHeight(x, z), this.pavingHeight(x, z), this.icy(x, z) ? ICE : 0);
     for (const p of this.platforms) {
       const dx = x - p.x, dz = z - p.z;
       const s = Math.sin(p.yaw), c = Math.cos(p.yaw);
@@ -586,6 +595,24 @@ export class GajaryWorld {
       y = Math.max(y, p.y0 + (p.y1 - p.y0) * t);
     }
     return y;
+  }
+
+  /** Rinks of this place: those on the ponds, or a hall. */
+  public get rinks(): readonly Rink[] {
+    return this.town.rinks ?? RINKS;
+  }
+
+  /** Ice underfoot: a frozen pond, or the rink in a hall, whatever the season. */
+  public icy(x: number, z: number): boolean {
+    return this.lakes.icy(x, z) !== null || this.hallAt(x, z) !== null;
+  }
+
+  /** The rink in a hall whose ice reaches to within `margin` metres of this place. */
+  public hallAt(x: number, z: number, margin = 0): Rink | null {
+    return this.town.rinks?.find((r) => {
+      const p = onRink(r, x, z);
+      return r.indoor && Math.abs(p.along) < r.halfLength + margin && Math.abs(p.across) < r.halfWidth + margin;
+    }) ?? null;
   }
 
   /** The room a point lies in, if that building can be entered. */
@@ -708,6 +735,7 @@ export class GajaryWorld {
           this.buildMuralWall();
           continue;
         }
+        if (this.town.pitch && pointInPolygon(this.town.pitch.x, this.town.pitch.z, a.pts)) continue;
       }
 
       const shape = new THREE.Shape();
@@ -941,13 +969,14 @@ export class GajaryWorld {
       fronts: this.fronts,
     };
 
-    const landmarks = new Kit();
+    const landmarks = new Kit(), rooms = holesOf(this.town.places, this.mapData.buildings), high = headroom(this.town.places, this.mapData.buildings);
     for (const b of this.mapData.buildings) {
       if (isSacristy(b)) continue;
       const xs = b.pts.map((p) => p[0]);
       const zs = b.pts.map((p) => p[1]);
       // Buildings with rooms get solid walls with doorways instead of a solid block
-      if (!ENTERABLE_IDS.has(b.id)) this.addCollider({
+      const open = ENTERABLE_IDS.has(b.id) || this.town.places?.open.has(b.id) === true;
+      if (!open) this.addCollider({
         minX: Math.min(...xs),
         maxX: Math.max(...xs),
         minZ: Math.min(...zs),
@@ -956,7 +985,7 @@ export class GajaryWorld {
         cz: b.cz,
         kind: b.kind,
         pts: b.pts,
-        hole: hollow(b),
+        holes: hollow(b) ?? within(rooms, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)),
       });
 
       const own = this.town.landmarks[b.id];
@@ -968,13 +997,16 @@ export class GajaryWorld {
         this.group.add(buildChurch(b, this.mapData.buildings.filter((q) => q.kind === 'bastion'), this.textures, this.index, this.addWall, this.platforms));
         continue;
       }
-      if (b.kind === 'bastion' || HERO_BUILDING_IDS.has(b.id) || b.id === ENTERABLE.stand || b.id === ENTERABLE.shed) continue;
+      if (b.kind === 'bastion' || HERO_BUILDING_IDS.has(b.id) || b.id === ENTERABLE.stand || b.id === ENTERABLE.shed || this.town.places?.bare?.has(b.id)) continue;
 
       // On corner plots the recorded address identifies the street-facing facade.
       const front = (b.street ? this.index.nearestRoad(b.cx, b.cz, 60, (r) => r.drivable && r.name === b.street) : null)
         ?? this.index.nearestRoad(b.cx, b.cz, 60, (r) => r.drivable && r.name !== '');
-      addBuilding(b, front, buckets, (x, z) => { const o = this.index.buildingAt(x, z); return o !== null && o !== b; }, OWN_FRONT_IDS.has(b.id), ENTERABLE_IDS.has(b.id),
-        OWN_FRONT_IDS.has(b.id) ? ownFrontOf(this.mapData, b) : null, (x, z) => this.index.fenceNear(x, z, 0.35), ownRoof(b.id) || ownSaddle(b.id));
+      const skin = this.town.places?.skins?.[b.id];
+      const shown = !skin && !within(rooms, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)) ? b
+        : { ...b, door: 0 as const, ...(skin?.wall === undefined ? {} : { wall: hex(skin.wall) }), ...(skin?.roof === undefined ? {} : { roofColor: hex(skin.roof) }), ...(skin?.blank ? { blank: 'all' as const } : {}) };
+      addBuilding(shown, front, buckets, (x, z) => { const o = this.index.buildingAt(x, z); return o !== null && o !== b; }, OWN_FRONT_IDS.has(b.id), open,
+        OWN_FRONT_IDS.has(b.id) ? ownFrontOf(this.mapData, b) : null, (x, z) => this.index.fenceNear(x, z, 0.35), ownRoof(b.id) || ownSaddle(b.id), high);
     }
     this.group.add(landmarks.build(0, true));
     addFucoRoofs(this.mapData, buckets);
@@ -1070,7 +1102,7 @@ export class GajaryWorld {
       }
 
       const style = signStyles[p.kind];
-      if (!style || HERO_SIGNED_POIS.has(p.name)) continue;
+      if (!style || HERO_SIGNED_POIS.has(p.name) || this.town.places?.signed?.has(p.name) || this.town.zones.some((q) => q.kind === 'fuel' && Math.hypot(q.x - p.x, q.z - p.z) < 25)) continue;
 
       const tex = this.textures.createSignTexture(p.name, style.sub, style.bg, style.fg, style.border);
       const board = new THREE.Mesh(
@@ -1162,7 +1194,8 @@ export class GajaryWorld {
   /** Bus stops, cemetery, football ground, rooms, playground and everything that decorates the village. */
   private buildPlaces(walks: Set<string>): void {
     const { mapData: map, index, addWall } = this;
-    const inside = buildInteriors(map, addWall, this.lamps);
+    const inside = buildInteriors(map, addWall, this.lamps, this.town.places);
+    this.venues = inside.venues;
     this.rooms.push(...inside.rooms);
     this.pub = inside.pub;
     this.shops = inside.shops;
@@ -1177,6 +1210,10 @@ export class GajaryWorld {
 
     const small = new Kit();
     if (this.town.home) this.buildHome(small);
+    if (this.town.pitch) {
+      const ground = new Kit();
+      this.group.add(buildGround(this.town.pitch, ground, addWall, this.town.track), ground.build(1, true));
+    }
     this.group.add(buildBusStops(map.busStops, index, small, addWall, map.lines && { town: this.town.name, lines: map.lines }));
     if (map.graves) buildCemetery(map.graves, small, addWall);
     if (this.town.home) {
@@ -1429,7 +1466,7 @@ export class GajaryWorld {
 
   private buildServiceZones(): void {
     for (const z of this.town.zones) {
-      const color = z.kind === 'repair' ? 0x38bdf8 : 0x22c55e;
+      const color = { repair: 0x38bdf8, heal: 0x22c55e, fuel: 0xf5a623, wash: 0x7dd3fc }[z.kind];
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(3.4, 0.22, 8, 28),
         new THREE.MeshBasicMaterial({ color })

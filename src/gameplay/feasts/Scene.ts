@@ -131,7 +131,7 @@ export abstract class Scene<F extends Feast | null = Feast> {
     return null;
   }
 
-  private readonly spot = new THREE.Object3D();
+  protected readonly spot = new THREE.Object3D();
 
   /** The player stays here and does something, until `free`. */
   protected hold(x: number, z: number, yaw: number, pose: (body: Humanoid, time: number) => void): void {

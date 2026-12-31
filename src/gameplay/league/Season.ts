@@ -12,7 +12,7 @@ import type { Football } from '../Football';
 import { onPitch } from '../Football';
 import type { FootballMatch } from '../FootballMatch';
 import { MATCH_SECONDS } from '../MatchRules';
-import { COACH_AT, MatchStaff } from '../MatchStaff';
+import { MatchStaff, coachAt } from '../MatchStaff';
 import { deed } from '../Standing';
 import { Career } from './Career';
 import { ClubTable } from './ClubTable';
@@ -22,6 +22,8 @@ import { Training, score as pointsOf } from './Training';
 
 /** What the season needs from the game around it. */
 export interface SeasonHost {
+  /** Whether the player is in Gajary, where the club is. */
+  readonly home: boolean;
   readonly day: number;
   readonly hour: number;
   /** How drunk the player is. */
@@ -89,7 +91,8 @@ export class Season {
 
   private waitFor(d: Duty): void {
     this.host.jump(d.day - this.host.day, Math.max(d.at - 0.75, 0));
-    this.host.place(COACH_AT.x, COACH_AT.z, PITCH.yaw + Math.PI / 2);
+    const at = coachAt();
+    this.host.place(at.x, at.z, PITCH.yaw + Math.PI / 2);
   }
 
   /** Is the trainer there, and the player beside him? */
@@ -117,13 +120,13 @@ export class Season {
   }
 
   public prompt(x: number, z: number): Hint | null {
-    if (!this.atCoach(x, z)) return null;
+    if (!this.host.home || !this.atCoach(x, z)) return null;
     const d = this.career.open(this.host.day, this.host.hour);
     return { use: 'ball', text: !this.career.signed ? tr('Tréner — zmluva a tabuľka ligy', 'Trainer — contract and league table') : !d ? tr('Tréner — tabuľka a program', 'Trainer — table and fixtures') : d.kind === 'match' ? tr('Tréner — nastúpiť na zápas!', 'Trainer — play the match!') : tr('Tréner — začať tréning', 'Trainer — start training') };
   }
 
   public use(x: number, z: number): boolean {
-    if (!this.atCoach(x, z)) return false;
+    if (!this.host.home || !this.atCoach(x, z)) return false;
     this.table.open();
     return true;
   }
@@ -312,7 +315,7 @@ export class Season {
   }
 
   private remind(day: number, hour: number): void {
-    const d = this.busy ? null : this.career.next(day, hour);
+    const d = this.busy || !this.host.home ? null : this.career.next(day, hour);
     if (!d || d.day !== day || hour < 7) return;
     const open = hour >= d.opens, key = `${d.day}${open}`;
     if (key === this.reminded) return;
@@ -341,7 +344,7 @@ export class Season {
   /** The bench, the slalom, or the ground when it is time. */
   public get target(): { x: number; z: number } | null {
     if (this.training.running) return this.training.goalAt;
-    return !this.busy && this.career.open(this.host.day, this.host.hour) ? this.staff.coach : null;
+    return this.host.home && !this.busy && this.career.open(this.host.day, this.host.hour) ? this.staff.coach : null;
   }
 
   public panel(): PanelState | null {
