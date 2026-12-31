@@ -39,4 +39,9 @@ export abstract class DailyScene extends Scene<null> {
   public away(me: { x: number; z: number }): number {
     return Math.hypot(this.middle.x - me.x, this.middle.z - me.z);
   }
+
+  /** The police wait while the player is at it. */
+  public get sanctuary(): boolean {
+    return false;
+  }
 }

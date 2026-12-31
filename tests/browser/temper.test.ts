@@ -14,7 +14,7 @@ interface More {
   vehicleSystem: { vehicles: Car[] };
   sound: { playHorn(d?: number): void };
   playerPeds: { state: Spot & { y: number; yaw: number; hp: number }; peds: Ped[]; calmDown(): void };
-  activities: { daily: { scenes: Scene[]; prompt(x: number, z: number): { text: string } | null; panel(): { line: string } | null }; home: { prompt(x: number, z: number): { text: string } | null } };
+  activities: { daily: { sanctuary: boolean; scenes: Scene[]; prompt(x: number, z: number): { text: string } | null; panel(): { line: string } | null }; home: { prompt(x: number, z: number): { text: string } | null } };
   world: { flat: { board: Spot; bed: { up: Spot }; way: { street: Spot; hall: Spot } }; roomAt(x: number, z: number): { id: string } | null };
   dayNight: { day: number; hour: number; set(h: number): void };
   addWanted(n: number): void;
@@ -103,10 +103,11 @@ describe('a good night and a clear conscience', () => {
         words.push(d.panel()?.line);
         window.pass(2.2);
       }
+      const sheltered = d.sanctuary;
       window.pass(8);
-      return { offer, words: new Set(words).size, wanted: g.wantedLevel, over: d.panel(), hp: s.hp };
+      return { sheltered, free: d.sanctuary, offer, words: new Set(words).size, wanted: g.wantedLevel, over: d.panel(), hp: s.hp };
     });
-    expect(r).toEqual({ offer: 'Ísť na spoveď', words: 4, wanted: 0, over: null, hp: 100 });
+    expect(r).toEqual({ sheltered: true, free: false, offer: 'Ísť na spoveď', words: 4, wanted: 0, over: null, hp: 100 });
   });
 
   it('the flat: bought at its board, up the stairs, a night in bed, and down again', async () => {

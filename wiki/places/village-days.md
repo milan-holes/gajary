@@ -2,7 +2,7 @@
 title: "Lunch, mass, confession, barber, candles, tags, snow, ambulance"
 type: place
 summary: "Lessons and lunch at the school, Sunday mass, confession, FUČO Barber Studio with haircuts, candles and flowers on graves, the torch, tags sprayed on walls, snowballs and snowmen, and the ambulance: when, where, how it works, what is invented."
-updated: 2026-12-30
+updated: 2026-12-31
 tracks: [src/world/Fuco.ts, src/gameplay/daily/Lessons.ts, src/gameplay/daily/Canteen.ts, src/gameplay/daily/CanteenRules.ts, src/gameplay/daily/Mass.ts, src/gameplay/daily/Confession.ts, src/gameplay/daily/Barber.ts, src/entities/Haircuts.ts, src/gameplay/outdoors/*.ts, src/entities/Torch.ts, src/gameplay/Ambulance.ts, src/gameplay/AmbulanceRules.ts]
 ---
 
@@ -33,7 +33,7 @@ Staying to the end is a good [deed](../architecture/reputation.md), once a Sunda
 ## Confession
 
 Wish of the user of 2026-12-30. A priest in a cassock walks about in the church and goes behind the curtain when the player kneels down (F). Space owns up to three sins: what the player has really done that day (`sinned`), filled up with small ones, by turns (`conscience`). Then
-repentance and a short prayer. `absolve` takes away the police stars, all bad reputation, everybody's grudges and gives full health; a good reputation stays as it was. Priest, hours and words are **invented**, no real priest is meant, and the jokes are about the player, not about faith.
+repentance and a short prayer. `absolve` takes away the police stars, all bad reputation, everybody's grudges and gives full health; a good reputation stays as it was. The police wait until it is over (`sanctuary`). Priest, hours and words are **invented**, no real priest is meant, and the jokes are about the player, not about faith.
 
 ## FUČO Barber Studio
 
