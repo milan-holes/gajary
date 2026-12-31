@@ -2,7 +2,7 @@
 title: "Professional footballer and the league"
 type: architecture
 summary: "Contract with ŠK Gajary, Sunday matches against the real clubs of the VII. liga, training, bench after drinking, and how the real table is fetched."
-updated: 2026-12-30
+updated: 2026-12-31
 tracks: [src/gameplay/league/*.ts, src/gameplay/MatchStaff.ts, api/league.ts, server/league.ts]
 ---
 
@@ -41,3 +41,5 @@ about it every 12 s; being behind and cheering help, being drunk hardly leaves a
 ## Referee, trainers, substitutes
 
 `MatchStaff` draws them at every match, friendly ones too: a stout referee with little breath (as wished), who whistles, shows a yellow card at a foul and rests now and then; two trainers; four substitutes on each bench. They never touch the ball.
+
+At the [stadiums of the other places](places-and-travel.md) they stand by the line too, because places are reckoned from `PITCH`. The contract, the clock of training and the coach's window belong to Gajary alone (`home` in `Season.ts`).

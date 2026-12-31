@@ -57,7 +57,7 @@ The user reported on 2026-12-29 that moving stutters and that the game takes mor
 
 - **People** were built in the very frame in which they came near, up to 180 ms. `buildPeople` makes them in a queue with 3 ms a frame, at most 40 keep the detailed shape, and their data take half the room (`pack`). Whoever needs a person at once passes `setDetail(near, true)`.
 - **Painted textures** (signs, façades) stayed in memory as canvases, 223 MB. `StaticScene.hangUp` sends them to the card while loading and shrinks the canvas; it cannot be painted again afterwards.
-- **Baking** grouped growing lists of numbers and kept its sources. Now typed arrays that grow, one shared scratch sheet, and `clearAway` lets go of each source as soon as it is baked.
+- **Baking** grouped growing lists of numbers and kept its sources. Now typed arrays that grow, one shared scratch sheet, and `clearAway` lets go of each source as soon as it is baked; the unbaked village is taken apart too, because one sign held by a room kept all of it.
 - **The aerial photo** has 16 instead of 32 bits a pixel (RGB565, sRGB decoded in the shader). Compared by eye: no steps to be seen.
 - three.js asked after each new shader whether it was all right, which makes the browser wait; only the development server still does.
 

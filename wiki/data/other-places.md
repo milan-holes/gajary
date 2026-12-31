@@ -16,11 +16,11 @@ tracks: [scripts/build_place.py, scripts/place_survey.py, scripts/places/*.json,
 |---|---|---|---|
 | Buildings | 2,088 | 2,407 | 12,182 |
 | Numbered houses with a measured height | 80 % | 86 % | 95 % |
-| Pieces of fence | 3,252 | 2,989 | 11,968 |
+| Pieces of fence | 3,252 | 2,989 | 11,960 |
 | Trees | 4,045 | 2,357 | 15,582 |
 | Bus stops | 10 | 6 | 55 |
 
-`scripts/places/<id>.json` is the only input made by hand: edges, points the bus passes, corrections (`buildings`), and `keep`, the landmarks whose outline stays that of their model. `notPlaces` lists names that are not shown; `unnamed` holds fingerprints of firms named after private people, which `fetch` drops so that they never enter the repository.
+`scripts/places/<id>.json` is the only input made by hand: edges, points the bus passes, corrections (`buildings`), and `keep`, the landmarks whose outline stays that of their model. `unfenced` lists circles where no fence is guessed, the forecourts of petrol stations. `notPlaces` lists names that are not shown; `unnamed` holds fingerprints of firms named after private people, which `fetch` drops so that they never enter the repository.
 
 ## How sure it is
 

@@ -38,6 +38,9 @@ hand; `OWN_FRONT_IDS` (both COOP shops, Pizzeria Kino, the fire station) get a f
 Roofs come as `wings`, fitted by [the pipeline](../data/buildings.md). `addCutRoof` cuts a roof piece to the outline and carries the
 wall up to it. Before that, gable walls were missing on 389 buildings.
 
+In the [other places](places-and-travel.md) `TownPlaces` changes single buildings: colour of walls and roof (`skins`), no drawn walls at all (`bare`), no sign from the map point (`signed`). Where a room runs through two buildings, the wall
+between them begins above it (`headroom`).
+
 Front doors and gate posts carry a bell push (`world.bells`, `hangBells`), and the benches are returned for the [gossipers](minigames.md#gossipers).
 
 `addBuilding` reports each street front as a `HouseFront`; `decorateHouses` uses it for window boxes, letterboxes, benches and
@@ -77,7 +80,7 @@ lanes one of each, field tracks only a barrier. They are invented. Roads that go
 
 ## Collisions and floors
 
-- `colliders` are outlines in a 12 m grid. `resolveCircleCollision(x, z, radius, height)` pushes a circle out of them. A `hole` in one is left free, for the [flat](../places/home-market-fields.md#flat) inside a block.
+- `colliders` are outlines in a 12 m grid. `resolveCircleCollision(x, z, radius, height)` pushes a circle out of them. `holes` in one are left free, for the [flat](../places/home-market-fields.md#flat) inside a block and for the [rooms of other places](places-and-travel.md#rooms).
 - A jump clears what it really gets over: things up to 0.3 m above the soles, in practice low garden fences (1.25 m). Higher ones are
   [climbed](people-and-play.md#climbing). Things lower than 0.4 m stop wheels but not feet.
 - `Paving` reads every flat surface up to 32 cm from the finished scenery before it is baked. `pavingHeight(x, z)` is what vehicles stand on, 5 cm (the aerial photo) where nothing is paved.

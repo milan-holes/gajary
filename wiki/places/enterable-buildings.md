@@ -2,7 +2,7 @@
 title: "Buildings you can enter"
 type: place
 summary: "Church, U Čermáka, Pizzeria Kino, the house one can buy, COOP shops, school, culture house, Dom smútku, Matelko and the football ground: what is known about the inside, what is invented, how rooms are built."
-updated: 2026-12-30
+updated: 2026-12-31
 tracks: [src/world/Interiors.ts, src/world/Shell.ts, src/world/Venues.ts, src/world/Fuco.ts, src/world/ChurchInterior.ts, src/gameplay/Bars.ts, src/gameplay/BarRules.ts, src/world/Shops.ts, src/gameplay/Shopping.ts, src/gameplay/ShopRules.ts]
 ---
 
@@ -59,6 +59,8 @@ The fire station, guesthouses and other pubs stay closed until a picture turns u
 get round. Photographs the user puts into the chat are the way to correct both interiors.
 
 ## How a room is built
+
+This is about Gajary. Rooms in Malacky, Kostolište and Jakubov are made another way, see [Four places](../architecture/places-and-travel.md); they share the bars and shops here, with dishes and wares of their own.
 
 For a house with a simple outline use `openHouse` and `Fitter` in `Shell.ts`, as `Venues.ts` does.
 

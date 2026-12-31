@@ -126,6 +126,11 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Trains run in Malacky: board at the station for €2, and stay off the tracks
 - Choose on the start screen which place you start in
 - Houses in Kostolište, Jakubov and Malacky have heights and roofs from the state laser survey, gardens have fences after the land register, and the synagogue, churches and blocks of flats have their real height
+- In Malacky you can enter Malina, the sports arena, the hospital, the station, Billa, Lidl, Hotel Atrium, the police and shops by Malavia: swim, play hockey all year, sleep in the hotel or in a cell
+- Five petrol stations in Malacky stand where they really are: fill up, wash the car and have a baguette
+- In Kostolište you can milk a cow at Jakos, eat at Pizzeria Žaba and enter St Martin's church
+- In Jakubov the primary school with its gym and the church of St Philip and St James are open
+- You can play football at the grounds of Malacky, Kostolište and Jakubov too, with stands and clubhouses
 
 ### Fixed and improved
 
@@ -166,6 +171,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - The yard of the block of flats by the church has lost its made-up fences: there are parking spaces and cars instead.
 - The police no longer lead you away in the middle of a confession
 - Street name plates take up far less memory on the graphics card
+- Malina in Malacky is a sports hall, not a culture centre
 
 ## 1.1.0 (2026-12-25)
 

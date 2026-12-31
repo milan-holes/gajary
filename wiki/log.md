@@ -206,3 +206,7 @@ Wish of 2026-12-31. Each place is a map of its own with one file for its differe
 ## [2026-12-31] code | Measured roofs and fences for Kostolište, Jakubov and Malacky
 
 place_survey.py leads the lidar and cadastre rules of Gajary to the other places. Fences only where a home borders on the line: 93 km in Malacky belonged to nobody. Name plates of a street share one picture.
+
+## [2026-12-31] code | Rooms, stadiums and petrol stations in Malacky, Kostolište and Jakubov
+
+Asked for by the user on 2026-12-31. Rooms are cut out of the measured houses (src/world/places/), people and errands play as PlaceScene. Pepco and New Yorker stand by their points in OpenStreetMap, which contradicts the list of shops of OC Malavia. The rooms first cost 130 MB in Malacky because they held what they were drawn from; now 15 MB.

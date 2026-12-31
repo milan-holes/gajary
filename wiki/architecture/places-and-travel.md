@@ -3,7 +3,7 @@ title: "Four places and the way between them"
 type: architecture
 summary: "Gajary, Kostolište, Jakubov and Malacky: one map each, one file for what is true of one place only, and how the player gets from one to another by road, bus and map."
 updated: 2026-12-31
-tracks: [src/towns/*.ts, src/gameplay/Travel.ts, src/world/landmarks/*.ts, tests/browser/towns.test.ts, tests/unit/towns.test.ts]
+tracks: [src/towns/*.ts, src/gameplay/Travel.ts, src/world/landmarks/*.ts, src/world/places/Rooms.ts, src/world/places/Decor.ts, src/world/places/Venue.ts, src/world/places/Ground.ts, src/gameplay/daily/PlaceScene.ts, tests/browser/towns.test.ts, tests/unit/towns.test.ts, tests/unit/places.test.ts]
 ---
 
 # Four places and the way between them
@@ -13,7 +13,7 @@ Wish of the user on 2026-12-31: Kostolište, Jakubov and the town of Malacky as 
 ## One file per place
 
 `src/towns/<id>.ts` holds a `Town`: map file, edges, starting places, fast travel, clinic, bench, meeting points, busy streets, look of streets, roads to neighbours, garages and hospitals, bridges over the railway, and `landmarks`, buildings with a model of their own by their id in the map.
-The code that draws and runs a place asks `world.town`; no other file names a place in an `if`. The one switch is `home`: only in Gajary are there missions, feasts, jobs, football, rooms one can enter, gossips and everything else made by hand.
+The code that draws and runs a place asks `world.town`; no other file names a place in an `if`. The one switch is `home`: only in Gajary are there missions, feasts, jobs, the football league, gossips and everything else made by hand.
 
 How to add one more: [Another village](../guides/another-village.md).
 
@@ -41,6 +41,17 @@ The clock moves on by the kilometres between two maps: 2 km Gajary to Kostolišt
 | Malacky, synagogue | Striped front, two towers of 17.4 m, horseshoe arches | Two photographs, looked at only; outline and height from the lidar |
 | Malacky, château | Four wings round a yard, red roof, ridge **estimated** at 14.5 m | Aerial photograph; the lidar gives one height for the whole, 21.9 m, which seems to be a turret or a tree; rows of windows are a **guess** |
 
+## Rooms
+
+Asked for by the user on 2026-12-31. What there is and what is real: [Malacky](../places/malacky.md), [Kostolište and Jakubov](../places/kostoliste-jakubov.md). Rooms in Gajary are older and work [their own way](../places/enterable-buildings.md).
+
+- `src/world/places/<Place>.ts` gives a town its `TownPlaces`: `rooms` (building, door, size), houses that are only roofs on posts (`open`), houses modelled whole (`bare`), colours (`skins`), points whose sign is made here (`signed`), and `build`.
+- `openRoom` snaps the door to the nearest wall, cuts the ground out under the room and returns a `Decor`. In its frame +X is right for whoever looks at the door from the street and rooms go from z 0 to -deep. More than a metre of `thick` makes a passage, as under the tower of Jakubov.
+- One room may run through several measured parts of a house: `headroom` starts the walls between them above it.
+- `Venue`: people with hours and an `Errand` for every thing to do. `PlaceScene` plays them: a price, a time in a pose, or presses in the right moment (`strokes`), then health, money or an effect.
+- Football, hockey, shops, bars and floodlights are the systems of Gajary; the town gives `pitch`, `rinks`, and zones `fuel` and `wash`. The ice of the arena never melts (`world.icy`).
+- The unit test walks into every room on a grid and checks that each errand, till and dish can be reached and no wall sticks out of the house.
+
 ## Size
 
-Malacky has 12,182 buildings and 905 vehicles. A step of the simulation takes as long as in Gajary (2.4 and 2.3 ms), 419 draw calls against 384 at the starting place. Memory after a collection: 460 MB against 260 MB. With the measured buildings it was 510 MB and 1,170 pictures on the graphics card at first; now all name plates of a street share one picture, and in a town with many gates a car stands behind fewer of them (2026-12-31, headless). The aerial photograph is coarse everywhere and fine only where somebody goes, see [Rendering](rendering-performance.md).
+Malacky has 12,182 buildings and 905 vehicles. A step of the simulation takes as long as in Gajary (2.4 and 2.3 ms), 419 draw calls against 384 at the starting place. Memory after a collection: 460 MB against 260 MB. With the measured buildings it was 510 MB and 1,170 pictures on the graphics card at first; now all name plates of a street share one picture, and in a town with many gates a car stands behind fewer of them (2026-12-31, headless). The rooms add 15 MB, 0 ms and no draw calls worth naming at the starting place: 2.2 ms, 420 calls, 478 MB; people in them exist only while somebody is near. At first they cost 130 MB, because a room held the numbers and signs it was drawn from; both are now let go after building. The aerial photograph is coarse everywhere and fine only where somebody goes, see [Rendering](rendering-performance.md).

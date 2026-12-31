@@ -2,11 +2,13 @@
 title: "Football ground ŠK Gajary"
 type: place
 summary: "Pitch, court, stand, open shed with tables and club building on Na Riadku and Športová, with exact pitch data, and what was read from which picture."
-updated: 2026-12-29
+updated: 2026-12-31
 tracks: [src/world/Floodlights.ts, src/world/Stadium.ts]
 ---
 
 # Football ground ŠK Gajary
+
+The grounds of the [other places](../architecture/places-and-travel.md#rooms) use the same pitch, match and floodlights through `useGround`; their data stand in `src/towns/`.
 
 Between Na Riadku and Športová. The pitch was measured on the orthophoto: middle (-109.14, -583.8), half size 50.7 by 31 m, turned to run
 from north-west to south-east (`PITCH` in `Stadium.ts`). Goals have the standard 7.32 by 2.44 m.
@@ -38,5 +40,5 @@ against it; scarves, flags in blue and red, and a drum. A few in grey have come 
 ## Floodlights
 
 Wished by the user on 2026-12-29 (`Floodlights.ts`). Four masts at the corners of the pitch; whether real ones exist, their places and height are a **guess**. They burn while there is something to see after dark (`lightUp` in `main.ts`): matches, training, and the friendly match,
-which goes on until 22:00. There is only one real spotlight in the scene, `beam` of `DayNight`: it is borrowed for the pitch, and `flood` brightens the rest. More lights would cost every material of the village
+which goes on until 22:00. The masts follow the size of the pitch, so the [other grounds](../architecture/places-and-travel.md) have them too. There is only one real spotlight in the scene, `beam` of `DayNight`: it is borrowed for the pitch, and `flood` brightens the rest. More lights would cost every material of the village
 ([performance](../architecture/rendering-performance.md)). The shelters of both teams have numbered seats (`benchSeat`) for [substitutes and trainers](../architecture/football-career.md#referee-trainers-substitutes).
