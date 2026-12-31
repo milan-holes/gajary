@@ -139,8 +139,13 @@ def private(ident):
     home = [bool({"house"} & kinds) for kinds in on]
     beside = lambda i: any(home[j] and plots[i].boundary.intersection(plots[j].boundary).length > 3 for j in tree.query(plots[i]) if j != i)
     garden = [not home[i] and on[i] <= {"shed"} and p.area < 4000 and beside(i) for i, p in enumerate(plots)]
+    # Forecourts one drives onto from the street: petrol stations stand on plots of their own beside those of houses
+    open_ground = [Point(x, z).buffer(r) for x, z, r in load(at(ident, "")).get("unfenced", [])]
     for f in load(at(ident, "_fences")):
         line = LineString(f["pts"])
+        if any(line.intersects(q) for q in open_ground):
+            dropped += line.length
+            continue
         m, n = line.interpolate(0.5, normalized=True), line.interpolate(line.length / 2 + min(0.3, line.length / 4))
         d = m.distance(n) or 1
         nx, nz = (m.y - n.y) / d, (n.x - m.x) / d
