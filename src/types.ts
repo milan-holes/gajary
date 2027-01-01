@@ -282,6 +282,8 @@ export interface GajaryMapData {
   buildings: BuildingData[];
   areas: AreaData[];
   waterways: WaterwayData[];
+  /** What stands over a street that goes through a house: outline, underside and top in metres, colours. Written by scripts/place_passages.py. */
+  overhead?: { pts: [number, number][]; from: number; h: number; wall: string; roofColor: string }[];
   barriers?: BarrierData[];
   plotFences?: PlotFenceData[];
   parkings?: ParkingData[];

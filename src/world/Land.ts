@@ -80,6 +80,11 @@ export class Land {
     return f + g < 1 ? h[n] + f * (b - h[n]) + g * (c - h[n]) : h[n + nx + 1] + (1 - f) * (c - h[n + nx + 1]) + (1 - g) * (b - h[n + nx + 1]);
   }
 
+  /** The highest point, metres above the lowest. */
+  public get top(): number {
+    return this.heights.reduce((most, h) => Math.max(most, h), 0);
+  }
+
   /** Where the mesh of the ground needs its corners between two values along x or z, both included. */
   private cuts(from: number, to: number, first: number): number[] {
     const { step } = this.data, out = [from];

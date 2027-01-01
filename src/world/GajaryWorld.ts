@@ -54,6 +54,8 @@ import { buildKindergarten, buildMonuments, buildPlayground, buildTrafficGround,
 import { TOWNS, townOf, type Link, type Town } from '../towns';
 import type { ZonePlan } from '../towns/Town';
 import { buildTramway } from './Tramway';
+import { buildOverhead } from './Overhead';
+import { groundTiles } from './GroundTiles';
 import { buildFlyover, passUnder, planFlyovers, type Flyover } from './Flyover';
 import { buildRailway } from './Railway';
 import type { Bell } from '../gameplay/Doorbells';
@@ -231,23 +233,25 @@ export class GajaryWorld {
       groundGeo.copy(sheet).rotateX(Math.PI / 2).translate(-mx, mz, 0);
     }
     const groundMat = new THREE.MeshLambertMaterial({ map: textures.grassBase });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.set(mx, -0.25, mz);
-    ground.receiveShadow = true;
-    this.group.add(ground);
+    const tiles = this.land ? groundTiles(groundGeo, 'z', this.land.top) : [groundGeo];
+    const lay = (mat: THREE.Material, y: number) => {
+      const all = new THREE.Group();
+      for (const g of tiles) {
+        const m = new THREE.Mesh(g, mat);
+        m.receiveShadow = true;
+        all.add(m);
+      }
+      all.rotation.x = -Math.PI / 2;
+      all.position.set(mx, y, mz);
+      all.userData.live = true;
+      this.group.add(all);
+    };
+    lay(groundMat, -0.25);
 
     // Fine speckle over the orthophoto, which only resolves ~0.4 m
-    const speckle = new THREE.Mesh(
-      groundGeo,
-      new THREE.MeshLambertMaterial({ map: textures.groundSpeckle, transparent: true, depthWrite: false })
-    );
-    speckle.rotation.x = -Math.PI / 2;
-    speckle.position.set(mx, 0.05, mz);
-    speckle.receiveShadow = true;
-    if (this.land) for (const m of [groundMat, speckle.material]) m.defines = { ...m.defines, BARE_GROUND: '' };
-    ground.userData.live = speckle.userData.live = true;
-    this.group.add(speckle);
+    const speckle = new THREE.MeshLambertMaterial({ map: textures.groundSpeckle, transparent: true, depthWrite: false });
+    if (this.land) for (const m of [groundMat, speckle]) m.defines = { ...m.defines, BARE_GROUND: '' };
+    lay(speckle, 0.05);
 
     // Real ESRI satellite aerial imagery layer
     this.satellite = new SatelliteGround(mapData.meta, this.land);
@@ -295,6 +299,11 @@ export class GajaryWorld {
         if (this.mapData.rails?.length) this.group.add(...buildRailway(this.mapData, this.town.rail?.station ?? this.town.name, this.addWall, this.platforms, this.lamps));
         if (this.mapData.trams) this.group.add(...buildTramway(this.mapData, this.mapData.trams));
         for (const f of this.flyovers) this.group.add(buildFlyover(f, this.addWall));
+        if (this.mapData.overhead) {
+          const kit = new Kit();
+          buildOverhead(this.mapData.overhead, kit, (x, z) => this.index.buildingAt(x, z) !== null, this.addWall, (x, z) => this.index.nearestRoad(x, z, 12, (r) => r.drivable, 0.3) !== null);
+          this.group.add(kit.build(0, true));
+        }
         const grass = new THREE.MeshLambertMaterial({ map: this.textures.grassBase, side: THREE.DoubleSide });
         const banks = this.hills.ridges.filter((r) => r.height > 1.2 && !r.rise);
         if (banks.length) this.group.add(...leveeSkin(banks, grass));

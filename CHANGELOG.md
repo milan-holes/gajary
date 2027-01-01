@@ -13,6 +13,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - At Bratislava-Lamač station you can board trains to Malacky and to the main station.
 - A new list of places: F2, or the Cities and villages button on the big map, takes you straight to any village, town or borough.
 - Staré Mesto has its real hills: it is a climb to the castle and to Slavín.
+- Stupava and Marianka have their real hills, and vines grow in rows at Koliba, Devín, Stupava and Staré Mesto, the way the aerial photo shows them.
+- You can drive and walk through the archways, gateways and under the canopies of Bratislava, Malacky and Stupava: streets no longer end at the wall of a house.
 - Two new places: the town of Stupava and the pilgrimage village of Marianka, with streets, houses and heights as in reality. Get there from Malacky by road or on bus 299, and between the two on bus 216.
 - In Stupava you can tread cabbage at the Cabbage Days, throw jugs in the Ferdiš Kostka museum, take seven-metre throws in the sports hall, shop at Billa, eat sauerkraut soup in the pub, feed the ducks in the château park and visit St Stephen's church.
 - Marianka has its basilica, the Holy Well to fill a bottle at, the Way of the Cross with fourteen stations, the Lourdes grotto with its candles, slate to split, the Pútnický mlyn inn and the U zeleného stromu pub.
@@ -158,6 +160,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 
 ### Fixed and improved
 
+- In the new towns and boroughs trees no longer grow in the middle of the road or through roofs, and hilly places are drawn with half the triangles, so the game runs more smoothly.
 - You can now walk out of the courtyard of the Franciscan monastery in Malacky, and treetops no longer grow into shops and halls.
 - On Halloween pumpkins glow and doors give sweets all over the village again, not only where the feast began.
 - Key buildings in Malacky now match Google Street View: Billa (grey hall with red entrance canopy), Lidl (modern grey fascia with corner logo), Malina sports hall (white fluted hall and slate-grey wing), Šport aréna (off-white with copper-rust slatted cladding), hospital, Hotel Atrium, police HQ, OC Malavia, Neo Zona, Kaufland, Tesco and the Black Monastery church.

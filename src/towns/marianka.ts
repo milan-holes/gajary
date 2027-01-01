@@ -37,6 +37,8 @@ export const marianka: Town = {
   zones: [{ id: 'slovnaft', kind: 'fuel', name: 'Slovnaft — natankovať (€20, opraví aj auto)', en: 'Slovnaft — fill up (€20, mends the car too)', x: 8181.5, z: 24613 }],
   pitch: { x: 10609.6, z: 24139, yaw: -0.33, halfLength: 42, halfWidth: 27, shelters: [[10577.8, 24140.8, 4.4], [10585.6, 24118, 4.4]] },
   places: MARIANKA,
+  /** The outdoor altar with its benches and the grotto stand on one terrace. */
+  levels: [{ x: 10441, z: 24398, r: 14, soft: 24 }],
   landmarks: {
     // Tower before the west end of the nave under a low copper cap: aerial photo; 34.3 m and the ridge of 18.7 m are measured
     62086339: church({ front: [10374.7, 24335.2], altar: [10410.8, 24343.6], half: 7.8, eave: 10.8, ridge: 18.6, low: 6, tower: { at: [10371.4, 24334.5], half: 3.35, height: 26.4, cap: 'helm', capHeight: 7, colour: 0x7fb09a }, inside: 'through', plaster: 0xf6eedb, trim: 0xffffff, roof: 0xd08a64 }),
