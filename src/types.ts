@@ -116,6 +116,8 @@ export interface AreaData {
   cx: number;
   cz: number;
   pts: [number, number][];
+  /** Islands in a lake or river. */
+  holes?: [number, number][][];
 }
 
 export interface WaterwayData {
@@ -207,7 +209,7 @@ export interface ParkingData {
 
 /** Paved ground outside the carriageways; "open" only keeps generated fences and poles away. */
 export interface SurfaceData {
-  kind: 'asphalt' | 'concrete' | 'gravel' | 'grassPaver' | 'paver' | 'open';
+  kind: 'asphalt' | 'concrete' | 'gravel' | 'grassPaver' | 'paver' | 'sand' | 'open';
   pts: [number, number][];
 }
 

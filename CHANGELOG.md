@@ -142,6 +142,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - In Jakubov the primary school with its gym and the church of St Philip and St James are open
 - You can play football at the grounds of Malacky, Kostolište and Jakubov too, with stands and clubhouses
 - Bratislava has two new maps, Nové Mesto and Koliba: the National Football Stadium where you can play, an ice arena open all year, Kuchajda lake, Polus, the TV tower on Kamzík, the chairlift to Železná studnička and the Slamená búda inn. Get there by road, by train, on buses 44 and 50 or from the list of places.
+- Bratislava has two new maps, Ružinov and Trnávka: the Miletičova market with its langoš, the Vladimír Dzurilla ice arena open all year, the Delfín pool, the Komín brewery, Prievoz and the Winter Harbour, and a little further the airport, an IKEA that is hard to leave, the K2 climbing wall and the lake Zlaté piesky with its slides. Get there by road, on buses 50 and 61 or from the list of places.
 
 ### Fixed and improved
 
@@ -193,6 +194,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - The semi-detached house at Štúrova 25 (with no. 27) now has its real two-storey height, symmetric terracotta gabled roof, twin garages with ramp curbs, balconies, attic windows and an open front driveway without phantom fences.
 - Hundreds of buildings in Bratislava were as tall as the tower beside them. Terraces, garages and the Incheba exhibition grounds are low again, while the towers keep their height.
 - Stands at the football grounds now rise away from the pitch under your feet, not towards it.
+- Islands in lakes and in the Danube are no longer under water.
 
 ## 1.1.0 (2026-12-25)
 

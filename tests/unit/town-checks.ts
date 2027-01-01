@@ -132,7 +132,7 @@ export function checkRooms(ids: TownId[]): void {
         if (!b) { wrong.push(`${name}: no house`); continue; }
         const room = world.rooms.find((q) => q.id === name)!, o = doorOf(b, r.door, r.thick);
         // Along all four walls, not only in the corners: fronts bend. Roofs on posts are no house
-        const houses = world.mapData.buildings.filter((q) => !places!.open.has(q.id) && Math.hypot(q.pts[0][0] - o.x, q.pts[0][1] - o.z) < 160);
+        const houses = world.mapData.buildings.filter((q) => !places!.open.has(q.id) && q.pts.some((p) => Math.hypot(p[0] - o.x, p[1] - o.z) < 120));
         // A church is a landmark with a nave of its own, a little wider than the outline between the buttresses
         const m = [0, 1].map((a) => room.pts.reduce((t, p) => t + p[a], 0) / 4), give = r.oak ? 0.12 : 0;
         room.pts.forEach(([x, z], i) => {

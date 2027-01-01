@@ -248,6 +248,11 @@ export class FullMap {
       ctx.fillStyle = a.kind === 'pitch_soccer' ? '#3b5a34' : a.kind === 'cemetery' ? '#44474a' : a.kind === 'water' ? '#31586e' : a.kind === 'farmland' ? '#2f3029' : '#2f3a2b';
       path(a.pts);
       ctx.fill();
+      for (const h of a.holes ?? []) {
+        ctx.fillStyle = PAPER;
+        path(h);
+        ctx.fill();
+      }
     }
     ctx.fillStyle = '#7a5a38';
     for (const p of PLOTS) {

@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { Kit, type Place } from './Kit';
 import { WATER_LEVEL, type Lakes } from './Lakes';
+import { triangles } from './Water';
 
 /** Top of the ice, where one stands: over the leaves that float on the ponds in summer. */
 export const ICE = WATER_LEVEL + 0.04;
 
 /** Swept for hockey: `yaw` is the direction from one goal to the other. */
 export interface Rink {
-  id: 'haban' | 'spek' | 'arena' | 'kuchajda';
+  id: 'haban' | 'spek' | 'arena' | 'kuchajda' | 'dzurilla';
   /** In a hall: ice in summer too. */
   indoor?: boolean;
   x: number;
@@ -102,9 +103,9 @@ export function hockeyGoal(g: Place, z: number, s: number): void {
 export function buildIce(lakes: Lakes): THREE.Group {
   const all = new THREE.Group(), pos: number[] = [], uv: number[] = [];
   for (const w of lakes.waters.filter((q) => lakes.still(q))) {
-    for (const f of THREE.ShapeUtils.triangulateShape(w.pts.map(([x, z]) => new THREE.Vector2(x, -z)), [])) for (const i of f) {
-      pos.push(w.pts[i][0], ICE, w.pts[i][1]);
-      uv.push(w.pts[i][0] / 14, w.pts[i][1] / 14);
+    for (const [x, z] of triangles(w)) {
+      pos.push(x, ICE, z);
+      uv.push(x / 14, z / 14);
     }
   }
   const geo = new THREE.BufferGeometry();

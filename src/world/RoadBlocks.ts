@@ -30,7 +30,8 @@ const rank = (r: RoadData): 0 | 1 | 2 => (r.name || ['primary', 'secondary', 'te
 export function planRoadBlocks(map: Pick<GajaryMapData, 'roads' | 'meta'>, links: Link[] = []): RoadBlock[] {
   const inside = ([x, z]: Pt) => insideWorld(map.meta, x, z);
   const found: RoadBlock[] = [];
-  const roads = map.roads.filter((r) => r.drivable).sort((p, q) => rank(q) - rank(p));
+  // Of two that meet at the edge the street with a name counts, not the slip road that joins it
+  const roads = map.roads.filter((r) => r.drivable).sort((p, q) => rank(q) - rank(p) || Number(!p.name) - Number(!q.name));
   for (const road of roads) for (let i = 0; i + 1 < road.pts.length; i++) {
     if (inside(road.pts[i]) === inside(road.pts[i + 1])) continue;
     const forward = inside(road.pts[i]);

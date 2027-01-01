@@ -172,6 +172,7 @@ sklo=skuo blatom=buatem zemiakovým=zemákovým šalátom=šalátem tatárkou=ta
 fandiť=fandit pizzéria=pizérija oslavou=osuavú podojiť=podojit nahádzať=naházat mlieka=mléka kofolou=kofolú riaditeľstvo=reditelstvo preplávať=prepuavat tlaky=tuaky vyliezť=vylézt nabrúsiť=nabrúsit simulátor=simulátor regenerácia=regenerácija vypýtať=vypýtat ošetriť=ošetrit čakať=čekat
 prehrabať=prehrabat uličkou=uličkú zľavnených=zlevjených ubytovať=ubytovat hotelovú=hotelovú televíziu=televizu recepciu=recepciju pozrieť=podzívat hľadaných=hledaných vyskúšať=zkusit slnečnica=suunečnica napiť=napit tabuľu=tabulu oddýchnuť=oddechnút
 slamená=suamjená lanovka=lanofka lanovkou=lanofkú filmári=filmári belasých=belasích zviezť=svézt pohotovosti=pohotovosci filme=filmje skandovať=skandovat belasými=belasíma pohárom=pohárem hádať=hádat hľadať=hledat pečiatku=razítko miestnom=místním rozložiť=rozuožit deku=deku kuchajde=Kuchajdze zistiť=zjiscit
+miletičova=miletičova vladimíra=vladimíra prievoz=prievoz bývalá=bývauá delfín=delfín delfíne=delfíne ružinov=ružinov letisko=letisko zlaté=zuaté zlatých=zuatých piesky=písky pieskoch=pískách zjednávať=zjednávat petíciu=petíciju priniesť=prinést rapidom=rapidem zimnom=zimním bezpečnostnou=bespečnostnú kontrolou=kontrolú zložiť=suožit posteľ=postel nosiť=nosit
 `;
 
 /** Words the sound rules would spoil: names, loan words and everyday words people say the Slovak way. */

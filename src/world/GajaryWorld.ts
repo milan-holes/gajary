@@ -709,12 +709,12 @@ export class GajaryWorld {
   private buildAreasAndWater(): void {
     // Canals and ponds share one sheet of water. The canals keep a band of darker grass on both banks.
     const bankMat = new THREE.MeshLambertMaterial({ color: 0x55603a, side: THREE.DoubleSide });
-    const ponds = new THREE.Mesh(waterSheet(this.lakes.waters.filter((a) => this.lakes.still(a)).map((a) => a.pts), WATER_LEVEL), this.water);
+    const ponds = new THREE.Mesh(waterSheet(this.lakes.waters.filter((a) => this.lakes.still(a)), WATER_LEVEL), this.water);
     ponds.userData.live = true;
     ponds.matrixAutoUpdate = false;
     this.group.add(ponds);
     this.ponds = ponds;
-    const water = [waterSheet(this.lakes.waters.filter((a) => !this.lakes.still(a)).map((a) => a.pts), WATER_LEVEL)];
+    const water = [waterSheet(this.lakes.waters.filter((a) => !this.lakes.still(a)), WATER_LEVEL)];
     for (const w of this.mapData.waterways) {
       const ribbon = this.buildRibbonGeometry(w.pts, 3.2, 0.08);
       const bank = this.buildRibbonGeometry(w.pts, 5.4, 0.05);
@@ -769,6 +769,7 @@ export class GajaryWorld {
       concrete: { map: null, color: 0xc3beb2, y: 0.117, scale: 1 },
       paver: { map: this.textures.paverGrey, color: 0xe9e4da, y: 0.07, scale: 0.4 },
       grassPaver: { map: this.textures.paverGrey, color: 0xe6eed2, y: 0.11, scale: 0.5 },
+      sand: { map: null, color: 0xd9c592, y: 0.075, scale: 1 },
     };
     for (const s of this.mapData.surfaces ?? []) {
       if (s.kind === 'open') continue;

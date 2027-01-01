@@ -12,6 +12,8 @@ export const CANAL_HALF = 1.6;
 export const RIVER = 'Morava';
 /** Flows through Bratislava: deep, with a current, and never frozen. */
 export const DANUBE = 'Dunaj';
+/** Square metres from which on scripts/build_terrain.py levels a water. */
+const BROAD = 150_000;
 /** From this depth on the feet leave the ground. */
 export const SWIM_DEPTH = 1.05;
 
@@ -22,6 +24,7 @@ export const SWIM_DEPTH = 1.05;
  */
 export class Lakes {
   public readonly waters: AreaData[];
+  private readonly broad = new Set<AreaData>();
   /** Edges with land on the other side; where two pieces of water meet there is none. */
   private readonly shore: [Pt, Pt][] = [];
   /** Middle of the river, in the direction it flows. */
@@ -52,10 +55,11 @@ export class Lakes {
       }
     }
     this.waters = map.areas.filter((a) => a.kind === 'water' && a.pts.length > 2);
+    if (map.terrain?.river) for (const w of this.waters) if (Math.abs(w.pts.reduce((n, [x, z], i) => { const [u, v] = w.pts[(i + 1) % w.pts.length]; return n + x * v - u * z; }, 0)) / 2 > BROAD) this.broad.add(w);
     const danube = this.waters.filter((w) => w.name === DANUBE);
     this.bridges = danube.length ? map.roads.filter((r) => r.bridge && r.pts.some(([x, z], i) => { const [u, v] = r.pts[Math.max(0, i - 1)]; return danube.some((w) => pointInPolygon(x, z, w.pts) || pointInPolygon((x + u) / 2, (z + v) / 2, w.pts)); })) : [];
-    for (const w of this.waters) w.pts.forEach((a, i) => {
-      const b = w.pts[(i + 1) % w.pts.length];
+    for (const w of this.waters) for (const ring of [w.pts, ...(w.holes ?? [])]) ring.forEach((a, i) => {
+      const b = ring[(i + 1) % ring.length];
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (len < 0.05) return;
       const [mx, mz] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], [nx, nz] = [((b[1] - a[1]) / len) * 0.4, (-(b[0] - a[0]) / len) * 0.4];
@@ -63,9 +67,9 @@ export class Lakes {
     });
   }
 
-  /** A pond, not part of the river or of a canal. */
+  /** A pond, not part of the river or of a canal. A lake as broad as the Danube has the level of its own that build_terrain.py gives it, and does not freeze (guess). */
   public still(w: AreaData): boolean {
-    return w.name !== RIVER && w.name !== DANUBE && w.name !== 'Zohorský kanál';
+    return !this.broad.has(w) && w.name !== RIVER && w.name !== DANUBE && w.name !== 'Zohorský kanál';
   }
 
   /** The frozen pond at this place. */
@@ -75,7 +79,7 @@ export class Lakes {
   }
 
   public under(x: number, z: number): AreaData | null {
-    return this.waters.find((w) => pointInPolygon(x, z, w.pts)) ?? null;
+    return this.waters.find((w) => pointInPolygon(x, z, w.pts) && !w.holes?.some((h) => pointInPolygon(x, z, h))) ?? null;
   }
 
   /** Metres to the nearest bank, from either side. */
@@ -162,7 +166,7 @@ export class Lakes {
     const [x0, z0, x1, z1] = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
     for (let i = 0; i < 40; i++) {
       const [x, z] = [x0 + rand() * (x1 - x0), z0 + rand() * (z1 - z0)];
-      if (pointInPolygon(x, z, w.pts) && this.toShore(x, z) > off) return { x, z };
+      if (this.under(x, z) && pointInPolygon(x, z, w.pts) && this.toShore(x, z) > off) return { x, z };
     }
     return { x: w.cx, z: w.cz };
   }

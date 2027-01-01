@@ -37,7 +37,15 @@ export const stareMesto: Town = {
   hubs: [{ x: 13611, z: 35968 }, { x: 13489, z: 35830 }, { x: 13441, z: 34345 }, { x: 13636, z: 36052 }, { x: 13799, z: 35786 }, { x: 13680, z: 36150 }, { x: 13892, z: 35437 }, { x: 14874, z: 36420 }, { x: 12997, z: 36174 }],
   busy: ['Štefánikova', 'Staromestská', 'Obchodná', 'Špitálska', 'Dostojevského rad', 'Rázusovo nábrežie', 'Račianska', 'Šancová', 'Karadžičova', 'Panenská', 'Palisády', 'Mlynské nivy'], cars: 22, main: 'Štefánikova',
   links: [{ to: 'petrzalka', x: 13328, z: 36547, km: 0.5 }, { to: 'petrzalka', x: 15073, z: 36547, km: 0.5 }, { to: 'karlova-ves', x: 11300, z: 35747, km: 0.3, within: 15 }, { to: 'karlova-ves', x: 11300, z: 35724, km: 0.3, within: 15 }, { to: 'koliba', x: 12592, z: 33800, km: 0.3, within: 20 }, { to: 'koliba', x: 12651, z: 33800, km: 0.3, within: 20 }, { to: 'koliba', x: 14147, z: 33800, km: 0.3, within: 20 }, { to: 'koliba', x: 14810, z: 33800, km: 0.3, within: 25 }, { to: 'koliba', x: 14996, z: 33800, km: 0.3, within: 20 },
-    { to: 'nove-mesto', x: 15393, z: 33814, km: 0.3, within: 12 }, { to: 'nove-mesto', x: 15393, z: 33840, km: 0.3, within: 12 }, { to: 'nove-mesto', x: 15400, z: 34307, km: 0.3, within: 25 }, { to: 'nove-mesto', x: 15400, z: 34573, km: 0.3, within: 20 }],
+    { to: 'nove-mesto', x: 15393, z: 33814, km: 0.3, within: 12 }, { to: 'nove-mesto', x: 15393, z: 33840, km: 0.3, within: 12 }, { to: 'nove-mesto', x: 15400, z: 34307, km: 0.3, within: 25 }, { to: 'nove-mesto', x: 15400, z: 34573, km: 0.3, within: 20 },
+    { to: 'ruzinov', x: 15387, z: 34738, km: 0.3, within: 14 },
+    { to: 'ruzinov', x: 15387, z: 34834, km: 0.3, within: 14 },
+    { to: 'ruzinov', x: 15388, z: 35357, km: 0.3, within: 14 },
+    { to: 'ruzinov', x: 15395, z: 35644, km: 0.3, within: 14 },
+    { to: 'ruzinov', x: 15395, z: 35681, km: 0.3, within: 14 },
+    { to: 'ruzinov', x: 15387, z: 35732, km: 0.3, within: 14 },
+    { to: 'ruzinov', x: 15387, z: 36123, km: 0.3, within: 12 },
+  ],
   // Tracks with a platform each that do not cross on the map, the one to Malacky on the right; which ones the real trains take is a guess
   rail: {
     station: 'Bratislava hl. st.',
