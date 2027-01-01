@@ -23,6 +23,6 @@ Ways in: the two bridges to [Staré Mesto](stare-mesto.md), Prístavný most to 
 
 ## Missing
 
-- Motorways on several levels: all roads meet on the ground.
+- Railway bridges: where the railway passes over a street both lie level; roads have their [bridges](../architecture/bridges.md).
 - Rooms of Aupark, the culture house and the racecourse; lifts and stairs of the blocks.
 - About three in five parking spaces are empty on purpose, [for speed](../architecture/rendering-performance.md).

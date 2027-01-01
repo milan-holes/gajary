@@ -3,7 +3,7 @@ title: "Railway in Malacky and Bratislava"
 type: architecture
 summary: "Tracks, platforms, wires, trains one can board and be hit by, and the bridge of Na Brehu over line 110."
 updated: 2027-01-01
-tracks: [src/world/Railway.ts, src/world/Flyover.ts, src/entities/Trains.ts]
+tracks: [src/world/Railway.ts, src/entities/Trains.ts]
 ---
 
 # Railway in Malacky and Bratislava
@@ -39,4 +39,4 @@ Two platforms, each between two tracks, measured. `via` leads the train to Malac
 
 ## The bridge
 
-Road and rail meet only once, where Na Brehu crosses the tracks; no level crossing is mapped, so there are no barriers. `planFlyovers` lifts the road to 6.7 m with ramps of 150 m (**estimated**, what wires need), `passUnder` cuts other ways and trees out from under the ramps, and [`Relief`](../places/morava.md#autocross) carries feet and wheels. One place has one height only: nothing but trains passes below.
+Roads pass over the tracks on [bridges](bridges.md), in Malacky Na Brehu with 7.2 m above the rails (**estimated**, what wires need); no level crossing is mapped there, so there are no barriers. The tracks themselves never leave the ground.

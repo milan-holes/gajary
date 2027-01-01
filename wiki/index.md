@@ -13,6 +13,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 ## How the game works
 
 - [Own character and dances in the street](architecture/avatar-and-dances.md): The editor for the player's body, hair and clothes, how a look is written down and sent, and the 19 dances on one key.
+- [Bridges and the second level](architecture/bridges.md): How motorways, trams and footbridges pass over other streets: where the levels come from, how the ramps are worked out, and how movers know on which level they are.
 - [Bus line 260](architecture/bus-line-260.md): The red Arriva buses 260, 240, 299, 216, 93, 37, 29, 44, 50, 52, 61, 67, 90 and 91 through all places: real stops and streets, the closed driving path, riding along, stopping for people, overtaking, and what is simplified.
 - [Drivers, tractors and fire engine](architecture/drivers.md): People at the wheel, how they lose their temper with somebody in the road, people run over by a running player, the Zetor and New Holland tractors, and the fire engine.
 - [Na férovku](architecture/fair-fight.md): The fight one against one seen from the side or through one's own eyes: how it starts, blows and combos, opponents, camera, buttons on a phone, and what stands still meanwhile.

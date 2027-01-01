@@ -43,12 +43,12 @@ Together some 101,000 buildings and 61,000 addresses, about eight times Malacky.
 
 1. ~~Hills~~: built, see [Hills and far houses](../architecture/hills-and-skyline.md).
 2. **Colliders, gates and traffic are not streamed:** they stay loaded for the whole map. A borough larger than Malacky should be cut in two, as Nové Mesto and Ružinov were.
-3. **City things:** ~~trams~~ (built, see [Trams](../architecture/trams.md)), motorways on several levels, underpasses, tower blocks as more than boxes, trolleybuses.
+3. **City things:** ~~trams~~ (built, see [Trams](../architecture/trams.md)), ~~motorways on several levels~~ (built, see [Bridges](../architecture/bridges.md)), dug underpasses, tower blocks as more than boxes, trolleybuses.
 4. **Handwork:** landmarks, signs and rooms, as everywhere else. This, not the map, decides how long a borough takes.
 
 ## What could follow
 
-No borough is left. The largest gaps inside them are motorways on their own level and a comparison with Street View, see [Open gaps](../open-gaps.md).
+No borough is left. The largest gap inside them is a comparison with Street View, see [Open gaps](../open-gaps.md).
 
 ## Adding a borough
 

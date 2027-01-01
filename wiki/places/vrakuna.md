@@ -34,4 +34,4 @@ Ways in: three roads from [Ružinov](ruzinov.md), three from [Trnávka](trnavka.
 
 - The pumptrack, playgrounds and the buffet of the forest park as models; the beach courts at Bodvianska.
 - The roof of the Shell on Hradská, which shares one outline with its shop.
-- Trams do not exist here; the motorway lies level with the ground.
+- Trams do not exist here. The motorway runs on [bridges](../architecture/bridges.md).

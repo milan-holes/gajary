@@ -16,6 +16,8 @@ tracks: [tests/**/*.ts, eslint.config.js, vitest.config.ts, vitest.browser.confi
 | `npm run test:browser` | Plays the real game in headless Chromium (`tests/browser`), the files side by side | 60 s |
 | `npm run check` | All of it | 2 to 3 min |
 
+The browser tests run without the keys of the environment (reports, statistics, Google Maps), so that no test sends anything real.
+
 The browser test needs Chromium once: `npx playwright install chromium`.
 
 ## What the tests hold on to

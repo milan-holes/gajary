@@ -17,7 +17,7 @@ Walking, driving, walls, rooms and people are reckoned on a plain, as in Gajary.
 - The ground itself is cut into squares of 420 m (`GroundTiles.ts`), so that only what is in view is drawn.
 - Large faces lying on the ground are cut along the lines where the land bends (`cutUp`, 16 m squares of two triangles each), or they would sink into it.
 - Things higher than 0.3 m are raised as a whole by the foot of their house (`seat`), so that walls stay straight.
-- Rooms, pitches, platforms and the castle yard get a level circle (`Level`), as builders do; a bridge keeps the height of its bank (`Deck`).
+- Rooms, pitches, platforms and the castle yard get a level circle (`Level`), as builders do; a bridge without a level of its own keeps the height of its bank (`Deck`); all others are [lifted](bridges.md).
 - Materials with shaders of their own need `Object.assign(shader.uniforms, LAND)`; tree crowns and lit walls had stayed in the valley without it.
 - **Not reckoned:** a slope neither slows a car nor makes a ball roll.
 

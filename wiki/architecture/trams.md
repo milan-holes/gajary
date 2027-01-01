@@ -42,7 +42,7 @@ Run `uv run --with shapely --with numpy scripts/tram_lines.py <id>` to see the l
 
 ## The tunnel
 
-Everything in the game is reckoned on a plain and [lifted to the height of the land](hills-and-skyline.md) on its way to the screen, so a tunnel cannot lie under a hill. While the player is inside, the world is hidden and a tube is shown, sunk by the height of the hill above the line between the portals. From outside a tram vanishes at the portal and comes out at the other one.
+Trams follow the [bridges](bridges.md) their tracks lie on. Everything in the game is reckoned on a plain and [lifted to the height of the land](hills-and-skyline.md) on its way to the screen, so a tunnel cannot lie under a hill. While the player is inside, the world is hidden and a tube is shown, sunk by the height of the hill above the line between the portals. From outside a tram vanishes at the portal and comes out at the other one.
 
 ## What is missing
 

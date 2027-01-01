@@ -14,7 +14,7 @@ hand. The exact fields are in `src/types.ts` (`GajaryMapData`). Points are `[x, 
 
 | List | Count (2026-12-27) | Note |
 |---|---|---|
-| `roads` | 221 | 15 named streets; `widthSource` tells how the width is known |
+| `roads` | 221 | 15 named streets; `widthSource` tells how the width is known; on other maps `up` and `open` lift a road ([Bridges](../architecture/bridges.md)) |
 | `buildings` | 3,729 | 3,480 lidar, 144 OSM, 105 aerial; 2,206 sheds, 1,455 houses |
 | `plotFences` | ~5,980 | [Cadastre lines](plot-fences.md); `front` low or high on the street side, `gate` in metres along the line, plus optional Street View–verified `kind`, `wallColor`, `h`, `gateW`, `colour`, `door` (`number \| false`), `doorColor` |
 | `barriers` | 88 | Fences, walls, hedges from OSM, pictures or orthophoto |

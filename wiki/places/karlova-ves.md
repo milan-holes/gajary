@@ -24,5 +24,5 @@ Ways in: the embankment and Brnianska from Staré Mesto, Lamačská cesta and M.
 ## Missing
 
 - Animals and enclosures of the zoo, rooms of the house of the apes, boats on the arm.
-- Lafranconi bridge and the junctions in Mlynská dolina lie on one level.
+- Lafranconi bridge and the junctions in Mlynská dolina are built ([Bridges](../architecture/bridges.md)); their pillars are a **guess**.
 - [Waterworks museum](https://slovakia.travel/en/waterworks-museum-in-bratislava) and the island Sihoť.

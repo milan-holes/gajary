@@ -26,6 +26,6 @@ Ways in: Hodonínska, Lamačská cesta, M. Schneidera-Trnavského, bus 37, [tram
 
 ## Missing
 
-- The motorway and its junctions lie on one level, the Sitina tunnel is left out.
+- The motorway and its junctions have their [bridges](../architecture/bridges.md), the Sitina tunnel is left out.
 - The Church of the Holy Spirit (2002) has only its outline and height; remains of the villa rustica are not drawn.
 - Rooms of the shopping centres, the hospital and the culture house.

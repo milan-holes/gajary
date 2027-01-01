@@ -290,3 +290,11 @@ Lines 1, 3, 4 and 9 run on measured tracks through nine boroughs, with stops aft
 ## [2027-01-01] code | Streets through houses, hills of Stupava and Marianka, vines
 
 An audit of all new maps found some 1,500 crossings of lanes with shut walls and trees standing in streets; place_passages.py opens houses, trunks move beside the road. Stupava and Marianka are built on their hills, vines stand in Koliba, Devín, Stupava and Staré Mesto. The ground is drawn in tiles, which halves the triangles of hilly places. streetview_check.py is ready but had no key.
+
+## [2027-01-01] code | Bridges: streets, trams and footbridges pass over each other
+
+New Decks.ts and place_levels.py: 1,643 crossings of ways on 23 maps, 78 of them still level. Every asker for a height gives its own; the hand-made bridge of Malacky is gone. Landmark bridges (Most SNP, blue bridge, Cyklomost) stand on the new decks. Roads that leave the map on a bridge are entered at that height. The browser tests no longer see the real maps key.
+
+## [2027-01-01] decision | Bridges get a second level
+
+The user asked to start with the motorway bridges. Stateless rule: a bridge carries whoever is already at its height.

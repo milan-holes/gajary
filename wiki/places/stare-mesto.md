@@ -39,4 +39,4 @@ Main station with tickets, buffet and a board full of delays; Slovak Pub with du
 - Trolleybuses; their stops stand without traffic. [Trams](../architecture/trams.md) 1, 3, 4 and 9 run.
 - Most houses have plain fronts with the same windows; shop windows, portals and baroque gables of the old town are missing.
 - Rooms of the cathedral, castle museum, theatre, Eurovea, Nivy.
-- The harbour tracks cross the Apollo bridge on the level. In reality the bridge passes over them; one place has [one height only](../architecture/railway.md#the-bridge).
+- Most Apollo passes over the harbour tracks as in reality ([Bridges](../architecture/bridges.md)), but its arch is not built.

@@ -25,4 +25,4 @@ Ways in: Azúrová and the motorway from [Petržalka](petrzalka.md), three roads
 ## Missing
 
 - The day of youth (*Dan mladine*, [hakovci.org](https://www.hakovci.org/event/hrvatski-52-dan-mladine-u-hrvatskom-jandrofu/)) as a feast.
-- The motorway lies level with the ground; the crossing at Kittsee is outside the map.
+- The motorway has its bridges ([Bridges](../architecture/bridges.md)); the crossing at Kittsee is outside the map.

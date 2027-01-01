@@ -13,6 +13,7 @@ tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/RegionStreamer
 | Step | Draws | File |
 |---|---|---|
 | Areas, water, roads | Fields, canal, carriageways; waters on [several levels](hills-and-skyline.md#several-levels-of-water) | `GajaryWorld.ts` |
+| Bridges | Slabs, pillars, railings and banks of everything that passes over something else ([Bridges](bridges.md)) | `Decks.ts` |
 | Buildings | Walls on the exact outline, fitted roofs, windows, numbers | `Footprint.ts` (`addBuilding`) |
 | Passages | What stands over a street that goes through a house, and canopies ([why](../data/other-places.md#streets-through-houses)) | `Overhead.ts` |
 | Landmarks | Shop fronts, fire station tower, chapel, kiosk, signs; [church](../places/landmarks.md); municipal and post office | `HeroLandmarks.ts`, `Church.ts` (inside: `ChurchInterior.ts`), `TownHall.ts` |
