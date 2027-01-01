@@ -11,6 +11,9 @@ import { lamac } from './lamac';
 import { malacky } from './malacky';
 import { marianka } from './marianka';
 import { stupava } from './stupava';
+import { cunovo } from './cunovo';
+import { jarovce } from './jarovce';
+import { rusovce } from './rusovce';
 import { petrzalka } from './petrzalka';
 import { ruzinov } from './ruzinov';
 import { trnavka } from './trnavka';
@@ -24,7 +27,7 @@ import type { Town, TownId } from './Town';
 
 export type { Link, Town, TownId, TravelPlace } from './Town';
 
-export const TOWNS: Record<TownId, Town> = { gajary, kostoliste, jakubov, malacky, stupava, marianka, 'zahorska-bystrica': zahorskaBystrica, lamac, 'devinska-nova-ves': devinskaNovaVes, devin, 'karlova-ves': karlovaVes, koliba, 'nove-mesto': noveMesto, ruzinov, trnavka, raca, vajnory, vrakuna, 'podunajske-biskupice': podunajskeBiskupice, 'stare-mesto': stareMesto, petrzalka };
+export const TOWNS: Record<TownId, Town> = { gajary, kostoliste, jakubov, malacky, stupava, marianka, 'zahorska-bystrica': zahorskaBystrica, lamac, 'devinska-nova-ves': devinskaNovaVes, devin, 'karlova-ves': karlovaVes, koliba, 'nove-mesto': noveMesto, ruzinov, trnavka, raca, vajnory, vrakuna, 'podunajske-biskupice': podunajskeBiskupice, 'stare-mesto': stareMesto, petrzalka, jarovce, rusovce, cunovo };
 
 /** The place a map belongs to; the map of Gajary is older than all this and names none. */
 export const townOf = (meta: { place?: string }): Town => TOWNS[meta.place as TownId] ?? gajary;

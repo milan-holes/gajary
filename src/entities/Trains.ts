@@ -339,8 +339,9 @@ export class Trains {
     const t = this.on;
     if (!t) return null;
     this.on = null;
-    const c = t.cars[1], side = [1, -1].sort((a, b) => Number(this.world.onDeck(c.x + Math.cos(c.yaw) * 2.1 * b, c.z - Math.sin(c.yaw) * 2.1 * b)) - Number(this.world.onDeck(c.x + Math.cos(c.yaw) * 2.1 * a, c.z - Math.sin(c.yaw) * 2.1 * a)))[0];
-    return { x: c.x + Math.cos(c.yaw) * 2.1 * side, z: c.z - Math.sin(c.yaw) * 2.1 * side, yaw: c.yaw + (side * Math.PI) / 2 };
+    // The edge of a mapped platform lies 1.6 to 2.9 m from the middle of its track
+    const c = t.cars[1], at = (d: number) => ({ x: c.x + Math.cos(c.yaw) * d, z: c.z - Math.sin(c.yaw) * d }), out = [2.1, -2.1, 2.6, -2.6, 3.1, -3.1].find((d) => this.world.onDeck(at(d).x, at(d).z)) ?? 2.1;
+    return { ...at(out), yaw: c.yaw + (Math.sign(out) * Math.PI) / 2 };
   }
 
   public get speed(): number {

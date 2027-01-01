@@ -238,7 +238,9 @@ export function trimmed(map: Pick<GajaryMapData, 'rails' | 'railPlatforms'>): Ri
   for (const raw of map.railPlatforms ?? []) {
     const first = Math.hypot(raw[1][0] - raw[0][0], raw[1][1] - raw[0][1]) > Math.hypot(raw[2][0] - raw[1][0], raw[2][1] - raw[1][1]), [a, b, c, d] = first ? raw : [...raw.slice(1), raw[0]];
     const [m, n] = [mid(a, d), mid(b, c)], half = Math.hypot(a[0] - d[0], a[1] - d[1]) / 2;
-    if (!add(m, n, half)) askew.push([m, n, half]);
+    // Tracks bend along a very long one: cut back piece by piece, or the narrowest spot would take a metre from all of it
+    const long = Math.hypot(n[0] - m[0], n[1] - m[1]), parts = long > 240 ? Math.ceil(long / 70) : 1, at = (k: number): Pt => [m[0] + ((n[0] - m[0]) * k) / parts, m[1] + ((n[1] - m[1]) * k) / parts];
+    for (let k = 0; k < parts; k++) if (!add(at(k), at(k + 1), half)) askew.push([at(k), at(k + 1), half]);
   }
   // Mapped a little askew between its tracks: laid parallel to them, in the middle of what is free at either end
   for (const [m, n, half] of askew) {

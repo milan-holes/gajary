@@ -14,7 +14,9 @@ export const RIVER = 'Morava';
 export const DANUBE = 'Dunaj';
 /** Its arm through Vrakuňa, some 25 m wide. */
 export const LITTLE_DANUBE = 'Malý Dunaj';
-const FLOWING: ReadonlySet<string> = new Set([RIVER, DANUBE, LITTLE_DANUBE]);
+/** The course for wild water at the dam of Čunovo: it runs downhill with the ground instead of lying level. */
+export const WILD_WATER = 'Areál vodných športov';
+const FLOWING: ReadonlySet<string> = new Set([RIVER, DANUBE, LITTLE_DANUBE, WILD_WATER]);
 /** Square metres from which on scripts/build_terrain.py levels a water. */
 const BROAD = 150_000;
 /** From this depth on the feet leave the ground. */
@@ -58,8 +60,8 @@ export class Lakes {
         }
       }
     }
-    if (map.terrain?.river) for (const w of this.waters) if (Math.abs(w.pts.reduce((n, [x, z], i) => { const [u, v] = w.pts[(i + 1) % w.pts.length]; return n + x * v - u * z; }, 0)) / 2 > BROAD) this.broad.add(w);
-    const danube = this.waters.filter((w) => w.name !== RIVER ? FLOWING.has(w.name) : map.terrain?.river !== undefined);
+    if (map.terrain?.river) for (const w of this.waters) if (w.level !== undefined || Math.abs(w.pts.reduce((n, [x, z], i) => { const [u, v] = w.pts[(i + 1) % w.pts.length]; return n + x * v - u * z; }, 0)) / 2 > BROAD) this.broad.add(w);
+    const danube = this.waters.filter((w) => w.name !== RIVER ? FLOWING.has(w.name) || w.level !== undefined : map.terrain?.river !== undefined);
     this.bridges = danube.length ? map.roads.filter((r) => r.bridge && r.pts.some(([x, z], i) => { const [u, v] = r.pts[Math.max(0, i - 1)]; return danube.some((w) => pointInPolygon(x, z, w.pts) || pointInPolygon((x + u) / 2, (z + v) / 2, w.pts)); })) : [];
     for (const w of this.waters) for (const ring of [w.pts, ...(w.holes ?? [])]) ring.forEach((a, i) => {
       const b = ring[(i + 1) % ring.length];
@@ -73,6 +75,11 @@ export class Lakes {
   /** The middle line of a river whose banks are mapped too: no canal of its own. */
   public broadly(w: GajaryMapData['waterways'][number]): boolean {
     return w.name !== RIVER && FLOWING.has(w.name) && this.waters.some((a) => a.name === w.name);
+  }
+
+  /** Lies level whatever the ground does; all the other waters follow it. */
+  public level(w: AreaData): boolean {
+    return this.broad.has(w) || (FLOWING.has(w.name) && w.name !== WILD_WATER);
   }
 
   /** A pond, not part of the river or of a canal. A lake as broad as the Danube has the level of its own that build_terrain.py gives it, and does not freeze (guess). */
@@ -102,7 +109,7 @@ export class Lakes {
     if (this.bridged(x, z)) return 0;
     const water = this.under(x, z);
     if (water && this.frozen && this.still(water)) return 0;
-    return water ? Math.min(FLOWING.has(water.name) ? 3.2 : 1.6, 0.12 + this.toShore(x, z) * 0.6) : this.inCanal(x, z);
+    return water ? Math.min(water.name !== WILD_WATER && (FLOWING.has(water.name) || water.level !== undefined) ? 3.2 : 1.6, 0.12 + this.toShore(x, z) * 0.6) : this.inCanal(x, z);
   }
 
   /** On a bridge over one of the rivers. */

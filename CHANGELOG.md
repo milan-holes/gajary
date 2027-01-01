@@ -149,6 +149,9 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - New borough Vajnory: the folk house with its open hearth and painted ornament, goose with lokše, trampolines at Hangair, kites on the old airfield and a brass band under the lime trees.
 - Bratislava has two more boroughs: Vrakuňa with its forest park, lookout tower, hanging bridge and the weir on the Little Danube, and Podunajské Biskupice with the Museum of Trade, its brewery and a goulash contest on Trinity Square.
 - The train to Dunajská Streda runs from Nové Mesto through Vrakuňa to Podunajské Biskupice, and bus 67 goes from Trnávka all the way to Ovčiarska.
+- Bratislava is complete. The last three boroughs are Jarovce, Rusovce and Čunovo: a manor under scaffolding, Roman Gerulata, houseboats on the Danube, the dam, the gallery Danubiana and the wild water centre.
+- Put on a Krampus fur in Jarovce, dance in the circle in the SĽUK hall in Rusovce, ride the rapids on a raft, try the dirt track, play paintball and stir the fish soup at the feast of Čunovo.
+- A train runs from Petržalka to Rusovce, and buses 90 and 91 go all the way to Čunovo and the Danubiana.
 
 ### Fixed and improved
 
@@ -203,6 +206,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Islands in lakes and in the Danube are no longer under water.
 - Large halls are no longer drawn twice over each other, so their roofs do not flicker.
 - Long writing on small boards can be read.
+- Canals and streams in the boroughs by the Danube are no longer buried under grass.
 
 ## 1.1.0 (2026-12-25)
 

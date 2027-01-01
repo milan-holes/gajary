@@ -25,7 +25,15 @@ export const petrzalka: Town = {
   clinic: { x: 14195, z: 40727, yaw: 0 }, bench: { x: 13612, z: 37108 },
   hubs: [{ x: 13608, z: 37112 }, { x: 12915, z: 38425 }, { x: 13770, z: 40080 }, { x: 13512, z: 39068 }, { x: 13600, z: 39300 }, { x: 13791, z: 39562 }],
   busy: ['Einsteinova', 'Rusovská cesta', 'Panónska cesta', 'Jantárová cesta', 'Romanova', 'Kutlíkova', 'Námestie hraničiarov', 'Dolnozemská cesta', 'Bratská'], cars: 20, main: 'Rusovská cesta',
-  links: [{ to: 'stare-mesto', x: 13328, z: 36573, km: 0.5 }, { to: 'stare-mesto', x: 15073, z: 36573, km: 0.5 }, { to: 'ruzinov', x: 16091, z: 36770, km: 0.4, within: 14 }],
+  links: [{ to: 'stare-mesto', x: 13328, z: 36573, km: 0.5 }, { to: 'stare-mesto', x: 15073, z: 36573, km: 0.5 }, { to: 'ruzinov', x: 16091, z: 36770, km: 0.4, within: 14 }, { to: 'jarovce', x: 14620, z: 41800, km: 0.3, within: 14 }, { to: 'jarovce', x: 12908, z: 41800, km: 0.3, within: 20 }],
+  // Trains to Rusovce and Hungary stop here. The one towards Nové Mesto only passes: between the two maps lies a stretch over the Danube that neither has
+  rail: {
+    station: 'Bratislava-Petržalka',
+    ways: [
+      { to: 'Rusovce', town: 'rusovce', km: 10, platform: [12914, 38444], via: [[16160, 36707], [12909, 38441], [13213, 41860]] },
+      { to: 'Bratislava-Nové Mesto', platform: [12971, 38429], via: [[13213, 41860], [12969, 38432], [16160, 36698]] },
+    ],
+  },
   zones: [{ id: 'omv', kind: 'fuel', name: 'OMV — natankovať (€20, opraví aj auto)', en: 'OMV — fill up (€20, mends the car too)', x: 13648, z: 37350 }],
   places: PETRZALKA,
   landmarks: {},

@@ -24,7 +24,7 @@ export class Land {
   private readonly uniforms: { uLand: { value: THREE.DataTexture }; uLandAt: { value: THREE.Vector4 } };
   private readonly size: [number, number];
 
-  constructor(private readonly data: TerrainData, levels: Level[] = [], decks: Deck[] = []) {
+  constructor(private readonly data: TerrainData, levels: Level[] = [], decks: Deck[] = [], private readonly beds: number[] = []) {
     const { nx, nz, h } = data;
     this.size = [nx, nz];
     this.heights = Float32Array.from(h, (v) => v / 100);
@@ -38,12 +38,13 @@ export class Land {
     this.uniforms = { uLand: { value: tex }, uLandAt: { value: new THREE.Vector4(data.x0, data.z0, 1 / data.step, 0) } };
   }
 
-  /** Level inside the circle, running out softly around it. */
+  /** Level inside the circle, running out softly around it. The bed of a water with a level of its own (`beds`) stays where it is: a gallery on a tongue of land does not fill the water around it. */
   private flatten({ x, z, r, soft = 30, y }: Level): void {
     const { x0, z0, step } = this.data, [nx, nz] = this.size, flat = r + step * 1.5, all = flat + soft, to = y ?? this.at(x, z);
     for (let i = Math.max(0, Math.floor((x - all - x0) / step)); i <= Math.min(nx - 1, Math.ceil((x + all - x0) / step)); i++) {
       for (let j = Math.max(0, Math.floor((z - all - z0) / step)); j <= Math.min(nz - 1, Math.ceil((z + all - z0) / step)); j++) {
         const d = Math.hypot(x0 + i * step - x, z0 + j * step - z), k = d <= flat ? 1 : d >= all ? 0 : 1 - THREE.MathUtils.smoothstep(d, flat, all), n = j * nx + i;
+        if (this.beds.some((bed) => Math.abs(this.data.h[n] / 100 - bed) < 0.02)) continue;
         this.heights[n] += (to - this.heights[n]) * k;
       }
     }

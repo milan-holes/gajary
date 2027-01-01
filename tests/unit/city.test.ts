@@ -44,6 +44,8 @@ describe('hills', () => {
     d.h[3 * d.nx + 3] = 200;
     expect(new Land(d).at(130, 230)).toBeCloseTo(2, 1);
     expect(new Land(d, [{ x: 130, z: 230, r: 5, y: 7 }]).at(133, 228)).toBeCloseTo(7, 1);
+    // The bed of a water is no building ground
+    expect(new Land(d, [{ x: 130, z: 230, r: 5, y: 7 }], [], [2]).at(130, 230)).toBeCloseTo(2, 1);
     expect(new Land(d, [], [{ pts: [[101, 230], [159, 230]], half: 4 }]).at(130, 230)).toBeCloseTo(10, 1);
   });
 
@@ -88,7 +90,7 @@ describe('from city to city', () => {
   it('the list has every place once, and the boroughs of Bratislava together', () => {
     const all = groups();
     expect(all.flatMap((g) => g.towns.map((t) => t.id)).sort()).toEqual(Object.keys(TOWNS).sort());
-    expect(all.find((g) => g.city === 'Bratislava')!.towns.map((t) => t.id)).toEqual(['zahorska-bystrica', 'lamac', 'devinska-nova-ves', 'devin', 'karlova-ves', 'koliba', 'nove-mesto', 'ruzinov', 'trnavka', 'raca', 'vajnory', 'vrakuna', 'podunajske-biskupice', 'stare-mesto', 'petrzalka']);
+    expect(all.find((g) => g.city === 'Bratislava')!.towns.map((t) => t.id)).toEqual(['zahorska-bystrica', 'lamac', 'devinska-nova-ves', 'devin', 'karlova-ves', 'koliba', 'nove-mesto', 'ruzinov', 'trnavka', 'raca', 'vajnory', 'vrakuna', 'podunajske-biskupice', 'stare-mesto', 'petrzalka', 'jarovce', 'rusovce', 'cunovo']);
     for (const t of Object.values(TOWNS)) for (const o of Object.values(TOWNS)) if (t !== o) expect(distance(t.id, o.id), `${t.id} → ${o.id}`).toBeGreaterThan(0);
   });
 
@@ -99,8 +101,8 @@ describe('from city to city', () => {
     expect(unpack('stare-mesto', store)).toEqual(trip);
   });
 
-  it('trains link Malacky and the main station, in both directions, Lamač with both, and the two halves of Nové Mesto with the main station', async () => {
-    for (const [id, other, km] of [['malacky', 'stare-mesto', 35], ['stare-mesto', 'malacky', 35], ['lamac', 'malacky', 28], ['koliba', 'raca', 5], ['raca', 'stare-mesto', 10], ['devinska-nova-ves', 'malacky', 23], ['devinska-nova-ves', 'stare-mesto', 13], ['lamac', 'stare-mesto', 8], ['stare-mesto', 'koliba', 5], ['koliba', 'stare-mesto', 5], ['nove-mesto', 'stare-mesto', 7], ['nove-mesto', 'vrakuna', 6], ['vrakuna', 'stare-mesto', 13], ['vrakuna', 'podunajske-biskupice', 2], ['podunajske-biskupice', 'stare-mesto', 15]] as [TownId, TownId, number][]) {
+  it('trains link Malacky and the main station, in both directions, Lamač with both, and the two halves of Nové Mesto with the main station, and Petržalka with Rusovce', async () => {
+    for (const [id, other, km] of [['malacky', 'stare-mesto', 35], ['stare-mesto', 'malacky', 35], ['lamac', 'malacky', 28], ['koliba', 'raca', 5], ['raca', 'stare-mesto', 10], ['devinska-nova-ves', 'malacky', 23], ['devinska-nova-ves', 'stare-mesto', 13], ['lamac', 'stare-mesto', 8], ['stare-mesto', 'koliba', 5], ['koliba', 'stare-mesto', 5], ['nove-mesto', 'stare-mesto', 7], ['nove-mesto', 'vrakuna', 6], ['vrakuna', 'stare-mesto', 13], ['vrakuna', 'podunajske-biskupice', 2], ['podunajske-biskupice', 'stare-mesto', 15], ['petrzalka', 'rusovce', 10], ['rusovce', 'petrzalka', 10]] as [TownId, TownId, number][]) {
       const w = await place(id), away: string[] = [], t = new Trains(w, { hit: nothing, horn: nothing, clack: nothing, chime: nothing, edge: nothing, away: (to, km) => away.push(`${to} ${km}`) });
       expect(t.tracks).toHaveLength(2);
       for (const k of t.tracks) {
@@ -121,7 +123,7 @@ describe('from city to city', () => {
       expect(w.onDeck(out.x, out.z), `platform in ${id}`).toBe(true);
       // And back with the next one on the other track
       expect(wait(() => t.list.some((q) => q.wait > 0 && t.tracks[q.track].town === other))).toBe(true);
-      const train = t.list.find((q) => q.wait > 0 && t.tracks[q.track].town === other)!, car = train.cars[1], door = [1, -1].map((s) => ({ x: car.x + Math.cos(car.yaw) * 2.3 * s, z: car.z - Math.sin(car.yaw) * 2.3 * s })).find((p) => w.onDeck(p.x, p.z))!;
+      const train = t.list.find((q) => q.wait > 0 && t.tracks[q.track].town === other)!, car = train.cars[1], door = [2.3, -2.3, 3, -3].map((s) => ({ x: car.x + Math.cos(car.yaw) * s, z: car.z - Math.sin(car.yaw) * s })).find((p) => w.onDeck(p.x, p.z))!;
       expect(door, id).toBeDefined();
       expect(t.enter(door.x, door.z)).not.toBeNull();
       expect(wait(() => away.length > 0)).toBe(true);
@@ -141,6 +143,21 @@ describe('the single track to Dunajská Streda', () => {
     }
     expect([...ways].sort()).toEqual([0, 1]);
     expect(new Trains(await place('nove-mesto'), host).single).toBe(false);
+  }, 60000);
+});
+
+describe('the dam of Čunovo', () => {
+  it('holds the Danube back: the reservoir lies metres above the arms below, each level, and the wild water runs down between them', async () => {
+    const w = await place('cunovo'), top = (x: number, z: number) => w.land!.at(x, z) + w.mapData.terrain!.low;
+    // Published: reservoir 131.1 m, at least 5.1 m above the Mošon arm
+    for (const [x, z] of [[22650, 48080], [22560, 48000], [22400, 48100]]) expect(top(x, z), `reservoir at ${x},${z}`).toBeCloseTo(131.1, 1);
+    for (const [x, z] of [[22400, 48800], [22340, 48740]]) expect(top(x, z), `below the dam at ${x},${z}`).toBeLessThan(126.01);
+    for (const [x, z] of [[22650, 48080], [22400, 48800]]) expect(w.lakes.depth(x, z)).toBeGreaterThan(1);
+    const wild = w.lakes.waters.find((q) => q.name === 'Areál vodných športov')!;
+    expect(w.lakes.level(wild)).toBe(false);
+    expect(w.lakes.still(wild)).toBe(false);
+    const run = wild.pts.map(([x, z]) => top(x, z));
+    expect(Math.max(...run) - Math.min(...run)).toBeGreaterThan(3);
   }, 60000);
 });
 
@@ -165,7 +182,7 @@ describe('towers and what stands at their feet', () => {
   }, 60000);
 
   it('nothing as broad as a shopping centre is as high as a tower', async () => {
-    for (const id of ['stare-mesto', 'petrzalka', 'karlova-ves', 'koliba', 'nove-mesto', 'lamac', 'ruzinov', 'trnavka', 'raca', 'vajnory', 'vrakuna', 'podunajske-biskupice', 'devin', 'devinska-nova-ves'] as TownId[]) {
+    for (const id of ['stare-mesto', 'petrzalka', 'karlova-ves', 'koliba', 'nove-mesto', 'lamac', 'ruzinov', 'trnavka', 'raca', 'vajnory', 'vrakuna', 'podunajske-biskupice', 'devin', 'devinska-nova-ves', 'jarovce', 'rusovce', 'cunovo'] as TownId[]) {
       const wrong = (await place(id)).mapData.buildings.filter((b) => b.area > 5000 && b.h > 45 && !(b.id in TOWNS[id].landmarks));
       expect(wrong.map((b) => b.id), id).toEqual([]);
     }

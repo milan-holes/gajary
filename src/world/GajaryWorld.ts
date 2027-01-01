@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { ColliderBox, GajaryMapData, PoiData, RoadData } from '../types';
+import type { ColliderBox, GajaryMapData, PoiData, RoadData, AreaData } from '../types';
 import type { TextureBundle, WallStyle } from '../textures';
 import type { Feast } from '../gameplay/Calendar';
 import { LAND, Land, levelsOf, slopeOf } from './Land';
@@ -200,7 +200,7 @@ export class GajaryWorld {
     this.hills = new Relief([...(mapData.morava ? [...leveeRidges(mapData.morava), ...trackRidges()] : []), ...(mapData.range ? rangeRidges() : []), ...this.flyovers.map((f) => f.ridge)]);
     this.lakes = new Lakes(mapData, (x, z, beside) => this.index.nearestRoad(x, z, 12, () => true, beside) !== null);
     const { terrain } = mapData, rooms = new Set(Object.values(this.town.places?.rooms ?? {}).map((r) => r.b));
-    this.land = terrain ? new Land(terrain, levelsOf(mapData, this.town, rooms, this.lakes), this.lakes.bridges.map((r) => ({ pts: r.pts, half: r.width / 2 }))) : null;
+    this.land = terrain ? new Land(terrain, levelsOf(mapData, this.town, rooms, this.lakes), this.lakes.bridges.map((r) => ({ pts: r.pts, half: r.width / 2 })), [...new Set(this.lakes.waters.filter((w) => this.lakes.level(w)).map((w) => w.level === undefined ? terrain.river ?? NaN : w.level - terrain.low))]) : null;
     this.slope = this.land ? slopeOf(this.land, this.index) : null;
     this.riverWater = this.land?.river ? waterMaterial(this.land.river) : this.water;
     this.drivableRoads = mapData.roads.filter((r) => r.drivable && r.pts.length >= 2);
@@ -720,7 +720,14 @@ export class GajaryWorld {
     ponds.matrixAutoUpdate = false;
     this.group.add(ponds);
     this.ponds = ponds;
-    const water = [waterSheet(this.lakes.waters.filter((a) => !this.lakes.still(a)), WATER_LEVEL)];
+    // What lies level has a sheet of its own; canals and wild water run with the ground
+    const river = this.land?.river ?? 0, low = this.mapData.terrain?.low ?? 0;
+    const broad = this.lakes.waters.filter((a) => !this.lakes.still(a) && this.lakes.level(a)), water = [waterSheet(this.lakes.waters.filter((a) => !this.lakes.still(a) && !this.lakes.level(a)), WATER_LEVEL)];
+    const lift = (a: AreaData) => WATER_LEVEL + (a.level === undefined ? 0 : a.level - low - river);
+    const flow = new THREE.Mesh(mergeGeometries([...new Set(broad.map(lift))].map((y) => waterSheet(broad.filter((a) => lift(a) === y), y)).concat(waterSheet([], 0)), false), this.riverWater);
+    flow.userData.live = true;
+    flow.matrixAutoUpdate = false;
+    this.group.add(flow);
     for (const w of this.mapData.waterways) {
       if (this.lakes.broadly(w)) continue;
       const ribbon = this.buildRibbonGeometry(w.pts, 3.2, 0.08);
@@ -732,7 +739,7 @@ export class GajaryWorld {
       flat.deleteAttribute('normal');
       water.push(flat);
     }
-    const sheet = new THREE.Mesh(mergeGeometries(water, false), this.riverWater);
+    const sheet = new THREE.Mesh(mergeGeometries(water, false), this.water);
     sheet.userData.live = true;
     sheet.matrixAutoUpdate = false;
     this.group.add(sheet);
