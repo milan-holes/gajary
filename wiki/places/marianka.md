@@ -8,7 +8,7 @@ tracks: [src/towns/marianka.ts, src/world/places/Marianka.ts, src/world/landmark
 
 # Marianka
 
-Village of about 2,400 people in a valley of the Little Carpathians ([Wikipedia](https://en.wikipedia.org/wiki/Marianka)). Since 2027-01-01 its road leads on to [Staré Mesto](stare-mesto.md), 9 km away. Its map takes in the northern edge of Záhorská Bystrica, a borough of [Bratislava](../guides/bratislava.md). Outlines, heights and plots are [measured](../data/other-places.md); **the ground is flat in the game**, and no picture from the street was looked at, as in [Stupava](stupava.md).
+Village of about 2,400 people in a valley of the Little Carpathians ([Wikipedia](https://en.wikipedia.org/wiki/Marianka)). Since 2027-01-01 its road leads on to [Záhorská Bystrica](zahorska-bystrica.md). Its map takes in the northern edge of Záhorská Bystrica, a borough of [Bratislava](../guides/bratislava.md). Outlines, heights and plots are [measured](../data/other-places.md); **the ground is flat in the game**, and no picture from the street was looked at, as in [Stupava](stupava.md).
 
 ## What one can enter or do
 

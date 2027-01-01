@@ -2,13 +2,13 @@
 title: "Overview"
 type: overview
 summary: "What the game is, how the parts fit together, and which page to open for which task."
-updated: 2026-12-30
+updated: 2027-01-01
 tracks: [package.json]
 ---
 
 # Overview
 
-GTA: Gajary is a browser game in the style of GTA, set in the real village of Gajary (district Malacky, Slovakia), and since 2026-12-31 also in [Kostolište, Jakubov and Malacky](architecture/places-and-travel.md), since 2027-01-01 in [Stupava](places/stupava.md) and [Marianka](places/marianka.md) and two boroughs of Bratislava, [Staré Mesto](places/stare-mesto.md) and [Petržalka](places/petrzalka.md). The aim is
+GTA: Gajary is a browser game in the style of GTA, set in the real village of Gajary (district Malacky, Slovakia), and since 2026-12-31 also in [Kostolište, Jakubov and Malacky](architecture/places-and-travel.md), since 2027-01-01 in [Stupava](places/stupava.md) and [Marianka](places/marianka.md) and six boroughs of Bratislava, [Záhorská Bystrica](places/zahorska-bystrica.md), [Lamač with Dúbravka](places/lamac.md) and [Karlova Ves](places/karlova-ves.md), [Staré Mesto](places/stare-mesto.md) and [Petržalka](places/petrzalka.md). The aim is
 a 1:1 copy of the village. The player walks, takes cars, motorbikes and bicycles, rides bus 260, plays missions, plays a football
 match, a drinking contest and a tractor race, can quarrel with people, and can enter the church, shops, pubs and other [buildings](places/enterable-buildings.md), and buy a [house](places/home-market-fields.md).
 

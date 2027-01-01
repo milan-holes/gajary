@@ -26,7 +26,7 @@ Walking, driving, walls, rooms and people are reckoned on a plain, as in Gajary.
 
 ## The other bank
 
-`build_place.py beyond <id>`, run after `map`, puts the tall houses of the neighbouring borough into the map as plain boxes (564 and 1,357). `Skyline` draws them instanced, together with the houses of the own map too far away to be loaded. That is why one sees Petržalka from the castle although its map is not in memory.
+`build_place.py beyond <id>`, run after `map`, puts the tall houses of the neighbouring borough into the map as plain boxes (between 183 and 1,357). `Skyline` draws them instanced, together with the houses of the own map too far away to be loaded. That is why one sees Petržalka from the castle although its map is not in memory.
 
 ## Time to load
 

@@ -30,7 +30,7 @@ Main station with tickets, buffet and a board full of delays; Slovak Pub with du
 ## Getting there
 
 - **Train** from [Malacky](malacky.md) to Bratislava hl. st. ([Railway](../architecture/railway.md)).
-- **Road** from [Marianka](marianka.md): 9 km are skipped, because Záhorská Bystrica and Lamač are not built.
+- **Road** from [Karlova Ves](karlova-ves.md), along the embankment or down Brnianska, and bus 37.
 - **[Petržalka](petrzalka.md)** over the SNP and Apollo bridges, on foot too, and on bus 93.
 - **List of places** (F2), see [travel](../architecture/places-and-travel.md).
 

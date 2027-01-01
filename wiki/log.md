@@ -254,3 +254,7 @@ Fifth and sixth place, with rooms, outdoor places, lines 299 and 216. Ground fla
 ## [2027-01-01] code | Bratislava: Staré Mesto and Petržalka
 
 First two boroughs, one map each; hills drawn in the vertex shader; far houses of the neighbour; train from Malacky to the main station; list of places on F2. Pictures on the graphics card of Staré Mesto 673 to 254 MB, start 21.8 to 14.0 s headless. Found by the browser test: an arriving train was taken for a car leaving for Marianka.
+
+## [2027-01-01] code | Záhorská Bystrica, Lamač with Dúbravka, Karlova Ves
+
+Three more maps close the gap between Marianka and Staré Mesto: bus 37 over four maps, trains from Lamač, three churches, pubs and errands. Links got a radius of their own (within), ways of trains the stations they pass (past). The pub U Paviána could not be separated from its row in the lidar; Eagle's Pub took its place.
