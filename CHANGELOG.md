@@ -158,6 +158,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - You steer the raft in Čunovo yourself now: go through the gates, paddle, hold back and keep off the boulders, or your crew ends up in the water.
 - More trains: from Petržalka over the Danube to Nové Mesto and back, from the main station to Nové Mesto, and from Vinohrady to Vajnory.
 - Motorways, streets, trams and footbridges pass over each other at last: in Bratislava and Malacky you can go over a bridge or under it, by car, bus, tram or on foot. From the SNP bridge you look down on the Danube, and a boat passes beneath.
+- Bratislava looks more like itself: office towers are made of glass, prefabricated blocks have loggias, old houses the right number of floors, the main station is a low hall and the Leberfinger inn has one floor under a red roof.
 
 ### Fixed and improved
 

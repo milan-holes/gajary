@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { BuildingData } from '../types';
 import type { WallStyle } from '../textures';
-import { MeshBucket, addBuilding, plateOf, type HouseFront } from './Footprint';
+import { MeshBucket, addBuilding, plateOf, wallBuckets, type HouseFront } from './Footprint';
 import { buildPlotFenceMeshes, type FenceMaterials, type PlannedFence } from './PlotFences';
 import { Kit } from './Kit';
 import { detailHouses } from './HouseDetails';
@@ -228,10 +228,7 @@ export class RegionStreamer {
 
     if (cell.buildings.length) {
       const buckets = {
-        walls: {
-          doubleWhite: new MeshBucket(), doubleBrown: new MeshBucket(), wideWhite: new MeshBucket(), wideBrown: new MeshBucket(),
-          raisedWhite: new MeshBucket(), raisedBrown: new MeshBucket(), civic: new MeshBucket(),
-        },
+        walls: wallBuckets(),
         plain: new MeshBucket(),
         roof: new MeshBucket(),
         flatRoof: new MeshBucket(),

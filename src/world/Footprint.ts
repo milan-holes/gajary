@@ -510,7 +510,14 @@ export function floorPlan(b: Pick<BuildingData, 'h' | 'kind' | 'storeys' | 'faca
 const WINDOW_AT: Record<WallStyle, [number, number]> = {
   doubleWhite: [0.37, 0.379], doubleBrown: [0.34, 0.371], wideWhite: [0.62, 0.371], wideBrown: [0.59, 0.379],
   raisedWhite: [0.58, 0.473], raisedBrown: [0.58, 0.473], civic: [0.4, 0.4],
+  glass: [0.96, 0.24], grid: [0.72, 0.16], bands: [0.97, 0.38], loggia: [0.55, 0.33],
 };
+/** Bays one picture of a wall is wide. */
+const WIDE_TILE: Partial<Record<WallStyle, number>> = { loggia: 3 };
+/** Pictures without a plinth in their foot. */
+const TOWN_WALLS: ReadonlySet<WallStyle> = new Set<WallStyle>(['glass', 'grid', 'bands', 'loggia']);
+/** An empty mesh for every kind of wall. */
+export const wallBuckets = (): Record<WallStyle, MeshBucket> => Object.fromEntries(Object.keys(WINDOW_AT).map((k) => [k, new MeshBucket()])) as Record<WallStyle, MeshBucket>;
 
 export const WINDOW_BAY = 3.1;
 
@@ -540,7 +547,13 @@ const GLASS = tone(0x54636f);
 
 /** Homes built from the sixties on have wide windows with shutter boxes; the older row houses do not. */
 function wallStyle(b: BuildingData): WallStyle {
-  if (b.kind !== 'house') return b.kind === 'apartments' || b.kind === 'clinic' ? 'wideWhite' : 'civic';
+  if (b.kind !== 'house') {
+    if (b.facade) return b.facade;
+    if (b.kind !== 'apartments') return b.kind === 'clinic' ? 'wideWhite' : 'civic';
+    // Seen in Street View: prefabricated blocks have low floors and loggias, town houses from before the war tall floors and narrow windows
+    const { storeys, tile } = floorPlan(b);
+    return tile > 3.8 ? 'doubleWhite' : storeys >= 5 ? 'loggia' : 'wideWhite';
+  }
   if (b.facade) return b.facade;
   if (b.street === '1. mája' && b.h >= 3.8 && b.h < 5.6) return b.id % 5 >= 3 ? 'raisedBrown' : 'raisedWhite';
   const newer = b.street === '1. mája' || b.h >= 5.5 || b.roof === 'hip' || b.roof === 'flat' || b.id % 7 === 0;
@@ -676,7 +689,7 @@ export function addBuilding(
   const roof = new THREE.Color(b.roofColor);
   const hasWindows = (!ownFront || modelled !== null) && b.kind !== 'shed' && b.kind !== 'bastion' && b.kind !== 'industrial';
   const { storeys, foot: sill, tile, head } = floorPlan(b);
-  const windowed = out.walls[wallStyle(b)];
+  const style = wallStyle(b);
   let door = ownFront || b.door === 0 || b.blank === 'all' || b.kind === 'shed' || b.kind === 'industrial' || b.kind === 'bastion';
   /** Wall of the map data a piece belongs to. */
   const sourceOf = (i: number): number => (signed > 0 ? (2 * pts.length - 2 - pieces[i].side) % pts.length : pieces[i].side);
@@ -779,7 +792,10 @@ export function addBuilding(
     }
     const report = facing && !party && !ownFront && b.blank !== 'all' && b.kind === 'house' && toRoad < 24 && len > 4 && b.h > 2.3;
     if (open) {
-      const bays = b.kind !== 'house' ? Math.max(1, Math.round(len / WINDOW_BAY)) : (facing && b.bays) || (side === 'street' || facing ? frontBays(len) : Math.max(1, Math.round(len / 4.4)));
+      const few = Math.max(1, Math.round(len / WINDOW_BAY));
+      // The narrow ends of a block have windows only
+      const skin = style === 'loggia' && few < 5 ? 'wideWhite' : style, windowed = out.walls[skin], wide = WIDE_TILE[skin] ?? 1, town = TOWN_WALLS.has(skin);
+      const bays = b.kind !== 'house' ? Math.round(few / wide) * wide : (facing && b.bays) || (side === 'street' || facing ? frontBays(len) : Math.max(1, Math.round(len / 4.4)));
       const foot = b.base && storeys > 1 ? new THREE.Color(b.base) : wall;
       // Only the ground floor shows the plinth strip painted in the bottom of the tile.
       const raised = sill > 0.05;
@@ -802,10 +818,10 @@ export function addBuilding(
         const at = (l: number, y: number) => [x1 + ((x2 - x1) * l) / len, y, z1 + ((z2 - z1) * l) / len];
         bucket.quad(at(l0, y0), at(l1, y0), at(l1, y1), at(l0, y1), u, v0, 1, colour, u0);
       };
-      const [part] = WINDOW_AT[wallStyle(b)];
+      const [part] = WINDOW_AT[skin];
       let low: [number, number][] = Array.from({ length: bays }, (_, k) => [((k + 0.5) / bays - 0.5) * len, part * glazed]);
       for (let s = 0; s < storeys; s++) {
-        const [y0, y1, v0, colour] = [sill + tile * s, sill + tile * (s + 1), s || raised ? 0.14 : 0, s ? wall : foot];
+        const [y0, y1, v0, colour] = [sill + tile * s, sill + tile * (s + 1), town ? 0 : s || raised ? 0.14 : 0, s ? wall : foot];
         const u0 = (b.id * 7 + i * 31 + s * 57) % 400;
         if (!s && closed.length) {
           // Windows only in what the gates and doors leave of the wall
@@ -819,14 +835,14 @@ export function addBuilding(
             const step = wide / n, tileWide = Math.min(step, WINDOW_BAY), gap = (step - tileWide) / 2;
             for (let k = 0; k < n; k++) {
               const at = from + k * step;
-              strip(at + gap, at + step - gap, y0, y1, windowed, 1, v0, u0 + k, colour);
+              strip(at + gap, at + step - gap, y0, y1, windowed, 1 / wide, v0, u0 + (k % wide) / wide, colour);
               if (gap > 0.02) for (const l of [at, at + step - gap]) strip(l, l + gap, y0, y1, out.plain, gap / WINDOW_BAY, v0, 0, colour);
               low.push([at + step / 2 - len / 2, part * tileWide]);
             }
           }
           continue;
         }
-        if (pitch - glazed < 0.05) { strip(0, len, y0, y1, windowed, bays, v0, u0, colour); continue; }
+        if (pitch - glazed < 0.05) { strip(0, len, y0, y1, windowed, bays / wide, v0, u0, colour); continue; }
         const rest = (pitch - glazed) / 2;
         for (let k = 0; k < bays; k++) strip(k * pitch + rest, (k + 1) * pitch - rest, y0, y1, windowed, 1, v0, u0 + k, colour);
         for (let k = 0; k <= bays; k++) {

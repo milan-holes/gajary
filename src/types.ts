@@ -69,7 +69,7 @@ export interface BuildingData {
   wings?: number[][];
   /** Observed roof rise/run ratio, before the roof-type adjustment. */
   roofSlope?: number;
-  facade?: 'raisedWhite' | 'raisedBrown' | 'wideWhite' | 'wideBrown';
+  facade?: 'raisedWhite' | 'raisedBrown' | 'wideWhite' | 'wideBrown' | 'glass' | 'grid' | 'bands' | 'loggia';
   /** A roof window in its own little gable on the street side, seen in Street View. */
   dormer?: 1;
   /** 0 = a street photo shows no door on the street side, 1 = it shows one. Without it the door is on the yard side, unless the house has none. */
@@ -100,7 +100,7 @@ export interface BuildingData {
   balcony?: 1;
   /** Number of roof windows a street photo shows on the street side. */
   skylight?: number;
-  /** Floors counted in a street photo; else taken from the wall height. */
+  /** Floors counted in a street photo or by OpenStreetMap, or estimated from others like it (`scripts/place_looks.py`); else taken from the wall height. */
   storeys?: number;
   /** Roof colour sampled from aerial imagery. */
   roofColor: string;

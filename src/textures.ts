@@ -18,7 +18,9 @@ function toTexture(c: HTMLCanvasElement, repeatX = 1, repeatY = 1, srgb = true):
   return tex;
 }
 
-export type WallStyle = 'doubleWhite' | 'doubleBrown' | 'wideWhite' | 'wideBrown' | 'raisedWhite' | 'raisedBrown' | 'civic';
+export type WallStyle = 'doubleWhite' | 'doubleBrown' | 'wideWhite' | 'wideBrown' | 'raisedWhite' | 'raisedBrown' | 'civic' | TownWall;
+/** Walls of towns: curtain walls, large panes in a frame, ribbons of windows, and prefabricated blocks with a loggia in every third bay. */
+export type TownWall = 'glass' | 'grid' | 'bands' | 'loggia';
 
 export interface TextureBundle {
   asphaltSide: THREE.CanvasTexture;
@@ -323,7 +325,89 @@ export function createTextureBundle(): TextureBundle {
     ctx.fillRect(x0 - 10, top + h + 11, w + 20, 5);
     return { map: toTexture(c), glow: toTexture(cg) };
   };
+  /** One storey, and as many bays as the picture is wide. Proportions after Street View pictures of Bratislava (wiki/sources/street-view.md). */
+  const townWall = (bays: number, paint: (ctx: CanvasRenderingContext2D, g: CanvasRenderingContext2D, pane: (x: number, y: number, w: number, h: number, lit?: boolean) => void) => void) => {
+    const [c, ctx] = makeCanvas(bays * 256, 256);
+    const [cg, g] = makeCanvas(bays * 256, 256);
+    g.fillStyle = '#000000';
+    g.fillRect(0, 0, bays * 256, 256);
+    ctx.fillStyle = '#f4f4f1';
+    ctx.fillRect(0, 0, bays * 256, 256);
+    paint(ctx, g, (x, y, w, h, lit = true) => {
+      const sky = ctx.createLinearGradient(x, y, x + w * 0.5, y + h);
+      sky.addColorStop(0, '#a9b9c4');
+      sky.addColorStop(0.5, '#6d7d89');
+      sky.addColorStop(1, '#4c5962');
+      ctx.fillStyle = sky;
+      ctx.fillRect(x, y, w, h);
+      if (!lit) return;
+      g.fillStyle = '#d9a560';
+      g.fillRect(x + 2, y + 2, w - 4, h - 4);
+    });
+    return { map: toTexture(c), glow: toTexture(cg) };
+  };
   const walls: TextureBundle['walls'] = {
+    // Panes from edge to edge, a darker strip before the ceiling, thin light posts
+    glass: townWall(1, (ctx, g) => {
+      const sky = ctx.createLinearGradient(0, 0, 90, 256);
+      sky.addColorStop(0, '#f2f7fa');
+      sky.addColorStop(0.55, '#c3ced6');
+      sky.addColorStop(1, '#a3b0ba');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = 'rgba(30,42,54,0.42)';
+      ctx.fillRect(0, 196, 256, 60);
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.fillRect(0, 192, 256, 5);
+      for (const x of [0, 128]) { ctx.fillStyle = 'rgba(25,34,44,0.55)'; ctx.fillRect(x, 0, 7, 256); }
+      g.fillStyle = '#b9905c';
+      g.fillRect(10, 10, 114, 176);
+      g.fillRect(138, 10, 114, 176);
+    }),
+    grid: townWall(1, (ctx, g, pane) => {
+      ctx.fillStyle = 'rgba(30,30,32,0.5)';
+      ctx.fillRect(34, 26, 188, 196);
+      pane(42, 36, 84, 178);
+      pane(132, 36, 82, 178);
+      ctx.fillStyle = 'rgba(0,0,0,0.16)';
+      ctx.fillRect(0, 250, 256, 6);
+    }),
+    bands: townWall(1, (ctx, g, pane) => {
+      ctx.fillStyle = 'rgba(30,30,32,0.55)';
+      ctx.fillRect(0, 52, 256, 112);
+      pane(4, 60, 120, 96);
+      pane(132, 60, 120, 96);
+      ctx.fillStyle = 'rgba(0,0,0,0.13)';
+      ctx.fillRect(0, 164, 256, 7);
+      ctx.fillRect(0, 44, 256, 4);
+    }),
+    loggia: townWall(3, (ctx, g, pane) => {
+      // Joints of the panels
+      ctx.fillStyle = 'rgba(70,64,58,0.22)';
+      ctx.fillRect(0, 0, 768, 3);
+      for (const x of [0, 256, 512]) ctx.fillRect(x, 0, 3, 256);
+      for (const x of [58, 570]) {
+        ctx.fillStyle = '#fdfdfb';
+        ctx.fillRect(x - 6, 62, 152, 112);
+        pane(x, 68, 62, 100);
+        pane(x + 68, 68, 72, 100);
+      }
+      // The loggia: a shaded recess with a door and a window behind a parapet
+      ctx.fillStyle = '#8d8b86';
+      ctx.fillRect(270, 14, 216, 232);
+      ctx.fillStyle = 'rgba(25,25,28,0.5)';
+      ctx.fillRect(270, 14, 216, 34);
+      ctx.fillRect(270, 14, 16, 232);
+      pane(300, 54, 52, 160);
+      pane(362, 54, 104, 100);
+      ctx.fillStyle = '#cfccc4';
+      ctx.fillRect(264, 142, 228, 106);
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.fillRect(264, 138, 228, 5);
+      ctx.fillRect(264, 246, 228, 6);
+      g.fillStyle = '#000000';
+      g.fillRect(264, 138, 228, 118);
+    }),
     doubleWhite: makeWall('#f6f6f2', 190, 200, 118, [0.5, 0.5], false),
     doubleBrown: makeWall('#6f4830', 176, 206, 116, [0.5, 0.5], false),
     wideWhite: makeWall('#f6f6f2', 316, 216, 106, [0.3, 0.4, 0.3], true),

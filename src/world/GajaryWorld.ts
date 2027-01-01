@@ -8,7 +8,7 @@ import { SatelliteGround } from './SatelliteGround';
 import { HERO_BUILDING_IDS, OWN_FRONT_IDS, ownFrontOf, buildPhase2HeroLandmarks } from './HeroLandmarks';
 import type { BarberPlan, BarPlan, HomePlan } from './Venues';
 import { Addresses } from './Addresses';
-import { MapIndex, MeshBucket, addBuilding, closestOnSegment, plateOf, pointInPolygon, type HouseFront } from './Footprint';
+import { MapIndex, MeshBucket, addBuilding, closestOnSegment, plateOf, pointInPolygon, wallBuckets, type HouseFront } from './Footprint';
 import { buildBarriers, type AddWall } from './Fences';
 import { addFucoRoofs, ownRoof } from './Fuco';
 import { addSportovaRoofs, buildSportova, ownSaddle } from './Sportova';
@@ -1043,15 +1043,7 @@ export class GajaryWorld {
     const mat = (map: THREE.Texture | null) =>
       new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide });
     const sharedMats: SharedBuildingMaterials = {
-      walls: {
-        doubleWhite: this.litWall(t.walls.doubleWhite),
-        doubleBrown: this.litWall(t.walls.doubleBrown),
-        wideWhite: this.litWall(t.walls.wideWhite),
-        wideBrown: this.litWall(t.walls.wideBrown),
-        raisedWhite: this.litWall(t.walls.raisedWhite),
-        raisedBrown: this.litWall(t.walls.raisedBrown),
-        civic: this.litWall(t.walls.civic),
-      },
+      walls: Object.fromEntries(Object.entries(t.walls).map(([k, w]) => [k, this.litWall(w)])) as SharedBuildingMaterials['walls'],
       plain: mat(t.wallPlain),
       roof: mat(t.roofTiles),
       flatRoof: mat(t.roofFelt),
@@ -1095,10 +1087,7 @@ export class GajaryWorld {
     }
 
     const buckets = {
-      walls: {
-        doubleWhite: new MeshBucket(), doubleBrown: new MeshBucket(), wideWhite: new MeshBucket(), wideBrown: new MeshBucket(),
-        raisedWhite: new MeshBucket(), raisedBrown: new MeshBucket(), civic: new MeshBucket(),
-      },
+      walls: wallBuckets(),
       plain: new MeshBucket(),
       roof: new MeshBucket(),
       flatRoof: new MeshBucket(),

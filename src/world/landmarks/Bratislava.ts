@@ -56,13 +56,13 @@ export const castle: Landmark = (_, kit) => {
  * One goes in from the north side, here the door is in the front under the tower (simplified).
  */
 export const cathedral: Landmark = (b, kit) => {
-  church({ front: [13337.5, 36154], altar: [13377, 36141.5], half: 11, eave: 17, ridge: 33, low: 7, plaster: 0xded5c0, trim: 0xc9bea6, roof: TILE, arms: [[[13377, 36141.5], [13400.5, 36134], 6.5, 24]],
+  church({ front: [13337.5, 36154], altar: [13377, 36141.5], half: 11, eave: 17, ridge: 33, low: 7, plaster: 0xebe7db, trim: 0xd8d2c2, roof: TILE, arms: [[[13377, 36141.5], [13400.5, 36134], 6.5, 24]],
     tower: { at: [13333.5, 36143.5], half: 4.6, height: 58, cap: 'helm', capHeight: 24, colour: COPPER } })(b, kit);
   const u = kit.at(13333.5, 36143.5, 0), c = kit.at(13389, 36137.7, Math.atan2(-23.5, 7.5));
   // Choir with buttresses
-  c.box(13, 16, 24, 0, 0, 0, 0xded5c0);
+  c.box(13, 16, 24, 0, 0, 0, 0xebe7db);
   for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
-    c.box(1.5, 13, 1.1, s * 7, 0, -9 + i * 6, 0xc9bea6);
+    c.box(1.5, 13, 1.1, s * 7, 0, -9 + i * 6, 0xd8d2c2);
     if (i < 3) c.box(0.1, 9, 1.8, s * 6.54, 4.5, -6 + i * 6, GLASS);
   }
   for (const s of [-1, 1]) kit.quad(c.p(s * 7, 15.8, 12.4), c.p(s * 7, 15.8, -12.4), c.p(0, 26, -10), c.p(0, 26, 12.4), TILE);
@@ -164,7 +164,7 @@ export const slavin: Landmark = (b, kit) => {
 };
 
 /** Blumentál church: axis and outline of the map, 57 m from the lidar; the tower over the front and its cap are estimated. */
-export const blumental = church({ front: [14379.5, 34944], altar: [14407, 34905], half: 9, eave: 15, ridge: 24.5, low: 9, tower: { at: [14380.5, 34942.6], half: 3.9, height: 39, cap: 'spire', capHeight: 17, colour: COPPER }, plaster: 0xeadcb8, trim: 0xfbf4e2, roof: 0x8a4a33 });
+export const blumental = church({ front: [14379.5, 34944], altar: [14407, 34905], half: 9, eave: 15, ridge: 24.5, low: 9, tower: { at: [14380.5, 34942.6], half: 3.9, height: 39, cap: 'spire', capHeight: 17, colour: COPPER }, plaster: 0xeadcb8, trim: 0xfbf4e2, roof: 0x6c7a72 });
 
 /**
  * The SNP bridge with the restaurant like a flying saucer on its only pylon (1972, main span 303 m and viewpoint 95 m over the river: published). The place of the pylon is that of the
