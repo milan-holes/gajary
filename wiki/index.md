@@ -105,7 +105,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Source: OpenStreetMap](sources/openstreetmap.md): Extract of 2026-12-22 for Gajary: what is taken from it, licence, and how it is corrected.
 - [Source: recorded sounds](sources/sounds.md): Which free recordings the game uses since 2026-12-27, their licences and the credit that must be shown, and how the files are made.
 - [Source: state survey data](sources/state-survey-data.md): Lidar, orthophoto and cadastre of Slovakia, plus Esri and Microsoft data: addresses, licences, credits that must be shown.
-- [Source: Google Street View](sources/street-view.md): 16 stored pictures, 932 camera positions of July 2026, and free-tier-only Street View API validation rules.
+- [Source: Google Street View](sources/street-view.md): 16 stored pictures, 932 camera positions of July 2026, free-tier-only rules, and what comparing each place with the game showed, Bratislava included.
 - [Source: Street View audit](sources/streetview-audit.md): docs/STREETVIEW_AUDIT.md, the record of all accuracy work up to 2026-12-25; how to read it, and where it contradicts itself.
 - [Source: pictures on the web](sources/web-pictures.md): Photos of the church, the municipal office and the football ground found outside Street View: where they are, what was measured or read from them, how they may be used.
 - [Source: dialect of Záhorie](sources/zahorie-dialect.md): Word lists behind Záhoráčtina: which were read, which words they confirm, what is only derived, and what could not be read.

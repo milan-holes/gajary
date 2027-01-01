@@ -298,3 +298,7 @@ New Decks.ts and place_levels.py: 1,643 crossings of ways on 23 maps, 78 of them
 ## [2027-01-01] decision | Bridges get a second level
 
 The user asked to start with the motorway bridges. Stateless rule: a bridge carries whoever is already at its height.
+
+## [2027-01-01] code | Staré Mesto and Petržalka compared with Street View
+
+6,794 panoramas by free metadata, 101 pictures looked at and deleted. New walls glass, grid, bands and loggia, floors from OpenStreetMap (place_looks.py) on all maps, 84 buildings as seen from the street.

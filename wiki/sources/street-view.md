@@ -1,14 +1,14 @@
 ---
 title: "Source: Google Street View"
 type: source
-summary: "16 stored pictures, 932 camera positions of July 2026, and free-tier-only Street View API validation rules."
+summary: "16 stored pictures, 932 camera positions of July 2026, free-tier-only rules, and what comparing each place with the game showed, Bratislava included."
 updated: 2027-01-01
 tracks: [references/streetview/manifest.json, references/streetview/dense-manifest.json, scripts/plan_streetview_frames.py, scripts/capture_streetview_frames.mjs, scripts/fetch_dense_gsv_metadata.py, scripts/streetview_check.py, src/ui/StreetView.ts]
 ---
 
 # Source: Google Street View
 
-- [`scripts/streetview_check.py`](../../scripts/streetview_check.py) compares any place at no cost: `streets <id>` asks only the free Metadata API (coverage, dates, cameras beside our streets or inside our houses), `look` fetches one picture to look at and stops by itself at 200 a month. Written 2027-01-01 and tried only against made-up answers: no key could be read in that session, so Stupava, Marianka and Bratislava are still not compared.
+- [`scripts/streetview_check.py`](../../scripts/streetview_check.py) compares any place at no cost: `streets <id>` asks only the free Metadata API (coverage, dates, cameras beside our streets or inside our houses), `look` fetches one picture to look at and stops by itself at 200 a month. Free questions are asked again when the line breaks, a picture never is, so that the count stays true. First used on [Staré Mesto and Petržalka](#staré-mesto-and-petržalka-2027-01-01); Stupava, Marianka and the other boroughs are still to come.
 - `references/streetview/manifest.json`: 155 planned views, 16 of them stored in `frames/` (not in git, never shipped).
 - `references/streetview/dense-manifest.json`: 932 camera positions every 15 m with dates, no pictures. Good for checking street lines.
 
@@ -47,3 +47,11 @@ Still different: window sizes and spacing, shrubs, paving of driveways, wooden o
 
 - **Metadata sweep (free, unlimited):** 1,095 unique outdoor panoramas across all three places (Kostolište 26/26 named streets, Jakubov 23/23, Malacky 110/111 — only Šikmá uncovered; latest imagery July 2026). Confirmed 0 fence hits, 0 building hits in Kostolište/Jakubov, 0 road offsets > 6.5 m in Kostolište/Jakubov, and only 3 industrial-siding offsets on Malacky's Továrenská (6.6–11.5 m).
 - **Ephemeral Static spot-checks (24 images, 0.24% of monthly free cap; deleted immediately):** verified facade/roof colours and open squares for 15+ landmarks recorded in [Malacky](../places/malacky.md) and [Kostolište and Jakubov](../places/kostoliste-jakubov.md). Note: `source=outdoor` can still return user photospheres (`CAoS...` IDs, sometimes interiors); always filter for 22-character Google car `pano_id`s.
+
+## Staré Mesto and Petržalka (2027-01-01)
+
+- **Metadata sweep (free):** 3,604 panoramas on 379 of 386 named streets of Staré Mesto and 3,190 on 147 of 148 of Petržalka, the newest of August 2026. The streets lie right: 25 or more cameras in Staré Mesto and 7 in Petržalka stand over 2.5 m beside ours, mostly by 3 to 6 m. Worth a look: Hlboká cesta near (12978, 34496), 11 m off, and Uršulínska, where the camera drove through what we have as a building.
+- **Pictures: 101 of the 200 a month** (63 pairs with the same view in the game, 38 more large buildings), looked at and deleted. What was seen stands with the number of each panorama under `looks` in `scripts/places/stare-mesto.json` and `petrzalka.json`.
+- **Wrong everywhere, now right:** office towers were plaster with small windows (they are glass), blocks had no loggias, old houses one or two floors too many. See [Walls of towns](../architecture/world-building.md#walls-of-towns).
+- **Wrong in single places, now right:** main station (low hall with ribbons of windows), Leberfinger (one floor, red roof), Galéria Petržalka (blank grey wall on its back), Koreničova 5 (four floors; the survey says 5.45 m), roof of Blumentál (grey-green) and walls of St Martin's (white).
+- **Still different:** cars parked along almost every street, shop windows in ground floors, coloured bands and accents on insulated blocks, balconies that stick out, stone walls and hedges along hillside streets, tall spruces in gardens, glass noise barriers on the motorway, dormers of Leberfinger, the transept and rose window of Blumentál.

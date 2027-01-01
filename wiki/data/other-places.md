@@ -8,7 +8,7 @@ tracks: [scripts/build_place.py, scripts/place_survey.py, scripts/place_parts.py
 
 # Maps of the other places
 
-`scripts/build_place.py` has the steps `fetch <id>` (Overture Maps 2026-12-16.0: OpenStreetMap, Microsoft outlines, state register of addresses), `levels <id>` ([bridges](../architecture/bridges.md)), `aerial <id>` (colour and form of roofs, trees) and `map <id>` (the file the game loads; needs no network). The format is that of [Gajary](map-format.md), with `lines`, `rails`, `railPlatforms` and `signals` added.
+`scripts/build_place.py` has the steps `fetch <id>` (Overture Maps 2026-12-16.0: OpenStreetMap, Microsoft outlines, state register of addresses), `materials <id>` (what walls are of, see [Walls of towns](../architecture/world-building.md#walls-of-towns)), `levels <id>` ([bridges](../architecture/bridges.md)), `aerial <id>` (colour and form of roofs, trees) and `map <id>` (the file the game loads; needs no network). The format is that of [Gajary](map-format.md), with `lines`, `rails`, `railPlatforms` and `signals` added.
 
 `scripts/place_survey.py` adds what the [state surveys](../sources/state-survey-data.md) know: `roofs <id> <folder>` (lidar), `plots <id> <zip>` (cadastre), `fences <id>` (fences on the plot boundaries, paved ground before the walls). It calls the rules worked out for Gajary (`lidar_buildings.py`, `derive_plot_fences.py`, `derive_ways_in.py`, `build_gajary_map.py`) with other files and without what somebody has seen of single houses there. The numbers of buildings follow the roofs, so after a change of the roofs run `build_place.py bare`, then `fences`, then `map`.
 

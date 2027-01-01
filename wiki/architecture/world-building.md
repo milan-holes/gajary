@@ -3,7 +3,7 @@ title: "World building"
 type: architecture
 summary: "How map data becomes roads, houses, fences, signs and colliders; which file draws what; how collisions and floors work."
 updated: 2027-01-01
-tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/RegionStreamer.ts, src/world/Footprint.ts, src/world/Overhead.ts, src/world/HeroLandmarks.ts, src/world/StreetDetails.ts, src/world/Fences.ts, src/world/PlotFences.ts, src/world/Hedge.ts, src/world/RoadSigns.ts, src/world/Kit.ts, src/world/Decorations.ts, src/world/HouseDetails.ts, src/world/Ponds.ts, src/world/SeenPlaces.ts, src/textures.ts, src/world/RoadBlocks.ts, src/world/SeenHouses.ts, src/world/Water.ts, src/world/Church.ts, src/world/TownHall.ts, src/world/Lettering.ts]
+tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/RegionStreamer.ts, src/world/Footprint.ts, src/world/Overhead.ts, src/world/HeroLandmarks.ts, src/world/StreetDetails.ts, src/world/Fences.ts, src/world/PlotFences.ts, src/world/Hedge.ts, src/world/RoadSigns.ts, src/world/Kit.ts, src/world/Decorations.ts, src/world/HouseDetails.ts, src/world/Ponds.ts, src/world/SeenPlaces.ts, src/textures.ts, src/world/RoadBlocks.ts, src/world/SeenHouses.ts, src/world/Water.ts, src/world/Church.ts, src/world/TownHall.ts, src/world/Lettering.ts, scripts/place_looks.py]
 ---
 
 # World building
@@ -92,6 +92,15 @@ lanes one of each, field tracks only a barrier. They are invented. Roads that go
 - Colliders with `wet` belong to ponds, see [Swimming](nature.md). `roomAt(x, z)` tells in which room a point lies.
 - `edges` and `edgeAt` give what a [skateboard](skate-and-drone.md#on-wheels) can slide along; `towerAt` is the height of the church tower, for the drone.
 - `addWall` makes a thin solid strip; it is passed to every builder that needs one.
+
+## Walls of towns
+
+Each kind of wall is one painted tile (`textures.ts`), one storey high: `glass` (curtain wall), `grid` (large panes in a frame), `bands` (ribbons of windows) and `loggia` (three bays, the middle one a loggia) came after [comparing Bratislava with Street View](../sources/street-view.md#staré-mesto-and-petržalka-2027-01-01). Loggias are painted, they do not stick out.
+
+- `facade` in the map data wins: observed in a picture, or glass where OpenStreetMap says so. Offices of 45 m and more without either are glass too (**estimated**: almost all of those looked at are).
+- Flats without it follow their floors: five or more low ones make a prefabricated block with loggias and plain windows at its narrow ends; floors over 3.8 m make an old town house with narrow windows. Both are **estimated** rules.
+- `storeys` comes from a picture, from OpenStreetMap, or from the usual height of a floor of that kind in the same borough (flats: 3.97 m in Staré Mesto, attic included, 3.26 m in Petržalka). All of it is worked out by `scripts/place_looks.py`, last step but one of `build_place.py map`.
+- Wall colours called "green" or "navy" in OpenStreetMap become pale plaster; colours seen in pictures are set paler than they look there, because light and texture darken them in the game.
 
 ## Floors of a house
 

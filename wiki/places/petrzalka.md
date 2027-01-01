@@ -8,12 +8,12 @@ tracks: [src/towns/petrzalka.ts, src/world/places/Petrzalka.ts]
 
 # Bratislava: Petržalka
 
-Second of the [boroughs](../guides/bratislava.md). 6,617 buildings, 85 % with a height from the [lidar](../data/other-places.md). Streets, blocks, paths, lakes and station are measured. Almost flat: 129 to 136 m above the sea. No picture from the street was looked at; colours of the blocks come from the aerial photograph or are a **guess**.
+Second of the [boroughs](../guides/bratislava.md). 6,617 buildings, 85 % with a height from the [lidar](../data/other-places.md). Streets, blocks, paths, lakes and station are measured. Almost flat: 129 to 136 m above the sea. 38 buildings were [seen in Street View](../sources/street-view.md#staré-mesto-and-petržalka-2027-01-01); the other blocks have loggias by rule and a colour that is a **guess**.
 
 | Place | Known | In the game |
 |---|---|---|
 | SNP bridge with the UFO | Main span 303 m, opened on 26 August 1972, viewpoint at 95 m ([Wikipedia](https://en.wikipedia.org/wiki/Most_SNP)) | Bridge, leaning pylon and saucer, drawn from both banks; the ride up shows the real roofs of both boroughs. Price **invented** |
-| Leberfinger | Inn on the embankment (OpenStreetMap) | To be entered; inside a **guess** |
+| Leberfinger | Inn on the embankment (OpenStreetMap) | One floor under a red hipped roof, as seen from the street, without its dormers; to be entered, inside a **guess** |
 | Sad Janka Kráľa | The Gothic spire stands in it | Spire, shape **estimated** |
 | Háje estate | Outlines and heights | Carpet frame, bench and neighbours, invented |
 | Veľký Draždiak | Outline | Bathing, sunbathing |

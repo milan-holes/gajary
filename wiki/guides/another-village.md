@@ -12,7 +12,7 @@ Evaluated on 2026-12-27 with Jakubov as a trial, built on 2026-12-31 for [three 
 ## Steps
 
 1. **Edges.** Choose `bounds` in the metres of Gajary ([coordinates](../architecture/runtime.md#coordinates)) so that a main road crosses the edge where the neighbour ends. Write `scripts/places/<id>.json` with name, bounds and bus lines.
-2. **Map.** Run `fetch`, `levels` (which road passes over which, see [Bridges](../architecture/bridges.md)), `aerial` and `map` of [`build_place.py`](../data/other-places.md). Look through the names it prints and put private people's firms into `unnamed` (first ten digits of the SHA-1 of the name).
+2. **Map.** Run `fetch`, `materials` (what walls are of), `levels` (which road passes over which, see [Bridges](../architecture/bridges.md)), `aerial` and `map` of [`build_place.py`](../data/other-places.md). Look through the names it prints and put private people's firms into `unnamed` (first ten digits of the SHA-1 of the name).
 3. **Surveys.** Download the lidar squares and the cadastre and run `roofs`, `plots` and `fences` of [`place_survey.py`](../data/other-places.md), in the order given in its head. List the landmarks in `keep`. It prints their measured heights: use them in the next steps.
 4. **The place.** Write `src/towns/<id>.ts` after the pattern of `kostoliste.ts`, add the id to `TownId` and to `TOWNS`, and a link back to the neighbour's file. `area` has to equal the bounds.
 5. **Landmarks.** Give the church its axis, tower and heights with `church()`. A building without a model of its own gets one by its kind and outline.
