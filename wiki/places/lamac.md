@@ -8,7 +8,7 @@ tracks: [src/towns/lamac.ts, src/world/places/Lamac.ts, src/world/landmarks/Lama
 
 # Bratislava: Lamač and Dúbravka
 
-Two [boroughs](../guides/bratislava.md) on one map, because the motorway between them runs askew through the middle. 9,156 buildings, 87 % with a height from the [lidar](../data/other-places.md); ground from 156 to 367 m. Neighbours: [Záhorská Bystrica](zahorska-bystrica.md) and [Karlova Ves](karlova-ves.md). No picture from the street was looked at.
+West of it lies [Devínska Nová Ves](devinska-nova-ves.md). Two [boroughs](../guides/bratislava.md) on one map, because the motorway between them runs askew through the middle. 9,156 buildings, 87 % with a height from the [lidar](../data/other-places.md); ground from 156 to 367 m. Neighbours: [Záhorská Bystrica](zahorska-bystrica.md) and [Karlova Ves](karlova-ves.md). No picture from the street was looked at.
 
 | Place | Known | In the game |
 |---|---|---|

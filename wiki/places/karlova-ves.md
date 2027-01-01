@@ -8,7 +8,7 @@ tracks: [src/towns/karlova-ves.ts, src/world/places/KarlovaVes.ts]
 
 # Bratislava: Karlova Ves
 
-One of the [boroughs](../guides/bratislava.md), with Dlhé diely, Mlynská dolina and Patrónka, between [Lamač](lamac.md) and [Staré Mesto](stare-mesto.md). 6,657 buildings, 77 % with a height from the [lidar](../data/other-places.md); ground from 131 to 341 m, the steepest map so far. No picture from the street was looked at.
+One of the [boroughs](../guides/bratislava.md), with Dlhé diely, Mlynská dolina and Patrónka, on line 29 to [Devín](devin.md), between [Lamač](lamac.md) and [Staré Mesto](stare-mesto.md). 6,630 buildings, 77 % with a height from the [lidar](../data/other-places.md); ground from 131 to 341 m, the steepest map so far. No picture from the street was looked at.
 
 | Place | Known | In the game |
 |---|---|---|

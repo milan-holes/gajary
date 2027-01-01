@@ -8,7 +8,7 @@ tracks: [src/towns/stare-mesto.ts, src/world/places/StareMesto.ts, src/world/lan
 
 # Bratislava: Staré Mesto
 
-First of the [boroughs](../guides/bratislava.md), each with a map of its own. 17,412 buildings, 81 % with a height from the [lidar](../data/other-places.md); streets, house numbers, plots, tracks and platforms measured; [hills](../architecture/hills-and-skyline.md) measured beside houses, estimated between them. No picture from the street was looked at.
+First of the [boroughs](../guides/bratislava.md), each with a map of its own. 17,355 buildings, 81 % with a height from the [lidar](../data/other-places.md); streets, house numbers, plots, tracks and platforms measured; [hills](../architecture/hills-and-skyline.md) measured beside houses, estimated between them. No picture from the street was looked at.
 
 ## Landmarks
 

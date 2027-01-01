@@ -266,3 +266,7 @@ Heights of the five borough maps compared with floors and published towers; outl
 ## [2027-01-01] code | Bratislava: Ružinov and Trnávka
 
 Eighth borough, on two maps: market, Dzurilla arena, Delfín, brewery, Prievoz and harbour in the south; airport, IKEA, K2 and Zlaté piesky in the north. Bus 50 extended, 61 new. Aprons and runways are surfaces, pieces and ground in the place files are traced from the aerial photo, islands are holes of a water, broad lakes lie on a level of their own.
+
+## [2027-01-01] code | Devín and Devínska Nová Ves: two more boroughs
+
+Castle built from the lidar pieces over its walls (build_devin_castle.py), rock from 37 measured or mapped points (heights), cycle bridge after the aerial photo, line 29, trains. New rule drop_hidden takes away halls traced twice. The road Michala Bučiča as a link between Lamač and Devínska Nová Ves was dropped: it runs askew through the corner of three maps.

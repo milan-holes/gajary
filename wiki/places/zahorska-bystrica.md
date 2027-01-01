@@ -8,7 +8,7 @@ tracks: [src/towns/zahorska-bystrica.ts, src/world/places/ZahorskaBystrica.ts]
 
 # Bratislava: Záhorská Bystrica
 
-One of the [boroughs](../guides/bratislava.md), between [Marianka](marianka.md) and [Lamač](lamac.md). 5,785 buildings, 85 % with a height from the [lidar](../data/other-places.md); ground from 149 to 384 m. Its northernmost streets belong to the map of Marianka. No picture from the street was looked at; colours come from the aerial photograph or are a **guess**.
+One of the [boroughs](../guides/bratislava.md), between [Marianka](marianka.md) and [Lamač](lamac.md). 5,785 buildings, 85 % with a height from the [lidar](../data/other-places.md); ground from 149 to 384 m. Its northernmost streets belong to the map of Marianka. No picture from the street was looked at; colours come from the aerial photograph or are a **guess**. Since 2027-01-01 the road beside the motorway leads on to [Devínska Nová Ves](devinska-nova-ves.md).
 
 | Place | Known | In the game |
 |---|---|---|

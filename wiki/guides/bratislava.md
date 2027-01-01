@@ -1,13 +1,13 @@
 ---
 title: "Bratislava, borough by borough"
 type: guide
-summary: "Eight of 17 boroughs are built: size and slope of all, which data exist, what the engine still lacks, how to add the next one, and a suggested order."
+summary: "Ten of 17 boroughs are built: size and slope of all, which data exist, what the engine still lacks, how to add the next one, and a suggested order."
 updated: 2027-01-01
 ---
 
 # Bratislava, borough by borough
 
-The user asked on 2027-01-01 whether the whole city can be mapped, loading one district at a time. **Yes, as 17 places of the kind the game already has; not as one map.** On the same day the user asked for it: [Staré Mesto](../places/stare-mesto.md) and [Petržalka](../places/petrzalka.md) were first. [Záhorská Bystrica](../places/zahorska-bystrica.md), [Lamač with Dúbravka](../places/lamac.md) on one map, and [Karlova Ves](../places/karlova-ves.md) followed, then Nové Mesto on two maps, [Koliba](../places/koliba.md) for the hills and [Nové Mesto](../places/nove-mesto.md) for the plain, and Ružinov on two, [Ružinov](../places/ruzinov.md) and [Trnávka](../places/trnavka.md). Eight boroughs on nine maps are built and nine are not.
+The user asked on 2027-01-01 whether the whole city can be mapped, loading one district at a time. **Yes, as 17 places of the kind the game already has; not as one map.** On the same day the user asked for it: [Staré Mesto](../places/stare-mesto.md) and [Petržalka](../places/petrzalka.md) were first. [Záhorská Bystrica](../places/zahorska-bystrica.md), [Lamač with Dúbravka](../places/lamac.md) on one map, and [Karlova Ves](../places/karlova-ves.md) followed, then Nové Mesto on two maps, [Koliba](../places/koliba.md) for the hills and [Nové Mesto](../places/nove-mesto.md) for the plain, and Ružinov on two, [Ružinov](../places/ruzinov.md) and [Trnávka](../places/trnavka.md). [Devín](../places/devin.md) and [Devínska Nová Ves](../places/devinska-nova-ves.md) came after them. Ten boroughs on eleven maps are built and seven are not.
 
 ## Size
 
@@ -48,8 +48,8 @@ Together some 101,000 buildings and 61,000 addresses, about eight times Malacky.
 
 ## Suggested order of the rest
 
-1. Devín with its castle and Devínska Nová Ves.
-2. Rača and Vajnory, then Vrakuňa, Podunajské Biskupice and the three villages south of the Danube.
+1. Rača and Vajnory.
+2. Then Vrakuňa, Podunajské Biskupice and the three villages south of the Danube.
 
 ## Adding a borough
 
@@ -63,6 +63,6 @@ As [another village](another-village.md), and in addition:
 5. **Bus lines:** on streets with two one-way sides every point of `out` and `back` has to lie nearer to the right one, or there is `no way`. The first and last lie up to 60 m outside the map.
 6. **Links:** give `within` where other streets leave the map close to the road that leads on.
 
-The maps are 4.5 to 12.4 MB, 1.1 to 3 MB compressed. After outlines have changed, run `bare`, `place_survey.py fences` and `map` in this order: the fences count the walls of houses, and `map` alone fails or puts them at the wrong wall. The extracts they are made of add some 124 MB to the repository for eight boroughs; for all 17 they should be kept elsewhere.
+The maps are 3.4 to 12.4 MB, 1.1 to 3 MB compressed. After outlines have changed, run `bare`, `place_survey.py fences` and `map` in this order: the fences count the walls of houses, and `map` alone fails or puts them at the wrong wall. The extracts they are made of add some 137 MB to the repository for ten boroughs; for all 17 they should be kept elsewhere.
 
 See also [Another village with this engine](another-village.md).

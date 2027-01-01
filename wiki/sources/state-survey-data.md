@@ -2,7 +2,7 @@
 title: "Source: state survey data"
 type: source
 summary: "Lidar, orthophoto and cadastre of Slovakia, plus Esri and Microsoft data: addresses, licences, credits that must be shown."
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 # Source: state survey data
@@ -31,4 +31,4 @@ has got its red roof between the two. Compare both before calling a colour wrong
 
 ## Other places
 
-Fetched on 2026-12-31 after the user allowed both servers for the cloud session: lidar squares `-600000_-1260000` (Jakubov, west of Kostolište) and `-580000_-1260000` (Malacky, east of Kostolište), and the same cadastre file, where Kostolište is `826626.gml`, Jakubov `821888.gml` and Malacky `835196.gml`. The Slovak grid is converted with PROJ (EPSG:8353 to 4326); at Gajary that agrees with the older fitted formula within a millimetre. For Stupava and Marianka the square `-580000_-1280000` was added. Extracts: `scripts/places/<id>_lidar.json` and `_plots.json`, see [Maps of the other places](../data/other-places.md).
+Fetched on 2026-12-31 after the user allowed both servers for the cloud session: lidar squares `-600000_-1260000` (Jakubov, west of Kostolište) and `-580000_-1260000` (Malacky, east of Kostolište), and the same cadastre file, where Kostolište is `826626.gml`, Jakubov `821888.gml` and Malacky `835196.gml`. The Slovak grid is converted with PROJ (EPSG:8353 to 4326); at Gajary that agrees with the older fitted formula within a millimetre. For Stupava and Marianka the square `-580000_-1280000` was added. Extracts: `scripts/places/<id>_lidar.json` and `_plots.json`, see [Maps of the other places](../data/other-places.md). For Devín and Devínska Nová Ves (2027-01-01) the square `-600000_-1280000`, and of the cadastre `805301`, `810649`, `806005`, `806099`, `871796` and `805211`.
