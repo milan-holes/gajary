@@ -8,7 +8,7 @@ tracks: [src/towns/koliba.ts, src/world/places/Koliba.ts, src/world/landmarks/Ko
 
 # Bratislava: Koliba
 
-The hills of the borough Nové Mesto, above its [flat half](nove-mesto.md). 9,385 buildings, 87 % with a height from the [lidar](../data/other-places.md); ground from 132 to 433 m. No picture from the street was looked at.
+The hills of the borough Nové Mesto, above its [flat half](nove-mesto.md). 9,381 buildings, 87 % with a height from the [lidar](../data/other-places.md); ground from 132 to 433 m. No picture from the street was looked at.
 
 | Place | Known | In the game |
 |---|---|---|
@@ -18,7 +18,7 @@ The hills of the borough Nové Mesto, above its [flat half](nove-mesto.md). 9,38
 | Film studios | Stood on Koliba ([Wikipedia](https://en.wikipedia.org/wiki/Koliba)) | Work as an extra, **invented** |
 | Hospital on Kramáre, buffet, Vinohrady station | On the map | What one does there is **invented** |
 
-Ways in: five streets from [Staré Mesto](stare-mesto.md), two from [Karlova Ves](karlova-ves.md), roads from Nové Mesto, buses 44 and 50 (to [Ružinov](ruzinov.md)), Račianska from [Rača](raca.md), and the train at Bratislava-Vinohrady.
+Ways in: five streets from [Staré Mesto](stare-mesto.md), two from [Karlova Ves](karlova-ves.md), roads from Nové Mesto, buses 44 and 50 (to [Ružinov](ruzinov.md)), Račianska from [Rača](raca.md), [tram 3](../architecture/trams.md), and the train at Bratislava-Vinohrady.
 
 ## Missing
 

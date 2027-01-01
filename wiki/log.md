@@ -282,3 +282,7 @@ Two more boroughs, built from lidar, cadastre and Overture as the others: Little
 ## [2027-01-01] code | Jarovce, Rusovce and Čunovo: all 17 boroughs of Bratislava are built
 
 Three maps with landmarks, rooms and activities, buses 90 and 91, trains between Petržalka and Rusovce. Waters may lie on levels of their own (waters in scripts/places), canals on maps with a river are visible again, and a room no longer fills the river beside it with ground.
+
+## [2027-01-01] code | Trams, raft and more trains in Bratislava
+
+Lines 1, 3, 4 and 9 run on measured tracks through nine boroughs, with stops after imhd.sk; they can be ridden or driven. The raft in Čunovo is steered, its channel falls evenly. Trains take turns between destinations: Petržalka - Nové Mesto, main station - Nové Mesto, Vinohrady - Vajnory. The sheet of canals and wild water is now cut along the land. Motorways on their own level were looked at and left.

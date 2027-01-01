@@ -24,10 +24,9 @@ tracks: [src/towns/vajnory.ts, src/world/places/Vajnory.ts, tests/unit/vajnory.t
 
 **Church:** the borough dates it to the 1270s, another source to the 14th century. Not settled; the game names no year.
 
-Ways in: three roads from [Rača](raca.md), two from [Trnávka](trnavka.md), and bus 52. From the station trains run only **out**, to the main station; who boards there does not find a direct train to Vajnory, because both lines of the main station already have their places. Trains to Galanta leave the map.
+Ways in: three roads from [Rača](raca.md), two from [Trnávka](trnavka.md), and bus 52. Trains run to the main station, and since 2027-01-01 from Bratislava-Vinohrady on the map of [Koliba](koliba.md) **to** Vajnory, in turn with those to Rača. Trains to Galanta leave the map.
 
 ## Missing
 
 - Statue of Titus Zeman by the church, chapels of Saint Urban, Saint John Nepomuk and Saint Wendelin as models.
 - Painted fronts of other houses.
-- A train to Vajnory.

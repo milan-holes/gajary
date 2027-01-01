@@ -8,7 +8,7 @@ tracks: [src/towns/lamac.ts, src/world/places/Lamac.ts, src/world/landmarks/Lama
 
 # Bratislava: Lamač and Dúbravka
 
-West of it lies [Devínska Nová Ves](devinska-nova-ves.md). Two [boroughs](../guides/bratislava.md) on one map, because the motorway between them runs askew through the middle. 9,156 buildings, 87 % with a height from the [lidar](../data/other-places.md); ground from 156 to 367 m. Neighbours: [Záhorská Bystrica](zahorska-bystrica.md) and [Karlova Ves](karlova-ves.md). No picture from the street was looked at.
+West of it lies [Devínska Nová Ves](devinska-nova-ves.md). Two [boroughs](../guides/bratislava.md) on one map, because the motorway between them runs askew through the middle. 9,150 buildings, 87 % with a height from the [lidar](../data/other-places.md); ground from 156 to 367 m. Neighbours: [Záhorská Bystrica](zahorska-bystrica.md) and [Karlova Ves](karlova-ves.md). No picture from the street was looked at.
 
 | Place | Known | In the game |
 |---|---|---|
@@ -22,10 +22,10 @@ West of it lies [Devínska Nová Ves](devinska-nova-ves.md). Two [boroughs](../g
 
 The pub U Paviána was the first choice for a room, but the lidar merges its house with the next ones, so its walls cannot be told apart.
 
-Ways in: Hodonínska, Lamačská cesta, M. Schneidera-Trnavského, bus 37, train, the [list of places](../architecture/places-and-travel.md).
+Ways in: Hodonínska, Lamačská cesta, M. Schneidera-Trnavského, bus 37, [tram 4](../architecture/trams.md), train, the [list of places](../architecture/places-and-travel.md).
 
 ## Missing
 
-- Trams of Dúbravka; the motorway and its junctions lie on one level, the Sitina tunnel is left out.
+- The motorway and its junctions lie on one level, the Sitina tunnel is left out.
 - The Church of the Holy Spirit (2002) has only its outline and height; remains of the villa rustica are not drawn.
 - Rooms of the shopping centres, the hospital and the culture house.

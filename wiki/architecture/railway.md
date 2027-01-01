@@ -31,9 +31,11 @@ Line 110 Bratislava - Kúty passes through Malacky; it is electrified and has tw
 
 Two platforms, each between two tracks, measured. `via` leads the train to Malacky along the track beside the southern one; without a point at the platform it took a siding. Whoever rides between Malacky and the main station passes Lamač without a stop, so that the game loads only once (our choice); `past` lets those who board at Lamač arrive on that line.
 
-**Petržalka and Rusovce:** tracks and platforms are measured. Trains run Petržalka to Rusovce and back (10 km, **estimated**), on a [single track](#trains) at Rusovce. A second way leads out of Petržalka towards Nové Mesto and ends with the map, because a stretch over the Danube lies on neither. A platform longer than 240 m is cut back from its tracks piece by piece: as one piece that of Petržalka had lain 3.8 m from the train. One steps out up to 3.1 m from the middle of the track, as far as the edges are in the map.
+**Petržalka and Rusovce:** tracks and platforms are measured. Trains run Petržalka to Rusovce and back (10 km, **estimated**), on a [single track](#trains) at Rusovce. The second way goes on in Nové Mesto since 2027-01-01 (13 km, **estimated**); the stretch over the Danube lies on neither map and is skipped. A platform longer than 240 m is cut back from its tracks piece by piece: as one piece that of Petržalka had lain 3.8 m from the train. One steps out up to 3.1 m from the middle of the track, as far as the edges are in the map.
 
 **Single track:** where both ways run on the same rails for a stretch (`Trains.single`: the line to Dunajská Streda through [Vrakuňa](../places/vrakuna.md) and [Podunajské Biskupice](../places/podunajske-biskupice.md)), only one train at a time is on the map, and no goods train, so that nobody waits more than about five minutes. That the line has one track is in the map; the timetable is a **guess**.
+
+**Several destinations on one track** (`also` in the town file, `Train.goal`): passenger trains take turns. From Nové Mesto they go to Vrakuňa or Petržalka, from Vinohrady to Rača or Vajnory, from the main station to Vinohrady or Nové Mesto. In which order is **invented**.
 
 ## The bridge
 

@@ -50,9 +50,9 @@
   "src/style.css": "fc8d6f8eb5b0c59b",
   "src/ui/CalendarPanel.ts": "b73080aea91fb1e1",
   "src/ui/Dom.ts": "89fa19f4adee595a",
-  "src/ui/FullMap.ts": "89618bb2dae5f667",
+  "src/ui/FullMap.ts": "6f59decc39677517",
   "src/ui/HeroPicker.ts": "b5aa9bbf365a5cfc",
-  "src/ui/HudAndStreetView.ts": "425f9651be8a7e66",
+  "src/ui/HudAndStreetView.ts": "b304d92ce2f3cc98",
   "src/ui/Icons.ts": "5d24a2ec05909d9e",
   "src/ui/MapView.ts": "6cd105037f15b607",
   "src/ui/News.ts": "c8be648d836e2348",
@@ -153,11 +153,11 @@
   "src/ui/Speech.ts": "3bf53f009a53665f"
  },
  "wiki/architecture/places-and-travel.md": {
-  "src/gameplay/Travel.ts": "1f2f014566bff816",
+  "src/gameplay/Travel.ts": "c5c0e12d3f902adb",
   "src/gameplay/daily/PlaceScene.ts": "0d4af7f25f2ea960",
-  "src/towns/Town.ts": "47b3bd38285d2846",
+  "src/towns/Town.ts": "dca1a4d320e6406e",
   "src/towns/common.ts": "9bef1fdfc120fb49",
-  "src/towns/cunovo.ts": "bc4a0a04fb0a5342",
+  "src/towns/cunovo.ts": "4fddae99ba54b3ef",
   "src/towns/devin.ts": "cc19bde844722d51",
   "src/towns/devinska-nova-ves.ts": "bb54a3cf58c29b83",
   "src/towns/gajary.ts": "01536d70122a591e",
@@ -165,18 +165,18 @@
   "src/towns/jakubov.ts": "a1c98119438cadf6",
   "src/towns/jarovce.ts": "b7396edea39ab618",
   "src/towns/karlova-ves.ts": "14c9781bd4631835",
-  "src/towns/koliba.ts": "edaac1ce9b51b840",
+  "src/towns/koliba.ts": "6f9dc6a68fa2f044",
   "src/towns/kostoliste.ts": "98e9b7760bb831b4",
   "src/towns/lamac.ts": "01ecb4aa827829a3",
   "src/towns/malacky.ts": "5f17552d72e254aa",
   "src/towns/marianka.ts": "c380ff1e2f2392eb",
-  "src/towns/nove-mesto.ts": "5c489dcfd25bb097",
-  "src/towns/petrzalka.ts": "74153508dd1eccfd",
+  "src/towns/nove-mesto.ts": "4ce260f5b404fcc9",
+  "src/towns/petrzalka.ts": "3bdd9b413f1eed46",
   "src/towns/podunajske-biskupice.ts": "7905493271e39d3e",
   "src/towns/raca.ts": "176bf185f1efd204",
   "src/towns/rusovce.ts": "59261e39e7de054e",
   "src/towns/ruzinov.ts": "52a6450fc80a3bfa",
-  "src/towns/stare-mesto.ts": "307cf9a5957bdc79",
+  "src/towns/stare-mesto.ts": "411c0f88cfc772ca",
   "src/towns/stupava.ts": "6756e6eacc5f5e94",
   "src/towns/trnavka.ts": "66c08893dc49a8a4",
   "src/towns/vajnory.ts": "ce7a9a07c4822921",
@@ -204,7 +204,7 @@
   "src/world/places/Ground.ts": "ee9ab6df749f692c",
   "src/world/places/Rooms.ts": "99f15887e8d7b4e5",
   "src/world/places/Venue.ts": "f2d5f2b84fb370a7",
-  "tests/browser/towns.test.ts": "d664d455e683bae3",
+  "tests/browser/towns.test.ts": "56aad349e0e35cd9",
   "tests/unit/places.test.ts": "019f7a701d7c7a6c",
   "tests/unit/town-checks.ts": "d2e77c8baed68e77",
   "tests/unit/towns.test.ts": "5bc82d086b6fad24"
@@ -230,7 +230,7 @@
   "src/ui/TableWindow.ts": "2074de6e1d58e67b"
  },
  "wiki/architecture/railway.md": {
-  "src/entities/Trains.ts": "cc228eace2c2d046",
+  "src/entities/Trains.ts": "53de0292339caa1c",
   "src/world/Flyover.ts": "fcfae5bff215cf68",
   "src/world/Railway.ts": "95e3f6d4a0553640"
  },
@@ -259,7 +259,7 @@
  },
  "wiki/architecture/runtime.md": {
   "src/config/mapsKey.ts": "bd0ab616410b646a",
-  "src/main.ts": "f3b894cac15d9880",
+  "src/main.ts": "7e3af98e0fdd52cd",
   "src/vite-env.d.ts": "097532c0eaa9c7fa",
   "vite.config.ts": "2a32c2e8053dd2f6"
  },
@@ -272,6 +272,12 @@
   "src/gameplay/skate/Skating.ts": "b8ce26fceb1650e3",
   "src/world/SkatePark.ts": "986c76d116bc7506"
  },
+ "wiki/architecture/trams.md": {
+  "scripts/places/trams.json": "01a0f660112f70f1",
+  "scripts/tram_lines.py": "40b8ffa28d951190",
+  "src/entities/Trams.ts": "27baefa0bc5c08dc",
+  "src/world/Tramway.ts": "613f81ec214e7bae"
+ },
  "wiki/architecture/vehicles.md": {
   "src/entities/Cockpit.ts": "35c0f7f108bc514e",
   "src/entities/Damage.ts": "635d591b47819b36",
@@ -281,7 +287,7 @@
   "src/entities/RoadNet.ts": "2eb9a890320fef1c",
   "src/entities/Tank.ts": "17271239ec3a44a4",
   "src/entities/VehicleModels.ts": "deb512b9c491bcdd",
-  "src/entities/VehicleSystem.ts": "e74243a278d8dbd8",
+  "src/entities/VehicleSystem.ts": "5ec2e6cc7b83128c",
   "src/entities/Wreckage.ts": "3fe08b00fe41e4df",
   "src/gameplay/Cannon.ts": "54c368a99136ca9f",
   "src/gameplay/Carjack.ts": "cc4f022be45a9dce",
@@ -323,7 +329,7 @@
   "src/world/Decorations.ts": "e1ce6a427f6898b6",
   "src/world/Fences.ts": "de8b599cf02f8d4a",
   "src/world/Footprint.ts": "a3c76acaba4aa006",
-  "src/world/GajaryWorld.ts": "cc56e06067197bf0",
+  "src/world/GajaryWorld.ts": "1d6883fd312aa4b4",
   "src/world/Hedge.ts": "fd6cf8f634b21963",
   "src/world/HeroLandmarks.ts": "516ede896d084dde",
   "src/world/HouseDetails.ts": "067fd5af1e0ba616",
@@ -349,27 +355,27 @@
  },
  "wiki/data/map-format.md": {
   "public/data/gajary-map.json": "0bc0a9ba4c717634",
-  "src/types.ts": "32af70790700190f"
+  "src/types.ts": "4a63b0409e3c9faf"
  },
  "wiki/data/other-places.md": {
   "public/data/devin-map.json": "223a35b7a597f8f3",
   "public/data/devinska-nova-ves-map.json": "78c6ad8600ceca0c",
   "public/data/jakubov-map.json": "3929e9755e409458",
-  "public/data/koliba-map.json": "60294441524a2b84",
+  "public/data/koliba-map.json": "3ee99c8c7a4c6119",
   "public/data/kostoliste-map.json": "0552701045182d10",
   "public/data/malacky-map.json": "2541fdc6d3938103",
   "public/data/marianka-map.json": "73631a4294a54796",
-  "public/data/nove-mesto-map.json": "02c5d34286aea4bc",
-  "public/data/petrzalka-map.json": "b1b93a239e532b97",
+  "public/data/nove-mesto-map.json": "22c0f57713d076bf",
+  "public/data/petrzalka-map.json": "3f90152091c42919",
   "public/data/podunajske-biskupice-map.json": "2f0b1982ea87f552",
-  "public/data/raca-map.json": "9843f0d0e4199838",
-  "public/data/ruzinov-map.json": "d200d2a8fb800a4a",
-  "public/data/stare-mesto-map.json": "87fe55d0b625de74",
+  "public/data/raca-map.json": "2578b8473422b421",
+  "public/data/ruzinov-map.json": "69826a2f7f0bb8ba",
+  "public/data/stare-mesto-map.json": "45a49d10147a8a82",
   "public/data/stupava-map.json": "9c32bc94832db05c",
-  "public/data/trnavka-map.json": "763a4d94ebe9b864",
+  "public/data/trnavka-map.json": "d1c515e78f005581",
   "public/data/vajnory-map.json": "3e92d3bcf73e9a41",
   "public/data/vrakuna-map.json": "af9be354f261cec1",
-  "scripts/build_place.py": "6feba4dcacf94a89",
+  "scripts/build_place.py": "b84c0a129e112dd3",
   "scripts/place_parts.py": "1c96cf4d3cdc044f",
   "scripts/place_survey.py": "7e85135f2195e5b4",
   "scripts/places/cunovo.json": "833ce038481a45c4",
@@ -473,7 +479,7 @@
   "scripts/places/nove-mesto_plots.json": "afc9b3c4555fa976",
   "scripts/places/nove-mesto_terrain.json": "9af9aa9ef3c2d535",
   "scripts/places/nove-mesto_ways.json": "2ec918d6a32fb400",
-  "scripts/places/petrzalka.json": "a4d3f2759225ced2",
+  "scripts/places/petrzalka.json": "e21dda896eb7eea3",
   "scripts/places/petrzalka_aerial.json": "5d8e75685567a4da",
   "scripts/places/petrzalka_fences.json": "1b754c415c782c4f",
   "scripts/places/petrzalka_lidar.json": "cb3b38caef45b5a5",
@@ -491,7 +497,7 @@
   "scripts/places/podunajske-biskupice_plots.json": "7e437cf2890dc86d",
   "scripts/places/podunajske-biskupice_terrain.json": "248beb0ea44fec13",
   "scripts/places/podunajske-biskupice_ways.json": "4f32003b23c93cfd",
-  "scripts/places/raca.json": "c8276e2bbc4ae74e",
+  "scripts/places/raca.json": "548154678dc54074",
   "scripts/places/raca_aerial.json": "d065295c5a67e73b",
   "scripts/places/raca_fences.json": "84f24e978c326a42",
   "scripts/places/raca_lidar.json": "f4f7ea8f1c17d339",
@@ -519,7 +525,7 @@
   "scripts/places/ruzinov_plots.json": "a4f2203c11547681",
   "scripts/places/ruzinov_terrain.json": "8e7581675d0b1206",
   "scripts/places/ruzinov_ways.json": "4d83a18f150c331b",
-  "scripts/places/stare-mesto.json": "d159ce08e256efaf",
+  "scripts/places/stare-mesto.json": "81a97b5a1bca709f",
   "scripts/places/stare-mesto_aerial.json": "61531340115eb7e7",
   "scripts/places/stare-mesto_fences.json": "d374532c8b3efe4e",
   "scripts/places/stare-mesto_lidar.json": "5d4e08e070b4ae57",
@@ -536,6 +542,7 @@
   "scripts/places/stupava_plots.json": "ce03ee8efacd6b04",
   "scripts/places/stupava_terrain.json": "bb4c17b53e98bc4d",
   "scripts/places/stupava_ways.json": "a477c98ae04613f9",
+  "scripts/places/trams.json": "01a0f660112f70f1",
   "scripts/places/trnavka.json": "7cd7ad5e9e2e3e2c",
   "scripts/places/trnavka_aerial.json": "edaad33fdcd3080a",
   "scripts/places/trnavka_fences.json": "501f244628531767",
@@ -620,12 +627,12 @@
   "tests/browser/places.test.ts": "b82a03279cf61866",
   "tests/browser/server.ts": "9dadfb3ace6ba194",
   "tests/browser/temper.test.ts": "68ec480436d7e6bd",
-  "tests/browser/towns.test.ts": "d664d455e683bae3",
+  "tests/browser/towns.test.ts": "56aad349e0e35cd9",
   "tests/browser/village.test.ts": "d70032d713261e4a",
   "tests/browser/work.test.ts": "f625a3b95948925b",
   "tests/unit/analytics.test.ts": "7afb75afb7ca627d",
   "tests/unit/carjack.test.ts": "bc64f2b90e1039f2",
-  "tests/unit/city.test.ts": "0fbb0d5f228fa208",
+  "tests/unit/city.test.ts": "e334121358a5307e",
   "tests/unit/climbing.test.ts": "83d50cd3475772c2",
   "tests/unit/coaster.test.ts": "90a6449c2d01128a",
   "tests/unit/corrections.test.ts": "262dc13d66989b12",
@@ -676,6 +683,7 @@
   "tests/unit/pub-games.test.ts": "fd8f988d1f456619",
   "tests/unit/pub.test.ts": "00f64e6f0d1305a4",
   "tests/unit/raca.test.ts": "2e5669b5824dedc9",
+  "tests/unit/raft.test.ts": "3993f5acc19198ab",
   "tests/unit/range.test.ts": "f357929440121b22",
   "tests/unit/release.test.ts": "d041ac103f62857b",
   "tests/unit/report.test.ts": "ddc757de3a475f19",
@@ -700,6 +708,8 @@
   "tests/unit/texts.test.ts": "bbb374a8610b1c64",
   "tests/unit/town-checks.ts": "d2e77c8baed68e77",
   "tests/unit/towns.test.ts": "5bc82d086b6fad24",
+  "tests/unit/trains.test.ts": "7590681e2111c32d",
+  "tests/unit/trams.test.ts": "82218989504011cf",
   "tests/unit/trnavka.test.ts": "eb5d7f9b237a18c2",
   "tests/unit/updates.test.ts": "09bea6fe8351b828",
   "tests/unit/vajnory.test.ts": "82a30c60b05e1f85",
@@ -725,9 +735,9 @@
   "src/world/Cemetery.ts": "f94a7f10ca01a195"
  },
  "wiki/places/cunovo.md": {
-  "src/towns/cunovo.ts": "bc4a0a04fb0a5342",
+  "src/towns/cunovo.ts": "4fddae99ba54b3ef",
   "src/world/landmarks/Cunovo.ts": "f6186f07deaf7ec9",
-  "src/world/places/Cunovo.ts": "899a9716d3e48629",
+  "src/world/places/Cunovo.ts": "e4740058881a898e",
   "tests/unit/cunovo.test.ts": "d3d724648bcb6f0e"
  },
  "wiki/places/devin.md": {
@@ -775,7 +785,7 @@
   "src/world/places/KarlovaVes.ts": "463bfdc35b8b8687"
  },
  "wiki/places/koliba.md": {
-  "src/towns/koliba.ts": "edaac1ce9b51b840",
+  "src/towns/koliba.ts": "6f9dc6a68fa2f044",
   "src/world/landmarks/Koliba.ts": "c2f134acab3e8322",
   "src/world/places/Koliba.ts": "854c30c5507cce77",
   "tests/unit/koliba.test.ts": "ed8c4409cfa69355"
@@ -828,13 +838,13 @@
   "src/gameplay/fire/FireTrack.ts": "b2bf95aee75b3c08"
  },
  "wiki/places/nove-mesto.md": {
-  "src/towns/nove-mesto.ts": "5c489dcfd25bb097",
+  "src/towns/nove-mesto.ts": "4ce260f5b404fcc9",
   "src/world/places/IceHall.ts": "50ddd184769695db",
   "src/world/places/NoveMesto.ts": "1335c5c78090dbab",
   "tests/unit/nove-mesto.test.ts": "063abaf7a386494d"
  },
  "wiki/places/petrzalka.md": {
-  "src/towns/petrzalka.ts": "74153508dd1eccfd",
+  "src/towns/petrzalka.ts": "3bdd9b413f1eed46",
   "src/world/places/Petrzalka.ts": "bb0f264c12aa0ba8"
  },
  "wiki/places/podunajske-biskupice.md": {
@@ -889,7 +899,7 @@
   "src/world/Stadium.ts": "5bd5aced9769814b"
  },
  "wiki/places/stare-mesto.md": {
-  "src/towns/stare-mesto.ts": "307cf9a5957bdc79",
+  "src/towns/stare-mesto.ts": "411c0f88cfc772ca",
   "src/world/landmarks/Bratislava.ts": "ea9a3d22f97a992e",
   "src/world/places/StareMesto.ts": "911c97d25b7ca136"
  },
@@ -948,6 +958,8 @@
   "src/gameplay/daily/Lessons.ts": "ab24f9fa87728f39",
   "src/gameplay/daily/Mass.ts": "03b476cc945aecba",
   "src/gameplay/outdoors/Graves.ts": "e8ec44809b5b3871",
+  "src/gameplay/outdoors/Raft.ts": "b6c6bc52c8b693e3",
+  "src/gameplay/outdoors/RaftRules.ts": "6ba53c3785dd5326",
   "src/gameplay/outdoors/Snow.ts": "69cafc059cd2688f",
   "src/gameplay/outdoors/SnowRules.ts": "2578d43bcab66009",
   "src/gameplay/outdoors/TagRules.ts": "467582264667b641",
@@ -1004,6 +1016,6 @@
   "src/world/TownHall.ts": "62753e5755f57819"
  },
  "wiki/sources/zahorie-dialect.md": {
-  "src/zahoractina.ts": "0eafbe2704f3a8aa"
+  "src/zahoractina.ts": "07e08b534fe51617"
  }
 }

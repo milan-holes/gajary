@@ -22,11 +22,11 @@ Borough under the Little Carpathians, on a map of its own. 10,468 buildings, 81 
 | Restaurant Peklo ("Hell") | On the map | Inside **invented** |
 | Three churches | Saints Philip and James: 1390, rebuilt 1629 and 1732; Lutheran: 1834 to 1835, rebuilt 1905 | Axes read off the aerial photo, tops 29.5, 26.4 and 14.3 m from the lidar; eaves, caps and windows **estimated** |
 
-Ways in: Račianska from [Koliba](koliba.md), a street from [Trnávka](trnavka.md), three from [Vajnory](vajnory.md), bus 52 to Vajnory, and the train at Bratislava-Rača. Which track the real trains take is a **guess**. Račianska crosses the edge in two carriageways 16 m apart; one exit serves both, the other ends at the police on the side of Koliba.
+Ways in: Račianska from [Koliba](koliba.md), a street from [Trnávka](trnavka.md), three from [Vajnory](vajnory.md), bus 52 to Vajnory, tram 3 ([Trams](../architecture/trams.md)), and the train at Bratislava-Rača. Which track the real trains take is a **guess**. Račianska crosses the edge in two carriageways 16 m apart; one exit serves both, the other ends at the police on the side of Koliba.
 
 Vines are drawn only within 130 m of the player, as copies of one piece of hedge; nobody bumps into them. They take the colour of the season with the leaves of the trees. Hills and far houses: [Hills](../architecture/hills-and-skyline.md).
 
 ## Missing
 
-- Trams on Račianska, the forests above the vineyards.
+- The forests above the vineyards.
 - Rooms of the national hockey stadium and the football ground.

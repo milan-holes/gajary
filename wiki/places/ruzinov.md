@@ -8,7 +8,7 @@ tracks: [src/towns/ruzinov.ts, src/world/places/Ruzinov.ts, tests/unit/ruzinov.t
 
 # Bratislava: Ružinov
 
-The southern half of the [borough](../guides/bratislava.md); the northern one with the airport is on the map of [Trnávka](trnavka.md). Cut in two because of its size. The south-east with Vlčie hrdlo and the refinery Slovnaft is on neither. 7,638 buildings, 87 % with a height from the [lidar](../data/other-places.md). No picture from the street was looked at.
+The southern half of the [borough](../guides/bratislava.md); the northern one with the airport is on the map of [Trnávka](trnavka.md). Cut in two because of its size. The south-east with Vlčie hrdlo and the refinery Slovnaft is on neither. 7,626 buildings, 87 % with a height from the [lidar](../data/other-places.md). No picture from the street was looked at.
 
 The name comes from Ružový ostrov, in German Rosenheim; Prievoz and Trnávka joined the city in 1946, most estates are of the 1950s and 1960s ([Wikipedia](https://sk.wikipedia.org/wiki/Bratislava_-_mestsk%C3%A1_%C4%8Das%C5%A5_Ru%C5%BEinov), [Ružinovské echo](https://www.ruzinovskeecho.sk/clanok/takyto-bol-ruzinov-strkovec-pred-50-rokmi)).
 
@@ -21,9 +21,9 @@ The name comes from Ružový ostrov, in German Rosenheim; Prievoz and Trnávka j
 | Evangelical church in Prievoz | On the map | Outline and total height of 25.5 m measured; where the tower ends, roof and colours **estimated** |
 | Former town hall of Prievoz, hospital, FK Rapid, winter harbour, Komín brewery | On the map | What one does there is **invented**; the pitch of Rapid is measured |
 
-Ways in: streets from [Staré Mesto](stare-mesto.md), [Nové Mesto](nove-mesto.md) and Trnávka, Prístavný most from [Petržalka](petrzalka.md), Gagarinova, Mierová and the motorway from [Vrakuňa](vrakuna.md), and bus 50.
+Ways in: streets from [Staré Mesto](stare-mesto.md), [Nové Mesto](nove-mesto.md) and Trnávka, Prístavný most from [Petržalka](petrzalka.md), Gagarinova, Mierová and the motorway from [Vrakuňa](vrakuna.md), bus 50 and tram 9 ([Trams](../architecture/trams.md)).
 
 ## Missing
 
-- Trams on Ružinovská, ships in the harbour, decks of Prístavný most one above the other.
+- Ships in the harbour, decks of Prístavný most one above the other.
 - Nivy bus station and shopping centre from inside (it is on the map of Staré Mesto), rooms of the manor house in Prievoz.

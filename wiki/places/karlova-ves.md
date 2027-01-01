@@ -19,10 +19,10 @@ One of the [boroughs](../guides/bratislava.md), with Dlhé diely, Mlynská dolin
 | Karlova Ves arm of the Danube | Canoe clubs on the map | Two kayaks and practice on dry land, **invented** |
 | Church of St Michael | 19.2 m | Model, turret and windows **estimated** |
 
-Ways in: the embankment and Brnianska from Staré Mesto, Lamačská cesta and M. Schneidera-Trnavského from Lamač, two streets from [Koliba](koliba.md), bus 37, the [list of places](../architecture/places-and-travel.md).
+Ways in: the embankment and Brnianska from Staré Mesto, Lamačská cesta and M. Schneidera-Trnavského from Lamač, two streets from [Koliba](koliba.md), bus 37, [trams](../architecture/trams.md) 4 and 9, the [list of places](../architecture/places-and-travel.md).
 
 ## Missing
 
 - Animals and enclosures of the zoo, rooms of the house of the apes, boats on the arm.
-- Trams; Lafranconi bridge and the junctions in Mlynská dolina lie on one level.
+- Lafranconi bridge and the junctions in Mlynská dolina lie on one level.
 - [Waterworks museum](https://slovakia.travel/en/waterworks-museum-in-bratislava) and the island Sihoť.

@@ -145,6 +145,8 @@ Newest first inside each part. Add the date and the reason.
 - **An update never restarts the game by itself (2026-12-25).** A running mission is not saved, so the player decides when; money and progress are, since 2026-12-27.
 - **Aerial photo tiles are not stored for offline play (2026-12-25).** Esri's terms do not clearly allow it; the drawn ground takes over.
 - **Fonts lie in the project (2026-12-25)**, not at Google: offline play, and no request to a third party at start.
+- **Motorways stay on one level for now (2027-01-01).** The user asked for the missing pieces of Bratislava; trams, the raft and trains over the Danube were built. A second level needs two heights at one place in walking, driving, walls and traffic, and bridges the map data do not carry, so it was left rather than faked.
+- **Trams need no steering (2027-01-01):** they keep to real tracks even when stolen, and cross into the next borough as trains do.
 - **Characters are invented types**, never people from the village.
 - **Street View is a check, not a source of geometry.** Google refuses automated browsers and that is not worked around. Shapes
   come from open [state data](sources/state-survey-data.md) with a licence that allows it.
