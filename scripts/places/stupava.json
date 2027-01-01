@@ -1,0 +1,341 @@
+{
+ "name": "Stupava",
+ "bounds": [
+  6380,
+  19550,
+  10300,
+  23500
+ ],
+ "without": [
+  "motorway"
+ ],
+ "lines": [
+  {
+   "no": "299",
+   "from": "malacky",
+   "to": "marianka",
+   "boards": [
+    "Bratislava",
+    "Malacky"
+   ],
+   "out": [
+    [
+     7877,
+     19550
+    ],
+    [
+     7964,
+     20023
+    ],
+    [
+     7850,
+     21020
+    ],
+    [
+     7990,
+     21604
+    ],
+    [
+     7900,
+     22100
+    ],
+    [
+     7885,
+     22750
+    ],
+    [
+     7856,
+     23500
+    ]
+   ],
+   "back": [
+    [
+     7856,
+     23500
+    ],
+    [
+     7885,
+     22750
+    ],
+    [
+     7900,
+     22100
+    ],
+    [
+     7990,
+     21604
+    ],
+    [
+     7850,
+     21020
+    ],
+    [
+     7964,
+     20023
+    ],
+    [
+     7877,
+     19550
+    ]
+   ]
+  },
+  {
+   "no": "216",
+   "from": "marianka",
+   "to": "",
+   "boards": [
+    "Stupava",
+    "Marianka"
+   ],
+   "out": [
+    [
+     7856,
+     23500
+    ],
+    [
+     7885,
+     22750
+    ],
+    [
+     7900,
+     22100
+    ],
+    [
+     7859,
+     21737
+    ],
+    [
+     7787,
+     21699
+    ],
+    [
+     7252,
+     22041
+    ],
+    [
+     6804,
+     21798
+    ],
+    [
+     7130,
+     21777
+    ],
+    [
+     7547,
+     21331
+    ],
+    [
+     7848,
+     20930
+    ]
+   ],
+   "back": [
+    [
+     7848,
+     20930
+    ],
+    [
+     7547,
+     21331
+    ],
+    [
+     7130,
+     21777
+    ],
+    [
+     6804,
+     21798
+    ],
+    [
+     7252,
+     22041
+    ],
+    [
+     7787,
+     21699
+    ],
+    [
+     7859,
+     21737
+    ],
+    [
+     7900,
+     22100
+    ],
+    [
+     7885,
+     22750
+    ],
+    [
+     7856,
+     23500
+    ]
+   ]
+  }
+ ],
+ "keep": [
+  147538870,
+  664653146,
+  147541573
+ ],
+ "streetNames": {
+  "Mariánska": "Marianska",
+  "Džbánkarska": "Džbankárska",
+  "Na dieloch": "Na Dieloch",
+  "Na kopcoch": "Na Kopcoch",
+  "Pod kopcami": "Pod Kopcami",
+  "Na vrchnú horu": "Na Vrchnú horu",
+  "Nám. sv. Trojice": "Námestie sv. Trojice",
+  "Nám. M. R. Štefánika": "Námestie M. R. Štefánika",
+  "Astrová ulica": "Astrová"
+ },
+ "notPlaces": [
+  "Mlyn",
+  "bububu",
+  "oblecsadoroboty.sk",
+  "Streetfood Skala",
+  "Gelato Special",
+  "Csarda Stupava | Stupava",
+  "Ts-40",
+  "Ts-69",
+  "Domáca Kuchyňa",
+  "VOMS Station",
+  "i - studio",
+  "Citroën",
+  "Cowork Stupava",
+  "Jedáleň Cevaservis",
+  "El Bar"
+ ],
+ "buildings": {
+  "147538639": {
+   "name": "Základná škola kpt. Jána Nálepku"
+  },
+  "583510326": {
+   "name": "Amfiteáter Stupava",
+   "kind": "shed"
+  },
+  "147538482": {
+   "name": "Bývalá železničná stanica"
+  },
+  "147543309": {
+   "name": "Zemianska kúria"
+  },
+  "147538870": {
+   "name": "Kostol sv. Štefana Uhorského"
+  },
+  "147542228": {
+   "kind": "municipal",
+   "wall": "#efe3c6",
+   "roofColor": "#c8704e"
+  },
+  "408855303": {
+   "kind": "gym",
+   "wall": "#d9dcd8"
+  },
+  "298759191": {
+   "wall": "#e9e9e4"
+  },
+  "147538545": {
+   "name": "Múzeum Ferdiša Kostku",
+   "kind": "municipal",
+   "wall": "#f4f1e6"
+  },
+  "8000003269": {
+   "name": "Kultúrne centrum",
+   "kind": "municipal",
+   "wall": "#efe2c4"
+  }
+ },
+ "unnamed": [
+  "094266e23e",
+  "2094846336",
+  "3fc982bb0c",
+  "4724b739d3",
+  "5335b094d6",
+  "559526e5a4",
+  "643ff1115c",
+  "75a31e576d",
+  "7b5f245fb8",
+  "8513b629dd",
+  "9064106ed4",
+  "983aec6247",
+  "98448a9549",
+  "9d83ca412d",
+  "c716c97be4",
+  "dce97d0b68",
+  "dd583bf2cf",
+  "f2f6b3fa13"
+ ],
+ "unfenced": [
+  [
+   7850,
+   21025,
+   16
+  ],
+  [
+   8050,
+   21545,
+   24
+  ],
+  [
+   7604,
+   21633,
+   9
+  ],
+  [
+   7732,
+   20984,
+   8
+  ],
+  [
+   7932,
+   21819,
+   14
+  ],
+  [
+   8680,
+   21449,
+   26
+  ],
+  [
+   7800,
+   20992,
+   12
+  ],
+  [
+   8086,
+   22198,
+   10
+  ],
+  [
+   8640,
+   20990,
+   26
+  ],
+  [
+   8010,
+   21440,
+   14
+  ],
+  [
+   7850,
+   23441,
+   20
+  ],
+  [
+   8110,
+   21360,
+   26
+  ],
+  [
+   7610,
+   21627,
+   14
+  ],
+  [
+   7898.7,
+   21501,
+   20
+  ]
+ ]
+}

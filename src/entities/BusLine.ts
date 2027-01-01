@@ -125,11 +125,14 @@ export class BusLine {
       });
       return best;
     };
+    // The stop where it turns: the last one on the way out or the first one back, for a terminus has one post on one side of the street
+    const home = route.stops.findIndex((q) => !q[3]), away = (i: number) => (route.stops[i] ? off([route.stops[i][1], route.stops[i][2]]) : Infinity);
+    const terminus = route.far.leaves ? -1 : home < 0 ? route.stops.length - 1 : away(home - 1) <= away(home) ? home - 1 : home;
     let s = 0;
     route.stops.forEach(([name, x, z, out], i, all) => {
       s = near(x, z, s + 15, out ? this.edge : this.length);
       const p = this.point(s);
-      const last = out ? !route.far.leaves && !all[i + 1]?.[3] : !route.near.leaves && i === all.length - 1;
+      const last = i === terminus || (!out && !route.near.leaves && i === all.length - 1);
       this.stops.push({ name, s, out, x: p.x, z: p.z, no: route.no, to: last ? route.boards[out ? 1 : 0] : !out && world.town.home ? 'Garáže' : route.boards[out ? 0 : 1], last });
     });
 
@@ -458,7 +461,7 @@ function mappedRoute(world: GajaryWorld, l: LineData): Route {
   });
   const out = lane(cut(l.out)), back = lane(cut(l.back)), town = (id: string) => (isTown(id) ? id : null), [there, home] = TERMINI[l.no] ?? [TOWNS[l.to as TownId]?.name ?? world.town.name, TOWNS[l.from as TownId]?.name ?? world.town.name];
   return {
-    no: l.no, way: [...out, ...back], turn: back[0], boards: [edge(out[out.length - 1]) ? there : 'Žel. stanica', home],
+    no: l.no, way: [...out, ...back], turn: back[0], boards: l.boards ?? [edge(out[out.length - 1]) ? there : 'Žel. stanica', home],
     far: { leaves: edge(out[out.length - 1]), town: town(l.to) }, near: { leaves: edge(out[0]), town: town(l.from) },
     stops: [...l.stopsOut.map((p): Route['stops'][0] => [...p, true]), ...l.stopsBack.map((p): Route['stops'][0] => [...p, false])],
   };

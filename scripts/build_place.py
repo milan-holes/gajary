@@ -327,7 +327,7 @@ def shapes(raw, conf):
     for r in raw["roads"]:
         cls, sub = r["class"], r.get("sub")
         flags = r.get("flags", [])
-        if "is_tunnel" in flags and cls in WALK or cls == "steps" or r.get("shut") and cls in WALK or "is_abandoned" in flags:
+        if cls in conf.get("without", []) or "is_tunnel" in flags and cls in WALK or cls == "steps" or r.get("shut") and cls in WALK or "is_abandoned" in flags:
             continue
         kind = WAY.get(cls, cls)
         drivable = cls not in WALK
@@ -376,7 +376,7 @@ def shapes(raw, conf):
     return {"buildings": buildings, "roads": roads, "rails": own, "areas": areas, "waterways": waterways}
 
 
-def addresses(buildings, raw, streets):
+def addresses(buildings, raw, streets, rename):
     """Every number of the register of addresses goes to the building it stands in, or else to the nearest within 14 m that has none and can be a house."""
     polys = [Polygon(b["pts"]).buffer(0) for b in buildings]
     tree, found = STRtree(polys), defaultdict(list)
@@ -391,7 +391,7 @@ def addresses(buildings, raw, streets):
         if hit is None:
             loose += 1
             continue
-        name = plain_street(street)
+        name = rename.get(street, plain_street(street))
         found[hit].append((shortest.get(name.lower(), name), str(num)))
     order = lambda n: (int(re.match(r"\d*", n)[0] or 0), n)
     for k, list_ in found.items():
@@ -571,7 +571,7 @@ def lines(conf, roads, stops):
                     if (q.x - p.x) * (s["z"] - p.y) - (q.y - p.y) * (s["x"] - p.x) > 0:
                         got.append((at_, s))
             served[side] = [[s["name"], s["x"], s["z"]] for _, s in sorted(got, key=lambda t: t[0])]
-        out.append({"no": l["no"], "to": l["to"], "from": l["from"], "out": ways["out"], "back": ways["back"], "stopsOut": served["out"], "stopsBack": served["back"], "loop": l.get("loop", 0)})
+        out.append({"no": l["no"], "to": l["to"], "from": l["from"], "out": ways["out"], "back": ways["back"], "stopsOut": served["out"], "stopsBack": served["back"], "loop": l.get("loop", 0), **({"boards": l["boards"]} if "boards" in l else {})})
         print(f"  line {l['no']}: {round(LineString(ways['out']).length)} m there, {[s[0] for s in served['out']]}; {round(LineString(ways['back']).length)} m back, {[s[0] for s in served['back']]}")
     return out
 
@@ -583,7 +583,7 @@ def build(ident, conf, bare=False):
     x0, z0, x1, z1 = conf["bounds"]
     inside = lambda x, z, pad=0: x0 - pad <= x <= x1 + pad and z0 - pad <= z <= z1 + pad
     roads, areas = data["roads"], data["areas"]
-    addresses(data["buildings"], raw, {r["name"] for r in roads if r["name"]})
+    addresses(data["buildings"], raw, {r["name"] for r in roads if r["name"]}, conf.get("streetNames", {}))
     buildings = []
     for b, _ in classify(data["buildings"], areas, roads):
         look = air["roofs"].get(str(b["id"]), ["#8a7a6c", 0, 0])

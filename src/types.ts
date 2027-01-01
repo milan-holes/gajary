@@ -222,6 +222,8 @@ export interface LineData {
   back: [number, number][];
   stopsOut: [name: string, x: number, z: number][];
   stopsBack: [name: string, x: number, z: number][];
+  /** What the front of the bus says on the way out and back, if it is not the next place. */
+  boards?: [out: string, back: string];
 }
 
 export interface RailData {
