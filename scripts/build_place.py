@@ -44,8 +44,10 @@ def load(path):
 
 
 def save(path, data):
-    with open(path, "w", encoding="utf-8") as f:
+    # In one go: another place may be reading this one for its skyline
+    with open(path + ".part", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(path + ".part", path)
     print(f"  {os.path.relpath(path, HERE)}: {os.path.getsize(path) // 1024} KB")
 
 
@@ -91,7 +93,7 @@ def fetch(ident, conf):
     out["land"] = [{"class": r["class"], "g": geo(g)} for r, g in rows("base", "land") if r["class"] in ("forest", "tree", "tree_row", "wood", "scrub", "wetland")]
     out["use"] = [{k: v for k, v in {"class": r["class"], "name": name(r), "sport": tags(r).get("sport"), "surface": r.get("surface"), "g": geo(g)}.items() if v} for r, g in rows("base", "land_use")]
     wanted = {"bus_stop", "platform", "railway_station", "crossing", "traffic_signals", "parking", "parking_space", "power_pole", "power_tower", "street_lamp", "gate", "lift_gate", "swing_gate", "bench", "fence", "wall", "hedge",
-              "retaining_wall", "city_wall", "fountain", "artwork", "water_tower", "communication_tower", "bridge", "post_box", "level_crossing"}
+              "retaining_wall", "city_wall", "fountain", "artwork", "water_tower", "communication_tower", "bridge", "post_box", "level_crossing", "apron", "runway", "taxiway", "helipad"}
     keep = ("shelter", "route_ref", "local_ref", "crossing", "crossing:markings", "ref", "height", "barrier", "material", "tunnel", "layer", "railway")
     out["things"] = [{k: v for k, v in {"class": r["class"], "name": name(r), "tags": {k: v for k, v in tags(r).items() if k in keep}, "g": geo(g)}.items() if v} for r, g in rows("base", "infrastructure") if r["class"] in wanted]
     # Shops and pubs only, and only their kind, name and place: no telephone numbers, nothing about people
@@ -374,6 +376,9 @@ def shapes(raw, conf):
             if p.area > 30 and w["class"] != "swimming_pool":
                 river = not w["name"] and w["class"] == "river" and p.area > 50_000
                 areas.append({"name": conf.get("river", "") if river else w["name"], "kind": "water", "cx": round(p.centroid.x, 2), "cz": round(p.centroid.y, 2), "pts": ring(p.exterior.coords[:-1], 1)})
+                islands = [ring(h.coords[:-1], 1) for h in p.interiors if Polygon(h).area > 40]
+                if islands:
+                    areas[-1]["holes"] = islands
         for p in parts(G(w), "LineString"):
             waterways.append({"name": w["name"], "type": w["class"], "pts": ring(p.coords, 1)})
     return {"buildings": buildings, "roads": roads, "rails": own, "areas": areas, "waterways": waterways}
@@ -600,7 +605,7 @@ def build(ident, conf, bare=False):
         b.pop("roofTag", None)
         ov = conf.get("buildings", {}).get(str(b["id"]))
         if ov:
-            for k in ("name", "kind", "wall", "roofColor"):
+            for k in ("name", "kind", "wall", "roofColor", "blank"):
                 if k in ov:
                     b[k] = ov[k]
             if ov.get("roof") == "flat" and b["roof"] != "flat":
@@ -616,6 +621,17 @@ def build(ident, conf, bare=False):
     if os.path.exists(at(ident, "_parts")):
         told = load(at(ident, "_parts"))["parts"]
         buildings = place_parts.split(place_parts.towers_of(buildings, told, conf.get("modelled", {})), told, conf.get("keep", []) + conf.get("whole", []))
+    # Outlines drawn by hand from the aerial picture; an empty list takes away what the survey took for a house, such as a dense tree
+    for i, pieces in conf.get("pieces", {}).items():
+        whole = next((b for b in buildings if b["id"] == int(i)), None)
+        if not whole:
+            print(f"  {i} has pieces but is not there")
+            continue
+        buildings.remove(whole)
+        for n, q in enumerate(pieces):
+            g = Polygon(q["pts"])
+            buildings.append({**{k: v for k, v in whole.items() if n == 0 or k not in ("num", "reg")}, "id": whole["id"] + n * 10**13, "num": whole["num"] if n == 0 else "", "pts": ring(q["pts"]), "h": q["h"], "heightSource": "estimated",
+                              "cx": round(g.centroid.x, 2), "cz": round(g.centroid.y, 2), "area": round(g.area, 1)})
     buildings = drop_doubles(buildings)
     # Two pieces of one building may come back from the cutting with the same number
     used = set()
@@ -752,12 +768,20 @@ def build(ident, conf, bare=False):
     platforms = [q for t, g in things("platform") for p in parts(g if g.geom_type != "LineString" else g.buffer(1.8, cap_style=2), "Polygon") if any(LineString(r["pts"]).distance(p) < 6 for r in data["rails"]) for q in straight(p)]
     for r in roads:
         r.pop("sub", None)
+    # Concrete of an airfield; the widths of runway and taxiways are the usual ones, not measured
+    concrete = shapely.unary_union([g if g.geom_type == "Polygon" else g.buffer(22.5 if t["class"] == "runway" else 11.5, cap_style=2) for t, g in things("apron", "runway", "taxiway", "helipad") if g.geom_type != "Point"] + [Polygon(q) for q in conf.get("ground", {}).get("concrete", [])])
+    concrete = less(concrete.intersection(box(x0, z0, x1, z1)).simplify(0.3), solid) if not concrete.is_empty else concrete
+    airfield = [{"kind": "concrete", "pts": ring(q.exterior.coords[:-1], 1)} for p in parts(concrete, "Polygon") for q in simple(p) if q.area > 30]
+    # Other ground drawn by hand from the aerial picture
+    airfield += [{"kind": k, "pts": ring(q)} for k, l in conf.get("ground", {}).items() if k != "concrete" for q in l]
     hills = load(at(ident, "_terrain")) if os.path.exists(at(ident, "_terrain")) else None
     out = {
         "meta": {"village": conf["name"], "district": conf.get("district", "Malacky"), "region": "Záhorie / Bratislavský kraj, Slovakia", "lat0": LAT0, "lon0": LON0, "cosLat": COS, "metersPerDeg": K, "bounds": {"minX": x0, "maxX": x1, "minZ": z0, "maxZ": z1}, "place": ident},
         "roads": roads, "buildings": buildings, "areas": areas, "waterways": data["waterways"], "barriers": barriers, "plotFences": fences or [], "parkings": parkings, "stalls": stalls, "crossings": crossings, "powerPoles": points("power_pole"), "pois": pois,
         "benches": points("bench"), "busStops": stops, "cityLimits": limits(conf, raw, roads), "trees": trees, "lines": lines(conf, roads, stops), "rails": data["rails"], "railPlatforms": platforms, "signals": points("traffic_signals"),
     }
+    if airfield:
+        out["surfaces"] = airfield
     if hills:
         out["terrain"] = hills
     print(ident, {k: len(v) for k, v in out.items() if k != "meta"}, dict(Counter(b["kind"] for b in buildings)))
@@ -835,7 +859,7 @@ def beyond(ident, conf):
             found.append([round(u * c + v * s, 1), round(-u * s + v * c, 1), round(yaw, 2), round(w * k, 1), round(d * k, 1), round(b["h"], 1), round(t["low"] + t["h"][j * t["nx"] + i] / 100, 1)])
     m["beyond"] = found
     m["surfaces"] = [s for s in m.get("surfaces", []) if s["kind"] != "paver"] + squares(ident, m)
-    json.dump(m, open(path, "w"), ensure_ascii=False, separators=(",", ":"))
+    save(path, m)
     print(f"  {len(found)} houses beyond the edge of {ident}")
 
 
