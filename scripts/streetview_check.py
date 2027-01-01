@@ -2,7 +2,7 @@
 """Compare a place with Google Street View at no cost.
 
     python3 scripts/streetview_check.py streets stupava marianka          # free: where the car drove, when, and whether it sits on our streets
-    python3 scripts/streetview_check.py look <folder> stupava X Z LOOKX LOOKZ   # one picture of a spot, for the eye only
+    python3 scripts/streetview_check.py look <folder> stupava X Z LOOKX LOOKZ [PITCH]   # one picture of a spot, for the eye only
 
 `streets` asks the Metadata API only, which is free without limit. `look` asks it first as well, and then for one picture out of the free monthly amount of
 10,000: this script stops at 200 pictures a month by itself, counted in ~/.cache/gajary-streetview.json. Pictures are never kept: look at them and delete
@@ -16,6 +16,7 @@ import math
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -39,13 +40,19 @@ def load_key():
     return found
 
 
-def ask(path, **query):
-    try:
-        with urllib.request.urlopen(f"{API}{path}?{urllib.parse.urlencode(query)}", timeout=20) as r:
-            return r.read()
-    except urllib.error.HTTPError as e:
-        # The address of the request holds the key, so only the number is told
-        sys.exit(f"Google answered {e.code}")
+def ask(path, tries=1, **query):
+    """Only free questions may be asked again when the line breaks: a picture counts each time."""
+    for n in range(tries):
+        try:
+            with urllib.request.urlopen(f"{API}{path}?{urllib.parse.urlencode(query)}", timeout=20) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            # The address of the request holds the key, so only the number is told
+            sys.exit(f"Google answered {e.code}")
+        except OSError as e:
+            if n + 1 == tries:
+                sys.exit(f"No connection to Google: {type(e).__name__}")
+            time.sleep(1 + 2 * n)
 
 
 def place(ident):
@@ -57,7 +64,7 @@ def place(ident):
 
 
 def pano(key, lat, lon, radius=20):
-    d = json.loads(ask("/metadata", location=f"{lat:.6f},{lon:.6f}", radius=radius, source="outdoor", key=key))
+    d = json.loads(ask("/metadata", 5, location=f"{lat:.6f},{lon:.6f}", radius=radius, source="outdoor", key=key))
     if d["status"] in ("REQUEST_DENIED", "OVER_QUERY_LIMIT"):
         sys.exit(f"Google: {d['status']}. Stopped.")
     # Pictures of the car have short numbers; longer ones are photospheres of visitors
@@ -109,6 +116,10 @@ def streets(idents):
                 far.append((round(away, 1), name, round(x), round(z), i, date))
             if any(abs(h["cx"] - x) < 120 and abs(h["cz"] - z) < 120 and inside(h["pts"], x, z) for h in m["buildings"]):
                 housed.append((name, round(x), round(z), i, date))
+        if os.environ.get("POSITIONS"):
+            # Number, street, date and place of each panorama, which may be kept
+            with open(os.path.join(os.environ["POSITIONS"], f"{ident}-panos.json"), "w", encoding="utf-8") as f:
+                json.dump({i: [v[0], v[1], round(v[2], 1), round(v[3], 1)] for i, v in seen.items()}, f, ensure_ascii=False)
         every, met = {s[0] for s in spots}, {s[0] for s, d in zip(spots, found) if d}
         print(f"{ident}: {len(spots)} spots, {len(seen)} panoramas, {len(met)} of {len(every)} streets, newest {max((v[1] for v in seen.values()), default='-')}")
         print("  streets without one:", ", ".join(sorted(every - met)) or "none")
@@ -116,7 +127,7 @@ def streets(idents):
         print("  camera inside a house:", *housed[:25], sep="\n    ")
 
 
-def look(folder, ident, x, z, to_x, to_z):
+def look(folder, ident, x, z, to_x, to_z, pitch=8):
     folder = os.path.abspath(folder)
     if os.path.commonpath([folder, ROOT]) == ROOT:
         sys.exit("The folder must lie outside the repository: these pictures are not kept.")
@@ -137,14 +148,14 @@ def look(folder, ident, x, z, to_x, to_z):
     heading = math.degrees(math.atan2(to_x - cx, -(to_z - cz))) % 360
     out = os.path.join(folder, f"{ident}-{round(to_x)}-{round(to_z)}.jpg")
     with open(out, "wb") as f:
-        f.write(ask("", pano=d["pano_id"], size="640x440", fov=80, pitch=8, heading=round(heading, 1), return_error_code="true", key=key))
+        f.write(ask("", pano=d["pano_id"], size="640x440", fov=80, pitch=pitch, heading=round(heading, 1), return_error_code="true", key=key))
     print(out, d["pano_id"], d.get("date"), f"{used[month]} of {MONTHLY} this month")
 
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["streets"] and len(sys.argv) > 2:
         streets(sys.argv[2:])
-    elif sys.argv[1:2] == ["look"] and len(sys.argv) == 8:
-        look(sys.argv[2], sys.argv[3], *map(float, sys.argv[4:8]))
+    elif sys.argv[1:2] == ["look"] and len(sys.argv) in (8, 9):
+        look(sys.argv[2], sys.argv[3], *map(float, sys.argv[4:9]))
     else:
         sys.exit(__doc__)

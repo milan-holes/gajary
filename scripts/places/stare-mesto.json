@@ -1,5 +1,14 @@
 {
- "tramTunnel": [[12443, 36143], [13193, 35886]],
+ "tramTunnel": [
+  [
+   12443,
+   36143
+  ],
+  [
+   13193,
+   35886
+  ]
+ ],
  "name": "Bratislava – Staré Mesto",
  "bounds": [
   11300,
@@ -460,5 +469,55 @@
  ],
  "whole": [
   78147458
- ]
+ ],
+ "looks": {
+  "9000021708459": {"facade": "bands", "wall": "#c5c7c9", "pano": "5cKH6YuFVflu380VidB50w"},
+  "551521351": {"facade": "grid", "wall": "#deddda", "pano": "RmayHcN8YIe4kTLeK3CuWA"},
+  "10158374": {"facade": "glass", "wall": "#a5b5c0", "pano": "D5NpP84aEwq0bSWh0K8Tjw"},
+  "21571358": {"facade": "glass", "wall": "#e5ecee", "pano": "5c7cjP1rGE2bZT-7nZgqJg"},
+  "879474119": {"facade": "glass", "wall": "#a5c0d0", "pano": "fma1F5mHAOZ3SNDw1djvVg"},
+  "781528674": {"facade": "bands", "wall": "#e2e4e6", "pano": "L-OueP5mYBig9B0pljE_nw"},
+  "671692344": {"facade": "glass", "wall": "#c4d9d3", "pano": "vy_0rZSPoeZCUR2Vv8CaNg"},
+  "1131286548": {"facade": "grid", "wall": "#cdc8c0", "pano": "O31TA5xuEJ-JveHzFw2fSw"},
+  "8000011417": {"wall": "#cfc4af", "pano": "7gM_jNg27BxgQXOweHjIlg"},
+  "60802470": {"wall": "#e2e3e2", "pano": "tPVWbBy4VBsqJhX20yqI3Q"},
+  "258294478": {"wall": "#b1aba3", "pano": "jzjrDLGStBqsj_z6L_Mukw", "base": "#ba8b83"},
+  "1451213821": {"wall": "#f3f3f1", "pano": "3diZbnNqmzKf78Rr9sw7sg"},
+  "38662708": {"wall": "#ebebe9", "pano": "P7giHJ_jLh5eOxzCqYk9PA"},
+  "43381534": {"wall": "#e7e7e3", "pano": "GtPt7jXTlPLCJSW8WPAFWg"},
+  "78068338": {"wall": "#b1afb4", "pano": "V3koMGfSXmUV7OHTSZvzwQ"},
+  "170414543": {"wall": "#dee3d3", "pano": "RTC7VvyPeruigdUyzqdHvQ"},
+  "58376028": {"wall": "#e5ddcf", "pano": "4thjhyjkQH95i6tZGIbXLg"},
+  "1164819252": {"facade": "glass", "wall": "#c7c2b0", "pano": "FVMmeNLIdu5eaXf-mHYBfw"},
+  "662313148": {"facade": "glass", "wall": "#9facb8", "pano": "bQrLMN525-gcQOvrebBmzg"},
+  "881452563": {"facade": "glass", "wall": "#b2c0c9", "pano": "lE8p3iXxYgdy0VQnSrsUvg"},
+  "551521352": {"facade": "grid", "wall": "#deddda", "pano": "cPL2K91S0Rzme-yxj1GFzg"},
+  "551521353": {"facade": "grid", "wall": "#deddda", "pano": "p1T0N6WWTzMh5nqSiyeUHw"},
+  "1105367502": {"facade": "grid", "wall": "#deddda", "pano": "oYU1sm8rG-p2FNe536h_jQ"},
+  "8000015328": {"facade": "bands", "wall": "#dadcde", "pano": "C6bGV0FCC1DfDfrqOxoKzw"},
+  "1079311826": {"facade": "grid", "wall": "#b1aba0", "pano": "ntER7eTPdamgIOtVUnuWwg"},
+  "365111959": {"facade": "glass", "wall": "#c7d1dc", "pano": "Z6uInL-inBH9kslwWQJM0w"},
+  "8000015300": {"facade": "bands", "wall": "#dadcde", "pano": "C6bGV0FCC1DfDfrqOxoKzw"},
+  "366118334": {"facade": "grid", "wall": "#eeeeeb", "pano": "DQxBn4jVfMph7lGKaSPygQ"},
+  "467648921": {"facade": "grid", "wall": "#9a9ca0", "pano": "mjKhCQ3Egzdz18LtTAYE6Q"},
+  "385476178": {"facade": "grid", "wall": "#af877e", "pano": "cPL2K91S0Rzme-yxj1GFzg"},
+  "8000015518": {"facade": "glass", "wall": "#c3d1de", "pano": "s5xCiMd9IcnckcF6a3zZLQ"},
+  "77937394": {"facade": "grid", "wall": "#dad8d2", "pano": "HMBBZGXkjn1YSgqA8a89Ow"},
+  "78068532": {"facade": "loggia", "wall": "#eeede9", "pano": "6Bqtx9tvxwTj8v-WseRH_w"},
+  "9000000215107": {"facade": "bands", "wall": "#e8e3d8", "pano": "3_mRM8VAvhl218RXLiMSYw"},
+  "78068849": {"facade": "grid", "wall": "#afb3b8", "pano": "JBzhqIegItPmB6S7B9Q8kw"},
+  "260780582": {"facade": "glass", "wall": "#b7cdd6", "pano": "fma1F5mHAOZ3SNDw1djvVg"},
+  "9000005831164": {"facade": "grid", "wall": "#af877e", "pano": "zab8ZLNxm2sqSvAxupm3fg"},
+  "9000009443787": {"wall": "#dadad6", "pano": "UXw03BNV2ulwbKowF6Fqgg"},
+  "385476177": {"facade": "bands", "wall": "#a59a97", "pano": "yVki3xllmRPWTPEioPa38g"},
+  "1247455220": {"facade": "grid", "wall": "#edede9", "pano": "ANSahpwBezrD069VljJfug"},
+  "1449861831": {"facade": "bands", "wall": "#ced3d5", "pano": "qcEnDmn6J_boFTZL6bOP2g"},
+  "219915920": {"facade": "glass", "wall": "#7f8d9e", "pano": "ALNZ_nvTaP9C3tzSrVkFqw"},
+  "8000014132": {"wall": "#e3ded2", "pano": "6rHDxJcF1jOOU-ofiokwUA"},
+  "78147458": {"facade": "bands", "wall": "#e7e5df", "h": 9, "roof": "flat", "storeys": 2, "pano": "DP1i-KAmdt-YJ91oB99n7w"},
+  "5215299": {"facade": "glass", "wall": "#d4dbdc", "storeys": 2, "roofColor": "#b5302c", "pano": "QZseCt7u6z0ePqbfrk_rdg"},
+  "58372658": {"wall": "#e6e4e3", "h": 12.6, "storeys": 4, "pano": "pz7wZH1xnD0W9vFNq44SKw"},
+  "8000013240": {"wall": "#dacec7", "storeys": 2, "pano": "r13rq9zg9aqXxnttjiJ3yQ"},
+  "879474078": {"facade": "glass", "wall": "#bad0d9", "pano": "fma1F5mHAOZ3SNDw1djvVg"}
+ }
 }
