@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeEach, beforeAll, describe, expect, it } from 'vitest';
 import { BusLine } from '../../src/entities/BusLine';
 import { seatOf } from '../../src/entities/Drivers';
 import { makeOf } from '../../src/entities/FarmTractor';
@@ -152,6 +152,11 @@ describe('water', () => {
 
 describe('an arrest', () => {
   const place = { x: -24, z: 38 };
+  // An empty street: passing cars would push the patrol car away from its crew
+  beforeEach(() => {
+    const car = fleet.vehicles.find((v) => v.isPolice && !v.guard)!;
+    for (const v of fleet.vehicles) if (v !== car && !v.guard) Object.assign(v, { aiRoad: undefined, speed: 0, x: v.x + (Math.hypot(v.x - place.x, v.z - place.z) < 60 ? 400 : 0) });
+  });
   const suspect = () => ({ x: people.state.x, z: people.state.z, vehicle: null, free: true, within: true });
   const live = (police: Police, wanted: number, move: [number, number, boolean]) => {
     people.updatePlayerOnFoot(STEP, move[0], move[1], move[2], false, 0);
