@@ -27,7 +27,7 @@ export function grandstand(site: PlaceSite, x: number, z: number, yaw: number, o
   const back = -rows * tread;
   g.box(H * 2, 0.4 * rows, D + back, 0, 0, (back - D) / 2, 0xb6b5af);
   const [px, , pz] = g.p(0, 0, back / 2);
-  platforms.push({ x: px, z: pz, yaw, hw: H, hd: -back / 2, y0: 0.4 * rows, y1: 0.4, steps: rows });
+  platforms.push({ x: px, z: pz, yaw, hw: H, hd: -back / 2, y0: 0.4, y1: 0.4 * rows, steps: rows });
   const [qx, , qz] = g.p(0, 0, (back - D) / 2);
   platforms.push({ x: qx, z: qz, yaw, hw: H, hd: (D + back) / 2, y0: 0.4 * rows, y1: 0.4 * rows });
   g.box(H * 2, h - 0.3, 0.16, 0, 0, -D + 0.08, o.wall);

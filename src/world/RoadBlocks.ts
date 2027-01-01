@@ -51,6 +51,19 @@ export function planRoadBlocks(map: Pick<GajaryMapData, 'roads' | 'meta'>, links
       const t = Math.min(1, left / d);
       at = [at[0] + (p[0] - at[0]) * t, at[1] + (p[1] - at[1]) * t];
       left -= d;
+      if (left > 0 && (forward ? k === 0 : k === road.pts.length - 1)) {
+        // The way ends here, the street goes on: in the piece that leads on straightest
+        const ahead = [at[0] - from[0], at[1] - from[1]], size = Math.hypot(ahead[0], ahead[1]) || 1;
+        const on = roads.filter((r) => r !== road).flatMap((r) => [[r.pts[0], r.pts[1]], [r.pts[r.pts.length - 1], r.pts[r.pts.length - 2]]])
+          .filter(([q]) => Math.hypot(q[0] - at[0], q[1] - at[1]) < 0.3)
+          .map(([q, n]) => { const long = Math.hypot(n[0] - q[0], n[1] - q[1]) || 1; return { n, long, straight: ((n[0] - q[0]) * ahead[0] + (n[1] - q[1]) * ahead[1]) / long / size }; })
+          .sort((p, q) => q.straight - p.straight)[0];
+        if (on && on.straight > 0.8) {
+          const t = Math.min(1, left / on.long);
+          from = at;
+          at = [at[0] + (on.n[0] - at[0]) * t, at[1] + (on.n[1] - at[1]) * t];
+        }
+      }
     }
     if (found.some((f) => Math.hypot(f.x - at[0], f.z - at[1]) < 20)) continue;
     const yaw = Math.atan2(at[0] - from[0], at[1] - from[1]);
