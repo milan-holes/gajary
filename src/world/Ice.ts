@@ -7,7 +7,7 @@ export const ICE = WATER_LEVEL + 0.04;
 
 /** Swept for hockey: `yaw` is the direction from one goal to the other. */
 export interface Rink {
-  id: 'haban' | 'spek' | 'arena';
+  id: 'haban' | 'spek' | 'arena' | 'kuchajda';
   /** In a hall: ice in summer too. */
   indoor?: boolean;
   x: number;

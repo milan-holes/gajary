@@ -30,8 +30,8 @@ export const karlovaVes: Town = {
   busy: ['Karloveská', 'Mlynská dolina', 'Botanická', 'Devínska cesta', 'Majerníkova', 'Lamačská cesta', 'Hany Meličkovej', 'Kuklovská', 'Nábrežie arm. gen. Ludvíka Svobodu'], cars: 20, main: 'Karloveská',
   links: [
     { to: 'stare-mesto', x: 11450, z: 35843, km: 0.3, within: 20 },
-    { to: 'stare-mesto', x: 11450, z: 33344, km: 1.5, within: 15 },
-    { to: 'stare-mesto', x: 11450, z: 33376, km: 1.5, within: 15 },
+    { to: 'koliba', x: 11450, z: 33352, km: 0.3, within: 15 },
+    { to: 'koliba', x: 11450, z: 33381, km: 0.3, within: 15 },
     { to: 'lamac', x: 10946, z: 32900, km: 0.3, within: 15 },
     { to: 'lamac', x: 9254, z: 32900, km: 0.3, within: 15 },
     { to: 'lamac', x: 9275, z: 32900, km: 0.3, within: 15 },

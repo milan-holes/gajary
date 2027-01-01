@@ -171,6 +171,7 @@ odosielam=posílám obrázkami=obrázkama odoslať=poslat odoslané=poslané neo
 sklo=skuo blatom=buatem zemiakovým=zemákovým šalátom=šalátem tatárkou=tatárkú mlieko=mléko fazuľa=fazula futbalový=fotbalový štadión=stadijon školy=školy hala=haua strede=strede vyspovedať=vyspovjedat pomodliť=pomodlit prečítať=prečítat hádzať=házat kôš=koš
 fandiť=fandit pizzéria=pizérija oslavou=osuavú podojiť=podojit nahádzať=naházat mlieka=mléka kofolou=kofolú riaditeľstvo=reditelstvo preplávať=prepuavat tlaky=tuaky vyliezť=vylézt nabrúsiť=nabrúsit simulátor=simulátor regenerácia=regenerácija vypýtať=vypýtat ošetriť=ošetrit čakať=čekat
 prehrabať=prehrabat uličkou=uličkú zľavnených=zlevjených ubytovať=ubytovat hotelovú=hotelovú televíziu=televizu recepciu=recepciju pozrieť=podzívat hľadaných=hledaných vyskúšať=zkusit slnečnica=suunečnica napiť=napit tabuľu=tabulu oddýchnuť=oddechnút
+slamená=suamjená lanovka=lanofka lanovkou=lanofkú filmári=filmári belasých=belasích zviezť=svézt pohotovosti=pohotovosci filme=filmje skandovať=skandovat belasými=belasíma pohárom=pohárem hádať=hádat hľadať=hledat pečiatku=razítko miestnom=místním rozložiť=rozuožit deku=deku kuchajde=Kuchajdze zistiť=zjiscit
 `;
 
 /** Words the sound rules would spoil: names, loan words and everyday words people say the Slovak way. */

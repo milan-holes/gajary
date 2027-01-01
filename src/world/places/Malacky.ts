@@ -1,7 +1,8 @@
-import { hockeyGoal, type Rink } from '../Ice';
+import type { Rink } from '../Ice';
 import { paintSign } from '../Lettering';
 import { station } from './Fuel';
 import { basket, benchPress, dumbbells, grandstand, treadmill } from './Fittings';
+import { iceSheet } from './IceHall';
 import { ends, shopFront, shopText } from './Fronts';
 import { openRoom, type PlaceSite, type RoomPlan, type TownPlaces } from './Rooms';
 import type { Person } from './Venue';
@@ -159,7 +160,7 @@ function malina(site: PlaceSite): void {
 function arena(site: PlaceSite): void {
   const d = openRoom(site, 'arena', ROOMS.arena);
   if (!d) return;
-  const { g } = d, NAVY = 0x22314f, YELLOW = 0xf2c229, [L, W, cx, cz] = [28, 13.4, -36, -19.6];
+  const { g } = d, NAVY = 0x22314f, YELLOW = 0xf2c229, [cx, cz] = [-36, -19.6];
   // Street View (2026-07, panos YBZ41CfOGsLWDfW_MoyByw & OEZ79KnFw5OpPpcojhro5w):
   // crisp off-white architectural concrete lower facade & central core, warm rust-copper/corten vertical slats along upper half of both wings, dark anthracite portal
   d.street.box(58, 3.4, 0.12, -37.2, 4.0, 0.34, 0x5c341a).box(20.5, 3.4, 0.12, 15.6, 4.0, 0.34, 0x5c341a);
@@ -177,43 +178,14 @@ function arena(site: PlaceSite): void {
   d.errand(-1.1, -8.8, { r: 1.5, icon: 'skate', sk: 'Nabrúsiť korčule', en: 'Have your skates sharpened', price: 3, seconds: 3, hp: 5, title: ['KORČULE AKO BRITVA', 'SKATES LIKE RAZORS'], text: ['Ľad je hneď za dverami vľavo — korčule sa obujú samy', 'The ice is through the door on the left; the skates go on by themselves'] });
   d.errand(3.6, -12.6, { icon: 'puck', sk: 'Hokejový simulátor', en: 'Hockey simulator', price: 2, strokes: 6, pose: 'skid', earn: 8, title: ['PUK V ŠIBENICI', 'TOP SHELF'], text: ['Slovan sa ozve. Alebo nie.', 'Slovan will call you. Or not.'] });
   // Ice, lines, boards with a gate by the vestibule
-  const at = (u: number, v: number): [number, number] => [cx + u, cz + v];
-  const oval0 = (k: number): [number, number][] => [[1, 1], [-1, 1], [-1, -1], [1, -1]].flatMap(([sx, sz], q) => Array.from({ length: 7 }, (_, i): [number, number] => {
-    const a = (q + i / 6) * (Math.PI / 2), r = 7;
-    return at(sx * (L - r) + Math.cos(a) * (r + k), sz * (W - r) + Math.sin(a) * (r + k));
-  }));
-  g.flat(oval0(0), 0.01, 0xeef6fa);
-  for (const [u, w, col] of [[0, 0.3, 0xc8352c], [-9, 0.3, 0x2b5aa0], [9, 0.3, 0x2b5aa0], [-L + 3.6, 0.06, 0xc8352c], [L - 3.6, 0.06, 0xc8352c]] as const) g.flat([at(u - w / 2, -W + 0.6), at(u + w / 2, -W + 0.6), at(u + w / 2, W - 0.6), at(u - w / 2, W - 0.6)], 0.016, col);
-  d.circle(cx, cz, 4.5, 0x2b5aa0, 0.08, 0.018);
-  for (const u of [-18, 18]) for (const v of [-6.5, 6.5]) d.circle(cx + u, cz + v, 3.6, 0xc8352c, 0.07, 0.018).circle(cx + u, cz + v, 0.3, 0xc8352c, 0.3, 0.019);
-  const rink = site.inn.at(ARENA_RINK.x, ARENA_RINK.z, ARENA_RINK.yaw, d.F);
-  for (const s of [-1, 1]) hockeyGoal(rink, s * (L - 3.6), s);
-  const rim = oval0(0.1);
-  rim.forEach((a, i) => {
-    const b = rim[(i + 1) % rim.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    // The gate: a gap in the end by the vestibule
-    const gate = a[0] > cx + L - 0.5 && b[0] > cx + L - 0.5 && l > 5;
-    const board = (p: [number, number], q: [number, number]) => {
-      const n = Math.hypot(q[0] - p[0], q[1] - p[1]), turn = -Math.atan2(q[1] - p[1], q[0] - p[0]), [mx, mz] = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-      g.box(n + 0.05, 1.1, 0.08, mx, 0, mz, 0xf6f8f9, 0, turn).box(n + 0.05, 0.2, 0.1, mx, 0, mz, YELLOW, 0, turn).box(n + 0.05, 0.07, 0.12, mx, 1.1, mz, 0x2b5aa0, 0, turn);
-      if (Math.abs(Math.sin(turn * 2)) < 0.01) g.pane(n, 0.9, mx, 1.17, mz, Math.abs(Math.sin(turn)) > 0.7);
-      const [u, v] = [g.p(p[0], 0, p[1]), g.p(q[0], 0, q[1])];
-      site.addWall(u[0], u[2], v[0], v[2], 0.14, 1.4);
-    };
-    if (!gate) board(a, b);
-    else {
-      const k = (z: number): [number, number] => [a[0], z], s = Math.sign(b[1] - a[1]);
-      board(a, k(-8 - s * 1.3));
-      board(k(-8 + s * 1.3), b);
-    }
-  });
+  iceSheet(site, d, ARENA_RINK, cx, cz, { across: -8, band: YELLOW });
   // Orange seats on a gallery along the far wall
   for (let r = 0; r < 4; r++) {
     const y = 0.4 * (r + 1), z = -36.8 - r * 0.95;
     g.box(50, y, 0.95, cx, 0, z, r % 2 ? 0x8d9296 : 0x9aa0a4);
     for (let i = 0; i < 80; i++) if (Math.abs(i - 40) > 1) g.box(0.42, 0.05, 0.4, cx - 24 + i * 0.6, y + 0.36, z, 0xe8772e).box(0.42, 0.34, 0.05, cx - 24 + i * 0.6, y + 0.4, z - 0.2, 0xe8772e);
   }
-  site.platforms.push({ ...d.at(cx, -38.2), yaw: d.yaw, hw: 25, hd: 1.9, y0: d.F + 1.6, y1: d.F + 0.4, steps: 4 });
+  site.platforms.push({ ...d.at(cx, -38.2), yaw: d.yaw, hw: 25, hd: 1.9, y0: d.F + 0.4, y1: d.F + 1.6, steps: 4 });
   // Scoreboard, lattice girders, ceiling
   g.box(5, 1.7, 0.2, -66.3, 4.4, cz, 0x111418, 0, Math.PI / 2);
   d.sign(['DOMÁCI', '20:00', 'HOSTIA'], 4.6, 0.6, -66.15, 5.2, cz, '#111418', '#ffd23a', Math.PI / 2).sign(['0', '1.', '0'], 4.6, 0.7, -66.15, 4.5, cz, '#111418', '#ff5a3a', Math.PI / 2);

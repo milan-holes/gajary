@@ -1,3 +1,4 @@
+import { planRoadBlocks, SETBACK } from '../../src/world/RoadBlocks';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { Trains } from '../../src/entities/Trains';
@@ -87,7 +88,7 @@ describe('from city to city', () => {
   it('the list has every place once, and the boroughs of Bratislava together', () => {
     const all = groups();
     expect(all.flatMap((g) => g.towns.map((t) => t.id)).sort()).toEqual(Object.keys(TOWNS).sort());
-    expect(all.find((g) => g.city === 'Bratislava')!.towns.map((t) => t.id)).toEqual(['zahorska-bystrica', 'lamac', 'karlova-ves', 'stare-mesto', 'petrzalka']);
+    expect(all.find((g) => g.city === 'Bratislava')!.towns.map((t) => t.id)).toEqual(['zahorska-bystrica', 'lamac', 'karlova-ves', 'koliba', 'nove-mesto', 'stare-mesto', 'petrzalka']);
     for (const t of Object.values(TOWNS)) for (const o of Object.values(TOWNS)) if (t !== o) expect(distance(t.id, o.id), `${t.id} → ${o.id}`).toBeGreaterThan(0);
   });
 
@@ -98,8 +99,8 @@ describe('from city to city', () => {
     expect(unpack('stare-mesto', store)).toEqual(trip);
   });
 
-  it('trains link Malacky and the main station, in both directions, and Lamač with both', async () => {
-    for (const [id, other, km] of [['malacky', 'stare-mesto', 35], ['stare-mesto', 'malacky', 35], ['lamac', 'malacky', 28], ['lamac', 'stare-mesto', 8]] as [TownId, TownId, number][]) {
+  it('trains link Malacky and the main station, in both directions, Lamač with both, and the two halves of Nové Mesto with the main station', async () => {
+    for (const [id, other, km] of [['malacky', 'stare-mesto', 35], ['stare-mesto', 'malacky', 35], ['lamac', 'malacky', 28], ['lamac', 'stare-mesto', 8], ['stare-mesto', 'koliba', 5], ['koliba', 'stare-mesto', 5], ['nove-mesto', 'stare-mesto', 7]] as [TownId, TownId, number][]) {
       const w = await place(id), away: string[] = [], t = new Trains(w, { hit: nothing, horn: nothing, clack: nothing, chime: nothing, edge: nothing, away: (to, km) => away.push(`${to} ${km}`) });
       expect(t.tracks).toHaveLength(2);
       for (const k of t.tracks) {
@@ -111,7 +112,7 @@ describe('from city to city', () => {
         }
       }
       // Whoever boarded at the stop between the two comes in on the same line
-      if (id !== 'lamac') expect(new Trains(w, { hit: nothing, horn: nothing, clack: nothing, chime: nothing, edge: nothing, away: nothing }).arrive('lamac')).toBe(true);
+      if (id === 'malacky' || other === 'malacky' && id !== 'lamac') expect(new Trains(w, { hit: nothing, horn: nothing, clack: nothing, chime: nothing, edge: nothing, away: nothing }).arrive('lamac')).toBe(true);
       expect(t.arrive(other)).toBe(true);
       const far = { x: 0, y: 0, z: 0 }, wait = (until: () => boolean) => { let n = 0; while (!until() && n++ < 6000) t.update(0.1, far, false); return n < 6000; };
       expect(wait(() => t.on!.wait > 0)).toBe(true);
@@ -127,4 +128,39 @@ describe('from city to city', () => {
       expect(away[0]).toBe(`${other} ${km}`);
     }
   }, 120000);
+});
+
+describe('towers and what stands at their feet', () => {
+  const LOW: [TownId, string, number, number][] = [
+    // The deck of the exhibition grounds beside its tower, malls and terraces under blocks: each used to be as high as the tower it touches
+    ['petrzalka', 'deck of Incheba', 9000003221527, 6],
+  ];
+  const TALL: [TownId, string, number, number, number][] = [
+    // Published heights in metres, with what the survey from the air and the count of floors may be off
+    ['stare-mesto', 'Eurovea Tower', 14996, 36386, 168], ['stare-mesto', 'Nivy Tower', 15204, 35677, 125], ['stare-mesto', 'Old Town Hall', 13620, 35960, 38.7], ['petrzalka', 'Aupark Tower', 13402, 37016, 96],
+    ['koliba', 'television tower', 12603, 31626, 194], ['koliba', 'Manhattan', 14972, 33294, 86], ['koliba', 'Hviezda', 15120, 33249, 82], ['nove-mesto', 'Tri veže', 15956, 33825, 74],
+  ];
+
+  it.each(LOW)('%s: %s is low', async (id, _, b, h) => {
+    expect((await place(id)).mapData.buildings.find((q) => q.id === b)!.h).toBeLessThan(h);
+  }, 60000);
+
+  it.each(TALL)('%s: %s is as high as published', async (id, _, x, z, h) => {
+    const near = (await place(id)).mapData.buildings.filter((b) => Math.hypot(b.cx - x, b.cz - z) < 45).map((b) => b.h);
+    expect(Math.min(...near.map((v) => Math.abs(v - h)))).toBeLessThan(h * 0.06);
+  }, 60000);
+
+  it('nothing as broad as a shopping centre is as high as a tower', async () => {
+    for (const id of ['stare-mesto', 'petrzalka', 'karlova-ves', 'koliba', 'nove-mesto', 'lamac'] as TownId[]) {
+      const wrong = (await place(id)).mapData.buildings.filter((b) => b.area > 5000 && b.h > 45 && !(b.id in TOWNS[id].landmarks));
+      expect(wrong.map((b) => b.id), id).toEqual([]);
+    }
+  }, 120000);
+});
+
+it('the end of a street keeps its distance from the edge, also where the map has the street in pieces', () => {
+  const road = (pts: [number, number][]) => ({ id: 1, name: 'Dlhá', type: 'tertiary', drivable: true, width: 7, pts });
+  const meta = { bounds: { minX: -100, maxX: 100, minZ: -100, maxZ: 100 } };
+  const [end] = planRoadBlocks({ roads: [road([[0, -140], [0, -99.5]]), road([[0, -99.5], [1, -40]]), road([[0, -99.5], [60, -99]])], meta } as unknown as Parameters<typeof planRoadBlocks>[0]);
+  expect(end.z).toBeCloseTo(-100 + SETBACK, 0);
 });
