@@ -24,7 +24,7 @@ hand. The exact fields are in `src/types.ts` (`GajaryMapData`). Points are `[x, 
 | `spek` | 1 | Dam, gaps, footbridges and concrete panels of [Špek](../places/spek.md) |
 | `graves` | 1,186 slabs | [Cemetery](../places/cemetery.md) |
 | `busStops`, `parkedBus` | 8, 3 | [Line 260](../architecture/bus-line-260.md) |
-| `pois`, `beds`, `props`, `benches`, `crossings`, `powerPoles`, `streetPoles`, `parkings`, `areas`, `waterways` | 42, 20, 5, 16, 8, 85, 14, 9, 28, 10 | `areas` of kind `water` are ponds; their `holes` are islands |
+| `pois`, `beds`, `props`, `benches`, `crossings`, `powerPoles`, `streetPoles`, `parkings`, `areas`, `waterways` | 42, 20, 5, 16, 8, 85, 14, 9, 28, 10 | `areas` of kind `water` are ponds; their `holes` are islands, and `level` (metres above the sea) is there where a water has one [of its own](../architecture/hills-and-skyline.md#several-levels-of-water) |
 
 ## Buildings
 

@@ -19,11 +19,11 @@ Second of the [boroughs](../guides/bratislava.md). 6,617 buildings, 85 % with a 
 | Veľký Draždiak | Outline | Bathing, sunbathing |
 | OMV, station, racecourse, Aupark, culture house, borough office | On the map | Petrol works; the others only from outside |
 
-Ways in: the two bridges to [Staré Mesto](stare-mesto.md), Prístavný most to [Ružinov](ruzinov.md), bus 93, the [list of places](../architecture/places-and-travel.md).
+Ways in: the two bridges to [Staré Mesto](stare-mesto.md), Prístavný most to [Ružinov](ruzinov.md), two roads from [Jarovce](jarovce.md), buses 90, 91 and 93, the train from [Rusovce](rusovce.md), the [list of places](../architecture/places-and-travel.md).
 
 ## Missing
 
-- Tram to Janíkov dvor, trains at the station.
+- Tram to Janíkov dvor; trains over the Danube.
 - Motorways on several levels: all roads meet on the ground.
 - Rooms of Aupark, the culture house and the racecourse; lifts and stairs of the blocks.
 - About three in five parking spaces are empty on purpose, [for speed](../architecture/rendering-performance.md).

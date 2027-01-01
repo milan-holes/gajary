@@ -12,7 +12,7 @@ tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/RegionStreamer
 
 | Step | Draws | File |
 |---|---|---|
-| Areas, water, roads | Fields, canal, carriageways | `GajaryWorld.ts` |
+| Areas, water, roads | Fields, canal, carriageways; waters on [several levels](hills-and-skyline.md#several-levels-of-water) | `GajaryWorld.ts` |
 | Buildings | Walls on the exact outline, fitted roofs, windows, numbers | `Footprint.ts` (`addBuilding`) |
 | Landmarks | Shop fronts, fire station tower, chapel, kiosk, signs; [church](../places/landmarks.md); municipal and post office | `HeroLandmarks.ts`, `Church.ts` (inside: `ChurchInterior.ts`), `TownHall.ts` |
 | Street details | Pavements, poles and wires, crossings, traffic signs, name plates (one picture for each street), mirrors | `StreetDetails.ts`, `RoadSigns.ts` |

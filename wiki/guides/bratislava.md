@@ -1,13 +1,13 @@
 ---
 title: "Bratislava, borough by borough"
 type: guide
-summary: "Fourteen of 17 boroughs are built: size and slope of all, which data exist, what the engine still lacks, how to add the next one, and a suggested order."
+summary: "All 17 boroughs are built: size and slope of each, which data exist, what the engine still lacks, and how such a part of a city is added."
 updated: 2027-01-01
 ---
 
 # Bratislava, borough by borough
 
-The user asked on 2027-01-01 whether the whole city can be mapped, loading one district at a time. **Yes, as 17 places of the kind the game already has; not as one map.** On the same day the user asked for it: [Staré Mesto](../places/stare-mesto.md) and [Petržalka](../places/petrzalka.md) were first. [Záhorská Bystrica](../places/zahorska-bystrica.md), [Lamač with Dúbravka](../places/lamac.md) on one map, and [Karlova Ves](../places/karlova-ves.md) followed, then Nové Mesto on two maps, [Koliba](../places/koliba.md) for the hills and [Nové Mesto](../places/nove-mesto.md) for the plain, and Ružinov on two, [Ružinov](../places/ruzinov.md) and [Trnávka](../places/trnavka.md). [Devín](../places/devin.md) and [Devínska Nová Ves](../places/devinska-nova-ves.md) came after them, then [Rača](../places/raca.md) and [Vajnory](../places/vajnory.md), and [Vrakuňa](../places/vrakuna.md) and [Podunajské Biskupice](../places/podunajske-biskupice.md). Fourteen boroughs on fifteen maps are built and three are not.
+The user asked on 2027-01-01 whether the whole city can be mapped, loading one district at a time. **Yes, as 17 places of the kind the game already has; not as one map.** On the same day the user asked for it: [Staré Mesto](../places/stare-mesto.md) and [Petržalka](../places/petrzalka.md) were first. [Záhorská Bystrica](../places/zahorska-bystrica.md), [Lamač with Dúbravka](../places/lamac.md) on one map, and [Karlova Ves](../places/karlova-ves.md) followed, then Nové Mesto on two maps, [Koliba](../places/koliba.md) for the hills and [Nové Mesto](../places/nove-mesto.md) for the plain, and Ružinov on two, [Ružinov](../places/ruzinov.md) and [Trnávka](../places/trnavka.md). [Devín](../places/devin.md) and [Devínska Nová Ves](../places/devinska-nova-ves.md) came after them, then [Rača](../places/raca.md) and [Vajnory](../places/vajnory.md), then [Vrakuňa](../places/vrakuna.md) and [Podunajské Biskupice](../places/podunajske-biskupice.md), and last the villages on the right bank, [Jarovce](../places/jarovce.md), [Rusovce](../places/rusovce.md) and [Čunovo](../places/cunovo.md). All 17 boroughs are built, on 18 maps.
 
 ## Size
 
@@ -46,9 +46,9 @@ Together some 101,000 buildings and 61,000 addresses, about eight times Malacky.
 3. **City things:** trams on streets, motorways on several levels, underpasses, tower blocks as more than boxes, trolleybuses.
 4. **Handwork:** landmarks, signs and rooms, as everywhere else. This, not the map, decides how long a borough takes.
 
-## Suggested order of the rest
+## What could follow
 
-The three villages south of the Danube: Jarovce, Rusovce, Čunovo.
+No borough is left. The largest gaps inside them are trams, motorways on their own level and a comparison with Street View, see [Open gaps](../open-gaps.md).
 
 ## Adding a borough
 
@@ -62,8 +62,9 @@ As [another village](another-village.md), and in addition:
 5. **Bus lines:** on streets with two one-way sides every point of `out` and `back` has to lie nearer to the right one, or there is `no way`. The first and last lie up to 60 m outside the map.
 6. **Links:** give `within` where other streets leave the map close to the road that leads on. Two carriageways of one street meet in one exit.
 7. **Rivers narrower than the Danube:** `river` names it and `broad` (m²) lowers the size from which `build_terrain.py` gives a water its own level; Vrakuňa uses 90,000 for the Little Danube.
-8. **Vineyards:** `vineyard_rows.py <id>` before `map`; without it they are only ground.
+8. **Several levels of water:** `waters` gives single ones a height of their own, see [Hills and far houses](../architecture/hills-and-skyline.md#several-levels-of-water).
+9. **Vineyards:** `vineyard_rows.py <id>` before `map`; without it they are only ground.
 
-The maps are 3.4 to 12.4 MB, 1.1 to 3 MB compressed. After outlines have changed, run `bare`, `place_survey.py fences` and `map` in this order: the fences count the walls of houses, and `map` alone fails or puts them at the wrong wall. The extracts they are made of add some 180 MB to the repository for fourteen boroughs; for all 17 they should be kept elsewhere.
+The maps are 1.8 to 12.4 MB, 1.1 to 3 MB compressed. After outlines have changed, run `bare`, `place_survey.py fences` and `map` in this order: the fences count the walls of houses, and `map` alone fails or puts them at the wrong wall. The extracts they are made of take 220 MB of the repository (counted 2027-01-01, all places together); keeping them elsewhere is worth a thought.
 
 See also [Another village with this engine](another-village.md).

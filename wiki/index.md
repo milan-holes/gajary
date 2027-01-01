@@ -13,7 +13,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 ## How the game works
 
 - [Own character and dances in the street](architecture/avatar-and-dances.md): The editor for the player's body, hair and clothes, how a look is written down and sent, and the 19 dances on one key.
-- [Bus line 260](architecture/bus-line-260.md): The red Arriva buses 260, 240, 299, 216, 93, 37, 29, 44, 50, 52, 61 and 67 through all places: real stops and streets, the closed driving path, riding along, stopping for people, overtaking, and what is simplified.
+- [Bus line 260](architecture/bus-line-260.md): The red Arriva buses 260, 240, 299, 216, 93, 37, 29, 44, 50, 52, 61, 67, 90 and 91 through all places: real stops and streets, the closed driving path, riding along, stopping for people, overtaking, and what is simplified.
 - [Drivers, tractors and fire engine](architecture/drivers.md): People at the wheel, how they lose their temper with somebody in the road, people run over by a running player, the Zetor and New Holland tractors, and the fire engine.
 - [Na férovku](architecture/fair-fight.md): The fight one against one seen from the side or through one's own eyes: how it starts, blows and combos, opponents, camera, buttons on a phone, and what stands still meanwhile.
 - [Professional footballer and the league](architecture/football-career.md): Contract with ŠK Gajary, Sunday matches against the real clubs of the VII. liga, training, bench after drinking, and how the real table is fetched.
@@ -25,7 +25,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Installed app, offline play and updates](architecture/offline-app.md): How a build stores itself on the device, how updates are downloaded and applied, what still needs the internet, how to test it.
 - [Online play](architecture/online.md): How players see, meet, hit and write to each other, groups, the counter, what the server stores about them, kick and ban, hosting, limits, and how visits are counted.
 - [People, missions, football, sound](architecture/people-and-play.md): Player's character and name, villagers, joggers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and sound with the own playlist.
-- [Seventeen maps and the way between them](architecture/places-and-travel.md): Six towns and villages and twelve boroughs of Bratislava: one map each, one file for what is true of one place only, and how the player gets from one to another by road, bus, train, map and list.
+- [Twenty-four maps and the way between them](architecture/places-and-travel.md): Six towns and villages and the 17 boroughs of Bratislava: one map each, one file for what is true of one place only, and how the player gets from one to another by road, bus, train, map and list.
 - [Pub games, and playing with friends](architecture/playing-with-friends.md): Faraón, chess, darts, oko and the pictures of the cards at U Čermáka, and how faraón, chess, football and the fire attack are played with friends straight between browsers: rules, rooms, limits, privacy.
 - [Railway in Malacky and Bratislava](architecture/railway.md): Tracks, platforms, wires, trains one can board and be hit by, and the bridge of Na Brehu over line 110.
 - [Rendering and performance](architecture/rendering-performance.md): Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls.
@@ -49,10 +49,12 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 ## Places in Gajary
 
 - [Cemetery](places/cemetery.md): Village cemetery on Levárska: 1,186 graves measured from the air, paths, wall, gates, opening hours; the Jewish cemetery.
+- [Bratislava: Čunovo](places/cunovo.md): Smallest borough with the dam, the wild water centre and the gallery Danubiana: levels of the waters, what is measured, published or invented, and what is missing.
 - [Bratislava: Devín](places/devin.md): The castle built wall by wall from the lidar, its rock, the Maiden Tower, currant wine, the lookout tower on Devínska Kobyla: what is measured, published or invented, and what is missing.
 - [Bratislava: Devínska Nová Ves](places/devinska-nova-ves.md): Station, cycle bridge over the Morava, Sandberg, Croatian museum, two pubs and the car works: what is measured, published or invented, and what is missing.
 - [Buildings you can enter](places/enterable-buildings.md): Church, U Čermáka, Pizzeria Kino, the house one can buy, COOP shops, school, culture house, Dom smútku, Matelko and the football ground: what is known about the inside, what is invented, how rooms are built.
 - [Own house, flat, market and fields](places/home-market-fields.md): The house in Pivovar and the flat by the community hall one can buy, sleeping, eating and television, the market by the community hall, and ploughing, sowing and reaping with a tractor.
+- [Bratislava: Jarovce](places/jarovce.md): Village of Croats by the Austrian border with its church, culture house and Krampuses, and the new estate towards Petržalka: what is measured, published or invented.
 - [Bratislava: Karlova Ves](places/karlova-ves.md): Zoo, dormitories, television tower, botanical garden, the arm of the Danube and Dlhé diely: what is measured, published or invented, and what is missing.
 - [Bratislava: Koliba](places/koliba.md): Kamzík with the television tower and the chairlift, Kramáre, film studios and vineyards: what is measured, published or invented, and what is missing.
 - [Kostolište and Jakubov: rooms and further places](places/kostoliste-jakubov.md): Football grounds, Jakos, Pizzeria Žaba, both churches and the school of Jakubov: what is published, what is guessed, what one can do there, and which places are still missing.
@@ -67,6 +69,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Bratislava: Petržalka](places/petrzalka.md): Blocks of flats, UFO viewpoint, Leberfinger, park, lakes and station on the right bank of the Danube: what is measured, published or guessed, and what is missing.
 - [Bratislava: Podunajské Biskupice](places/podunajske-biskupice.md): Trinity Square, Saint Nicholas, the Museum of Trade with its brewery and the culture house Vetvár: what is measured, published or invented, and what is missing.
 - [Bratislava: Rača](places/raca.md): Village of wine growers with vineyards in rows, culture house, brewery and the railway museum: what is measured, published or invented, and what is missing.
+- [Bratislava: Rusovce](places/rusovce.md): Manor under scaffolding, the Roman camp Gerulata, three churches, station, lake and houseboats: what is measured, published or invented, and what is missing.
 - [Bratislava: Ružinov](places/ruzinov.md): Ružinov south of Ružinovská with Nivy, the Miletičova market, the Dzurilla arena, Delfín, Prievoz and the harbour: what is measured, published or invented, and what is missing.
 - [Primary school and its grounds](places/school.md): Základná škola on Skuteckého: buildings, rooms, schoolyard, running track, small football pitch and long jump: what was measured from the air, what the web says, what is invented.
 - [Shooting range](places/shooting-range.md): Strelnica Gajary by the wood in the east: where it is, what was measured from the air, what is invented, and how shooting there works.
@@ -86,7 +89,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 ## How to
 
 - [Another village with this engine](guides/another-village.md): Step by step: how a further village or town is added since Kostolište, Jakubov and Malacky exist, and what stays work by hand.
-- [Bratislava, borough by borough](guides/bratislava.md): Fourteen of 17 boroughs are built: size and slope of all, which data exist, what the engine still lacks, how to add the next one, and a suggested order.
+- [Bratislava, borough by borough](guides/bratislava.md): All 17 boroughs are built: size and slope of each, which data exist, what the engine still lacks, and how such a part of a city is added.
 - [Correcting the map](guides/correcting-the-map.md): Which list to change when a house, fence, tree, sign or paved area is wrong, and how to rebuild and check.
 - [Online server, step by step](guides/online-server.md): How to switch on playing with others: a server in Docker with https, the game on Vercel connected to it, a check, updates, backup and what to do when it fails.
 - [Releasing](guides/releasing.md): Every deploy is a release: where changes are written down, how a version is made, how the game shows the changelog, and what to check.

@@ -278,3 +278,7 @@ Vineyards get vines whose rows run as in the aerial photo (vineyard_rows.py, Vin
 ## [2027-01-01] code | Vrakuňa and Podunajské Biskupice
 
 Two more boroughs, built from lidar, cadastre and Overture as the others: Little Danube with weir and hanging bridge, forest park, Museum of Trade, Trinity Square. Single railway track with one train at a time, bus 67. A river mapped with its banks no longer gets a ditch along its middle.
+
+## [2027-01-01] code | Jarovce, Rusovce and Čunovo: all 17 boroughs of Bratislava are built
+
+Three maps with landmarks, rooms and activities, buses 90 and 91, trains between Petržalka and Rusovce. Waters may lie on levels of their own (waters in scripts/places), canals on maps with a river are visible again, and a room no longer fills the river beside it with ground.

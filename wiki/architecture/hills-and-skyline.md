@@ -24,6 +24,12 @@ Walking, driving, walls, rooms and people are reckoned on a plain, as in Gajary.
 
 A rock without houses is missing in both sources below. `heights` in `scripts/places/<id>.json` gives single measured points, each of which pulls the ground within some 25 m to itself; the [castle of Devín](../places/devin.md) stands on 37 of them. No land lies below the level of the river. `broad` in the same file says from how many square metres a water gets a level of its own (150,000 if not given, 90,000 for the Little Danube in [Vrakuňa](../places/vrakuna.md)). `crag()` and `scar()` in `src/world/landmarks/Crag.ts` lay bare rock and faces of sand on such slopes.
 
+### Several levels of water
+
+`river` is one level for the whole map. By a dam that is not enough: `waters` in the same file is a list of `[x, z, metres above the sea]`, each for the water at that point. `build_terrain.py` lays the ground under it there, with banks 1.6 m higher (**estimated**), and the map carries it on as `level`. `GajaryWorld` draws every level as a sheet of its own; waters without one (canals, the wild water of [Čunovo](../places/cunovo.md)) follow the ground. Until 2027-01-01 they lay at the level of the river on every map that has one, and so under the grass.
+
+A room levels the ground round its house (`levelsOf`). It leaves the bed of such a water alone (`beds` of `Land`); without that the gallery Danubiana stood in a meadow instead of the Danube.
+
 `scripts/build_terrain.py <id> <lidar folder>` writes `scripts/places/<id>_terrain.json`. Beside houses the state lidar gives the ground: height of the roof above the sea minus height above the ground, **measured**. Between them the coarse Terrarium model is moved to fit, **estimated** to some 2 m. The tiles ask for a credit, which stands on the start screen. The extracts for Stupava and Marianka exist too, but their maps are still flat.
 
 ## The other bank

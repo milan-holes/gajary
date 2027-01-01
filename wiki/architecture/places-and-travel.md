@@ -1,14 +1,14 @@
 ---
-title: "Seventeen maps and the way between them"
+title: "Twenty-four maps and the way between them"
 type: architecture
-summary: "Six towns and villages and twelve boroughs of Bratislava: one map each, one file for what is true of one place only, and how the player gets from one to another by road, bus, train, map and list."
+summary: "Six towns and villages and the 17 boroughs of Bratislava: one map each, one file for what is true of one place only, and how the player gets from one to another by road, bus, train, map and list."
 updated: 2027-01-01
 tracks: [src/towns/*.ts, src/gameplay/Travel.ts, src/ui/Cities.ts, src/world/landmarks/*.ts, src/world/places/Rooms.ts, src/world/places/Decor.ts, src/world/places/Venue.ts, src/world/places/Ground.ts, src/gameplay/daily/PlaceScene.ts, tests/browser/towns.test.ts, tests/unit/towns.test.ts, tests/unit/places.test.ts, tests/unit/town-checks.ts]
 ---
 
-# Seventeen maps and the way between them
+# Twenty-four maps and the way between them
 
-Wish of the user on 2026-12-31: Kostolište, Jakubov and the town of Malacky as precise as Gajary, the bus through Kostolište to Malacky, trains, and code in which differences apply to one place only. On 2027-01-01 Stupava and Marianka followed, as the first places towards [Bratislava](../guides/bratislava.md), then its boroughs [Staré Mesto](../places/stare-mesto.md) and [Petržalka](../places/petrzalka.md), and between them and Marianka [Záhorská Bystrica](../places/zahorska-bystrica.md), [Lamač with Dúbravka](../places/lamac.md) and [Karlova Ves](../places/karlova-ves.md), and on the other side [Koliba](../places/koliba.md) and [Nové Mesto](../places/nove-mesto.md), and east of them [Ružinov](../places/ruzinov.md) and [Trnávka](../places/trnavka.md), and north-east [Rača](../places/raca.md) and [Vajnory](../places/vajnory.md), and south-east [Vrakuňa](../places/vrakuna.md) and [Podunajské Biskupice](../places/podunajske-biskupice.md).
+Wish of the user on 2026-12-31: Kostolište, Jakubov and the town of Malacky as precise as Gajary, the bus through Kostolište to Malacky, trains, and code in which differences apply to one place only. On 2027-01-01 Stupava and Marianka followed, as the first places towards [Bratislava](../guides/bratislava.md), then its boroughs [Staré Mesto](../places/stare-mesto.md) and [Petržalka](../places/petrzalka.md), and between them and Marianka [Záhorská Bystrica](../places/zahorska-bystrica.md), [Lamač with Dúbravka](../places/lamac.md) and [Karlova Ves](../places/karlova-ves.md), and on the other side [Koliba](../places/koliba.md) and [Nové Mesto](../places/nove-mesto.md), and east of them [Ružinov](../places/ruzinov.md) and [Trnávka](../places/trnavka.md), and north-east [Rača](../places/raca.md) and [Vajnory](../places/vajnory.md), south-east [Vrakuňa](../places/vrakuna.md) and [Podunajské Biskupice](../places/podunajske-biskupice.md), and south of Petržalka [Jarovce](../places/jarovce.md), [Rusovce](../places/rusovce.md) and [Čunovo](../places/cunovo.md).
 
 ## One file per place
 
@@ -22,8 +22,8 @@ How to add one more: [Another village](../guides/another-village.md).
 All count metres from the same point, so what stands at a fixed spot in Gajary can never get in the way elsewhere. Only one map is in memory: a change of place loads the page anew. Money, crowns and settings are saved as always; the rest of the journey (hour, health, stars, vehicle with plate and damage, bus line) goes through the session storage as a `Trip`. `unpack` takes it only once, so that a reload shows the start screen.
 
 - **Road:** a main road that leads on is open (`world.exits`, a blue board with the distance), all others end at a [roadblock](world-building.md#roadblocks). 5 m behind the edge `exitAt` starts the journey, with or without a vehicle. A link counts for every main road within 60 m of it, or `within` metres where other streets leave close by. Two places may be joined by several roads. Where a slip road and a street with a name leave within 20 m of each other, the named one counts.
-- **Bus:** [260, 240, 299, 216, 93, 37, 29, 44, 50, 52 and 61](bus-line-260.md) keep their passenger.
-- **Train:** between Malacky and the main station of Bratislava, and from Lamač and Devínska Nová Ves to both, and between the main station, Vinohrady, Nové Mesto and Rača (from Vajnory only out of it), and from Nové Mesto over Vrakuňa to Podunajské Biskupice, see [Railway](railway.md).
+- **Bus:** [260, 240, 299, 216, 93, 37, 29, 44, 50, 52, 61, 67, 90 and 91](bus-line-260.md) keep their passenger.
+- **Train:** between Malacky and the main station of Bratislava, and from Lamač and Devínska Nová Ves to both, and between the main station, Vinohrady, Nové Mesto and Rača (from Vajnory only out of it), from Nové Mesto over Vrakuňa to Podunajské Biskupice, and from Petržalka to Rusovce, see [Railway](railway.md).
 - **List of places:** F2 or the button in the head of the big map opens `Cities`: every place, boroughs of a city (`town.city`) under their own heading, with its distance and three places to start at (wish of the user, 2027-01-01).
 - **Map:** the big map lists the other places too, and `fastTravel` to a point that lies in another place (`townAt`) goes there.
 - **Start screen:** one button for each; the place is a setting. An invitation to [cards, chess or football](playing-with-friends.md) always leads to Gajary, where the tables and the pitch are. [Other players](online.md) are met in every place, because all share the same coordinates.
