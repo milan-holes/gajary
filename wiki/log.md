@@ -258,3 +258,7 @@ First two boroughs, one map each; hills drawn in the vertex shader; far houses o
 ## [2027-01-01] code | Záhorská Bystrica, Lamač with Dúbravka, Karlova Ves
 
 Three more maps close the gap between Marianka and Staré Mesto: bus 37 over four maps, trains from Lamač, three churches, pubs and errands. Links got a radius of their own (within), ways of trains the stations they pass (past). The pub U Paviána could not be separated from its row in the lidar; Eagle's Pub took its place.
+
+## [2027-01-01] code | Bratislava: heights checked, Nové Mesto and Koliba
+
+Heights of the five borough maps compared with floors and published towers; outlines that joined a tower with its terrace are cut (place_parts.py). Two new maps: Nové Mesto on the plain with the national stadium, Koliba on the hills with Kamzík. Found on the way: stands of all grounds rose towards the pitch underfoot, and exits at the seam of two road pieces had no room. Not compared with Street View: no key in this environment.

@@ -65,7 +65,7 @@ Only 16 street pictures exist, so most windows stay a **guess**. The rules below
 
 ## Roadblocks
 
-Roads to a neighbouring place (`town.links`) are open and have a blue board instead, see [Four places](places-and-travel.md).
+Roads to a neighbouring place (`town.links`) are open and have a blue board instead, see [Thirteen maps](places-and-travel.md). Both stand `SETBACK` metres inside the edge; where the map has the street in pieces, the setback goes on along the straightest next one.
 
 `planRoadBlocks` finds every place where a drivable road leaves the map and puts a police roadblock 13 m before it: 25 on 2026-12-25. Named streets get two cars and two officers, paved
 lanes one of each, field tracks only a barrier. They are invented. Roads that go on into the land by the [Morava](../places/morava.md) and to the [shooting range](../places/shooting-range.md) have none; those at the far edges do, and there only main roads get cars and officers. 

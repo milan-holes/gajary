@@ -8,7 +8,7 @@ tracks: [src/towns/karlova-ves.ts, src/world/places/KarlovaVes.ts]
 
 # Bratislava: Karlova Ves
 
-One of the [boroughs](../guides/bratislava.md), with Dlhé diely, Mlynská dolina and Patrónka, between [Lamač](lamac.md) and [Staré Mesto](stare-mesto.md). 6,587 buildings, 83 % with a height from the [lidar](../data/other-places.md); ground from 131 to 341 m, the steepest map so far. No picture from the street was looked at.
+One of the [boroughs](../guides/bratislava.md), with Dlhé diely, Mlynská dolina and Patrónka, between [Lamač](lamac.md) and [Staré Mesto](stare-mesto.md). 6,657 buildings, 77 % with a height from the [lidar](../data/other-places.md); ground from 131 to 341 m, the steepest map so far. No picture from the street was looked at.
 
 | Place | Known | In the game |
 |---|---|---|
@@ -19,7 +19,7 @@ One of the [boroughs](../guides/bratislava.md), with Dlhé diely, Mlynská dolin
 | Karlova Ves arm of the Danube | Canoe clubs on the map | Two kayaks and practice on dry land, **invented** |
 | Church of St Michael | 19.2 m | Model, turret and windows **estimated** |
 
-Ways in: the embankment and Brnianska from Staré Mesto, Lamačská cesta and M. Schneidera-Trnavského from Lamač, bus 37, the [list of places](../architecture/places-and-travel.md).
+Ways in: the embankment and Brnianska from Staré Mesto, Lamačská cesta and M. Schneidera-Trnavského from Lamač, two streets from [Koliba](koliba.md), bus 37, the [list of places](../architecture/places-and-travel.md).
 
 ## Missing
 

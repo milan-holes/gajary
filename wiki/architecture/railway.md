@@ -25,7 +25,7 @@ Line 110 Bratislava - Kúty passes through Malacky; it is electrified and has tw
 
 ## Bratislava hlavná stanica
 
-110 pieces of track and bent platforms, measured. `build_place.py` cuts a bent platform into straight pieces of some 24 m (`straight`). With so many switches `mainLines` is no help: `via` in the town file names points the train passes, and `railPath` finds the way without turning back. The train to Malacky and the one to Trnava have a platform each (`platform`) and do not share a track on the map. The arriving train passes the road to Karlova Ves within a few metres, so the exits of a place are not asked while one sits in a train. Which tracks the real trains take is a **guess**; 35 km are an **estimate**.
+110 pieces of track and bent platforms, measured. `build_place.py` cuts a bent platform into straight pieces of some 24 m (`straight`). With so many switches `mainLines` is no help: `via` in the town file names points the train passes, and `railPath` finds the way without turning back. The train to Malacky and the one to Trnava have a platform each (`platform`) and do not share a track on the map. The arriving train passes the road to Karlova Ves within a few metres, so the exits of a place are not asked while one sits in a train. Which tracks the real trains take is a **guess**; 35 km are an **estimate**. Since 2027-01-01 the train to Trnava leads to Bratislava-Vinohrady on the map of [Koliba](../places/koliba.md), and one comes from Bratislava-Nové Mesto as well.
 
 ## Lamač
 

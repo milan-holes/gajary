@@ -3,7 +3,7 @@ title: "Maps of the other places"
 type: data
 summary: "How build_place.py and place_survey.py make the maps of all places but Gajary, and what in them is measured, estimated or guessed."
 updated: 2027-01-01
-tracks: [scripts/build_place.py, scripts/place_survey.py, scripts/places/*.json, public/data/kostoliste-map.json, public/data/jakubov-map.json, public/data/malacky-map.json, public/data/stupava-map.json, public/data/marianka-map.json, public/data/stare-mesto-map.json, public/data/petrzalka-map.json]
+tracks: [scripts/build_place.py, scripts/place_survey.py, scripts/place_parts.py, scripts/places/*.json, public/data/kostoliste-map.json, public/data/jakubov-map.json, public/data/malacky-map.json, public/data/stupava-map.json, public/data/marianka-map.json, public/data/stare-mesto-map.json, public/data/petrzalka-map.json, public/data/koliba-map.json, public/data/nove-mesto-map.json]
 ---
 
 # Maps of the other places
@@ -20,7 +20,23 @@ tracks: [scripts/build_place.py, scripts/place_survey.py, scripts/places/*.json,
 | Trees | 4,045 | 2,357 | 15,293 | 35,805 | 15,433 |
 | Bus stops | 10 | 6 | 55 | 28 | 10 |
 
-Of the boroughs of Bratislava, Staré Mesto and Petržalka have 17,034 and 6,404 buildings, 89 % and 92 % of them with a measured height (Záhorská Bystrica 5,777 and 85 %, Lamač with Dúbravka 9,103 and 88 %, Karlova Ves 6,587 and 83 %), 8,288 and 1,860 pieces of fence. Two steps exist for them: `build_terrain.py` ([hills](../architecture/hills-and-skyline.md)) and `beyond`, which also lays paving on squares and around pedestrian streets (`surfaces` of kind `paver`; **estimated**: 9 m to each side, less the lawns).
+Of the boroughs of Bratislava, Staré Mesto and Petržalka have 17,412 and 6,617 buildings, 81 % and 85 % of them with a measured height (Záhorská Bystrica 5,785 and 85 %, Lamač with Dúbravka 9,156 and 87 %, Karlova Ves 6,657 and 77 %, Koliba 9,385 and 87 %, Nové Mesto 6,313 and 88 %). Three steps exist for them: `build_terrain.py` ([hills](../architecture/hills-and-skyline.md)) and `beyond`, which also lays paving on squares and around pedestrian streets (`surfaces` of kind `paver`; **estimated**: 9 m to each side, less the lawns), and `parts`, below.
+
+### Towers and what stands at their feet
+
+The survey gives every outline only its **highest** point. Where it joined a tower and the terrace, garage or mall beside it into one outline, all of it stood as high as the tower. `scripts/place_parts.py` (2027-01-01) cuts such outlines along the parts OpenStreetMap knows, and gives the low ones a height of 3.05 m a floor (4.2 m in shops and offices up to four floors) and 1 m for the roof: **estimated**, `heightSource: 'floors'`. It acts only where height and floors contradict each other clearly, and never on churches, `keep` or `whole` (the main station, whose low and high parts the survey already has).
+
+Checked on 2027-01-01 against floors and heights in OpenStreetMap, buildings that differ by more than 7 m and 45 %:
+
+| Borough | Before | After | Within 3 m, before and after |
+|---|---|---|---|
+| Staré Mesto | 1,401 | 663 | 33 %, 49 % |
+| Petržalka | 335 | 90 | 70 %, 78 % |
+| Karlova Ves | 308 | 79 | 56 %, 70 % |
+| Lamač | 71 | 26 | 72 %, 78 % |
+| Záhorská Bystrica | 1 | 0 | 88 %, 91 % |
+
+The same floors corrected the houses, so the table shows what is left, not an independent proof. In Staré Mesto most of the rest are old houses with high rooms and steep roofs, where 3 m a floor is too little and the survey is probably right (**guess**). Independent: [Eurovea Tower](https://www.teraz.sk/regiony/slovensko-ma-prvy-mrakodrap/659948-clanok.html) 168 m and Nivy Tower 125 m are the same in the game as [published](https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Bratislava), [Aupark Tower](https://en.wikipedia.org/wiki/Aupark_Tower) up to 93 m instead of 96. The exhibition hall deck of Incheba was set to 4 m by hand, **estimated** from the aerial photo.
 
 `scripts/places/<id>.json` is the only input made by hand: edges, points the bus passes, street-name normalisations (`streetNames`), corrections (`buildings`, supporting `wallColor`, `roofColor`, `roof`, `kind`, and observed `h` heights that set `heightSource: "observed"` and drop `wings` on `flat` roofs), and `keep`, the landmarks whose outline stays that of their model. `unfenced` lists circles where no plot fence or stale barrier is kept (petrol station forecourts, Kostolište's churchyard, Jakubov's cultural hall square, and the entrance of Šport aréna Malacky where OSM still carried the old sawmill wall). `without` leaves out classes of road (the motorway at Stupava), and `boards` of a line says what stands on the front of the bus. `levelled` lists rectangles whose lidar pieces belong to a landmark, `drawn` buildings left out of the far boxes. `notPlaces` lists names that are not shown; `unnamed` holds fingerprints of firms named after private people, which `fetch` drops so that they never enter the repository.
 

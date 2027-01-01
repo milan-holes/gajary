@@ -8,7 +8,7 @@ tracks: [src/towns/stare-mesto.ts, src/world/places/StareMesto.ts, src/world/lan
 
 # Bratislava: Staré Mesto
 
-First of the [boroughs](../guides/bratislava.md), each with a map of its own. 17,034 buildings, 89 % with a height from the [lidar](../data/other-places.md); streets, house numbers, plots, tracks and platforms measured; [hills](../architecture/hills-and-skyline.md) measured beside houses, estimated between them. No picture from the street was looked at.
+First of the [boroughs](../guides/bratislava.md), each with a map of its own. 17,412 buildings, 81 % with a height from the [lidar](../data/other-places.md); streets, house numbers, plots, tracks and platforms measured; [hills](../architecture/hills-and-skyline.md) measured beside houses, estimated between them. No picture from the street was looked at.
 
 ## Landmarks
 
@@ -30,7 +30,7 @@ Main station with tickets, buffet and a board full of delays; Slovak Pub with du
 ## Getting there
 
 - **Train** from [Malacky](malacky.md) to Bratislava hl. st. ([Railway](../architecture/railway.md)).
-- **Road** from [Karlova Ves](karlova-ves.md), along the embankment or down Brnianska, and bus 37.
+- **Road** from [Karlova Ves](karlova-ves.md), along the embankment or down Brnianska, and bus 37; from [Koliba](koliba.md) and [Nové Mesto](nove-mesto.md) by several streets, bus 44 and the train.
 - **[Petržalka](petrzalka.md)** over the SNP and Apollo bridges, on foot too, and on bus 93.
 - **List of places** (F2), see [travel](../architecture/places-and-travel.md).
 

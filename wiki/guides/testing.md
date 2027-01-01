@@ -12,7 +12,7 @@ tracks: [tests/**/*.ts, eslint.config.js, vitest.config.ts, vitest.browser.confi
 |---|---|---|
 | `npm run typecheck` | TypeScript for the game, the tests and the offline worker | 10 s |
 | `npm run lint` | ESLint with the recommended typed rules plus a few of our own; no rules on layout | 15 s |
-| `npm test` | Unit tests without a browser (`tests/unit`) | 30 to 90 s, by load |
+| `npm test` | Unit tests without a browser (`tests/unit`) | 30 to 170 s, by load and cores |
 | `npm run test:browser` | Plays the real game in headless Chromium (`tests/browser`), the files side by side | 60 s |
 | `npm run check` | All of it | 2 to 3 min |
 
@@ -62,6 +62,7 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `pub`: rules of faraón and chess, positions counted against published numbers, cards of others stay hidden. `friends`: who gets a seat, what a room refuses. `playlist`: which links are YouTube's. `duel`: blows, blocks, combos, the finish and the directions through one's own eyes of [na férovku](../architecture/fair-fight.md).
 - `places`: every room of the other places lies in its house, and everything in it can be reached on foot. `browser/places` stands at every errand there, and sleeps in a cell, skates, refuels and milks a cow.
 - `skate`, `drone`, `pub-games`: tricks, points, balance and falls; battery, way home and pictures; every field of the dartboard, the counting of oko and that it stays a fair game, 32 different cards. `browser/leisure` does all of it in the game, the drone also with the buttons of a phone, and checks that a new player gets Slovak.
+- `city`, `<town>`: hills, trains and links of Bratislava; towers as high as published, decks at their feet low, nothing as broad as a mall and as high as a tower; the stands of the national stadium.
 - `rescue`, `village-days`: the way of the ambulance and its crew; menus, classrooms, the walk to church, haircuts, candles, flight of a snowball. `browser/days` plays all of that. Keep the kľakanica away (`appear`) in tests after midnight: whoever she catches wakes in the morning.
 - `browser/temper`: a driver honks, shouts, gets out and goes back; somebody run into falls; confession, the flat and the disco from beginning to end.
 - `browser/friends`: two real browsers play cards, chess and football and run the fire attack with each other; the PeerJS service is a stand-in. `browser/fun`: the playlist with a stand-in for YouTube, supporters, the kindergarten, a fair fight won and one given up.

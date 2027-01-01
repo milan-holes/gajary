@@ -1,7 +1,7 @@
 ---
 title: "Bus line 260"
 type: architecture
-summary: "The red Arriva buses 260, 240, 299, 216, 93 and 37 through all places: real stops and streets, the closed driving path, riding along, stopping for people, overtaking, and what is simplified."
+summary: "The red Arriva buses 260, 240, 299, 216, 93, 37, 44 and 50 through all places: real stops and streets, the closed driving path, riding along, stopping for people, overtaking, and what is simplified."
 updated: 2027-01-01
 tracks: [src/entities/BusLine.ts, src/world/BusStops.ts]
 ---
@@ -22,7 +22,7 @@ Na Riadku, Kostol, Záhorácka, Gagarinova, (Malacky), Gagarinova, Záhorácka, 
 
 Since 2026-12-31 (wish of the user) the line is a `Route`: `gajaryRoute` is the hand-made one above, `mappedRoute` reads `lines` of a [map](../data/other-places.md) made by `build_place.py`, which finds the way along real streets and the stops served on the right-hand side. Line 260 runs Gajary, Kostolište, Malacky station; line 240 Jakubov, Kostolište, Malacky. `Buses` holds all lines of a place. Which streets they take through Malacky is **estimated** from the stops that carry their number. Since 2027-01-01 line 299 (Bratislava, Stupava, Malacky, [idsbk.sk](https://idsbk.sk/download/1iqrt001sx51d.pdf)) joins Malacky with Stupava and runs on to Záhorská Bystrica on the map of Marianka, and line 216 joins Stupava and Marianka; the order of the western stops of 216 in Stupava is **estimated**. Both end in the game where the maps end. `boards` gives them their signs, and the stop where a bus turns is the one nearest to the turn, whichever side of the street it is on.
 
-Line 37 runs from the SNP bridge through Karlova Ves and Lamač to Záhorská Bystrica, over four maps; the way along the embankment, Mlynská dolina, Patrónka and the crematorium is published ([Transit](https://transitapp.com/en/region/bratislava/mestsk%C3%A1-hromadn%C3%A1-doprava/bus-37)), the streets between are **estimated** from the stops. Line 93 joins Staré Mesto and Petržalka over the SNP bridge; its streets follow the stops that carry its number and the red bus of the region drives it, not the city's own.
+Line 37 runs from the SNP bridge through Karlova Ves and Lamač to Záhorská Bystrica, over four maps; the way along the embankment, Mlynská dolina, Patrónka and the crematorium is published ([Transit](https://transitapp.com/en/region/bratislava/mestsk%C3%A1-hromadn%C3%A1-doprava/bus-37)), the streets between are **estimated** from the stops. Line 93 joins Staré Mesto and Petržalka over the SNP bridge; its streets follow the stops that carry its number and the red bus of the region drives it, not the city's own. Lines 44 (Staré Mesto to Kramáre) and 50 (Koliba to Nové Mesto) follow streets **estimated** from their stops.
 
 A bus that reaches the edge calls `edge`: with the player on board the next place is loaded and the player sits in the same line there ([travel](places-and-travel.md)); without, it comes back 48 minutes later.
 

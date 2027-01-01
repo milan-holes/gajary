@@ -8,7 +8,7 @@ tracks: [src/towns/petrzalka.ts, src/world/places/Petrzalka.ts]
 
 # Bratislava: Petržalka
 
-Second of the [boroughs](../guides/bratislava.md). 6,404 buildings, 92 % with a height from the [lidar](../data/other-places.md). Streets, blocks, paths, lakes and station are measured. Almost flat: 129 to 136 m above the sea. No picture from the street was looked at; colours of the blocks come from the aerial photograph or are a **guess**.
+Second of the [boroughs](../guides/bratislava.md). 6,617 buildings, 85 % with a height from the [lidar](../data/other-places.md). Streets, blocks, paths, lakes and station are measured. Almost flat: 129 to 136 m above the sea. No picture from the street was looked at; colours of the blocks come from the aerial photograph or are a **guess**.
 
 | Place | Known | In the game |
 |---|---|---|
