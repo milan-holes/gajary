@@ -98,7 +98,7 @@ class Photo:
         ox, oz = px(0, 0, self.world)
         w = np.stack([(uu + a + self.u0 * 256 + 0.5 - ox) * mpp, (vv + b + self.v0 * 256 + 0.5 - oz) * mpp], 1) - o
         L, S = np.hypot(*long_), np.hypot(*short)
-        return self.arr[vv + b, uu + a].astype(np.float32), w @ (short / S) / (S / 2), w @ (long_ / L) / (L / 2), long_ / L, short / S, S / 2, L / 2
+        return self.arr[np.clip(vv + b, 0, self.arr.shape[0] - 1), np.clip(uu + a, 0, self.arr.shape[1] - 1)].astype(np.float32), w @ (short / S) / (S / 2), w @ (long_ / L) / (L / 2), long_ / L, short / S, S / 2, L / 2
 
 
 def look(photo, poly):

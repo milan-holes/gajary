@@ -6,7 +6,7 @@ Map of a village or town other than Gajary, in the format of public/data/gajary-
     uv run --with shapely --with numpy --with pillow scripts/build_place.py aerial malacky                  # roofs and trees from the aerial photo
     uv run --with shapely --with numpy scripts/build_place.py map malacky                                   # write public/data/malacky-map.json
 
-`fetch` keeps what it needs of Overture Maps (OpenStreetMap, Microsoft, state register of addresses) in scripts/places/<id>_overture.json,
+`parts` fetches heights and floors of parts of buildings for towns with towers, see place_parts.py. `fetch` keeps what it needs of Overture Maps (OpenStreetMap, Microsoft, state register of addresses) in scripts/places/<id>_overture.json,
 `aerial` writes scripts/places/<id>_aerial.json, and `map` works from those two alone. What only one place has stands in scripts/places/<id>.json.
 Every place counts its metres from the same point, the one of Gajary: so nothing that stands at a fixed place in one of them can ever get in the way in another.
 
@@ -28,6 +28,7 @@ from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
 from build_gajary_map import PLASTER, drop_doubles, paint_annexes, road_width, roof_colour, squareness
+import place_parts
 import place_survey
 from overture import COS, K, LAT0, LON0, RELEASE, parts, reader, ring
 
@@ -612,6 +613,9 @@ def build(ident, conf, bare=False):
                 b["heightSource"] = "observed"
                 if b["roof"] == "flat":
                     b.pop("wings", None)
+    if os.path.exists(at(ident, "_parts")):
+        told = load(at(ident, "_parts"))["parts"]
+        buildings = place_parts.split(place_parts.towers_of(buildings, told, conf.get("modelled", {})), told, conf.get("keep", []) + conf.get("whole", []))
     buildings = drop_doubles(buildings)
     # Two pieces of one building may come back from the cutting with the same number
     used = set()
@@ -835,7 +839,13 @@ def beyond(ident, conf):
     print(f"  {len(found)} houses beyond the edge of {ident}")
 
 
+def heights(ident, conf):
+    found = place_parts.fetch(reader(box(*conf["bounds"])))
+    save(at(ident, "_parts"), {"release": RELEASE, "parts": found})
+    print(f"  {len(found)} outlines with a height or floors")
+
+
 if __name__ == "__main__":
     step, ids = sys.argv[1], sys.argv[2:]
     for one in ids or ["kostoliste", "jakubov", "malacky"]:
-        {"fetch": fetch, "aerial": aerial, "map": build, "bare": lambda *a: build(*a, bare=True), "beyond": beyond}[step](one, load(at(one, "")))
+        {"fetch": fetch, "parts": heights, "aerial": aerial, "map": build, "bare": lambda *a: build(*a, bare=True), "beyond": beyond}[step](one, load(at(one, "")))

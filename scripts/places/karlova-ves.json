@@ -116,16 +116,12 @@
  "sure": 0.85,
  "beyond": [
   "lamac",
-  "stare-mesto"
+  "stare-mesto",
+  "koliba"
  ],
  "river": "Dunaj",
  "steps": true,
  "noTunnels": [
   "Tunel Sitina"
- ],
- "buildings": {
-  "8000004236": {
-   "kind": "municipal"
-  }
- }
+ ]
 }

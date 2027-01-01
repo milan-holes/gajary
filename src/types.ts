@@ -103,7 +103,7 @@ export interface BuildingData {
   kind: string;
   h: number;
   source?: 'osm' | 'aerial-detection' | 'lidar' | 'orthophoto';
-  heightSource?: 'estimate' | 'observed-estimate' | 'osm' | 'aerial-height-estimate' | 'aerial-estimate' | 'lidar';
+  heightSource?: 'estimate' | 'observed-estimate' | 'osm' | 'aerial-height-estimate' | 'aerial-estimate' | 'lidar' | 'floors';
   cx: number;
   cz: number;
   area: number;
