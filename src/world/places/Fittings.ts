@@ -112,8 +112,11 @@ export function basket(d: Decor, x: number, z: number, s: 1 | -1): void {
   }
 }
 
-/** Painting for a high altar, made for the game: `martin` on his horse sharing the cloak, or two apostles. The real pictures are not copied. */
-function altarpiece(who: 'martin' | 'apostles'): THREE.CanvasTexture {
+/** Who is on the painting over the high altar. */
+export type Saint = 'martin' | 'apostles' | 'mary' | 'stephen';
+
+/** Painting for a high altar, made for the game: `martin` on his horse sharing the cloak, two apostles, `mary` with the child, `stephen` the king. The real pictures are not copied. */
+function altarpiece(who: Saint): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = 256;
   c.height = 384;
@@ -139,6 +142,29 @@ function altarpiece(who: 'martin' | 'apostles'): THREE.CanvasTexture {
     g.beginPath(); g.moveTo(146, 160); g.lineTo(76, 214); g.stroke();
     blob('#7a6248', 40, 318, 24, 46); // beggar
     head(42, 258, '#8d8d88');
+  } else if (who === 'mary') {
+    // A small statue in a robe like a bell before golden rays, as pilgrims know it from any Marian shrine
+    g.strokeStyle = '#f6d873';
+    g.lineWidth = 5;
+    for (let i = 0; i < 28; i++) { const a = (i / 28) * Math.PI * 2; g.beginPath(); g.moveTo(128 + Math.cos(a) * 62, 190 + Math.sin(a) * 84); g.lineTo(128 + Math.cos(a) * (i % 2 ? 108 : 122), 190 + Math.sin(a) * (i % 2 ? 140 : 160)); g.stroke(); }
+    g.fillStyle = '#f4f0e4';
+    g.beginPath(); g.moveTo(128, 120); g.lineTo(202, 320); g.lineTo(54, 320); g.closePath(); g.fill();
+    g.fillStyle = '#3f6fae';
+    g.beginPath(); g.moveTo(128, 116); g.lineTo(212, 322); g.lineTo(172, 322); g.lineTo(128, 150); g.lineTo(84, 322); g.lineTo(44, 322); g.closePath(); g.fill();
+    head(128, 108, '#5a3a22');
+    head(160, 176, '#7a5232');
+    for (const [x, y, w] of [[128, 84, 34], [160, 156, 22]]) { g.fillStyle = '#e8b93a'; g.fillRect(x - w / 2, y - 6, w, 10); for (const k of [-1, 0, 1]) blob('#e8b93a', x + (k * w) / 2.6, y - 10, 4, 7); }
+  } else if (who === 'stephen') {
+    blob('#8a2430', 128, 270, 72, 120);
+    blob('#efe6d0', 128, 280, 30, 108);
+    head(128, 116, '#8d8272');
+    blob('#8d8272', 128, 136, 12, 15);
+    g.fillStyle = '#e8b93a';
+    g.fillRect(104, 82, 48, 14);
+    for (const k of [-1, 0, 1]) blob('#e8b93a', 128 + k * 18, 78, 6, 11);
+    blob('#e8b93a', 176, 236, 15, 15); // orb
+    g.strokeStyle = '#e8b93a'; g.lineWidth = 6;
+    g.beginPath(); g.moveTo(176, 222); g.lineTo(176, 200); g.moveTo(168, 208); g.lineTo(184, 208); g.moveTo(76, 130); g.lineTo(84, 300); g.stroke();
   } else {
     for (const [x, robe, cloak, hair] of [[84, '#3f6b8a', '#c98a3a', '#6a4a2c'], [172, '#8a3a34', '#5f7a4a', '#b9b2a4']] as const) {
       blob(robe, x, 262, 42, 116);
@@ -156,7 +182,7 @@ function altarpiece(who: 'martin' | 'apostles'): THREE.CanvasTexture {
 }
 
 /** Inside of a village church: pews, vault, pulpit, high altar and a confessional. That it is so, and where things stand, is a guess unless the caller says otherwise. */
-export function nave(d: Decor, who: 'martin' | 'apostles', pulpit: number): void {
+export function nave(d: Decor, who: Saint, pulpit: number): void {
   const { g, room } = d, W = (room.x1 - room.x0) / 2, m = (room.x0 + room.x1) / 2, D = room.deep, H = room.top, S = -D + 5.6;
   // Barrel vault: strips from the walls up to the crown, with ribs
   const n = 12, foot = H * 0.62, arc = (i: number): [number, number] => { const a = Math.PI * (1 - i / n); return [m + Math.cos(a) * (W - 0.02), foot + Math.sin(a) * (H - 0.08 - foot)]; };

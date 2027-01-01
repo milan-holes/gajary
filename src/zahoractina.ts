@@ -6,6 +6,7 @@
  * spelling; the written `u` for hard `l` (byua, huava) follows those sources. A native speaker has not read it.
  */
 const WORDS = `
+narodenia=narodzení márie=márije svätá=svatá mlyn=muýn marianka=marijánka ferdiša=ferdiša kaštieľsky=kaštélský šebastiána=šebastijána dvanástom=dvanáctém čítať=čítat ďakovné=dzjekovné tabuľky=tabulky nabrať=nabrat svätej=svatej lotrovi=lotrovi štiepať=ščípat chlebom=chuebem čerpacia=čerpací vytočiť=vytočit hrnčiarskom=hrnčírském maľovať=malovat priložiť=priuožit folklórnym=folklórním súborom=súborem hádzanárom=házenkárom klobásou=kuobású šlapať=šuapat sude=sudze uhádnuť=uhádnut najväčšej=najvječší hlávky=huávky kotla=kotua langoš=langoš cesnakom=česnekem šalát=šalát kaštieli=kaštélu
 koľajach=kolejách sprievodca=pruvodčí čierneho=černého pasažiera=pasažéra nezoberie=nezebere tadiaľto=tadýma slobodu=svobodu vlaku=vuaku holým=holým nebom=nebem námestie=námjescí jakubov=jakubov kulturňák=kulturňák martina=martina hrišti=hrišti františkánsky=františkánský kláštor=kláštor pálffyovský=pálffyovský kaštieľ=kaštél najsvätejšej=najsvjatejší kultúrne=kulturní kaufland=kaufland malavia=malavia
 odfotiť=odfotit ostať=ostat
 studio=studio lampách=lampách zhasnúť=zhasnút zasvietiť=zasvícit svalovec=svalovec hlavu=huavu jesť=jest halušiek=halušek svaly=svaly porúbať=porúbat nepríde=nepríde vojnou=vojnú pútcom=púcem gélom=gélem ofinou=ofinú dlhé=duhé drdola=drdola dohola=dohoua blond=blond šedivá=šedzivá drogérie=drogérije vytočil=vytočiu pozeranie=dzívání prstov=prstú bolt=bolt

@@ -60,7 +60,7 @@ get round. Photographs the user puts into the chat are the way to correct both i
 
 ## How a room is built
 
-This is about Gajary. Rooms in Malacky, Kostolište and Jakubov are made another way, see [Four places](../architecture/places-and-travel.md); they share the bars and shops here, with dishes and wares of their own.
+This is about Gajary. Rooms in the other places are made another way, see [Six places](../architecture/places-and-travel.md); they share the bars and shops here, with dishes and wares of their own.
 
 For a house with a simple outline use `openHouse` and `Fitter` in `Shell.ts`, as `Venues.ts` does.
 

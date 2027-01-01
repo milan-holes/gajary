@@ -2,7 +2,7 @@
 title: "Testing"
 type: guide
 summary: "Lint, unit tests and the browser tests: what each one checks, how to run them, how to add one, and their traps."
-updated: 2026-12-31
+updated: 2027-01-01
 tracks: [tests/**/*.ts, eslint.config.js, vitest.config.ts, vitest.browser.config.ts]
 ---
 

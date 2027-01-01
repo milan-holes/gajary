@@ -246,3 +246,7 @@ Fixed build_place.py h overrides, added paintSign, matched Lidl sloped silver fa
 ## [2027-01-01] code | Bratislava evaluated
 
 Possible as 17 places, one loaded at a time; hills are the largest missing piece. Counts and slopes per borough in guides/bratislava.md. Nothing built.
+
+## [2027-01-01] code | Stupava and Marianka
+
+Fifth and sixth place, with rooms, outdoor places, lines 299 and 216. Ground flat, Street View check still to do. New unit test walks from every fast-travel place to a street; it found the locked monastery yard in Malacky.

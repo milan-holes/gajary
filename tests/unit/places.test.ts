@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { marker, ZONE } from '../../src/gameplay/daily/PlaceScene';
 import { TOWNS, type TownId } from '../../src/towns';
-import { pointInPolygon } from '../../src/world/Footprint';
+import { closestOnSegment, pointInPolygon } from '../../src/world/Footprint';
 import type { GajaryWorld } from '../../src/world/GajaryWorld';
 import { doorOf } from '../../src/world/places/Rooms';
 import { place } from './map';
@@ -31,7 +31,7 @@ function walkFrom(world: GajaryWorld, x: number, z: number, reach: number): (x: 
   });
 }
 
-describe.each(['malacky', 'kostoliste', 'jakubov'] as TownId[])('places one can enter: %s', (id) => {
+describe.each(['malacky', 'kostoliste', 'jakubov', 'stupava', 'marianka'] as TownId[])('places one can enter: %s', (id) => {
   it('every room lies in its house, its door opens to the street, and everything in it can be reached', async () => {
     const world = await townOnce(id), wrong: string[] = [], { places } = TOWNS[id];
     for (const [name, r] of Object.entries(places!.rooms)) {
@@ -62,6 +62,27 @@ describe.each(['malacky', 'kostoliste', 'jakubov'] as TownId[])('places one can 
     for (const v of world.venues.filter((q) => q.outdoor)) for (const e of v.errands) if (world.resolveCircleCollision(e.x, e.z, 0.26, world.floorHeight(e.x, e.z)).hit) wrong.push(`${v.id}: "${e.en}" lies in a wall`);
     expect(wrong).toEqual([]);
   }, 40000);
+
+  it('from every place on the list one can walk to a street', async () => {
+    const world = await townOnce(id), town = TOWNS[id], shut: string[] = [], STEP = 0.45;
+    for (const p of town.travel) {
+      const roads = world.mapData.roads.filter((r) => r.drivable && r.name).flatMap((r) => r.pts.slice(1).map((b, i) => [r.pts[i], b] as const)).filter(([a]) => Math.hypot(a[0] - p.x, a[1] - p.z) < 400);
+      const gates = world.mapData.plotFences!.filter((f) => f.gate && Math.hypot(f.pts[0][0] - p.x, f.pts[0][1] - p.z) < 60).map((f) => [f.pts[0], f.pts[f.pts.length - 1]] as const);
+      const seen = new Set(['0,0']), queue: [number, number][] = [[0, 0]];
+      let out = false;
+      for (let n = 0; n < queue.length && !out; n++) for (const [di, dk] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const a = queue[n][0] + di, b = queue[n][1] + dk, x = p.x + a * STEP, z = p.z + b * STEP;
+        if (seen.has(`${a},${b}`)) continue;
+        seen.add(`${a},${b}`);
+        if (world.resolveCircleCollision(x, z, 0.26, world.floorHeight(x, z)).hit) continue;
+        queue.push([a, b]);
+        // Gates of yards open for whoever comes up to them
+        out ||= Math.hypot(a, b) * STEP > 150 || gates.some(([u, v]) => closestOnSegment(x, z, u, v).d < 0.9) || (a + b) % 4 === 0 && roads.some(([u, v]) => closestOnSegment(x, z, u, v).d < 2);
+      }
+      if (!out) shut.push(p.id);
+    }
+    expect(shut).toEqual([]);
+  }, 60000);
 
   it('people stand in the place they belong to', async () => {
     const world = await townOnce(id), lost: string[] = [];

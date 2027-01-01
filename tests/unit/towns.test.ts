@@ -47,7 +47,7 @@ describe('places of the game', () => {
   }, 60000);
 });
 
-describe.each(['kostoliste', 'jakubov', 'malacky'] as TownId[])('%s', (id) => {
+describe.each(['kostoliste', 'jakubov', 'malacky', 'stupava', 'marianka'] as TownId[])('%s', (id) => {
   const town = TOWNS[id], built = place(id);
 
   it('is the map its description belongs to', async () => {
@@ -125,7 +125,7 @@ describe.each(['kostoliste', 'jakubov', 'malacky'] as TownId[])('%s', (id) => {
     // A bus goes all the way round
     const [line] = buses.lines, seen = new Set<string>(), me = { x: line.stops[0].x, z: line.stops[0].z }, v = line.enter((w.mapData.lines![0].from || w.mapData.lines![0].to) as TownId)!;
     let edges = 0;
-    for (let i = 0; i < 6000 && edges < 1; i++) line.update(0.1, me, v, { arrive: (_, s) => seen.add(`${s.name} ${s.out}`), edge: () => edges++, horn: nothing });
+    for (let i = 0; i < 14000 && edges < 1; i++) line.update(0.1, me, v, { arrive: (_, s) => seen.add(`${s.name} ${s.out}`), edge: () => edges++, horn: nothing });
     expect(edges).toBe(1);
     expect(seen.size).toBeGreaterThanOrEqual(line.stops.filter((s) => s.out === line.stops[0].out).length);
   }, 60000);

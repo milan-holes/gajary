@@ -1,14 +1,14 @@
 ---
-title: "Four places and the way between them"
+title: "Six places and the way between them"
 type: architecture
-summary: "Gajary, Kostolište, Jakubov and Malacky: one map each, one file for what is true of one place only, and how the player gets from one to another by road, bus and map."
-updated: 2026-12-31
+summary: "Gajary, Kostolište, Jakubov, Malacky, Stupava and Marianka: one map each, one file for what is true of one place only, and how the player gets from one to another by road, bus and map."
+updated: 2027-01-01
 tracks: [src/towns/*.ts, src/gameplay/Travel.ts, src/world/landmarks/*.ts, src/world/places/Rooms.ts, src/world/places/Decor.ts, src/world/places/Venue.ts, src/world/places/Ground.ts, src/gameplay/daily/PlaceScene.ts, tests/browser/towns.test.ts, tests/unit/towns.test.ts, tests/unit/places.test.ts]
 ---
 
-# Four places and the way between them
+# Six places and the way between them
 
-Wish of the user on 2026-12-31: Kostolište, Jakubov and the town of Malacky as precise as Gajary, the bus through Kostolište to Malacky, trains, and code in which differences apply to one place only.
+Wish of the user on 2026-12-31: Kostolište, Jakubov and the town of Malacky as precise as Gajary, the bus through Kostolište to Malacky, trains, and code in which differences apply to one place only. On 2027-01-01 Stupava and Marianka followed, as the first places towards [Bratislava](../guides/bratislava.md).
 
 ## One file per place
 
@@ -19,14 +19,14 @@ How to add one more: [Another village](../guides/another-village.md).
 
 ## One map at a time
 
-All four count metres from the same point, so what stands at a fixed spot in Gajary can never get in the way elsewhere. Only one map is in memory: a change of place loads the page anew. Money, crowns and settings are saved as always; the rest of the journey (hour, health, stars, vehicle with plate and damage, bus line) goes through the session storage as a `Trip`. `unpack` takes it only once, so that a reload shows the start screen.
+All six count metres from the same point, so what stands at a fixed spot in Gajary can never get in the way elsewhere. Only one map is in memory: a change of place loads the page anew. Money, crowns and settings are saved as always; the rest of the journey (hour, health, stars, vehicle with plate and damage, bus line) goes through the session storage as a `Trip`. `unpack` takes it only once, so that a reload shows the start screen.
 
 - **Road:** a main road that leads on is open (`world.exits`, a blue board with the distance), all others end at a [roadblock](world-building.md#roadblocks). 5 m behind the edge `exitAt` starts the journey, with or without a vehicle.
-- **Bus:** [260 and 240](bus-line-260.md) keep their passenger.
+- **Bus:** [260, 240, 299 and 216](bus-line-260.md) keep their passenger.
 - **Map:** the big map lists the other places too, and `fastTravel` to a point that lies in another place (`townAt`) goes there.
-- **Start screen:** four buttons; the place is a setting. An invitation to [cards, chess or football](playing-with-friends.md) always leads to Gajary, where the tables and the pitch are. [Other players](online.md) are met in every place, because all share the same coordinates.
+- **Start screen:** one button for each; the place is a setting. An invitation to [cards, chess or football](playing-with-friends.md) always leads to Gajary, where the tables and the pitch are. [Other players](online.md) are met in every place, because all share the same coordinates.
 
-The clock moves on by the kilometres between two maps: 2 km Gajary to Kostolište, 1 km on to Malacky, 3 km to Jakubov (**estimated** from coordinates).
+The clock moves on by the kilometres between two maps: 2 km Gajary to Kostolište, 1 km on to Malacky, 3 km to Jakubov, 14 km from Malacky to Stupava (**estimated** from coordinates), and 1 km to Marianka, whose map begins where that of Stupava ends.
 
 ## Landmarks
 
@@ -40,18 +40,23 @@ The clock moves on by the kilometres between two maps: 2 km Gajary to Kostolišt
 | Malacky, Holy Trinity | White tower with dark cap in the west, 35 m | Aerial photograph, lidar |
 | Malacky, synagogue | Striped front, two towers of 17.4 m, horseshoe arches | Two photographs, looked at only; outline and height from the lidar |
 | Malacky, château | Four wings round a yard, red roof, ridge **estimated** at 14.5 m | Aerial photograph; the lidar gives one height for the whole, 21.9 m, which seems to be a turret or a tree; rows of windows are a **guess** |
+| Stupava, St Stephen | Tower 45.2 m with onion cap before the nave, two side chapels | Aerial photograph, lidar |
+| Stupava, St Sebastian in Mást | 33.8 m | Aerial photograph, lidar |
+| Stupava, synagogue | Plain hall with hipped roof, 15.4 m; windows **estimated** | Lidar, [stupava.sk](https://www.stupava.sk/welcome-to-stupava/) |
+| Marianka, basilica, Holy Well, shrines | See [Marianka](../places/marianka.md) | Aerial photograph, lidar |
 
 ## Rooms
 
-Asked for by the user on 2026-12-31. What there is and what is real: [Malacky](../places/malacky.md), [Kostolište and Jakubov](../places/kostoliste-jakubov.md). Rooms in Gajary are older and work [their own way](../places/enterable-buildings.md).
+Asked for by the user on 2026-12-31. What there is and what is real: [Malacky](../places/malacky.md), [Kostolište and Jakubov](../places/kostoliste-jakubov.md), [Stupava](../places/stupava.md), [Marianka](../places/marianka.md). Rooms in Gajary are older and work [their own way](../places/enterable-buildings.md).
 
 - `src/world/places/<Place>.ts` gives a town its `TownPlaces`: `rooms` (building, door, size), houses that are only roofs on posts (`open`), houses modelled whole (`bare`), colours (`skins`), points whose sign is made here (`signed`), and `build`.
 - `openRoom` snaps the door to the nearest wall, cuts the ground out under the room and returns a `Decor`. In its frame +X is right for whoever looks at the door from the street and rooms go from z 0 to -deep. More than a metre of `thick` makes a passage, as under the tower of Jakubov.
+- Trees are cut back where their crown would hang into a house with a room, in every place.
 - One room may run through several measured parts of a house: `headroom` starts the walls between them above it.
 - `Venue`: people with hours and an `Errand` for every thing to do. `PlaceScene` plays them: a price, a time in a pose, or presses in the right moment (`strokes`), then health, money or an effect.
 - Football, hockey, shops, bars and floodlights are the systems of Gajary; the town gives `pitch`, `rinks`, and zones `fuel` and `wash`. The ice of the arena never melts (`world.icy`).
-- The unit test walks into every room on a grid and checks that each errand, till and dish can be reached and no wall sticks out of the house.
+- The unit test walks into every room on a grid and checks that each errand, till and dish can be reached and no wall sticks out of the house. Since 2027-01-01 it also walks from every fast-travel place to a street; that showed that the yard of the Franciscan monastery in Malacky had no way out on foot, because a narrow roof over its entrance stood there as a solid block.
 
 ## Size
 
-Malacky has 12,182 buildings and 905 vehicles. A step of the simulation takes as long as in Gajary (2.4 and 2.3 ms), 419 draw calls against 384 at the starting place. Memory after a collection: 460 MB against 260 MB. With the measured buildings it was 510 MB and 1,170 pictures on the graphics card at first; now all name plates of a street share one picture, and in a town with many gates a car stands behind fewer of them (2026-12-31, headless). The rooms add 15 MB, 0 ms and no draw calls worth naming at the starting place: 2.2 ms, 420 calls, 478 MB; people in them exist only while somebody is near. At first they cost 130 MB, because a room held the numbers and signs it was drawn from; both are now let go after building. The aerial photograph is coarse everywhere and fine only where somebody goes, see [Rendering](rendering-performance.md).
+Malacky has 12,182 buildings and 905 vehicles. A step of the simulation takes as long as in Gajary (2.4 and 2.3 ms), 419 draw calls against 384 at the starting place. Memory after a collection: 460 MB against 260 MB. With the measured buildings it was 510 MB and 1,170 pictures on the graphics card at first; now all name plates of a street share one picture, and in a town with many gates a car stands behind fewer of them (2026-12-31, headless). The rooms add 15 MB, 0 ms and no draw calls worth naming at the starting place: 2.2 ms, 420 calls, 478 MB; people in them exist only while somebody is near. At first they cost 130 MB, because a room held the numbers and signs it was drawn from; both are now let go after building. The aerial photograph is coarse everywhere and fine only where somebody goes, see [Rendering](rendering-performance.md). Stupava is lighter than Malacky: 1.7 against 2.6 ms a step, 270 against 312 draw calls, 435 against 521 MB before a collection (2027-01-01, headless, medium quality).

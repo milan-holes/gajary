@@ -97,3 +97,33 @@ export const chateau: Landmark = (_b, kit) => {
 
 /** Part of a building that another landmark draws. */
 export const nothing: Landmark = () => undefined;
+
+/**
+ * The synagogue of Stupava (1803), one of the few left with nine vaults. Outline and ridge (15.4 m) are measured; that it is a plain house of prayer with tall arched
+ * windows and a steep tiled roof is the type of its time, its windows and colour here are estimated.
+ */
+export const plainSynagogue: Landmark = (b, kit) => {
+  const E = 8.6, R = 15.2, WALL = 0xf0e6cc, TRIM = 0xfbf8ee, ROOF = 0xcf7a56;
+  const all = block(kit, b.pts, E, WALL, ROOF), long = all.reduce((m, s) => (s.length > m.length ? s : m)), deep = Math.min(...all.map((s) => s.length)), g = long.g, W = long.length / 2, o = 0.5;
+  // Steep hipped roof
+  const ridge = W - deep * 0.42;
+  kit.quad(g.p(-W - o, E - 0.1, o), g.p(W + o, E - 0.1, o), g.p(ridge, R, -deep / 2), g.p(-ridge, R, -deep / 2), ROOF);
+  kit.quad(g.p(-W - o, E - 0.1, -deep - o), g.p(W + o, E - 0.1, -deep - o), g.p(ridge, R, -deep / 2), g.p(-ridge, R, -deep / 2), ROOF);
+  for (const s of [-1, 1]) kit.quad(g.p(s * (W + o), E - 0.1, o), g.p(s * (W + o), E - 0.1, -deep - o), g.p(s * ridge, R, -deep / 2), g.p(s * ridge, R, -deep / 2), ROOF);
+  const front = all.reduce((m, s) => (s.a[0] + s.b[0] < m.a[0] + m.b[0] ? s : m));
+  for (const s of all) {
+    s.g.box(s.length + 0.5, 0.45, 0.4, 0, E - 0.5, 0.1, TRIM).box(s.length + 0.1, 0.5, 0.12, 0, 0, 0.05, STONE);
+    const n = Math.max(3, Math.round(s.length / 5));
+    for (let i = 0; i < n; i++) {
+      const x = ((i + 0.5) / n - 0.5) * s.length;
+      if (i) s.g.box(0.55, E - 0.5, 0.14, (i / n - 0.5) * s.length, 0, 0.05, TRIM);
+      if (s === front && i === n >> 1) {
+        arch(kit, s.g, x, 0, 0.1, 2.3, 3.5, TRIM);
+        arch(kit, s.g, x, 0, 0.14, 1.7, 3.1, OAK);
+        continue;
+      }
+      arch(kit, s.g, x, 2.3, 0.08, 1.9, 4.4, TRIM);
+      arch(kit, s.g, x, 2.5, 0.12, 1.4, 4, GLASS);
+    }
+  }
+};

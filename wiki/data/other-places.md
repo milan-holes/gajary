@@ -1,9 +1,9 @@
 ---
 title: "Maps of the other places"
 type: data
-summary: "How build_place.py and place_survey.py make the maps of Kostolište, Jakubov and Malacky, and what in them is measured, estimated or guessed."
-updated: 2026-12-31
-tracks: [scripts/build_place.py, scripts/place_survey.py, scripts/places/*.json, public/data/kostoliste-map.json, public/data/jakubov-map.json, public/data/malacky-map.json]
+summary: "How build_place.py and place_survey.py make the maps of Kostolište, Jakubov, Malacky, Stupava and Marianka, and what in them is measured, estimated or guessed."
+updated: 2027-01-01
+tracks: [scripts/build_place.py, scripts/place_survey.py, scripts/places/*.json, public/data/kostoliste-map.json, public/data/jakubov-map.json, public/data/malacky-map.json, public/data/stupava-map.json, public/data/marianka-map.json]
 ---
 
 # Maps of the other places
@@ -12,15 +12,15 @@ tracks: [scripts/build_place.py, scripts/place_survey.py, scripts/places/*.json,
 
 `scripts/place_survey.py` adds what the [state surveys](../sources/state-survey-data.md) know: `roofs <id> <folder>` (lidar), `plots <id> <zip>` (cadastre), `fences <id>` (fences on the plot boundaries, paved ground before the walls). It calls the rules worked out for Gajary (`lidar_buildings.py`, `derive_plot_fences.py`, `derive_ways_in.py`, `build_gajary_map.py`) with other files and without what somebody has seen of single houses there. The numbers of buildings follow the roofs, so after a change of the roofs run `build_place.py bare`, then `fences`, then `map`.
 
-| | Kostolište | Jakubov | Malacky |
-|---|---|---|---|
-| Buildings | 2,042 | 2,330 | 11,786 |
-| Numbered houses with a measured height | 80 % | 86 % | 95 % |
-| Pieces of fence | 3,247 | 2,982 | 11,969 |
-| Trees | 4,045 | 2,357 | 15,293 |
-| Bus stops | 10 | 6 | 55 |
+| | Kostolište | Jakubov | Malacky | Stupava | Marianka |
+|---|---|---|---|---|---|
+| Buildings | 2,042 | 2,330 | 11,786 | 10,665 | 3,882 |
+| Numbered houses with a measured height | 80 % | 86 % | 95 % | 91 % | 91 % |
+| Pieces of fence | 3,247 | 2,982 | 11,969 | 13,343 | 6,508 |
+| Trees | 4,045 | 2,357 | 15,293 | 35,805 | 15,433 |
+| Bus stops | 10 | 6 | 55 | 28 | 10 |
 
-`scripts/places/<id>.json` is the only input made by hand: edges, points the bus passes, street-name normalisations (`streetNames`), corrections (`buildings`, supporting `wallColor`, `roofColor`, `roof`, `kind`, and observed `h` heights that set `heightSource: "observed"` and drop `wings` on `flat` roofs), and `keep`, the landmarks whose outline stays that of their model. `unfenced` lists circles where no plot fence or stale barrier is kept (petrol station forecourts, Kostolište's churchyard, Jakubov's cultural hall square, and the entrance of Šport aréna Malacky where OSM still carried the old sawmill wall). `notPlaces` lists names that are not shown; `unnamed` holds fingerprints of firms named after private people, which `fetch` drops so that they never enter the repository.
+`scripts/places/<id>.json` is the only input made by hand: edges, points the bus passes, street-name normalisations (`streetNames`), corrections (`buildings`, supporting `wallColor`, `roofColor`, `roof`, `kind`, and observed `h` heights that set `heightSource: "observed"` and drop `wings` on `flat` roofs), and `keep`, the landmarks whose outline stays that of their model. `unfenced` lists circles where no plot fence or stale barrier is kept (petrol station forecourts, Kostolište's churchyard, Jakubov's cultural hall square, and the entrance of Šport aréna Malacky where OSM still carried the old sawmill wall). `without` leaves out classes of road (the motorway at Stupava), and `boards` of a line says what stands on the front of the bus. `notPlaces` lists names that are not shown; `unnamed` holds fingerprints of firms named after private people, which `fetch` drops so that they never enter the repository.
 
 ## How sure it is
 

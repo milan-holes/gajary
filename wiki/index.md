@@ -13,7 +13,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 ## How the game works
 
 - [Own character and dances in the street](architecture/avatar-and-dances.md): The editor for the player's body, hair and clothes, how a look is written down and sent, and the 19 dances on one key.
-- [Bus line 260](architecture/bus-line-260.md): The red Arriva buses 260 and 240 through all four places: real stops and streets, the closed driving path, riding along, stopping for people, overtaking, and what is simplified.
+- [Bus line 260](architecture/bus-line-260.md): The red Arriva buses 260, 240, 299 and 216 through all places: real stops and streets, the closed driving path, riding along, stopping for people, overtaking, and what is simplified.
 - [Drivers, tractors and fire engine](architecture/drivers.md): People at the wheel, how they lose their temper with somebody in the road, people run over by a running player, the Zetor and New Holland tractors, and the fire engine.
 - [Na férovku](architecture/fair-fight.md): The fight one against one seen from the side or through one's own eyes: how it starts, blows and combos, opponents, camera, buttons on a phone, and what stands still meanwhile.
 - [Professional footballer and the league](architecture/football-career.md): Contract with ŠK Gajary, Sunday matches against the real clubs of the VII. liga, training, bench after drinking, and how the real table is fetched.
@@ -24,7 +24,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Installed app, offline play and updates](architecture/offline-app.md): How a build stores itself on the device, how updates are downloaded and applied, what still needs the internet, how to test it.
 - [Online play](architecture/online.md): How players see, meet, hit and write to each other, groups, the counter, what the server stores about them, kick and ban, hosting, limits, and how visits are counted.
 - [People, missions, football, sound](architecture/people-and-play.md): Player's character and name, villagers, joggers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and sound with the own playlist.
-- [Four places and the way between them](architecture/places-and-travel.md): Gajary, Kostolište, Jakubov and Malacky: one map each, one file for what is true of one place only, and how the player gets from one to another by road, bus and map.
+- [Six places and the way between them](architecture/places-and-travel.md): Gajary, Kostolište, Jakubov, Malacky, Stupava and Marianka: one map each, one file for what is true of one place only, and how the player gets from one to another by road, bus and map.
 - [Pub games, and playing with friends](architecture/playing-with-friends.md): Faraón, chess, darts, oko and the pictures of the cards at U Čermáka, and how faraón, chess, football and the fire attack are played with friends straight between browsers: rules, rooms, limits, privacy.
 - [Railway in Malacky](architecture/railway.md): Tracks, platforms, wires, trains one can board and be hit by, and the bridge of Na Brehu over line 110.
 - [Rendering and performance](architecture/rendering-performance.md): Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls.
@@ -40,7 +40,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 
 - [Buildings from lidar](data/buildings.md): How outlines, roofs, wall heights and colours are derived, how exact they are, and known faults.
 - [Map file format](data/map-format.md): What is in public/data/gajary-map.json: lists, counts, special values, and id ranges of buildings.
-- [Maps of the other places](data/other-places.md): How build_place.py and place_survey.py make the maps of Kostolište, Jakubov and Malacky, and what in them is measured, estimated or guessed.
+- [Maps of the other places](data/other-places.md): How build_place.py and place_survey.py make the maps of Kostolište, Jakubov, Malacky, Stupava and Marianka, and what in them is measured, estimated or guessed.
 - [Data pipeline](data/pipeline.md): Which script makes which file, in which order to run them, what they need, and which inputs are hand-made.
 - [Plot fences from the cadastre](data/plot-fences.md): Where fence and garden wall lines come from, how phantom fences are pruned, how gates and doors are decided, and how Street View overrides work.
 - [Garages, gates and paths](data/ways-in.md): How garages, gates through houses, driveways and doors on the street are read off the aerial photo, what is only estimated, and how to correct one.
@@ -54,6 +54,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Crossing before KOVIAN](places/kovian-crossing.md): Športová 33, 36, 38, 42 and the front of KOVIAN after four pictures of 2026: what is measured, what changed since the survey, how traffic passes the island.
 - [Landmarks](places/landmarks.md): Public buildings, shops and pubs: address, map id, what is special about them and how the game draws them.
 - [Malacky: rooms, petrol stations, further places](places/malacky.md): Malina, sports arena, hospital and park, station, stadium, Billa, Lidl, Hotel Atrium, police, Malavia and five petrol stations: what is published, what is guessed, what one can do there, and which places are still missing.
+- [Marianka](places/marianka.md): Basilica, Holy Well, shrines, Way of the Cross, grotto, slate and pubs of the oldest place of pilgrimage: what is published, measured or guessed, and what is missing.
 - [River Morava and the autocross](places/morava.md): The land west of the village: river, embankment, harbour with boathouses and boats, cabins, and the autocross track; what is measured and what is invented.
 - [Wedding, firemen and pig feast](places/more-feasts.md): Three feasts one plays through step by step: the contest of the firemen (also with friends), a wedding and a zabíjačka. Places, rules, rewards, and what is invented.
 - [Primary school and its grounds](places/school.md): Základná škola on Skuteckého: buildings, rooms, schoolyard, running track, small football pitch and long jump: what was measured from the air, what the web says, what is invented.
@@ -61,6 +62,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Špek](places/spek.md): The waters in the north of the village: fire-water basin, overgrown pond, channel, dam with footbridges; what is measured and what is guessed.
 - [Football ground ŠK Gajary](places/stadium.md): Pitch, court, stand, open shed with tables and club building on Na Riadku and Športová, with exact pitch data, and what was read from which picture.
 - [Streets](places/streets.md): All 15 named streets: length, look, landmarks, stored street picture, and what is still missing on each.
+- [Stupava](places/stupava.md): Churches, synagogue, Kostka museum, Cabbage Days, handball and the other places of Stupava: what is published, measured or guessed, what one can do there, and what is missing.
 - [Traditions of the village](places/traditions.md): The ten customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented.
 - [Lunch, mass, confession, barber, candles, tags, snow, ambulance](places/village-days.md): Lessons and lunch at the school, Sunday mass, confession, FUČO Barber Studio with haircuts, candles and flowers on graves, the torch, tags sprayed on walls, snowballs and snowmen, and the ambulance: when, where, how it works, what is invented.
 - [Gajary, the village](places/village.md): Location, history in short, recent public works that change how the village looks, and useful Slovak terms.

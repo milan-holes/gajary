@@ -109,7 +109,7 @@ health centre restore health. In the [other places](places-and-travel.md) there 
 
 `Football` is made once per pitch (`Pitch`): one ball at the stadium, one on the [small pitch by the school](../places/school.md#sport). The nearer one counts as `game.football`.
 
-`Football` is a ball on the real [pitch](../places/stadium.md); goals are counted. Malacky, Kostolište and Jakubov have a pitch of their own: `useGround` moves `PITCH` there before anything is built, and `town.club` is the name on the board. Since 2026-12-27 it is **carried**, because the user found that one only pushed it: within 1.15 m the feet take it (`held`), it runs half a metre to a
+`Football` is a ball on the real [pitch](../places/stadium.md); goals are counted. Every other place has a pitch of its own: `useGround` moves `PITCH` there before anything is built, and `town.club` is the name on the board. Since 2026-12-27 it is **carried**, because the user found that one only pushed it: within 1.15 m the feet take it (`held`), it runs half a metre to a
 metre ahead, swings round the player in a turn, and is lost beyond 2.3 m. With the ball one sprints at 8.6 m/s instead of 10.5. Space shoots where one looks, harder the longer it is held (`shotAfter`, full after 0.85 s, shown as a bar), Q
 passes, L or the right mouse button lobs. Vehicles still push it.
 

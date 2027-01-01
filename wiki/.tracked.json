@@ -7,7 +7,7 @@
   "tests/unit/wardrobe.test.ts": "d54606e9ea24cff4"
  },
  "wiki/architecture/bus-line-260.md": {
-  "src/entities/BusLine.ts": "8904e5f928468f6d",
+  "src/entities/BusLine.ts": "435d35547187c1c9",
   "src/world/BusStops.ts": "7b1773361ea4b006"
  },
  "wiki/architecture/drivers.md": {
@@ -150,23 +150,27 @@
  "wiki/architecture/places-and-travel.md": {
   "src/gameplay/Travel.ts": "aa9905ba863d14e7",
   "src/gameplay/daily/PlaceScene.ts": "0d4af7f25f2ea960",
-  "src/towns/Town.ts": "6a980d635ee28891",
+  "src/towns/Town.ts": "7ecbd04a5395e2c5",
   "src/towns/common.ts": "9bef1fdfc120fb49",
   "src/towns/gajary.ts": "01536d70122a591e",
-  "src/towns/index.ts": "7bc63160dc7b73fa",
+  "src/towns/index.ts": "060aaf040925ea78",
   "src/towns/jakubov.ts": "a1c98119438cadf6",
   "src/towns/kostoliste.ts": "98e9b7760bb831b4",
-  "src/towns/malacky.ts": "783e92217cb5f27c",
-  "src/world/landmarks/Churches.ts": "b481c1e6d9bb3aa5",
+  "src/towns/malacky.ts": "c854f2b0c51aeb81",
+  "src/towns/marianka.ts": "bb1543ff84c756df",
+  "src/towns/stupava.ts": "6756e6eacc5f5e94",
+  "src/world/landmarks/Churches.ts": "9f3f713dfb6c2754",
+  "src/world/landmarks/HolyWell.ts": "8e7779da849fe98a",
   "src/world/landmarks/Landmark.ts": "1262e814092b48b6",
-  "src/world/landmarks/Synagogue.ts": "a942d93e3520f5f6",
+  "src/world/landmarks/Shrine.ts": "a25bd9c0e7f525f3",
+  "src/world/landmarks/Synagogue.ts": "05998a79debddba4",
   "src/world/places/Decor.ts": "301ab0572bd60a3c",
   "src/world/places/Ground.ts": "ee9ab6df749f692c",
   "src/world/places/Rooms.ts": "99f15887e8d7b4e5",
   "src/world/places/Venue.ts": "f2d5f2b84fb370a7",
   "tests/browser/towns.test.ts": "c6e592c20d369552",
-  "tests/unit/places.test.ts": "7c9027481f1c3729",
-  "tests/unit/towns.test.ts": "1c207e0d025f522a"
+  "tests/unit/places.test.ts": "3db76ce10d14640f",
+  "tests/unit/towns.test.ts": "355e429d53c9c6b2"
  },
  "wiki/architecture/playing-with-friends.md": {
   "src/friends/Friends.ts": "47cb8bf2e1cbf4d4",
@@ -282,7 +286,7 @@
   "src/world/Decorations.ts": "e1ce6a427f6898b6",
   "src/world/Fences.ts": "de8b599cf02f8d4a",
   "src/world/Footprint.ts": "afa9937fee9ffa2e",
-  "src/world/GajaryWorld.ts": "0225399d07d9cd9c",
+  "src/world/GajaryWorld.ts": "6c6ed9581224c26e",
   "src/world/Hedge.ts": "fd6cf8f634b21963",
   "src/world/HeroLandmarks.ts": "516ede896d084dde",
   "src/world/HouseDetails.ts": "067fd5af1e0ba616",
@@ -308,13 +312,15 @@
  },
  "wiki/data/map-format.md": {
   "public/data/gajary-map.json": "0bc0a9ba4c717634",
-  "src/types.ts": "e926f8bec28d0b05"
+  "src/types.ts": "6976af0656d85bae"
  },
  "wiki/data/other-places.md": {
   "public/data/jakubov-map.json": "3929e9755e409458",
   "public/data/kostoliste-map.json": "0552701045182d10",
-  "public/data/malacky-map.json": "b81cf1580923700a",
-  "scripts/build_place.py": "1e18a5d16a990ef6",
+  "public/data/malacky-map.json": "2541fdc6d3938103",
+  "public/data/marianka-map.json": "73631a4294a54796",
+  "public/data/stupava-map.json": "9c32bc94832db05c",
+  "scripts/build_place.py": "f9074158ec115775",
   "scripts/place_survey.py": "4a37b8b6d0c8d54b",
   "scripts/places/jakubov.json": "a0e6a0782235436f",
   "scripts/places/jakubov_aerial.json": "2e58685440a9a2b1",
@@ -330,13 +336,27 @@
   "scripts/places/kostoliste_overture.json": "475ae980903b30dd",
   "scripts/places/kostoliste_plots.json": "63616fc9a65d60be",
   "scripts/places/kostoliste_ways.json": "937ee2b0b60bd533",
-  "scripts/places/malacky.json": "96987dcaa0fcbfc9",
+  "scripts/places/malacky.json": "3c72cf3074b1af62",
   "scripts/places/malacky_aerial.json": "807d8032487f5e0d",
   "scripts/places/malacky_fences.json": "d32e6c72f7f1496b",
   "scripts/places/malacky_lidar.json": "3d19726963b916cb",
   "scripts/places/malacky_overture.json": "e66232207edd5e64",
   "scripts/places/malacky_plots.json": "8f992ffcc45161cb",
-  "scripts/places/malacky_ways.json": "16ea38a89ed8a847"
+  "scripts/places/malacky_ways.json": "16ea38a89ed8a847",
+  "scripts/places/marianka.json": "3657501d3f93d907",
+  "scripts/places/marianka_aerial.json": "2c74f44a1599065a",
+  "scripts/places/marianka_fences.json": "173caecb0b1b76a2",
+  "scripts/places/marianka_lidar.json": "1d91ada7e7c1d485",
+  "scripts/places/marianka_overture.json": "9a3806a7629f0e2a",
+  "scripts/places/marianka_plots.json": "bc4d69006580a8f9",
+  "scripts/places/marianka_ways.json": "b8a2bd41398f05d4",
+  "scripts/places/stupava.json": "b7fe2fa86c0ea087",
+  "scripts/places/stupava_aerial.json": "a5ce0d3d85681c1f",
+  "scripts/places/stupava_fences.json": "16820ec4407f8a43",
+  "scripts/places/stupava_lidar.json": "95cfb0bf87e5384b",
+  "scripts/places/stupava_overture.json": "d9da185280ec7f81",
+  "scripts/places/stupava_plots.json": "ce03ee8efacd6b04",
+  "scripts/places/stupava_ways.json": "a477c98ae04613f9"
  },
  "wiki/data/pipeline.md": {
   "scripts/build_gajary_map.py": "53b1d6ad5dfa797e",
@@ -372,14 +392,14 @@
  "wiki/guides/testing.md": {
   "eslint.config.js": "95d8092120443926",
   "tests/browser/days.test.ts": "f1007add40087092",
-  "tests/browser/feasts.test.ts": "21fb1effb5b71d5c",
+  "tests/browser/feasts.test.ts": "a853c6222709933d",
   "tests/browser/friends.test.ts": "8447c38252bf8bee",
   "tests/browser/fun.test.ts": "fb3127eda0d0efd7",
   "tests/browser/game.test.ts": "bd9e0cad22494636",
   "tests/browser/leisure.test.ts": "f8ab0c6a42553815",
   "tests/browser/life.test.ts": "3bc3cc58a3486a7b",
   "tests/browser/open.ts": "0be946729345b1a9",
-  "tests/browser/places.test.ts": "483bdc222b8cfeb3",
+  "tests/browser/places.test.ts": "b82a03279cf61866",
   "tests/browser/server.ts": "9dadfb3ace6ba194",
   "tests/browser/temper.test.ts": "68ec480436d7e6bd",
   "tests/browser/towns.test.ts": "c6e592c20d369552",
@@ -403,7 +423,7 @@
   "tests/unit/fishing.test.ts": "0ab043378d4a1e7c",
   "tests/unit/floors.test.ts": "edabfa76d4e75fac",
   "tests/unit/friends.test.ts": "3666f5d4038fd604",
-  "tests/unit/gates.test.ts": "afe12f15fa57211c",
+  "tests/unit/gates.test.ts": "fdfa8704628142f0",
   "tests/unit/ground.test.ts": "56def0837b7f6bd2",
   "tests/unit/jobs.test.ts": "042a588b5441cf99",
   "tests/unit/lanes.test.ts": "eca3277a2d25162e",
@@ -421,7 +441,7 @@
   "tests/unit/online.test.ts": "88214cf1d7d42f03",
   "tests/unit/overtaking.test.ts": "152eb2073dee420a",
   "tests/unit/pace.test.ts": "1ddb314574196945",
-  "tests/unit/places.test.ts": "7c9027481f1c3729",
+  "tests/unit/places.test.ts": "3db76ce10d14640f",
   "tests/unit/playlist.test.ts": "3123aac460be9373",
   "tests/unit/podium.test.ts": "b751949dac65de44",
   "tests/unit/pub-games.test.ts": "fd8f988d1f456619",
@@ -445,7 +465,7 @@
   "tests/unit/tags.test.ts": "3baa13c97d0f4442",
   "tests/unit/tank.test.ts": "efe5e042b969fbf8",
   "tests/unit/texts.test.ts": "bbb374a8610b1c64",
-  "tests/unit/towns.test.ts": "1c207e0d025f522a",
+  "tests/unit/towns.test.ts": "355e429d53c9c6b2",
   "tests/unit/updates.test.ts": "09bea6fe8351b828",
   "tests/unit/venues.test.ts": "753ab8286ed045dd",
   "tests/unit/village-days.test.ts": "64aa1619361e1324",
@@ -489,7 +509,7 @@
   "src/world/Flat.ts": "035af9754a91a0a0"
  },
  "wiki/places/kostoliste-jakubov.md": {
-  "src/world/places/Fittings.ts": "b1bdf319f42ff823",
+  "src/world/places/Fittings.ts": "21bc1f3331f4b8e1",
   "src/world/places/Jakubov.ts": "91370a880c4b5287",
   "src/world/places/Kostoliste.ts": "2441f94851cb8002"
  },
@@ -501,7 +521,13 @@
  "wiki/places/malacky.md": {
   "src/world/places/Fronts.ts": "221fe22765dc8d64",
   "src/world/places/Fuel.ts": "7afd28b392943cde",
-  "src/world/places/Malacky.ts": "4d2ec2b171f3b5e8"
+  "src/world/places/Malacky.ts": "67ab4ecf12d16148"
+ },
+ "wiki/places/marianka.md": {
+  "src/towns/marianka.ts": "bb1543ff84c756df",
+  "src/world/landmarks/HolyWell.ts": "8e7779da849fe98a",
+  "src/world/landmarks/Shrine.ts": "a25bd9c0e7f525f3",
+  "src/world/places/Marianka.ts": "078d063c172c673f"
  },
  "wiki/places/morava.md": {
   "public/data/morava.json": "f39e84dd68a7a833",
@@ -551,6 +577,11 @@
   "src/world/Stadium.ts": "5bd5aced9769814b"
  },
  "wiki/places/streets.md": {},
+ "wiki/places/stupava.md": {
+  "src/towns/stupava.ts": "6756e6eacc5f5e94",
+  "src/world/landmarks/Synagogue.ts": "05998a79debddba4",
+  "src/world/places/Stupava.ts": "c1f3261a5a001b70"
+ },
  "wiki/places/traditions.md": {
   "src/entities/Fireworks.ts": "6d0b487f2204d541",
   "src/entities/Kroj.ts": "1092ce4006301835",
@@ -567,7 +598,7 @@
   "src/gameplay/feasts/Easter.ts": "b43ee0f928945c1e",
   "src/gameplay/feasts/Feasts.ts": "e488320b5207bdb2",
   "src/gameplay/feasts/Ficak.ts": "954ae2832d7c5797",
-  "src/gameplay/feasts/Halloween.ts": "12bcda3966d9aebb",
+  "src/gameplay/feasts/Halloween.ts": "0efe6034619d5f98",
   "src/gameplay/feasts/Hody.ts": "473a41721cef7c42",
   "src/gameplay/feasts/Maypole.ts": "aaed894697cc0f40",
   "src/gameplay/feasts/Podium.ts": "e8001194173e5c3a",
@@ -636,6 +667,6 @@
   "src/world/TownHall.ts": "62753e5755f57819"
  },
  "wiki/sources/zahorie-dialect.md": {
-  "src/zahoractina.ts": "37c732ccc290a012"
+  "src/zahoractina.ts": "bf9cb007a7854bdb"
  }
 }

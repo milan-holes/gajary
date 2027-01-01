@@ -103,4 +103,38 @@ describe('places one can enter', () => {
     expect(seen.wrong).toEqual([]);
     expect(g.faults).toEqual([]);
   }, 60000);
+
+  it('Stupava: everything is offered; treading cabbage takes good timing and pays', async () => {
+    const g = await open('stupava'), seen = await everywhere(g);
+    expect(seen.wrong).toEqual([]);
+    const earned = await g.page.evaluate(() => {
+      const { game } = window, w = game.world as unknown as World, e = w.venues.find((v) => v.id === 'amphitheatre')!.errands.find((q) => q.strokes)!, cash = game.cash;
+      window.visit(e.x, e.z, 12);
+      game.command('KeyF');
+      const scene = [...game.activities.daily.open].find((s) => (s as unknown as { busy: boolean }).busy) as unknown as { doing: { t: number; done: number } | null; heave(): void };
+      for (let i = 0; i < 1500 && scene.doing; i++) {
+        const d = scene.doing, way = Math.max(0.5, 0.95 - d.done * 0.035);
+        if (Math.abs(Math.sin((d.t / way) * (Math.PI / 2))) < 0.2) scene.heave();
+        window.pass(0.05);
+      }
+      return game.cash - cash;
+    });
+    expect(earned).toBe(18);
+    expect(g.faults).toEqual([]);
+  }, 80000);
+
+  it('Marianka: everything is offered; the water of the Holy Well heals', async () => {
+    const g = await open('marianka'), seen = await everywhere(g);
+    expect(seen.wrong).toEqual([]);
+    const hp = await g.page.evaluate(() => {
+      const { game } = window, w = game.world as unknown as World, e = w.venues.find((v) => v.id === 'well')!.errands[0], s = game.playerPeds.state as unknown as { hp: number };
+      s.hp = 20;
+      window.visit(e.x, e.z, 12);
+      game.command('KeyF');
+      window.pass((e.seconds ?? 0) + 1);
+      return s.hp;
+    });
+    expect(hp).toBeGreaterThan(70);
+    expect(g.faults).toEqual([]);
+  }, 60000);
 });

@@ -21,6 +21,8 @@ export interface ChurchPlan {
   broadFront?: boolean;
   /** The nave has a room (world/places): the roof over the outline leaves it free; `through`: the way to it leads through a tower before the front. */
   inside?: 'direct' | 'through';
+  /** Chapels beside the nave under a gabled roof of their own: from the nave outwards, half the width, height of the ridge. */
+  arms?: [from: Pt, to: Pt, half: number, ridge: number][];
   plaster: number;
   trim: number;
   roof: number;
@@ -57,6 +59,7 @@ export const church = (o: ChurchPlan): Landmark => (b, kit) => {
   const dx = o.altar[0] - o.front[0], dz = o.altar[1] - o.front[1], length = Math.hypot(dx, dz);
   // The frame looks out of the front door
   const g = kit.at((o.front[0] + o.altar[0]) / 2, (o.front[1] + o.altar[1]) / 2, Math.atan2(-dx, -dz)), L = length / 2, W = o.half, E = o.eave, R = o.ridge;
+  const t = o.tower;
   const world = (x: number, z: number): Pt => { const p = g.p(x, 0, z); return [p[0], p[2]]; };
   if (!o.inside) {
     block(kit, b.pts, o.low, o.plaster, o.roof);
@@ -65,6 +68,24 @@ export const church = (o: ChurchPlan): Landmark => (b, kit) => {
     for (const { a, b: c } of sides(kit, b.pts)) kit.quad([a[0], 0, a[1]], [c[0], 0, c[1]], [c[0], o.low, c[1]], [a[0], o.low, a[1]], o.plaster);
     lid(kit, b.pts, [world(-W + 0.05, -L + 0.05), world(W - 0.05, -L + 0.05), world(W - 0.05, L - 0.05), world(-W + 0.05, L - 0.05)], o.low, o.roof);
     hull(g, W, L, E, o.plaster, o.inside === 'through' ? [L] : []);
+  }
+  // Walls as high as a house are not bare: windows along the outline
+  if (o.low > 7) for (const w of sides(kit, b.pts)) {
+    if (w.length < 3) continue;
+    w.g.box(w.length, 0.3, 0.25, 0, o.low - 0.3, 0.08, o.trim).box(w.length, 0.5, 0.1, 0, 0, 0.04, 0xa9a396);
+    const n = Math.round(w.length / 4.6);
+    for (let i = 0; i < n; i++) {
+      const x = ((i + 0.5) / n - 0.5) * w.length, q = w.g.p(x, 0, 0);
+      // The front door keeps its place
+      if (t && Math.hypot(q[0] - t.at[0], q[2] - t.at[1]) < t.half + 1.6) continue;
+      arch(kit, w.g, x, o.low * 0.36, 0.05, 1.7, o.low * 0.46, o.trim);
+      arch(kit, w.g, x, o.low * 0.36 + 0.15, 0.09, 1.3, o.low * 0.46 - 0.35, GLASS);
+    }
+  }
+  for (const [from, to, half, top] of o.arms ?? []) {
+    const ax = to[0] - from[0], az = to[1] - from[1], l = Math.hypot(ax, az), a = kit.at(to[0], to[1], Math.atan2(ax, az)), e = o.low;
+    for (const s of [-1, 1]) kit.quad(a.p(s * (half + 0.3), e - 0.2, 0.25), a.p(s * (half + 0.3), e - 0.2, -l), a.p(0, top, -l), a.p(0, top, 0.25), o.roof);
+    kit.quad(a.p(-half, e, 0), a.p(half, e, 0), a.p(0, top - 0.15, 0), a.p(0, top - 0.15, 0), o.plaster);
   }
   for (const s of [-1, 1]) {
     kit.quad(g.p(s * (W + 0.35), E - 0.2, L + 0.2), g.p(s * (W + 0.35), E - 0.2, -L - 0.2), g.p(0, R, -L - 0.2), g.p(0, R, L + 0.2), o.roof);
@@ -86,7 +107,6 @@ export const church = (o: ChurchPlan): Landmark => (b, kit) => {
   g.box(0.12, 1.7, 0.12, 0, R, L - 0.2, GOLD).box(0.85, 0.12, 0.12, 0, R + 1.05, L - 0.2, GOLD);
   for (const s of [-1, 1]) g.box(0.5, E, 0.16, s * (W - 0.3), 0, L + 0.05, o.trim);
 
-  const t = o.tower;
   if (!t || o.broadFront) {
     // A broad baroque front: pilasters, a cornice under the gable, two rows of windows and niches
     for (const x of [-0.62, -0.24, 0.24, 0.62]) g.box(0.7, E, 0.22, x * W, 0, L + 0.08, o.trim).box(0.95, 0.35, 0.34, x * W, E - 0.75, L + 0.12, o.trim).box(0.95, 0.6, 0.34, x * W, 0, L + 0.12, o.trim);

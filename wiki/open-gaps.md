@@ -24,7 +24,7 @@ was made by searching the code for each item on 2026-12-25; "no trace" means the
 
 ## Weak spots of what is there
 
-- [Kostolište, Jakubov and Malacky](data/other-places.md): walls, windows and kinds of fence are guessed, and houses newer than the lidar have estimated heights; no picture from the street was looked at but two of the synagogue. Rooms exist only in the places the user named; those found since but not built are listed under [Malacky](places/malacky.md#found-not-built-yet) and [Kostolište and Jakubov](places/kostoliste-jakubov.md).
+- [Kostolište, Jakubov, Malacky, Stupava and Marianka](data/other-places.md): walls, windows and kinds of fence are guessed, and houses newer than the lidar have estimated heights; no picture from the street was looked at but two of the synagogue. Rooms exist only in the places the user named; those found since but not built are listed under [Malacky](places/malacky.md#found-not-built-yet), [Kostolište and Jakubov](places/kostoliste-jakubov.md), [Stupava](places/stupava.md#found-not-built-yet) and [Marianka](places/marianka.md#found-not-built-yet). Stupava and Marianka are still to be compared with Street View, and their hills are flat.
 - Windows, doors, chimneys, kinds and colours of fences nearly everywhere: only 16 street pictures exist, so a rule decides, not a look at the house. See [Street View](sources/street-view.md).
 - Small differences still seen beside the 16 pictures: the half-hipped roof of the health centre, the porch of COOP on Hlavná, plants and
   dormers in detail, glass that looks darker than in the photos.

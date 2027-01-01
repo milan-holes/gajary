@@ -2,7 +2,7 @@
 title: "Kostolište and Jakubov: rooms and further places"
 type: place
 summary: "Football grounds, Jakos, Pizzeria Žaba, both churches and the school of Jakubov: what is published, what is guessed, what one can do there, and which places are still missing."
-updated: 2026-12-31
+updated: 2027-01-01
 tracks: [src/world/places/Kostoliste.ts, src/world/places/Jakubov.ts, src/world/places/Fittings.ts]
 ---
 

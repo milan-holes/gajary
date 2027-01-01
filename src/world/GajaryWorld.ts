@@ -1445,7 +1445,8 @@ export class GajaryWorld {
 
   /** Crowns seen from the air reach over the walls; in a house one can enter they would hang in the rooms, so they are cut back there. */
   private treesOutsideRooms(): NonNullable<GajaryMapData['trees']> {
-    const houses = this.mapData.buildings.filter((b) => ENTERABLE_IDS.has(b.id));
+    const inside = new Set(Object.values(this.town.places?.rooms ?? {}).map((r) => r.b));
+    const houses = this.mapData.buildings.filter((b) => ENTERABLE_IDS.has(b.id) || inside.has(b.id));
     return (this.mapData.trees ?? []).flatMap((tree) => {
       const [x, z, r, kind, h] = tree;
       let room = Infinity;

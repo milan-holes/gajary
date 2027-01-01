@@ -41,7 +41,7 @@ export const malacky: Town = {
   hubs: [{ x: 7280, z: 3765 }, { x: 7068, z: 3386 }, { x: 6966, z: 3408 }, { x: 6900, z: 3215 }, { x: 7020, z: 3250 }, { x: 7131, z: 3111 }, { x: 6420, z: 2690 }, { x: 7700, z: 3790 }],
   busy: ['Záhorácka', 'gen. M. R. Štefánika', 'Štefánikova', 'Stupavská', 'Pezinská', 'Radlinského', 'Zámocká', 'Družstevná', 'Sasinkova', 'Duklianskych hrdinov', 'Na brehu', 'Brnianska', 'Mierové námestie'], cars: 22, main: 'Záhorácka',
   streets: {}, plain: PAVED,
-  links: [{ to: 'kostoliste', x: 5540, z: 2506, km: 1 }],
+  links: [{ to: 'kostoliste', x: 5540, z: 2506, km: 1 }, { to: 'stupava', x: 7070, z: 5380, km: 14 }],
   // Mapped as a bridge; the height is what trains under wires need, not measured
   flyovers: [{ road: 727695423, height: 6.7 }],
   zones: [

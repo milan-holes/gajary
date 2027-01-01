@@ -37,7 +37,7 @@ Together some 101,000 buildings and 61,000 addresses, about eight times Malacky.
 
 - **Streets, outlines, addresses, tram tracks:** Overture, as for the [other places](../data/other-places.md). Only 31 % of the buildings have a height there.
 - **Heights and roofs:** the [state lidar](../sources/state-survey-data.md) has the squares: `-580000_-1280000`, `-580000_-1300000`, `-600000_-1280000`, `-560000_-1280000`, `-560000_-1300000` (157 MB together). `-600000_-1300000` is empty. How many buildings they match has not been tried.
-- **Engine:** one map at a time, roads that lead into the next place ([Four places](../architecture/places-and-travel.md)), and [streaming in cells of 240 m](../architecture/rendering-performance.md#radius-based-streaming-and-memory-cap-2026-12-31).
+- **Engine:** one map at a time, roads that lead into the next place ([Six places](../architecture/places-and-travel.md)), and [streaming in cells of 240 m](../architecture/rendering-performance.md#radius-based-streaming-and-memory-cap-2026-12-31).
 
 ## What is missing
 
@@ -53,6 +53,6 @@ Together some 101,000 buildings and 61,000 addresses, about eight times Malacky.
 3. **Staré Mesto** with castle, cathedral, Old Town, the SNP bridge.
 4. The flat boroughs, then the hilly ones.
 
-Bratislava does not touch Malacky's map: between them lie Lozorno, Stupava and others. A train or a motorway sign can jump over them, as the clock does between the present places.
+Bratislava does not touch Malacky's map: between them lie Lozorno, [Stupava](../places/stupava.md) and others. Since 2027-01-01 the map of [Marianka](../places/marianka.md) reaches the edge of Záhorská Bystrica, so the first borough can be joined there by road and bus 299. A train or a motorway sign can jump over them, as the clock does between the present places.
 
 See also [Another village with this engine](another-village.md).

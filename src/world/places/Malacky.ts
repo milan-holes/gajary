@@ -631,7 +631,8 @@ function fuel(site: PlaceSite): void {
 
 export const MALACKY: TownPlaces = {
   rooms: { ...ROOMS, benzina: BENZINA, slovnaft: SLOVNAFT, stopcafe: STOP, shell: SHELL, tam: TAM },
-  open: new Set([61516599, 8000004441, 8000004442, 8000007566, 8000007529, 8000009160, 8000009163, 8000009164, 8000009809, 8000009812, 8000005932, 8000005934]),
+  // 8200012169: the narrow roof across the way into the churchyard; as a solid block it locked everybody in
+  open: new Set([8200012169, 61516599, 8000004441, 8000004442, 8000007566, 8000007529, 8000009160, 8000009163, 8000009164, 8000009809, 8000009812, 8000005932, 8000005934]),
   signed: new Set(['Hotel Atrium', 'Lidl', 'Billa', 'Malina', 'New Yorker', 'Pepco', 'Takko Fashion', 'Deichmann', 'JYSK Malacky']),
   bare: new Set([61516599, 8000004441, 8000004442, 8000007566, 8000007529, 8000009160, 8000009163, 8000009164]),
   skins: {
