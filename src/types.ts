@@ -118,6 +118,8 @@ export interface AreaData {
   pts: [number, number][];
   /** Islands in a lake or river. */
   holes?: [number, number][][];
+  /** Vineyard: the way its rows run, as read from the aerial photo. Without it none are seen there. */
+  rows?: number;
 }
 
 export interface WaterwayData {

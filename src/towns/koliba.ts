@@ -35,6 +35,7 @@ export const koliba: Town = {
     { to: 'stare-mesto', x: 14147, z: 33800, km: 0.3, within: 20 },
     { to: 'stare-mesto', x: 14810, z: 33800, km: 0.3, within: 25 },
     { to: 'stare-mesto', x: 14996, z: 33800, km: 0.3, within: 20 },
+    { to: 'raca', x: 15520, z: 31231, km: 0.7, within: 9 },
     { to: 'nove-mesto', x: 15520, z: 32861, km: 0.3, within: 20 },
     { to: 'nove-mesto', x: 15520, z: 33433, km: 0.3, within: 20 },
   ],
@@ -42,7 +43,7 @@ export const koliba: Town = {
     station: 'Bratislava-Vinohrady',
     ways: [
       { to: 'Bratislava hl. st.', town: 'stare-mesto', km: 5, platform: [15380, 31196], via: [[15580, 31146.4], [14233.8, 33860]] },
-      { to: 'Trnava', platform: [15380, 31206], via: [[14238.3, 33860], [15580, 31150.6]] },
+      { to: 'Trnava', town: 'raca', past: ['vajnory'], km: 5, platform: [15380, 31206], via: [[14238.3, 33860], [15580, 31150.6]] },
     ],
   },
   zones: [],

@@ -245,7 +245,7 @@ export class FullMap {
     ctx.lineCap = ctx.lineJoin = 'round';
 
     for (const a of map.areas) {
-      ctx.fillStyle = a.kind === 'pitch_soccer' ? '#3b5a34' : a.kind === 'cemetery' ? '#44474a' : a.kind === 'water' ? '#31586e' : a.kind === 'farmland' ? '#2f3029' : '#2f3a2b';
+      ctx.fillStyle = a.kind === 'pitch_soccer' ? '#3b5a34' : a.kind === 'cemetery' ? '#44474a' : a.kind === 'water' ? '#31586e' : a.kind === 'farmland' ? '#2f3029' : a.kind === 'vineyard' ? '#4a4a2c' : '#2f3a2b';
       path(a.pts);
       ctx.fill();
       for (const h of a.holes ?? []) {

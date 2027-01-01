@@ -27,6 +27,9 @@ export const trnavka: Town = {
   hubs: [{ x: 20331.5, z: 33016.5 }, { x: 19438, z: 31294.5 }, { x: 17751, z: 34579 }, { x: 19116.1, z: 33291.9 }, { x: 18800, z: 33397 }],
   busy: ['Rožňavská', 'Ivanská cesta', 'Galvaniho', 'Tomášikova', 'Cesta na Senec', 'Trnavská cesta', 'Bulharská', 'Na križovatkách', 'Vrakunská cesta'], cars: 22, main: 'Ivanská cesta',
   links: [
+    { to: 'raca', x: 17928, z: 30700, km: 0.3, within: 14 },
+    { to: 'vajnory', x: 19230, z: 30700, km: 0.3, within: 15 },
+    { to: 'vajnory', x: 20077, z: 30700, km: 0.3, within: 14 },
     { to: 'nove-mesto', x: 17613, z: 34406, km: 0.3, within: 9 },
     { to: 'nove-mesto', x: 17613, z: 34426, km: 0.3, within: 9 },
     { to: 'nove-mesto', x: 17613, z: 33588, km: 0.3, within: 14 },

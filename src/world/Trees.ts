@@ -190,7 +190,8 @@ const needles = () => picture(256, 128, (ctx) => {
 export class Trees {
   private readonly summer = crownPicture(false);
   private readonly winter = crownPicture(true);
-  private readonly leaves = leafy(this.summer, 0xffffff, true);
+  /** Of crowns and vines: it changes with the season. */
+  public readonly leaves = leafy(this.summer, 0xffffff, true);
   private readonly extraTextures: THREE.CanvasTexture[] = [];
 
   /** Upload painted tree textures to the graphics card and release their backing canvases (~8 MB). */

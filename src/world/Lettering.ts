@@ -12,9 +12,19 @@ export function lettering(group: THREE.Group, g: Place, text: string[], w: numbe
   t.fillStyle = ink;
   t.textAlign = 'center';
   t.textBaseline = 'middle';
-  const cell = c.width / text.length;
-  t.font = `900 ${Math.round(c.height * 0.74)}px Arial, sans-serif`;
-  text.forEach((s, i) => t.fillText(s, (i + 0.5) * cell, c.height * 0.54, cell * 0.92));
+  const font = (px: number) => `900 ${px}px Arial, sans-serif`;
+  t.font = font(100);
+  const widest = Math.max(1, ...text.map((s) => t.measureText(s).width || 0)) / 100;
+  // Side by side on one line, or one under the other when that gives clearly bigger letters. Letters are never squeezed below three quarters of their width
+  const size = (w: number, h: number) => Math.max(8, Math.round(Math.min(h, (w * 0.92) / (widest * 0.75))));
+  const n = text.length, side = size(c.width / n, c.height * 0.74), stack = size(c.width, (c.height / n) * 0.8);
+  if (stack > side * 1.3) {
+    t.font = font(stack);
+    text.forEach((s, i) => t.fillText(s, c.width / 2, ((i + 0.54) * c.height) / n, c.width * 0.92));
+  } else {
+    t.font = font(side);
+    text.forEach((s, i) => t.fillText(s, ((i + 0.5) * c.width) / n, c.height * 0.54, (c.width / n) * 0.92));
+  }
   const map = new THREE.CanvasTexture(c);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;

@@ -59,6 +59,7 @@ import type { Bell } from '../gameplay/Doorbells';
 import type { Gates } from './Gates';
 import type { FenceMaterials, PlannedFence } from './PlotFences';
 import { Skyline } from './Skyline';
+import { Vineyards } from './Vineyards';
 import { RegionStreamer, type SharedBuildingMaterials, type StreamedBuilding, type Slope } from './RegionStreamer';
 
 /** POIs whose hero model already carries its own sign. */
@@ -317,6 +318,11 @@ export class GajaryWorld {
       await breathe();
     });
     this.group.add(this.scenery.group, this.gates.group);
+    if (this.mapData.areas.some((a) => a.rows !== undefined)) {
+      this.vines = new Vineyards(this.mapData.areas, this.trees.leaves, (x, z) => this.hills.at(x, z), (x, z) => !this.index.buildingAt(x, z) && !this.index.nearestRoad(x, z, 2.6, () => true));
+      this.group.add(this.vines.group);
+      if (streamAt) this.vines.update(streamAt.x, streamAt.z);
+    }
     const plannedFences = fenceHolder.value;
     if (stream && this.buildingMats && plannedFences) {
       this.streamer = new RegionStreamer(this.streamedBuildings, plannedFences.planned, {
@@ -1490,6 +1496,7 @@ export class GajaryWorld {
   }
 
   private readonly trees = new Trees();
+  private vines: Vineyards | null = null;
 
   public setSeason(season: Feast['season']): void {
     this.trees.setSeason(season);
@@ -1656,6 +1663,7 @@ export class GajaryWorld {
     this.streamer?.update(x, z, settings.view, settings.detail, immediate);
     if (this.streamer) this.skyline?.update(this.streamer.shows);
     this.satellite.near(x, z);
+    this.vines?.update(x, z);
   }
 
   public updateVisuals(time: number): void {

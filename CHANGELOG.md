@@ -145,6 +145,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Bratislava has two new maps, Ružinov and Trnávka: the Miletičova market with its langoš, the Vladimír Dzurilla ice arena open all year, the Delfín pool, the Komín brewery, Prievoz and the Winter Harbour, and a little further the airport, an IKEA that is hard to leave, the K2 climbing wall and the lake Zlaté piesky with its slides. Get there by road, on buses 50 and 61 or from the list of places.
 - New borough Devín: the castle on its rock built from laser measurements, the Maiden Tower, an exhibition, currant wine, the lookout tower on Devínska Kobyla and the confluence of the Morava and the Danube.
 - New borough Devínska Nová Ves: a station with trains to Malacky and the main station, the Freedom cycle bridge, Sandberg with its shark teeth, the Croatian museum, two pubs and the car works. Line 29 runs by way of Devín.
+- New borough Rača: vineyards in rows that run as they really do, the vintage feast in the amphitheatre, the brewery U Ábela, a restaurant called Hell, the German culture house and the railway museum with its turntable and steam engines. Trains run from Rača to the main station.
+- New borough Vajnory: the folk house with its open hearth and painted ornament, goose with lokše, trampolines at Hangair, kites on the old airfield and a brass band under the lime trees.
 
 ### Fixed and improved
 
@@ -198,6 +200,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Stands at the football grounds now rise away from the pitch under your feet, not towards it.
 - Islands in lakes and in the Danube are no longer under water.
 - Large halls are no longer drawn twice over each other, so their roofs do not flicker.
+- Long writing on small boards can be read.
 
 ## 1.1.0 (2026-12-25)
 
