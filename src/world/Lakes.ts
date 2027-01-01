@@ -1,4 +1,4 @@
-import type { AreaData, GajaryMapData } from '../types';
+import type { AreaData, GajaryMapData, RoadData } from '../types';
 import { closestOnSegment, pointInPolygon } from './Footprint';
 import { insideWorld } from './Bounds';
 
@@ -10,6 +10,8 @@ export const WATER_LEVEL = 0.095;
 export const CANAL_HALF = 1.6;
 /** Name of the areas that make up the river, cut into pieces of 320 m. */
 export const RIVER = 'Morava';
+/** Flows through Bratislava: deep, with a current, and never frozen. */
+export const DANUBE = 'Dunaj';
 /** From this depth on the feet leave the ground. */
 export const SWIM_DEPTH = 1.05;
 
@@ -26,6 +28,8 @@ export class Lakes {
   private readonly flow: Pt[];
   /** Middle lines of the canals where they lie open. */
   public readonly canals: [Pt, Pt][] = [];
+  /** Bridges over the Danube, each from some metres before the bank on. */
+  public readonly bridges: RoadData[];
 
   /** Winter: the ponds bear, the river and the canals go on flowing. */
   public frozen = false;
@@ -48,6 +52,8 @@ export class Lakes {
       }
     }
     this.waters = map.areas.filter((a) => a.kind === 'water' && a.pts.length > 2);
+    const danube = this.waters.filter((w) => w.name === DANUBE);
+    this.bridges = danube.length ? map.roads.filter((r) => r.bridge && r.pts.some(([x, z], i) => { const [u, v] = r.pts[Math.max(0, i - 1)]; return danube.some((w) => pointInPolygon(x, z, w.pts) || pointInPolygon((x + u) / 2, (z + v) / 2, w.pts)); })) : [];
     for (const w of this.waters) w.pts.forEach((a, i) => {
       const b = w.pts[(i + 1) % w.pts.length];
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -59,7 +65,7 @@ export class Lakes {
 
   /** A pond, not part of the river or of a canal. */
   public still(w: AreaData): boolean {
-    return w.name !== RIVER && w.name !== 'Zohorský kanál';
+    return w.name !== RIVER && w.name !== DANUBE && w.name !== 'Zohorský kanál';
   }
 
   /** The frozen pond at this place. */
@@ -81,9 +87,15 @@ export class Lakes {
 
   /** 0 on land. */
   public depth(x: number, z: number): number {
+    if (this.bridged(x, z)) return 0;
     const water = this.under(x, z);
     if (water && this.frozen && this.still(water)) return 0;
-    return water ? Math.min(water.name === RIVER ? 3.2 : 1.6, 0.12 + this.toShore(x, z) * 0.6) : this.inCanal(x, z);
+    return water ? Math.min(water.name === RIVER || water.name === DANUBE ? 3.2 : 1.6, 0.12 + this.toShore(x, z) * 0.6) : this.inCanal(x, z);
+  }
+
+  /** On a bridge over the Danube. */
+  public bridged(x: number, z: number): boolean {
+    return this.bridges.some((r) => r.pts.some((p, i) => i > 0 && closestOnSegment(x, z, r.pts[i - 1], p).d < r.width / 2 + 0.6));
   }
 
   /** The nearest point on a bank, and the way from there out over the water. */

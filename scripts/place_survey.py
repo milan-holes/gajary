@@ -192,7 +192,7 @@ def calm(r):
 def measured_roofs(ident, buildings, streets, keep, tint):
     """The buildings with outline, height and roof of the lidar. Those in `keep` have a model made for the outline of the map."""
     import lidar_buildings
-    from shapely.geometry import Point
+    from shapely.geometry import Point, box
     from shapely.strtree import STRtree
     if not os.path.exists(at(ident, "_lidar")):
         return buildings
@@ -200,8 +200,12 @@ def measured_roofs(ident, buildings, streets, keep, tint):
     own = [b for b in buildings if b["id"] in keep]
     solid = [Polygon(b["pts"]).buffer(0) for b in own]
     free, over = [], {}
+    # Platforms and ramparts the survey took for roofs
+    level = [box(*q) for q in load(at(ident, "")).get("levelled", [])]
     for r in raw:
         p = Polygon(r["pts"]).buffer(0)
+        if any(q.contains(p.centroid) for q in level):
+            continue
         # The survey lies up to a metre beside the map: whatever overlaps at all and is no bigger is part of the landmark
         k = next((k for k, q in enumerate(solid) if (a := q.intersection(p).area) > 0.3 * p.area or a > 1 and p.area < q.area), None)
         if k is None:

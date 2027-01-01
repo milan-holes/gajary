@@ -207,7 +207,7 @@ export interface ParkingData {
 
 /** Paved ground outside the carriageways; "open" only keeps generated fences and poles away. */
 export interface SurfaceData {
-  kind: 'asphalt' | 'concrete' | 'gravel' | 'grassPaver' | 'open';
+  kind: 'asphalt' | 'concrete' | 'gravel' | 'grassPaver' | 'paver' | 'open';
   pts: [number, number][];
 }
 
@@ -232,7 +232,24 @@ export interface RailData {
   pts: [number, number][];
 }
 
+/** Height of the ground (scripts/build_terrain.py): rows from north to south, in centimetres above `low`, metres above the sea. */
+export interface TerrainData {
+  x0: number;
+  z0: number;
+  step: number;
+  nx: number;
+  nz: number;
+  low: number;
+  /** Level of the river above `low`. */
+  river?: number;
+  h: number[];
+}
+
 export interface GajaryMapData {
+  /** Only places with hills have it. */
+  terrain?: TerrainData;
+  /** Tall houses of the boroughs next door: middle, turn, width, depth, height, and the ground under them in metres above the sea. */
+  beyond?: [x: number, z: number, yaw: number, w: number, d: number, h: number, y: number][];
   meta: MapMeta;
   roads: RoadData[];
   buildings: BuildingData[];

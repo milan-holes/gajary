@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { ColliderBox, GajaryMapData, PoiData, RoadData } from '../types';
 import type { TextureBundle, WallStyle } from '../textures';
 import type { Feast } from '../gameplay/Calendar';
+import { LAND, Land, levelsOf, slopeOf } from './Land';
 import { SatelliteGround } from './SatelliteGround';
 import { HERO_BUILDING_IDS, OWN_FRONT_IDS, ownFrontOf, buildPhase2HeroLandmarks } from './HeroLandmarks';
 import type { BarberPlan, BarPlan, HomePlan } from './Venues';
@@ -34,7 +35,7 @@ import { headroom, holesOf, within } from './places/Rooms';
 import type { VenuePlan } from './places/Venue';
 import { ENTERABLE, ENTERABLE_IDS, buildInteriors, type Door, type Platform, type PubPlan, type Room } from './Interiors';
 import type { ShopPlan } from './Shops';
-import { buildPonds } from './Ponds';
+import { buildRailings, buildPonds } from './Ponds';
 import { beds, bottles, type Bed } from '../entities/Drunks';
 import { buildRoadBlocks, planRoadBlocks, type RoadBlock } from './RoadBlocks';
 import { ICE, RINKS, buildIce, onRink, type Rink } from './Ice';
@@ -57,7 +58,8 @@ import { buildRailway } from './Railway';
 import type { Bell } from '../gameplay/Doorbells';
 import type { Gates } from './Gates';
 import type { FenceMaterials, PlannedFence } from './PlotFences';
-import { RegionStreamer, type SharedBuildingMaterials, type StreamedBuilding } from './RegionStreamer';
+import { Skyline } from './Skyline';
+import { RegionStreamer, type SharedBuildingMaterials, type StreamedBuilding, type Slope } from './RegionStreamer';
 
 /** POIs whose hero model already carries its own sign. */
 const HERO_SIGNED_POIS = new Set([
@@ -145,6 +147,11 @@ export class GajaryWorld {
   /** Embankment and humps of the race track; everything else is flat. */
   private readonly flyovers: Flyover[];
   private readonly hills: Relief;
+  /** Hills of a place that has some; only the picture knows about them, see Land.ts. */
+  public readonly land: Land | null;
+  /** The far houses of a city. */
+  private skyline: Skyline | null = null;
+  private readonly slope: Slope | null;
   /** Where boats lie on the river. */
   public moorings: Mooring[] = [];
   /** Stands of the shooting range. */
@@ -152,6 +159,7 @@ export class GajaryWorld {
   /** Ponds one can swim and fish in. */
   public readonly lakes: Lakes;
   private readonly water = waterMaterial();
+  private readonly riverWater: THREE.ShaderMaterial;
   /** Police barriers where roads leave the map. */
   public readonly roadBlocks: RoadBlock[];
   /** Where a road goes on into the next place. */
@@ -190,6 +198,10 @@ export class GajaryWorld {
     this.index = new MapIndex(mapData);
     this.hills = new Relief([...(mapData.morava ? [...leveeRidges(mapData.morava), ...trackRidges()] : []), ...(mapData.range ? rangeRidges() : []), ...this.flyovers.map((f) => f.ridge)]);
     this.lakes = new Lakes(mapData, (x, z, beside) => this.index.nearestRoad(x, z, 12, () => true, beside) !== null);
+    const { terrain } = mapData, rooms = new Set(Object.values(this.town.places?.rooms ?? {}).map((r) => r.b));
+    this.land = terrain ? new Land(terrain, levelsOf(mapData, this.town, rooms, this.lakes), this.lakes.bridges.map((r) => ({ pts: r.pts, half: r.width / 2 }))) : null;
+    this.slope = this.land ? slopeOf(this.land, this.index) : null;
+    this.riverWater = this.land?.river ? waterMaterial(this.land.river) : this.water;
     this.drivableRoads = mapData.roads.filter((r) => r.drivable && r.pts.length >= 2);
     this.streetLampLights = new THREE.MeshBasicMaterial({ color: 0xffe49e });
     const blocks = planRoadBlocks(mapData, this.town.links);
@@ -211,6 +223,11 @@ export class GajaryWorld {
       return plane;
     });
     if (more.length) groundGeo.copy(mergeGeometries([groundGeo, ...more], false));
+    if (this.land) {
+      const half = size / 2, sheet = this.land.sheet(mx - half, mx + half, mz - half, mz + half), { uv } = sheet.attributes;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * size) / 3400, (uv.getY(i) * size) / 3400);
+      groundGeo.copy(sheet).rotateX(Math.PI / 2).translate(-mx, mz, 0);
+    }
     const groundMat = new THREE.MeshLambertMaterial({ map: textures.grassBase });
     const ground = new THREE.Mesh(groundGeo, groundMat);
     ground.rotation.x = -Math.PI / 2;
@@ -226,11 +243,12 @@ export class GajaryWorld {
     speckle.rotation.x = -Math.PI / 2;
     speckle.position.set(mx, 0.05, mz);
     speckle.receiveShadow = true;
+    if (this.land) for (const m of [groundMat, speckle.material]) m.defines = { ...m.defines, BARE_GROUND: '' };
     ground.userData.live = speckle.userData.live = true;
     this.group.add(speckle);
 
     // Real ESRI satellite aerial imagery layer
-    this.satellite = new SatelliteGround(mapData.meta);
+    this.satellite = new SatelliteGround(mapData.meta, this.land);
     this.satellite.group.userData.live = true;
     this.group.add(this.satellite.group);
 
@@ -272,7 +290,7 @@ export class GajaryWorld {
         this.buildRiver();
         this.buildRange();
         if (this.town.home) this.buildPark();
-        if (this.mapData.rails?.length) this.group.add(...buildRailway(this.mapData, this.town.name, this.addWall, this.platforms, this.lamps));
+        if (this.mapData.rails?.length) this.group.add(...buildRailway(this.mapData, this.town.rail?.station ?? this.town.name, this.addWall, this.platforms, this.lamps));
         for (const f of this.flyovers) this.group.add(buildFlyover(f, this.addWall));
         const grass = new THREE.MeshLambertMaterial({ map: this.textures.grassBase, side: THREE.DoubleSide });
         const banks = this.hills.ridges.filter((r) => r.height > 1.2 && !r.rise);
@@ -293,7 +311,7 @@ export class GajaryWorld {
     const built = new THREE.Group();
     for (const c of [...this.group.children]) built.add(c);
     this.paving.read(built);
-    this.scenery = new StaticScene();
+    this.scenery = new StaticScene(this.slope);
     await this.scenery.bakeAll(built, async (share) => {
       progress(0.55 + share * 0.45);
       await breathe();
@@ -302,6 +320,7 @@ export class GajaryWorld {
     const plannedFences = fenceHolder.value;
     if (stream && this.buildingMats && plannedFences) {
       this.streamer = new RegionStreamer(this.streamedBuildings, plannedFences.planned, {
+        slope: this.slope,
         buildingMats: this.buildingMats,
         fenceMats: plannedFences.mats,
         occupied: (x, z, self) => { const o = this.index.buildingAt(x, z); return o !== null && o !== self; },
@@ -314,6 +333,10 @@ export class GajaryWorld {
           this.houseBenches.push(...benches);
         },
       });
+      if (this.town.city) {
+        this.skyline = new Skyline(this.streamedBuildings.map((s) => s.shown), (this.mapData.beyond ?? []).map(([x, z, yaw, w, d, h, y]) => [x, z, yaw, w, d, h, y - (this.mapData.terrain?.low ?? y) - (this.land?.at(x, z) ?? 0)]));
+        this.group.add(this.skyline.mesh);
+      }
       this.streamedBuildings = [];
       this.group.add(this.streamer.group);
       this.streamer.update(streamAt.x, streamAt.z, settings.view, settings.detail, true);
@@ -702,7 +725,7 @@ export class GajaryWorld {
       flat.deleteAttribute('normal');
       water.push(flat);
     }
-    const sheet = new THREE.Mesh(mergeGeometries(water, false), this.water);
+    const sheet = new THREE.Mesh(mergeGeometries(water, false), this.riverWater);
     sheet.userData.live = true;
     sheet.matrixAutoUpdate = false;
     this.group.add(sheet);
@@ -744,6 +767,7 @@ export class GajaryWorld {
       asphalt: { map: this.textures.asphaltSide, color: 0xffffff, y: 0.112, scale: 0.22 },
       gravel: { map: this.textures.gravel, color: 0xffffff, y: 0.108, scale: 0.3 },
       concrete: { map: null, color: 0xc3beb2, y: 0.117, scale: 1 },
+      paver: { map: this.textures.paverGrey, color: 0xe9e4da, y: 0.07, scale: 0.4 },
       grassPaver: { map: this.textures.paverGrey, color: 0xe6eed2, y: 0.11, scale: 0.5 },
     };
     for (const s of this.mapData.surfaces ?? []) {
@@ -1097,6 +1121,7 @@ export class GajaryWorld {
   private litWall(tex: { map: THREE.Texture; glow: THREE.Texture }): THREE.MeshLambertMaterial {
     const mat = new THREE.MeshLambertMaterial({ map: tex.map, vertexColors: true, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: tex.glow });
     mat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, LAND);
       sh.uniforms.windowGlow = this.windowGlow;
       sh.fragmentShader = sh.fragmentShader
         .replace('void main() {', 'uniform float windowGlow;\nvoid main() {')
@@ -1116,7 +1141,7 @@ export class GajaryWorld {
     let best: { d: number; x: number; z: number; yaw: number; h: number } | null = null;
     const road = this.index.nearestRoad(p.x, p.z, 80, (r) => r.drivable);
     for (const b of this.mapData.buildings) {
-      if (b.kind === 'bastion' || Math.hypot(b.cx - p.x, b.cz - p.z) > 45) continue;
+      if (Math.abs(b.cx - p.x) > 45 || Math.abs(b.cz - p.z) > 45 || b.kind === 'bastion' || Math.hypot(b.cx - p.x, b.cz - p.z) > 45) continue;
       const own = pointInPolygon(p.x, p.z, b.pts);
       for (let i = 0; i < b.pts.length; i++) {
         const [x1, z1] = b.pts[i];
@@ -1171,7 +1196,7 @@ export class GajaryWorld {
       const style = signStyles[p.kind];
       if (!style || HERO_SIGNED_POIS.has(p.name) || this.town.places?.signed?.has(p.name) || this.town.zones.some((q) => q.kind === 'fuel' && Math.hypot(q.x - p.x, q.z - p.z) < 25)) continue;
 
-      const tex = this.textures.createSignTexture(p.name, style.sub, style.bg, style.fg, style.border);
+      const tex = this.textures.createSignTexture(p.name, style.sub, style.bg, style.fg, style.border, this.mapData.pois.length > 250 ? 0.5 : 1);
       const board = new THREE.Mesh(
         new THREE.BoxGeometry(5.6, 1.55, 0.2),
         new THREE.MeshLambertMaterial({ map: tex })
@@ -1306,7 +1331,8 @@ export class GajaryWorld {
     }
     dressBenches(map, index, small, free);
     const places = new Kit();
-    buildPonds(map, places, small, addWall, this.platforms);
+    buildPonds(map, places, small, addWall, this.platforms, this.lakes.bridges);
+    buildRailings(this.lakes, small, addWall);
     this.closeCanals();
     if (this.town.home) this.beds = beds(map, index);
     bottles(small, this.beds);
@@ -1627,11 +1653,12 @@ export class GajaryWorld {
   public cull(x: number, z: number, immediate = false): void {
     this.scenery.update(x, z, settings.view, settings.detail);
     this.streamer?.update(x, z, settings.view, settings.detail, immediate);
+    if (this.streamer) this.skyline?.update(this.streamer.shows);
     this.satellite.near(x, z);
   }
 
   public updateVisuals(time: number): void {
-    this.water.uniforms.time.value = time;
+    this.water.uniforms.time.value = this.riverWater.uniforms.time.value = time;
     for (const sz of this.serviceZones) {
       sz.ring.position.y = 0.35 + Math.sin(time * 3.2) * 0.14;
       sz.ring.rotation.z = time * 0.8;

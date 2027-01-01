@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { tr } from '../i18n';
 import type { Hint } from '../ui/Icons';
+import type { MapBounds } from '../types';
 import type { GajaryWorld } from '../world/GajaryWorld';
 import { Kit } from '../world/Kit';
-import { mainLines, trimmed } from '../world/Railway';
+import type { TownId } from '../towns';
+import { mainLines, railPath, trimmed } from '../world/Railway';
 
 type Pt = [number, number];
 export type TrainKind = 'passenger' | 'freight';
@@ -22,6 +24,8 @@ interface Track {
   /** Where the middle of a train stands at the platform. */
   stop: number;
   to: string;
+  town?: TownId;
+  km: number;
 }
 
 interface Train {
@@ -44,6 +48,8 @@ export interface TrainHost {
   chime: () => void;
   /** The train with the player in it has left the map. */
   edge: (to: string) => void;
+  /** The same, and there it goes on. */
+  away: (to: TownId, km: number) => void;
 }
 
 /** One car of a double-deck unit in white, red and blue. The livery is our own; that such units run here is known, not measured. */
@@ -104,33 +110,35 @@ export class Trains {
   /** Where the player's body is, in the coordinates of the car. */
   public readonly seat = new THREE.Object3D();
   private readonly due: { left: number; kind: TrainKind }[];
-  private readonly platform: { x: number; z: number };
+  /** Where the trains of each track stop. */
+  private readonly platforms: { x: number; z: number }[];
   private readonly models = new Map<string, THREE.Object3D>();
   private made = 0;
   private knock = 0;
   private struck = 0;
 
   constructor(private readonly world: GajaryWorld, private readonly host: TrainHost) {
-    const { rails, meta: { bounds: b } } = world.mapData, rings = trimmed(world.mapData), first = rings[0];
-    this.platform = first ? { x: (first[0][0] + first[2][0]) / 2, z: (first[0][1] + first[2][1]) / 2 } : { x: 0, z: 0 };
+    const { rails, meta: { bounds: b } } = world.mapData, ways = world.town.rail?.ways, rings = trimmed(world.mapData);
+    const halts = rings.map((r) => ({ x: (r[0][0] + r[2][0]) / 2, z: (r[0][1] + r[2][1]) / 2 })), nearest = ([x, z]: Pt) => halts.reduce((p, q) => (Math.hypot(q.x - x, q.z - z) < Math.hypot(p.x - x, p.z - z) ? q : p));
+    this.platforms = !rings.length ? [] : [0, 1].map((i) => { const at = ways?.[i].platform; return at ? nearest(at) : halts[0]; });
     // The western line leads south, the eastern one north
-    const lines = mainLines(rails ?? []).slice(0, 2);
-    this.tracks = !first ? [] : lines.map((l, i) => {
-      const pts = i ? [...l].reverse() : l, at = pts.reduce<number[]>((all, p, k) => [...all, k ? all[k - 1] + Math.hypot(p[0] - pts[k - 1][0], p[1] - pts[k - 1][1]) : 0], []);
-      const t: Track = { pts, at, length: at[at.length - 1], stop: 0, to: i ? 'Kúty' : 'Bratislava hl. st.' };
+    const lines: Pt[][] = ways?.[0].via ? ways.map((w) => railPath(rails ?? [], w.via!)) : mainLines(rails ?? []).slice(0, 2).map((l, i) => (i ? [...l].reverse() : l));
+    this.tracks = !rings.length ? [] : lines.map((pts, i) => {
+      const at = pts.reduce<number[]>((all, p, k) => [...all, k ? all[k - 1] + Math.hypot(p[0] - pts[k - 1][0], p[1] - pts[k - 1][1]) : 0], []);
+      const t: Track = { pts, at, length: at[at.length - 1], stop: 0, to: ways?.[i].to ?? (i ? 'Kúty' : 'Bratislava hl. st.'), town: ways?.[i].town, km: ways?.[i].km ?? 0 };
       let best = Infinity;
       for (let s = 0; s < t.length; s += 2) {
-        const p = this.point(t, s), d = Math.hypot(p.x - this.platform.x, p.z - this.platform.z);
+        const p = this.point(t, s), d = Math.hypot(p.x - this.platforms[i].x, p.z - this.platforms[i].z);
         if (d < best) [best, t.stop] = [d, s];
       }
       return t;
     });
     this.due = this.tracks.map((_, i) => ({ left: 3 + i * 25, kind: 'passenger' }));
-    this.edgeZ = [b.minZ, b.maxZ];
+    this.edge = b;
     this.group.visible = this.tracks.length > 0;
   }
 
-  private readonly edgeZ: [number, number];
+  private readonly edge: MapBounds;
 
   private point(t: Track, s: number): { x: number; z: number; yaw: number } {
     let i = 1;
@@ -174,7 +182,7 @@ export class Trains {
       c.yaw = Math.atan2(b.x - a.x, b.z - a.z);
       c.group.position.set(c.x, 0.05, c.z);
       c.group.rotation.y = c.yaw;
-      c.group.visible = c.z > this.edgeZ[0] - 40 && c.z < this.edgeZ[1] + 40;
+      c.group.visible = c.z > this.edge.minZ - 40 && c.z < this.edge.maxZ + 40 && c.x > this.edge.minX - 40 && c.x < this.edge.maxX + 40;
     }
     if (this.on === t) this.sit(t);
   }
@@ -241,12 +249,24 @@ export class Trains {
     for (const c of t.cars) this.group.remove(c.group);
     this.list.splice(this.list.indexOf(t), 1);
     if (this.on !== t) return;
+    const { town, km } = this.tracks[t.track];
+    if (town) return this.host.away(town, km);
     // There and back again: the player comes home on the other track
     this.host.edge(this.tracks[t.track].to);
     for (const o of this.list.filter((q) => q.track === 1 - t.track)) this.leaveMap(o);
     this.on = this.send(1 - t.track, 'passenger');
     this.on.s = 60;
     this.pose(this.on);
+  }
+
+  /** Somebody comes by train from another place: they sit in it as it enters the map. */
+  public arrive(from: TownId): boolean {
+    const back = this.tracks.findIndex((t) => t.town === from);
+    if (back < 0 || this.tracks.length < 2) return false;
+    this.on = this.send(1 - back, 'passenger');
+    this.on.s = 60;
+    this.pose(this.on);
+    return true;
   }
 
   private distance(t: Train, p: { x: number; z: number }): number {
@@ -292,7 +312,7 @@ export class Trains {
 
   /** On the platform: which train comes next. */
   public board(x: number, z: number): string | null {
-    if (!this.tracks.length || Math.hypot(x - this.platform.x, z - this.platform.z) > 125 || !this.world.onDeck(x, z)) return null;
+    if (!this.tracks.length || this.platforms.every((p) => Math.hypot(x - p.x, z - p.z) > 125) || !this.world.onDeck(x, z)) return null;
     const n = this.next();
     return n && `${tr('Vlak', 'Train')} → ${n.to} · ${tr('o', 'in')} ${Math.floor(n.seconds / 60)}:${String(Math.floor(n.seconds) % 60).padStart(2, '0')}`;
   }

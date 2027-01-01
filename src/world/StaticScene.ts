@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Slope } from './RegionStreamer';
 
 /** Side of a drawing cell in metres, by level, and for trees. */
 const CELL = [240, 160, 100];
@@ -81,7 +82,8 @@ export class StaticScene {
   private readonly shared = new Map<string, THREE.Material>();
   private last = { x: Infinity, z: Infinity, view: 0, detail: 0 };
 
-  constructor() {
+  /** `slope`: the ground is not level, see Land.ts. */
+  constructor(private readonly slope: Slope | null = null) {
     this.group.name = 'StaticScene';
   }
 
@@ -249,9 +251,9 @@ export class StaticScene {
   private places = new Float32Array(3000);
   private sheet = new Int32Array(1000).fill(-1);
 
-  private bake(geo: THREE.BufferGeometry, material: THREE.Material, world: THREE.Matrix4, cast: boolean, receive: boolean, level: Level, extra: THREE.Color | null): void {
-    const p = geo.attributes.position;
-    if (!p) return;
+  private bake(raw: THREE.BufferGeometry, material: THREE.Material, world: THREE.Matrix4, cast: boolean, receive: boolean, level: Level, extra: THREE.Color | null): void {
+    if (!raw.attributes.position) return;
+    const { slope } = this, geo = slope ? slope.land.cut(raw, world) : raw, p = geo.attributes.position;
     const n = geo.attributes.normal;
     const uv = (material as THREE.MeshLambertMaterial).map || (material as THREE.MeshLambertMaterial).emissiveMap ? geo.attributes.uv : undefined;
     const vc = material.vertexColors ? geo.attributes.color : undefined;
@@ -266,6 +268,7 @@ export class StaticScene {
       P[i * 3] = e[0] * x + e[4] * y + e[8] * z + e[12];
       P[i * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
       P[i * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+      if (slope && P[i * 3 + 1] > 0.3) P[i * 3 + 1] += slope.seat(P[i * 3], P[i * 3 + 2]);
     }
     const tint = m.tint ? m.tint.clone() : new THREE.Color(1, 1, 1);
     if (extra) tint.multiply(extra);

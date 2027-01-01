@@ -2,18 +2,21 @@ import * as THREE from 'three';
 
 /**
  * Water of ponds and canals: dark when looked into from above, mirroring the sky towards the far shore, with a slow ripple.
+ * `river`: height of a surface that is level while the land beside it is not.
  * The colour of the sky is taken from the fog, so it follows the time of day.
  */
-export function waterMaterial(): THREE.ShaderMaterial {
+export function waterMaterial(river: number | null = null): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     fog: true,
     side: THREE.DoubleSide,
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { time: { value: 0 }, deep: { value: new THREE.Color(0x1c2a2c) } }]),
     vertexShader: `
       varying vec3 vWorld;
+      #include <land>
       #include <fog_pars_vertex>
       void main() {
         vec4 world = modelMatrix * vec4(position, 1.0);
+        world.y += ${river === null ? 'landAt(world.xz)' : river.toFixed(3)};
         vWorld = world.xyz;
         vec4 mvPosition = viewMatrix * world;
         gl_Position = projectionMatrix * mvPosition;

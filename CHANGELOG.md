@@ -6,6 +6,10 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 
 ### New
 
+- Bratislava is in the game. The first two boroughs are Staré Mesto with the castle, St Martin's Cathedral, Michael's Gate, the Blue Church, Slavín and Čumil, and Petržalka with its blocks of flats, the Draždiak lakes and the UFO viewpoint. Each has a map of its own, so the game loads quickly.
+- Take the train from Malacky to Bratislava and get off at the main station. Petržalka is across the bridges or on bus 93, Marianka is reached by car.
+- A new list of places: F2, or the Cities and villages button on the big map, takes you straight to any village, town or borough.
+- Staré Mesto has its real hills: it is a climb to the castle and to Slavín.
 - Two new places: the town of Stupava and the pilgrimage village of Marianka, with streets, houses and heights as in reality. Get there from Malacky by road or on bus 299, and between the two on bus 216.
 - In Stupava you can tread cabbage at the Cabbage Days, throw jugs in the Ferdiš Kostka museum, take seven-metre throws in the sports hall, shop at Billa, eat sauerkraut soup in the pub, feed the ducks in the château park and visit St Stephen's church.
 - Marianka has its basilica, the Holy Well to fill a bottle at, the Way of the Cross with fourteen stations, the Lourdes grotto with its candles, slate to split, the Pútnický mlyn inn and the U zeleného stromu pub.

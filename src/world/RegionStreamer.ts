@@ -7,6 +7,7 @@ import { Kit } from './Kit';
 import { detailHouses } from './HouseDetails';
 import { decorateHouses, hangBells } from './Decorations';
 import { dropAfterUpload } from './StaticScene';
+import type { Land } from './Land';
 import type { Bell } from '../gameplay/Doorbells';
 
 /** Size of one streamed neighborhood square in metres. */
@@ -57,7 +58,16 @@ interface RegionCell {
   recorded: boolean;
 }
 
+/** Ground that is not level, and how far something near a house has to be raised so that it stays with the house. */
+export interface Slope {
+  land: Land;
+  /** How high the floor of a house lies. */
+  floor: (b: BuildingData) => number;
+  seat: (x: number, z: number) => number;
+}
+
 export interface RegionStreamerHost {
+  slope?: Slope | null;
   buildingMats: SharedBuildingMaterials;
   fenceMats: FenceMaterials;
   occupied: (x: number, z: number, self: BuildingData) => boolean;
@@ -66,6 +76,21 @@ export interface RegionStreamerHost {
   isFree: (x: number, z: number, r: number) => boolean;
   isPaved: (x: number, z: number) => boolean;
   onFirstLoad: (bells: Bell[], benches: { x: number; z: number; yaw: number }[]) => void;
+}
+
+const PLINTH = new THREE.Color();
+
+/** On a slope a house stays level: it stands on a plinth where the ground falls away, and its back is in the hill where it rises. */
+function standLevel(b: BuildingData, { land, floor }: Slope, all: MeshBucket[], had: number[], plain: MeshBucket): void {
+  const y = floor(b);
+  all.forEach((bucket, i) => bucket.seat(had[i], (x, z) => y - land.at(x, z)));
+  PLINTH.set(b.wall).multiplyScalar(0.72);
+  const out = b.pts.reduce((n, [x, z], i) => { const [u, v] = b.pts[(i + 1) % b.pts.length]; return n + x * v - u * z; }, 0) > 0 ? [...b.pts].reverse() : b.pts;
+  out.forEach((p, i) => {
+    const q = out[(i + 1) % out.length], [h, k] = [y - land.at(p[0], p[1]), y - land.at(q[0], q[1])];
+    if (Math.max(h, k) < 0.12) return;
+    plain.quad([p[0], Math.min(h, 0) - 0.6, p[1]], [q[0], Math.min(k, 0) - 0.6, q[1]], [q[0], k, q[1]], [p[0], h, p[1]], Math.hypot(q[0] - p[0], q[1] - p[1]) / 3, 0, Math.max(h, k) / 3, PLINTH);
+  });
 }
 
 /** Build a compact house-number texture containing only the plates present in a single cell. */
@@ -215,7 +240,9 @@ export class RegionStreamer {
         addressUV,
         fronts,
       };
+      const all = [...Object.values(buckets.walls), buckets.plain, buckets.roof, buckets.flatRoof, buckets.dark, buckets.addresses], { slope } = this.host;
       for (const item of cell.buildings) {
+        const had = all.map((b) => b.count);
         addBuilding(
           item.shown,
           item.front,
@@ -228,6 +255,7 @@ export class RegionStreamer {
           item.ownRoof,
           this.host.roomAt
         );
+        if (slope) standLevel(item.shown, slope, all, had, buckets.plain);
       }
       const bm = this.host.buildingMats;
       let addrMat: THREE.MeshLambertMaterial | null = null;
@@ -300,10 +328,14 @@ export class RegionStreamer {
         cell.recorded = true;
         this.host.onFirstLoad(bells, benches);
       }
-      const built = small.build(2, true);
+      const built = small.build(2, true), seat = this.host.slope?.seat;
       for (const child of [...built.children]) {
         if (!(child instanceof THREE.Mesh)) continue;
         const geo = child.geometry as THREE.BufferGeometry;
+        if (seat) {
+          const p = geo.attributes.position;
+          for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.3) p.setY(i, p.getY(i) + seat(p.getX(i), p.getZ(i)));
+        }
         dropAfterUpload(geo);
         child.matrixAutoUpdate = false;
         child.updateMatrix();
@@ -402,6 +434,9 @@ export class RegionStreamer {
     }
     this.hasPending = built < jobs.length;
   }
+
+  /** Whether the houses of this square are to be seen in full. */
+  public shows = (key: string): boolean => this.cells.get(key)?.l0?.group.visible ?? false;
 
   public stats(): { totalCells: number; loadedCells: number; l1Cells: number; l2Cells: number; activeGeometries: number } {
     let loadedCells = 0, l1Cells = 0, l2Cells = 0, activeGeometries = 0;

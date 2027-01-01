@@ -1,0 +1,128 @@
+import * as THREE from 'three';
+import { describe, expect, it } from 'vitest';
+import { Trains } from '../../src/entities/Trains';
+import { distance, pack, unpack, type Trip } from '../../src/gameplay/Travel';
+import { TOWNS, type TownId } from '../../src/towns';
+import type { BuildingData, TerrainData } from '../../src/types';
+import { groups } from '../../src/ui/Cities';
+import { Land, cutUp } from '../../src/world/Land';
+import { boxOf, Skyline } from '../../src/world/Skyline';
+import { place } from './map';
+
+const nothing = () => undefined;
+/** Sixty by sixty metres of hills. */
+const hills = (): TerrainData => {
+  const nx = 7, nz = 7, h = Array.from({ length: nx * nz }, (_, i) => Math.round((Math.sin(i * 1.7) + 1.2) * 900));
+  return { x0: 100, z0: 200, step: 10, nx, nz, low: 130, h };
+};
+
+describe('hills', () => {
+  it('between its points the land is made of two flat triangles to a square, and has no steps', () => {
+    const d = hills(), land = new Land(d);
+    for (let j = 0; j < d.nz - 1; j++) for (let i = 0; i < d.nx - 1; i++) expect(land.at(100 + i * 10, 200 + j * 10)).toBeCloseTo(d.h[j * d.nx + i] / 100, 1);
+    // The middle of the edge from north-east to south-west lies between its two ends
+    expect(land.at(105, 205)).toBeCloseTo((d.h[1] + d.h[d.nx]) / 200, 3);
+    for (let x = 100; x < 159; x += 0.37) expect(Math.abs(land.at(x + 0.01, 231.3) - land.at(x, 231.3))).toBeLessThan(0.05);
+  });
+
+  it('a street is cut where the land bends, so that it lies on the ground everywhere', () => {
+    const d = hills(), land = new Land(d), flat = new THREE.BufferGeometry();
+    flat.setAttribute('position', new THREE.Float32BufferAttribute([103, 0.1, 204, 103, 0.1, 208, 156, 0.1, 251, 156, 0.1, 251, 153, 0.1, 255, 103, 0.1, 208], 3));
+    const p = cutUp(flat, new THREE.Matrix4(), d).attributes.position, area = (g: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) => { let a = 0; for (let t = 0; t < g.count; t += 3) a += Math.abs((g.getX(t + 1) - g.getX(t)) * (g.getZ(t + 2) - g.getZ(t)) - (g.getX(t + 2) - g.getX(t)) * (g.getZ(t + 1) - g.getZ(t))) / 2; return a; };
+    expect(p.count).toBeGreaterThan(30);
+    expect(area(p)).toBeCloseTo(area(flat.attributes.position), 1);
+    for (let t = 0; t < p.count; t += 3) {
+      const [x, z, y] = [0, 1, 2].reduce(([a, b, c], k) => [a + p.getX(t + k) / 3, b + p.getZ(t + k) / 3, c + land.at(p.getX(t + k), p.getZ(t + k)) / 3], [0, 0, 0]);
+      expect(y).toBeCloseTo(land.at(x, z), 2);
+    }
+  });
+
+  it('builders level the ground, and a bridge stays as high as its bank', () => {
+    const d = hills();
+    d.h.fill(1000);
+    d.h[3 * d.nx + 3] = 200;
+    expect(new Land(d).at(130, 230)).toBeCloseTo(2, 1);
+    expect(new Land(d, [{ x: 130, z: 230, r: 5, y: 7 }]).at(133, 228)).toBeCloseTo(7, 1);
+    expect(new Land(d, [], [{ pts: [[101, 230], [159, 230]], half: 4 }]).at(130, 230)).toBeCloseTo(10, 1);
+  });
+
+  it('the eye is lifted with the ground it stands on', () => {
+    const d = hills(), land = new Land(d), camera = new THREE.PerspectiveCamera();
+    camera.position.set(125, 1.7, 225);
+    camera.lookAt(125, 1.7, 215);
+    land.raise(camera, 5);
+    expect(camera.matrixWorld.elements[13]).toBeCloseTo(1.7 + land.at(125, 225), 2);
+    const seen = new THREE.Vector3(125, 1.7 + land.at(125, 220), 220).applyMatrix4(camera.matrixWorldInverse);
+    expect(seen.y).toBeCloseTo(0, 2);
+  });
+});
+
+describe('the far side of a city', () => {
+  const house = { id: 7, cx: 20, cz: 10, area: 200, h: 12, wall: '#ffffff', pts: [[10, 5], [30, 5], [30, 15], [10, 15]] } as unknown as BuildingData;
+
+  it('a box stands for a house, as large and in the same place', () => {
+    expect(boxOf(house)).toMatchObject({ x: expect.closeTo(20, 5) as number, z: expect.closeTo(10, 5) as number, w: expect.closeTo(20, 5) as number, d: expect.closeTo(10, 5) as number });
+  });
+
+  it('it goes as soon as the house itself is built, and comes back with it', () => {
+    const line = new Skyline([house], [[500, 500, 0, 10, 10, 30, 4]]), m = new THREE.Matrix4(), wide = (i: number) => { line.mesh.getMatrixAt(i, m); return m.getMaxScaleOnAxis(); };
+    expect(line.mesh.count).toBe(2);
+    expect(wide(0)).toBeCloseTo(20, 3);
+    line.update(() => true);
+    expect(wide(0)).toBe(0);
+    expect(wide(1)).toBeGreaterThan(9);
+    line.update(() => false);
+    expect(wide(0)).toBeCloseTo(20, 3);
+  });
+});
+
+describe('old town', () => {
+  it('one walks through St Michael’s Gate', async () => {
+    const w = await place('stare-mesto');
+    for (let t = -5; t <= 5; t += 0.25) expect(w.resolveCircleCollision(13490.49 + Math.sin(-0.33) * t, 35795.44 + Math.cos(-0.33) * t, 0.3, 0).hit, `${t}`).toBe(false);
+  }, 60000);
+});
+
+describe('from city to city', () => {
+  it('the list has every place once, and the boroughs of Bratislava together', () => {
+    const all = groups();
+    expect(all.flatMap((g) => g.towns.map((t) => t.id)).sort()).toEqual(Object.keys(TOWNS).sort());
+    expect(all.find((g) => g.city === 'Bratislava')!.towns.map((t) => t.id)).toEqual(['stare-mesto', 'petrzalka']);
+    for (const t of Object.values(TOWNS)) for (const o of Object.values(TOWNS)) if (t !== o) expect(distance(t.id, o.id), `${t.id} → ${o.id}`).toBeGreaterThan(0);
+  });
+
+  it('whoever crosses a river with two bridges comes out on the same one', () => {
+    const kept = new Map<string, string>(), store = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) };
+    const trip: Trip = { from: 'petrzalka', to: 'stare-mesto', way: 'road', hour: 10, hp: 100, wanted: 0, gate: { x: 15073, z: 36573 } };
+    pack(trip, store);
+    expect(unpack('stare-mesto', store)).toEqual(trip);
+  });
+
+  it('trains link Malacky and the main station, in both directions', async () => {
+    for (const [id, other] of [['malacky', 'stare-mesto'], ['stare-mesto', 'malacky']] as [TownId, TownId][]) {
+      const w = await place(id), away: string[] = [], t = new Trains(w, { hit: nothing, horn: nothing, clack: nothing, chime: nothing, edge: nothing, away: (to, km) => away.push(`${to} ${km}`) });
+      expect(t.tracks).toHaveLength(2);
+      for (const k of t.tracks) {
+        expect(k.length, `${id} → ${k.to}`).toBeGreaterThan(1200);
+        // No jump along the rails, and no turning back
+        for (let i = 2; i < k.pts.length; i++) {
+          const [a, b, c] = [k.pts[i - 2], k.pts[i - 1], k.pts[i]], turn = Math.atan2(b[0] - a[0], b[1] - a[1]) - Math.atan2(c[0] - b[0], c[1] - b[1]);
+          expect(Math.cos(turn), `${id} → ${k.to} at ${b.join(',')}`).toBeGreaterThan(0.6);
+        }
+      }
+      expect(t.arrive(other)).toBe(true);
+      const far = { x: 0, y: 0, z: 0 }, wait = (until: () => boolean) => { let n = 0; while (!until() && n++ < 6000) t.update(0.1, far, false); return n < 6000; };
+      expect(wait(() => t.on!.wait > 0)).toBe(true);
+      const out = t.leave()!;
+      expect(out, id).not.toBeNull();
+      expect(w.onDeck(out.x, out.z), `platform in ${id}`).toBe(true);
+      // And back with the next one on the other track
+      expect(wait(() => t.list.some((q) => q.wait > 0 && t.tracks[q.track].town === other))).toBe(true);
+      const train = t.list.find((q) => q.wait > 0 && t.tracks[q.track].town === other)!, car = train.cars[1], door = [1, -1].map((s) => ({ x: car.x + Math.cos(car.yaw) * 2.3 * s, z: car.z - Math.sin(car.yaw) * 2.3 * s })).find((p) => w.onDeck(p.x, p.z))!;
+      expect(door, id).toBeDefined();
+      expect(t.enter(door.x, door.z)).not.toBeNull();
+      expect(wait(() => away.length > 0)).toBe(true);
+      expect(away[0]).toBe(`${other} 35`);
+    }
+  }, 90000);
+});

@@ -1,4 +1,5 @@
-import type { GajaryMapData, SpekData } from '../types';
+import type { GajaryMapData, RoadData, SpekData } from '../types';
+import type { Lakes } from './Lakes';
 import type { AddWall } from './Fences';
 import { pointInPolygon } from './Footprint';
 import type { Platform } from './Interiors';
@@ -36,16 +37,35 @@ function outsideBridges(a: Pt, b: Pt, bridges: SpekData['bridges']): [Pt, Pt][] 
   return out;
 }
 
+/** Railings along both sides of the bridges over the river, wherever there is water beside them and not the next carriageway. */
+export function buildRailings(lakes: Lakes, kit: Kit, addWall: AddWall): void {
+  for (const r of lakes.bridges) for (let i = 1; i < r.pts.length; i++) {
+    const [a, b] = [r.pts[i - 1], r.pts[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / 4), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l;
+    for (const s of [-1, 1]) {
+      const at = (k: number, o: number): Pt => [a[0] + (b[0] - a[0]) * (k / n) + uz * s * (r.width / 2 + o), a[1] + (b[1] - a[1]) * (k / n) - ux * s * (r.width / 2 + o)];
+      for (let k = 0; k < n; k++) {
+        const out = at(k + 0.5, 1.4);
+        if (!lakes.under(...out) || lakes.bridged(...out)) continue;
+        const [p, q] = [at(k, 0.2), at(k + 1, 0.2)];
+        addWall(p[0], p[1], q[0], q[1], 0.15, 1.3);
+        const g = kit.at(0, 0, 0);
+        g.cyl(0.05, 0.05, 1.1, p[0], 0.1, p[1], 0x59666b, 5);
+        for (const y of [0.55, 1.15]) g.bar([p[0], y, p[1]], [q[0], y, q[1]], 0.035, 0x59666b, 4);
+      }
+    }
+  }
+}
+
 /**
  * Ponds: Habán, the fishing lake behind Pivovar, and Špek with its fire-water basin, channel and dam. Shorelines from OpenStreetMap, reeds,
  * duckweed and colours after the aerial photo. The bank stops cars and villagers but not the player, who can swim
  * (Lakes.ts); bridges leave a gap in it.
  * The water itself is one sheet, see Water.ts.
  */
-export function buildPonds(map: GajaryMapData, kit: Kit, small: Kit, addWall: AddWall, platforms: Platform[]): void {
+export function buildPonds(map: GajaryMapData, kit: Kit, small: Kit, addWall: AddWall, platforms: Platform[], over: RoadData[] = []): void {
   const g = kit.at(0, 0, 0);
   const s = small.at(0, 0, 0);
-  const bridges = map.spek?.bridges ?? [];
+  const bridges: SpekData['bridges'] = [...(map.spek?.bridges ?? []), ...over.flatMap((r) => r.pts.slice(1).map((b, i): SpekData['bridges'][number] => [...r.pts[i], ...b, r.width + 1]))];
   const water = map.areas.filter((a) => a.kind === 'water' && a.pts.length > 2);
   water.forEach((pond, n) => {
     const { pts, cx, cz } = pond;

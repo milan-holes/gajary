@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { MapBounds, MapMeta } from '../types';
 import { weathered } from './Weather';
 import { settings } from '../settings';
+import type { Land } from './Land';
 
 function lonToTileX(lon: number, z: number): number {
   return Math.floor(((lon + 180) / 360) * Math.pow(2, z));
@@ -78,7 +79,7 @@ export class SatelliteGround {
   private slots: BlockSlot[] = [];
   private last = { x: Infinity, z: Infinity, loadR: 0 };
 
-  constructor(private readonly meta: MapMeta) {
+  constructor(private readonly meta: MapMeta, private readonly land: Land | null = null) {
     this.group.name = 'SatelliteGround';
     this.loadAll();
     // Played without the internet: fetch the photograph as soon as there is a connection
@@ -211,9 +212,13 @@ export class SatelliteGround {
       );
     };
     mat.customProgramCacheKey = () => 'sat-rgb565';
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), mat);
-    mesh.rotation.x = -Math.PI / 2;
-    mesh.position.set((x0 + x1) / 2, height, (z0 + z1) / 2);
+    if (this.land) mat.defines = { ...mat.defines, BARE_GROUND: '' };
+    const mesh = new THREE.Mesh(this.land?.sheet(x0, x1, z0, z1) ?? new THREE.PlaneGeometry(x1 - x0, z1 - z0), mat);
+    if (this.land) mesh.position.y = height;
+    else {
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set((x0 + x1) / 2, height, (z0 + z1) / 2);
+    }
     mesh.receiveShadow = true;
     this.group.add(mesh);
 

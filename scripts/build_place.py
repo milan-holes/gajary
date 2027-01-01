@@ -24,6 +24,7 @@ from collections import Counter, defaultdict
 
 import shapely
 from shapely.geometry import LineString, Point, Polygon, box, shape
+from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
 from build_gajary_map import PLASTER, drop_doubles, paint_annexes, road_width, roof_colour, squareness
@@ -320,14 +321,14 @@ def shapes(raw, conf):
                 ident = number(b.get("id"), serial) + n * 10**13
                 xs = [q[0] for q in pts]
                 zs = [q[1] for q in pts]
-                buildings.append({"id": ident, "name": "" if b.get("name") in conf.get("notPlaces", []) else b.get("name", ""), "class": b.get("class") or b.get("sub") or "", "floors": b.get("floors"), "height": b.get("h"), "roofTag": b.get("roof"), "wallTag": b.get("colour"), "roofPaint": b.get("roofColour"),
+                buildings.append({"id": ident, "name": "" if b.get("name") in conf.get("notPlaces", []) or re.match(r"(TS|RS|PS|Blok)[ -]?\d", b.get("name") or "") else b.get("name", ""), "class": b.get("class") or b.get("sub") or "", "floors": b.get("floors"), "height": b.get("h"), "roofTag": b.get("roof"), "wallTag": b.get("colour"), "roofPaint": b.get("roofColour"),
                                   "source": "osm" if re.match(r"[wr]\d", b.get("id") or "") else "aerial-detection", "cx": round(sum(xs) / len(xs), 2), "cz": round(sum(zs) / len(zs), 2), "area": round(area, 1), "pts": pts, **fix.get(str(ident), {})})
     roads = []
     rename = conf.get("streetNames", {})
     for r in raw["roads"]:
         cls, sub = r["class"], r.get("sub")
         flags = r.get("flags", [])
-        if cls in conf.get("without", []) or "is_tunnel" in flags and cls in WALK or cls == "steps" or r.get("shut") and cls in WALK or "is_abandoned" in flags:
+        if cls in conf.get("without", []) or "is_tunnel" in flags and (cls in WALK or conf.get("district") and (not r.get("name") or r["name"] in conf.get("noTunnels", []))) or cls == "steps" and not conf.get("steps") or r.get("shut") and cls in WALK or "is_abandoned" in flags:
             continue
         kind = WAY.get(cls, cls)
         drivable = cls not in WALK
@@ -370,7 +371,8 @@ def shapes(raw, conf):
     for w in raw["water"]:
         for p in parts(G(w), "Polygon"):
             if p.area > 30 and w["class"] != "swimming_pool":
-                areas.append({"name": w["name"], "kind": "water", "cx": round(p.centroid.x, 2), "cz": round(p.centroid.y, 2), "pts": ring(p.exterior.coords[:-1], 1)})
+                river = not w["name"] and w["class"] == "river" and p.area > 50_000
+                areas.append({"name": conf.get("river", "") if river else w["name"], "kind": "water", "cx": round(p.centroid.x, 2), "cz": round(p.centroid.y, 2), "pts": ring(p.exterior.coords[:-1], 1)})
         for p in parts(G(w), "LineString"):
             waterways.append({"name": w["name"], "type": w["class"], "pts": ring(p.coords, 1)})
     return {"buildings": buildings, "roads": roads, "rails": own, "areas": areas, "waterways": waterways}
@@ -611,6 +613,12 @@ def build(ident, conf, bare=False):
                 if b["roof"] == "flat":
                     b.pop("wings", None)
     buildings = drop_doubles(buildings)
+    # Two pieces of one building may come back from the cutting with the same number
+    used = set()
+    for b in buildings:
+        while b["id"] in used:
+            b["id"] += 30 * 10**13
+        used.add(b["id"])
     # Remove unverified ML footprints and tiny lidar street-glitches blocking named drivable roads (after IDs are fixed)
     named_dr = [(r, LineString(r["pts"]), LineString(r["pts"]).buffer(r["width"] / 2 - 0.3)) for r in roads if r["drivable"] and r["name"] and len(r["pts"]) > 1]
     keep_ids = set(conf.get("keep", []))
@@ -651,18 +659,21 @@ def build(ident, conf, bare=False):
     stops = [{"name": short(t.get("name", "")) or conf["name"], "x": round(g.centroid.x, 2), "z": round(g.centroid.y, 2), "shelter": t.get("tags", {}).get("shelter") == "yes", "route": t.get("tags", {}).get("route_ref", "")}
              for t, g in things("bus_stop") if inside(g.centroid.x, g.centroid.y)]
     crossings = []
+    named_lines = STRtree([LineString(r["pts"]) for r in roads if r["drivable"] and r["name"]])
     for p in points("crossing"):
-        if all(math.dist(p, q) > 5 for q in crossings) and any(r["drivable"] and r["name"] and LineString(r["pts"]).distance(Point(p)) < 2.5 for r in roads):
+        if all(math.dist(p, q) > 5 for q in crossings) and len(named_lines.query(Point(p), predicate="dwithin", distance=2.5)):
             crossings.append(p)
     barriers = []
-    solid = shapely.unary_union([Polygon(b["pts"]).buffer(0.05) for b in buildings])
-    ways = shapely.unary_union([LineString(r["pts"]).buffer(r["width"] / 2 if r["drivable"] else 1.1) for r in roads if r.get("sub") != "crosswalk"])
+    # Only what is near a fence is taken from it: a whole city in one piece takes minutes
+    solid = STRtree([Polygon(b["pts"]).buffer(0.05) for b in buildings])
+    ways = STRtree([LineString(r["pts"]).buffer(r["width"] / 2 if r["drivable"] else 1.1) for r in roads if r.get("sub") != "crosswalk"])
+    less = lambda g, tree: g.difference(shapely.unary_union(tree.geometries[tree.query(g)]))
     open_ground = shapely.unary_union([Point(x, z).buffer(r) for x, z, r in conf.get("unfenced", [])]) if conf.get("unfenced") else None
     for t, g in things("fence", "wall", "hedge", "retaining_wall"):
         if g.geom_type == "Polygon":
             g = g.exterior
         # Where a street or a path goes through there is a gate, whether the map knows it or not
-        cut = g.difference(ways).difference(solid)
+        cut = less(less(g, ways), solid)
         if open_ground is not None:
             cut = cut.difference(open_ground)
         for p in parts(cut, "LineString"):
@@ -671,7 +682,7 @@ def build(ident, conf, bare=False):
     fences = place_survey.yards(ident, buildings, barriers, roads, bare)
     if fences is None:
         fronts(buildings, roads)
-    parkings = [{"cx": round(g.centroid.x, 2), "cz": round(g.centroid.y, 2), "pts": ring(p.exterior.coords[:-1])} for t, g in things("parking") for p in parts(g.difference(solid), "Polygon") if p.area > 25]
+    parkings = [{"cx": round(g.centroid.x, 2), "cz": round(g.centroid.y, 2), "pts": ring(p.exterior.coords[:-1])} for t, g in things("parking") for p in parts(less(g, solid), "Polygon") if p.area > 25]
     stalls = [ring(g.minimum_rotated_rectangle.exterior.coords[:4]) for t, g in things("parking_space") if g.geom_type == "Polygon" and g.area < 40]
 
     pois, locker = [], 0
@@ -696,7 +707,7 @@ def build(ident, conf, bare=False):
             named[b["id"]] = 1
     for x, z, cat, name, sure in sorted(raw["places"], key=lambda p: -p[4]):
         kind = SHOPS[cat]
-        if not inside(x, z) or sure < 0.6 or name in conf.get("notPlaces", []) or len(name) > 34:
+        if not inside(x, z) or sure < conf.get("sure", 0.6) or name in conf.get("notPlaces", []) or len(name) > 34:
             continue
         if kind == "locker":
             kind = "alzabox" if "alza" in name.lower() else "zbox"
@@ -716,33 +727,115 @@ def build(ident, conf, bare=False):
     walk_ground = shapely.unary_union([LineString(r["pts"]).buffer(r["width"] / 2 + 0.45) for r in roads if not r["drivable"] and r["type"] in ("footway", "cycleway", "pedestrian") and r["surface"] not in ("ground", "dirt", "grass", "unpaved") and len(r["pts"]) > 1])
     shapely.prepare(road_ground)
     shapely.prepare(walk_ground)
-    shapely.prepare(solid)
     trees = [t for t in trees if not walk_ground.contains(Point(t[:2]))]
+    cells = defaultdict(list)
+    for q in trees:
+        cells[int(q[0] // 3), int(q[1] // 3)].append(q)
+    alone = lambda p: all(math.dist(p.coords[0], q[:2]) > 2.5 for i in (-1, 0, 1) for k in (-1, 0, 1) for q in cells.get((int(p.x // 3) + i, int(p.y // 3) + k), ()))
     for t in raw["land"]:
         g = shape(t["g"])
         spots = [g] if t["class"] == "tree" and g.geom_type == "Point" else [g.interpolate(d) for d in range(3, int(g.length), 8)] if t["class"] == "tree_row" and g.geom_type == "LineString" else []
         for p in spots:
-            if inside(p.x, p.y) and not road_ground.contains(p) and not walk_ground.contains(p) and not solid.contains(p) and all(math.dist(p.coords[0], q[:2]) > 2.5 for q in trees):
+            if inside(p.x, p.y) and not road_ground.contains(p) and not walk_ground.contains(p) and not len(solid.query(p, predicate="within")) and alone(p):
                 trees.append([round(p.x, 1), round(p.y, 1), 2.6])
+                cells[int(p.x // 3), int(p.y // 3)].append(trees[-1])
     # Woods are drawn as thick as the photo shows them only near streets; further in every second tree will do
     near = shapely.unary_union([LineString(r["pts"]).buffer(45) for r in roads if r["name"]])
     shapely.prepare(near)
     rail_ground = shapely.unary_union([LineString(r["pts"]).buffer(3.2) for r in data["rails"]])
     trees = [t for i, t in enumerate(trees) if (i % 2 == 0 or near.contains(Point(t[:2]))) and not rail_ground.intersects(Point(t[:2]))]
 
-    platforms = [ring(p.minimum_rotated_rectangle.exterior.coords[:4]) for t, g in things("platform") for p in parts(g if g.geom_type != "LineString" else g.buffer(1.8, cap_style=2), "Polygon") if any(LineString(r["pts"]).distance(p) < 6 for r in data["rails"])]
+    platforms = [q for t, g in things("platform") for p in parts(g if g.geom_type != "LineString" else g.buffer(1.8, cap_style=2), "Polygon") if any(LineString(r["pts"]).distance(p) < 6 for r in data["rails"]) for q in straight(p)]
     for r in roads:
         r.pop("sub", None)
+    hills = load(at(ident, "_terrain")) if os.path.exists(at(ident, "_terrain")) else None
     out = {
-        "meta": {"village": conf["name"], "district": "Malacky", "region": "Záhorie / Bratislavský kraj, Slovakia", "lat0": LAT0, "lon0": LON0, "cosLat": COS, "metersPerDeg": K, "bounds": {"minX": x0, "maxX": x1, "minZ": z0, "maxZ": z1}, "place": ident},
+        "meta": {"village": conf["name"], "district": conf.get("district", "Malacky"), "region": "Záhorie / Bratislavský kraj, Slovakia", "lat0": LAT0, "lon0": LON0, "cosLat": COS, "metersPerDeg": K, "bounds": {"minX": x0, "maxX": x1, "minZ": z0, "maxZ": z1}, "place": ident},
         "roads": roads, "buildings": buildings, "areas": areas, "waterways": data["waterways"], "barriers": barriers, "plotFences": fences or [], "parkings": parkings, "stalls": stalls, "crossings": crossings, "powerPoles": points("power_pole"), "pois": pois,
         "benches": points("bench"), "busStops": stops, "cityLimits": limits(conf, raw, roads), "trees": trees, "lines": lines(conf, roads, stops), "rails": data["rails"], "railPlatforms": platforms, "signals": points("traffic_signals"),
     }
+    if hills:
+        out["terrain"] = hills
     print(ident, {k: len(v) for k, v in out.items() if k != "meta"}, dict(Counter(b["kind"] for b in buildings)))
     save(os.path.join(OUT, f"{ident}-map.json"), out)
+
+
+def straight(p):
+    """A platform as four corners. One that bends with its tracks comes in straight pieces of about 24 m that overlap a little."""
+    whole = p.minimum_rotated_rectangle
+    if p.area > 0.75 * whole.area:
+        return [ring(whole.exterior.coords[:4])]
+    c = list(whole.exterior.coords[:4])
+    if math.dist(c[0], c[1]) < math.dist(c[1], c[2]):
+        c = c[1:] + c[:1]
+    long, n = math.dist(c[0], c[1]), max(1, round(math.dist(c[0], c[1]) / 24))
+    ux, uz, found = (c[1][0] - c[0][0]) / long, (c[1][1] - c[0][1]) / long, []
+    side = (c[3][0] - c[0][0], c[3][1] - c[0][1])
+    at = lambda d, k: (c[0][0] + ux * d + side[0] * k, c[0][1] + uz * d + side[1] * k)
+    for i in range(n):
+        d0, d1 = i * long / n - 0.4, (i + 1) * long / n + 0.4
+        for q in parts(p.intersection(Polygon([at(d0, -0.1), at(d1, -0.1), at(d1, 1.1), at(d0, 1.1)])), "Polygon"):
+            if q.area > 12:
+                found.append(ring(q.minimum_rotated_rectangle.exterior.coords[:4]))
+    return found
+
+
+def squares(ident, m):
+    """Paved ground of a city: the squares of the map, and what lies within 9 m of a pedestrian street and is not green. The width of 9 m is estimated."""
+    raw = load(os.path.join(HERE, "places", f"{ident}_overture.json"))
+    G = lambda r: shape(r["g"]).buffer(0)
+    paved = [G(u).simplify(0.3) for u in raw["use"] if u["class"] in ("plaza", "pedestrian")] + [LineString(r["pts"]).buffer(r["width"] / 2 + 9, 3).simplify(0.4) for r in m["roads"] if r["type"] == "pedestrian" and len(r["pts"]) > 1]
+    if not paved:
+        return []
+    green = unary_union([Polygon(a["pts"]).buffer(0) for a in m["areas"] if a["kind"] in ("grass", "park", "forest", "playground", "cemetery", "water")])
+    ground, found = unary_union(paved).difference(green).buffer(-0.4).buffer(0.4), []
+
+    def cut(p, left=12):
+        """The game draws outlines without holes, so a piece with a hole is cut through it."""
+        if p.area < 12:
+            return
+        if not p.interiors or not left:
+            found.append({"kind": "paver", "pts": ring(p.exterior.coords[:-1], 1)})
+            return
+        c, (x0, z0, x1, z1) = Polygon(p.interiors[0]).centroid, p.bounds
+        halves = (box(x0, z0, c.x, z1), box(c.x, z0, x1, z1)) if x1 - x0 > z1 - z0 else (box(x0, z0, x1, c.y), box(x0, c.y, x1, z1))
+        for h in halves:
+            for q in parts(p.intersection(h), "Polygon"):
+                cut(q, left - 1)
+
+    for p in parts(ground, "Polygon"):
+        cut(p)
+    print(f"  {len(found)} pieces of paved ground, {sum(Polygon(s['pts']).area for s in found):.0f} m²")
+    return found
+
+
+def beyond(ident, conf):
+    """The tall houses of the boroughs next door as plain boxes, so that a city does not end at the edge of its map: middle, turn, sides, height, ground above the sea."""
+    path = os.path.join(HERE, "..", "public", "data", f"{ident}-map.json")
+    m, found, (x0, z0, x1, z1) = load(path), [], conf["bounds"]
+    for other in conf.get("beyond", []):
+        o = load(os.path.join(HERE, "..", "public", "data", f"{other}-map.json"))
+        t = o["terrain"]
+        for b in o["buildings"]:
+            away = math.hypot(max(x0 - b["cx"], 0, b["cx"] - x1), max(z0 - b["cz"], 0, b["cz"] - z1))
+            # Only what stands out over the others from so far away
+            if away > 2400 or b["area"] < 90 or b["h"] < 11 + away / 90 or b["id"] in conf.get("drawn", []):
+                continue
+            p, q = max(zip(b["pts"], b["pts"][1:] + b["pts"][:1]), key=lambda e: math.dist(*e))
+            yaw = -math.atan2(q[1] - p[1], q[0] - p[0])
+            c, s = math.cos(yaw), math.sin(yaw)
+            us, vs = [x * c - z * s for x, z in b["pts"]], [x * s + z * c for x, z in b["pts"]]
+            w, d, u, v = max(us) - min(us), max(vs) - min(vs), (max(us) + min(us)) / 2, (max(vs) + min(vs)) / 2
+            k = math.sqrt(b["area"] / (w * d))
+            i, j = (max(0, min(n - 1, round((a - o_) / t["step"]))) for a, o_, n in ((b["cx"], t["x0"], t["nx"]), (b["cz"], t["z0"], t["nz"])))
+            found.append([round(u * c + v * s, 1), round(-u * s + v * c, 1), round(yaw, 2), round(w * k, 1), round(d * k, 1), round(b["h"], 1), round(t["low"] + t["h"][j * t["nx"] + i] / 100, 1)])
+    m["beyond"] = found
+    m["surfaces"] = [s for s in m.get("surfaces", []) if s["kind"] != "paver"] + squares(ident, m)
+    json.dump(m, open(path, "w"), ensure_ascii=False, separators=(",", ":"))
+    print(f"  {len(found)} houses beyond the edge of {ident}")
 
 
 if __name__ == "__main__":
     step, ids = sys.argv[1], sys.argv[2:]
     for one in ids or ["kostoliste", "jakubov", "malacky"]:
-        {"fetch": fetch, "aerial": aerial, "map": build, "bare": lambda *a: build(*a, bare=True)}[step](one, load(at(one, "")))
+        {"fetch": fetch, "aerial": aerial, "map": build, "bare": lambda *a: build(*a, bare=True), "beyond": beyond}[step](one, load(at(one, "")))

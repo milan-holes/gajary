@@ -1,7 +1,7 @@
 import { TOWNS, type TownId } from '../towns';
 
 /** How the player gets from one place to another. */
-export type Way = 'road' | 'bus' | 'map';
+export type Way = 'road' | 'bus' | 'train' | 'map';
 
 /**
  * What the player takes along. Every place is a map of its own and only one of them is in memory, so the page loads anew; money, crowns and
@@ -16,6 +16,8 @@ export interface Trip {
   wanted: number;
   /** Exactly here, instead of at the end of the road or the first place of the town. */
   at?: { x: number; z: number; yaw?: number; label: string };
+  /** Where the road left the other map: all maps share their coordinates, so it goes on at the nearest way in. */
+  gate?: { x: number; z: number };
   /** The vehicle the player sat in. */
   car?: { kind: string; colour: number; plate: string; hp: number; speed: number };
   /** Number of the bus line. */
@@ -45,8 +47,8 @@ export function unpack(here: TownId, store: Store = sessionStorage): Trip | null
   }
 }
 
-/** Hours of the game for the road between two maps: 60 km/h, by bus 40. */
-export const hoursOnRoad = (km: number, way: Way): number => km / (way === 'bus' ? 40 : 60);
+/** Hours of the game for the road between two maps: 60 km/h, by bus 40, by stopping train 65. */
+export const hoursOnRoad = (km: number, way: Way): number => km / (way === 'bus' ? 40 : way === 'train' ? 65 : 60);
 
 /** Kilometres from one place to the other by the shortest way over the roads that lead on. */
 export function distance(from: TownId, to: TownId): number {
