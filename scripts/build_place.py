@@ -446,6 +446,21 @@ def addresses(buildings, raw, streets, rename):
     print(f"  {len(raw['addresses'])} addresses, {len(found)} buildings have one, {loose} stand where no building is")
 
 
+def vineyards(ident, raw):
+    """Vineyards with the way their rows run, if vineyard_rows.py has looked at them. Where the photo shows no rows the vineyard lies fallow."""
+    if not os.path.exists(at(ident, "_rows")):
+        return []
+    told = {(r["x"], r["z"]): r for r in load(at(ident, "_rows"))}
+    out = []
+    for u in raw["use"]:
+        if u["class"] != "vineyard":
+            continue
+        for p in parts(shape(u["g"]), "Polygon"):
+            r = told.get((round(p.centroid.x, 1), round(p.centroid.y, 1)))
+            out.append({"name": u.get("name", ""), "kind": "vineyard", "cx": round(p.centroid.x, 2), "cz": round(p.centroid.y, 2), "pts": ring(p.exterior.coords[:-1], 1), **({"rows": r["yaw"]} if r and r["sure"] >= 0.15 else {})})
+    return out
+
+
 def classify(buildings, areas, roads):
     named = [LineString(r["pts"]) for r in roads if r["drivable"] and r["name"]]
     st = STRtree(named)
@@ -625,7 +640,7 @@ def build(ident, conf, bare=False):
     data = shapes(raw, conf)
     x0, z0, x1, z1 = conf["bounds"]
     inside = lambda x, z, pad=0: x0 - pad <= x <= x1 + pad and z0 - pad <= z <= z1 + pad
-    roads, areas = data["roads"], data["areas"]
+    roads, areas = data["roads"], data["areas"] + vineyards(ident, raw)
     addresses(data["buildings"], raw, {r["name"] for r in roads if r["name"]}, conf.get("streetNames", {}))
     buildings = []
     for b, _ in classify(data["buildings"], areas, roads):
@@ -665,7 +680,7 @@ def build(ident, conf, bare=False):
         buildings.remove(whole)
         for n, q in enumerate(pieces):
             g = Polygon(q["pts"])
-            buildings.append({**{k: v for k, v in whole.items() if n == 0 or k not in ("num", "reg")}, "id": whole["id"] + n * 10**13, "num": whole["num"] if n == 0 else "", "pts": ring(q["pts"]), "h": q["h"], "heightSource": "estimated",
+            buildings.append({**{k: v for k, v in whole.items() if (n == 0 or k not in ("num", "reg")) and not (k == "wings" and "roof" in q)}, **{k: q[k] for k in ("roof", "roofColor") if k in q}, "id": whole["id"] + n * 10**13, "num": whole["num"] if n == 0 else "", "pts": ring(q["pts"]), "h": q["h"], "heightSource": "estimated",
                               "cx": round(g.centroid.x, 2), "cz": round(g.centroid.y, 2), "area": round(g.area, 1)})
     buildings = drop_hidden(drop_doubles(buildings), set(conf.get("keep", [])) | {int(i) for i in conf.get("buildings", {})})
     # Two pieces of one building may come back from the cutting with the same number

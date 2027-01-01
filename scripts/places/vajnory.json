@@ -1,0 +1,122 @@
+{
+ "name": "Bratislava – Vajnory",
+ "bounds": [
+  19000,
+  27000,
+  22300,
+  30700
+ ],
+ "lines": [
+  {
+   "no": "52",
+   "from": "raca",
+   "to": "",
+   "boards": [
+    "Stn. Vajnory",
+    "Potočná"
+   ],
+   "out": [
+    [
+     19010,
+     30115
+    ],
+    [
+     19741,
+     30049
+    ],
+    [
+     20045,
+     29838
+    ],
+    [
+     20489,
+     29513
+    ],
+    [
+     20648,
+     29433
+    ],
+    [
+     20971,
+     29533
+    ],
+    [
+     21194,
+     29880
+    ],
+    [
+     20769,
+     30174
+    ]
+   ],
+   "back": [
+    [
+     20784,
+     30195
+    ],
+    [
+     20883,
+     29957
+    ],
+    [
+     20841,
+     29757
+    ],
+    [
+     20648,
+     29433
+    ],
+    [
+     20471,
+     29508
+    ],
+    [
+     20045,
+     29838
+    ],
+    [
+     19786,
+     30030
+    ],
+    [
+     19010,
+     30115
+    ]
+   ]
+  }
+ ],
+ "beyond": [
+  "raca",
+  "trnavka"
+ ],
+ "unnamed": [
+  "1d90a04ef2",
+  "43d9fdd2fb"
+ ],
+ "district": "Bratislava",
+ "sure": 0.85,
+ "steps": true,
+ "keep": [],
+ "unfenced": [
+  [
+   21019.5,
+   29067.5,
+   7
+  ]
+ ],
+ "notPlaces": [
+  "ABB - inžinierske centrum",
+  "BalíkoBOX OC Vajnoria",
+  "Bratislava - Rybničná",
+  "Bratislava - Vajnory",
+  "EX - Kaplnka",
+  "Fratello",
+  "MoiMondo",
+  "Motor-Car",
+  "Rivalsportbar",
+  "Strbske Presso",
+  "Summit Motors Slovakia, spol. s r.o.",
+  "dm-drogerie markt"
+ ],
+ "buildings": {}
+}
