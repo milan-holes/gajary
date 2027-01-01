@@ -1,0 +1,20 @@
+{
+ "source": "Stops in their order: imhd.sk, timetable valid from 13 December 2026, read on 1 January 2027. Tracks and platforms: Overture/OpenStreetMap.",
+ "inStreet": ["w1044585526", "w328867153", "w256252698", "w226396924", "w425412168", "w1044585523", "w1076201231", "w1076201226", "w301712246", "w30895708", "w411125998", "w240726810", "w301712252"],
+ "turned": ["w240572383", "w411407992", "w1237486694"],
+ "joins": [[[13934.24, 35861.85], [13930.5, 35845], [13924.5, 35833.5], [13916.91, 35828.11]]],
+ "lines": [
+  {"no": "1", "boards": ["Nám. Ľ. Štúra", "Hlavná stanica"], "towns": ["stare-mesto"],
+   "out": ["Hlavná stanica", "Pod stanicou", "Úrad vlády SR", "STU", "Vysoká", "Poštová", "Centrum", "Jesenského"],
+   "back": ["Nám. Ľ. Štúra", "Šafárikovo nám.", "Centrum", "Poštová", "Vysoká", "STU", "Úrad vlády SR", "Pod stanicou"]},
+  {"no": "3", "boards": ["Petržalka", "Rača"], "towns": ["raca", "koliba", "stare-mesto", "petrzalka"],
+   "out": ["Komisárky", "Púchovská", "Záhumenice", "Detvianska", "Hybešova", "Hečkova", "Černockého", "Pekná cesta", "Malokrasňanská", "Depo Krasňany", "Stn. Vinohrady", "Nám. Biely kríž", "Mladá garda", "Riazanská", "Pionierska", "Ursínyho", "Račianske mýto", "Blumentál", "Americké nám.", "Mariánska", "Centrum", "Šafárikovo nám.", "Sad Janka Kráľa", "Farského", "Jungmannova", "Gessayova", "Zrkadlový háj", "Pajštúnska", "Veľký Draždiak", "Lúčanka"],
+   "back": ["Južné mesto", "Lúčanka", "Veľký Draždiak", "Pajštúnska", "Zrkadlový háj", "Gessayova", "Jungmannova", "Farského", "Sad Janka Kráľa", "Šafárikovo nám.", "Centrum", "Mariánska", "Americké nám.", "Blumentál", "Račianske mýto", "Ursínyho", "Pionierska", "Riazanská", "Mladá garda", "Nám. Biely kríž", "Stn. Vinohrady", "Depo Krasňany", "Malokrasňanská", "Pekná cesta", "Černockého", "Hečkova", "Hybešova", "Detvianska", "Záhumenice", "Púchovská"]},
+  {"no": "4", "boards": ["Zlaté piesky", "Dúbravka"], "towns": ["lamac", "karlova-ves", "stare-mesto", "nove-mesto", "trnavka"],
+   "out": ["Pri kríži", "Podvornice", "Drobného", "Alexyho", "Švantnerova", "Záluhy", "Horné Krčace", "Dolné Krčace", "Kútiky", "Borská", "Nám. sv. Františka", "Nad lúčkami", "Segnerova", "Riviéra", "Botanická záhrada", "Lanfranconi", "Kráľovské údolie", "Chatam Sófer", "Vodná veža", "Most SNP", "Šafárikovo nám.", "Centrum", "Mariánska", "Americké nám.", "Krížna", "Trnavské mýto", "Česká", "Nová doba", "MiÚ Nové Mesto", "Kuchajda", "Stn. Nové Mesto", "Odborárska", "Magnetová", "Jurajov dvor", "Vajnorská", "Shopping Palace"],
+   "back": ["Zlaté piesky", "Shopping Palace", "Vajnorská", "Jurajov dvor", "Magnetová", "Odborárska", "Stn. Nové Mesto", "Kuchajda", "MiÚ Nové Mesto", "Nová doba", "Česká", "Trnavské mýto", "Krížna", "Americké nám.", "Mariánska", "Centrum", "Jesenského", "Nám. Ľ. Štúra", "Most SNP", "Vodná veža", "Chatam Sófer", "Kráľovské údolie", "Lanfranconi", "Botanická záhrada", "Riviéra", "Segnerova", "Nad lúčkami", "Nám. sv. Františka", "Borská", "Kútiky", "Dolné Krčace", "Horné Krčace", "Záluhy", "Švantnerova", "Alexyho", "Drobného", "Podvornice"]},
+  {"no": "9", "boards": ["Ružinov", "Karlova Ves"], "towns": ["karlova-ves", "stare-mesto", "ruzinov", "nove-mesto", "trnavka"],
+   "out": ["Kútiky", "Borská", "Nám. sv. Františka", "Nad lúčkami", "Segnerova", "Riviéra", "Botanická záhrada", "Lanfranconi", "Kráľovské údolie", "Kapucínska", "Poštová", "Vysoká", "Blumentál", "Krížna", "Trnavské mýto", "Saleziáni", "Líščie nivy", "Nemocnica Ružinov", "Herlianska", "Tomášikova", "Súmračná", "Chlumeckého"],
+   "back": ["Astronomická", "Chlumeckého", "Súmračná", "Tomášikova", "Herlianska", "Nemocnica Ružinov", "Líščie nivy", "Saleziáni", "Trnavské mýto", "Krížna", "Blumentál", "STU", "Vysoká", "Poštová", "Kapucínska", "Kráľovské údolie", "Lanfranconi", "Botanická záhrada", "Riviéra", "Segnerova", "Nad lúčkami", "Nám. sv. Františka", "Borská"]}
+ ]
+}
