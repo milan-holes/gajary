@@ -274,3 +274,7 @@ Castle built from the lidar pieces over its walls (build_devin_castle.py), rock 
 ## [2027-01-01] code | Rača and Vajnory: two more boroughs
 
 Vineyards get vines whose rows run as in the aerial photo (vineyard_rows.py, Vineyards.ts), railway museum with its turntable, culture house in three traced pieces, folk house, Hangair, old airfield, bus 52, trains from both. Boards with several texts stack them when that is easier to read. Not compared with Street View: no key in this environment.
+
+## [2027-01-01] code | Vrakuňa and Podunajské Biskupice
+
+Two more boroughs, built from lidar, cadastre and Overture as the others: Little Danube with weir and hanging bridge, forest park, Museum of Trade, Trinity Square. Single railway track with one train at a time, bus 67. A river mapped with its banks no longer gets a ditch along its middle.

@@ -25,7 +25,7 @@ banks carry the same colliders as a pond (`closeCanals` in `GajaryWorld.ts`).
 
 - In winter the ponds [freeze](winter-and-night.md#ice): no water, no fishing, no ducks.
 - Islands are `holes` of a water (`AreaData`): `under`, the shore, the sheets of water and ice and the big map know them.
-- On hilly maps a lake of more than 150,000 m² ([Zlaté piesky](../places/trnavka.md), Veľký Draždiak, the winter harbour) lies on the level `build_terrain.py` gives it, like the Danube, not on the slope of its banks. Bridges over the Danube, and there also over the Morava (the [cycle bridge](../places/devinska-nova-ves.md)), carry a dry deck (`Lakes.bridges`).
+- On hilly maps a lake of more than 150,000 m² ([Zlaté piesky](../places/trnavka.md), Veľký Draždiak, the winter harbour) lies on the level `build_terrain.py` gives it, like the Danube, not on the slope of its banks. A river that is mapped with its banks has no ditch along its middle line (`Lakes.broadly`), and the Little Danube through [Vrakuňa](../places/vrakuna.md) flows, is as deep as the Morava (**guess**) and never freezes (**guess**). Bridges over both arms of the Danube, and there also over the Morava (the [cycle bridge](../places/devinska-nova-ves.md)), carry a dry deck (`Lakes.bridges`).
 
 ## Fishing
 

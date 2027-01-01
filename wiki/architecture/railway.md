@@ -12,7 +12,7 @@ Line 110 Bratislava - Kúty passes through Malacky; it is electrified and has tw
 
 ## Tracks and station
 
-31 pieces of rail and three platforms are measured (OpenStreetMap, by way of Overture). `mainLines` joins the two that run through from edge to edge. The real platforms lie between tracks 4.6 m apart, so `trimmed` cuts them back to 1.6 m from the middle of each rail track. Height of the platforms (0.38 m), masts every so many metres, wires, lamps and boards are **estimated**.
+31 pieces of rail and three platforms are measured (OpenStreetMap, by way of Overture). `mainLines` joins the two that run through from edge to edge. The real platforms lie between tracks 4.6 m apart, so `trimmed` cuts them back to 1.6 m from the middle of each rail track. One that is mapped a little askew between its tracks, as both of Podunajské Biskupice, is laid parallel to them first, or nothing of it would be left. Height of the platforms (0.38 m), masts every so many metres, wires, lamps and boards are **estimated**.
 
 ## Trains
 
@@ -30,6 +30,8 @@ Line 110 Bratislava - Kúty passes through Malacky; it is electrified and has tw
 ## Lamač
 
 Two platforms, each between two tracks, measured. `via` leads the train to Malacky along the track beside the southern one; without a point at the platform it took a siding. Whoever rides between Malacky and the main station passes Lamač without a stop, so that the game loads only once (our choice); `past` lets those who board at Lamač arrive on that line.
+
+**Single track:** where both ways run on the same rails for a stretch (`Trains.single`: the line to Dunajská Streda through [Vrakuňa](../places/vrakuna.md) and [Podunajské Biskupice](../places/podunajske-biskupice.md)), only one train at a time is on the map, and no goods train, so that nobody waits more than about five minutes. That the line has one track is in the map; the timetable is a **guess**.
 
 ## The bridge
 

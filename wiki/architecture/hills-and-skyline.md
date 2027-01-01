@@ -22,7 +22,7 @@ Walking, driving, walls, rooms and people are reckoned on a plain, as in Gajary.
 
 ## Where the heights come from
 
-A rock without houses is missing in both sources below. `heights` in `scripts/places/<id>.json` gives single measured points, each of which pulls the ground within some 25 m to itself; the [castle of Devín](../places/devin.md) stands on 37 of them. No land lies below the level of the river. `crag()` and `scar()` in `src/world/landmarks/Crag.ts` lay bare rock and faces of sand on such slopes.
+A rock without houses is missing in both sources below. `heights` in `scripts/places/<id>.json` gives single measured points, each of which pulls the ground within some 25 m to itself; the [castle of Devín](../places/devin.md) stands on 37 of them. No land lies below the level of the river. `broad` in the same file says from how many square metres a water gets a level of its own (150,000 if not given, 90,000 for the Little Danube in [Vrakuňa](../places/vrakuna.md)). `crag()` and `scar()` in `src/world/landmarks/Crag.ts` lay bare rock and faces of sand on such slopes.
 
 `scripts/build_terrain.py <id> <lidar folder>` writes `scripts/places/<id>_terrain.json`. Beside houses the state lidar gives the ground: height of the roof above the sea minus height above the ground, **measured**. Between them the coarse Terrarium model is moved to fit, **estimated** to some 2 m. The tiles ask for a credit, which stands on the start screen. The extracts for Stupava and Marianka exist too, but their maps are still flat.
 

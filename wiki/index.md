@@ -13,7 +13,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 ## How the game works
 
 - [Own character and dances in the street](architecture/avatar-and-dances.md): The editor for the player's body, hair and clothes, how a look is written down and sent, and the 19 dances on one key.
-- [Bus line 260](architecture/bus-line-260.md): The red Arriva buses 260, 240, 299, 216, 93, 37, 29, 44, 50, 52 and 61 through all places: real stops and streets, the closed driving path, riding along, stopping for people, overtaking, and what is simplified.
+- [Bus line 260](architecture/bus-line-260.md): The red Arriva buses 260, 240, 299, 216, 93, 37, 29, 44, 50, 52, 61 and 67 through all places: real stops and streets, the closed driving path, riding along, stopping for people, overtaking, and what is simplified.
 - [Drivers, tractors and fire engine](architecture/drivers.md): People at the wheel, how they lose their temper with somebody in the road, people run over by a running player, the Zetor and New Holland tractors, and the fire engine.
 - [Na férovku](architecture/fair-fight.md): The fight one against one seen from the side or through one's own eyes: how it starts, blows and combos, opponents, camera, buttons on a phone, and what stands still meanwhile.
 - [Professional footballer and the league](architecture/football-career.md): Contract with ŠK Gajary, Sunday matches against the real clubs of the VII. liga, training, bench after drinking, and how the real table is fetched.
@@ -65,6 +65,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Wedding, firemen and pig feast](places/more-feasts.md): Three feasts one plays through step by step: the contest of the firemen (also with friends), a wedding and a zabíjačka. Places, rules, rewards, and what is invented.
 - [Bratislava: Nové Mesto](places/nove-mesto.md): National stadium, ice arena, Kuchajda, Polus and the station on the plain: what is measured, published or invented, and what is missing.
 - [Bratislava: Petržalka](places/petrzalka.md): Blocks of flats, UFO viewpoint, Leberfinger, park, lakes and station on the right bank of the Danube: what is measured, published or guessed, and what is missing.
+- [Bratislava: Podunajské Biskupice](places/podunajske-biskupice.md): Trinity Square, Saint Nicholas, the Museum of Trade with its brewery and the culture house Vetvár: what is measured, published or invented, and what is missing.
 - [Bratislava: Rača](places/raca.md): Village of wine growers with vineyards in rows, culture house, brewery and the railway museum: what is measured, published or invented, and what is missing.
 - [Bratislava: Ružinov](places/ruzinov.md): Ružinov south of Ružinovská with Nivy, the Miletičova market, the Dzurilla arena, Delfín, Prievoz and the harbour: what is measured, published or invented, and what is missing.
 - [Primary school and its grounds](places/school.md): Základná škola on Skuteckého: buildings, rooms, schoolyard, running track, small football pitch and long jump: what was measured from the air, what the web says, what is invented.
@@ -79,12 +80,13 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Bratislava: Vajnory](places/vajnory.md): Village of painted houses with the folk house, the old airfield and Hangair: what is measured, published or invented, and what is missing.
 - [Lunch, mass, confession, barber, candles, tags, snow, ambulance](places/village-days.md): Lessons and lunch at the school, Sunday mass, confession, FUČO Barber Studio with haircuts, candles and flowers on graves, the torch, tags sprayed on walls, snowballs and snowmen, and the ambulance: when, where, how it works, what is invented.
 - [Gajary, the village](places/village.md): Location, history in short, recent public works that change how the village looks, and useful Slovak terms.
+- [Bratislava: Vrakuňa](places/vrakuna.md): Both banks of the Little Danube with the forest park, lookout tower, weir and boat-shaped church: what is measured, published or invented, and what is missing.
 - [Bratislava: Záhorská Bystrica](places/zahorska-bystrica.md): The village in the capital: parish church, U Muchu pub, square, television studios, chapels, what is measured, published or invented, and what is missing.
 
 ## How to
 
 - [Another village with this engine](guides/another-village.md): Step by step: how a further village or town is added since Kostolište, Jakubov and Malacky exist, and what stays work by hand.
-- [Bratislava, borough by borough](guides/bratislava.md): Twelve of 17 boroughs are built: size and slope of all, which data exist, what the engine still lacks, how to add the next one, and a suggested order.
+- [Bratislava, borough by borough](guides/bratislava.md): Fourteen of 17 boroughs are built: size and slope of all, which data exist, what the engine still lacks, how to add the next one, and a suggested order.
 - [Correcting the map](guides/correcting-the-map.md): Which list to change when a house, fence, tree, sign or paved area is wrong, and how to rebuild and check.
 - [Online server, step by step](guides/online-server.md): How to switch on playing with others: a server in Docker with https, the game on Vercel connected to it, a check, updates, backup and what to do when it fails.
 - [Releasing](guides/releasing.md): Every deploy is a release: where changes are written down, how a version is made, how the game shows the changelog, and what to check.

@@ -18,9 +18,9 @@ The flat half of the [borough](../guides/bratislava.md) of that name; the hills 
 | Polus (Vivo!) | On the map | 9.4 m from its floors, **estimated**; not to be entered |
 | Borough office, U Belasých, station | On the map | What one does there is **invented** |
 
-Ways in: Vajnorská and Trnavská cesta from [Staré Mesto](stare-mesto.md), roads from Koliba, buses 50 and 61, streets from [Ružinov](ruzinov.md) and [Trnávka](trnavka.md), and the train at Bratislava-Nové Mesto. The two lines of the train share the points west of the station, some 170 m; which tracks the real trains take is a **guess**.
+Ways in: Vajnorská and Trnavská cesta from [Staré Mesto](stare-mesto.md), roads from Koliba, buses 50 and 61, streets from [Ružinov](ruzinov.md) and [Trnávka](trnavka.md), and the train at Bratislava-Nové Mesto. The two lines of the train share the points west of the station, some 170 m; which tracks the real trains take is a **guess**. The train to Dunajská Streda leads on to [Vrakuňa](vrakuna.md).
 
 ## Missing
 
-- Trams on Vajnorská, trains to Dunajská Streda beyond the edge.
+- Trams on Vajnorská.
 - Rooms of Polus, the National Cycling Centre, the markets.

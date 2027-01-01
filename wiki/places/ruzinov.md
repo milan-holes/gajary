@@ -21,7 +21,7 @@ The name comes from Ružový ostrov, in German Rosenheim; Prievoz and Trnávka j
 | Evangelical church in Prievoz | On the map | Outline and total height of 25.5 m measured; where the tower ends, roof and colours **estimated** |
 | Former town hall of Prievoz, hospital, FK Rapid, winter harbour, Komín brewery | On the map | What one does there is **invented**; the pitch of Rapid is measured |
 
-Ways in: streets from [Staré Mesto](stare-mesto.md), [Nové Mesto](nove-mesto.md) and Trnávka, Prístavný most from [Petržalka](petrzalka.md), and bus 50.
+Ways in: streets from [Staré Mesto](stare-mesto.md), [Nové Mesto](nove-mesto.md) and Trnávka, Prístavný most from [Petržalka](petrzalka.md), Gagarinova, Mierová and the motorway from [Vrakuňa](vrakuna.md), and bus 50.
 
 ## Missing
 

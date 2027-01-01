@@ -18,7 +18,7 @@ The northern half of the borough Ružinov, above the map of [Ružinov](ruzinov.m
 | Zlaté piesky | Former gravel pit of some 53 ha with an island ([Wikipedia](https://sk.wikipedia.org/wiki/Zlat%C3%A9_piesky_(Bratislava)), [planetslovakia.sk](https://www.planetslovakia.sk/relax/jazero-zlate-piesky)); sources give 11 to 30 m for the depth | Shore and island measured. Sand, red slides and blue tubes traced from the aerial photo, their heights a **guess** |
 | Ružinov House of Culture | Opened in 1977 (one source) | Outline; what happens there **invented** |
 
-Ways in: Ružinovská, Trnavská cesta, Rožňavská and Vajnorská from [Nové Mesto](nove-mesto.md), three streets from Ružinov, one from [Rača](raca.md), two from [Vajnory](vajnory.md), and bus 61 from Staré Mesto, whose streets follow the stops that carry its number.
+Ways in: Ružinovská, Trnavská cesta, Rožňavská and Vajnorská from [Nové Mesto](nove-mesto.md), three streets from Ružinov, one from [Rača](raca.md), two from [Vajnory](vajnory.md), three from [Vrakuňa](vrakuna.md), bus 67 from there, and bus 61 from Staré Mesto, whose streets follow the stops that carry its number.
 
 ## Missing
 
