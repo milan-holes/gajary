@@ -15,6 +15,7 @@ Guess: colours of walls.
 """
 
 import hashlib
+import glob
 import json
 import math
 import os
@@ -29,6 +30,7 @@ from shapely.strtree import STRtree
 
 from build_gajary_map import PLASTER, drop_doubles, paint_annexes, road_width, roof_colour, squareness
 import place_parts
+import place_passages
 import place_survey
 from overture import COS, K, LAT0, LON0, RELEASE, parts, reader, ring
 from tram_lines import trams
@@ -714,6 +716,9 @@ def build(ident, conf, bare=False):
         if dropped_r:
             print(f"  dropped {dropped_r} road-blocking unnumbered footprints")
         buildings = clean_b
+    # Houses a street goes through, and lanes that end inside a hall; what src/ knows by its number stays whole
+    rooms = {int(i) for f in glob.glob(os.path.join(OUT, "../../src/**/*.ts"), recursive=True) for i in re.findall(r"(?<![\d.])\d{6,16}(?![\d.])", open(f, encoding="utf-8").read().replace("_", ""))}
+    buildings, roads, overhead = place_passages.apply(buildings, roads, rooms | keep_ids | set(conf.get("whole", [])) | {int(i) for i in conf.get("buildings", {})})
     # Narrow default-width residential lanes where real buildings stand closer than half the default carriageway
     b_polys_all = [Polygon(b["pts"]).buffer(0) for b in buildings]
     b_tree_all = STRtree(b_polys_all)
@@ -808,6 +813,24 @@ def build(ident, conf, bare=False):
     shapely.prepare(road_ground)
     shapely.prepare(walk_ground)
     trees = [t for t in trees if not walk_ground.contains(Point(t[:2]))]
+    # A crown over the street or over a roof has its trunk beside it: moved there if that is near, else it is no tree of its own
+    taken = STRtree([road_ground.buffer(-0.6), *(Polygon(b["pts"]).buffer(0.3) for b in buildings)] if not road_ground.is_empty else [Polygon(b["pts"]).buffer(0.3) for b in buildings])
+    pieces = STRtree([g for t in taken.geometries for g in (t.geoms if hasattr(t, "geoms") else [t])])
+    beside = []
+    for t in trees:
+        p = Point(t[:2])
+        for _ in range(3):
+            k = pieces.query(p, predicate="within")
+            if not len(k):
+                beside.append([round(p.x, 1), round(p.y, 1), *t[2:]])
+                break
+            edge = pieces.geometries[k[0]].boundary
+            q = edge.interpolate(edge.project(p))
+            d = p.distance(q)
+            if d > 3.5:
+                break
+            p = Point(q.x + (q.x - p.x) / max(d, 0.01) * 0.25, q.y + (q.y - p.y) / max(d, 0.01) * 0.25)
+    trees = beside
     cells = defaultdict(list)
     for q in trees:
         cells[int(q[0] // 3), int(q[1] // 3)].append(q)
@@ -841,6 +864,8 @@ def build(ident, conf, bare=False):
         "roads": roads, "buildings": buildings, "areas": areas, "waterways": data["waterways"], "barriers": barriers, "plotFences": fences or [], "parkings": parkings, "stalls": stalls, "crossings": crossings, "powerPoles": points("power_pole"), "pois": pois,
         "benches": points("bench"), "busStops": stops, "cityLimits": limits(conf, raw, roads), "trees": trees, "lines": lines(conf, roads, stops), "rails": data["rails"], "railPlatforms": platforms, "signals": points("traffic_signals"),
     }
+    if overhead:
+        out["overhead"] = overhead
     if tram:
         out["trams"] = tram
     if airfield:
