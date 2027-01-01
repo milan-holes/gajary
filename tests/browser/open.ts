@@ -1,7 +1,7 @@
 import { chromium, type Browser, type Page } from 'playwright';
 
 export interface Person { x: number; z: number; yaw: number; role: string; mood: string; brave?: boolean; knockedDown: number; fleeing: number; child: boolean; lost: boolean; aboard: boolean; homeX: number; homeZ: number; air: object | null; chase: object | null; mesh: { visible: boolean; position: { y: number } } }
-export interface Machine { x: number; z: number; yaw: number; speed: number; ridden?: boolean; parked: boolean; isPolice: boolean; isPlayer: boolean; guard?: boolean; sink: number; hp: number; wreck?: number; held?: boolean; aiRoad?: object; spec: { kind: string; height: number } }
+export interface Machine { x: number; y: number; z: number; yaw: number; speed: number; ridden?: boolean; parked: boolean; isPolice: boolean; isPlayer: boolean; guard?: boolean; sink: number; hp: number; wreck?: number; held?: boolean; aiRoad?: object; spec: { kind: string; height: number } }
 /** Somebody at a feast. */
 export interface Actor { x: number; y: number; z: number; yaw: number; child: boolean; brave: boolean; away: { mood: string; fleeing: number; knockedDown: number } | null }
 /** Private parts of the game the tests look at. */

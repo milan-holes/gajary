@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { GajaryMapData, TramData } from '../types';
 import { closestOnSegment } from './Footprint';
+import type { Decks } from './Decks';
 import { Kit } from './Kit';
 import { beside } from './Railway';
 
@@ -12,27 +13,32 @@ const TOP = 0.172, BED = 0.109;
 export const WIRE = 5.6;
 
 /** Tracks flush with the street, their bed where they run on ground of their own, wire and masts. Masts stand at a usual distance, not at their real places. */
-export function buildTramway(map: GajaryMapData, trams: TramData): THREE.Object3D[] {
+export function buildTramway(map: GajaryMapData, trams: TramData, decks: Decks): THREE.Object3D[] {
   const kit = new Kit(), wires: number[] = [], out: THREE.Object3D[] = [], grass = trams.bed === 'grass', all = trams.tracks, under = tunnelled(trams);
   const nearTrack = (x: number, z: number, own: Pt[]) => all.some((t) => t !== own && t.some((p, i) => i > 0 && Math.abs(p[0] - x) < 260 && Math.abs(p[1] - z) < 260 && closestOnSegment(x, z, t[i - 1], p).d < 1.9));
   const roads = map.roads.filter((r) => r.drivable);
   const taken = (x: number, z: number) => roads.some((r) => r.pts.some((p, i) => i > 0 && Math.abs(p[0] - x) < 220 && Math.abs(p[1] - z) < 220 && closestOnSegment(x, z, r.pts[i - 1], p).d < r.width / 2 + 0.4));
-  for (const pts of all) {
-    const [bl, br] = [beside(pts, 1.25), beside(pts, -1.25)], rails = [GAUGE / 2, -GAUGE / 2].map((o) => [beside(pts, o + 0.04), beside(pts, o - 0.04)]), at = (p: Pt, y: number) => [p[0], y, p[1]];
+  for (const course of all) {
+    // Cut short enough to follow street and bridge
+    const pts = decks.any ? course.flatMap((p, i): Pt[] => { const q = course[i - 1], n = q ? Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / 8) : 1; return q ? Array.from({ length: n }, (_, k): Pt => [q[0] + ((p[0] - q[0]) * (k + 1)) / n, q[1] + ((p[1] - q[1]) * (k + 1)) / n]) : [p]; }) : course;
+    const rise = decks.along(pts), far = pts.map(() => 0);
+    for (let i = 1; i < pts.length; i++) far[i] = far[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    const high = far.map(rise);
+    const [bl, br] = [beside(pts, 1.25), beside(pts, -1.25)], rails = [GAUGE / 2, -GAUGE / 2].map((o) => [beside(pts, o + 0.04), beside(pts, o - 0.04)]), at = (p: Pt[], i: number, y: number) => [p[i][0], y + high[i], p[i][1]];
     let left = 18;
     for (let i = 1; i < pts.length; i++) {
       const [p, q] = [pts[i - 1], pts[i]], d = Math.hypot(q[0] - p[0], q[1] - p[1]);
       if (d < 0.01) continue;
       if (under((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)) continue;
-      kit.quad(at(bl[i - 1], BED), at(bl[i], BED), at(br[i], BED), at(br[i - 1], BED), grass ? 0x5f7d3a : 0x8f8b84);
-      for (const [a, b] of rails) kit.quad(at(a[i - 1], TOP), at(a[i], TOP), at(b[i], TOP), at(b[i - 1], TOP), 0xb4b8bb);
-      wires.push(p[0], WIRE, p[1], q[0], WIRE, q[1]);
+      kit.quad(at(bl, i - 1, BED), at(bl, i, BED), at(br, i, BED), at(br, i - 1, BED), grass ? 0x5f7d3a : 0x8f8b84);
+      for (const [a, b] of rails) kit.quad(at(a, i - 1, TOP), at(a, i, TOP), at(b, i, TOP), at(b, i - 1, TOP), 0xb4b8bb);
+      wires.push(p[0], WIRE + high[i - 1], p[1], q[0], WIRE + high[i], q[1]);
       const ux = (q[0] - p[0]) / d, uz = (q[1] - p[1]) / d;
       for (; left < d; left += 42) {
         // On the right, where the platform is, and not in the yard of a depot or between two tracks
         const x = p[0] + ux * left, z = p[1] + uz * left, mx = x - uz * 2.3, mz = z + ux * 2.3;
-        if (nearTrack(mx, mz, pts) || taken(mx, mz)) continue;
-        const g = kit.at(mx, mz, Math.atan2(uz, -ux));
+        if (nearTrack(mx, mz, course) || taken(mx, mz)) continue;
+        const g = kit.at(mx, mz, Math.atan2(uz, -ux), high[i]);
         g.cyl(0.11, 0.08, 6.9, 0, 0, 0, 0x4f565b, 6).bar([0, 6.1, 0], [0, 6.1, 2.4], 0.035, 0x4f565b, 4).bar([0, 6.8, 0], [0, 6.1, 2.2], 0.02, 0x4f565b, 4);
       }
       left -= d;

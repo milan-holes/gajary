@@ -42,7 +42,7 @@ export interface TramRun {
   plates: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[];
 }
 
-interface Way extends TramWay { at: number[]; length: number; limit: number[]; under: [number, number] | null }
+interface Way extends TramWay { at: number[]; length: number; limit: number[]; under: [number, number] | null; rise: (s: number) => number }
 
 export interface TramHost {
   hit: (from: { x: number; z: number }) => void;
@@ -103,11 +103,11 @@ export class Trams {
   private struck = 0;
   private made = 0;
 
-  constructor(private readonly world: GajaryWorld, private readonly fleet: { people: { x: number; z: number }[]; near: Vehicle[]; ghosts: Vehicle[] }, private readonly host: TramHost) {
+  constructor(private readonly world: GajaryWorld, private readonly fleet: { people: { x: number; z: number; y?: number }[]; near: Vehicle[]; ghosts: Vehicle[] }, private readonly host: TramHost) {
     const data = world.mapData.trams, below = data ? tunnelled(data) : () => false;
     this.ways = (data?.lines ?? []).map((l) => {
       const at = l.pts.reduce<number[]>((all, p, k) => [...all, k ? all[k - 1] + Math.hypot(p[0] - l.pts[k - 1][0], p[1] - l.pts[k - 1][1]) : 0], []), length = at[at.length - 1];
-      const way: Way = { ...l, at, length, limit: [], under: null };
+      const way: Way = { ...l, at, length, limit: [], under: null, rise: world.decks.along(l.loop ? [...l.pts, l.pts[0]] : l.pts) };
       // What a bend allows, every four metres
       for (let s = 0; s <= length; s += 4) {
         const a = this.point(way, s - 4).yaw, b = this.point(way, s + 4).yaw, turn = Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a)));
@@ -210,10 +210,10 @@ export class Trams {
       p.z = (a.z + b.z) / 2;
       p.yaw = Math.atan2(b.x - a.x, b.z - a.z);
       p.under = w.under !== null && s > w.under[0] && s < w.under[1];
-      const [low, high] = p.under ? [this.depth(a.x, a.z), this.depth(b.x, b.z)] : [0, 0];
+      const on = (d: number) => w.rise(w.loop ? ((d % w.length) + w.length) % w.length : d), [low, high] = p.under ? [this.depth(a.x, a.z), this.depth(b.x, b.z)] : [on(s - LONG * 0.36), on(s + LONG * 0.36)];
       p.group.position.set(p.x, 0.08 + (low + high) / 2, p.z);
       p.group.rotation.set(-Math.atan2(high - low, LONG * 0.72), p.yaw, 0, 'YXZ');
-      Object.assign(p.ghost, { x: p.x, z: p.z, yaw: p.yaw, speed: r.v });
+      Object.assign(p.ghost, { x: p.x, y: p.group.position.y, z: p.z, yaw: p.yaw, speed: r.v });
     });
     if (this.on === r) this.sit(r);
   }
@@ -257,7 +257,7 @@ export class Trams {
         p.group.visible = d < FAR && (mine || (!p.under && !out));
         if (!p.under && d < 220) this.fleet.ghosts.push(p.ghost);
         if (!p.under && r.v > 2) close = Math.min(close, Math.max(0, d - LONG / 2));
-        if (onFoot && !p.under && me.y < 2 && r.v > 2 && this.struck <= 0 && this.beside(p, me, HALF + 0.2)) {
+        if (onFoot && !p.under && Math.abs(me.y - p.group.position.y) < 2 && r.v > 2 && this.struck <= 0 && this.beside(p, me, HALF + 0.2)) {
           this.struck = 4;
           this.host.hit({ x: p.x, z: p.z });
         }
@@ -321,8 +321,8 @@ export class Trams {
   private ahead(r: TramRun, w: Way, near: boolean): [number, boolean] {
     const nose = r.parts[0], far = 10 + r.v * 4;
     const trams = this.runs.filter((o) => o !== r && o.away <= 0).flatMap((o) => o.parts).filter((p) => Math.abs(p.x - nose.x) < 70 && Math.abs(p.z - nose.z) < 70 && p.under === nose.under);
-    const people = near ? this.fleet.people.filter((p) => Math.abs(p.x - nose.x) < 60 && Math.abs(p.z - nose.z) < 60) : [];
-    const cars = near ? this.fleet.near.filter((v) => !v.parked && !v.spec.boat && Math.abs(v.x - nose.x) < 60 && Math.abs(v.z - nose.z) < 60) : [];
+    const people = near ? this.fleet.people.filter((p) => Math.abs((p.y ?? 0) - nose.group.position.y) < 2.6 && Math.abs(p.x - nose.x) < 60 && Math.abs(p.z - nose.z) < 60) : [];
+    const cars = near ? this.fleet.near.filter((v) => Math.abs(v.y - nose.group.position.y) < 2.6 && !v.parked && !v.spec.boat && Math.abs(v.x - nose.x) < 60 && Math.abs(v.z - nose.z) < 60) : [];
     if (!trams.length && !people.length && !cars.length) return [Infinity, false];
     for (let k = 0.5; k < far; k += 1.5) {
       const q = this.point(w, r.s + REACH + k);
@@ -366,9 +366,9 @@ export class Trams {
     return this.on !== null && this.on.parts[this.driven ? 0 : this.aboard].under;
   }
 
-  public keepOff(x: number, z: number, r: number): { x: number; z: number; nx: number; nz: number } | null {
+  public keepOff(x: number, z: number, r: number, y = 0): { x: number; z: number; nx: number; nz: number } | null {
     for (const t of this.runs) if (t.away <= 0 && Math.abs(t.parts[1].x - x) < 40 && Math.abs(t.parts[1].z - z) < 40) for (const c of t.parts) {
-      if (c.under || !this.beside(c, { x, z }, HALF + r)) continue;
+      if (c.under || Math.abs(c.group.position.y - y) > 2.6 || !this.beside(c, { x, z }, HALF + r)) continue;
       const s = Math.sin(c.yaw), k = Math.cos(c.yaw), off = (x - c.x) * k - (z - c.z) * s, side = off < 0 ? -1 : 1, push = side * (HALF + r) - off;
       return { x: x + k * push, z: z - s * push, nx: k * side, nz: -s * side };
     }
@@ -470,8 +470,8 @@ export class Trams {
       camera.lookAt(p.x, y + 1.8, p.z);
     } else {
       const far = 19 * Math.cos(pitch);
-      camera.position.set(p.x - Math.sin(yaw) * far, Math.max(1.5, 3 + Math.sin(pitch) * 19), p.z - Math.cos(yaw) * far);
-      camera.lookAt(p.x, 2.2, p.z);
+      camera.position.set(p.x - Math.sin(yaw) * far, y + Math.max(1.5, 3 + Math.sin(pitch) * 19), p.z - Math.cos(yaw) * far);
+      camera.lookAt(p.x, y + 2.2, p.z);
     }
     camera.updateMatrixWorld();
   }

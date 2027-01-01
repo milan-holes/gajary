@@ -58,6 +58,8 @@ export interface PlaceSite {
   shops: ShopPlan[];
   bars: BarPlan[];
   venues: VenuePlan[];
+  /** Height over the plain of the topmost bridge, 0 where there is none. */
+  deck: (x: number, z: number) => number;
 }
 
 /** The places of one town that can be entered. */

@@ -79,7 +79,7 @@ export const PETRZALKA: TownPlaces = {
   bare: new Set([378574918, 123233334, 123233335]),
   signed: new Set(['Leberfinger', 'UFO']),
   build(site) {
-    ufoBridge(site.out, [36300, 36502]);
+    ufoBridge(site, [36300, 36502]);
     inn(site);
     ufo(site);
     estate(site);

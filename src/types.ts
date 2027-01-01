@@ -40,8 +40,12 @@ export interface RoadData {
   surface: string;
   /** 1 = only in the direction of its points, -1 = only against it. */
   oneway?: 1 | -1;
-  /** Drawn on the ground like any other road, because the ground is flat. */
+  /** A bridge on the map. Only with `up` does it leave the ground. */
   bridge?: 1;
+  /** Height of each point above the zero of the terrain where the road passes over something or leads up to that, null where it lies on the ground (scripts/place_levels.py). */
+  up?: (number | null)[];
+  /** Pieces one can pass under, by the number of their first point; the other lifted ones are banks. */
+  open?: number[];
   pts: [number, number][];
 }
 
@@ -251,6 +255,8 @@ export interface TramData {
   /** Portals. */
   tunnel?: [[number, number], [number, number]];
   bed?: 'grass';
+  /** Tracks on bridges, by their number: as `up` and `open` of a road. */
+  up?: Record<string, { up?: (number | null)[]; open?: number[] }>;
 }
 
 export interface RailData {
@@ -347,6 +353,10 @@ export interface ColliderBox {
   holes?: [number, number][][];
   /** Height of a fence or wall; a jumping person clears it. */
   top?: number;
+  /** Underside of something that hangs in the air: who is lower walks under it. */
+  base?: number;
+  /** Belongs to a bridge or its banks. Nothing else stops those who are on one. */
+  deck?: boolean;
   /** The bank of a pond, or the railing of a bridge over it: neither stops a swimmer. `boat`: edge of a jetty, which stops nothing but boats. */
   wet?: 'shore' | 'rail' | 'boat';
   /** An open gate stops nobody. */

@@ -76,6 +76,8 @@ interface Run {
 export class BusLine {
   public readonly stops: LineStop[] = [];
   private readonly path: Pt[] = [];
+  /** Height over the plain so many metres along the path: bridges. */
+  private readonly rise: (s: number) => number;
   private readonly at: number[] = [];
   /** Highest speed at every path point, from its curvature. */
   private readonly limit: number[] = [];
@@ -103,6 +105,7 @@ export class BusLine {
       total += d;
     }
     this.length = total;
+    this.rise = world.decks.along([...this.path, this.path[0]]);
     const turn = route.turn, off = (p: Pt) => Math.hypot(p[0] - turn[0], p[1] - turn[1]);
     this.edge = this.at[this.path.reduce((m, p, i) => (off(p) < off(this.path[m]) ? i : m), 0)];
     this.far = { ...route.far, s: this.edge };
@@ -331,12 +334,12 @@ export class BusLine {
     v.x = p.x + Math.cos(p.yaw) * left;
     v.z = p.z - Math.sin(p.yaw) * left;
     v.yaw = p.yaw + sway;
-    v.y = 0;
+    v.y = this.rise(((s % this.length) + this.length) % this.length);
   }
 
   /** Metres from the front bumper to the first person standing where the bus is about to drive. It looks along its own path, also round bends. */
   private personAhead(s: number, left: number): number {
-    const at = this.point(s), close = this.fleet.people.filter((p) => Math.abs(p.x - at.x) < 45 && Math.abs(p.z - at.z) < 45);
+    const at = this.point(s), level = this.rise(((s % this.length) + this.length) % this.length), close = this.fleet.people.filter((p) => Math.abs((p.y ?? 0) - level) < 2.6 && Math.abs(p.x - at.x) < 45 && Math.abs(p.z - at.z) < 45);
     if (close.length) for (let k = 0; k < 34; k += 1) {
       const q = this.point(s + 6 + k), x = q.x + Math.cos(q.yaw) * left, z = q.z - Math.sin(q.yaw) * left;
       if (close.some((p) => Math.hypot(p.x - x, p.z - z) < 1.75)) return k;

@@ -97,7 +97,12 @@ export function checkTown(ids: TownId[]): void {
       expect(w.exits.map((e) => e.link.to).sort()).toEqual(town.links.map((l) => l.to).sort());
       for (const e of w.exits) {
         const at = (d: number) => [e.x + Math.sin(e.yaw) * d, e.z + Math.cos(e.yaw) * d] as const;
-        for (let d = 20; d > -11; d -= 0.5) expect(w.resolveCircleCollision(...at(d), 1).hit, `${e.link.to} at ${d}`).toBe(false);
+        // Some roads leave the map on a bridge
+        let y = w.decks.at(...at(20), e.y + 2);
+        for (let d = 20; d > -11; d -= 0.5) {
+          y = w.decks.at(...at(d), y);
+          expect(w.resolveCircleCollision(...at(d), 1, y).hit, `${e.link.to} at ${d}`).toBe(false);
+        }
         expect(w.exitAt(...at(-9))).toBe(e);
         expect(w.exitAt(...at(3))).toBeNull();
       }

@@ -54,7 +54,8 @@ export function buildPhase1StreetDetails(
   index: MapIndex,
   addWall: AddWall,
   lamps: { x: number; y: number; z: number }[],
-  deferFences = false
+  deferFences = false,
+  raised: (r: RoadData, x: number, z: number) => boolean = () => false
 ): THREE.Group {
   const group = new THREE.Group();
   group.name = 'Phase1StreetDetails';
@@ -96,7 +97,7 @@ export function buildPhase1StreetDetails(
     const prof = profile(r);
     if (!prof.walk && !prof.kerb) continue;
     for (const st of walkRoad(r, STEP)) {
-      if (!inMap(st.x, st.z)) continue;
+      if (!inMap(st.x, st.z) || raised(r, st.x, st.z)) continue;
       for (const side of [-1, 1]) {
         const nx = -st.dz * side;
         const nz = st.dx * side;
@@ -157,6 +158,10 @@ export function buildPhase1StreetDetails(
   for (const r of streets) {
     let prev: { x: number; z: number } | null = null;
     for (const st of walkRoad(r, 38)) {
+      if (raised(r, st.x, st.z)) {
+        prev = null;
+        continue;
+      }
       let placed: { x: number; z: number } | null = null;
       const real = seenPoles.find((p) => p.type === 0 && Math.hypot(p.x - st.x, p.z - st.z) < 22);
       if (real) {
@@ -240,7 +245,7 @@ export function buildPhase1StreetDetails(
   const whiteMat = new THREE.MeshLambertMaterial({ color: 0xefede6 });
   for (const [x, z] of mapData.crossings ?? []) {
     const on = index.nearestRoad(x, z, 6, (r) => r.drivable);
-    if (!on) continue;
+    if (!on || raised(on.road, on.x, on.z)) continue;
     const [dx, dz] = heading(on.x, on.z, on.road);
     const w = on.road.width;
     const bars = Math.floor(w / 1.0);
@@ -266,7 +271,7 @@ export function buildPhase1StreetDetails(
   for (const r of streets) {
     for (const atStart of [true, false]) {
       const [ex, ez] = atStart ? r.pts[0] : r.pts[r.pts.length - 1];
-      if (!inMap(ex, ez)) continue;
+      if (!inMap(ex, ez) || raised(r, ex, ez)) continue;
       const meets = index.nearestRoad(ex, ez, 1.5, (o) => o.drivable && o.name !== '' && o.name !== r.name);
       if (!meets || done.some((d) => d.name === r.name && Math.hypot(d.x - ex, d.z - ez) < 12)) continue;
       done.push({ x: ex, z: ez, name: r.name });
@@ -301,7 +306,7 @@ export function buildPhase1StreetDetails(
       const o = road.width / 2 + extra;
       const px = x - tz * o;
       const pz = z + tx * o;
-      if (onRoad(px, pz, 0.3) || index.buildingAt(px, pz, 0.4)) continue;
+      if (raised(road, x, z) || onRoad(px, pz, 0.3) || index.buildingAt(px, pz, 0.4)) continue;
       group.add(roadSign(kinds, px, pz, Math.atan2(-tx, -tz)));
       return true;
     }

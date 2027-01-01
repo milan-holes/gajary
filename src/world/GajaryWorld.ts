@@ -56,7 +56,7 @@ import type { ZonePlan } from '../towns/Town';
 import { buildTramway } from './Tramway';
 import { buildOverhead } from './Overhead';
 import { groundTiles } from './GroundTiles';
-import { buildFlyover, passUnder, planFlyovers, type Flyover } from './Flyover';
+import { Decks } from './Decks';
 import { buildRailway } from './Railway';
 import type { Bell } from '../gameplay/Doorbells';
 import type { Gates } from './Gates';
@@ -66,6 +66,8 @@ import { Vineyards } from './Vineyards';
 import { RegionStreamer, type SharedBuildingMaterials, type StreamedBuilding, type Slope } from './RegionStreamer';
 
 /** POIs whose hero model already carries its own sign. */
+/** How far the surface of a road lies over the ground or the bridge that carries it. */
+const ROAD = 0.14;
 const HERO_SIGNED_POIS = new Set([
   'COOP Jednota',
   'Kovian',
@@ -149,7 +151,8 @@ export class GajaryWorld {
   private readonly platforms: Platform[] = [];
   private readonly paving = new Paving();
   /** Embankment and humps of the race track; everything else is flat. */
-  private readonly flyovers: Flyover[];
+  /** Bridges and their banks. */
+  public readonly decks: Decks;
   private readonly hills: Relief;
   /** Hills of a place that has some; only the picture knows about them, see Land.ts. */
   public readonly land: Land | null;
@@ -195,15 +198,15 @@ export class GajaryWorld {
   constructor(mapData: GajaryMapData, textures: TextureBundle) {
     this.town = townOf(mapData.meta);
     if (this.town.pitch) useGround(this.town.pitch);
-    this.flyovers = planFlyovers(mapData, this.town.flyovers ?? []);
-    this.mapData = mapData = this.flyovers.length ? passUnder(mapData, this.flyovers) : mapData;
+    this.mapData = mapData;
     this.addresses = new Addresses(mapData);
     this.textures = textures;
     this.index = new MapIndex(mapData);
-    this.hills = new Relief([...(mapData.morava ? [...leveeRidges(mapData.morava), ...trackRidges()] : []), ...(mapData.range ? rangeRidges() : []), ...this.flyovers.map((f) => f.ridge)]);
+    this.hills = new Relief([...(mapData.morava ? [...leveeRidges(mapData.morava), ...trackRidges()] : []), ...(mapData.range ? rangeRidges() : [])]);
     this.lakes = new Lakes(mapData, (x, z, beside) => this.index.nearestRoad(x, z, 12, () => true, beside) !== null);
     const { terrain } = mapData, rooms = new Set(Object.values(this.town.places?.rooms ?? {}).map((r) => r.b));
     this.land = terrain ? new Land(terrain, levelsOf(mapData, this.town, rooms, this.lakes), this.lakes.bridges.map((r) => ({ pts: r.pts, half: r.width / 2 })), [...new Set(this.lakes.waters.filter((w) => this.lakes.level(w)).map((w) => w.level === undefined ? terrain.river ?? NaN : w.level - terrain.low))]) : null;
+    this.decks = new Decks(mapData, (x, z) => this.land?.at(x, z) ?? 0);
     this.slope = this.land ? slopeOf(this.land, this.index) : null;
     this.riverWater = this.land?.river ? waterMaterial(this.land.river) : this.water;
     this.drivableRoads = mapData.roads.filter((r) => r.drivable && r.pts.length >= 2);
@@ -211,6 +214,7 @@ export class GajaryWorld {
     const blocks = planRoadBlocks(mapData, this.town.links);
     this.roadBlocks = blocks.filter((b) => !b.link);
     this.exits = blocks.filter((b): b is RoadBlock & { link: Link } => b.link !== undefined);
+    for (const b of blocks) b.y = this.decks.of(b.road, b.x, b.z);
 
     // Base procedural Záhorie ground plane (always present beneath satellite)
     // (subdivided and sunk a little: one huge quad loses depth precision and covers the thin layers above)
@@ -278,7 +282,7 @@ export class GajaryWorld {
         if (this.town.home) this.group.add(buildPhase2HeroLandmarks(this.mapData, this.textures));
       },
       () => {
-        const street = buildPhase1StreetDetails(this.town, this.mapData, this.textures, this.streetLampLights, this.index, this.addWall, this.lamps, stream);
+        const street = buildPhase1StreetDetails(this.town, this.mapData, this.textures, this.streetLampLights, this.index, this.addWall, this.lamps, stream, (r, x, z) => this.decks.of(r, x, z) > 0.3);
         street.userData.level = 1;
         walks = street.userData.walks as Set<string>;
         this.gates = street.userData.gates as Gates;
@@ -297,15 +301,19 @@ export class GajaryWorld {
         this.buildRange();
         if (this.town.home) this.buildPark();
         if (this.mapData.rails?.length) this.group.add(...buildRailway(this.mapData, this.town.rail?.station ?? this.town.name, this.addWall, this.platforms, this.lamps));
-        if (this.mapData.trams) this.group.add(...buildTramway(this.mapData, this.mapData.trams));
-        for (const f of this.flyovers) this.group.add(buildFlyover(f, this.addWall));
+        if (this.mapData.trams) this.group.add(...buildTramway(this.mapData, this.mapData.trams, this.decks));
+        if (this.decks.any) {
+          const kit = new Kit();
+          this.decks.build(kit, this.index, this.addWall, (x, z) => !this.index.buildingAt(x, z, 0.5) && this.index.nearestRoad(x, z, 14, () => true, 0.4) === null && !this.lakes.under(x, z), (x, z) => !!this.lakes.under(x, z));
+          this.group.add(kit.build(0, true));
+        }
         if (this.mapData.overhead) {
           const kit = new Kit();
           buildOverhead(this.mapData.overhead, kit, (x, z) => this.index.buildingAt(x, z) !== null, this.addWall, (x, z) => this.index.nearestRoad(x, z, 12, (r) => r.drivable, 0.3) !== null);
           this.group.add(kit.build(0, true));
         }
         const grass = new THREE.MeshLambertMaterial({ map: this.textures.grassBase, side: THREE.DoubleSide });
-        const banks = this.hills.ridges.filter((r) => r.height > 1.2 && !r.rise);
+        const banks = this.hills.ridges.filter((r) => r.height > 1.2);
         if (banks.length) this.group.add(...leveeSkin(banks, grass));
       },
       () => {
@@ -445,6 +453,21 @@ export class GajaryWorld {
     return geo;
   }
 
+  /** A road that leaves the ground for a bridge. */
+  private overDeck(r: RoadData, y: number): THREE.BufferGeometry {
+    const rows = this.decks.drape(r), geo = new THREE.BufferGeometry(), index: number[] = [];
+    let far = 0;
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(rows.flatMap((q) => [q.left[0], q.yl + y, q.left[1], q.right[0], q.yr + y, q.right[1]]), 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(rows.flatMap(() => [0, 1, 0, 0, 1, 0]), 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(rows.flatMap((q, i) => {
+      if (i) far += Math.hypot(q.left[0] - rows[i - 1].left[0], q.left[1] - rows[i - 1].left[1]);
+      return [0, far / 8, 1, far / 8];
+    }), 2));
+    for (let i = 1; i < rows.length; i++) index.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2);
+    geo.setIndex(index);
+    return geo;
+  }
+
   private gridKey(cx: number, cz: number): string {
     return `${cx},${cz}`;
   }
@@ -519,7 +542,7 @@ export class GajaryWorld {
     const maxGZ = Math.floor((z + radius + 2) / this.GRID_CELL);
 
     // A wall lies in several cells; the mark keeps it from being looked at twice
-    const mark = ++this.lookups, reach = radius + 2;
+    const mark = ++this.lookups, reach = radius + 2, aloft = this.decks.at(x, z, height) > 1.2;
     for (let gx = minGX; gx <= maxGX; gx++) {
       for (let gz = minGZ; gz <= maxGZ; gz++) {
         const list = this.colliderGrid.get(gx * 65536 + gz);
@@ -530,6 +553,8 @@ export class GajaryWorld {
           box.mark = mark;
           if (box.off || box.holes?.some((h) => pointInPolygon(x, z, h))) continue;
           if (box.wet && (box.wet === 'boat' ? water !== 'boat' : water !== 'no' && (box.wet === 'shore' || water === 'in'))) continue;
+          // On a bridge nothing matters that stands on the ground below, and the other way round
+          if (box.base !== undefined ? box.base > height + 1.9 : aloft && !box.deck) continue;
           // The feet need not be above the top: the knees are drawn up
           if (box.top !== undefined && height > 0.5 && box.top <= height + 0.3) continue;
           // Kerbs and low steps stop wheels, not feet
@@ -614,22 +639,24 @@ export class GajaryWorld {
   }
 
   /** Is there a bridge, a stage or another raised floor here? */
-  public onDeck(x: number, z: number): boolean {
-    return this.platforms.some((p) => {
+  public onDeck(x: number, z: number, y = 0): boolean {
+    return this.decks.at(x, z, y) > 0.3 || this.platforms.some((p) => {
       const dx = x - p.x, dz = z - p.z, s = Math.sin(p.yaw), c = Math.cos(p.yaw);
       return Math.abs(dx * c - dz * s) <= p.hw && Math.abs(dx * s + dz * c) <= p.hd;
     });
   }
 
-  /** Top of the road, pavement or yard drawn here, or of the grass beside it. */
-  public pavingHeight(x: number, z: number): number {
+  /** Top of the road, pavement or yard drawn here, or of the grass beside it. `y`: how high the one who asks is already, as a bridge may pass over this place. */
+  public pavingHeight(x: number, z: number, y = 0): number {
+    const deck = this.decks.at(x, z, y);
+    if (deck > 0.3) return deck + ROAD;
     const up = this.hills.at(x, z), paved = this.paving.at(x, z);
     return up > 0 ? Math.max(paved, up + 0.08) : paved;
   }
 
   /** What carries wheels: the ground itself or the stunt ramp on it. */
-  public groundUnder(x: number, z: number): number {
-    return Math.max(this.getRampHeight(x, z), this.hills.at(x, z));
+  public groundUnder(x: number, z: number, y = 0): number {
+    return Math.max(this.getRampHeight(x, z), this.hills.at(x, z), this.decks.at(x, z, y));
   }
 
   /** Where a boat with a hull of radius `r` ends up: off the banks, jetties and the ropes across the river. */
@@ -638,9 +665,9 @@ export class GajaryWorld {
     return { x: b.x, z: b.z, hit: a.hit || b.hit };
   }
 
-  /** Metres the ground itself rises above the plain: embankment, humps of the race track. */
-  public hill(x: number, z: number): number {
-    return this.hills.at(x, z);
+  /** Metres the ground itself rises above the plain: embankment, humps of the race track, bridge. */
+  public hill(x: number, z: number, y = 0): number {
+    return Math.max(this.hills.at(x, z), this.decks.at(x, z, y));
   }
 
   public getRampHeight(x: number, z: number): number {
@@ -660,8 +687,8 @@ export class GajaryWorld {
   }
 
   /** Height of the floor under someone's feet: ramps, steps, the stage, the rows of the stand. */
-  public floorHeight(x: number, z: number): number {
-    let y = Math.max(this.getRampHeight(x, z), this.pavingHeight(x, z), this.icy(x, z) ? ICE : 0);
+  public floorHeight(x: number, z: number, from = 0): number {
+    let y = Math.max(this.getRampHeight(x, z), this.pavingHeight(x, z, from), this.icy(x, z) ? ICE : 0);
     for (const p of this.platforms) {
       const dx = x - p.x, dz = z - p.z;
       const s = Math.sin(p.yaw), c = Math.cos(p.yaw);
@@ -983,12 +1010,12 @@ export class GajaryWorld {
         : walk ? paverGeos : asphaltGeos;
       // Streets lie over service lanes over footpaths; the tiny per-way step prevents z-fighting.
       const y = (walk ? 0.1 : r.name ? 0.14 : 0.12) + (i % 9) * 0.0018;
-      const hilly = this.hills.under(r.pts), geo = hilly ? this.drape(r.pts, r.width, y) : this.buildRibbonGeometry(r.pts, r.width, y);
+      const hilly = !r.up && this.hills.under(r.pts), geo = r.up ? this.overDeck(r, y) : hilly ? this.drape(r.pts, r.width, y) : this.buildRibbonGeometry(r.pts, r.width, y);
       if (!geo) return;
       bucket.push(geo);
       if (hilly) return;
       if (r.drivable) {
-        for (const [x, z] of [r.pts[0], r.pts[r.pts.length - 1]]) bucket.push(this.buildDisc(x, z, r.width / 2, y));
+        for (const [x, z] of [r.pts[0], r.pts[r.pts.length - 1]]) if (!r.up || this.decks.of(r, x, z) < 0.05) bucket.push(this.buildDisc(x, z, r.width / 2, y));
       }
     });
 
@@ -1313,7 +1340,7 @@ export class GajaryWorld {
   /** Bus stops, cemetery, football ground, rooms, playground and everything that decorates the village. */
   private buildPlaces(walks: Set<string>, stream: boolean): { free: (x: number, z: number, r: number) => boolean; isPaved: (x: number, z: number) => boolean } {
     const { mapData: map, index, addWall } = this;
-    const inside = buildInteriors(map, addWall, this.lamps, this.town.places);
+    const inside = buildInteriors(map, addWall, this.lamps, this.town.places, (x, z) => this.decks.at(x, z, 1e3));
     this.venues = inside.venues;
     this.rooms.push(...inside.rooms);
     this.pub = inside.pub;
@@ -1370,7 +1397,7 @@ export class GajaryWorld {
       m.rotation.y = yaw;
       m.userData.level = 1;
       this.group.add(m);
-    }, (x, z) => this.hills.at(x, z));
+    }, (b) => b.y || this.hills.at(b.x, b.z));
     for (const e of this.exits) this.buildExit(e, small);
     if (this.town.home) buildSeenHouses(map, places, small, index, addWall);
     if (this.town.home) buildSportova(map, places, small, this.group, addWall);
@@ -1572,7 +1599,7 @@ export class GajaryWorld {
 
   /** Blue board where the road goes on into the next place. */
   private buildExit(e: RoadBlock & { link: Link }, small: Kit): void {
-    const next = TOWNS[e.link.to], half = e.width / 2 + 1.9, g = small.at(e.x, e.z, e.yaw);
+    const next = TOWNS[e.link.to], half = e.width / 2 + 1.9, g = small.at(e.x, e.z, e.yaw, e.y);
     for (const x of [-1.05, 1.05]) g.cyl(0.05, 0.05, 2.9, half + x, 0, 3, 0x6b7075, 6);
     const m = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.85, 0.08), new THREE.MeshLambertMaterial({ map: this.textures.createSignTexture(next.name, `${e.link.km} km`, '#0b57a4', '#ffffff', '#ffffff') }));
     const [x, y, z] = g.p(half, 2.45, 3.08);
@@ -1583,8 +1610,10 @@ export class GajaryWorld {
   }
 
   /** The next place, for whoever has gone past the board at the end of the map. */
-  public exitAt(x: number, z: number): (RoadBlock & { link: Link }) | null {
+  public exitAt(x: number, z: number, y?: number): (RoadBlock & { link: Link }) | null {
     return this.exits.find((e) => {
+      // Under the bridge on which a road leaves the map one is not on that road
+      if (y !== undefined && Math.abs(y - e.y) > 4) return false;
       const dx = x - e.x, dz = z - e.z, s = Math.sin(e.yaw), c = Math.cos(e.yaw);
       return dx * s + dz * c < -5 && dx * s + dz * c > -40 && Math.abs(dx * c - dz * s) < e.width / 2 + 5;
     }) ?? null;

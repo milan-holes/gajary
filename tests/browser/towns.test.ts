@@ -65,6 +65,45 @@ describe('from place to place', () => {
     expect(await game.text('hud')).toContain('Družstevná');
   }, 90000);
 
+  it('one drives over the bridge of Na Brehu and gets out up there, and passes under it on foot', async () => {
+    const seen = await game.page.evaluate(() => {
+      const g = window.game, far = g as unknown as Far & { leaveBus(stop: null): void }, { decks, mapData } = (g as unknown as { world: { decks: { of(r: number, x: number, z: number): number }; mapData: { roads: { id: number; pts: [number, number][] }[] } } }).world, me = g.playerPeds.state;
+      far.leaveBus(null);
+      const { pts } = mapData.roads.find((r) => r.id === 727695423)!, [a, b] = pts, y = decks.of(727695423, ...a);
+      const car = g.vehicleSystem.spawnVehicle('sport', a[0], a[1], Math.atan2(b[0] - a[0], b[1] - a[1]), 0xcc2222, 'MA-001AA');
+      Object.assign(car, { x: a[0], z: a[1], y });
+      far.climbInto(car);
+      g.keys.add('KeyW');
+      let off = 0;
+      for (let k = 1, n = 0; n < 900 && k < pts.length && car.x < 7350; n++) {
+        const [x, z] = pts[k];
+        if (Math.hypot(x - car.x, z - car.z) < 7) { k++; continue; }
+        car.yaw = Math.atan2(x - car.x, z - car.z);
+        car.speed = Math.min(car.speed, 14);
+        window.pass(0.1);
+        off = Math.max(off, Math.abs(car.y - decks.of(727695423, car.x, car.z)));
+      }
+      g.keys.clear();
+      // Whoever was in the way has told the police; that is for other tests
+      g.wantedLevel = 0;
+      const top = car.y;
+      g.command('KeyF');
+      window.pass(0.5);
+      const out = me.y;
+      Object.assign(me, { x: car.x, z: car.z, y: 0 });
+      window.pass(0.5);
+      const under = me.y;
+      // Off the rails again: the next train comes
+      Object.assign(me, { x: 7120, z: 3230, y: 0 });
+      return { off, top, out, under, car: car.y };
+    });
+    expect(seen.off).toBeLessThan(0.8);
+    expect(seen.top).toBeGreaterThan(8);
+    expect(seen.out).toBeGreaterThan(8);
+    expect(seen.under).toBeLessThan(0.5);
+    expect(seen.car).toBeCloseTo(seen.top, 1);
+  }, 90000);
+
   it('one gets on the train at the station, and off it only there', async () => {
     const seen = await game.page.evaluate(() => {
       const g = window.game, far = g as unknown as Far & { leaveBus(stop: null): void };

@@ -85,13 +85,14 @@ describe('railway of Malacky', () => {
 
   it('the main road crosses the tracks on a bridge high enough for a train', async () => {
     const w = await built;
-    expect(w.groundUnder(7351, 3200)).toBeGreaterThan(6);
-    expect(w.groundUnder(7090, 3197)).toBeLessThan(0.3);
+    expect(w.groundUnder(7351, 3200, 12)).toBeGreaterThan(6);
+    expect(w.groundUnder(7351, 3200), 'the rails beneath').toBeLessThan(0.3);
+    expect(w.groundUnder(7125, 3185)).toBeLessThan(5);
     // Nothing jumps along the carriageway
     const pts = w.mapData.roads.find((r) => r.id === 727695423)!.pts;
-    let last = 0;
+    let last = w.groundUnder(...pts[0]);
     pts.forEach((p, i) => { if (i) for (let k = 0; k <= 20; k++) {
-      const q = pts[i - 1], d = Math.hypot(p[0] - q[0], p[1] - q[1]) / 20, y = w.groundUnder(q[0] + ((p[0] - q[0]) * k) / 20, q[1] + ((p[1] - q[1]) * k) / 20);
+      const q = pts[i - 1], d = Math.hypot(p[0] - q[0], p[1] - q[1]) / 20, y = w.groundUnder(q[0] + ((p[0] - q[0]) * k) / 20, q[1] + ((p[1] - q[1]) * k) / 20, last);
       expect(Math.abs(y - last), `${i} ${k} ${y} ${last}`).toBeLessThan(d * 0.13 + 0.04);
       last = y;
     } });

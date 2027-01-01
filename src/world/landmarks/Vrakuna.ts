@@ -87,18 +87,19 @@ export function blueBridge(site: PlaceSite): void {
   const [a, b] = BLUE_BRIDGE, yaw = Math.atan2(b[0] - a[0], b[1] - a[1]), long = Math.hypot(b[0] - a[0], b[1] - a[1]), H = 5.2, half = 1.35;
   const ends = [a, b].map((p) => site.out.at(p[0], p[1], yaw));
   for (const g of ends) {
-    for (const s of [-1, 1]) g.box(0.24, H, 0.24, s * half, 0, 0, BLUE);
-    g.box(half * 2 + 0.3, 0.2, 0.2, 0, H - 0.4, 0, BLUE);
+    const y = Math.max(0, site.deck(g.p(0, 0, 0)[0], g.p(0, 0, 0)[2]));
+    for (const s of [-1, 1]) g.box(0.24, H, 0.24, s * half, y, 0, BLUE);
+    g.box(half * 2 + 0.3, 0.2, 0.2, 0, y + H - 0.4, 0, BLUE);
   }
   // Two cables in an arc from gate to gate, with hangers down to the railing
   const n = 14;
   for (const s of [-1, 1]) {
     let last: number[] | null = null;
     for (let i = 0; i <= n; i++) {
-      const t = i / n, y = H - 4 * (H - 1.5) * t * (1 - t), x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, g = site.out.at(x, z, yaw);
+      const t = i / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, low = site.deck(x, z), y = low + H - 4 * (H - 1.5) * t * (1 - t), g = site.out.at(x, z, yaw);
       const p = [s * half, y, 0];
       if (last) g.bar([last[0], last[1], -long / n], [p[0], p[1], 0], 0.045, BLUE, 5);
-      if (i && i < n) g.bar([s * half, 0.9, 0], [p[0], p[1], 0], 0.02, 0xb8c6d2, 4);
+      if (i && i < n) g.bar([s * half, low + 0.9, 0], [p[0], p[1], 0], 0.02, 0xb8c6d2, 4);
       last = p;
     }
   }

@@ -140,7 +140,7 @@ export const STARE_MESTO: TownPlaces = {
     statues(site);
     castle(site);
     guards(site);
-    ufoBridge(site.out, [36618, 36900]);
+    ufoBridge(site, [36618, 36900]);
     for (const s of [-1, 1]) site.addWall(...ends(site.out.at(13490.49 + Math.cos(-0.33) * 3 * s, 35795.44 - Math.sin(-0.33) * 3 * s, -0.33 + Math.PI / 2), 4.3), 2.6, 24);
   },
 };

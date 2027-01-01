@@ -157,6 +157,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Trams run in Bratislava. Lines 1, 3, 4 and 9 follow their real tracks and call at their stops, and there is the tunnel under the castle as well. Get on at the back for a euro, or throw the driver out at the front door and drive it yourself. Without a ticket, mind the inspector.
 - You steer the raft in Čunovo yourself now: go through the gates, paddle, hold back and keep off the boulders, or your crew ends up in the water.
 - More trains: from Petržalka over the Danube to Nové Mesto and back, from the main station to Nové Mesto, and from Vinohrady to Vajnory.
+- Motorways, streets, trams and footbridges pass over each other at last: in Bratislava and Malacky you can go over a bridge or under it, by car, bus, tram or on foot. From the SNP bridge you look down on the Danube, and a boat passes beneath.
 
 ### Fixed and improved
 

@@ -1,3 +1,4 @@
+import type { PlaceSite } from '../places/Rooms';
 import type { Kit } from '../Kit';
 import { church } from './Churches';
 import type { Landmark, Pt, Side } from './Landmark';
@@ -170,8 +171,10 @@ export const blumental = church({ front: [14379.5, 34944], altar: [14407, 34905]
  * map; its lean and the three pairs of cables are seen in pictures and estimated. Both districts draw it, so that it stands at the end of either.
  * `deck`: also the carriageway from z to z, where the map has no road.
  */
-export function ufoBridge(kit: Kit, deck?: [number, number]): void {
-  const X = 13329, Z = 36708, g = kit.at(X, Z, 0), STEEL = 0xd6dad8, TOP = 82;
+export function ufoBridge(site: PlaceSite, deck?: [number, number]): void {
+  // Height of the carriageway; beyond the edge of the map it goes on as it was
+  const on = (z: number): number => { for (let d = 0; d < 320; d += 8) { const e = z + (z < 36560 === (deck?.[0] ?? 0) < 36560 ? d : -d), h = Math.max(site.deck(13324, e), site.deck(13334, e)); if (h > 0) return h; } return 0; };
+  const kit = site.out, X = 13329, Z = 36708, g = kit.at(X, Z, 0), STEEL = 0xd6dad8, TOP = 82;
   // Two legs that lean towards Petržalka and meet under the saucer
   for (const s of [-1, 1]) for (let i = 0; i < 8; i++) {
     const at = (k: number) => [s * (14.2 - k * 10.5), k * TOP, k * 6], [a, b] = [at(i / 8), at((i + 1) / 8)];
@@ -182,12 +185,13 @@ export function ufoBridge(kit: Kit, deck?: [number, number]): void {
   const u = kit.at(X + 1, Z + 6.5, 0);
   u.cyl(4, 15, 3.4, 0, TOP, 0, 0x8d9594, 28).cyl(15, 16, 1, 0, TOP + 3.4, 0, STEEL, 28).cyl(15.4, 15.4, 2.2, 0, TOP + 4.4, 0, 0x28343c, 28).cyl(16.2, 13, 1.6, 0, TOP + 6.6, 0, STEEL, 28).cyl(12.4, 12.4, 1.2, 0, TOP + 8.2, 0, 0x9aa4a3, 28).cyl(3, 3, 3, 0, TOP + 8.2, 0, STEEL, 12).cyl(0.25, 0.1, 9, 0, TOP + 11, 0, 0xc8473a, 6);
   for (const s of [-1, 1]) {
-    for (const d of [-62, -130, -198]) kit.at(X, Z, 0).bar([s * 2.2, TOP - 2, 5], [s * 1.2, 1, d], 0.28, 0x59605f, 5);
-    for (const d of [0, 1.4, 2.8]) g.bar([s * 2.2 + d * 0.2 * s, TOP - 2, 6], [s * (1.6 + d * 0.4), 0.5, 78], 0.28, 0x59605f, 5);
+    for (const d of [-62, -130, -198]) kit.at(X, Z, 0).bar([s * 2.2, TOP - 2, 5], [s * 1.2, on(Z + d) + 1, d], 0.28, 0x59605f, 5);
+    for (const d of [0, 1.4, 2.8]) g.bar([s * 2.2 + d * 0.2 * s, TOP - 2, 6], [s * (1.6 + d * 0.4), on(Z + 78) + 0.5, 78], 0.28, 0x59605f, 5);
   }
   if (deck) {
     const l = deck[1] - deck[0], z = (deck[0] + deck[1]) / 2 - Z;
-    g.box(21, 2.6, l, 0, -2.7, z, 0xc4c8c4).box(8.2, 0.06, l, -5.2, 0, z, 0x3d4043).box(8.2, 0.06, l, 5.2, 0, z, 0x3d4043);
-    for (const s of [-1, 1]) g.box(0.15, 1.1, l, s * 10.4, 0, z, 0x9aa4a3);
+    const y = on(deck[0] < 36560 ? deck[1] : deck[0]);
+    g.box(21, 2.6, l, 0, y - 2.7, z, 0xc4c8c4).box(8.2, 0.06, l, -5.2, y, z, 0x3d4043).box(8.2, 0.06, l, 5.2, y, z, 0x3d4043);
+    for (const s of [-1, 1]) g.box(0.15, 1.1, l, s * 10.4, y, z, 0x9aa4a3);
   }
 }

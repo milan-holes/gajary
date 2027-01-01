@@ -48,7 +48,7 @@ export class Routes {
     for (const l of lines) for (const end of [l.pts[0], l.pts[l.pts.length - 1]]) {
       if (uses.get(key(end))! > 1) continue;
       let best = JOIN, into: { pts: Pt[]; i: number; at: Pt } | null = null;
-      for (const o of lines) for (let i = 1; o !== l && i < o.pts.length; i++) {
+      for (const o of lines) for (let i = 1; o !== l && i < o.pts.length && (l.road.up || !o.road.up); i++) {
         const [p, q] = [o.pts[i - 1], o.pts[i]];
         if (Math.min(p[0], q[0]) > end[0] + JOIN || Math.max(p[0], q[0]) < end[0] - JOIN || Math.min(p[1], q[1]) > end[1] + JOIN || Math.max(p[1], q[1]) < end[1] - JOIN) continue;
         const n = nearest(end[0], end[1], p, q);

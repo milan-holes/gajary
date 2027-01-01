@@ -44,8 +44,6 @@ export const malacky: Town = {
   links: [{ to: 'kostoliste', x: 5540, z: 2506, km: 1 }, { to: 'stupava', x: 7070, z: 5380, km: 14 }],
   // 35 km are estimated from the map
   rail: { ways: [{ to: 'Bratislava hl. st.', town: 'stare-mesto', past: ['devinska-nova-ves', 'lamac'], km: 35 }, { to: 'Kúty' }] },
-  // Mapped as a bridge; the height is what trains under wires need, not measured
-  flyovers: [{ road: 727695423, height: 6.7 }],
   zones: [
     { id: 'speed', kind: 'repair', name: 'Autoservis SPEED — Pay & Spray (Oprava + Zrušiť Políciu €100)', en: 'SPEED Garage — Pay & Spray (repair + lose the police, €100)', x: 7555, z: 2186 },
     { id: 'nemocnica', kind: 'heal', name: 'Nemocnica Malacky — Plné zdravie HP', en: 'Malacky hospital — full health', x: 8062, z: 2972 },

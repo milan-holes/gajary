@@ -195,7 +195,7 @@ export function block(g: Place, addWall: AddWall, w: number, h: number, d: numbe
  * photographs where those show them. What is known from inside: the hall has a stage where balls are held, a kitchen
  * renovated in grey tiles and steel, and the village library; how they lie inside the walls is a reconstruction.
  */
-export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x: number; y: number; z: number }[], places?: TownPlaces): { venues: VenuePlan[]; kits: { kit: Kit; near: boolean }[]; rooms: Room[]; platforms: Platform[]; pub: PubPlan | null; doors: Door[]; shops: ShopPlan[]; bars: BarPlan[]; home: HomePlan | null; flat: HomePlan | null; barber: BarberPlan | null; signs: THREE.Group } {
+export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x: number; y: number; z: number }[], places?: TownPlaces, deck: (x: number, z: number) => number = () => 0): { venues: VenuePlan[]; kits: { kit: Kit; near: boolean }[]; rooms: Room[]; platforms: Platform[]; pub: PubPlan | null; doors: Door[]; shops: ShopPlan[]; bars: BarPlan[]; home: HomePlan | null; flat: HomePlan | null; barber: BarberPlan | null; signs: THREE.Group } {
   doors = [];
   const signs = new THREE.Group();
   const out = new Kit(), inn = new Kit(true);
@@ -235,7 +235,7 @@ export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x:
     doors.push(church.door);
   }
   const bars = venues.bars, own: VenuePlan[] = [];
-  places?.build({ map, out, inn, addWall, signs, platforms, lamps, rooms, shops, bars, venues: own });
+  places?.build({ map, out, inn, addWall, signs, platforms, lamps, rooms, shops, bars, venues: own, deck });
   return { venues: own, kits: [{ kit: out, near: false }, { kit: inn, near: true }], rooms, platforms, pub: plan, doors, shops, bars, home: venues.home, flat: flat?.plan ?? null, barber: venues.barber, signs };
 }
 

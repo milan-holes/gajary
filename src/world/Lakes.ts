@@ -62,7 +62,7 @@ export class Lakes {
     }
     if (map.terrain?.river) for (const w of this.waters) if (w.level !== undefined || Math.abs(w.pts.reduce((n, [x, z], i) => { const [u, v] = w.pts[(i + 1) % w.pts.length]; return n + x * v - u * z; }, 0)) / 2 > BROAD) this.broad.add(w);
     const danube = this.waters.filter((w) => w.name !== RIVER ? FLOWING.has(w.name) || w.level !== undefined : map.terrain?.river !== undefined);
-    this.bridges = danube.length ? map.roads.filter((r) => r.bridge && r.pts.some(([x, z], i) => { const [u, v] = r.pts[Math.max(0, i - 1)]; return danube.some((w) => pointInPolygon(x, z, w.pts) || pointInPolygon((x + u) / 2, (z + v) / 2, w.pts)); })) : [];
+    this.bridges = danube.length ? map.roads.filter((r) => r.bridge && !r.up && r.pts.some(([x, z], i) => { const [u, v] = r.pts[Math.max(0, i - 1)]; return danube.some((w) => pointInPolygon(x, z, w.pts) || pointInPolygon((x + u) / 2, (z + v) / 2, w.pts)); })) : [];
     for (const w of this.waters) for (const ring of [w.pts, ...(w.holes ?? [])]) ring.forEach((a, i) => {
       const b = ring[(i + 1) % ring.length];
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]);

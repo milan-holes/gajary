@@ -58,7 +58,8 @@ export class RoadNet {
       const end = r.pts[e], here = key(end);
       if (this.roads.some((o) => o !== r && o.pts.some((p) => key(p) === here))) continue;
       let best = JOIN, into: { o: RoadData; i: number; p: Pt } | null = null;
-      for (const o of this.roads) for (let i = 0; o !== r && i + 1 < o.pts.length; i++) {
+      // The bank of a bridge in the way is no street to turn into
+      for (const o of this.roads) for (let i = 0; o !== r && i + 1 < o.pts.length && (r.up || !o.up); i++) {
         const [ax, az] = o.pts[i], [bx, bz] = o.pts[i + 1];
         if (Math.min(ax, bx) > end[0] + JOIN || Math.max(ax, bx) < end[0] - JOIN || Math.min(az, bz) > end[1] + JOIN || Math.max(az, bz) < end[1] - JOIN) continue;
         const dx = bx - ax, dz = bz - az;

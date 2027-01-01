@@ -266,6 +266,8 @@ export interface Toss {
 
 /** Gravity for flying cars, a little less than real: one wants to see it. */
 const FALL = 9;
+/** Whatever is this much higher or lower is on another level of the street, and out of the way, m. */
+const STOREY = 2.6;
 /** Seconds of the small hop after it has come down. */
 const BOUNCE = 0.34;
 
@@ -539,8 +541,10 @@ export class VehicleSystem {
     }
 
     // Police at the roadblocks
-    this.world.roadBlocks.flatMap((b) => b.cars).forEach((c, i) => {
-      this.spawnVehicle('police', c.x, c.z, c.yaw, 0xffffff, `MA-1${60 + i}PZ`).guard = true;
+    this.world.roadBlocks.flatMap((b) => b.cars.map((c) => ({ ...c, y: b.y }))).forEach((c, i) => {
+      const v = this.spawnVehicle('police', c.x, c.z, c.yaw, 0xffffff, `MA-1${60 + i}PZ`);
+      v.guard = true;
+      if (c.y) v.y = this.world.decks.at(v.x, v.z, c.y + 0.6);
     });
 
     // Parked cars, motorbikes and bicycles all over the village, unlocked
@@ -1125,7 +1129,7 @@ export class VehicleSystem {
       return;
     }
     if (v.tossed) return this.lieAbout(v, v.tossed);
-    const g = v.ground, base = this.world.groundUnder(v.x, v.z), flying = v.y > base + 0.12;
+    const g = v.ground, base = this.world.groundUnder(v.x, v.z, v.y), flying = v.y > base + 0.12;
     if (g.x !== v.x || g.z !== v.z || g.yaw !== v.yaw || dt) {
       // Height of the drawn surface under each wheel; two-wheelers only have one track
       const s = Math.sin(v.yaw), c = Math.cos(v.yaw), a = v.spec.length * (v.spec.bike ? 0.29 : 0.3), b = v.spec.bike ? 0 : v.spec.width * 0.4;
@@ -1133,7 +1137,7 @@ export class VehicleSystem {
       const [fl, fr, rl, rr] = b ? [at(a, b), at(a, -b), at(-a, b), at(-a, -b)] : [at(a, 0), at(a, 0), at(-a, 0), at(-a, 0)];
       // Tyres and springs swallow kerbs: at speed as well the frame rises softly instead of jumping up
       // Slopes are no kerbs: there the wheels stay down
-      const k = dt && Math.hypot(v.x - g.x, v.z - g.z) < 3 ? 1 - Math.exp(-dt * (this.world.hill(v.x, v.z) > 0.05 ? 32 : 5 + Math.abs(v.speed) * 0.35)) : 1;
+      const k = dt && Math.hypot(v.x - g.x, v.z - g.z) < 3 ? 1 - Math.exp(-dt * (this.world.hill(v.x, v.z, v.y) > 0.05 ? 32 : 5 + Math.abs(v.speed) * 0.35)) : 1;
       g.y += ((fl + fr + rl + rr) / 4 - g.y) * k;
       g.pitch += ((flying ? 0 : Math.atan((rl + rr - fl - fr) / (4 * a))) - g.pitch) * (flying ? Math.min(1, dt * 3) : k);
       g.roll += ((b && !flying ? Math.atan((fl + rl - fr - rr) / (4 * b)) : 0) - g.roll) * (flying ? Math.min(1, dt * 3) : k);
@@ -1152,29 +1156,34 @@ export class VehicleSystem {
     // How far the lowest corner is below the middle, so that nothing of it is under the ground
     const low = (Math.abs(Math.sin(over)) * width + Math.abs(Math.cos(over)) * height) / 2;
     const high = Math.max(0, o.up * Math.min(o.t, o.time) - (FALL / 2) * Math.min(o.t, o.time) ** 2) + hop;
-    const middle = this.world.groundUnder(v.x, v.z) + low + high;
+    const middle = this.world.groundUnder(v.x, v.z, v.y) + low + high;
     MIDDLE.set(0, height / 2, 0).applyEuler(v.mesh.rotation);
     v.mesh.position.set(v.x - MIDDLE.x, middle - MIDDLE.y, v.z - MIDDLE.z);
   }
 
+  /** Height of the bridge it is on, 0 on the ground. */
+  private aloft(v: Vehicle): number {
+    return this.world.decks.at(v.x, v.z, v.y);
+  }
+
   /** What the wheels stand on. Two-wheelers also get onto footbridges and low steps. */
   private surface(v: Vehicle, x: number, z: number): number {
-    const paved = this.world.pavingHeight(x, z);
+    const paved = this.world.pavingHeight(x, z, v.y);
     if (!v.spec.bike) return paved;
-    const deck = this.world.floorHeight(x, z);
+    const deck = this.world.floorHeight(x, z, v.y);
     return deck < 0.8 ? Math.max(paved, deck) : paved;
   }
 
   /** People who are in the street right now. Traffic and bus stop for them; the main loop fills it. */
-  public people: { x: number; z: number }[] = [];
+  public people: { x: number; z: number; y?: number }[] = [];
   /** Vehicles close to the player; only these are solid for people, who are not simulated further out anyway. */
   public near: Vehicle[] = [];
 
   /** Keeps a circle of radius `r` out of every vehicle nearby. `null` when it touches none. */
-  public keepOff(x: number, z: number, r: number): Contact | null {
+  public keepOff(x: number, z: number, r: number, y = 0): Contact | null {
     let hit: Contact | null = null;
     for (const v of this.ghosts.length ? this.near.concat(this.ghosts) : this.near) {
-      if (v.sunk !== undefined) continue;
+      if (v.sunk !== undefined || Math.abs(v.y - y) > STOREY) continue;
       const hl = v.spec.length / 2, reach = hl + r + 0.5, dx = x - v.x, dz = z - v.z;
       if (Math.abs(dx) > reach || Math.abs(dz) > reach) continue;
       // Handlebars are wide but one can stand next to the frame
@@ -1261,7 +1270,7 @@ export class VehicleSystem {
 
   /** Leave it standing where it is, for anyone to take. `fallen` drops a two-wheeler on its side. */
   public park(v: Vehicle, fallen = false): void {
-    Object.assign(v, { isPlayer: false, parked: true, ridden: false, aiRoad: undefined, speed: 0, lateralSpeed: 0, steerAngle: 0, vy: 0, y: v.spec.boat ? 0 : this.world.groundUnder(v.x, v.z) });
+    Object.assign(v, { isPlayer: false, parked: true, ridden: false, aiRoad: undefined, speed: 0, lateralSpeed: 0, steerAngle: 0, vy: 0, y: v.spec.boat ? 0 : this.world.groundUnder(v.x, v.z, v.y) });
     if (v.spec.bike) v.roll = fallen ? 1.2 : STAND_LEAN;
     this.pose(v);
   }
@@ -1346,11 +1355,11 @@ export class VehicleSystem {
     }
   }
 
-  public findNearestVehicle(x: number, z: number, maxDist = 5.5): Vehicle | null {
+  public findNearestVehicle(x: number, z: number, maxDist = 5.5, y?: number): Vehicle | null {
     let best: Vehicle | null = null;
     let bestD = maxDist * maxDist;
     for (const v of this.vehicles) {
-      if (Math.abs(v.x - x) > 25 || Math.abs(v.z - z) > 25) continue;
+      if (Math.abs(v.x - x) > 25 || Math.abs(v.z - z) > 25 || (y !== undefined && Math.abs(v.y - y) > STOREY)) continue;
       // Measured from the bodywork, so a bicycle beside a car can still be picked
       const away = Math.hypot(v.x - x, v.z - z), d = Math.max(0, away - v.spec.length * 0.35) ** 2 + away * 0.001;
       // Other players and rivals in a race keep their seats
@@ -1457,6 +1466,8 @@ export class VehicleSystem {
         // Parked vehicle friction settle
         v.speed *= Math.max(0, 1 - dt * 4);
       }
+      // Up and down over bridges; the player's own car flies and falls by itself, bus and friends know their height
+      if (!v.isPlayer && !v.onLine && !v.puppet && !v.spec.boat) v.y = (v.aiRoad && this.world.decks.of(v.aiRoad, v.x, v.z)) || this.aloft(v);
 
       // Apply transform & wheel visuals
       if (v.spec.bike) {
@@ -1484,7 +1495,7 @@ export class VehicleSystem {
         // Each pair once, and parked cars only against moving ones
         if (a === b || (!b.parked && b.id < a.id) || a.sunk !== undefined || b.sunk !== undefined) continue;
         const reach = (a.spec.length + b.spec.length) / 2 + 0.5;
-        if (Math.abs(b.x - a.x) < reach && Math.abs(b.z - a.z) < reach) this.bump(a, b, onCrash);
+        if (Math.abs(b.x - a.x) < reach && Math.abs(b.z - a.z) < reach && Math.abs(b.y - a.y) < STOREY) this.bump(a, b, onCrash);
       }
     }
 
@@ -1538,7 +1549,7 @@ export class VehicleSystem {
     let share = mb / (ma + mb);
     const to = { x: b.x + nx * deep * (1 - share), z: b.z + nz * deep * (1 - share) };
     // With its back to a wall it stays where it is
-    if (b.parked && this.world.resolveCircleCollision(to.x, to.z, b.spec.bike ? 0.3 : b.spec.width * 0.55).hit) share = 1;
+    if (b.parked && this.world.resolveCircleCollision(to.x, to.z, b.spec.bike ? 0.3 : b.spec.width * 0.55, this.aloft(b)).hit) share = 1;
     else [b.x, b.z] = [to.x, to.z];
     a.x -= nx * deep * share;
     a.z -= nz * deep * share;
@@ -1569,9 +1580,9 @@ export class VehicleSystem {
 
   /** Keep a body of any length out of walls: it is held at both ends and turned by what it touches. */
   private keepClear(v: Vehicle, x: number, z: number): { x: number; z: number; hit: boolean } {
-    const r = v.spec.width * 0.55, hold = v.spec.boat ? (px: number, pz: number, pr: number) => this.world.keepAfloat(px, pz, pr) : (px: number, pz: number, pr: number) => this.world.resolveCircleCollision(px, pz, pr, 0, 'enter');
+    const up = this.aloft(v), r = v.spec.width * 0.55, hold = v.spec.boat ? (px: number, pz: number, pr: number) => this.world.keepAfloat(px, pz, pr) : (px: number, pz: number, pr: number) => this.world.resolveCircleCollision(px, pz, pr, up, 'enter');
     // Who drives over the bank gets wet
-    if (v.spec.bike) return this.world.resolveCircleCollision(x, z, v.spec.width * 0.72, 0, 'enter');
+    if (v.spec.bike) return this.world.resolveCircleCollision(x, z, v.spec.width * 0.72, up, 'enter');
     const o = v.spec.length / 2 - r, fx = Math.sin(v.yaw), fz = Math.cos(v.yaw);
     const a = hold(x + fx * o, z + fz * o, r);
     const b = hold(x - fx * o, z - fz * o, r);
@@ -1615,7 +1626,7 @@ export class VehicleSystem {
    * Up and down over embankment, humps and the stunt ramp, from where it stood to where it is now. What leaves a crest fast enough flies. Returns how hard it lands, m/s.
    */
   public hop(v: Vehicle, from: { x: number; z: number }, dt: number): number {
-    const before = this.world.groundUnder(from.x, from.z), now = this.world.groundUnder(v.x, v.z);
+    const before = this.world.groundUnder(from.x, from.z, v.y), now = this.world.groundUnder(v.x, v.z, v.y);
     const climb = dt > 0 && Math.hypot(v.x - from.x, v.z - from.z) < 4 ? THREE.MathUtils.clamp((now - before) / dt, -12, 9) : 0;
     v.vy -= 22 * dt;
     v.y += v.vy * dt;
@@ -1633,7 +1644,7 @@ export class VehicleSystem {
     onCrash: (intensity: number) => void
   ): boolean {
     const spec = v.spec;
-    const grounded = v.y <= this.world.groundUnder(v.x, v.z) + 0.15, clay = onClay(v.x, v.z);
+    const grounded = v.y <= this.world.groundUnder(v.x, v.z, v.y) + 0.15, clay = onClay(v.x, v.z);
 
     // Tracks bite into anything
     const hold = spec.tracks ? 1 : this.grip * (clay ? (spec.dirt ? 0.86 : 0.66) : 1);
@@ -1732,7 +1743,7 @@ export class VehicleSystem {
       else v.speed *= Math.max(0, 1 - dt * 14 * into);
     }
 
-    const deep = this.world.onDeck(v.x, v.z) ? 0 : this.world.lakes.depth(v.x, v.z);
+    const deep = this.world.onDeck(v.x, v.z, v.y) ? 0 : this.world.lakes.depth(v.x, v.z);
     v.sink += (deep - v.sink) * Math.min(1, dt * 6);
     if (deep) v.speed *= Math.max(0, 1 - dt * (1 + deep * 5));
     if (deep > DROWNS) {
@@ -1803,7 +1814,7 @@ export class VehicleSystem {
     let limit = Infinity, blocked = false;
     // Nobody is run over: stop in front of whoever is in the way, go round them once there is room
     for (const o of this.people) {
-      if (Math.abs(o.x - v.x) > 22 || Math.abs(o.z - v.z) > 22) continue;
+      if (Math.abs(o.x - v.x) > 22 || Math.abs(o.z - v.z) > 22 || Math.abs((o.y ?? 0) - v.y) > STOREY) continue;
       const p = seen(o), side = Math.abs(p.left), gap = p.on - v.spec.length / 2;
       if (p.on < 0 || side > v.spec.width / 2 + 0.75) continue;
       // Whoever stands there, or strolls on right in front of it
@@ -1817,7 +1828,7 @@ export class VehicleSystem {
     // Keep behind whoever is slower, also behind the bus at its stop, until there is room to overtake
     let slower: Vehicle | null = null, nearest = 6 + v.speed * 1.3;
     for (const o of this.moving) {
-      if (o === v || Math.abs(o.x - v.x) > 36 || Math.abs(o.z - v.z) > 36) continue;
+      if (o === v || Math.abs(o.x - v.x) > 36 || Math.abs(o.z - v.z) > 36 || Math.abs(o.y - v.y) > STOREY) continue;
       const p = seen(o), side = Math.abs(p.left), gap = p.on - (v.spec.length + o.spec.length) / 2, same = Math.cos(o.yaw - v.yaw), along = same * o.speed;
       const touching = (v.spec.width + o.spec.width) / 2 + 0.2;
       if (p.on < 0.3) continue;
@@ -1884,7 +1895,7 @@ export class VehicleSystem {
 
     const nx = v.x + Math.sin(v.yaw) * v.speed * dt;
     const nz = v.z + Math.cos(v.yaw) * v.speed * dt;
-    const col = this.world.resolveCircleCollision(nx, nz, v.spec.width * 0.72);
+    const col = this.world.resolveCircleCollision(nx, nz, v.spec.width * 0.72, this.aloft(v));
     v.x = col.x;
     v.z = col.z;
     if (!col.hit) v.stuck = Math.max(0, v.stuck - dt);
@@ -1919,7 +1930,7 @@ export class VehicleSystem {
       // Left at the kerb with the lights on
       v.speed *= Math.max(0, 1 - dt * 6);
       const s = Math.sin(v.yaw) * v.speed * dt, c = Math.cos(v.yaw) * v.speed * dt;
-      const at = this.world.resolveCircleCollision(v.x + s, v.z + c, v.spec.width * 0.72);
+      const at = this.world.resolveCircleCollision(v.x + s, v.z + c, v.spec.width * 0.72, this.aloft(v));
       [v.x, v.z] = [at.x, at.z];
       return;
     }
@@ -1938,6 +1949,7 @@ export class VehicleSystem {
       if (road && Math.hypot(road.x - playerPos.x, road.z - playerPos.z) > 60) {
         v.x = road.x;
         v.z = road.z;
+        v.y = this.world.decks.of(road.road, road.x, road.z);
       } else if (!road && !col.hit) {
         v.x = rx;
         v.z = rz;
@@ -1962,7 +1974,7 @@ export class VehicleSystem {
 
     const nx = v.x + Math.sin(v.yaw) * v.speed * dt;
     const nz = v.z + Math.cos(v.yaw) * v.speed * dt;
-    const col = this.world.resolveCircleCollision(nx, nz, v.spec.width * 0.72);
+    const col = this.world.resolveCircleCollision(nx, nz, v.spec.width * 0.72, this.aloft(v));
     v.x = col.x;
     v.z = col.z;
     if (col.hit) {

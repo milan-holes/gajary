@@ -101,8 +101,6 @@ export interface Town {
   links: Link[];
   /** Trains. Without it they run along the main lines from north to south and end at the edge of the map. */
   rail?: RailPlan;
-  /** Roads that cross the railway on a bridge, by their id, with the height of the carriageway above the rails. */
-  flyovers?: { road: number; height: number }[];
   /** Roughly the middle of the channel rafts go down, from the top. */
   rapids?: [number, number][];
   zones: ZonePlan[];
