@@ -3,7 +3,7 @@ title: "Maps of the other places"
 type: data
 summary: "How build_place.py and place_survey.py make the maps of all places but Gajary, and what in them is measured, estimated or guessed."
 updated: 2027-01-01
-tracks: [scripts/build_place.py, scripts/place_survey.py, scripts/place_parts.py, scripts/vineyard_rows.py, scripts/places/*.json, public/data/kostoliste-map.json, public/data/jakubov-map.json, public/data/malacky-map.json, public/data/stupava-map.json, public/data/marianka-map.json, public/data/stare-mesto-map.json, public/data/petrzalka-map.json, public/data/koliba-map.json, public/data/nove-mesto-map.json, public/data/ruzinov-map.json, public/data/trnavka-map.json, public/data/raca-map.json, public/data/vajnory-map.json, public/data/vrakuna-map.json, public/data/podunajske-biskupice-map.json, public/data/devin-map.json, public/data/devinska-nova-ves-map.json]
+tracks: [scripts/build_place.py, scripts/place_survey.py, scripts/place_parts.py, scripts/place_passages.py, scripts/vineyard_rows.py, scripts/places/*.json, public/data/kostoliste-map.json, public/data/jakubov-map.json, public/data/malacky-map.json, public/data/stupava-map.json, public/data/marianka-map.json, public/data/stare-mesto-map.json, public/data/petrzalka-map.json, public/data/koliba-map.json, public/data/nove-mesto-map.json, public/data/ruzinov-map.json, public/data/trnavka-map.json, public/data/raca-map.json, public/data/vajnory-map.json, public/data/vrakuna-map.json, public/data/podunajske-biskupice-map.json, public/data/devin-map.json, public/data/devinska-nova-ves-map.json]
 ---
 
 # Maps of the other places
@@ -43,6 +43,17 @@ The same floors corrected the houses, so the table shows what is left, not an in
 `scripts/places/<id>.json` is the only input made by hand: edges, points the bus passes, street-name normalisations (`streetNames`), corrections (`buildings`, supporting `wallColor`, `roofColor`, `roof`, `kind`, and observed `h` heights that set `heightSource: "observed"` and drop `wings` on `flat` roofs), and `keep`, the landmarks whose outline stays that of their model. `unfenced` lists circles where no plot fence or stale barrier is kept (petrol station forecourts, Kostolište's churchyard, Jakubov's cultural hall square, and the entrance of Šport aréna Malacky where OSM still carried the old sawmill wall). `without` leaves out classes of road (the motorway at Stupava), and `boards` of a line says what stands on the front of the bus. `levelled` lists rectangles whose lidar pieces belong to a landmark, `drawn` buildings left out of the far boxes. `pieces` replaces one outline by others traced from the aerial photo (Panorama City, two towers the survey took for one block), or by none where a tree was taken for a house. `ground` adds traced concrete or sand. `notPlaces` lists names that are not shown; `unnamed` holds fingerprints of firms named after private people, which `fetch` drops so that they never enter the repository.
 
 `river` may name two rivers, each with a square in which its water lies (Devín). `noTrees` lists circles of bare rock, or a turntable, `noBarriers` bridges whose railings belong to a model, and an empty list in `pieces` takes a building away. A piece may carry `h`, `roof` and `roofColor` of its own. `<id>_rows.json`, written by `vineyard_rows.py`, holds the direction of the rows of each vineyard (`rows` of an area) and how sure it is; under 0.15 the vineyard gets none.
+
+## Streets through houses
+
+An outline covers the ground below an arch, a slab block on pillars or a canopy as well. Until 2027-01-01 a street drawn through it ended at the wall: some 1,500 crossings of lanes and 80 of streets with a name or houses on them of named streets, most of them in Bratislava. `place_passages.py` now cuts the way out of the outline and puts what stands above it into `overhead`; [`Overhead.ts`](../../src/world/Overhead.ts) draws it without a wall to walk into.
+
+- From 6.5 m of height there is a floor above: the passage is 4.2 m high (**estimated**), the windows over it and pillars under free corners are made up (**guess**).
+- Lower ones without a house number are canopies with a roof half a metre thick (**estimated**); a lower house in the middle of a named street is simply opened.
+- A lane that ends inside, or runs on for more than 32 m, is cut at the wall: a hall or a garage (**guess**).
+- A house above 60 m is a tower and a lane into it goes down to its garage, so it is cut at the wall too. Houses that `src/` knows by number, `keep`, `whole` and what was corrected by hand (`buildings`) are left alone.
+
+Trees come from crowns in the aerial photo, so many trunks stood in the street or in a house. Each now goes to the nearest free spot within 3.5 m; one further in is dropped.
 
 ## Traced twice
 

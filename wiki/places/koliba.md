@@ -8,7 +8,7 @@ tracks: [src/towns/koliba.ts, src/world/places/Koliba.ts, src/world/landmarks/Ko
 
 # Bratislava: Koliba
 
-The hills of the borough Nové Mesto, above its [flat half](nove-mesto.md). 9,381 buildings, 87 % with a height from the [lidar](../data/other-places.md); ground from 132 to 433 m. No picture from the street was looked at.
+The hills of the borough Nové Mesto, above its [flat half](nove-mesto.md). 9,380 buildings, 87 % with a height from the [lidar](../data/other-places.md); ground from 132 to 433 m. No picture from the street was looked at. Vines stand in 19 of 35 vineyards, in the direction their rows have in the aerial photo; the other 16 show none clearly and lie fallow.
 
 | Place | Known | In the game |
 |---|---|---|

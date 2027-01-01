@@ -3,7 +3,7 @@ title: "Hills and far houses"
 type: architecture
 summary: "How a flat world gets real hills on the way to the screen, where the heights come from, and how the neighbouring borough stands on the horizon."
 updated: 2027-01-01
-tracks: [src/world/Land.ts, src/world/Skyline.ts, scripts/build_terrain.py]
+tracks: [src/world/Land.ts, src/world/Skyline.ts, src/world/GroundTiles.ts, scripts/build_terrain.py]
 ---
 
 # Hills and far houses
@@ -14,6 +14,7 @@ Needed for [Staré Mesto](../places/stare-mesto.md), where 58 % of the houses st
 
 Walking, driving, walls, rooms and people are reckoned on a plain, as in Gajary. `Land` lifts each corner of each thing by the height of the land under it in the vertex shader (a small texture of heights). So no other part of the game has to know about hills, and a place without any pays nothing.
 
+- The ground itself is cut into squares of 420 m (`GroundTiles.ts`), so that only what is in view is drawn.
 - Large faces lying on the ground are cut along the lines where the land bends (`cutUp`, 16 m squares of two triangles each), or they would sink into it.
 - Things higher than 0.3 m are raised as a whole by the foot of their house (`seat`), so that walls stay straight.
 - Rooms, pitches, platforms and the castle yard get a level circle (`Level`), as builders do; a bridge keeps the height of its bank (`Deck`).
@@ -30,7 +31,7 @@ A rock without houses is missing in both sources below. `heights` in `scripts/pl
 
 A room levels the ground round its house (`levelsOf`). It leaves the bed of such a water alone (`beds` of `Land`); without that the gallery Danubiana stood in a meadow instead of the Danube.
 
-`scripts/build_terrain.py <id> <lidar folder>` writes `scripts/places/<id>_terrain.json`. Beside houses the state lidar gives the ground: height of the roof above the sea minus height above the ground, **measured**. Between them the coarse Terrarium model is moved to fit, **estimated** to some 2 m. The tiles ask for a credit, which stands on the start screen. The extracts for Stupava and Marianka exist too, but their maps are still flat.
+`scripts/build_terrain.py <id> <lidar folder>` writes `scripts/places/<id>_terrain.json`. Beside houses the state lidar gives the ground: height of the roof above the sea minus height above the ground, **measured**. Between them the coarse Terrarium model is moved to fit, **estimated** to some 2 m. The tiles ask for a credit, which stands on the start screen. Since 2027-01-01 Stupava and Marianka are built on theirs too; the terrace of the altar and grotto in Marianka is levelled by hand (`levels`, **guess**). Malacky, Kostolište, Jakubov and Gajary lie in the plain and have none.
 
 ## The other bank
 

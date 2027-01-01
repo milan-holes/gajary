@@ -50,6 +50,8 @@ The user reported on 2026-12-28 that the game was not fluent on a desktop comput
 - The blocks of the aerial photo went to the card again with each few tiles; now once when complete, one after the other.
 
 Time of one picture on high at the church, drawn by the processor (SwiftShader), so only the proportion counts: 639 to 570 ms at 1920 × 1080, 501 on medium; 1,889 to 888 ms at 3840 × 2160. Processor time per frame fell by some 10 %.
+- The ground of a hilly place was one sheet with a corner every 16 m, 330,000 triangles, drawn twice in every frame whichever way one looked. `GroundTiles.ts` cuts it, and the blocks of the orthophoto, into squares of 420 m that share their corners. Measured 2027-01-01 at 640 × 360, "medium", looking one way from the start: Čunovo 1,080,000 → 467,000 triangles, Devín 1,143,000 → 638,000, Staré Mesto 1,133,000 → 723,000, for 20 to 40 more draw calls.
+
 **Not measured:** frames per second on a real graphics card, and what the blurred panels cost there. "Show frames per second" in the settings gives frames, calls, triangles and picture size.
 
 ## Stutter and memory

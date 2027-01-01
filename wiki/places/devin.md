@@ -8,7 +8,7 @@ tracks: [src/towns/devin.ts, src/world/places/Devin.ts, src/world/landmarks/Devi
 
 # Bratislava: Devín
 
-One of the [boroughs](../guides/bratislava.md), where the Morava runs into the Danube, south of [Devínska Nová Ves](devinska-nova-ves.md). 2,708 buildings, 82 % with a height from the [lidar](../data/other-places.md); ground from 134 to 503 m above the sea. No picture from the street was looked at.
+One of the [boroughs](../guides/bratislava.md), where the Morava runs into the Danube, south of [Devínska Nová Ves](devinska-nova-ves.md). 2,708 buildings, 82 % with a height from the [lidar](../data/other-places.md); ground from 134 to 503 m above the sea. No picture from the street was looked at. Vines stand in 24 of 33 vineyards, in the direction their rows have in the aerial photo.
 
 ## The castle
 

@@ -8,7 +8,7 @@ tracks: [src/towns/stupava.ts, src/world/places/Stupava.ts, src/world/landmarks/
 
 # Stupava
 
-Town of about 13,000 people between Malacky and Bratislava, with the former Croatian village of Mást, joined in 1953 ([Wikipedia](https://en.wikipedia.org/wiki/Stupava,_Slovakia)). Outlines, heights and plots are [measured](../data/other-places.md); **doors, windows, colours of walls and the division of rooms are a guess**, and everybody one meets is invented. No picture from the street was looked at: there was no key for the Google services in the cloud session. In the east the real town climbs to the hills; the ground of the game is flat.
+Town of about 13,000 people between Malacky and Bratislava, with the former Croatian village of Mást, joined in 1953 ([Wikipedia](https://en.wikipedia.org/wiki/Stupava,_Slovakia)). Outlines, heights and plots are [measured](../data/other-places.md); **doors, windows, colours of walls and the division of rooms are a guess**, and everybody one meets is invented. No picture from the street was looked at: there was no key for the Google services in the cloud session. In the east the real town climbs to the hills; the ground of the game is flat. [Hills](../architecture/hills-and-skyline.md) are measured beside houses and estimated between them. Vines stand in three vineyards, in the direction their rows have in the aerial photo.
 
 ## What one can enter or do
 

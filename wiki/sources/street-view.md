@@ -2,12 +2,13 @@
 title: "Source: Google Street View"
 type: source
 summary: "16 stored pictures, 932 camera positions of July 2026, and free-tier-only Street View API validation rules."
-updated: 2026-12-31
-tracks: [references/streetview/manifest.json, references/streetview/dense-manifest.json, scripts/plan_streetview_frames.py, scripts/capture_streetview_frames.mjs, scripts/fetch_dense_gsv_metadata.py, src/ui/StreetView.ts]
+updated: 2027-01-01
+tracks: [references/streetview/manifest.json, references/streetview/dense-manifest.json, scripts/plan_streetview_frames.py, scripts/capture_streetview_frames.mjs, scripts/fetch_dense_gsv_metadata.py, scripts/streetview_check.py, src/ui/StreetView.ts]
 ---
 
 # Source: Google Street View
 
+- [`scripts/streetview_check.py`](../../scripts/streetview_check.py) compares any place at no cost: `streets <id>` asks only the free Metadata API (coverage, dates, cameras beside our streets or inside our houses), `look` fetches one picture to look at and stops by itself at 200 a month. Written 2027-01-01 and tried only against made-up answers: no key could be read in that session, so Stupava, Marianka and Bratislava are still not compared.
 - `references/streetview/manifest.json`: 155 planned views, 16 of them stored in `frames/` (not in git, never shipped).
 - `references/streetview/dense-manifest.json`: 932 camera positions every 15 m with dates, no pictures. Good for checking street lines.
 

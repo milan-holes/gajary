@@ -286,3 +286,7 @@ Three maps with landmarks, rooms and activities, buses 90 and 91, trains between
 ## [2027-01-01] code | Trams, raft and more trains in Bratislava
 
 Lines 1, 3, 4 and 9 run on measured tracks through nine boroughs, with stops after imhd.sk; they can be ridden or driven. The raft in Čunovo is steered, its channel falls evenly. Trains take turns between destinations: Petržalka - Nové Mesto, main station - Nové Mesto, Vinohrady - Vajnory. The sheet of canals and wild water is now cut along the land. Motorways on their own level were looked at and left.
+
+## [2027-01-01] code | Streets through houses, hills of Stupava and Marianka, vines
+
+An audit of all new maps found some 1,500 crossings of lanes with shut walls and trees standing in streets; place_passages.py opens houses, trunks move beside the road. Stupava and Marianka are built on their hills, vines stand in Koliba, Devín, Stupava and Staré Mesto. The ground is drawn in tiles, which halves the triangles of hilly places. streetview_check.py is ready but had no key.
