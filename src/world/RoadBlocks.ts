@@ -56,7 +56,7 @@ export function planRoadBlocks(map: Pick<GajaryMapData, 'roads' | 'meta'>, links
     const yaw = Math.atan2(at[0] - from[0], at[1] - from[1]);
     // Out in the fields a barrier will do, except on the main roads
     const size = within(map.meta.bounds, a[0], a[1]) || /primary|secondary|tertiary/.test(road.type) ? rank(road) : 0;
-    const link = size === 2 ? links.find((l) => Math.hypot(l.x - at[0], l.z - at[1]) < 60) : undefined;
+    const link = size === 2 ? links.find((l) => Math.hypot(l.x - at[0], l.z - at[1]) < (l.within ?? 60)) : undefined;
     if (link) {
       found.push({ link, x: at[0], z: at[1], yaw, width: road.width, size, cars: [], officers: [] });
       continue;

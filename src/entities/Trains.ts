@@ -25,6 +25,7 @@ interface Track {
   stop: number;
   to: string;
   town?: TownId;
+  past: TownId[];
   km: number;
 }
 
@@ -125,7 +126,7 @@ export class Trains {
     const lines: Pt[][] = ways?.[0].via ? ways.map((w) => railPath(rails ?? [], w.via!)) : mainLines(rails ?? []).slice(0, 2).map((l, i) => (i ? [...l].reverse() : l));
     this.tracks = !rings.length ? [] : lines.map((pts, i) => {
       const at = pts.reduce<number[]>((all, p, k) => [...all, k ? all[k - 1] + Math.hypot(p[0] - pts[k - 1][0], p[1] - pts[k - 1][1]) : 0], []);
-      const t: Track = { pts, at, length: at[at.length - 1], stop: 0, to: ways?.[i].to ?? (i ? 'Kúty' : 'Bratislava hl. st.'), town: ways?.[i].town, km: ways?.[i].km ?? 0 };
+      const t: Track = { pts, at, length: at[at.length - 1], stop: 0, to: ways?.[i].to ?? (i ? 'Kúty' : 'Bratislava hl. st.'), town: ways?.[i].town, past: ways?.[i].past ?? [], km: ways?.[i].km ?? 0 };
       let best = Infinity;
       for (let s = 0; s < t.length; s += 2) {
         const p = this.point(t, s), d = Math.hypot(p.x - this.platforms[i].x, p.z - this.platforms[i].z);
@@ -261,7 +262,7 @@ export class Trains {
 
   /** Somebody comes by train from another place: they sit in it as it enters the map. */
   public arrive(from: TownId): boolean {
-    const back = this.tracks.findIndex((t) => t.town === from);
+    const back = this.tracks.findIndex((t) => t.town === from || t.past.includes(from));
     if (back < 0 || this.tracks.length < 2) return false;
     this.on = this.send(1 - back, 'passenger');
     this.on.s = 60;

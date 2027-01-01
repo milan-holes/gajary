@@ -1,0 +1,131 @@
+{
+ "name": "Bratislava – Karlova Ves",
+ "bounds": [
+  8150,
+  32900,
+  11450,
+  36560
+ ],
+ "lines": [
+  {
+   "no": "37",
+   "from": "stare-mesto",
+   "to": "lamac",
+   "boards": [
+    "Záhorská Bystrica",
+    "Most SNP"
+   ],
+   "out": [
+    [
+     11490,
+     35862
+    ],
+    [
+     11264,
+     35234
+    ],
+    [
+     11273,
+     34736
+    ],
+    [
+     11251,
+     34101
+    ],
+    [
+     11261,
+     33540
+    ],
+    [
+     11225,
+     33125
+    ],
+    [
+     10956,
+     32901
+    ]
+   ],
+   "back": [
+    [
+     10920,
+     32885
+    ],
+    [
+     11240,
+     33155
+    ],
+    [
+     11246,
+     33563
+    ],
+    [
+     11221,
+     33968
+    ],
+    [
+     11226,
+     34615
+    ],
+    [
+     11194,
+     35331
+    ],
+    [
+     11285,
+     35726
+    ],
+    [
+     11500,
+     35889
+    ]
+   ]
+  }
+ ],
+ "keep": [
+  62030627,
+  153866332,
+  25298070,
+  79872763
+ ],
+ "unnamed": [
+  "24f7178355",
+  "c693867928",
+  "6e82e5e3aa",
+  "722c111579",
+  "4ed97f5a46"
+ ],
+ "unfenced": [
+  [
+   10515,
+   34352.5,
+   14
+  ]
+ ],
+ "notPlaces": [
+  "gardenium s.r.o. a EXCLUSIVE Garden servis s.r.o.",
+  "Skimex Europe sro",
+  "Bratislava OC Central",
+  "Code Blue Cam Merch",
+  "ant s.r.o.",
+  "Lactovito1",
+  "BILLA Slovensko",
+  "Garage lounge new",
+  "Top Značky"
+ ],
+ "district": "Bratislava",
+ "sure": 0.85,
+ "beyond": [
+  "lamac",
+  "stare-mesto"
+ ],
+ "river": "Dunaj",
+ "steps": true,
+ "noTunnels": [
+  "Tunel Sitina"
+ ],
+ "buildings": {
+  "8000004236": {
+   "kind": "municipal"
+  }
+ }
+}

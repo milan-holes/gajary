@@ -36,12 +36,12 @@ export const stareMesto: Town = {
   clinic: { x: 14211, z: 35134, yaw: 0 }, bench: { x: 13613, z: 35975 },
   hubs: [{ x: 13611, z: 35968 }, { x: 13489, z: 35830 }, { x: 13441, z: 34345 }, { x: 13636, z: 36052 }, { x: 13799, z: 35786 }, { x: 13680, z: 36150 }, { x: 13892, z: 35437 }, { x: 14874, z: 36420 }, { x: 12997, z: 36174 }],
   busy: ['Štefánikova', 'Staromestská', 'Obchodná', 'Špitálska', 'Dostojevského rad', 'Rázusovo nábrežie', 'Račianska', 'Šancová', 'Karadžičova', 'Panenská', 'Palisády', 'Mlynské nivy'], cars: 22, main: 'Štefánikova',
-  links: [{ to: 'petrzalka', x: 13328, z: 36547, km: 0.5 }, { to: 'petrzalka', x: 15073, z: 36547, km: 0.5 }, { to: 'marianka', x: 12586, z: 33812, km: 9 }],
+  links: [{ to: 'petrzalka', x: 13328, z: 36547, km: 0.5 }, { to: 'petrzalka', x: 15073, z: 36547, km: 0.5 }, { to: 'karlova-ves', x: 11300, z: 35747, km: 0.3, within: 15 }, { to: 'karlova-ves', x: 11300, z: 35724, km: 0.3, within: 15 }, { to: 'karlova-ves', x: 12586, z: 33812, km: 1.5 }],
   // Tracks with a platform each that do not cross on the map, the one to Malacky on the right; which ones the real trains take is a guess
   rail: {
     station: 'Bratislava hl. st.',
     ways: [
-      { to: 'Malacky', town: 'malacky', km: 35, platform: [13482, 34241], via: [[14285.6, 33740], [13440.6, 34218.8], [12479.6, 33740]] },
+      { to: 'Malacky', town: 'malacky', past: ['lamac'], km: 35, platform: [13482, 34241], via: [[14285.6, 33740], [13440.6, 34218.8], [12479.6, 33740]] },
       { to: 'Trnava', platform: [13469, 34261], via: [[12350, 33740], [13495.9, 34282.7], [14304.1, 33740]] },
     ],
   },

@@ -87,7 +87,7 @@ describe('from city to city', () => {
   it('the list has every place once, and the boroughs of Bratislava together', () => {
     const all = groups();
     expect(all.flatMap((g) => g.towns.map((t) => t.id)).sort()).toEqual(Object.keys(TOWNS).sort());
-    expect(all.find((g) => g.city === 'Bratislava')!.towns.map((t) => t.id)).toEqual(['stare-mesto', 'petrzalka']);
+    expect(all.find((g) => g.city === 'Bratislava')!.towns.map((t) => t.id)).toEqual(['zahorska-bystrica', 'lamac', 'karlova-ves', 'stare-mesto', 'petrzalka']);
     for (const t of Object.values(TOWNS)) for (const o of Object.values(TOWNS)) if (t !== o) expect(distance(t.id, o.id), `${t.id} → ${o.id}`).toBeGreaterThan(0);
   });
 
@@ -98,8 +98,8 @@ describe('from city to city', () => {
     expect(unpack('stare-mesto', store)).toEqual(trip);
   });
 
-  it('trains link Malacky and the main station, in both directions', async () => {
-    for (const [id, other] of [['malacky', 'stare-mesto'], ['stare-mesto', 'malacky']] as [TownId, TownId][]) {
+  it('trains link Malacky and the main station, in both directions, and Lamač with both', async () => {
+    for (const [id, other, km] of [['malacky', 'stare-mesto', 35], ['stare-mesto', 'malacky', 35], ['lamac', 'malacky', 28], ['lamac', 'stare-mesto', 8]] as [TownId, TownId, number][]) {
       const w = await place(id), away: string[] = [], t = new Trains(w, { hit: nothing, horn: nothing, clack: nothing, chime: nothing, edge: nothing, away: (to, km) => away.push(`${to} ${km}`) });
       expect(t.tracks).toHaveLength(2);
       for (const k of t.tracks) {
@@ -110,6 +110,8 @@ describe('from city to city', () => {
           expect(Math.cos(turn), `${id} → ${k.to} at ${b.join(',')}`).toBeGreaterThan(0.6);
         }
       }
+      // Whoever boarded at the stop between the two comes in on the same line
+      if (id !== 'lamac') expect(new Trains(w, { hit: nothing, horn: nothing, clack: nothing, chime: nothing, edge: nothing, away: nothing }).arrive('lamac')).toBe(true);
       expect(t.arrive(other)).toBe(true);
       const far = { x: 0, y: 0, z: 0 }, wait = (until: () => boolean) => { let n = 0; while (!until() && n++ < 6000) t.update(0.1, far, false); return n < 6000; };
       expect(wait(() => t.on!.wait > 0)).toBe(true);
@@ -122,7 +124,7 @@ describe('from city to city', () => {
       expect(door, id).toBeDefined();
       expect(t.enter(door.x, door.z)).not.toBeNull();
       expect(wait(() => away.length > 0)).toBe(true);
-      expect(away[0]).toBe(`${other} 35`);
+      expect(away[0]).toBe(`${other} ${km}`);
     }
-  }, 90000);
+  }, 120000);
 });

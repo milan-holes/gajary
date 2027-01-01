@@ -1,17 +1,20 @@
 import { tr } from '../i18n';
 import { gajary } from './gajary';
 import { jakubov } from './jakubov';
+import { karlovaVes } from './karlova-ves';
 import { kostoliste } from './kostoliste';
+import { lamac } from './lamac';
 import { malacky } from './malacky';
 import { marianka } from './marianka';
 import { stupava } from './stupava';
 import { petrzalka } from './petrzalka';
 import { stareMesto } from './stare-mesto';
+import { zahorskaBystrica } from './zahorska-bystrica';
 import type { Town, TownId } from './Town';
 
 export type { Link, Town, TownId, TravelPlace } from './Town';
 
-export const TOWNS: Record<TownId, Town> = { gajary, kostoliste, jakubov, malacky, stupava, marianka, 'stare-mesto': stareMesto, petrzalka };
+export const TOWNS: Record<TownId, Town> = { gajary, kostoliste, jakubov, malacky, stupava, marianka, 'zahorska-bystrica': zahorskaBystrica, lamac, 'karlova-ves': karlovaVes, 'stare-mesto': stareMesto, petrzalka };
 
 /** The place a map belongs to; the map of Gajary is older than all this and names none. */
 export const townOf = (meta: { place?: string }): Town => TOWNS[meta.place as TownId] ?? gajary;

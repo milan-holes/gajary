@@ -33,7 +33,7 @@ export const marianka: Town = {
   clinic: { x: 9858, z: 24153, yaw: 0 }, bench: { x: 10206, z: 24208 },
   hubs: [{ x: 10207, z: 24212 }, { x: 10363, z: 24332 }, { x: 10705, z: 24391 }, { x: 10237, z: 24250 }, { x: 8139, z: 24862 }],
   busy: ['Stupavská', 'Školská', 'Bratislavská', 'Karpatská', 'Záhumenská', 'Budovateľská'], cars: 10, main: 'Bratislavská',
-  links: [{ to: 'stupava', x: 7856, z: 23500, km: 1 }, { to: 'stare-mesto', x: 8205, z: 25000, km: 9 }],
+  links: [{ to: 'stupava', x: 7856, z: 23500, km: 1 }, { to: 'zahorska-bystrica', x: 8205, z: 25000, km: 0.5 }],
   zones: [{ id: 'slovnaft', kind: 'fuel', name: 'Slovnaft — natankovať (€20, opraví aj auto)', en: 'Slovnaft — fill up (€20, mends the car too)', x: 8181.5, z: 24613 }],
   pitch: { x: 10609.6, z: 24139, yaw: -0.33, halfLength: 42, halfWidth: 27, shelters: [[10577.8, 24140.8, 4.4], [10585.6, 24118, 4.4]] },
   places: MARIANKA,

@@ -1,0 +1,131 @@
+{
+ "name": "Bratislava – Lamač a Dúbravka",
+ "bounds": [
+  7000,
+  28600,
+  10900,
+  32900
+ ],
+ "lines": [
+  {
+   "no": "37",
+   "from": "karlova-ves",
+   "to": "zahorska-bystrica",
+   "boards": [
+    "Záhorská Bystrica",
+    "Most SNP"
+   ],
+   "out": [
+    [
+     10956,
+     32901
+    ],
+    [
+     10479,
+     32321
+    ],
+    [
+     9914,
+     31829
+    ],
+    [
+     9250,
+     31327
+    ],
+    [
+     9152,
+     30935
+    ],
+    [
+     9064,
+     30342
+    ],
+    [
+     8926,
+     29772
+    ],
+    [
+     8599,
+     28600
+    ]
+   ],
+   "back": [
+    [
+     8599,
+     28600
+    ],
+    [
+     8891,
+     29744
+    ],
+    [
+     9042,
+     30431
+    ],
+    [
+     9116,
+     30824
+    ],
+    [
+     9226,
+     31335
+    ],
+    [
+     9844,
+     31821
+    ],
+    [
+     10461,
+     32308
+    ],
+    [
+     10949,
+     32910
+    ]
+   ]
+  }
+ ],
+ "keep": [
+  34371782,
+  69028379,
+  149465137,
+  61818039,
+  25340244,
+  27559733,
+  69026419
+ ],
+ "unnamed": [
+  "57c8257379",
+  "4c2cf5e04e",
+  "00a3f3d450",
+  "cdd9e2a6c1"
+ ],
+ "unfenced": [
+  [
+   9003,
+   31813,
+   6
+  ]
+ ],
+ "notPlaces": [
+  "BRATISLAVA SC BORY",
+  "Nemocnica Kramare",
+  "Vojenska Nemocnica",
+  "Stavebné práce KOVOSTAV",
+  "BOOOM - Fitness app & AI Coach",
+  "Bratislava - Dúbravka II.",
+  "Bratislava - ul. Schneidera - Trnavského",
+  "Group M Slovensko a. s.",
+  "MaH, s.r.o.",
+  "Julius Meinl",
+  "Starbucks Slovensko",
+  "JYSK Slovensko",
+  "Lekaren"
+ ],
+ "district": "Bratislava",
+ "sure": 0.85,
+ "beyond": [
+  "zahorska-bystrica",
+  "karlova-ves"
+ ]
+}

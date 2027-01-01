@@ -43,7 +43,7 @@ export const malacky: Town = {
   streets: {}, plain: PAVED,
   links: [{ to: 'kostoliste', x: 5540, z: 2506, km: 1 }, { to: 'stupava', x: 7070, z: 5380, km: 14 }],
   // 35 km are estimated from the map
-  rail: { ways: [{ to: 'Bratislava hl. st.', town: 'stare-mesto', km: 35 }, { to: 'Kúty' }] },
+  rail: { ways: [{ to: 'Bratislava hl. st.', town: 'stare-mesto', past: ['lamac'], km: 35 }, { to: 'Kúty' }] },
   // Mapped as a bridge; the height is what trains under wires need, not measured
   flyovers: [{ road: 727695423, height: 6.7 }],
   zones: [

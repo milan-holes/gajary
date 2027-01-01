@@ -5,7 +5,7 @@ import type { TownPlaces } from '../world/places/Rooms';
 import type { GroundPlan } from '../world/Stadium';
 import type { Landmark } from '../world/landmarks/Landmark';
 
-export type TownId = 'gajary' | 'kostoliste' | 'jakubov' | 'malacky' | 'stupava' | 'marianka' | 'stare-mesto' | 'petrzalka';
+export type TownId = 'gajary' | 'kostoliste' | 'jakubov' | 'malacky' | 'stupava' | 'marianka' | 'zahorska-bystrica' | 'lamac' | 'karlova-ves' | 'stare-mesto' | 'petrzalka';
 
 /** Places the player can start at or jump to. Each lies on free ground outside every wall; tests check that. */
 export interface TravelPlace {
@@ -34,6 +34,8 @@ export interface Link {
   z: number;
   /** Kilometres that lie between the two maps, for the board beside the road and the clock. */
   km: number;
+  /** Metres around the point in which a road that leaves the map counts as this one, 60 if not given: less where other streets leave close by. */
+  within?: number;
 }
 
 /** Where trains go: first the track that leads west or south, then the other one. */
@@ -45,6 +47,8 @@ export interface RailPlan {
     /** Place one comes to on this train, and how far it is; without one the train brings its passenger back. */
     town?: TownId;
     km?: number;
+    /** Stations on the way there: whoever boarded at one of them comes in on this line too. */
+    past?: TownId[];
     /** Points the train passes, in its direction; without them it takes the main line. */
     via?: [number, number][];
     /** Where its platform is, if it is not the first of the map, which both use. */

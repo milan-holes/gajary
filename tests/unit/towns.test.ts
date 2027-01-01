@@ -15,9 +15,9 @@ const nothing = () => undefined;
 describe('places of the game', () => {
   it('every road that leads on leads back', () => {
     for (const t of Object.values(TOWNS)) for (const l of t.links) {
-      const back = TOWNS[l.to].links.find((q) => q.to === t.id);
-      expect(back, `${l.to} → ${t.id}`).toBeDefined();
-      expect(back!.km).toBe(l.km);
+      // Two boroughs may be joined by roads of different length
+      const back = TOWNS[l.to].links.filter((q) => q.to === t.id).map((q) => q.km);
+      expect(back, `${l.to} → ${t.id}`).toContain(l.km);
     }
     expect(distance('gajary', 'malacky')).toBeGreaterThan(5);
     expect(distance('gajary', 'gajary')).toBe(0);
