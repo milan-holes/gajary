@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { GajaryMapData, RoadData } from '../types';
 import type { TextureBundle } from '../textures';
-import { closestOnSegment, pointInPolygon, type MapIndex } from './Footprint';
+import { closestOnSegment, inAny, type MapIndex } from './Footprint';
 import type { AddWall } from './Fences';
 import { SegmentGrid, buildPlotFences, planPlotFences } from './PlotFences';
 import type { StreetProfile, Town } from '../towns/Town';
@@ -70,7 +70,7 @@ export function buildPhase1StreetDetails(
   const surfaces = mapData.surfaces ?? [];
   const gardens = (mapData.barriers ?? []).filter((b) => b.kind === 'hedge' && b.pts.length > 3 && b.pts[0].join() === b.pts[b.pts.length - 1].join());
   /** Ground a photo shows as open: no generated sidewalk, fence or pole there. */
-  const paved = (x: number, z: number): boolean => surfaces.some((s) => pointInPolygon(x, z, s.pts)) || gardens.some((g) => pointInPolygon(x, z, g.pts));
+  const paved = inAny([...surfaces, ...gardens].map((s) => s.pts));
 
   /** Plot boundaries along the streets: private ground begins there. */
   const fronts = new SegmentGrid((mapData.plotFences ?? []).filter((f) => f.front).map((f) => f.pts));

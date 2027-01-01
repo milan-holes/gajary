@@ -426,6 +426,9 @@ function policeText(): THREE.CanvasTexture {
 /** Metres from the middle of the street to the middle of the lane of a car. */
 const laneOf = (r: RoadData): number => Math.min(1.6, r.width / 4);
 
+/** Parked cars, motorbikes and bicycles at most in one place. */
+const PARKED = 1500;
+
 export class VehicleSystem {
   public readonly group = new THREE.Group();
   public readonly vehicles: Vehicle[] = [];
@@ -517,7 +520,9 @@ export class VehicleSystem {
   }
 
   private spawnInitialVillageFleet(): void {
-    const plan = planParkedFleet(this.world), taken = new Set<ParkedSpot>();
+    const all = planParkedFleet(this.world), taken = new Set<ParkedSpot>();
+    // The car parks of a borough have room for thousands: every so many-th place stays empty, each car costs memory and time
+    const plan = all.length > PARKED ? all.filter((_, i) => (i * PARKED) % all.length < PARKED) : all;
     if (this.world.town.home) this.spawnHome(plan, taken);
 
     // Boats on the river, and the cars of the motor club beside its track
@@ -1343,6 +1348,7 @@ export class VehicleSystem {
     let best: Vehicle | null = null;
     let bestD = maxDist * maxDist;
     for (const v of this.vehicles) {
+      if (Math.abs(v.x - x) > 25 || Math.abs(v.z - z) > 25) continue;
       // Measured from the bodywork, so a bicycle beside a car can still be picked
       const away = Math.hypot(v.x - x, v.z - z), d = Math.max(0, away - v.spec.length * 0.35) ** 2 + away * 0.001;
       // Other players and rivals in a race keep their seats

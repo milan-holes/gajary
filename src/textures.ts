@@ -47,7 +47,7 @@ export interface TextureBundle {
   fenceConcrete: THREE.CanvasTexture;
   fenceWood: THREE.CanvasTexture;
   fenceCorrugated: THREE.CanvasTexture;
-  createSignTexture: (title: string, subtitle: string, bg: string, fg: string, border?: string) => THREE.CanvasTexture;
+  createSignTexture: (title: string, subtitle: string, bg: string, fg: string, border?: string, size?: number) => THREE.CanvasTexture;
   createPlateTexture: (code: string) => THREE.CanvasTexture;
 }
 
@@ -458,9 +458,11 @@ export function createTextureBundle(): TextureBundle {
     subtitle: string,
     bg: string,
     fg: string,
-    border = '#ffffff'
+    border = '#ffffff',
+    size = 1
   ): THREE.CanvasTexture => {
-    const [c, ctx] = makeCanvas(512, 144);
+    const [c, ctx] = makeCanvas(512 * size, 144 * size);
+    ctx.scale(size, size);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 512, 144);
     ctx.strokeStyle = border;

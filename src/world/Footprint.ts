@@ -61,6 +61,16 @@ export class MeshBucket {
     this.iCap = next;
   }
 
+  /** Corners so far, for `seat`. */
+  get count(): number {
+    return this.verts;
+  }
+
+  /** Raise everything added since there were `from` corners, each by what its place asks for. */
+  seat(from: number, by: (x: number, z: number) => number): void {
+    for (let i = from * 3; i < this.verts * 3; i += 3) this.pos[i + 1] += by(this.pos[i], this.pos[i + 2]);
+  }
+
   tri(a: number[], b: number[], c: number[], uvs: number[], color: THREE.Color): void {
     const ax = a[0], ay = a[1], az = a[2];
     const bx = b[0], by = b[1], bz = b[2];
@@ -192,6 +202,20 @@ export class MeshBucket {
   }
 }
 
+/** Whether a point lies in any of these outlines; asks only those near it. */
+export function inAny(outlines: readonly [number, number][][]): (x: number, z: number) => boolean {
+  const C = 32, cells = new Map<number, [number, number][][]>();
+  for (const pts of outlines) {
+    const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
+    for (let i = Math.floor(Math.min(...xs) / C); i <= Math.floor(Math.max(...xs) / C); i++) for (let j = Math.floor(Math.min(...zs) / C); j <= Math.floor(Math.max(...zs) / C); j++) {
+      const k = cellKey(i, j), list = cells.get(k);
+      if (list) list.push(pts);
+      else cells.set(k, [pts]);
+    }
+  }
+  return (x, z) => cells.get(cellKey(Math.floor(x / C), Math.floor(z / C)))?.some((pts) => pointInPolygon(x, z, pts)) ?? false;
+}
+
 export function pointInPolygon(x: number, z: number, pts: Pt[]): boolean {
   let inside = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
@@ -211,21 +235,24 @@ export function closestOnSegment(x: number, z: number, a: Pt, b: Pt): { x: numbe
   return { x: px, z: pz, d: Math.sqrt((x - px) * (x - px) + (z - pz) * (z - pz)) };
 }
 
+/** One number for a cell: these are looked up millions of times while a city is built. */
+const cellKey = (i: number, j: number): number => (i + 32768) * 65536 + j + 32768;
+
 /** Uniform-grid lookup over road segments and building outlines. */
 export class MapIndex {
   private static readonly CELL = 40;
-  private roads = new Map<string, { r: RoadData; a: Pt; b: Pt }[]>();
-  private fences = new Map<string, { a: Pt; b: Pt }[]>();
-  private blds = new Map<string, { b: BuildingData; x0: number; x1: number; z0: number; z1: number }[]>();
+  private roads = new Map<number, { r: RoadData; a: Pt; b: Pt }[]>();
+  private fences = new Map<number, { a: Pt; b: Pt }[]>();
+  private blds = new Map<number, { b: BuildingData; x0: number; x1: number; z0: number; z1: number }[]>();
 
   constructor(map: GajaryMapData) {
-    const add = <T>(m: Map<string, T[]>, pts: Pt[], item: T) => {
+    const add = <T>(m: Map<number, T[]>, pts: Pt[], item: T) => {
       const xs = pts.map((p) => p[0]);
       const zs = pts.map((p) => p[1]);
       const C = MapIndex.CELL;
       for (let gx = Math.floor(Math.min(...xs) / C); gx <= Math.floor(Math.max(...xs) / C); gx++) {
         for (let gz = Math.floor(Math.min(...zs) / C); gz <= Math.floor(Math.max(...zs) / C); gz++) {
-          const k = `${gx},${gz}`;
+          const k = cellKey(gx, gz);
           const list = m.get(k);
           if (list) list.push(item);
           else m.set(k, [item]);
@@ -245,12 +272,12 @@ export class MapIndex {
     for (const f of [...(map.barriers ?? []), ...(map.plotFences ?? [])]) for (let i = 0; i < f.pts.length - 1; i++) add(this.fences, [f.pts[i], f.pts[i + 1]], { a: f.pts[i], b: f.pts[i + 1] });
   }
 
-  private *around<T>(m: Map<string, T[]>, x: number, z: number, radius: number): Generator<T> {
+  private *around<T>(m: Map<number, T[]>, x: number, z: number, radius: number): Generator<T> {
     const C = MapIndex.CELL;
     const seen = new Set<T>();
     for (let gx = Math.floor((x - radius) / C); gx <= Math.floor((x + radius) / C); gx++) {
       for (let gz = Math.floor((z - radius) / C); gz <= Math.floor((z + radius) / C); gz++) {
-        for (const it of m.get(`${gx},${gz}`) ?? []) {
+        for (const it of m.get(cellKey(gx, gz)) ?? []) {
           if (seen.has(it)) continue;
           seen.add(it);
           yield it;
@@ -298,7 +325,7 @@ export class MapIndex {
   /** Building covering a point, or lying within `margin` (at most 1 m) of it. */
   buildingAt(x: number, z: number, margin = 0): BuildingData | null {
     const C = MapIndex.CELL;
-    for (const e of this.blds.get(`${Math.floor(x / C)},${Math.floor(z / C)}`) ?? []) {
+    for (const e of this.blds.get(cellKey(Math.floor(x / C), Math.floor(z / C))) ?? []) {
       if (x < e.x0 - margin || x > e.x1 + margin || z < e.z0 - margin || z > e.z1 + margin) continue;
       const pts = e.b.pts;
       if (pointInPolygon(x, z, pts)) return e.b;
