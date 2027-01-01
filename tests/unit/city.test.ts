@@ -88,7 +88,7 @@ describe('from city to city', () => {
   it('the list has every place once, and the boroughs of Bratislava together', () => {
     const all = groups();
     expect(all.flatMap((g) => g.towns.map((t) => t.id)).sort()).toEqual(Object.keys(TOWNS).sort());
-    expect(all.find((g) => g.city === 'Bratislava')!.towns.map((t) => t.id)).toEqual(['zahorska-bystrica', 'lamac', 'devinska-nova-ves', 'devin', 'karlova-ves', 'koliba', 'nove-mesto', 'ruzinov', 'trnavka', 'raca', 'vajnory', 'stare-mesto', 'petrzalka']);
+    expect(all.find((g) => g.city === 'Bratislava')!.towns.map((t) => t.id)).toEqual(['zahorska-bystrica', 'lamac', 'devinska-nova-ves', 'devin', 'karlova-ves', 'koliba', 'nove-mesto', 'ruzinov', 'trnavka', 'raca', 'vajnory', 'vrakuna', 'podunajske-biskupice', 'stare-mesto', 'petrzalka']);
     for (const t of Object.values(TOWNS)) for (const o of Object.values(TOWNS)) if (t !== o) expect(distance(t.id, o.id), `${t.id} → ${o.id}`).toBeGreaterThan(0);
   });
 
@@ -100,7 +100,7 @@ describe('from city to city', () => {
   });
 
   it('trains link Malacky and the main station, in both directions, Lamač with both, and the two halves of Nové Mesto with the main station', async () => {
-    for (const [id, other, km] of [['malacky', 'stare-mesto', 35], ['stare-mesto', 'malacky', 35], ['lamac', 'malacky', 28], ['koliba', 'raca', 5], ['raca', 'stare-mesto', 10], ['devinska-nova-ves', 'malacky', 23], ['devinska-nova-ves', 'stare-mesto', 13], ['lamac', 'stare-mesto', 8], ['stare-mesto', 'koliba', 5], ['koliba', 'stare-mesto', 5], ['nove-mesto', 'stare-mesto', 7]] as [TownId, TownId, number][]) {
+    for (const [id, other, km] of [['malacky', 'stare-mesto', 35], ['stare-mesto', 'malacky', 35], ['lamac', 'malacky', 28], ['koliba', 'raca', 5], ['raca', 'stare-mesto', 10], ['devinska-nova-ves', 'malacky', 23], ['devinska-nova-ves', 'stare-mesto', 13], ['lamac', 'stare-mesto', 8], ['stare-mesto', 'koliba', 5], ['koliba', 'stare-mesto', 5], ['nove-mesto', 'stare-mesto', 7], ['nove-mesto', 'vrakuna', 6], ['vrakuna', 'stare-mesto', 13], ['vrakuna', 'podunajske-biskupice', 2], ['podunajske-biskupice', 'stare-mesto', 15]] as [TownId, TownId, number][]) {
       const w = await place(id), away: string[] = [], t = new Trains(w, { hit: nothing, horn: nothing, clack: nothing, chime: nothing, edge: nothing, away: (to, km) => away.push(`${to} ${km}`) });
       expect(t.tracks).toHaveLength(2);
       for (const k of t.tracks) {
@@ -130,6 +130,20 @@ describe('from city to city', () => {
   }, 120000);
 });
 
+describe('the single track to Dunajská Streda', () => {
+  it('never has two trains on it at a time', async () => {
+    const host = { hit: nothing, horn: nothing, clack: nothing, chime: nothing, edge: nothing, away: nothing }, t = new Trains(await place('vrakuna'), host), far = { x: 0, y: 0, z: 0 }, ways = new Set<number>();
+    expect(t.single).toBe(true);
+    for (let i = 0; i < 9000; i++) {
+      t.update(0.1, far, false);
+      expect(t.list.length).toBeLessThan(2);
+      t.list.forEach((q) => ways.add(q.track));
+    }
+    expect([...ways].sort()).toEqual([0, 1]);
+    expect(new Trains(await place('nove-mesto'), host).single).toBe(false);
+  }, 60000);
+});
+
 describe('towers and what stands at their feet', () => {
   const LOW: [TownId, string, number, number][] = [
     // The deck of the exhibition grounds beside its tower, malls and terraces under blocks: each used to be as high as the tower it touches
@@ -151,7 +165,7 @@ describe('towers and what stands at their feet', () => {
   }, 60000);
 
   it('nothing as broad as a shopping centre is as high as a tower', async () => {
-    for (const id of ['stare-mesto', 'petrzalka', 'karlova-ves', 'koliba', 'nove-mesto', 'lamac', 'ruzinov', 'trnavka', 'raca', 'vajnory', 'devin', 'devinska-nova-ves'] as TownId[]) {
+    for (const id of ['stare-mesto', 'petrzalka', 'karlova-ves', 'koliba', 'nove-mesto', 'lamac', 'ruzinov', 'trnavka', 'raca', 'vajnory', 'vrakuna', 'podunajske-biskupice', 'devin', 'devinska-nova-ves'] as TownId[]) {
       const wrong = (await place(id)).mapData.buildings.filter((b) => b.area > 5000 && b.h > 45 && !(b.id in TOWNS[id].landmarks));
       expect(wrong.map((b) => b.id), id).toEqual([]);
     }

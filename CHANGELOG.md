@@ -147,6 +147,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - New borough Devínska Nová Ves: a station with trains to Malacky and the main station, the Freedom cycle bridge, Sandberg with its shark teeth, the Croatian museum, two pubs and the car works. Line 29 runs by way of Devín.
 - New borough Rača: vineyards in rows that run as they really do, the vintage feast in the amphitheatre, the brewery U Ábela, a restaurant called Hell, the German culture house and the railway museum with its turntable and steam engines. Trains run from Rača to the main station.
 - New borough Vajnory: the folk house with its open hearth and painted ornament, goose with lokše, trampolines at Hangair, kites on the old airfield and a brass band under the lime trees.
+- Bratislava has two more boroughs: Vrakuňa with its forest park, lookout tower, hanging bridge and the weir on the Little Danube, and Podunajské Biskupice with the Museum of Trade, its brewery and a goulash contest on Trinity Square.
+- The train to Dunajská Streda runs from Nové Mesto through Vrakuňa to Podunajské Biskupice, and bus 67 goes from Trnávka all the way to Ovčiarska.
 
 ### Fixed and improved
 

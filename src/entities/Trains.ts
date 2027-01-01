@@ -106,6 +106,8 @@ export class Trains {
   public readonly group = new THREE.Group();
   public readonly tracks: Track[];
   public readonly list: Train[] = [];
+  /** Both ways use the same rails for a stretch: then only one train at a time is under way. */
+  public readonly single: boolean;
   /** The one the player sits in. */
   public on: Train | null = null;
   /** Where the player's body is, in the coordinates of the car. */
@@ -134,6 +136,8 @@ export class Trains {
       }
       return t;
     });
+    const [one, other] = this.tracks;
+    this.single = one !== undefined && other !== undefined && one.pts.filter(([x, z]) => other.pts.some(([u, v]) => Math.hypot(u - x, v - z) < 1)).length > 5;
     this.due = this.tracks.map((_, i) => ({ left: 3 + i * 25, kind: 'passenger' }));
     this.edge = b;
     this.group.visible = this.tracks.length > 0;
@@ -199,13 +203,13 @@ export class Trains {
     if (!this.tracks.length) return;
     this.struck = Math.max(0, this.struck - dt);
     this.due.forEach((d, i) => {
-      if (this.list.some((t) => t.track === i)) return;
+      if (this.list.some((t) => this.single || t.track === i)) return;
       d.left -= dt;
       if (d.left > 0) return;
       this.send(i, d.kind);
-      // Every third train carries goods
+      // Every third train carries goods; where there is one track for both ways the wait would be too long
       this.made++;
-      this.due[i] = { left: PAUSE[0] + ((this.made * 17) % (PAUSE[1] - PAUSE[0])), kind: this.made % 3 === 2 ? 'freight' : 'passenger' };
+      this.due[i] = { left: PAUSE[0] + ((this.made * 17) % (PAUSE[1] - PAUSE[0])), kind: this.made % 3 === 2 && !this.single ? 'freight' : 'passenger' };
     });
     for (const t of [...this.list]) {
       const track = this.tracks[t.track], stops = t.kind === 'passenger' && t.wait === -1, left = track.stop - t.s;
@@ -267,6 +271,8 @@ export class Trains {
     this.on = this.send(1 - back, 'passenger');
     this.on.s = 60;
     this.pose(this.on);
+    // On a single track the next one goes the other way
+    if (this.single) this.due[1 - back].left = PAUSE[1];
     return true;
   }
 
@@ -300,7 +306,9 @@ export class Trains {
     const all = this.tracks.map((t, i) => {
       const now = this.list.find((q) => q.track === i), way = (s: number) => Math.max(0, (t.stop - s) / FAST) + 9;
       const seconds = now?.kind === 'passenger' && now.wait === -1 ? way(now.s) : (now ? (t.length - now.s) / FAST : 0) + this.due[i].left + way(0) + (this.due[i].kind === 'freight' ? t.length / SLOW + 40 : 0);
-      return { to: t.to, seconds };
+      // On a single track the one coming the other way has to be gone first
+      const against = this.single && !now ? this.list[0] : undefined;
+      return { to: t.to, seconds: seconds + (against ? (this.tracks[against.track].length - against.s) / FAST : 0) };
     });
     return all.sort((a, b) => a.seconds - b.seconds)[0] ?? null;
   }

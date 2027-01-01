@@ -722,6 +722,7 @@ export class GajaryWorld {
     this.ponds = ponds;
     const water = [waterSheet(this.lakes.waters.filter((a) => !this.lakes.still(a)), WATER_LEVEL)];
     for (const w of this.mapData.waterways) {
+      if (this.lakes.broadly(w)) continue;
       const ribbon = this.buildRibbonGeometry(w.pts, 3.2, 0.08);
       const bank = this.buildRibbonGeometry(w.pts, 5.4, 0.05);
       if (!ribbon || !bank) continue;

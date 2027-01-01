@@ -201,31 +201,49 @@ export function buildRailway(map: GajaryMapData, name: string, addWall: AddWall,
   return out;
 }
 
+/** Four corners with the long side first. */
+type Ring = Pt[];
+const mid = (p: Pt, q: Pt): Pt => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+
+/** What the rails leave of a platform `half` metres wide to each side of the line from `m` to `n`, over this share of its length. */
+function between(lines: Pt[][], m: Pt, n: Pt, half: number, from = 0, to = 1): { left: number; right: number; at: (p: Pt, o: number) => Pt } {
+  const l = Math.hypot(n[0] - m[0], n[1] - m[1]), nx = (n[1] - m[1]) / l, nz = -(n[0] - m[0]) / l;
+  let left = half, right = half;
+  for (let t = from; t <= to; t += 0.05) {
+    const x = m[0] + (n[0] - m[0]) * t, z = m[1] + (n[1] - m[1]) * t;
+    for (const line of lines) for (let i = 1; i < line.length; i++) {
+      const q = closestOnSegment(x, z, line[i - 1], line[i]);
+      if (q.d > 9) continue;
+      const o = (q.x - x) * nx + (q.z - z) * nz;
+      if (o > 0) left = Math.min(left, o - 1.6);
+      else right = Math.min(right, -o - 1.6);
+    }
+  }
+  return { left, right, at: (p, o) => [p[0] + nx * o, p[1] + nz * o] };
+}
+
 /**
  * The platforms of the map as four corners with the long side first, cut back to where no train passes. Those between
  * two tracks are left with little more than a metre, as the low platforms of old stations are.
  */
-export function trimmed(map: Pick<GajaryMapData, 'rails' | 'railPlatforms'>): Pt[][] {
-  const found: Pt[][] = [], lines = (map.rails ?? []).map((r) => r.pts);
+export function trimmed(map: Pick<GajaryMapData, 'rails' | 'railPlatforms'>): Ring[] {
+  const found: Ring[] = [], askew: [Pt, Pt, number][] = [], lines = (map.rails ?? []).map((r) => r.pts);
+  const add = (m: Pt, n: Pt, half: number): boolean => {
+    const { left, right, at } = between(lines, m, n, half);
+    if (left + right < 1.2) return false;
+    const ring = [at(m, left), at(n, left), at(n, -right), at(m, -right)], centre = mid(ring[0], ring[2]);
+    if (!found.some((f) => Math.hypot(mid(f[0], f[2])[0] - centre[0], mid(f[0], f[2])[1] - centre[1]) < 2)) found.push(ring);
+    return true;
+  };
   for (const raw of map.railPlatforms ?? []) {
     const first = Math.hypot(raw[1][0] - raw[0][0], raw[1][1] - raw[0][1]) > Math.hypot(raw[2][0] - raw[1][0], raw[2][1] - raw[1][1]), [a, b, c, d] = first ? raw : [...raw.slice(1), raw[0]];
-    const mid = (p: Pt, q: Pt): Pt => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], [m, n] = [mid(a, d), mid(b, c)], l = Math.hypot(n[0] - m[0], n[1] - m[1]), nx = (n[1] - m[1]) / l, nz = -(n[0] - m[0]) / l;
-    // Free room to either side of the middle line, over its whole length
-    let left = Math.hypot(a[0] - d[0], a[1] - d[1]) / 2, right = left;
-    for (let t = 0; t <= 1; t += 0.05) {
-      const x = m[0] + (n[0] - m[0]) * t, z = m[1] + (n[1] - m[1]) * t;
-      for (const line of lines) for (let i = 1; i < line.length; i++) {
-        const q = closestOnSegment(x, z, line[i - 1], line[i]);
-        if (q.d > 9) continue;
-        const o = (q.x - x) * nx + (q.z - z) * nz;
-        if (o > 0) left = Math.min(left, o - 1.6);
-        else right = Math.min(right, -o - 1.6);
-      }
-    }
-    if (left + right < 1.2) continue;
-    const at = (p: Pt, o: number): Pt => [p[0] + nx * o, p[1] + nz * o], ring = [at(m, left), at(n, left), at(n, -right), at(m, -right)], centre = mid(ring[0], ring[2]);
-    if (found.some((f) => Math.hypot(mid(f[0], f[2])[0] - centre[0], mid(f[0], f[2])[1] - centre[1]) < 2)) continue;
-    found.push(ring);
+    const [m, n] = [mid(a, d), mid(b, c)], half = Math.hypot(a[0] - d[0], a[1] - d[1]) / 2;
+    if (!add(m, n, half)) askew.push([m, n, half]);
+  }
+  // Mapped a little askew between its tracks: laid parallel to them, in the middle of what is free at either end
+  for (const [m, n, half] of askew) {
+    const [p, q] = [between(lines, m, n, half * 2, 0, 0.1), between(lines, m, n, half * 2, 0.9, 1)];
+    add(p.at(m, (p.left - p.right) / 2), q.at(n, (q.left - q.right) / 2), half);
   }
   return found;
 }

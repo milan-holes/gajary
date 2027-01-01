@@ -252,11 +252,16 @@ describe('the game', () => {
       const rob = (police: boolean) => {
         const v = g.vehicleSystem.vehicles.find((q) => q.aiRoad && !q.parked && !q.ridden && q.spec.kind === (police ? 'police' : 'octavia') && !q.isPlayer)!;
         g.wantedLevel = 0;
-        // On the side of the passenger, with nothing else to get into
-        for (const o of g.vehicleSystem.vehicles) if (o !== v && Math.hypot(o.x - v.x, o.z - v.z) < 9) o.x += 40;
-        Object.assign(s, { x: v.x - Math.cos(v.yaw) * 1.8, z: v.z + Math.sin(v.yaw) * 1.8, y: 0 });
-        window.pass(0.05);
-        const hint = document.getElementById('interaction-prompt')!.textContent, from = { x: v.x, z: v.z }, before = new Set(g.playerPeds.others.filter((p) => p.knockedDown > 0));
+        // On the side of the passenger, with nothing else to get into; past the weeds by the road, which take the same key
+        let hint: string | null = '';
+        for (let i = 0; i < 20 && !/vodiča/i.test(hint ?? ''); i++) {
+          if (i) window.pass(0.5);
+          for (const o of g.vehicleSystem.vehicles) if (o !== v && Math.hypot(o.x - v.x, o.z - v.z) < 9) o.x += 40;
+          Object.assign(s, { x: v.x - Math.cos(v.yaw) * 1.8, z: v.z + Math.sin(v.yaw) * 1.8, y: 0 });
+          window.pass(0.05);
+          hint = document.getElementById('interaction-prompt')!.textContent;
+        }
+        const from = { x: v.x, z: v.z }, before = new Set(g.playerPeds.others.filter((p) => p.knockedDown > 0));
         g.command('KeyF');
         const { held } = v;
         let flew = 0, t = 0;

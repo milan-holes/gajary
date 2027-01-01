@@ -21,8 +21,8 @@ export interface ChurchPlan {
   broadFront?: boolean;
   /** The nave has a room (world/places): the roof over the outline leaves it free; `through`: the way to it leads through a tower before the front. */
   inside?: 'direct' | 'through';
-  /** Chapels beside the nave under a gabled roof of their own: from the nave outwards, half the width, height of the ridge. */
-  arms?: [from: Pt, to: Pt, half: number, ridge: number][];
+  /** Chapels beside the nave under a gabled roof of their own: from the nave outwards, half the width, height of the ridge, and how far before its end the ridge stops where the end is hipped. */
+  arms?: [from: Pt, to: Pt, half: number, ridge: number, hip?: number][];
   plaster: number;
   trim: number;
   roof: number;
@@ -82,10 +82,11 @@ export const church = (o: ChurchPlan): Landmark => (b, kit) => {
       arch(kit, w.g, x, o.low * 0.36 + 0.15, 0.09, 1.3, o.low * 0.46 - 0.35, GLASS);
     }
   }
-  for (const [from, to, half, top] of o.arms ?? []) {
+  for (const [from, to, half, top, hip] of o.arms ?? []) {
     const ax = to[0] - from[0], az = to[1] - from[1], l = Math.hypot(ax, az), a = kit.at(to[0], to[1], Math.atan2(ax, az)), e = o.low;
-    for (const s of [-1, 1]) kit.quad(a.p(s * (half + 0.3), e - 0.2, 0.25), a.p(s * (half + 0.3), e - 0.2, -l), a.p(0, top, -l), a.p(0, top, 0.25), o.roof);
-    kit.quad(a.p(-half, e, 0), a.p(half, e, 0), a.p(0, top - 0.15, 0), a.p(0, top - 0.15, 0), o.plaster);
+    for (const s of [-1, 1]) kit.quad(a.p(s * (half + 0.3), e - 0.2, 0.25), a.p(s * (half + 0.3), e - 0.2, -l), a.p(0, top, -l), a.p(0, top, hip ? -hip : 0.25), o.roof);
+    if (hip) kit.quad(a.p(-half - 0.3, e - 0.2, 0.25), a.p(half + 0.3, e - 0.2, 0.25), a.p(0, top, -hip), a.p(0, top, -hip), o.roof);
+    else kit.quad(a.p(-half, e, 0), a.p(half, e, 0), a.p(0, top - 0.15, 0), a.p(0, top - 0.15, 0), o.plaster);
   }
   for (const s of [-1, 1]) {
     kit.quad(g.p(s * (W + 0.35), E - 0.2, L + 0.2), g.p(s * (W + 0.35), E - 0.2, -L - 0.2), g.p(0, R, -L - 0.2), g.p(0, R, L + 0.2), o.roof);
