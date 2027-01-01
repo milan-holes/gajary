@@ -24,6 +24,8 @@ banks carry the same colliders as a pond (`closeCanals` in `GajaryWorld.ts`).
 - The [Morava](../places/morava.md) (`RIVER`) is deeper, up to 3.2 m, and has a `current` that carries swimmers and boats; both a **guess**. Boats use the water mode `boat` of `resolveCircleCollision`: banks stop them, water does not.
 
 - In winter the ponds [freeze](winter-and-night.md#ice): no water, no fishing, no ducks.
+- Islands are `holes` of a water (`AreaData`): `under`, the shore, the sheets of water and ice and the big map know them.
+- On hilly maps a lake of more than 150,000 m² ([Zlaté piesky](../places/trnavka.md), Veľký Draždiak, the winter harbour) lies on the level `build_terrain.py` gives it, like the Danube, not on the slope of its banks.
 
 ## Fishing
 

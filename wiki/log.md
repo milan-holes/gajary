@@ -262,3 +262,7 @@ Three more maps close the gap between Marianka and Staré Mesto: bus 37 over fou
 ## [2027-01-01] code | Bratislava: heights checked, Nové Mesto and Koliba
 
 Heights of the five borough maps compared with floors and published towers; outlines that joined a tower with its terrace are cut (place_parts.py). Two new maps: Nové Mesto on the plain with the national stadium, Koliba on the hills with Kamzík. Found on the way: stands of all grounds rose towards the pitch underfoot, and exits at the seam of two road pieces had no room. Not compared with Street View: no key in this environment.
+
+## [2027-01-01] code | Bratislava: Ružinov and Trnávka
+
+Eighth borough, on two maps: market, Dzurilla arena, Delfín, brewery, Prievoz and harbour in the south; airport, IKEA, K2 and Zlaté piesky in the north. Bus 50 extended, 61 new. Aprons and runways are surfaces, pieces and ground in the place files are traced from the aerial photo, islands are holes of a water, broad lakes lie on a level of their own.

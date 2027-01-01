@@ -19,7 +19,7 @@ Second of the [boroughs](../guides/bratislava.md). 6,617 buildings, 85 % with a 
 | Veľký Draždiak | Outline | Bathing, sunbathing |
 | OMV, station, racecourse, Aupark, culture house, borough office | On the map | Petrol works; the others only from outside |
 
-Ways in: the two bridges to [Staré Mesto](stare-mesto.md), bus 93, the [list of places](../architecture/places-and-travel.md).
+Ways in: the two bridges to [Staré Mesto](stare-mesto.md), Prístavný most to [Ružinov](ruzinov.md), bus 93, the [list of places](../architecture/places-and-travel.md).
 
 ## Missing
 

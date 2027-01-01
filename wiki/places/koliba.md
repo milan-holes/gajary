@@ -18,7 +18,7 @@ The hills of the borough Nové Mesto, above its [flat half](nove-mesto.md). 9,38
 | Film studios | Stood on Koliba ([Wikipedia](https://en.wikipedia.org/wiki/Koliba)) | Work as an extra, **invented** |
 | Hospital on Kramáre, buffet, Vinohrady station | On the map | What one does there is **invented** |
 
-Ways in: five streets from [Staré Mesto](stare-mesto.md), two from [Karlova Ves](karlova-ves.md), roads from Nové Mesto, buses 44 and 50, and the train at Bratislava-Vinohrady.
+Ways in: five streets from [Staré Mesto](stare-mesto.md), two from [Karlova Ves](karlova-ves.md), roads from Nové Mesto, buses 44 and 50 (to [Ružinov](ruzinov.md)), and the train at Bratislava-Vinohrady.
 
 ## Missing
 

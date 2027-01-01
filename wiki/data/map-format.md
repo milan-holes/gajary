@@ -20,11 +20,11 @@ hand. The exact fields are in `src/types.ts` (`GajaryMapData`). Points are `[x, 
 | `barriers` | 88 | Fences, walls, hedges from OSM, pictures or orthophoto |
 | `stalls` | 28 | Single [parking spaces](plot-fences.md) of the block of flats, four corners each |
 | `trees` | 8,600 | `[x, z, crown radius, kind?, height?]`; kind 0 broadleaf, 1 conifer, 2 thuja |
-| `surfaces` | 62 | Paved ground. Kind `open` draws nothing, it only keeps generated fences, poles and trees away |
+| `surfaces` | 62 | Paved ground. Kind `open` draws nothing, it only keeps generated fences, poles and trees away; `sand` is a beach ([Trnávka](../places/trnavka.md)) |
 | `spek` | 1 | Dam, gaps, footbridges and concrete panels of [Špek](../places/spek.md) |
 | `graves` | 1,186 slabs | [Cemetery](../places/cemetery.md) |
 | `busStops`, `parkedBus` | 8, 3 | [Line 260](../architecture/bus-line-260.md) |
-| `pois`, `beds`, `props`, `benches`, `crossings`, `powerPoles`, `streetPoles`, `parkings`, `areas`, `waterways` | 42, 20, 5, 16, 8, 85, 14, 9, 28, 10 | `areas` of kind `water` are ponds |
+| `pois`, `beds`, `props`, `benches`, `crossings`, `powerPoles`, `streetPoles`, `parkings`, `areas`, `waterways` | 42, 20, 5, 16, 8, 85, 14, 9, 28, 10 | `areas` of kind `water` are ponds; their `holes` are islands |
 
 ## Buildings
 

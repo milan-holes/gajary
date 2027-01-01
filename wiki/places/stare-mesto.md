@@ -30,7 +30,7 @@ Main station with tickets, buffet and a board full of delays; Slovak Pub with du
 ## Getting there
 
 - **Train** from [Malacky](malacky.md) to Bratislava hl. st. ([Railway](../architecture/railway.md)).
-- **Road** from [Karlova Ves](karlova-ves.md), along the embankment or down Brnianska, and bus 37; from [Koliba](koliba.md) and [Nové Mesto](nove-mesto.md) by several streets, bus 44 and the train.
+- **Road** from [Karlova Ves](karlova-ves.md), along the embankment or down Brnianska, and bus 37; from [Koliba](koliba.md) and [Nové Mesto](nove-mesto.md) by several streets, bus 44 and the train; from [Ružinov](ruzinov.md) by several streets, and bus 61 goes to the airport.
 - **[Petržalka](petrzalka.md)** over the SNP and Apollo bridges, on foot too, and on bus 93.
 - **List of places** (F2), see [travel](../architecture/places-and-travel.md).
 

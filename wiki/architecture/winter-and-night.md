@@ -13,7 +13,7 @@ All of it is a wish of the user of 2026-12-27. That these things happen at the p
 ## Ice
 
 `GajaryWorld.setSeason` freezes the ponds in winter, also when the player fixes the [weather](weather.md) to snow (`Lakes.frozen`). Still waters bear people and cars: depth 0, no fishing, no swimming, no ducks and fish. The
-Morava and the canal of Zohor flow on (`Lakes.still`). The sheet lies 4 cm above the water so that it covers the floating leaves (`ICE`); it is built the first time it is needed.
+Morava and the canal of Zohor flow on (`Lakes.still`), and lakes as broad as the Danube stay open (**guess**). The sheet lies 4 cm above the water so that it covers the floating leaves (`ICE`); it is built the first time it is needed.
 
 - **Skating:** F within 3.5 m of the bank puts skates on, and takes them off there. `glide` makes the speed follow the legs slowly: 7.6 m/s at ease, 11.5 with Shift, and about a second and a half to come to rest. Off the ice the skates are gone. In the [sports arena of Malacky](../places/malacky.md) the same works all year (`indoor` rink).
 - **Hockey:** a rink of 38 by 18 m on Habán and one of 40 by 20 m on Špek (`RINKS`), where the ponds are widest; both are smaller than a real one. Kuchajda in [Nové Mesto](../places/nove-mesto.md) has one of the same size. F on the rink starts a game of 2½ minutes, four against four with keepers. Space
