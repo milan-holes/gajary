@@ -10,7 +10,7 @@ import { Scene, type Actor, type FeastHost } from './Scene';
 /** Metres from the player at which a group of children appears and is gone again, and how many groups are there at once. */
 const SEEN = 95, GONE = 125, MOST = 5;
 /** Doors with a pumpkin: metres between them, how many of them fill the bag, and what the full bag is worth. */
-const APART = 34, FULL = 10, PRIZE = 50;
+const APART = 34, FULL = 10, PRIZE = 50, PUMPKINS = 400;
 const SWEET = 1;
 
 /** A street the children go up and down. */
@@ -40,7 +40,10 @@ export interface Door { x: number; z: number; yaw: number; away: 1 | -1; done: b
 
 /** 31 October: children in masks go through the whole village, each group with a grown-up, and pumpkins glow by the doors. */
 export class Halloween extends Scene {
-  public readonly doors: Door[];
+  public readonly doors: Door[] = [];
+  private readonly pumpkins: THREE.InstancedMesh[];
+  /** How many doorbells of the world were looked at. */
+  private seen = 0;
   private readonly groups: Group[];
 
   constructor(host: FeastHost) {
@@ -48,24 +51,36 @@ export class Halloween extends Scene {
     super(host, FEASTS.find((f) => f.id === 'halloween')!, { x: 60, z: -44 }, 1e6);
     const { world } = host;
     this.groups = walks(world.mapData.roads).map((walk, i) => ({ walk, s: walk.length * (0.2 + ((i * 0.37) % 0.6)), way: i % 2 ? 1 : -1, pause: 0, next: 8 + (i % 4) * 5, kids: [], adult: null, joy: 0, given: false }));
-    this.doors = [];
-    for (const d of world.bells) {
+    const [flesh, light] = pumpkin(0.24);
+    this.pumpkins = ([[flesh, CLOTH], [light, GLOW]] as const).map(([geo, mat]) => new THREE.InstancedMesh(geo, mat, PUMPKINS));
+    for (const all of this.pumpkins) {
+      all.count = 0;
+      this.group.add(all);
+    }
+    this.lightUp();
+  }
+
+  /** Houses are loaded around the player, and their doorbells with them: each new one may get its pumpkin. */
+  private lightUp(): void {
+    const { world } = this.host, before = this.doors.length, m = new THREE.Matrix4();
+    for (; this.seen < world.bells.length && this.doors.length < PUMPKINS; this.seen++) {
+      const d = world.bells[this.seen];
       if (d.gate || this.doors.some((o) => Math.hypot(o.x - d.x, o.z - d.z) < APART)) continue;
       const road = world.index.nearestRoad(d.x, d.z, 40, (r) => Boolean(r.name));
       if (!road) continue;
       const yaw = Math.atan2(road.x - d.x, road.z - d.z), at = { x: d.x + Math.sin(yaw) * 1.5, z: d.z + Math.cos(yaw) * 1.5 };
       if (!world.resolveCircleCollision(at.x, at.z, 0.45).hit) this.doors.push({ ...at, yaw, away: d.away ?? 1, done: false });
     }
-    const [flesh, light] = pumpkin(0.24), m = new THREE.Matrix4();
-    for (const [geo, mat] of [[flesh, CLOTH], [light, GLOW]] as const) {
-      const all = new THREE.InstancedMesh(geo, mat, this.doors.length);
-      this.doors.forEach((d, i) => {
+    if (this.doors.length === before) return;
+    for (const all of this.pumpkins) {
+      for (let i = before; i < this.doors.length; i++) {
         // Beside the way to the door, not in it
-        const x = d.x - Math.sin(d.yaw) * 0.75 - Math.cos(d.yaw) * 0.85 * d.away, z = d.z - Math.cos(d.yaw) * 0.75 + Math.sin(d.yaw) * 0.85 * d.away;
+        const d = this.doors[i], x = d.x - Math.sin(d.yaw) * 0.75 - Math.cos(d.yaw) * 0.85 * d.away, z = d.z - Math.cos(d.yaw) * 0.75 + Math.sin(d.yaw) * 0.85 * d.away;
         all.setMatrixAt(i, m.makeRotationY(d.yaw).setPosition(x, world.floorHeight(x, z), z));
-      });
+      }
+      all.count = this.doors.length;
+      all.instanceMatrix.needsUpdate = true;
       all.computeBoundingSphere();
-      this.group.add(all);
     }
   }
 
@@ -86,6 +101,7 @@ export class Halloween extends Scene {
   public update(dt: number, hour: number, me: { x: number; z: number }): void {
     Object.assign(this.middle, { x: me.x, z: me.z });
     super.update(dt, hour, me);
+    if (this.seen < this.host.world.bells.length) this.lightUp();
   }
 
   protected step(dt: number, _hour: number, me: { x: number; z: number }): void {

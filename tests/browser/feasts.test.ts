@@ -282,7 +282,7 @@ describe('customs, rides and what else is new', () => {
       g.cash = 10;
       window.pass(0.1);
       g.command('KeyF');
-      const given = 10 - g.cash, doors = now.doors!, d = doors[0];
+      const given = 10 - g.cash, doors = now.doors!, d = doors[0], near = doors.length;
       document.getElementById('btn-gamepad')!.click();
       g.fastTravel(d.x, d.z, 'door');
       window.pass(0.4);
@@ -290,10 +290,14 @@ describe('customs, rides and what else is new', () => {
       document.getElementById('btn-gamepad')!.click();
       g.command('KeyF');
       // The children are where the player is, however far that is
-      return { kids: kids.length, walked, given, doors: doors.length, hint, rung: d.done, around: now.cast.every((a) => Math.hypot(a.x - s.x, a.z - s.z) < 135) };
+      const around = now.cast.every((a) => Math.hypot(a.x - s.x, a.z - s.z) < 135);
+      // Houses are loaded around the player; pumpkins have to come along to the other ends of the village
+      for (const [x, z] of [[-500, -250], [-250, 250], [450, 100]]) { g.fastTravel(x, z, 'on'); window.pass(1.5); }
+      return { kids: kids.length, walked, given, near, doors: doors.length, hint, rung: d.done, around };
     });
     expect(r).toMatchObject({ given: 1, hint: 'pumpkin', rung: true, around: true });
     expect(r.kids).toBeGreaterThanOrEqual(3);
+    expect(r.near).toBeGreaterThan(8);
     expect(r.doors).toBeGreaterThan(40);
     expect(r.walked).toBeGreaterThan(1.5);
   });
