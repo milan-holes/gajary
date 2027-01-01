@@ -49,6 +49,8 @@ export interface RailPlan {
     km?: number;
     /** Stations on the way there: whoever boarded at one of them comes in on this line too. */
     past?: TownId[];
+    /** Other trains leave on the same track, in turn with these. */
+    also?: { to: string; town: TownId; km: number }[];
     /** Points the train passes, in its direction; without them it takes the main line. */
     via?: [number, number][];
     /** Where its platform is, if it is not the first of the map, which both use. */
@@ -101,6 +103,8 @@ export interface Town {
   rail?: RailPlan;
   /** Roads that cross the railway on a bridge, by their id, with the height of the carriageway above the rails. */
   flyovers?: { road: number; height: number }[];
+  /** Roughly the middle of the channel rafts go down, from the top. */
+  rapids?: [number, number][];
   zones: ZonePlan[];
   ramps: RampPlan[];
   /** Hidden golden crowns. */

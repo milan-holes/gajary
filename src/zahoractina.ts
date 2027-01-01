@@ -180,6 +180,7 @@ galéria=galérija danubiana=danubiana divoká=divoká santino=santino základň
 rozjímať=rozjímat vedrom=vjedrem namaľovať=namalovat vyjsť=vyjít navliecť=navléct pití=pití zísť=sejít perejami=perejama odniesť=odnést rybaciu=rybací najpálivejšiu=najpálivjejší zajazdiť=zajezdzit
 vydrhnúť=vydrhnút valce=válce kopať=kopat vyrezať=vyrezat zaspievať=zazpívat zborom=sborem koštovať=koštovat vzoriek=vzorek strašiť=strašit mikulášovi=mikulášovi obzrieť=prohlédnut spočítať=spočítat
 legionárom=legijonárem zlepiť=slepit model=model vbehnúť=vbjehnút vyžehliť=vyžehlit sukieň=sukní archeológmi=archeologama maltu=maltu cimburie=cimburí preväzovať=prevazovat zaplávať=zapuavat rusovskom=rusovském
+zatáčať=zatáčat vzal=vzau vysadil=vysadziu šoférovať=šoférovat člne=čune brzdíš=brzdzíš nepádloval=nepáduovau prevrátili=prevrácili doplával=dopuávau uľavilo=ulaviuo
 `;
 
 /** Words the sound rules would spoil: names, loan words and everyday words people say the Slovak way. */

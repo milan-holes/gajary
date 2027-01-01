@@ -52,7 +52,7 @@ export const noveMesto: Town = {
     station: 'Bratislava-Nové Mesto',
     ways: [
       { to: 'Bratislava hl. st.', town: 'stare-mesto', km: 7, platform: [16427, 32834], via: [[17660, 33576.5], [16425, 32828], [15340, 32058.3]] },
-      { to: 'Dunajská Streda', town: 'vrakuna', km: 6, platform: [16447, 32803], via: [[15376.4, 31834.3], [16442, 32804], [17660, 33567.7]] },
+      { to: 'Dunajská Streda', town: 'vrakuna', km: 6, also: [{ to: 'Bratislava-Petržalka', town: 'petrzalka', km: 13 }], platform: [16447, 32803], via: [[15376.4, 31834.3], [16442, 32804], [17660, 33567.7]] },
     ],
   },
   zones: [],

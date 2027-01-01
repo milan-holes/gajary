@@ -103,17 +103,9 @@ function villageHouse(site: PlaceSite): void {
   d.venue.hours = [10, 22];
 }
 
-/** Rapids with gates, rafts on the grass, and who comes down the channel. */
+/** Rafts on the grass, and who comes down the channel. Gates, boulders and the ride itself: gameplay/outdoors/Raft.ts. */
 function wildWater(site: PlaceSite): void {
   const [a, b] = RAPIDS, l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, yaw = Math.atan2(ux, uz);
-  for (let i = 0; i < 9; i++) {
-    const t = (i + 0.5) / 9, s = i % 2 ? 1.5 : -1.5, g = site.out.at(a[0] + (b[0] - a[0]) * t + uz * s, a[1] + (b[1] - a[1]) * t - ux * s, yaw);
-    // White water: low heaps of foam
-    for (let k = 0; k < 5; k++) g.ball(0.5 + (k % 3) * 0.18, ((k * 1.7) % 4) - 2, -0.25, ((k * 2.3) % 3) - 1.5, k % 2 ? 0xf2f7f8 : 0xdcebee, 0.6, 7);
-    if (i % 2) continue;
-    for (const e of [-1, 1]) for (let k = 0; k < 4; k++) g.cyl(0.05, 0.05, 0.35, e * 0.9, 1 + k * 0.35, 0, k % 2 ? WHITE : i % 4 ? RED : 0x2f9a4a, 7);
-    g.bar([-7.5, 2.9, 0], [7.5, 2.9, 0], 0.02, DARK, 4).bar([-0.9, 2.3, 0], [-0.9, 2.9, 0], 0.01, DARK, 3).bar([0.9, 2.3, 0], [0.9, 2.9, 0], 0.01, DARK, 3);
-  }
   const g = site.out.at(START.x, START.z, 0.75);
   for (const [i, [x, z]] of ([[4.4, -2.2], [7, -3.2]] as const).entries()) {
     const col = [RED, YELLOW][i];
@@ -128,10 +120,9 @@ function wildWater(site: PlaceSite): void {
       { x: START.x + 1.6, z: START.z + 1.4, yaw: -0.8, seed: 10901, act: 'chat', look: { build: 'm', beard: true, lower: 'shorts', top: RED, hairStyle: 'cap' }, lines: [['Keď poviem pádluj, pádluj. Keď poviem ajaj, pádluj rýchlejšie.', 'When I say paddle, paddle. When I say oh dear, paddle faster.'], ['Koryto má štyristošesťdesiat metrov. Niektorí ho precestujú v člne, iní popri ňom.', 'The course is four hundred and sixty metres long. Some travel it in the boat, others next to it.']] },
       { x: START.x + 4.6, z: START.z + 3.4, yaw: -1, seed: 10904, act: 'stand', look: { build: 'f', hairStyle: 'long', top: DARK, bottoms: DARK, accent: BLUE }, lines: [['Teambuilding z banky. Po druhom perejnom skoku si už všetci tykáme.', 'A team-building trip of a bank. After the second drop we were all on first-name terms.']] },
       // Two on hydrospeeds, over and over again
-      ...[0, 1].map((k) => ({ ...at(k / 2), yaw, seed: 10907 + k * 3, act: 'stand' as const, look: { build: 'm' as const, hairStyle: 'cap' as const, top: DARK, bottoms: DARK, accent: k ? YELLOW : RED }, pose: (body: { swim(t: number, k: number): void }, t: number) => body.swim(t * 3, 0), move: (t: number) => { const s = (t / 34 + k / 2) % 1; return { ...at(s), yaw, y: -0.15 + Math.sin(t * 3 + k) * 0.12, pace: 0 }; } })),
+      ...[0, 1].map((k) => ({ ...at(k / 2), yaw, seed: 10907 + k * 3, act: 'stand' as const, look: { build: 'm' as const, hairStyle: 'cap' as const, top: DARK, bottoms: DARK, accent: k ? YELLOW : RED }, pose: (body: { swim(t: number, k: number): void }, t: number) => body.swim(t * 3, 0), move: (t: number) => { const s = (t / 34 + k / 2) % 1; return { ...at(s), yaw, y: -1.05 + Math.sin(t * 3 + k) * 0.12, pace: 0 }; } })),
     ],
     errands: [
-      { x: START.x, z: START.z, r: 2, icon: 'boat', sk: 'Zísť perejami na rafte', en: 'Ride the rapids on a raft', price: 10, strokes: 11, pose: 'sit', at: { ...at(0.02), y: 0.1, yaw }, to: { ...at(0.97), y: 0.1 }, hp: 30, title: ['ŽIVÝ A MOKRÝ', 'ALIVE AND WET'], text: ['Na začiatku vás bolo šesť. Na konci osem. Nikto sa nepýtal.', 'There were six of you at the start and eight at the end. Nobody asked.'] },
       { x: START.x + 2.6, z: START.z - 2, r: 1.5, icon: 'muscle', sk: 'Odniesť raft na štart', en: 'Carry a raft to the start', strokes: 10, pose: 'climb', earn: 18, title: ['NA HLAVE', 'ON YOUR HEAD'], text: ['Šesť nôh pod raftom, dve z nich tvoje a tie robili.', 'Six legs under the raft, two of them yours, and those did the work.'] },
     ] });
 }

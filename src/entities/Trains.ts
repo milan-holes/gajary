@@ -17,21 +17,23 @@ const DWELL = 18, PAUSE = [14, 40];
 export const TICKET = 2;
 const LONG = 26.4, HALF = 1.42;
 
+interface Goal { to: string; town?: TownId; km: number }
+
 interface Track {
   pts: Pt[];
   at: number[];
   length: number;
   /** Where the middle of a train stands at the platform. */
   stop: number;
-  to: string;
-  town?: TownId;
+  /** Where its trains go, in turn. */
+  goals: Goal[];
   past: TownId[];
-  km: number;
 }
 
 interface Train {
   kind: TrainKind;
   track: number;
+  goal: Goal;
   /** Middle of the train, metres along its track. */
   s: number;
   v: number;
@@ -117,6 +119,8 @@ export class Trains {
   private readonly platforms: { x: number; z: number }[];
   private readonly models = new Map<string, THREE.Object3D>();
   private made = 0;
+  /** Passenger trains sent on each track so far. */
+  private readonly sent = [0, 0];
   private knock = 0;
   private struck = 0;
 
@@ -128,7 +132,7 @@ export class Trains {
     const lines: Pt[][] = ways?.[0].via ? ways.map((w) => railPath(rails ?? [], w.via!)) : mainLines(rails ?? []).slice(0, 2).map((l, i) => (i ? [...l].reverse() : l));
     this.tracks = !rings.length ? [] : lines.map((pts, i) => {
       const at = pts.reduce<number[]>((all, p, k) => [...all, k ? all[k - 1] + Math.hypot(p[0] - pts[k - 1][0], p[1] - pts[k - 1][1]) : 0], []);
-      const t: Track = { pts, at, length: at[at.length - 1], stop: 0, to: ways?.[i].to ?? (i ? 'Kúty' : 'Bratislava hl. st.'), town: ways?.[i].town, past: ways?.[i].past ?? [], km: ways?.[i].km ?? 0 };
+      const t: Track = { pts, at, length: at[at.length - 1], stop: 0, goals: [{ to: ways?.[i].to ?? (i ? 'Kúty' : 'Bratislava hl. st.'), town: ways?.[i].town, km: ways?.[i].km ?? 0 }, ...(ways?.[i].also ?? [])], past: ways?.[i].past ?? [] };
       let best = Infinity;
       for (let s = 0; s < t.length; s += 2) {
         const p = this.point(t, s), d = Math.hypot(p.x - this.platforms[i].x, p.z - this.platforms[i].z);
@@ -160,6 +164,12 @@ export class Trains {
     return { group: m.clone(), long: kind === 'passenger' ? LONG : n === 0 ? 16.8 : 14 };
   }
 
+  /** The destination of the next passenger train on this track. */
+  private goal(track: number): Goal {
+    const { goals } = this.tracks[track];
+    return goals[this.sent[track] % goals.length];
+  }
+
   public send(track: number, kind: TrainKind): Train {
     const of = kind === 'passenger' ? 3 : 11, cars: Train['cars'] = [];
     let off = 0;
@@ -172,7 +182,9 @@ export class Trains {
     }
     const whole = -off, half = whole / 2;
     for (const c of cars) c.off += half - cars[0].long / 2;
-    const t: Train = { kind, track, s: -half, v: kind === 'passenger' ? FAST : SLOW, wait: -1, called: false, cars, half };
+    const goal = this.goal(track);
+    if (kind === 'passenger') this.sent[track]++;
+    const t: Train = { kind, track, goal, s: -half, v: kind === 'passenger' ? FAST : SLOW, wait: -1, called: false, cars, half };
     this.list.push(t);
     this.pose(t);
     return t;
@@ -254,10 +266,10 @@ export class Trains {
     for (const c of t.cars) this.group.remove(c.group);
     this.list.splice(this.list.indexOf(t), 1);
     if (this.on !== t) return;
-    const { town, km } = this.tracks[t.track];
+    const { to, town, km } = t.goal;
     if (town) return this.host.away(town, km);
     // There and back again: the player comes home on the other track
-    this.host.edge(this.tracks[t.track].to);
+    this.host.edge(to);
     for (const o of this.list.filter((q) => q.track === 1 - t.track)) this.leaveMap(o);
     this.on = this.send(1 - t.track, 'passenger');
     this.on.s = 60;
@@ -266,7 +278,7 @@ export class Trains {
 
   /** Somebody comes by train from another place: they sit in it as it enters the map. */
   public arrive(from: TownId): boolean {
-    const back = this.tracks.findIndex((t) => t.town === from || t.past.includes(from));
+    const back = this.tracks.findIndex((t) => t.goals.some((g) => g.town === from) || t.past.includes(from));
     if (back < 0 || this.tracks.length < 2) return false;
     this.on = this.send(1 - back, 'passenger');
     this.on.s = 60;
@@ -308,7 +320,7 @@ export class Trains {
       const seconds = now?.kind === 'passenger' && now.wait === -1 ? way(now.s) : (now ? (t.length - now.s) / FAST : 0) + this.due[i].left + way(0) + (this.due[i].kind === 'freight' ? t.length / SLOW + 40 : 0);
       // On a single track the one coming the other way has to be gone first
       const against = this.single && !now ? this.list[0] : undefined;
-      return { to: t.to, seconds: seconds + (against ? (this.tracks[against.track].length - against.s) / FAST : 0) };
+      return { to: now?.kind === 'passenger' && now.wait === -1 ? now.goal.to : this.goal(i).to, seconds: seconds + (against ? (this.tracks[against.track].length - against.s) / FAST : 0) };
     });
     return all.sort((a, b) => a.seconds - b.seconds)[0] ?? null;
   }
@@ -316,7 +328,7 @@ export class Trains {
   public prompt(x: number, z: number): Hint | null {
     if (this.on) return this.on.wait > 0 ? { use: 'exit', text: tr('Vystúpiť z vlaku', 'Get off the train') } : null;
     const t = this.open(x, z);
-    return t && { use: 'train', text: `${tr('Nastúpiť do vlaku', 'Board the train')} → ${this.tracks[t.track].to} (€${TICKET})` };
+    return t && { use: 'train', text: `${tr('Nastúpiť do vlaku', 'Board the train')} → ${t.goal.to} (€${TICKET})` };
   }
 
   /** On the platform: which train comes next. */
@@ -331,7 +343,7 @@ export class Trains {
     if (!t) return null;
     this.on = t;
     this.sit(t);
-    return this.tracks[t.track].to;
+    return t.goal.to;
   }
 
   /** Down to the platform, or wherever the train stands. */
@@ -350,7 +362,7 @@ export class Trains {
 
   public get heading(): string {
     const t = this.on;
-    return !t ? '' : t.wait >= 0 ? this.tracks[t.track].to : this.world.town.name;
+    return !t ? '' : t.wait >= 0 ? t.goal.to : this.world.town.name;
   }
 
   /** From outside round the train, or through its window. */

@@ -31,7 +31,7 @@ export const petrzalka: Town = {
     station: 'Bratislava-Petržalka',
     ways: [
       { to: 'Rusovce', town: 'rusovce', km: 10, platform: [12914, 38444], via: [[16160, 36707], [12909, 38441], [13213, 41860]] },
-      { to: 'Bratislava-Nové Mesto', platform: [12971, 38429], via: [[13213, 41860], [12969, 38432], [16160, 36698]] },
+      { to: 'Bratislava-Nové Mesto', town: 'nove-mesto', km: 13, platform: [12971, 38429], via: [[13213, 41860], [12969, 38432], [16160, 36698]] },
     ],
   },
   zones: [{ id: 'omv', kind: 'fuel', name: 'OMV — natankovať (€20, opraví aj auto)', en: 'OMV — fill up (€20, mends the car too)', x: 13648, z: 37350 }],

@@ -53,6 +53,7 @@ import { buildSeenPlaces } from './SeenPlaces';
 import { buildKindergarten, buildMonuments, buildPlayground, buildTrafficGround, decorateHouses, dressBenches, hangBells, plantBeds } from './Decorations';
 import { TOWNS, townOf, type Link, type Town } from '../towns';
 import type { ZonePlan } from '../towns/Town';
+import { buildTramway } from './Tramway';
 import { buildFlyover, passUnder, planFlyovers, type Flyover } from './Flyover';
 import { buildRailway } from './Railway';
 import type { Bell } from '../gameplay/Doorbells';
@@ -292,6 +293,7 @@ export class GajaryWorld {
         this.buildRange();
         if (this.town.home) this.buildPark();
         if (this.mapData.rails?.length) this.group.add(...buildRailway(this.mapData, this.town.rail?.station ?? this.town.name, this.addWall, this.platforms, this.lamps));
+        if (this.mapData.trams) this.group.add(...buildTramway(this.mapData, this.mapData.trams));
         for (const f of this.flyovers) this.group.add(buildFlyover(f, this.addWall));
         const grass = new THREE.MeshLambertMaterial({ map: this.textures.grassBase, side: THREE.DoubleSide });
         const banks = this.hills.ridges.filter((r) => r.height > 1.2 && !r.rise);
@@ -739,7 +741,8 @@ export class GajaryWorld {
       flat.deleteAttribute('normal');
       water.push(flat);
     }
-    const sheet = new THREE.Mesh(mergeGeometries(water, false), this.water);
+    // It bends with the ground, or boats sink into it on a slope
+    const all = mergeGeometries(water, false), sheet = new THREE.Mesh(this.land?.cut(all, new THREE.Matrix4()) ?? all, this.water);
     sheet.userData.live = true;
     sheet.matrixAutoUpdate = false;
     this.group.add(sheet);

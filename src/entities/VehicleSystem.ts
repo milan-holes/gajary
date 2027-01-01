@@ -449,6 +449,8 @@ export class VehicleSystem {
   private now = 0;
   /** Everything that is not parked, renewed every frame. */
   private moving: Vehicle[] = [];
+  /** Parts of the trams close by (entities/Trams.ts): traffic sees and hits them like vehicles, but they belong to somebody else. */
+  public readonly ghosts: Vehicle[] = [];
   private readonly plates = new PlateSheet();
   /** Dents, broken lamps and glass, splinters. */
   public readonly damage = new Damage();
@@ -1171,7 +1173,7 @@ export class VehicleSystem {
   /** Keeps a circle of radius `r` out of every vehicle nearby. `null` when it touches none. */
   public keepOff(x: number, z: number, r: number): Contact | null {
     let hit: Contact | null = null;
-    for (const v of this.near) {
+    for (const v of this.ghosts.length ? this.near.concat(this.ghosts) : this.near) {
       if (v.sunk !== undefined) continue;
       const hl = v.spec.length / 2, reach = hl + r + 0.5, dx = x - v.x, dz = z - v.z;
       if (Math.abs(dx) > reach || Math.abs(dz) > reach) continue;
@@ -1407,7 +1409,7 @@ export class VehicleSystem {
     const flash = Math.floor(time * 9) % 2 === 0;
     this.step = dt;
     this.now = time;
-    this.moving = this.vehicles.filter((v) => !v.parked);
+    this.moving = this.ghosts.concat(this.vehicles.filter((v) => !v.parked));
     this.near = this.vehicles.filter((v) => Math.abs(v.x - playerPos.x) < 75 && Math.abs(v.z - playerPos.z) < 75);
 
     for (const v of this.vehicles) {
@@ -1553,6 +1555,7 @@ export class VehicleSystem {
       for (const [v, s] of [[a, 1], [b, -1]] as const) {
         // A bicycle hardly scratches a car
         const other = v === a ? b : a;
+        if (v.id < 0) continue;
         this.dentAt(v, nx * s, nz * s, other.spec.bike ? force * 0.4 : other.spec.tracks ? Math.min(1, force * 2.4) : force, other);
         if (!v.onLine) v.hp = Math.max(v === p ? 0 : 1, v.hp - wear(closing) * (other.spec.bike || v.spec.tracks ? 0.3 : other.spec.tracks ? 3 : 0.8));
       }

@@ -51,7 +51,7 @@ export const stareMesto: Town = {
     station: 'Bratislava hl. st.',
     ways: [
       { to: 'Malacky', town: 'malacky', past: ['lamac', 'devinska-nova-ves'], km: 35, platform: [13482, 34241], via: [[14285.6, 33740], [13440.6, 34218.8], [12479.6, 33740]] },
-      { to: 'Trnava', town: 'koliba', past: ['nove-mesto', 'raca', 'vajnory', 'vrakuna', 'podunajske-biskupice'], km: 5, platform: [13469, 34261], via: [[12350, 33740], [13495.9, 34282.7], [14304.1, 33740]] },
+      { to: 'Trnava', town: 'koliba', past: ['nove-mesto', 'raca', 'vajnory', 'vrakuna', 'podunajske-biskupice'], km: 5, also: [{ to: 'Bratislava-Nové Mesto', town: 'nove-mesto', km: 7 }], platform: [13469, 34261], via: [[12350, 33740], [13495.9, 34282.7], [14304.1, 33740]] },
     ],
   },
   zones: [],

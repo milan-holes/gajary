@@ -152,6 +152,9 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Bratislava is complete. The last three boroughs are Jarovce, Rusovce and Čunovo: a manor under scaffolding, Roman Gerulata, houseboats on the Danube, the dam, the gallery Danubiana and the wild water centre.
 - Put on a Krampus fur in Jarovce, dance in the circle in the SĽUK hall in Rusovce, ride the rapids on a raft, try the dirt track, play paintball and stir the fish soup at the feast of Čunovo.
 - A train runs from Petržalka to Rusovce, and buses 90 and 91 go all the way to Čunovo and the Danubiana.
+- Trams run in Bratislava. Lines 1, 3, 4 and 9 follow their real tracks and call at their stops, and there is the tunnel under the castle as well. Get on at the back for a euro, or throw the driver out at the front door and drive it yourself. Without a ticket, mind the inspector.
+- You steer the raft in Čunovo yourself now: go through the gates, paddle, hold back and keep off the boulders, or your crew ends up in the water.
+- More trains: from Petržalka over the Danube to Nové Mesto and back, from the main station to Nové Mesto, and from Vinohrady to Vajnory.
 
 ### Fixed and improved
 
@@ -207,6 +210,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Large halls are no longer drawn twice over each other, so their roofs do not flicker.
 - Long writing on small boards can be read.
 - Canals and streams in the boroughs by the Danube are no longer buried under grass.
+- Water in canals and on the wild water lies right on the ground where it slopes.
 
 ## 1.1.0 (2026-12-25)
 

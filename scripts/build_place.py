@@ -31,6 +31,7 @@ from build_gajary_map import PLASTER, drop_doubles, paint_annexes, road_width, r
 import place_parts
 import place_survey
 from overture import COS, K, LAT0, LON0, RELEASE, parts, reader, ring
+from tram_lines import trams
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "../public/data")
@@ -821,7 +822,8 @@ def build(ident, conf, bare=False):
     # Woods are drawn as thick as the photo shows them only near streets; further in every second tree will do
     near = shapely.unary_union([LineString(r["pts"]).buffer(45) for r in roads if r["name"]])
     shapely.prepare(near)
-    rail_ground = shapely.unary_union([LineString(r["pts"]).buffer(3.2) for r in data["rails"]])
+    tram = trams(ident, conf, raw)
+    rail_ground = shapely.unary_union([LineString(r["pts"]).buffer(3.2) for r in data["rails"]] + [LineString(t).buffer(1.9) for t in (tram or {"tracks": []})["tracks"]])
     trees = [t for i, t in enumerate(trees) if (i % 2 == 0 or near.contains(Point(t[:2]))) and not rail_ground.intersects(Point(t[:2]))]
 
     platforms = [q for t, g in things("platform") for p in parts(g if g.geom_type != "LineString" else g.buffer(1.8, cap_style=2), "Polygon") if any(LineString(r["pts"]).distance(p) < 6 for r in data["rails"]) for q in straight(p)]
@@ -839,6 +841,8 @@ def build(ident, conf, bare=False):
         "roads": roads, "buildings": buildings, "areas": areas, "waterways": data["waterways"], "barriers": barriers, "plotFences": fences or [], "parkings": parkings, "stalls": stalls, "crossings": crossings, "powerPoles": points("power_pole"), "pois": pois,
         "benches": points("bench"), "busStops": stops, "cityLimits": limits(conf, raw, roads), "trees": trees, "lines": lines(conf, roads, stops), "rails": data["rails"], "railPlatforms": platforms, "signals": points("traffic_signals"),
     }
+    if tram:
+        out["trams"] = tram
     if airfield:
         out["surfaces"] = airfield
     if hills:

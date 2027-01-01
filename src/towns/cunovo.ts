@@ -10,6 +10,18 @@ const SPAWNS: TravelPlace[] = [
   { id: 'rafting', icon: 'boat', x: START.x + 1.4, z: START.z - 3.4, yaw: -0.4, sk: 'Divoká voda', en: 'Wild water centre' },
 ];
 
+/** The right-hand channel, from where the two part to where they meet again. */
+const RAPIDS: [number, number][] = [[22479, 48522], [22510, 48553], [22531, 48576], [22549, 48606], [22562, 48630], [22577, 48647], [22593, 48661], [22614, 48671], [22637, 48696], [22656, 48715], [22680, 48730], [22702, 48734], [22712, 48726]];
+
+/** The model of the ground is too coarse for a channel: water would run uphill in it. It falls evenly here, from the level of the reservoir nearly to that of the river; the shares are estimated. */
+function fall(way: [number, number][], from: number, to: number): { x: number; z: number; r: number; soft: number; y: number }[] {
+  const at = way.reduce<number[]>((all, p, i) => [...all, i ? all[i - 1] + Math.hypot(p[0] - way[i - 1][0], p[1] - way[i - 1][1]) : 0], []), long = at[at.length - 1], n = Math.round(long / 12);
+  return Array.from({ length: n + 1 }, (_, k) => {
+    const s = (long * k) / n, i = Math.max(1, at.findIndex((a) => a >= s - 0.01)), f = (s - at[i - 1]) / (at[i] - at[i - 1]);
+    return { x: way[i - 1][0] + (way[i][0] - way[i - 1][0]) * f, z: way[i - 1][1] + (way[i][1] - way[i - 1][1]) * f, r: 0, soft: 22, y: from + ((to - from) * k) / n };
+  });
+}
+
 /**
  * Bratislava – Čunovo: the smallest borough, at the border with Hungary, with the dam, the wild water centre and the gallery Danubiana on a tongue of land in the Danube. Ground, streets, houses, heights
  * and plots are measured; the level of the reservoir is published, those below the dam are estimated.
@@ -36,6 +48,8 @@ export const cunovo: Town = {
     { to: 'rusovce', x: 18150, z: 48984, km: 0.3, within: 14 },
     { to: 'rusovce', x: 18150, z: 48383, km: 0.3, within: 14 },
   ],
+  rapids: RAPIDS,
+  levels: fall(RAPIDS, 5.9, 1.2),
   zones: [],
   places: CUNOVO,
   landmarks: {

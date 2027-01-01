@@ -7,7 +7,9 @@ interface Far {
   world: { town: { id: string; links: { to: string }[] }; exits: { x: number; z: number; yaw: number }[]; onDeck(x: number, z: number): unknown };
   bus: { stops: { name: string }[]; lines: { runs: { s: number }[]; edge: number }[] };
   riding: { x: number; z: number } | null;
-  trains: { update(dt: number, me: { x: number; y: number; z: number }, onFoot: boolean): void; on: Train | null; list: Train[]; tracks: { to: string }[] };
+  trains: { update(dt: number, me: { x: number; y: number; z: number }, onFoot: boolean): void; on: Train | null; list: Train[]; tracks: { goals: { to: string }[] }[] };
+  trams: { update(dt: number, me: { x: number; y: number; z: number }, onFoot: boolean, lever?: number): void; prompt(x: number, z: number): { text: string } | null; on: { wait: number } | null; ways: { no: string; to: string }[]; runs: { way: number; wait: number; away: number; parts: { x: number; z: number; yaw: number }[] }[] };
+  raft: { on: { s: number; course: { length: number } } | null; bank: { x: number; z: number } };
   climbInto(v: unknown): void;
 }
 
@@ -91,7 +93,7 @@ describe('from place to place', () => {
       const far = window.game as unknown as Far, run = (until: () => boolean) => { for (let i = 0; i < 9000 && !until(); i++) far.trains.update(0.1, { x: 0, y: 0, z: 0 }, false); };
       run(() => far.trains.on === null || far.trains.on.wait > 0);
       if (far.trains.on) window.game.command('KeyF');
-      const next = () => far.trains.list.find((t) => t.wait > 5 && far.trains.tracks[t.track].to.startsWith('Bratislava'));
+      const next = () => far.trains.list.find((t) => t.wait > 5 && far.trains.tracks[t.track].goals[0].to.startsWith('Bratislava'));
       run(() => next() !== undefined);
       const c = next()!.cars[1], g = window.game;
       const side = [1, -1].map((s) => ({ x: c.x + Math.cos(c.yaw) * 2.3 * s, z: c.z - Math.sin(c.yaw) * 2.3 * s })).find((p) => far.world.onDeck(p.x, p.z))!;
@@ -109,6 +111,30 @@ describe('from place to place', () => {
       return { aboard, off: far.trains.on === null, deck: far.world.onDeck(s.x, s.z) };
     });
     expect(seen).toEqual({ aboard: true, off: true, deck: true });
+  }, 110000);
+
+  it('a tram takes its passenger through the streets into the next borough', async () => {
+    const paid = await game.page.evaluate(() => {
+      const g = window.game, far = g as unknown as Far, cash = g.cash;
+      const next = () => far.trams.runs.find((r) => r.wait > 5 && r.away <= 0 && far.trams.ways[r.way].to === 'koliba');
+      for (let i = 0; i < 9000 && !next(); i++) far.trams.update(0.1, { x: 0, y: 0, z: 0 }, false);
+      const p = next()!.parts[2];
+      Object.assign(g.playerPeds.state, { x: p.x - Math.cos(p.yaw) * 2.1, z: p.z + Math.sin(p.yaw) * 2.1, y: 0 });
+      window.pass(0.1);
+      g.command('KeyF');
+      window.pass(0.5);
+      return [far.trams.on !== null, cash - g.cash];
+    });
+    expect(paid).toEqual([true, 1]);
+    expect(await travel(() => { const far = window.game as unknown as Far; for (let i = 0; i < 9000 && far.trams.on; i++) far.trams.update(0.1, { x: 0, y: 0, z: 0 }, false); })).toBe('koliba');
+    const seen = await game.page.evaluate(() => {
+      const g = window.game, far = g as unknown as Far, aboard = far.trams.on !== null;
+      for (let i = 0; i < 300 && (far.trams.on?.wait ?? 1) <= 0; i++) window.pass(0.5);
+      g.command('KeyF');
+      window.pass(0.2);
+      return { aboard, off: far.trams.on === null };
+    });
+    expect(seen).toEqual({ aboard: true, off: true });
   }, 110000);
 
   it('the list of cities takes one over the Danube', async () => {

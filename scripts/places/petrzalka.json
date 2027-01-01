@@ -1,4 +1,6 @@
 {
+ "tramBed": "grass",
+ "tramsFrom": ["jarovce"],
  "name": "Bratislava – Petržalka",
  "bounds": [
   11700,

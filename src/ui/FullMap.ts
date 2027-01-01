@@ -29,7 +29,7 @@ export interface MapHost {
   travel: (x: number, z: number, label: string, yaw?: number) => void;
 }
 
-const CLAY = '#a2622f', PAPER = '#1d2122';
+const CLAY = '#a2622f', TRAM = '#d8574c', PAPER = '#1d2122';
 /** Kinds of places named from the start; the others appear closer up. */
 const KEY = new Set(['barber', 'harbour', 'autocross', 'church', 'restaurant', 'pub', 'car_repair', 'stadium', 'bunker', 'post_office', 'fire_station']);
 /** Pixels per metre from which on house numbers can be read, and all places are named. */
@@ -275,6 +275,12 @@ export class FullMap {
       ctx.strokeStyle = /primary|secondary|tertiary/.test(r.type) ? '#e4e2da' : r.drivable ? '#9b9c98' : '#5a5d5b';
       ctx.lineWidth = Math.max(r.drivable ? 1.1 : 0.6, r.width * s);
       path(r.pts);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = TRAM;
+    ctx.lineWidth = 1;
+    for (const t of map.trams?.tracks ?? []) {
+      path(t);
       ctx.stroke();
     }
     ctx.strokeStyle = CLAY;

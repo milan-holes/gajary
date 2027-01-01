@@ -232,6 +232,27 @@ export interface LineData {
   boards?: [out: string, back: string];
 }
 
+/** One way of a tram through a place, along its real tracks (scripts/tram_lines.py). */
+export interface TramWay {
+  no: string;
+  /** Places it comes from and goes on to; '' where it ends here. */
+  from: string;
+  to: string;
+  pts: [number, number][];
+  /** In the order they are served: metres along the way, and what the front says there. */
+  stops: [name: string, at: number, board: string][];
+  /** Its end meets its beginning. */
+  loop?: 1;
+}
+
+export interface TramData {
+  tracks: [number, number][][];
+  lines: TramWay[];
+  /** Portals. */
+  tunnel?: [[number, number], [number, number]];
+  bed?: 'grass';
+}
+
 export interface RailData {
   /** Running line, as against sidings. */
   main: 0 | 1;
@@ -286,6 +307,7 @@ export interface GajaryMapData {
   spek?: SpekData;
   lines?: LineData[];
   rails?: RailData[];
+  trams?: TramData;
   /** Outlines of the platforms. */
   railPlatforms?: [number, number][][];
   /** Traffic lights. */
