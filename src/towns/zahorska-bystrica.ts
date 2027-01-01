@@ -28,6 +28,7 @@ export const zahorskaBystrica: Town = {
   hubs: [{ x: 8466, z: 25076.5 }, { x: 8440, z: 25315 }, { x: 8823, z: 25249 }],
   busy: ['Bratislavská', 'Hodonínska', 'Záhorská', 'Hargašova', 'Československých tankistov', 'Podkerepušky', 'Pútnická'], cars: 12, main: 'Bratislavská',
   links: [
+    { to: 'devinska-nova-ves', x: 6900, z: 25507, km: 0.4, within: 12 },
     { to: 'marianka', x: 8177, z: 24900, km: 0.5, within: 20 },
     { to: 'lamac', x: 8599, z: 28600, km: 0.5 },
   ],

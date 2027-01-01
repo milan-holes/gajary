@@ -33,6 +33,10 @@ export const lamac: Town = {
   hubs: [{ x: 9327, z: 31347 }, { x: 9341, z: 30556 }, { x: 8166, z: 30500 }, { x: 9430, z: 30262 }, { x: 8434, z: 31232 }, { x: 7985, z: 29050 }],
   busy: ['Lamačská cesta', 'M. Schneidra Trnavského', 'Saratovská', 'Hodonínska', 'Harmincova', 'Agátová', 'Podháj', 'Janka Alexyho', 'Studenohorská'], cars: 20, main: 'Saratovská',
   links: [
+    { to: 'devinska-nova-ves', x: 7000, z: 28964, km: 0.3, within: 15 },
+    { to: 'devinska-nova-ves', x: 7000, z: 29105, km: 0.3, within: 14 },
+    { to: 'devinska-nova-ves', x: 7000, z: 28802, km: 0.3, within: 15 },
+    { to: 'devinska-nova-ves', x: 7000, z: 29443, km: 0.3, within: 15 },
     { to: 'zahorska-bystrica', x: 8599, z: 28600, km: 0.5 },
     { to: 'karlova-ves', x: 10900, z: 32862, km: 0.3, within: 20 },
     { to: 'karlova-ves', x: 9272, z: 32900, km: 0.3, within: 20 },
@@ -42,7 +46,7 @@ export const lamac: Town = {
   rail: {
     station: 'Bratislava-Lamač',
     ways: [
-      { to: 'Malacky', town: 'malacky', km: 28, platform: [9418, 31434], via: [[10960, 32496], [9699, 31644], [9401, 31413.9], [9138, 31021], [6940, 29280]] },
+      { to: 'Malacky', town: 'malacky', past: ['devinska-nova-ves'], km: 28, platform: [9418, 31434], via: [[10960, 32496], [9699, 31644], [9401, 31413.9], [9138, 31021], [6940, 29280]] },
       { to: 'Bratislava hl. st.', town: 'stare-mesto', km: 8, platform: [9371, 31396], via: [[6940, 29284], [9133, 31023], [9717, 31661], [10960, 32501]] },
     ],
   },

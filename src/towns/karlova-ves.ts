@@ -29,6 +29,7 @@ export const karlovaVes: Town = {
   hubs: [{ x: 11082, z: 34124 }, { x: 9432, z: 34240 }, { x: 10560, z: 35612 }, { x: 10515.6, z: 34352.6 }, { x: 11060, z: 35700 }],
   busy: ['Karloveská', 'Mlynská dolina', 'Botanická', 'Devínska cesta', 'Majerníkova', 'Lamačská cesta', 'Hany Meličkovej', 'Kuklovská', 'Nábrežie arm. gen. Ludvíka Svobodu'], cars: 20, main: 'Karloveská',
   links: [
+    { to: 'devin', x: 8150, z: 35114, km: 1.2, within: 20 },
     { to: 'stare-mesto', x: 11450, z: 35843, km: 0.3, within: 20 },
     { to: 'koliba', x: 11450, z: 33352, km: 0.3, within: 15 },
     { to: 'koliba', x: 11450, z: 33381, km: 0.3, within: 15 },

@@ -31,7 +31,7 @@ export class Lakes {
   private readonly flow: Pt[];
   /** Middle lines of the canals where they lie open. */
   public readonly canals: [Pt, Pt][] = [];
-  /** Bridges over the Danube, each from some metres before the bank on. */
+  /** Bridges over the Danube, and over the Morava where the ground is measured, each from some metres before the bank on. */
   public readonly bridges: RoadData[];
 
   /** Winter: the ponds bear, the river and the canals go on flowing. */
@@ -56,7 +56,7 @@ export class Lakes {
     }
     this.waters = map.areas.filter((a) => a.kind === 'water' && a.pts.length > 2);
     if (map.terrain?.river) for (const w of this.waters) if (Math.abs(w.pts.reduce((n, [x, z], i) => { const [u, v] = w.pts[(i + 1) % w.pts.length]; return n + x * v - u * z; }, 0)) / 2 > BROAD) this.broad.add(w);
-    const danube = this.waters.filter((w) => w.name === DANUBE);
+    const danube = this.waters.filter((w) => w.name === DANUBE || (w.name === RIVER && map.terrain?.river !== undefined));
     this.bridges = danube.length ? map.roads.filter((r) => r.bridge && r.pts.some(([x, z], i) => { const [u, v] = r.pts[Math.max(0, i - 1)]; return danube.some((w) => pointInPolygon(x, z, w.pts) || pointInPolygon((x + u) / 2, (z + v) / 2, w.pts)); })) : [];
     for (const w of this.waters) for (const ring of [w.pts, ...(w.holes ?? [])]) ring.forEach((a, i) => {
       const b = ring[(i + 1) % ring.length];
@@ -97,7 +97,7 @@ export class Lakes {
     return water ? Math.min(water.name === RIVER || water.name === DANUBE ? 3.2 : 1.6, 0.12 + this.toShore(x, z) * 0.6) : this.inCanal(x, z);
   }
 
-  /** On a bridge over the Danube. */
+  /** On a bridge over one of the two rivers. */
   public bridged(x: number, z: number): boolean {
     return this.bridges.some((r) => r.pts.some((p, i) => i > 0 && closestOnSegment(x, z, r.pts[i - 1], p).d < r.width / 2 + 0.6));
   }

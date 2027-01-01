@@ -5,7 +5,7 @@ import type { TownPlaces } from '../world/places/Rooms';
 import type { GroundPlan } from '../world/Stadium';
 import type { Landmark } from '../world/landmarks/Landmark';
 
-export type TownId = 'gajary' | 'kostoliste' | 'jakubov' | 'malacky' | 'stupava' | 'marianka' | 'zahorska-bystrica' | 'lamac' | 'karlova-ves' | 'koliba' | 'nove-mesto' | 'ruzinov' | 'trnavka' | 'stare-mesto' | 'petrzalka';
+export type TownId = 'gajary' | 'kostoliste' | 'jakubov' | 'malacky' | 'stupava' | 'marianka' | 'zahorska-bystrica' | 'lamac' | 'devin' | 'devinska-nova-ves' | 'karlova-ves' | 'koliba' | 'nove-mesto' | 'ruzinov' | 'trnavka' | 'stare-mesto' | 'petrzalka';
 
 /** Places the player can start at or jump to. Each lies on free ground outside every wall; tests check that. */
 export interface TravelPlace {

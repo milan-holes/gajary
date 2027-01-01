@@ -113,7 +113,7 @@ describe('from place to place', () => {
 
   it('the list of cities takes one over the Danube', async () => {
     const list = await game.page.evaluate(() => { window.game.command('F2'); return [...document.querySelectorAll<HTMLElement>('#cities-body .city-name')].map((b) => b.dataset.town); });
-    expect(list).toEqual(expect.arrayContaining(['gajary', 'malacky', 'stupava', 'marianka', 'zahorska-bystrica', 'lamac', 'karlova-ves', 'koliba', 'nove-mesto', 'ruzinov', 'trnavka', 'stare-mesto', 'petrzalka']));
+    expect(list).toEqual(expect.arrayContaining(['gajary', 'malacky', 'stupava', 'marianka', 'zahorska-bystrica', 'lamac', 'devinska-nova-ves', 'devin', 'karlova-ves', 'koliba', 'nove-mesto', 'ruzinov', 'trnavka', 'stare-mesto', 'petrzalka']));
     expect(await travel(() => document.querySelector<HTMLElement>('#cities-body [data-town="petrzalka"]')!.click())).toBe('petrzalka');
     expect(await game.page.evaluate(() => document.getElementById('cities-modal')!.classList.contains('hidden'))).toBe(true);
   }, 70000);
