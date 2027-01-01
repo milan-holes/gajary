@@ -115,7 +115,8 @@ def main(ident, folder):
     land = base + fix
     with open(at(ident, "_overture"), encoding="utf-8") as f:
         water = [shape(w["g"]) for w in json.load(f)["water"] if w["g"]["type"] in ("Polygon", "MultiPolygon")]
-    river = unary_union([g.buffer(0) for g in water if g.area > 150_000])
+    # `broad`: smaller rivers that lie in a bed of their own too, in square metres
+    river = unary_union([g.buffer(0) for g in water if g.area > conf.get("broad", 150_000)])
     a, b = blur(land, np.ones_like(land), 1.1)
     land = a / b
     if conf.get("plain"):

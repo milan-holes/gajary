@@ -1,0 +1,201 @@
+{
+ "name": "Bratislava – Podunajské Biskupice",
+ "bounds": [
+  19300,
+  36900,
+  22500,
+  39300
+ ],
+ "beyond": [
+  "vrakuna",
+  "ruzinov"
+ ],
+ "district": "Bratislava",
+ "sure": 0.85,
+ "steps": true,
+ "lines": [
+  {
+   "no": "67",
+   "from": "vrakuna",
+   "to": "",
+   "boards": [
+    "Ovčiarska",
+    "Astronomická"
+   ],
+   "out": [
+    [
+     20901,
+     36920
+    ],
+    [
+     21032,
+     37213
+    ],
+    [
+     20868,
+     37406
+    ],
+    [
+     20977,
+     37620
+    ],
+    [
+     21305,
+     37831
+    ],
+    [
+     21784,
+     38273
+    ],
+    [
+     21893,
+     38588
+    ],
+    [
+     21796,
+     38846
+    ],
+    [
+     21563,
+     38880
+    ]
+   ],
+   "back": [
+    [
+     21563,
+     38880
+    ],
+    [
+     21377,
+     38722
+    ],
+    [
+     21545,
+     38392
+    ],
+    [
+     21305,
+     37831
+    ],
+    [
+     20977,
+     37620
+    ],
+    [
+     20828,
+     37420
+    ],
+    [
+     21041,
+     37182
+    ],
+    [
+     20906,
+     36932
+    ]
+   ]
+  }
+ ],
+ "keep": [
+  238308128,
+  67839361,
+  266536214,
+  67840260,
+  587226065
+ ],
+ "unfenced": [
+  [
+   21174.5,
+   38031.6,
+   8
+  ],
+  [
+   20729,
+   37580,
+   9
+  ],
+  [
+   20743,
+   37606,
+   9
+  ],
+  [
+   20881,
+   37754,
+   8
+  ],
+  [
+   21249,
+   38077,
+   10
+  ],
+  [
+   20277,
+   37447,
+   6
+  ],
+  [
+   21549,
+   38008,
+   5
+  ],
+  [
+   21591,
+   38419,
+   7
+  ],
+  [
+   21962,
+   39057,
+   5
+  ],
+  [
+   21410,
+   37396,
+   9
+  ]
+ ],
+ "notPlaces": [
+  "AutoChip",
+  "B.O.MAX Bratislava s.r.o.",
+  "BalíkoBOX LIDL Podunajské Biskupice",
+  "Bratislava - OC II Podunajské Biskupice",
+  "Bratislava - Podunajské Biskupice",
+  "Bratislava - Podunajské Biskupice II",
+  "DEKRA Slovensko - STK Podunajské Biskupice",
+  "DPF Pro",
+  "FAST PLUS, a.s.",
+  "HDT SK",
+  "PROFI-WELD",
+  "STAR Centrum a.s.",
+  "Z-Box",
+  "thyssenkrupp Materials Slovakia s.r.o."
+ ],
+ "unnamed": [
+  "acfe3e0dec",
+  "55b1c03e1e",
+  "956ec62882",
+  "27f3389c3d",
+  "2a497b7230",
+  "b2b461774e",
+  "c15f13d767",
+  "21a73a60d4",
+  "f0d3e492d0",
+  "f9594704f1",
+  "49d9f3aac4",
+  "2e31aeda07",
+  "27edd96b93",
+  "87ace9285d",
+  "29472de029",
+  "40d3dce2a1",
+  "19448a115c"
+ ],
+ "buildings": {},
+ "noTrees": [
+  [
+   21174.5,
+   38031.6,
+   5
+  ]
+ ]
+}

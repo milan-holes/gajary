@@ -1,0 +1,177 @@
+{
+ "name": "Bratislava – Vrakuňa",
+ "bounds": [
+  18800,
+  34600,
+  22100,
+  36900
+ ],
+ "beyond": [
+  "ruzinov",
+  "trnavka",
+  "podunajske-biskupice"
+ ],
+ "district": "Bratislava",
+ "sure": 0.85,
+ "steps": true,
+ "lines": [
+  {
+   "no": "67",
+   "from": "trnavka",
+   "to": "podunajske-biskupice",
+   "boards": [
+    "Ovčiarska",
+    "Astronomická"
+   ],
+   "out": [
+    [
+     19827,
+     34600
+    ],
+    [
+     20123,
+     34862
+    ],
+    [
+     20660,
+     35256
+    ],
+    [
+     21437,
+     36159
+    ],
+    [
+     21365,
+     36617.5
+    ],
+    [
+     21047,
+     36825.7
+    ],
+    [
+     20901,
+     36920
+    ]
+   ],
+   "back": [
+    [
+     20906,
+     36932
+    ],
+    [
+     21052,
+     36838
+    ],
+    [
+     21373,
+     36630
+    ],
+    [
+     21437,
+     36159
+    ],
+    [
+     20691,
+     35325
+    ],
+    [
+     19964,
+     34719
+    ],
+    [
+     19827,
+     34600
+    ]
+   ]
+  }
+ ],
+ "keep": [
+  64977390,
+  64978847,
+  64974831
+ ],
+ "unfenced": [
+  [
+   20925,
+   35590,
+   10
+  ],
+  [
+   20276,
+   35675,
+   12
+  ],
+  [
+   20453,
+   35083,
+   10
+  ],
+  [
+   20970,
+   36327,
+   11
+  ],
+  [
+   20971,
+   36659,
+   11
+  ],
+  [
+   21054,
+   35731,
+   11
+  ],
+  [
+   20700,
+   35338,
+   11
+  ]
+ ],
+ "notPlaces": [
+  "AS 24",
+  "AutoChip",
+  "BalíkoBOX LIDL Vrakuňa",
+  "BalíkoBOX Pošta 213 Podunajské Biskupice",
+  "Bratislava – Hradská",
+  "DPF Pro",
+  "Foliatech Autofolie",
+  "JL spol sro",
+  "POHAS GROUP sro.",
+  "Setech",
+  "Z-Box",
+  "pharmacy Pharmatop"
+ ],
+ "unnamed": [
+  "acfe3e0dec",
+  "55b1c03e1e",
+  "956ec62882",
+  "27f3389c3d",
+  "2a497b7230",
+  "b2b461774e",
+  "c15f13d767",
+  "21a73a60d4",
+  "f0d3e492d0",
+  "f9594704f1",
+  "49d9f3aac4",
+  "2e31aeda07",
+  "27edd96b93",
+  "87ace9285d",
+  "29472de029",
+  "40d3dce2a1",
+  "19448a115c"
+ ],
+ "buildings": {},
+ "river": "Malý Dunaj",
+ "broad": 90000,
+ "pieces": {
+  "8000005371": [],
+  "8000006617": []
+ },
+ "noTrees": [
+  [
+   20276,
+   35675,
+   8
+  ]
+ ]
+}

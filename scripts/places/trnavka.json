@@ -87,6 +87,47 @@
      33588
     ]
    ]
+  },
+  {
+   "no": "67",
+   "from": "",
+   "to": "vrakuna",
+   "boards": [
+    "Ovčiarska",
+    "Astronomická"
+   ],
+   "out": [
+    [
+     18693,
+     34231
+    ],
+    [
+     18683,
+     34018
+    ],
+    [
+     19562,
+     34336
+    ],
+    [
+     19827,
+     34600
+    ]
+   ],
+   "back": [
+    [
+     19827,
+     34600
+    ],
+    [
+     19624,
+     34414
+    ],
+    [
+     18664,
+     34280
+    ]
+   ]
   }
  ],
  "unnamed": [
@@ -110,7 +151,8 @@
   "nove-mesto",
   "ruzinov",
   "raca",
-  "vajnory"
+  "vajnory",
+  "vrakuna"
  ],
  "district": "Bratislava",
  "sure": 0.85,
