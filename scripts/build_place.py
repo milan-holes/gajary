@@ -376,6 +376,9 @@ def shapes(raw, conf):
             if p.area > 30 and w["class"] != "swimming_pool":
                 river = not w["name"] and w["class"] == "river" and p.area > 50_000
                 areas.append({"name": river_name(conf, p) if river else w["name"], "kind": "water", "cx": round(p.centroid.x, 2), "cz": round(p.centroid.y, 2), "pts": ring(p.exterior.coords[:-1], 1)})
+                told = next((h for x, z, h in conf.get("waters", []) if p.contains(Point(x, z))), None)
+                if told is not None:
+                    areas[-1]["level"] = told
                 islands = [ring(h.coords[:-1], 1) for h in p.interiors if Polygon(h).area > 40]
                 if islands:
                     areas[-1]["holes"] = islands

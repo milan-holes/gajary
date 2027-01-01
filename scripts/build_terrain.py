@@ -7,6 +7,8 @@ Height of the ground of a place, for the hills of the game: writes scripts/place
 Measured: below every roof the state lidar gives the height of its top above the sea and above the ground; the difference is the ground beside the house (ÚGKK SR, traced by Freemap).
 Between the houses a coarser model fills in (Terrarium tiles of Mapzen/AWS, zoom 14), moved to fit the measured points around it: **estimated**, to some two metres.
 The level of the Danube is the lowest part of that model within its outline.
+`waters` of a place are [x, z, metres above the sea], a point in a water and its published level, where there is more than one: a reservoir stands above the river below its dam, and
+above the land behind its banks.
 `heights` of a place are single points [x, z, metres above the sea] for what that model is too coarse for, such as the rock of a castle; each pulls the ground within some 25 m.
 """
 
@@ -21,8 +23,8 @@ import urllib.request
 import numpy as np
 from PIL import Image
 from pyproj import Transformer
-from shapely import contains_xy
-from shapely.geometry import shape
+from shapely import contains_xy, distance, points
+from shapely.geometry import Point, shape
 from shapely.ops import unary_union
 
 from overture import COS, K, LAT0, LON0
@@ -30,6 +32,7 @@ from overture import COS, K, LAT0, LON0
 HERE = os.path.dirname(os.path.abspath(__file__))
 at = lambda ident, what: os.path.join(HERE, "places", f"{ident}{what}.json")
 STEP, MARGIN, ZOOM = 16, 320, 14
+BANK = 26
 TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 
 
@@ -123,7 +126,18 @@ def main(ident, folder):
         # Banks of motorways and the noise of the coarse model would be all there is to see
         land = np.full_like(land, np.median(own[good, 2]))
     level = None
-    if not river.is_empty:
+    if conf.get("waters"):
+        level = conf["waters"][0][2]
+        # The coarse model has holes beside reservoirs; villages behind a dyke do lie below the water
+        land = np.maximum(land, min(min(q[2] for q in conf["waters"]) + 0.6, np.percentile(own[good, 2], 1) - 1))
+        pools = [(next(g for g in water if g.contains(Point(x, z))), h) for x, z, h in conf["waters"]]
+        # Banks a little higher than the water, falling away behind (estimated); only then the waters, so that the lower one cuts into the dam of the upper
+        for g, h in pools:
+            land = np.maximum(land, h + 1.6 - np.maximum(0, distance(g, points(X, Z)) - BANK) / 4)
+        for g, h in pools:
+            land[contains_xy(g, X, Z)] = h
+        wet = np.zeros_like(X, dtype=bool)
+    elif not river.is_empty:
         wet = contains_xy(river, X, Z)
         level = float(np.percentile(base[wet], 20))
         # Beyond the edge of the map its outline is unknown: the coarse model knows the water by its height
@@ -141,7 +155,7 @@ def main(ident, folder):
             pull = np.exp(-((X[..., None] - px) ** 2 + (Z[..., None] - pz) ** 2) / (2 * 11.0 ** 2))
             land = land + 0.8 * (pull * (ph - own_h)).sum(-1) / np.maximum(pull.sum(-1), 0.35)
         print(f"  {len(ph)} single points, off by {np.abs(ph - own_h).max():.1f} m at most")
-        if level is not None:
+        if level is not None and not conf.get("waters"):
             land[wet] = level
             land = np.maximum(land, level)
     low = math.floor(float(land.min()))
