@@ -1,0 +1,149 @@
+{
+ "name": "Bratislava – Devínska Nová Ves",
+ "bounds": [
+  2550,
+  25240,
+  7000,
+  30500
+ ],
+ "lines": [
+  {
+   "no": "29",
+   "from": "devin",
+   "to": "",
+   "boards": [
+    "Devínska Nová Ves",
+    "Malá scéna"
+   ],
+   "out": [
+    [
+     3838,
+     30480
+    ],
+    [
+     3603,
+     29930
+    ],
+    [
+     3416,
+     29191
+    ],
+    [
+     3586,
+     28737
+    ],
+    [
+     3868,
+     28793
+    ],
+    [
+     3882,
+     28490
+    ],
+    [
+     3967,
+     27437
+    ],
+    [
+     4191,
+     26404
+    ],
+    [
+     4225,
+     25989
+    ]
+   ],
+   "back": [
+    [
+     4225,
+     25989
+    ],
+    [
+     4162,
+     26451
+    ],
+    [
+     3967,
+     27437
+    ],
+    [
+     3882,
+     28490
+    ],
+    [
+     3868,
+     28793
+    ],
+    [
+     3586,
+     28737
+    ],
+    [
+     3416,
+     29191
+    ],
+    [
+     3603,
+     29930
+    ],
+    [
+     3838,
+     30480
+    ]
+   ]
+  }
+ ],
+ "unnamed": [
+  "627a09430b",
+  "8ba1804791",
+  "417e70bb52",
+  "a72d26c487",
+  "bbb2f504ab",
+  "954ec7f4da",
+  "5f09d9658e",
+  "011229d83c",
+  "0ea156922b"
+ ],
+ "beyond": [
+  "lamac",
+  "devin",
+  "zahorska-bystrica"
+ ],
+ "district": "Bratislava",
+ "sure": 0.85,
+ "steps": true,
+ "river": "Morava",
+ "keep": [
+  170458693,
+  170446187
+ ],
+ "unfenced": [],
+ "notPlaces": [
+  "AF- Automotive",
+  "BalíkoBOX KRAJ Devínska N.V.",
+  "BalíkoBOX Kaufland Devínska N.V.",
+  "Kaufland Slovenská republika",
+  "McCafé",
+  "Bratislava - Devínska Nová Ves",
+  "Intimissimi",
+  "Tezenis",
+  "DEICHMANN",
+  "Tileme",
+  "MPM Auto",
+  "Favor.it al Ponte",
+  "Pilulka Box",
+  "BalíkoBOX LIDL Devínska N.V.",
+  "Penny coffea",
+  "Ramirent Slovakia"
+ ],
+ "buildings": {
+  "8000005953": {
+   "wall": "#b9c0c4",
+   "roofColor": "#c9ced1",
+   "blank": "all"
+  }
+ },
+ "noBarriers": [
+  186187121
+ ]
+}

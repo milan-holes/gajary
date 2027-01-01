@@ -375,13 +375,48 @@ def shapes(raw, conf):
         for p in parts(G(w), "Polygon"):
             if p.area > 30 and w["class"] != "swimming_pool":
                 river = not w["name"] and w["class"] == "river" and p.area > 50_000
-                areas.append({"name": conf.get("river", "") if river else w["name"], "kind": "water", "cx": round(p.centroid.x, 2), "cz": round(p.centroid.y, 2), "pts": ring(p.exterior.coords[:-1], 1)})
+                areas.append({"name": river_name(conf, p) if river else w["name"], "kind": "water", "cx": round(p.centroid.x, 2), "cz": round(p.centroid.y, 2), "pts": ring(p.exterior.coords[:-1], 1)})
                 islands = [ring(h.coords[:-1], 1) for h in p.interiors if Polygon(h).area > 40]
                 if islands:
                     areas[-1]["holes"] = islands
         for p in parts(G(w), "LineString"):
             waterways.append({"name": w["name"], "type": w["class"], "pts": ring(p.coords, 1)})
     return {"buildings": buildings, "roads": roads, "rails": own, "areas": areas, "waterways": waterways}
+
+
+def drop_hidden(buildings, keep):
+    """Large halls are traced several times over, by the map and by more than one pass of the survey. What stands inside another building and is no higher cannot be seen, or flickers with it."""
+    polys = [Polygon(b["pts"]).buffer(0) for b in buildings]
+    tree, gone = STRtree(polys), set()
+    # Names and numbers stay; of two alike the one of the map, whose numbers are the smaller ones
+    for i in sorted(range(len(buildings)), key=lambda i: (polys[i].area, -buildings[i]["id"])):
+        b = buildings[i]
+        if b["num"] or b["name"] or b["id"] in keep:
+            continue
+        for j in tree.query(polys[i]):
+            c = buildings[j]
+            if j == i or j in gone:
+                continue
+            shared = polys[i].intersection(polys[j]).area / polys[i].area
+            twin = shared > 0.8 and polys[j].area < 1.25 * polys[i].area
+            if twin and not c["num"] and not c["name"] and c["id"] not in keep and b["id"] < c["id"]:
+                continue
+            if twin and b["area"] > 250 and abs(b["h"] - c["h"]) > 0.4 and c["id"] not in keep:
+                # Masts and chimneys on a roof count as its height in one pass and not in the other
+                c["h"] = min(b["h"], c["h"])
+                gone.add(i)
+                break
+            if b["h"] <= c["h"] + 0.4 and shared > (0.8 if twin else 0.92):
+                gone.add(i)
+                break
+    print(f"  dropped {len(gone)} hidden inside another building")
+    return [b for i, b in enumerate(buildings) if i not in gone]
+
+
+def river_name(conf, water):
+    """Broad rivers have no name of their own in the source. Where two meet, `river` of the place says which square belongs to which; the first that holds the middle counts."""
+    river = conf.get("river", "")
+    return river if isinstance(river, str) else next((name for name, sq in river.items() if box(*sq).contains(water.representative_point())), "")
 
 
 def addresses(buildings, raw, streets, rename):
@@ -632,7 +667,7 @@ def build(ident, conf, bare=False):
             g = Polygon(q["pts"])
             buildings.append({**{k: v for k, v in whole.items() if n == 0 or k not in ("num", "reg")}, "id": whole["id"] + n * 10**13, "num": whole["num"] if n == 0 else "", "pts": ring(q["pts"]), "h": q["h"], "heightSource": "estimated",
                               "cx": round(g.centroid.x, 2), "cz": round(g.centroid.y, 2), "area": round(g.area, 1)})
-    buildings = drop_doubles(buildings)
+    buildings = drop_hidden(drop_doubles(buildings), set(conf.get("keep", [])) | {int(i) for i in conf.get("buildings", {})})
     # Two pieces of one building may come back from the cutting with the same number
     used = set()
     for b in buildings:
@@ -742,7 +777,13 @@ def build(ident, conf, bare=False):
     for p in conf.get("pois", []):
         pois.append({**p, **geo(p["x"], p["z"])})
 
-    trees = [t for t in air["trees"]]
+    # Bare rock, where the picture takes scrub and shadows for trees
+    bald = conf.get("noTrees", [])
+    trees = [t for t in air["trees"] if not any(math.hypot(t[0] - x, t[1] - z) < r for x, z, r in bald)]
+    # Railings of a bridge that has a model of its own
+    for i in conf.get("noBarriers", []):
+        deck = LineString(next(r["pts"] for r in roads if r["id"] == i)).buffer(4)
+        barriers = [b for b in barriers if not deck.contains(LineString(b["pts"]))]
     road_ground = shapely.unary_union([LineString(r["pts"]).buffer(r["width"] / 2 + 0.8) for r in roads if r["drivable"] and len(r["pts"]) > 1])
     walk_ground = shapely.unary_union([LineString(r["pts"]).buffer(r["width"] / 2 + 0.45) for r in roads if not r["drivable"] and r["type"] in ("footway", "cycleway", "pedestrian") and r["surface"] not in ("ground", "dirt", "grass", "unpaved") and len(r["pts"]) > 1])
     shapely.prepare(road_ground)

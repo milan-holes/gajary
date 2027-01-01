@@ -7,6 +7,7 @@ Height of the ground of a place, for the hills of the game: writes scripts/place
 Measured: below every roof the state lidar gives the height of its top above the sea and above the ground; the difference is the ground beside the house (ÚGKK SR, traced by Freemap).
 Between the houses a coarser model fills in (Terrarium tiles of Mapzen/AWS, zoom 14), moved to fit the measured points around it: **estimated**, to some two metres.
 The level of the Danube is the lowest part of that model within its outline.
+`heights` of a place are single points [x, z, metres above the sea] for what that model is too coarse for, such as the rock of a castle; each pulls the ground within some 25 m.
 """
 
 import io
@@ -126,6 +127,22 @@ def main(ident, folder):
         level = float(np.percentile(base[wet], 20))
         # Beyond the edge of the map its outline is unknown: the coarse model knows the water by its height
         land[wet | ((base < level + 1.2) & ((Z > z1 - MARGIN - 60) | (Z < z0 + MARGIN + 60)))] = level
+        # The coarse model has holes beside broad rivers; nothing there lies below the water
+        land = np.maximum(land, level)
+    if conf.get("heights"):
+        px, pz, ph = np.array(conf["heights"], dtype=float).T
+        i, j = (px - x0) / STEP, (pz - z0) / STEP
+        a, b = np.floor(i).astype(int), np.floor(j).astype(int)
+        f, g = i - a, j - b
+        # Several rounds, because neighbouring points pull at the same ground
+        for _ in range(40):
+            own_h = (land[b, a] * (1 - f) + land[b, a + 1] * f) * (1 - g) + (land[b + 1, a] * (1 - f) + land[b + 1, a + 1] * f) * g
+            pull = np.exp(-((X[..., None] - px) ** 2 + (Z[..., None] - pz) ** 2) / (2 * 11.0 ** 2))
+            land = land + 0.8 * (pull * (ph - own_h)).sum(-1) / np.maximum(pull.sum(-1), 0.35)
+        print(f"  {len(ph)} single points, off by {np.abs(ph - own_h).max():.1f} m at most")
+        if level is not None:
+            land[wet] = level
+            land = np.maximum(land, level)
     low = math.floor(float(land.min()))
     steep = np.hypot(*np.gradient(land, STEP))
     print(f"  {land.shape[1]} x {land.shape[0]} points, {land.min():.1f} to {land.max():.1f} m, river at {level and round(level, 1)}, steepest {steep.max():.2f}, {100 * (steep > 0.05).mean():.0f} % steeper than 5 %")
