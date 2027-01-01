@@ -250,3 +250,7 @@ Possible as 17 places, one loaded at a time; hills are the largest missing piece
 ## [2027-01-01] code | Stupava and Marianka
 
 Fifth and sixth place, with rooms, outdoor places, lines 299 and 216. Ground flat, Street View check still to do. New unit test walks from every fast-travel place to a street; it found the locked monastery yard in Malacky.
+
+## [2027-01-01] code | Bratislava: Staré Mesto and Petržalka
+
+First two boroughs, one map each; hills drawn in the vertex shader; far houses of the neighbour; train from Malacky to the main station; list of places on F2. Pictures on the graphics card of Staré Mesto 673 to 254 MB, start 21.8 to 14.0 s headless. Found by the browser test: an arriving train was taken for a car leaving for Marianka.

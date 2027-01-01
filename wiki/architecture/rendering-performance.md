@@ -2,7 +2,7 @@
 title: "Rendering and performance"
 type: architecture
 summary: "Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls."
-updated: 2026-12-31
+updated: 2027-01-01
 tracks: [src/world/Trees.ts, src/world/StaticScene.ts, src/world/RegionStreamer.ts, src/world/SatelliteGround.ts, src/world/DayNight.ts, src/world/LightShader.ts, src/settings.ts, src/Pace.ts]
 ---
 
@@ -70,6 +70,8 @@ Old and new version on the same walk of 776 frames through the village on high, 
 | Peak while loading | 3,289 MB | 1,529 MB |
 
 The time without the drawing itself. **Not measured:** the same on a computer with a graphics card.
+
+- **One picture for the same words (2027-01-01):** boards of stations and bus stops are made once and cloned; shop signs are half the size where a map has more than 250. Staré Mesto went from 673 to 254 MB on the card. Hills and far houses: [their own page](hills-and-skyline.md).
 
 ## Measured on 2026-12-25
 

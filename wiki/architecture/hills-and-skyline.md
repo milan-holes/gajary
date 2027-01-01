@@ -1,0 +1,33 @@
+---
+title: "Hills and far houses"
+type: architecture
+summary: "How a flat world gets real hills on the way to the screen, where the heights come from, and how the neighbouring borough stands on the horizon."
+updated: 2027-01-01
+tracks: [src/world/Land.ts, src/world/Skyline.ts, scripts/build_terrain.py]
+---
+
+# Hills and far houses
+
+Needed for [Staré Mesto](../places/stare-mesto.md), where 58 % of the houses stand on a slope.
+
+## Only the picture is lifted
+
+Walking, driving, walls, rooms and people are reckoned on a plain, as in Gajary. `Land` lifts each corner of each thing by the height of the land under it in the vertex shader (a small texture of heights). So no other part of the game has to know about hills, and a place without any pays nothing.
+
+- Large faces lying on the ground are cut along the lines where the land bends (`cutUp`, 16 m squares of two triangles each), or they would sink into it.
+- Things higher than 0.3 m are raised as a whole by the foot of their house (`seat`), so that walls stay straight.
+- Rooms, pitches, platforms and the castle yard get a level circle (`Level`), as builders do; a bridge keeps the height of its bank (`Deck`).
+- Materials with shaders of their own need `Object.assign(shader.uniforms, LAND)`; tree crowns and lit walls had stayed in the valley without it.
+- **Not reckoned:** a slope neither slows a car nor makes a ball roll.
+
+## Where the heights come from
+
+`scripts/build_terrain.py <id> <lidar folder>` writes `scripts/places/<id>_terrain.json`. Beside houses the state lidar gives the ground: height of the roof above the sea minus height above the ground, **measured**. Between them the coarse Terrarium model is moved to fit, **estimated** to some 2 m. The tiles ask for a credit, which stands on the start screen. The extracts for Stupava and Marianka exist too, but their maps are still flat.
+
+## The other bank
+
+`build_place.py beyond <id>`, run after `map`, puts the tall houses of the neighbouring borough into the map as plain boxes (564 and 1,357). `Skyline` draws them instanced, together with the houses of the own map too far away to be loaded. That is why one sees Petržalka from the castle although its map is not in memory.
+
+## Time to load
+
+A borough is two or three times as much to build as Malacky. On 2027-01-01 the start of Staré Mesto went from 21.8 to 14.0 s in the headless browser without a graphics card (Malacky 7.2 s): outlines looked up in cells (`inAny`), numbers instead of strings as keys (`cellKey`, `RoadNet`), and a `cutUp` that makes nothing new for things it does not cut.

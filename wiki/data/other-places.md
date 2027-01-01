@@ -1,9 +1,9 @@
 ---
 title: "Maps of the other places"
 type: data
-summary: "How build_place.py and place_survey.py make the maps of Kostolište, Jakubov, Malacky, Stupava and Marianka, and what in them is measured, estimated or guessed."
+summary: "How build_place.py and place_survey.py make the maps of all places but Gajary, and what in them is measured, estimated or guessed."
 updated: 2027-01-01
-tracks: [scripts/build_place.py, scripts/place_survey.py, scripts/places/*.json, public/data/kostoliste-map.json, public/data/jakubov-map.json, public/data/malacky-map.json, public/data/stupava-map.json, public/data/marianka-map.json]
+tracks: [scripts/build_place.py, scripts/place_survey.py, scripts/places/*.json, public/data/kostoliste-map.json, public/data/jakubov-map.json, public/data/malacky-map.json, public/data/stupava-map.json, public/data/marianka-map.json, public/data/stare-mesto-map.json, public/data/petrzalka-map.json]
 ---
 
 # Maps of the other places
@@ -20,7 +20,9 @@ tracks: [scripts/build_place.py, scripts/place_survey.py, scripts/places/*.json,
 | Trees | 4,045 | 2,357 | 15,293 | 35,805 | 15,433 |
 | Bus stops | 10 | 6 | 55 | 28 | 10 |
 
-`scripts/places/<id>.json` is the only input made by hand: edges, points the bus passes, street-name normalisations (`streetNames`), corrections (`buildings`, supporting `wallColor`, `roofColor`, `roof`, `kind`, and observed `h` heights that set `heightSource: "observed"` and drop `wings` on `flat` roofs), and `keep`, the landmarks whose outline stays that of their model. `unfenced` lists circles where no plot fence or stale barrier is kept (petrol station forecourts, Kostolište's churchyard, Jakubov's cultural hall square, and the entrance of Šport aréna Malacky where OSM still carried the old sawmill wall). `without` leaves out classes of road (the motorway at Stupava), and `boards` of a line says what stands on the front of the bus. `notPlaces` lists names that are not shown; `unnamed` holds fingerprints of firms named after private people, which `fetch` drops so that they never enter the repository.
+The two boroughs of Bratislava have 17,034 and 6,404 buildings, 89 % and 92 % of them with a measured height, 8,288 and 1,860 pieces of fence. Two steps exist for them: `build_terrain.py` ([hills](../architecture/hills-and-skyline.md)) and `beyond`, which also lays paving on squares and around pedestrian streets (`surfaces` of kind `paver`; **estimated**: 9 m to each side, less the lawns).
+
+`scripts/places/<id>.json` is the only input made by hand: edges, points the bus passes, street-name normalisations (`streetNames`), corrections (`buildings`, supporting `wallColor`, `roofColor`, `roof`, `kind`, and observed `h` heights that set `heightSource: "observed"` and drop `wings` on `flat` roofs), and `keep`, the landmarks whose outline stays that of their model. `unfenced` lists circles where no plot fence or stale barrier is kept (petrol station forecourts, Kostolište's churchyard, Jakubov's cultural hall square, and the entrance of Šport aréna Malacky where OSM still carried the old sawmill wall). `without` leaves out classes of road (the motorway at Stupava), and `boards` of a line says what stands on the front of the bus. `levelled` lists rectangles whose lidar pieces belong to a landmark, `drawn` buildings left out of the far boxes. `notPlaces` lists names that are not shown; `unnamed` holds fingerprints of firms named after private people, which `fetch` drops so that they never enter the repository.
 
 ## How sure it is
 

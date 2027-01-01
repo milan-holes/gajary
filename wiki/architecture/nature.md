@@ -2,7 +2,7 @@
 title: "Swimming, fishing and animals"
 type: architecture
 summary: "Ponds one can swim and fish in, fish, stray dogs, chickens, pigeons, swallows and ducks, and the wild animals of the woods: rules, places, drawing cost, and what is invented."
-updated: 2026-12-30
+updated: 2027-01-01
 tracks: [src/world/Lakes.ts, src/entities/WaterLife.ts, src/entities/FishModels.ts, src/gameplay/Fishing.ts, src/entities/Animals.ts, src/entities/Shapes.ts, src/entities/Wildlife.ts]
 ---
 

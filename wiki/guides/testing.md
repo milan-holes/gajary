@@ -12,7 +12,7 @@ tracks: [tests/**/*.ts, eslint.config.js, vitest.config.ts, vitest.browser.confi
 |---|---|---|
 | `npm run typecheck` | TypeScript for the game, the tests and the offline worker | 10 s |
 | `npm run lint` | ESLint with the recommended typed rules plus a few of our own; no rules on layout | 15 s |
-| `npm test` | Unit tests without a browser (`tests/unit`) | 30 to 80 s, by load |
+| `npm test` | Unit tests without a browser (`tests/unit`) | 30 to 90 s, by load |
 | `npm run test:browser` | Plays the real game in headless Chromium (`tests/browser`), the files side by side | 60 s |
 | `npm run check` | All of it | 2 to 3 min |
 
@@ -78,6 +78,7 @@ On the first run they found four fast-travel points inside walls.
 
 ## How they work
 
+- `tests/unit/town-checks.ts` holds what must be true of every place (roads open, bus goes round, rooms reachable). Each borough of Bratislava calls it from a file of its own, so that the big maps run side by side.
 - `tests/unit/map.ts` builds the **whole village in Node** in about four seconds; `tests/unit/setup.ts` stands in for canvas and page. `reachable(world, radius)` floods the
   village from the church.
 - The browser test refuses the game's wish to catch the mouse. Headless Chromium with a caught mouse keeps its compositor thread at 100 % and grows without end; key presses then take up to a minute (measured 2026-12-25, not a fault of the game).

@@ -1,13 +1,13 @@
 ---
 title: "Bratislava, borough by borough"
 type: guide
-summary: "Evaluation, nothing built: size and slope of all 17 boroughs, which data exist, what the engine lacks (hills, trams, Danube bridges), and a suggested order."
+summary: "Two of 17 boroughs are built: size and slope of all, which data exist, what the engine still lacks, how to add the next one, and a suggested order."
 updated: 2027-01-01
 ---
 
 # Bratislava, borough by borough
 
-The user asked on 2027-01-01 whether the whole city can be mapped, loading one district at a time. **Yes, as 17 places of the kind the game already has; not as one map.** Nothing of it is built.
+The user asked on 2027-01-01 whether the whole city can be mapped, loading one district at a time. **Yes, as 17 places of the kind the game already has; not as one map.** On the same day the user asked for it: [Staré Mesto](../places/stare-mesto.md) and [Petržalka](../places/petrzalka.md) are built, 15 boroughs are not.
 
 ## Size
 
@@ -36,23 +36,31 @@ Together some 101,000 buildings and 61,000 addresses, about eight times Malacky.
 ## What exists
 
 - **Streets, outlines, addresses, tram tracks:** Overture, as for the [other places](../data/other-places.md). Only 31 % of the buildings have a height there.
-- **Heights and roofs:** the [state lidar](../sources/state-survey-data.md) has the squares: `-580000_-1280000`, `-580000_-1300000`, `-600000_-1280000`, `-560000_-1280000`, `-560000_-1300000` (157 MB together). `-600000_-1300000` is empty. How many buildings they match has not been tried.
+- **Heights and roofs:** the [state lidar](../sources/state-survey-data.md) has the squares: `-580000_-1280000`, `-580000_-1300000`, `-600000_-1280000`, `-560000_-1280000`, `-560000_-1300000` (157 MB together). `-600000_-1300000` is empty. They match 89 % of the buildings in Staré Mesto and 92 % in Petržalka.
 - **Engine:** one map at a time, roads that lead into the next place ([Six places](../architecture/places-and-travel.md)), and [streaming in cells of 240 m](../architecture/rendering-performance.md#radius-based-streaming-and-memory-cap-2026-12-31).
 
 ## What is missing
 
-1. **Hills.** The ground is flat; `Relief` adds only single ridges. Staré Mesto, its castle and most of the north need real terrain under roads, houses, people and vehicles. The largest piece of work.
+1. ~~Hills~~: built, see [Hills and far houses](../architecture/hills-and-skyline.md).
 2. **Colliders, gates and traffic are not streamed:** they stay loaded for the whole map. A borough larger than Malacky (Ružinov, perhaps Nové Mesto) should be cut in two.
-3. **City things:** trams on streets, bridges over the Danube, motorways on several levels, underpasses, tower blocks as more than boxes, trolleybuses.
+3. **City things:** trams on streets, motorways on several levels, underpasses, tower blocks as more than boxes, trolleybuses.
 4. **Handwork:** landmarks, signs and rooms, as everywhere else. This, not the map, decides how long a borough takes.
 
-## Suggested order
+## Suggested order of the rest
 
-1. **Petržalka**: flat, a third of Malacky in buildings, known to everybody for its blocks.
-2. **Terrain**, tried on a small steep borough such as Devín with its castle.
-3. **Staré Mesto** with castle, cathedral, Old Town, the SNP bridge.
-4. The flat boroughs, then the hilly ones.
+1. **Karlova Ves, Lamač, Záhorská Bystrica**: they close the gap between [Marianka](../places/marianka.md) and Staré Mesto.
+2. **Nové Mesto and Ružinov**, each perhaps in two maps.
+3. Devín with its castle, then the others.
 
-Bratislava does not touch Malacky's map: between them lie Lozorno, [Stupava](../places/stupava.md) and others. Since 2027-01-01 the map of [Marianka](../places/marianka.md) reaches the edge of Záhorská Bystrica, so the first borough can be joined there by road and bus 299. A train or a motorway sign can jump over them, as the clock does between the present places.
+## Adding a borough
+
+As [another village](another-village.md), and in addition:
+
+1. `build_terrain.py <id> <lidar folder>` before `map`, if it has hills.
+2. `beyond` in `scripts/places/<id>.json` names the neighbours whose tall houses one sees; run `build_place.py beyond <id>` after **every** `map`.
+3. `city: 'Bratislava'` in the town file puts it under the right heading of the list.
+4. `tests/unit/<id>.test.ts` with two lines, so that its checks run beside the others.
+
+The two maps are 13 and 8 MB, 3.1 and 1.7 MB compressed. The extracts they are made of add 36 MB to the repository for two boroughs; for all 17 they should be kept elsewhere.
 
 See also [Another village with this engine](another-village.md).

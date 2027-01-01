@@ -17,6 +17,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Drivers, tractors and fire engine](architecture/drivers.md): People at the wheel, how they lose their temper with somebody in the road, people run over by a running player, the Zetor and New Holland tractors, and the fire engine.
 - [Na férovku](architecture/fair-fight.md): The fight one against one seen from the side or through one's own eyes: how it starts, blows and combos, opponents, camera, buttons on a phone, and what stands still meanwhile.
 - [Professional footballer and the league](architecture/football-career.md): Contract with ŠK Gajary, Sunday matches against the real clubs of the VII. liga, training, bench after drinking, and how the real table is fetched.
+- [Hills and far houses](architecture/hills-and-skyline.md): How a flat world gets real hills on the way to the screen, where the heights come from, and how the neighbouring borough stands on the horizon.
 - [Interface, touch and languages](architecture/interface.md): Look of the interface, HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys.
 - [Jobs: pizza, refuse and weeds](architecture/jobs.md): Three jobs one can start and stop at any time: pizza from the Kino on a moped, emptying real households' bins into a bin lorry, and clearing weeds with a brush cutter.
 - [Minigames, beer, gates and gossipers](architecture/minigames.md): Last beer standing, Need for Tractor, autocross, drinking and blurred vision, gates that open, doorbells, and the old ladies on the benches.
@@ -24,9 +25,9 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Installed app, offline play and updates](architecture/offline-app.md): How a build stores itself on the device, how updates are downloaded and applied, what still needs the internet, how to test it.
 - [Online play](architecture/online.md): How players see, meet, hit and write to each other, groups, the counter, what the server stores about them, kick and ban, hosting, limits, and how visits are counted.
 - [People, missions, football, sound](architecture/people-and-play.md): Player's character and name, villagers, joggers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and sound with the own playlist.
-- [Six places and the way between them](architecture/places-and-travel.md): Gajary, Kostolište, Jakubov, Malacky, Stupava and Marianka: one map each, one file for what is true of one place only, and how the player gets from one to another by road, bus and map.
+- [Eight places and the way between them](architecture/places-and-travel.md): Six towns and villages and two boroughs of Bratislava: one map each, one file for what is true of one place only, and how the player gets from one to another by road, bus, train, map and list.
 - [Pub games, and playing with friends](architecture/playing-with-friends.md): Faraón, chess, darts, oko and the pictures of the cards at U Čermáka, and how faraón, chess, football and the fire attack are played with friends straight between browsers: rules, rooms, limits, privacy.
-- [Railway in Malacky](architecture/railway.md): Tracks, platforms, wires, trains one can board and be hit by, and the bridge of Na Brehu over line 110.
+- [Railway in Malacky and Bratislava](architecture/railway.md): Tracks, platforms, wires, trains one can board and be hit by, and the bridge of Na Brehu over line 110.
 - [Rendering and performance](architecture/rendering-performance.md): Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls.
 - [Saved game, reputation, courting, election](architecture/reputation.md): What is kept between two visits, what the village thinks of the player and what that changes, the dance in the hall, the parents, and how one becomes mayor.
 - [Runtime and main loop](architecture/runtime.md): How the page starts, what main.ts owns, the frame loop, keys, saving of settings, and names the test harness relies on.
@@ -40,7 +41,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 
 - [Buildings from lidar](data/buildings.md): How outlines, roofs, wall heights and colours are derived, how exact they are, and known faults.
 - [Map file format](data/map-format.md): What is in public/data/gajary-map.json: lists, counts, special values, and id ranges of buildings.
-- [Maps of the other places](data/other-places.md): How build_place.py and place_survey.py make the maps of Kostolište, Jakubov, Malacky, Stupava and Marianka, and what in them is measured, estimated or guessed.
+- [Maps of the other places](data/other-places.md): How build_place.py and place_survey.py make the maps of all places but Gajary, and what in them is measured, estimated or guessed.
 - [Data pipeline](data/pipeline.md): Which script makes which file, in which order to run them, what they need, and which inputs are hand-made.
 - [Plot fences from the cadastre](data/plot-fences.md): Where fence and garden wall lines come from, how phantom fences are pruned, how gates and doors are decided, and how Street View overrides work.
 - [Garages, gates and paths](data/ways-in.md): How garages, gates through houses, driveways and doors on the street are read off the aerial photo, what is only estimated, and how to correct one.
@@ -57,10 +58,12 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 - [Marianka](places/marianka.md): Basilica, Holy Well, shrines, Way of the Cross, grotto, slate and pubs of the oldest place of pilgrimage: what is published, measured or guessed, and what is missing.
 - [River Morava and the autocross](places/morava.md): The land west of the village: river, embankment, harbour with boathouses and boats, cabins, and the autocross track; what is measured and what is invented.
 - [Wedding, firemen and pig feast](places/more-feasts.md): Three feasts one plays through step by step: the contest of the firemen (also with friends), a wedding and a zabíjačka. Places, rules, rewards, and what is invented.
+- [Bratislava: Petržalka](places/petrzalka.md): Blocks of flats, UFO viewpoint, Leberfinger, park, lakes and station on the right bank of the Danube: what is measured, published or guessed, and what is missing.
 - [Primary school and its grounds](places/school.md): Základná škola on Skuteckého: buildings, rooms, schoolyard, running track, small football pitch and long jump: what was measured from the air, what the web says, what is invented.
 - [Shooting range](places/shooting-range.md): Strelnica Gajary by the wood in the east: where it is, what was measured from the air, what is invented, and how shooting there works.
 - [Špek](places/spek.md): The waters in the north of the village: fire-water basin, overgrown pond, channel, dam with footbridges; what is measured and what is guessed.
 - [Football ground ŠK Gajary](places/stadium.md): Pitch, court, stand, open shed with tables and club building on Na Riadku and Športová, with exact pitch data, and what was read from which picture.
+- [Bratislava: Staré Mesto](places/stare-mesto.md): Old town, castle, cathedral, main station and hills of the first borough of Bratislava: what is measured, published or guessed, and what is missing.
 - [Streets](places/streets.md): All 15 named streets: length, look, landmarks, stored street picture, and what is still missing on each.
 - [Stupava](places/stupava.md): Churches, synagogue, Kostka museum, Cabbage Days, handball and the other places of Stupava: what is published, measured or guessed, what one can do there, and what is missing.
 - [Traditions of the village](places/traditions.md): The ten customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented.
@@ -70,7 +73,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 ## How to
 
 - [Another village with this engine](guides/another-village.md): Step by step: how a further village or town is added since Kostolište, Jakubov and Malacky exist, and what stays work by hand.
-- [Bratislava, borough by borough](guides/bratislava.md): Evaluation, nothing built: size and slope of all 17 boroughs, which data exist, what the engine lacks (hills, trams, Danube bridges), and a suggested order.
+- [Bratislava, borough by borough](guides/bratislava.md): Two of 17 boroughs are built: size and slope of all, which data exist, what the engine still lacks, how to add the next one, and a suggested order.
 - [Correcting the map](guides/correcting-the-map.md): Which list to change when a house, fence, tree, sign or paved area is wrong, and how to rebuild and check.
 - [Online server, step by step](guides/online-server.md): How to switch on playing with others: a server in Docker with https, the game on Vercel connected to it, a check, updates, backup and what to do when it fails.
 - [Releasing](guides/releasing.md): Every deploy is a release: where changes are written down, how a version is made, how the game shows the changelog, and what to check.

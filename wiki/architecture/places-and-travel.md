@@ -1,14 +1,14 @@
 ---
-title: "Six places and the way between them"
+title: "Eight places and the way between them"
 type: architecture
-summary: "Gajary, Kostolište, Jakubov, Malacky, Stupava and Marianka: one map each, one file for what is true of one place only, and how the player gets from one to another by road, bus and map."
+summary: "Six towns and villages and two boroughs of Bratislava: one map each, one file for what is true of one place only, and how the player gets from one to another by road, bus, train, map and list."
 updated: 2027-01-01
-tracks: [src/towns/*.ts, src/gameplay/Travel.ts, src/world/landmarks/*.ts, src/world/places/Rooms.ts, src/world/places/Decor.ts, src/world/places/Venue.ts, src/world/places/Ground.ts, src/gameplay/daily/PlaceScene.ts, tests/browser/towns.test.ts, tests/unit/towns.test.ts, tests/unit/places.test.ts]
+tracks: [src/towns/*.ts, src/gameplay/Travel.ts, src/ui/Cities.ts, src/world/landmarks/*.ts, src/world/places/Rooms.ts, src/world/places/Decor.ts, src/world/places/Venue.ts, src/world/places/Ground.ts, src/gameplay/daily/PlaceScene.ts, tests/browser/towns.test.ts, tests/unit/towns.test.ts, tests/unit/places.test.ts, tests/unit/town-checks.ts]
 ---
 
-# Six places and the way between them
+# Eight places and the way between them
 
-Wish of the user on 2026-12-31: Kostolište, Jakubov and the town of Malacky as precise as Gajary, the bus through Kostolište to Malacky, trains, and code in which differences apply to one place only. On 2027-01-01 Stupava and Marianka followed, as the first places towards [Bratislava](../guides/bratislava.md).
+Wish of the user on 2026-12-31: Kostolište, Jakubov and the town of Malacky as precise as Gajary, the bus through Kostolište to Malacky, trains, and code in which differences apply to one place only. On 2027-01-01 Stupava and Marianka followed, as the first places towards [Bratislava](../guides/bratislava.md), then its boroughs [Staré Mesto](../places/stare-mesto.md) and [Petržalka](../places/petrzalka.md).
 
 ## One file per place
 
@@ -19,14 +19,16 @@ How to add one more: [Another village](../guides/another-village.md).
 
 ## One map at a time
 
-All six count metres from the same point, so what stands at a fixed spot in Gajary can never get in the way elsewhere. Only one map is in memory: a change of place loads the page anew. Money, crowns and settings are saved as always; the rest of the journey (hour, health, stars, vehicle with plate and damage, bus line) goes through the session storage as a `Trip`. `unpack` takes it only once, so that a reload shows the start screen.
+All count metres from the same point, so what stands at a fixed spot in Gajary can never get in the way elsewhere. Only one map is in memory: a change of place loads the page anew. Money, crowns and settings are saved as always; the rest of the journey (hour, health, stars, vehicle with plate and damage, bus line) goes through the session storage as a `Trip`. `unpack` takes it only once, so that a reload shows the start screen.
 
 - **Road:** a main road that leads on is open (`world.exits`, a blue board with the distance), all others end at a [roadblock](world-building.md#roadblocks). 5 m behind the edge `exitAt` starts the journey, with or without a vehicle.
 - **Bus:** [260, 240, 299 and 216](bus-line-260.md) keep their passenger.
+- **Train:** between Malacky and the main station of Bratislava, see [Railway](railway.md).
+- **List of places:** F2 or the button in the head of the big map opens `Cities`: every place, boroughs of a city (`town.city`) under their own heading, with its distance and three places to start at (wish of the user, 2027-01-01).
 - **Map:** the big map lists the other places too, and `fastTravel` to a point that lies in another place (`townAt`) goes there.
 - **Start screen:** one button for each; the place is a setting. An invitation to [cards, chess or football](playing-with-friends.md) always leads to Gajary, where the tables and the pitch are. [Other players](online.md) are met in every place, because all share the same coordinates.
 
-The clock moves on by the kilometres between two maps: 2 km Gajary to Kostolište, 1 km on to Malacky, 3 km to Jakubov, 14 km from Malacky to Stupava (**estimated** from coordinates), and 1 km to Marianka, whose map begins where that of Stupava ends.
+The clock moves on by the kilometres between two maps: 2 km Gajary to Kostolište, 1 km on to Malacky, 3 km to Jakubov, 14 km from Malacky to Stupava (**estimated** from coordinates), and 1 km to Marianka, whose map begins where that of Stupava ends. To Bratislava it is 35 km by rail from Malacky and 9 km by road from Marianka (both **estimated** from the map).
 
 ## Landmarks
 
@@ -60,3 +62,14 @@ Asked for by the user on 2026-12-31. What there is and what is real: [Malacky](.
 ## Size
 
 Malacky has 12,182 buildings and 905 vehicles. A step of the simulation takes as long as in Gajary (2.4 and 2.3 ms), 419 draw calls against 384 at the starting place. Memory after a collection: 460 MB against 260 MB. With the measured buildings it was 510 MB and 1,170 pictures on the graphics card at first; now all name plates of a street share one picture, and in a town with many gates a car stands behind fewer of them (2026-12-31, headless). The rooms add 15 MB, 0 ms and no draw calls worth naming at the starting place: 2.2 ms, 420 calls, 478 MB; people in them exist only while somebody is near. At first they cost 130 MB, because a room held the numbers and signs it was drawn from; both are now let go after building. The aerial photograph is coarse everywhere and fine only where somebody goes, see [Rendering](rendering-performance.md). Stupava is lighter than Malacky: 1.7 against 2.6 ms a step, 270 against 312 draw calls, 435 against 521 MB before a collection (2027-01-01, headless, medium quality).
+
+Boroughs, 2027-01-01, headless, medium quality:
+
+| | Malacky | Staré Mesto | Petržalka |
+|---|---|---|---|
+| One step of the simulation | 2.7 ms | 3.0 ms | 2.6 ms |
+| Draw calls at the start | 312 | 342 | 186 |
+| Memory after a collection | 272 MB | 482 MB | 465 MB |
+| Pictures on the graphics card | 262 MB | 254 MB | 163 MB |
+
+At first Staré Mesto needed 673 MB for pictures: boards of stations and stops with the same words now share one, and where there are more than 250 shops their signs are drawn at half the size. Petržalka had 3,883 parked vehicles and 5.4 ms a step; no place parks more than 1,500 now.

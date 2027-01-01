@@ -1,12 +1,12 @@
 ---
-title: "Railway in Malacky"
+title: "Railway in Malacky and Bratislava"
 type: architecture
 summary: "Tracks, platforms, wires, trains one can board and be hit by, and the bridge of Na Brehu over line 110."
-updated: 2026-12-31
+updated: 2027-01-01
 tracks: [src/world/Railway.ts, src/world/Flyover.ts, src/entities/Trains.ts]
 ---
 
-# Railway in Malacky
+# Railway in Malacky and Bratislava
 
 Line 110 Bratislava - Kúty passes through Malacky; it is electrified and has two tracks ([Bratislava region](https://bratislavskykraj.sk/wp-content/uploads/2025/12/kcp-110.pdf)).
 
@@ -16,12 +16,16 @@ Line 110 Bratislava - Kúty passes through Malacky; it is electrified and has tw
 
 ## Trains
 
-`Trains` runs one train per track, keeping to the right: Bratislava in the south, Kúty in the north. Most are three-car double-deck units that stop for 18 seconds; every third is a goods train that does not. Timetable, livery and speed (23 m/s) are **invented**.
+`Trains` runs one train per track, keeping to the right: in Malacky Bratislava in the south, Kúty in the north. Most are three-car double-deck units that stop for 18 seconds; every third is a goods train that does not. Timetable, livery and speed (23 m/s) are **invented**.
 
 - F by a standing train gets on for €2. One gets off only at a platform.
-- A train that leaves the map with the player comes back two hours later. The next stations are not built.
+- A train that leaves the map with the player comes back two hours later. The train to Bratislava goes on there instead (`RailPlan.town`), and the one to Malacky comes back from there.
 - A moving train knocks down whoever stands on the track. People keep off it, vehicles are not looked at.
 - Police cannot seize a passenger.
+
+## Bratislava hlavná stanica
+
+110 pieces of track and bent platforms, measured. `build_place.py` cuts a bent platform into straight pieces of some 24 m (`straight`). With so many switches `mainLines` is no help: `via` in the town file names points the train passes, and `railPath` finds the way without turning back. The train to Malacky and the one to Trnava have a platform each (`platform`) and do not share a track on the map. The arriving train passes the road to Marianka within a few metres, so the exits of a place are not asked while one sits in a train. Which tracks the real trains take is a **guess**; 35 km are an **estimate**.
 
 ## The bridge
 

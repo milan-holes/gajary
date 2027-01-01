@@ -2,7 +2,7 @@
 title: "Weather and seasons"
 type: architecture
 summary: "Rain, snow, clouds and the seasons: when each comes, how snow is laid over every surface, which material flag keeps it off, and what is guessed."
-updated: 2026-12-30
+updated: 2027-01-01
 tracks: [src/gameplay/WeatherRules.ts, src/world/Weather.ts, src/entities/Climate.ts]
 ---
 

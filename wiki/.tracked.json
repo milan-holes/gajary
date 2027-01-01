@@ -8,7 +8,7 @@
  },
  "wiki/architecture/bus-line-260.md": {
   "src/entities/BusLine.ts": "435d35547187c1c9",
-  "src/world/BusStops.ts": "7b1773361ea4b006"
+  "src/world/BusStops.ts": "81dcae6afa95d3bc"
  },
  "wiki/architecture/drivers.md": {
   "src/entities/Drivers.ts": "0a8964c1c7692a2c",
@@ -34,21 +34,26 @@
   "src/gameplay/league/Season.ts": "7b2827ac8de1ed4d",
   "src/gameplay/league/Training.ts": "09db03178b0b56a3"
  },
+ "wiki/architecture/hills-and-skyline.md": {
+  "scripts/build_terrain.py": "0de06879053cc77b",
+  "src/world/Land.ts": "cd13de6349be2385",
+  "src/world/Skyline.ts": "d769f4d920bb03be"
+ },
  "wiki/architecture/interface.md": {
   "api/report.ts": "4e347f70d6e8b2d9",
-  "index.html": "d658075d126a1c96",
+  "index.html": "0cb18eca6dfee14a",
   "server/report.ts": "d127a15f4353faea",
   "src/fonts/fonts.css": "23c80a471b1cb225",
   "src/gameplay/Navigator.ts": "96bfac7e1f82fe2c",
   "src/gameplay/Routes.ts": "cbf96fcf84bd4a6f",
   "src/i18n.ts": "06f5bac31124ecda",
-  "src/style.css": "793beea2153ade0a",
+  "src/style.css": "fc8d6f8eb5b0c59b",
   "src/ui/CalendarPanel.ts": "b73080aea91fb1e1",
   "src/ui/Dom.ts": "89fa19f4adee595a",
   "src/ui/FullMap.ts": "a7c990a5b0abe600",
   "src/ui/HeroPicker.ts": "b5aa9bbf365a5cfc",
   "src/ui/HudAndStreetView.ts": "425f9651be8a7e66",
-  "src/ui/Icons.ts": "42cfef27499e0d1b",
+  "src/ui/Icons.ts": "5d24a2ec05909d9e",
   "src/ui/MapView.ts": "6cd105037f15b607",
   "src/ui/News.ts": "c8be648d836e2348",
   "src/ui/RealityCheckOverlay.ts": "b7d99b054e5784f2",
@@ -92,7 +97,7 @@
   "src/entities/WaterLife.ts": "daf8eee46c2ae567",
   "src/entities/Wildlife.ts": "602cf7187956233f",
   "src/gameplay/Fishing.ts": "e870a475596ef4f8",
-  "src/world/Lakes.ts": "ea32f4e2e168d8eb"
+  "src/world/Lakes.ts": "bce1950c723df976"
  },
  "wiki/architecture/offline-app.md": {
   "public/manifest.webmanifest": "7403c88d9305cfc6",
@@ -130,7 +135,7 @@
   "src/entities/Drunks.ts": "6d510ef05945cd3f",
   "src/entities/Face.ts": "e98096d609d84a8f",
   "src/entities/Gestures.ts": "3b2f5bd819687922",
-  "src/entities/Humanoid.ts": "2e36d9370881d05f",
+  "src/entities/Humanoid.ts": "50578d612495c644",
   "src/entities/Impact.ts": "fbf228ad69e09bf6",
   "src/entities/Manners.ts": "207b8f9d59fd249e",
   "src/entities/Personality.ts": "4de6bdf361c67918",
@@ -145,20 +150,24 @@
   "src/gameplay/MissionSystem.ts": "b0b16e4304639022",
   "src/gameplay/Police.ts": "775de2151e40e033",
   "src/ui/Playlist.ts": "83d3842ab5b2f815",
-  "src/ui/Speech.ts": "9e0b935fd5e584bc"
+  "src/ui/Speech.ts": "3bf53f009a53665f"
  },
  "wiki/architecture/places-and-travel.md": {
-  "src/gameplay/Travel.ts": "aa9905ba863d14e7",
+  "src/gameplay/Travel.ts": "1f2f014566bff816",
   "src/gameplay/daily/PlaceScene.ts": "0d4af7f25f2ea960",
-  "src/towns/Town.ts": "7ecbd04a5395e2c5",
+  "src/towns/Town.ts": "67980d09458a068e",
   "src/towns/common.ts": "9bef1fdfc120fb49",
   "src/towns/gajary.ts": "01536d70122a591e",
-  "src/towns/index.ts": "060aaf040925ea78",
+  "src/towns/index.ts": "9cba97a0b0ad2450",
   "src/towns/jakubov.ts": "a1c98119438cadf6",
   "src/towns/kostoliste.ts": "98e9b7760bb831b4",
-  "src/towns/malacky.ts": "c854f2b0c51aeb81",
-  "src/towns/marianka.ts": "bb1543ff84c756df",
+  "src/towns/malacky.ts": "32ad56a093a0e77c",
+  "src/towns/marianka.ts": "4d410d282afca4db",
+  "src/towns/petrzalka.ts": "a973fe84fd1a0a7b",
+  "src/towns/stare-mesto.ts": "66e0fd37cabddade",
   "src/towns/stupava.ts": "6756e6eacc5f5e94",
+  "src/ui/Cities.ts": "33088a0c82192ddf",
+  "src/world/landmarks/Bratislava.ts": "ea9a3d22f97a992e",
   "src/world/landmarks/Churches.ts": "9f3f713dfb6c2754",
   "src/world/landmarks/HolyWell.ts": "8e7779da849fe98a",
   "src/world/landmarks/Landmark.ts": "1262e814092b48b6",
@@ -168,9 +177,10 @@
   "src/world/places/Ground.ts": "ee9ab6df749f692c",
   "src/world/places/Rooms.ts": "99f15887e8d7b4e5",
   "src/world/places/Venue.ts": "f2d5f2b84fb370a7",
-  "tests/browser/towns.test.ts": "c6e592c20d369552",
-  "tests/unit/places.test.ts": "3db76ce10d14640f",
-  "tests/unit/towns.test.ts": "355e429d53c9c6b2"
+  "tests/browser/towns.test.ts": "7dd74bf49dcf376f",
+  "tests/unit/places.test.ts": "d3f367b8eb20e398",
+  "tests/unit/town-checks.ts": "50194c3b2d44e4c3",
+  "tests/unit/towns.test.ts": "1afb267f8de08198"
  },
  "wiki/architecture/playing-with-friends.md": {
   "src/friends/Friends.ts": "47cb8bf2e1cbf4d4",
@@ -193,19 +203,19 @@
   "src/ui/TableWindow.ts": "2074de6e1d58e67b"
  },
  "wiki/architecture/railway.md": {
-  "src/entities/Trains.ts": "95b1281c01cb0030",
+  "src/entities/Trains.ts": "aa5bf04ea9f1cdf4",
   "src/world/Flyover.ts": "fcfae5bff215cf68",
-  "src/world/Railway.ts": "542bc68873614c68"
+  "src/world/Railway.ts": "462c8f3bd97f40a5"
  },
  "wiki/architecture/rendering-performance.md": {
   "src/Pace.ts": "6ca247c9c11b7fe9",
   "src/settings.ts": "7d3f1b83fd10b9ff",
   "src/world/DayNight.ts": "5a9db6c8850cb4c6",
   "src/world/LightShader.ts": "5b06002aab8cbf1e",
-  "src/world/RegionStreamer.ts": "bde0609b15900ff8",
-  "src/world/SatelliteGround.ts": "3c6485ff5abad67e",
-  "src/world/StaticScene.ts": "060450d63db6f005",
-  "src/world/Trees.ts": "25a302ae252fc732"
+  "src/world/RegionStreamer.ts": "87d6a9210e80bd05",
+  "src/world/SatelliteGround.ts": "a856286dd59e1404",
+  "src/world/StaticScene.ts": "c9d51bc2c6020f11",
+  "src/world/Trees.ts": "12804724b44792d5"
  },
  "wiki/architecture/reputation.md": {
   "src/gameplay/Greetings.ts": "1a672bd638979ff5",
@@ -222,7 +232,7 @@
  },
  "wiki/architecture/runtime.md": {
   "src/config/mapsKey.ts": "bd0ab616410b646a",
-  "src/main.ts": "4df3b279c8d8d0bf",
+  "src/main.ts": "f3b894cac15d9880",
   "src/vite-env.d.ts": "097532c0eaa9c7fa",
   "vite.config.ts": "2a32c2e8053dd2f6"
  },
@@ -241,10 +251,10 @@
   "src/entities/Overtaking.ts": "b1dfbd4d8b305e7e",
   "src/entities/ParkedFleet.ts": "4f9b0767aebdb58f",
   "src/entities/Riders.ts": "39ad4823f97dee9c",
-  "src/entities/RoadNet.ts": "de6c60fd00900e6c",
+  "src/entities/RoadNet.ts": "2eb9a890320fef1c",
   "src/entities/Tank.ts": "17271239ec3a44a4",
   "src/entities/VehicleModels.ts": "deb512b9c491bcdd",
-  "src/entities/VehicleSystem.ts": "04182bf2cc61acb0",
+  "src/entities/VehicleSystem.ts": "e74243a278d8dbd8",
   "src/entities/Wreckage.ts": "3fe08b00fe41e4df",
   "src/gameplay/Cannon.ts": "54c368a99136ca9f",
   "src/gameplay/Carjack.ts": "cc4f022be45a9dce",
@@ -253,7 +263,7 @@
  "wiki/architecture/weather.md": {
   "src/entities/Climate.ts": "b185117990f374dd",
   "src/gameplay/WeatherRules.ts": "7f0e1719be2b4493",
-  "src/world/Weather.ts": "a6bc053d7243881f"
+  "src/world/Weather.ts": "312c3ce102ac980c"
  },
  "wiki/architecture/winter-and-night.md": {
   "src/entities/Skaters.ts": "01a3c42fdba094e9",
@@ -281,12 +291,12 @@
   "src/world/Ice.ts": "0d500c3edd82e550"
  },
  "wiki/architecture/world-building.md": {
-  "src/textures.ts": "3a0ab484ab9341a5",
+  "src/textures.ts": "5a89f93a70c5f3fe",
   "src/world/Church.ts": "34aef05d7520a5ac",
   "src/world/Decorations.ts": "e1ce6a427f6898b6",
   "src/world/Fences.ts": "de8b599cf02f8d4a",
-  "src/world/Footprint.ts": "afa9937fee9ffa2e",
-  "src/world/GajaryWorld.ts": "6c6ed9581224c26e",
+  "src/world/Footprint.ts": "a3c76acaba4aa006",
+  "src/world/GajaryWorld.ts": "16d7bbf7f5294b00",
   "src/world/Hedge.ts": "fd6cf8f634b21963",
   "src/world/HeroLandmarks.ts": "516ede896d084dde",
   "src/world/HouseDetails.ts": "067fd5af1e0ba616",
@@ -294,15 +304,15 @@
   "src/world/Lettering.ts": "c2f1396e2d2b642b",
   "src/world/Paving.ts": "a7978770e5cc4b00",
   "src/world/PlotFences.ts": "c502a8cb35fabcaf",
-  "src/world/Ponds.ts": "09efd1592a6dab69",
-  "src/world/RegionStreamer.ts": "bde0609b15900ff8",
+  "src/world/Ponds.ts": "5730d1166072c987",
+  "src/world/RegionStreamer.ts": "87d6a9210e80bd05",
   "src/world/RoadBlocks.ts": "c042629e9cf8f823",
   "src/world/RoadSigns.ts": "5403868c0d89f7a3",
   "src/world/SeenHouses.ts": "bde9984d5cf8c58e",
   "src/world/SeenPlaces.ts": "a3113e733687536d",
-  "src/world/StreetDetails.ts": "7aae726a9b6e370e",
+  "src/world/StreetDetails.ts": "de898133da8a09ea",
   "src/world/TownHall.ts": "62753e5755f57819",
-  "src/world/Water.ts": "cda581a72d70f704"
+  "src/world/Water.ts": "4b8ecddd4d19c112"
  },
  "wiki/data/buildings.md": {
   "scripts/gajary_lidar_raw.json": "0564003782ead0ae",
@@ -312,16 +322,18 @@
  },
  "wiki/data/map-format.md": {
   "public/data/gajary-map.json": "0bc0a9ba4c717634",
-  "src/types.ts": "6976af0656d85bae"
+  "src/types.ts": "845608852cb04e65"
  },
  "wiki/data/other-places.md": {
   "public/data/jakubov-map.json": "3929e9755e409458",
   "public/data/kostoliste-map.json": "0552701045182d10",
   "public/data/malacky-map.json": "2541fdc6d3938103",
   "public/data/marianka-map.json": "73631a4294a54796",
+  "public/data/petrzalka-map.json": "5234b27e02fd413e",
+  "public/data/stare-mesto-map.json": "57cb1edc45d4d2cc",
   "public/data/stupava-map.json": "9c32bc94832db05c",
-  "scripts/build_place.py": "f9074158ec115775",
-  "scripts/place_survey.py": "4a37b8b6d0c8d54b",
+  "scripts/build_place.py": "f742d126336463ba",
+  "scripts/place_survey.py": "7e85135f2195e5b4",
   "scripts/places/jakubov.json": "a0e6a0782235436f",
   "scripts/places/jakubov_aerial.json": "2e58685440a9a2b1",
   "scripts/places/jakubov_fences.json": "73ccba645a11a4fe",
@@ -349,13 +361,31 @@
   "scripts/places/marianka_lidar.json": "1d91ada7e7c1d485",
   "scripts/places/marianka_overture.json": "9a3806a7629f0e2a",
   "scripts/places/marianka_plots.json": "bc4d69006580a8f9",
+  "scripts/places/marianka_terrain.json": "2c87521933d9dd0b",
   "scripts/places/marianka_ways.json": "b8a2bd41398f05d4",
+  "scripts/places/petrzalka.json": "f42fbab4b8056e92",
+  "scripts/places/petrzalka_aerial.json": "5d8e75685567a4da",
+  "scripts/places/petrzalka_fences.json": "8c740830acf48d0d",
+  "scripts/places/petrzalka_lidar.json": "cb3b38caef45b5a5",
+  "scripts/places/petrzalka_overture.json": "12d2fa868206acd6",
+  "scripts/places/petrzalka_plots.json": "8d88503a1a54159e",
+  "scripts/places/petrzalka_terrain.json": "ab830a21355b40e6",
+  "scripts/places/petrzalka_ways.json": "506a7aa68332b648",
+  "scripts/places/stare-mesto.json": "28cfd80fe8d9f106",
+  "scripts/places/stare-mesto_aerial.json": "61531340115eb7e7",
+  "scripts/places/stare-mesto_fences.json": "22f8683f6fb97bea",
+  "scripts/places/stare-mesto_lidar.json": "5d4e08e070b4ae57",
+  "scripts/places/stare-mesto_overture.json": "03bb2f843951c474",
+  "scripts/places/stare-mesto_plots.json": "2317715d1d438023",
+  "scripts/places/stare-mesto_terrain.json": "ca403138cba42b60",
+  "scripts/places/stare-mesto_ways.json": "8d0ed5c69d524a89",
   "scripts/places/stupava.json": "b7fe2fa86c0ea087",
   "scripts/places/stupava_aerial.json": "a5ce0d3d85681c1f",
   "scripts/places/stupava_fences.json": "16820ec4407f8a43",
   "scripts/places/stupava_lidar.json": "95cfb0bf87e5384b",
   "scripts/places/stupava_overture.json": "d9da185280ec7f81",
   "scripts/places/stupava_plots.json": "ce03ee8efacd6b04",
+  "scripts/places/stupava_terrain.json": "bb4c17b53e98bc4d",
   "scripts/places/stupava_ways.json": "a477c98ae04613f9"
  },
  "wiki/data/pipeline.md": {
@@ -402,11 +432,12 @@
   "tests/browser/places.test.ts": "b82a03279cf61866",
   "tests/browser/server.ts": "9dadfb3ace6ba194",
   "tests/browser/temper.test.ts": "68ec480436d7e6bd",
-  "tests/browser/towns.test.ts": "c6e592c20d369552",
+  "tests/browser/towns.test.ts": "7dd74bf49dcf376f",
   "tests/browser/village.test.ts": "d70032d713261e4a",
   "tests/browser/work.test.ts": "f625a3b95948925b",
   "tests/unit/analytics.test.ts": "7afb75afb7ca627d",
   "tests/unit/carjack.test.ts": "bc64f2b90e1039f2",
+  "tests/unit/city.test.ts": "4de88c36f5ff078a",
   "tests/unit/climbing.test.ts": "83d50cd3475772c2",
   "tests/unit/coaster.test.ts": "90a6449c2d01128a",
   "tests/unit/corrections.test.ts": "262dc13d66989b12",
@@ -441,7 +472,8 @@
   "tests/unit/online.test.ts": "88214cf1d7d42f03",
   "tests/unit/overtaking.test.ts": "152eb2073dee420a",
   "tests/unit/pace.test.ts": "1ddb314574196945",
-  "tests/unit/places.test.ts": "3db76ce10d14640f",
+  "tests/unit/petrzalka.test.ts": "75954a9bac83c2f2",
+  "tests/unit/places.test.ts": "d3f367b8eb20e398",
   "tests/unit/playlist.test.ts": "3123aac460be9373",
   "tests/unit/podium.test.ts": "b751949dac65de44",
   "tests/unit/pub-games.test.ts": "fd8f988d1f456619",
@@ -458,6 +490,7 @@
   "tests/unit/shops.test.ts": "ceed6545325f1766",
   "tests/unit/skate.test.ts": "f662e769dcbf3ad9",
   "tests/unit/sound.test.ts": "3849306b7cfa79ac",
+  "tests/unit/stare-mesto.test.ts": "8a20ae04e794bce1",
   "tests/unit/streaming.test.ts": "d90c82b56aca7a79",
   "tests/unit/street.test.ts": "6f18d426de104994",
   "tests/unit/streetview.test.ts": "f3a0387cc270f4d2",
@@ -465,7 +498,8 @@
   "tests/unit/tags.test.ts": "3baa13c97d0f4442",
   "tests/unit/tank.test.ts": "efe5e042b969fbf8",
   "tests/unit/texts.test.ts": "bbb374a8610b1c64",
-  "tests/unit/towns.test.ts": "355e429d53c9c6b2",
+  "tests/unit/town-checks.ts": "50194c3b2d44e4c3",
+  "tests/unit/towns.test.ts": "1afb267f8de08198",
   "tests/unit/updates.test.ts": "09bea6fe8351b828",
   "tests/unit/venues.test.ts": "753ab8286ed045dd",
   "tests/unit/village-days.test.ts": "64aa1619361e1324",
@@ -524,7 +558,7 @@
   "src/world/places/Malacky.ts": "67ab4ecf12d16148"
  },
  "wiki/places/marianka.md": {
-  "src/towns/marianka.ts": "bb1543ff84c756df",
+  "src/towns/marianka.ts": "4d410d282afca4db",
   "src/world/landmarks/HolyWell.ts": "8e7779da849fe98a",
   "src/world/landmarks/Shrine.ts": "a25bd9c0e7f525f3",
   "src/world/places/Marianka.ts": "078d063c172c673f"
@@ -550,6 +584,10 @@
   "src/gameplay/fire/FireRules.ts": "35f4498ac6eba931",
   "src/gameplay/fire/FireTrack.ts": "b2bf95aee75b3c08"
  },
+ "wiki/places/petrzalka.md": {
+  "src/towns/petrzalka.ts": "a973fe84fd1a0a7b",
+  "src/world/places/Petrzalka.ts": "bb0f264c12aa0ba8"
+ },
  "wiki/places/school.md": {
   "src/gameplay/SchoolSports.ts": "defb60eb792ad108",
   "src/world/School.ts": "4275ebbd29f68012",
@@ -569,12 +607,17 @@
  },
  "wiki/places/spek.md": {
   "scripts/gajary_osm_water.json": "bbcdacb059519572",
-  "src/world/Ponds.ts": "09efd1592a6dab69",
-  "src/world/Water.ts": "cda581a72d70f704"
+  "src/world/Ponds.ts": "5730d1166072c987",
+  "src/world/Water.ts": "4b8ecddd4d19c112"
  },
  "wiki/places/stadium.md": {
   "src/world/Floodlights.ts": "49775e4544bad3cb",
   "src/world/Stadium.ts": "5bd5aced9769814b"
+ },
+ "wiki/places/stare-mesto.md": {
+  "src/towns/stare-mesto.ts": "66e0fd37cabddade",
+  "src/world/landmarks/Bratislava.ts": "ea9a3d22f97a992e",
+  "src/world/places/StareMesto.ts": "911c97d25b7ca136"
  },
  "wiki/places/streets.md": {},
  "wiki/places/stupava.md": {
@@ -583,7 +626,7 @@
   "src/world/places/Stupava.ts": "c1f3261a5a001b70"
  },
  "wiki/places/traditions.md": {
-  "src/entities/Fireworks.ts": "6d0b487f2204d541",
+  "src/entities/Fireworks.ts": "cc34d5bd784e1d14",
   "src/entities/Kroj.ts": "1092ce4006301835",
   "src/entities/Masks.ts": "f37fd26f0b9cf9d7",
   "src/entities/Moves.ts": "132840b90e344f45",
@@ -667,6 +710,6 @@
   "src/world/TownHall.ts": "62753e5755f57819"
  },
  "wiki/sources/zahorie-dialect.md": {
-  "src/zahoractina.ts": "bf9cb007a7854bdb"
+  "src/zahoractina.ts": "2921146acc6f4bd6"
  }
 }

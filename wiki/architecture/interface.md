@@ -2,7 +2,7 @@
 title: "Interface, touch and languages"
 type: architecture
 summary: "Look of the interface, HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys."
-updated: 2026-12-31
+updated: 2027-01-01
 tracks: [src/ui/HeroPicker.ts, src/ui/HudAndStreetView.ts, src/ui/SettingsPanel.ts, src/ui/TouchControls.ts, src/ui/Icons.ts, src/ui/Rich.ts, src/ui/Dom.ts, src/fonts/fonts.css, src/ui/RealityCheckOverlay.ts, src/i18n.ts, src/style.css, index.html, src/ui/Report.ts, src/ui/StreetView.ts, src/ui/News.ts, src/ui/FullMap.ts, src/ui/MapView.ts, src/ui/CalendarPanel.ts, src/gameplay/Navigator.ts, src/gameplay/Routes.ts, src/ui/Survey.ts, src/ui/SurveyStore.ts, src/ui/ReportSender.ts, api/report.ts, server/report.ts, src/world/Addresses.ts]
 ---
 
@@ -38,7 +38,7 @@ Every offer in the game is a `Hint` (`{ use, text }`, `Icons.ts`): the same icon
 
 Below the places of the map it lists the [other places](places-and-travel.md) ("INÉ OBCE — PRESUN"). The mission card is hidden where there are no missions.
 
-Tab or a click on the radar opens `FullMap` (since 2026-12-27, wishes of the user). It is dragged, and zoomed with the wheel, two fingers or + and −; a tap asks for [directions](#directions). Zoomed out beyond the part one is in, it shows everything from the river to the shooting range. Close up it shows every house number and the names of all places.
+F2, or the button in the head of the map, opens the [list of all places](places-and-travel.md#one-map-at-a-time). Tab or a click on the radar opens `FullMap` (since 2026-12-27, wishes of the user). It is dragged, and zoomed with the wheel, two fingers or + and −; a tap asks for [directions](#directions). Zoomed out beyond the part one is in, it shows everything from the river to the shooting range. Close up it shows every house number and the names of all places.
 The search takes a street and number ("Hlavná 105") and leads there; it also knows shops and public places. `MapView` is the arithmetic of the window, without drawing.
 
 Numbers are the real ones: `num` is the number in the street, `reg` the one in the register of the village, both from the state register by way of [OpenStreetMap](../sources/openstreetmap.md). The plate on a house shows both ("105/67"). That is why the
