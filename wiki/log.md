@@ -270,3 +270,7 @@ Eighth borough, on two maps: market, Dzurilla arena, Delfín, brewery, Prievoz a
 ## [2027-01-01] code | Devín and Devínska Nová Ves: two more boroughs
 
 Castle built from the lidar pieces over its walls (build_devin_castle.py), rock from 37 measured or mapped points (heights), cycle bridge after the aerial photo, line 29, trains. New rule drop_hidden takes away halls traced twice. The road Michala Bučiča as a link between Lamač and Devínska Nová Ves was dropped: it runs askew through the corner of three maps.
+
+## [2027-01-01] code | Rača and Vajnory: two more boroughs
+
+Vineyards get vines whose rows run as in the aerial photo (vineyard_rows.py, Vineyards.ts), railway museum with its turntable, culture house in three traced pieces, folk house, Hangair, old airfield, bus 52, trains from both. Boards with several texts stack them when that is easier to read. Not compared with Street View: no key in this environment.

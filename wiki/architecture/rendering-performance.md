@@ -19,6 +19,8 @@ the cells near enough. A group says what it is through `userData`:
 
 Trees (`Trees.ts`) and utility poles (`StreetDetails.ts`) stay instanced per 160 m cell. Trees have three crowns: tufts of leaves on cards within about 30 m of a cell (46 cards, 1 to 3 % more triangles on 2026-12-30), a lumpy ball with a picture of foliage, and a simple ball from afar. All share one picture with holes; in winter another with bare twigs takes its place. Attribute arrays and index buffers are freed after GPU upload (`dropAfterUpload`) to save memory; as a result geometry can no longer be read back. `GajaryWorld.hangUp` uploads and shrinks static, tree (`Trees.hangUp`), and streamed (`RegionStreamer.hangUp`) canvases after startup.
 
+Vines ([Rača](../places/raca.md), `Vineyards.ts`) use the picture of the leaves and one draw call for each of hedge and posts: at most 9,000 pieces within 130 m of the player, laid anew after every 22 m.
+
 ## Presets
 
 `src/settings.ts` holds `PRESETS` (low, medium, high) and `autoPreset()`: phones get low or medium, computers by graphics card, memory and cores.

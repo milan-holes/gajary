@@ -19,7 +19,7 @@ tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/RegionStreamer
 | Fences | Mapped and seen barriers; plot boundaries (with optional Street View–verified `kind`, `wallColor`, `railing`, `door`); [gates that open](minigames.md#gates) | `Fences.ts`, `PlotFences.ts`, `Gates.ts` |
 | Places | [Rooms](../places/enterable-buildings.md), [cemetery](../places/cemetery.md), [stadium](../places/stadium.md), [bus stops](bus-line-260.md), playground, beds, house decorations | `Interiors.ts`, `Cemetery.ts`, `Stadium.ts`, `BusStops.ts`, `Decorations.ts` |
 | Shops | Both COOP shops and the butcher from inside, with their walls | `Shops.ts` |
-| Lettering | Boards with Slovak text, outside or lit in rooms; used by the football ground and the shops | `Lettering.ts` |
+| Lettering | Boards with Slovak text, outside or lit in rooms; used by the football ground and the shops. Several texts stand side by side, or one under the other when that makes the letters clearly bigger; letters are never squeezed below three quarters of their width | `Lettering.ts` |
 | House details | Downpipes, plinths, sills, meter boxes, door canopies, paved strips, roof windows, balconies, aerials | `HouseDetails.ts` |
 | Ponds | Shore, water, reeds; a collider along the shore; dam and bridges of [Špek](../places/spek.md) | `Ponds.ts`, `Water.ts` |
 | Roadblocks | Barriers, cones and boards at the edge of the map | `RoadBlocks.ts` |
