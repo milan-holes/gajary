@@ -242,3 +242,7 @@ Replaced guessed colours/facades with July 2026 / Oct 2022 Google Street View ob
 ## [2026-12-31] code | Malacky: 1:1 Lidl, Billa, Malina and Police HQ refinements
 
 Fixed build_place.py h overrides, added paintSign, matched Lidl sloped silver fascia + logo, Billa Sasinkova west entrance + overpass billboard, Malina fluted white hall + borderless logo, and 5-storey Police HQ against user Street View screenshots, and sped up MeshBucket and Paving.read.
+
+## [2027-01-01] code | Bratislava evaluated
+
+Possible as 17 places, one loaded at a time; hills are the largest missing piece. Counts and slopes per borough in guides/bratislava.md. Nothing built.

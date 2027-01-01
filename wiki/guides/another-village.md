@@ -24,3 +24,5 @@ Evaluated on 2026-12-27 with Jakubov as a trial, built on 2026-12-31 for [three 
 Looks of single houses, signs, rooms, customs. These stay work by hand from pictures; the [report mode](../architecture/interface.md#noting-what-differs-from-reality) works in every place. Outside Slovakia there is no register of addresses, and the surveys are others.
 
 A town needs care with size: a [coarse aerial photograph](../architecture/rendering-performance.md) and trees thinned out away from streets, one picture for all name plates of a street, and a car behind fewer of its gates keep Malacky as fast as Gajary.
+
+Whether the same works for a city: [Bratislava, borough by borough](bratislava.md).

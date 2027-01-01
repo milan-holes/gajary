@@ -68,6 +68,7 @@ Rules: [AGENTS.md](../AGENTS.md). History: [log.md](log.md).
 ## How to
 
 - [Another village with this engine](guides/another-village.md): Step by step: how a further village or town is added since Kostolište, Jakubov and Malacky exist, and what stays work by hand.
+- [Bratislava, borough by borough](guides/bratislava.md): Evaluation, nothing built: size and slope of all 17 boroughs, which data exist, what the engine lacks (hills, trams, Danube bridges), and a suggested order.
 - [Correcting the map](guides/correcting-the-map.md): Which list to change when a house, fence, tree, sign or paved area is wrong, and how to rebuild and check.
 - [Online server, step by step](guides/online-server.md): How to switch on playing with others: a server in Docker with https, the game on Vercel connected to it, a check, updates, backup and what to do when it fails.
 - [Releasing](guides/releasing.md): Every deploy is a release: where changes are written down, how a version is made, how the game shows the changelog, and what to check.
