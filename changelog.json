@@ -216,7 +216,10 @@
     { "type": "fix", "sk": "Ružinov a Nové Mesto sú podľa skutočnosti: svetlé paneláky s farebnými balkónmi, slepé štíty a nedostavaný obchodný dom.", "en": "Ružinov and Nové Mesto follow reality: pale blocks with coloured balconies, blank end walls and the department store never finished." },
     { "type": "fix", "sk": "Veže majú okná aj nad nižším susedom.", "en": "Towers have windows above a lower neighbour too." },
     { "type": "fix", "sk": "Domy s plochou strechou v Gajaroch, Kostolišti, Jakubove a Malackách už nie sú o poschodie či dve vyššie než v skutočnosti.", "en": "Houses with flat roofs in Gajary, Kostolište, Jakubov and Malacky are no longer a floor or two taller than in reality." },
-    { "type": "fix", "sk": "Paneláky v Malackách, Trnávke, Rači a Karlovej Vsi majú svetlé steny, farebné balkóny a slepé štíty ako naozaj.", "en": "Blocks of flats in Malacky, Trnávka, Rača and Karlova Ves have pale walls, coloured balconies and blank ends as in reality." }
+    { "type": "fix", "sk": "Paneláky v Malackách, Trnávke, Rači a Karlovej Vsi majú svetlé steny, farebné balkóny a slepé štíty ako naozaj.", "en": "Blocks of flats in Malacky, Trnávka, Rača and Karlova Ves have pale walls, coloured balconies and blank ends as in reality." },
+    { "type": "fix", "sk": "Stupava a Marianka vyzerajú viac ako naozaj: kaštieľ, kostoly, hotel, kultúrny dom, hostinec, paneláky aj domy majú správne poschodia, strechy a farby.", "en": "Stupava and Marianka look more like the real ones: château, churches, hotel, culture centre, inn, blocks and houses have the right floors, roofs and colours." },
+    { "type": "feat", "sk": "V Stupave stojí kaplnka Kalvárie a sochy s jaskyňou pod Kostolom sv. Šebastiána.", "en": "Stupava has its Calvary chapel, and the statues and the grotto below the church of St Sebastian." },
+    { "type": "fix", "sk": "Múzeum Ferdiša Kostku v Stupave je v dome s pamätnou tabuľou, nie vo vedľajšej garáži.", "en": "The Ferdiš Kostka museum in Stupava is in the house with the memorial plaque, not in the garage next door." }
   ],
   "releases": [
     {

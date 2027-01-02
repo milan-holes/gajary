@@ -256,5 +256,231 @@
    24840,
    12
   ]
- ]
+ ],
+ "masts": [
+  220,
+  14
+ ],
+ "modern": true,
+ "looks": {
+  "62086376": {
+   "wall": "#f1f1ed",
+   "roof": "hip",
+   "roofColor": "#56585a",
+   "h": 7.6,
+   "storeys": 2,
+   "facade": "doubleBrown",
+   "pano": "OketmQmo3U0UqceiWAy0-g"
+  },
+  "8000002330": {
+   "wall": "#f1f1ed",
+   "roofColor": "#56585a",
+   "h": 3.9,
+   "storeys": 1,
+   "facade": "doubleBrown",
+   "pano": "OketmQmo3U0UqceiWAy0-g"
+  },
+  "8000002334": {
+   "wall": "#f1f1ed",
+   "roof": "gable",
+   "roofColor": "#56585a",
+   "h": 3.9,
+   "storeys": 1,
+   "facade": "doubleBrown",
+   "pano": "OketmQmo3U0UqceiWAy0-g"
+  },
+  "8000002332": {
+   "wall": "#f1f1ed",
+   "h": 7.6,
+   "storeys": 2,
+   "pano": "OketmQmo3U0UqceiWAy0-g"
+  },
+  "8000002331": {
+   "wall": "#f1f1ed",
+   "h": 7.4,
+   "storeys": 2,
+   "pano": "OketmQmo3U0UqceiWAy0-g"
+  },
+  "480566494": {
+   "wall": "#ecd9cb",
+   "roofColor": "#a8503f",
+   "storeys": 3,
+   "facade": "wideWhite",
+   "base": "#8a5148",
+   "pano": "_HpBfnX7rHtDH4EI8pNS4g"
+  },
+  "8000002477": {
+   "wall": "#ecd9cb",
+   "h": 9.5,
+   "pano": "_HpBfnX7rHtDH4EI8pNS4g"
+  },
+  "62086516": {
+   "wall": "#efeae2",
+   "roof": "hip",
+   "roofColor": "#4f5153",
+   "h": 6.9,
+   "storeys": 2,
+   "facade": "wideWhite",
+   "pano": "6klBWHGcwZMYrfCjM_as6A"
+  },
+  "480566697": {
+   "wall": "#eadfce",
+   "h": 6.6,
+   "storeys": 2,
+   "base": "#7a4a38",
+   "facade": "wideWhite",
+   "pano": "6klBWHGcwZMYrfCjM_as6A"
+  },
+  "279394539": {
+   "wall": "#c9cccd",
+   "roof": "flat",
+   "roofColor": "#a9adae",
+   "h": 6.4,
+   "storeys": 2,
+   "facade": "wideWhite",
+   "pano": "1acwnN-gKlbvt8H2OpVmeQ"
+  },
+  "606842300": {
+   "wall": "#b88f72",
+   "roofColor": "#56585a",
+   "h": 3.9,
+   "storeys": 1,
+   "facade": "doubleBrown",
+   "pano": "Ar45AnN_ziSNSQT1HPJUhw"
+  },
+  "8000003229": {
+   "wall": "#b88f72",
+   "roofColor": "#56585a",
+   "h": 4.2,
+   "storeys": 1,
+   "facade": "doubleBrown",
+   "pano": "Ar45AnN_ziSNSQT1HPJUhw"
+  },
+  "1210620577": {
+   "wall": "#dcdad4",
+   "roofColor": "#b9bcbd",
+   "h": 7.4,
+   "pano": "3n3OPJ5eHHP6B5Ybeo37SA"
+  },
+  "480566703": {
+   "h": 4.6,
+   "storeys": 1,
+   "pano": "HJ9f0tHWKbtX0DH-sJGkmA"
+  },
+  "135758746": {
+   "wall": "#bcd3ea",
+   "roof": "gable",
+   "roofColor": "#6b6a68",
+   "h": 6.6,
+   "storeys": 2,
+   "pano": "wc-vP_Em1aZ-CBSe1z4PKQ"
+  },
+  "135759199": {
+   "wall": "#d3cab8",
+   "h": 7.4,
+   "storeys": 2,
+   "pano": "-fHFzKcmUWH4XQ9xR34D_A"
+  },
+  "135758041": {
+   "wall": "#eeeeea",
+   "roof": "hip",
+   "roofColor": "#6b5148",
+   "h": 5.2,
+   "storeys": 1,
+   "pano": "2Louo09yxIv2CrUmKY9vHg"
+  },
+  "135757628": {
+   "wall": "#f0f0ec",
+   "roofColor": "#5f5a55",
+   "h": 4.4,
+   "storeys": 1,
+   "pano": "vLN0RgW0uRrQFbeBTuTXAA"
+  },
+  "606842500": {
+   "wall": "#cf8377",
+   "roof": "gable",
+   "roofColor": "#57504c",
+   "h": 4.6,
+   "storeys": 1,
+   "pano": "XZlZZkVGkabJeVuQAH8sBg"
+  },
+  "62086601": {
+   "wall": "#f1efea",
+   "h": 8.6,
+   "storeys": 3,
+   "roof": "mono",
+   "pano": "hiYfOpl9cwbGbvkwFVyjcQ"
+  },
+  "62086233": {
+   "wall": "#e4e6e0",
+   "roof": "hip",
+   "roofColor": "#77716a",
+   "h": 4,
+   "storeys": 1,
+   "dormer": 1,
+   "pano": "5k_wQaH_iiqcCGgdgNKIgQ"
+  },
+  "612187147": {
+   "wall": "#a79c92",
+   "roof": "mono",
+   "roofColor": "#4c4d4f",
+   "h": 6.4,
+   "storeys": 2,
+   "pano": "c18pQV1bdW4X3nuAq_dEQQ"
+  },
+  "62086845": {
+   "wall": "#f0e9cc",
+   "roofColor": "#9a6e5c",
+   "h": 4.2,
+   "storeys": 1,
+   "pano": "GS9mQwnnV1xp9wtAGQoqKQ"
+  },
+  "480566487": {
+   "wall": "#e6cfbe",
+   "roofColor": "#6f6a66",
+   "h": 5.6,
+   "storeys": 2,
+   "pano": "WJer-vPjGxctr5FhjzWmUQ"
+  },
+  "135758562": {
+   "wall": "#f3f3f0",
+   "roofColor": "#cf6c48",
+   "pano": "1MkaybBZICbaWR1QejPK_A"
+  },
+  "62086782": {
+   "wall": "#eed09a",
+   "roofColor": "#5b5f63",
+   "pano": "kct8rRxTqpge0rquJkjQ3g"
+  },
+  "667858854": {
+   "wall": "#dedfdd",
+   "roofColor": "#4c4f52",
+   "pano": "Tlzvmh7ZiHFldoM8t6XT-w"
+  },
+  "8000001243": {
+   "wall": "#efeae2",
+   "pano": "vW2K-9vno9LPAE0bkwBIIA"
+  },
+  "8000002479": {
+   "wall": "#efeae2",
+   "roof": "flat",
+   "roofColor": "#4f5153",
+   "h": 6.9,
+   "storeys": 2,
+   "base": "#8a5c3e",
+   "pano": "6klBWHGcwZMYrfCjM_as6A"
+  },
+  "8000000281": {
+   "wall": "#bcd3ea",
+   "h": 6.6,
+   "storeys": 2,
+   "pano": "wc-vP_Em1aZ-CBSe1z4PKQ"
+  },
+  "8000000283": {
+   "wall": "#bcd3ea",
+   "h": 6.6,
+   "storeys": 2,
+   "pano": "wc-vP_Em1aZ-CBSe1z4PKQ"
+  }
+ }
 }

@@ -1,4 +1,5 @@
 import { lettering } from '../Lettering';
+import { sides } from '../landmarks/Landmark';
 import { nave } from './Fittings';
 import { ends } from './Fronts';
 import { station } from './Fuel';
@@ -194,12 +195,33 @@ function tree(site: PlaceSite): void {
   d.venue.hours = [11, 24];
 }
 
+/** Sign of the Kaufland on its timber post by the road: seen in Street View (pano in scripts/places/marianka.json), its height is estimated. */
+function kaufland(site: PlaceSite): void {
+  const g = site.out.at(8169.8, 24927.3, 1.58), RED = 0xd8232a;
+  for (let i = -3; i <= 3; i++) g.box(0.12, 5.2, 0.5, i * 0.2, 0, 0, 0xa8703f);
+  g.box(2.5, 2.5, 0.55, 0, 5.2, 0, RED).box(2.3, 2.3, 0.6, 0, 5.3, 0, 0xf4f5f5);
+  for (const s of [0, Math.PI]) lettering(site.signs, g, ['Kaufland'], 2.1, 0.6, 0, 5.85, s ? -0.32 : 0.32, '#f4f5f5', '#d8232a', s, false, 256);
+  g.box(0.95, 0.95, 0.66, 0, 6.35, 0, RED).box(0.18, 0.7, 0.7, -0.2, 6.47, 0, 0xf4f5f5).box(0.35, 0.3, 0.7, 0.16, 6.87, 0, 0xf4f5f5).box(0.35, 0.3, 0.7, 0.16, 6.47, 0, 0xf4f5f5);
+  site.addWall(...ends(g, 0.7), 0.5, 5);
+}
+
+/** Blind end wall of the garage by the main road with its big board: seen in Street View. */
+function garage(site: PlaceSite): void {
+  const b = site.map.buildings.find((q) => q.id === 279394539), end = b && sides(site.out, b.pts).reduce((m, s) => (Math.hypot(s.a[0] - 8161.8, s.a[1] - 24674) + Math.hypot(s.b[0] - 8161.8, s.b[1] - 24674) < Math.hypot(m.a[0] - 8161.8, m.a[1] - 24674) + Math.hypot(m.b[0] - 8161.8, m.b[1] - 24674) ? s : m));
+  if (!b || !end) return;
+  end.g.box(end.length - 0.1, b.h - 0.9, 0.16, 0, 0.6, 0.04, 0xc9cccd).box(end.length - 0.9, 3.5, 0.08, 0, 1, 0.15, 0x23282c);
+  lettering(site.signs, end.g, ['AUTOSERVIS'], 4.4, 0.7, 0.6, 4.7, 0.14, '#c9cccd', '#ffffff', 0, false, 512);
+  lettering(site.signs, end.g, ['SKYFOX'], 2.9, 1.1, -end.length / 2 + 2.1, 3.1, 0.21, '#f4f5f5', '#23282c', 0, false, 256);
+  lettering(site.signs, end.g, ['AUTOSERVIS A PNEUSERVIS', 'PRE VŠETKY ZNAČKY VOZIDIEL'], end.length - 4.9, 1.1, 1.6, 3.1, 0.21, '#23282c', '#f4f5f5', 0, false, 512);
+  end.g.box(end.length - 1.1, 1.5, 0.04, 0, 1.35, 0.19, 0xf4f5f5);
+}
+
 export const MARIANKA: TownPlaces = {
   rooms: { ...ROOMS, slovnaft: SLOVNAFT },
   open: new Set([1360202852, 1360202853]),
   bare: new Set([1360202852, 1360202853]),
   signed: new Set(['Slovnaft', 'Pútnický mlyn', 'Hostinec u Zeleného stromu', 'U zeleného stromu']),
-  skins: { 279394538: { wall: 0xe9ebeb, roof: 0xd9dbda, blank: true }, 1210620577: { wall: 0xd5d8d9, roof: 0xb9bdbf, blank: true } },
+  skins: { 279394538: { wall: 0xe9ebeb, roof: 0xd9dbda, blank: true }, 1210620577: { wall: 0xdcdad4, roof: 0xb9bdbf, blank: true } },
   build(site) {
     const d = openRoom(site, 'basilica', ROOMS.basilica);
     if (d) nave(d, 'mary', 0x8a5c36);
@@ -209,6 +231,8 @@ export const MARIANKA: TownPlaces = {
     slate(site);
     mill(site);
     tree(site);
+    kaufland(site);
+    garage(site);
     station(site, { id: 'slovnaft', shop: SLOVNAFT, canopy: [[8169.2, 24606.2], [8193, 24604.4], [8193.9, 24615], [8170, 24616.9]], h: 5.6, pumps: [[8176.5, 24611.2], [8186.5, 24610.4]], yaw: -0.08, totem: [8163.5, 24629], totemYaw: 0, brand: 'SLOVNAFT', main: 0x1f8a4c, second: 0xffd200, ink: '#ffffff', hello: ['Do Marianky? Hore kopcom. Natankujte, spasenie je zadarmo, benzín nie.', 'To Marianka? Up the hill. Fill up: salvation is free, petrol is not.'] });
   },
 };

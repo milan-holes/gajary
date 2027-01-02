@@ -95,7 +95,7 @@ describe('heights the survey took from a chimney or an aerial', () => {
     }
   });
   it('no small house of the villages stands over 8.2 m alone under a flat roof', () => {
-    for (const id of ['kostoliste', 'jakubov']) {
+    for (const id of ['kostoliste', 'jakubov', 'marianka']) {
       const B = map(id).buildings, wrong = B.filter((b) => b.heightSource === 'lidar' && b.roof === 'flat' && !b.name && (b.kind === 'house' || b.kind === 'apartments') && b.h > 8.2 && b.area >= 60 && b.area < 230
         && !B.some((o) => o !== b && o.area > 60 && o.h > b.h - 2.5 && o.pts.some((p) => b.pts.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 14))));
       expect(wrong.map((b) => b.id)).toEqual([]);
@@ -107,5 +107,14 @@ describe('heights the survey took from a chimney or an aerial', () => {
   });
   it('the fences of Gajary checked in Street View are still there', () => {
     expect(map('gajary').plotFences.filter((f) => f.front && f.kind).length).toBeGreaterThanOrEqual(24);
+  });
+  it('Stupava and Marianka: houses, blocks and the museum are as Street View showed them', () => {
+    expect(at('stupava', 147542091)).toMatchObject({ h: 7, storeys: 2 });
+    expect(at('stupava', 147539692)).toMatchObject({ h: 23.2, storeys: 8, accent: 1, ends: expect.any(Number) });
+    expect(at('stupava', 147542228)).toMatchObject({ storeys: 3, roof: 'hip' });
+    expect(at('stupava', 147543319)).toMatchObject({ name: 'Múzeum Ferdiša Kostku', h: 4.2, storeys: 1, dormer: 1 });
+    expect(at('stupava', 147538545).name).toBe('');
+    expect(at('marianka', 135758746)).toMatchObject({ storeys: 2, roof: 'gable' });
+    expect(at('marianka', 62086376)).toMatchObject({ storeys: 2, roof: 'hip' });
   });
 });

@@ -1,5 +1,6 @@
 import type { Place } from '../Kit';
 import { lettering } from '../Lettering';
+import { sides } from '../landmarks/Landmark';
 import { beerTable, grandstand, nave } from './Fittings';
 import { ends } from './Fronts';
 import { station } from './Fuel';
@@ -13,7 +14,7 @@ import type { Person, VenuePlan } from './Venue';
  */
 const ROOMS = {
   church: { sk: 'Kostol sv. Štefana', en: "St Stephen's church", b: 147538870, door: [8061.1, 21540.9], w: 1.9, thick: 7.2, oak: true, x0: -6, x1: 6, deep: 31, top: 8.6, floor: 0xc6b79c, wall: 0xf6efdf },
-  kostka: { sk: 'Múzeum Ferdiša Kostku', en: 'Ferdiš Kostka museum', b: 147538545, door: [7728.9, 20987.1], w: 1.5, oak: true, x0: -3.7, x1: 3.7, deep: 11.2, top: 2.7, floor: 0xa8714a, wall: 0xf4f1e6, ceiling: 0xe6dcc4 },
+  kostka: { sk: 'Múzeum Ferdiša Kostku', en: 'Ferdiš Kostka museum', b: 147543319, door: [7749.6, 20998.8], w: 1.3, oak: true, x0: -3.3, x1: 3.3, deep: 11.2, top: 2.7, floor: 0xa8714a, wall: 0xf4f1e6, ceiling: 0xe6dcc4 },
   billa: { sk: 'Billa Stupava', en: 'Billa Stupava', b: 298759191, door: [7927.9, 21821], w: 2.6, x0: -9.4, x1: 9.2, deep: 30, top: 3.9, floor: 0xdcdcd6, wall: 0xf1f0ea, frame: 0xc4161c },
   culture: { sk: 'Kultúrne centrum Stupava', en: 'Stupava culture centre', b: 8000003269, door: [7603, 21628.6], x0: -6.9, x1: 6.9, deep: 13, top: 3.6, floor: 0xa9805a, wall: 0xf3ecdc, frame: 0x6b3f2a },
   hall: { sk: 'Športová hala Stupava', en: 'Stupava sports hall', b: 408855303, door: [8093, 22196.1], w: 2.4, x0: -17.6, x1: 9, deep: 44, top: 5.9, floor: 0xc68f52, wall: 0xe9ecec, frame: 0x1f4f8f },
@@ -36,19 +37,19 @@ function kostka(site: PlaceSite): void {
   const d = openRoom(site, 'kostka', ROOMS.kostka);
   if (!d) return;
   const { g } = d;
-  d.board('MÚZEUM FERDIŠA KOSTKU', 3.6, 0.5, 0, 2.95, '#2b4f9a', '#f7f1de');
+  d.board('MÚZEUM FERDIŠA KOSTKU', 3, 0.42, 0, 3.05, '#2b4f9a', '#f7f1de');
   // Shelves with jugs and plates on both walls
   for (const s of [-1, 1]) for (let r = 0; r < 3; r++) {
-    g.box(0.3, 0.05, 4.4, s * 3.5, 0.75 + r * 0.55, -3.4, 0x8a5c36);
-    for (let i = 0; i < 8; i++) jug(g, s * 3.48, 0.8 + r * 0.55, -1.5 - i * 0.54, 1 + ((i + r) % 3) * 0.2, i + r);
+    g.box(0.3, 0.05, 4.4, s * 3.12, 0.75 + r * 0.55, -3.4, 0x8a5c36);
+    for (let i = 0; i < 8; i++) jug(g, s * 3.1, 0.8 + r * 0.55, -1.5 - i * 0.54, 1 + ((i + r) % 3) * 0.2, i + r);
   }
-  for (const s of [-1, 1]) d.fit.solid(s * 3.5, -3.4, 0.35, 4.4, 2);
+  for (const s of [-1, 1]) d.fit.solid(s * 3.12, -3.4, 0.35, 4.4, 2);
   // Potter's wheel, lump of clay, and the lying kiln at the back
   g.cyl(0.55, 0.55, 0.08, 1.6, 0.12, -7, 0x6b4a30, 16).cyl(0.06, 0.06, 0.6, 1.6, 0.15, -7, 0x3a3f44, 7).cyl(0.26, 0.26, 0.05, 1.6, 0.74, -7, 0x8a5c36, 14).cyl(0.11, 0.08, 0.2, 1.6, 0.79, -7, 0xb5623c, 10).box(0.9, 0.06, 0.3, 1.6, 0.45, -7.8, 0x8a5c36).box(0.07, 0.45, 0.25, 1.25, 0, -7.8, 0x6b4a30).box(0.07, 0.45, 0.25, 1.95, 0, -7.8, 0x6b4a30);
   d.fit.solid(1.6, -7, 0.8, 0.8, 0.9);
-  g.ball(0.24, 2.9, 0.15, -6.3, 0xb5623c, 0.8, 8).ball(0.18, 3.1, 0.13, -6.8, 0xa8553a, 0.8, 8);
-  g.box(3, 0.7, 2, -2, 0, -10, 0x9a5038).bar([-3.5, 0.7, -10], [-0.5, 0.7, -10], 0.95, 0xa8573e, 16).box(0.06, 0.6, 0.6, -0.46, 0.25, -10, 0x1b1410).box(0.04, 0.3, 0.4, -0.42, 0.28, -10, 0xff8a2a).box(0.5, 1.2, 0.5, -3.2, 1.5, -10, 0x9a5038);
-  d.fit.solid(-2, -10, 3.1, 2, 1.8);
+  g.ball(0.24, 2.8, 0.15, -6.3, 0xb5623c, 0.8, 8).ball(0.18, 2.95, 0.13, -6.8, 0xa8553a, 0.8, 8);
+  g.box(3, 0.7, 2, -1.7, 0, -10, 0x9a5038).bar([-3.2, 0.7, -10], [-0.2, 0.7, -10], 0.95, 0xa8573e, 16).box(0.06, 0.6, 0.6, -0.16, 0.25, -10, 0x1b1410).box(0.04, 0.3, 0.4, -0.12, 0.28, -10, 0xff8a2a).box(0.5, 1.2, 0.5, -2.9, 1.3, -10, 0x9a5038);
+  d.fit.solid(-1.7, -10, 3.1, 2, 1.8);
   d.table(-1.9, -6.2, 0x8a5c36);
   jug(g, -2.1, 0.78, -6.2, 1.4, 0);
   for (const [i, c] of [BLUE, YELLOW, GREEN, BROWN].entries()) g.cyl(0.05, 0.04, 0.05, -1.75 + i * 0.13, 0.78, -6, c, 7);
@@ -56,7 +57,7 @@ function kostka(site: PlaceSite): void {
   d.person(1.6, -8, 0, 5001, { act: 'sit', look: { build: 'm', beard: true, top: 0xe6dcc4, accent: BLUE, hairStyle: 'cap' }, lines: [['Hlina je ako žena. Keď sa ponáhľaš, rozsype sa ti celý deň.', 'Clay is like the weather. Hurry, and the whole day falls apart.'], ['Skutočné múzeum je zavreté, čaká na opravu. Tak sme si ho otvorili aspoň tu.', 'The real museum is closed and waiting for repairs. So we opened it at least here.']] });
   d.errand(0.5, -6.4, { r: 1.3, icon: 'pot', sk: 'Vytočiť džbán na hrnčiarskom kruhu', en: "Throw a jug on the potter's wheel", strokes: 8, pose: 'kneel', at: { x: 0.7, z: -7, yaw: Math.PI / 2 }, earn: 16, title: ['DŽBÁN DRŽÍ!', 'THE JUG STANDS!'], text: ['Trochu nakrivo. Volá sa to rukopis', 'A little crooked. That is called a personal touch'] });
   d.errand(-1.9, -5, { r: 1.2, icon: 'pot', sk: 'Maľovať džbánok na modro', en: 'Paint a jug blue', strokes: 6, pose: 'write', at: { x: -1.9, z: -5.3, yaw: Math.PI }, earn: 12, title: ['KVIETOK AKO ŽIVÝ', 'A FLOWER LIKE A REAL ONE'], text: ['Alebo kapusta. Modrá kapusta', 'Or a cabbage. A blue cabbage'] });
-  d.errand(0.5, -9.6, { r: 1.2, icon: 'candle', sk: 'Priložiť do ležatej pece', en: 'Stoke the lying kiln', strokes: 5, pose: 'throw', at: { x: 0.5, z: -10, yaw: -Math.PI / 2 }, earn: 10, title: ['TISÍC STUPŇOV', 'A THOUSAND DEGREES'], text: ['Obočie ti dorastie', 'Your eyebrows will grow back'] });
+  d.errand(0.8, -9.6, { r: 1.2, icon: 'candle', sk: 'Priložiť do ležatej pece', en: 'Stoke the lying kiln', strokes: 5, pose: 'throw', at: { x: 0.8, z: -10, yaw: -Math.PI / 2 }, earn: 10, title: ['TISÍC STUPŇOV', 'A THOUSAND DEGREES'], text: ['Obočie ti dorastie', 'Your eyebrows will grow back'] });
   d.venue.hours = [8, 18];
 }
 
@@ -81,6 +82,9 @@ function culture(site: PlaceSite): void {
   const d = openRoom(site, 'culture', ROOMS.culture);
   if (!d) return;
   const { g } = d, WINE = 0x7a2f3a;
+  // Orange fields between the floors, as seen from the street
+  const wall = site.map.buildings.find((b) => b.id === ROOMS.culture.b);
+  if (wall) for (const w of sides(site.out, wall.pts)) if (w.length > 4) w.g.box(w.length - 0.1, 0.75, 0.05, 0, 4.1, 0.03, 0xe08a4a);
   d.board('KULTÚRNE CENTRUM · KULTURKA', 7.4, 0.7, 0, 4.3, '#7a2f3a', '#fff6e0');
   // Café on the right by the window, stage of the folk group at the back
   d.desk(3.2, 6.4, -3.4, WINE, 0x8a5c36).table(-5, -2.4).table(-2.4, -4.6).table(-5.2, -5.4);
@@ -204,6 +208,20 @@ function stadium(site: PlaceSite): void {
   site.venues.push({ id: 'stadium', middle: { x: 8640, z: 20992 }, reach: 95, hours: [9, 21], outdoor: true, people, errands });
 }
 
+/** Three statues on pillars and a stone grotto before the church of St Sebastian: seen in Street View, their places read off one picture. */
+function mast(site: PlaceSite): void {
+  const yaw = -Math.PI / 2, WHITE = 0xe9e4d6, STONE = 0x8d8779;
+  for (const [x, z] of [[7870, 22360.5], [7872, 22366], [7873.5, 22371]] as const) {
+    const g = site.out.at(x, z, yaw);
+    g.box(1, 0.35, 1, 0, 0, 0, STONE).box(0.7, 1.1, 0.7, 0, 0.35, 0, WHITE).box(0.9, 0.14, 0.9, 0, 1.45, 0, WHITE).cyl(0.3, 0.17, 1.2, 0, 1.59, 0, WHITE, 9).ball(0.16, 0, 2.95, 0, WHITE, 1.1, 8);
+    site.addWall(...ends(g, 0.5), 1, 2);
+  }
+  const g = site.out.at(7876, 22377.5, yaw);
+  for (const [x, y, z, r] of [[-1.5, 0.6, -0.3, 1], [1.5, 0.6, -0.3, 1], [-1, 1.9, -0.5, 0.95], [1, 1.9, -0.5, 0.95], [0, 2.6, -0.6, 1], [0, 1, -1.4, 1.5]] as const) g.ball(r, x, y, z, STONE, 0.95, 6);
+  g.box(1.2, 2, 0.1, 0, 0, 0.15, 0x2b2822).cyl(0.2, 0.1, 0.95, 0, 0.75, 0.25, 0xf4f5f5, 8).ball(0.1, 0, 1.78, 0.25, 0xe3bd9a, 1.1, 7).box(0.9, 0.7, 0.3, 0, 0, 0.25, STONE);
+  site.addWall(...ends(g, 2), 2, 3);
+}
+
 /** Château park with its pond: bench and ducks by the water. */
 function park(site: PlaceSite): void {
   const { out, addWall, signs } = site;
@@ -252,6 +270,7 @@ export const STUPAVA: TownPlaces = {
     amphitheatre(site);
     stadium(site);
     park(site);
+    mast(site);
     station(site, { id: 'as24', shop: AS24, canopy: [[7839.6, 23441.3], [7858.5, 23432.5], [7862, 23439.5], [7843.3, 23449]], h: 5.6, pumps: [[7846.2, 23443.8], [7855, 23439.7]], yaw: 0.43, totem: [7848.5, 23464], totemYaw: 0.43, brand: 'AS 24', main: 0x1f4f8f, second: 0xd8232a, ink: '#ffffff', hello: ['Posledná pumpa pred zázrakmi. Ďalej je už len Marianka.', 'The last pump before the miracles. Next is Marianka.'] });
     const d = openRoom(site, 'church', ROOMS.church);
     if (d) nave(d, 'stephen', 0xb98a3c);

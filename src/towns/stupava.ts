@@ -1,4 +1,5 @@
 import { church } from '../world/landmarks/Churches';
+import { calvary } from '../world/landmarks/Calvary';
 import { plainSynagogue } from '../world/landmarks/Synagogue';
 import { STUPAVA } from '../world/places/Stupava';
 import { PAVED } from './common';
@@ -13,14 +14,14 @@ const SPAWNS: TravelPlace[] = [
 
 /**
  * Stupava, between Malacky and Bratislava, with the former Croatian village of Mást. Streets, houses, heights and plots are measured; churches, synagogue and
- * château have measured outlines and heights. No picture from the street could be looked at. The ground is flat here; the real town climbs towards the hills in the east.
+ * château have measured outlines and heights. Colours, floors and fronts of some hundred houses were seen in Street View in January 2027. The ground is flat here; the real town climbs towards the hills in the east.
  */
 export const stupava: Town = {
   id: 'stupava', area: [6380, 19550, 10300, 23500], map: 'stupava-map', name: 'Stupava', club: 'FK Stupava', into: 'do Stupavy', edge: 'Okraj mesta Stupava', board: 'MESTO STUPAVA', icon: 'pot', home: false,
   spawns: SPAWNS,
   travel: [
     ...SPAWNS,
-    { id: 'kostka', icon: 'pot', x: 7733, z: 20983.5, yaw: -0.6, sk: 'Múzeum Ferdiša Kostku', en: 'Ferdiš Kostka museum' },
+    { id: 'kostka', icon: 'pot', x: 7752.2, z: 20995.6, yaw: -0.7, sk: 'Múzeum Ferdiša Kostku', en: 'Ferdiš Kostka museum' },
     { id: 'billa', icon: 'basket', x: 7933, z: 21821, yaw: -1.4, sk: 'Billa', en: 'Billa' },
     { id: 'hall', icon: 'ball', x: 8088.5, z: 22197, yaw: 1.7, sk: 'Športová hala', en: 'Sports hall' },
     { id: 'stadium', icon: 'ball', x: 8640, z: 20988, yaw: 1.6, sk: 'Futbalový štadión', en: 'Football stadium' },
@@ -45,9 +46,10 @@ export const stupava: Town = {
   pitch: { x: 8673.3, z: 20988.3, yaw: 0.091, halfLength: 52.5, halfWidth: 34, shelters: [[8638.3, 21001.6, 4.4], [8636.5, 20981.6, 4.4]] },
   places: STUPAVA,
   landmarks: {
-    // Tower in the middle of the west front, transepts like gabled chapels: seen in the aerial photo; 45.2 m and the ridge of 19.7 m are measured
-    147538870: church({ front: [8068, 21540.4], altar: [8104.4, 21537.3], half: 7.6, eave: 11.6, ridge: 19.5, low: 8.6, tower: { at: [8064.5, 21540.7], half: 3.35, height: 29.5, cap: 'onion', capHeight: 14, colour: 0x7d8a86 }, inside: 'through', arms: [[[8085.9, 21532], [8085, 21519.2], 3.6, 13.5], [[8088.3, 21546], [8089.6, 21558.2], 3.6, 13.5]], plaster: 0xf4e6c4, trim: 0xfdfaf0, roof: 0xd07a50 }),
-    664653146: church({ front: [7883.4, 22373.2], altar: [7908.4, 22370.4], half: 6, eave: 9.4, ridge: 17.8, low: 5, tower: { at: [7886.4, 22372.9], half: 2.3, height: 24, cap: 'helm', capHeight: 8.4, colour: 0x8b959a }, plaster: 0xf3ead2, trim: 0xffffff, roof: 0xd07a50 }),
+    // 45.2 m and the ridge of 19.7 m are measured; dark cap with a lantern, tent roofs of the two chapels and the yellow edges were seen in Street View (2025)
+    147538870: church({ front: [8068, 21540.4], altar: [8104.4, 21537.3], half: 7.6, eave: 11.6, ridge: 19.5, low: 8.6, tower: { at: [8064.5, 21540.7], half: 3.35, height: 29.5, cap: 'lantern', capHeight: 14, colour: 0x45423f }, inside: 'through', rounds: [[[8085, 21522.5], 4, 14], [[8089.2, 21555], 4, 14]], plaster: 0xf6ecd0, trim: 0xe6c888, roof: 0xd07a50 }),
+    664653146: church({ front: [7883.4, 22373.2], altar: [7908.4, 22370.4], half: 6, eave: 9.4, ridge: 17.8, low: 5, tower: { at: [7886.4, 22372.9], half: 2.3, height: 24, cap: 'helm', capHeight: 8.4, colour: 0x8b959a }, niches: true, plaster: 0xf5e7bd, trim: 0xe0b25c, roof: 0xd07a50 }),
     147541573: plainSynagogue,
+    147543196: calvary,
   },
 };

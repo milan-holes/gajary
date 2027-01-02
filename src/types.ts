@@ -70,7 +70,7 @@ export interface BuildingData {
   wings?: number[][];
   /** Observed roof rise/run ratio, before the roof-type adjustment. */
   roofSlope?: number;
-  facade?: 'raisedWhite' | 'raisedBrown' | 'wideWhite' | 'wideBrown' | 'glass' | 'grid' | 'bands' | 'loggia' | 'frame';
+  facade?: 'doubleWhite' | 'doubleBrown' | 'raisedWhite' | 'raisedBrown' | 'wideWhite' | 'wideBrown' | 'glass' | 'grid' | 'bands' | 'loggia' | 'frame';
   /** Colour of the balconies of a block, a number in `ACCENTS` (textures.ts): seen in a picture, or a guess. */
   accent?: number;
   /** Which way a long slab runs, as an angle from +X to +Z: its two ends are walls without windows. */

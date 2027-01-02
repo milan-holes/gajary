@@ -164,6 +164,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Go inside Eurovea, Nivy Station, Aupark, Galéria Petržalka, VIVO!, Bory Mall and Avion: two floors of shops, escalators, groceries and food.
 - There are underground car parks below the shopping centres: take the ramp by car, or the lift.
 - You can steal a helicopter at the airport, and fly it on into the next part of Bratislava.
+- Stupava has its Calvary chapel, and the statues and the grotto below the church of St Sebastian.
 
 ### Fixed and improved
 
@@ -226,6 +227,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Towers have windows above a lower neighbour too.
 - Houses with flat roofs in Gajary, Kostolište, Jakubov and Malacky are no longer a floor or two taller than in reality.
 - Blocks of flats in Malacky, Trnávka, Rača and Karlova Ves have pale walls, coloured balconies and blank ends as in reality.
+- Stupava and Marianka look more like the real ones: château, churches, hotel, culture centre, inn, blocks and houses have the right floors, roofs and colours.
+- The Ferdiš Kostka museum in Stupava is in the house with the memorial plaque, not in the garage next door.
 
 ## 1.1.0 (2026-12-25)
 
