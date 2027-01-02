@@ -4,11 +4,12 @@ import { arch, block, sides } from './Landmark';
 
 /**
  * Small baroque chapel with an open arched front, as the shrines on the way to the Holy Well in Marianka. Outline and height are those of the map; the pale front with one
- * big arch and the dark gabled roof are seen in the aerial photo, the painting inside is a guess. `to` is a point on the path it looks at.
+ * big arch and the dark gabled roof are seen in the aerial photo, the painting inside is a guess; `ROOF` where Street View shows another
+ * one. `to` is a point on the path it looks at.
  */
-export const shrine = (to: Pt, robe = 0x3f6fae): Landmark => (b, kit) => {
+export const shrine = (to: Pt, robe = 0x3f6fae, ROOF = 0x54483e): Landmark => (b, kit) => {
   const all = sides(kit, b.pts), d = (i: number) => closestOnSegment(to[0], to[1], all[i].a, all[i].b).d, f = all.reduce((m, _, i) => (d(i) < d(m) ? i : m), 0), front = all[f];
-  const WALL = 0xf4ecd8, TRIM = 0xffffff, ROOF = 0x54483e, W = front.length / 2, deep = (b.area || front.length ** 2) / front.length, R = Math.max(4.4, b.h), E = R - W * 0.95, g = front.g;
+  const WALL = 0xf4ecd8, TRIM = 0xffffff, W = front.length / 2, deep = (b.area || front.length ** 2) / front.length, R = Math.max(4.4, b.h), E = R - W * 0.95, g = front.g;
   block(kit, b.pts, E, WALL, ROOF);
   for (const s of [-1, 1]) kit.quad(g.p(s * (W + 0.3), E - 0.15, 0.3), g.p(s * (W + 0.3), E - 0.15, -deep - 0.3), g.p(0, R, -deep - 0.3), g.p(0, R, 0.3), ROOF);
   for (const z of [0.02, -deep - 0.02]) kit.quad(g.p(-W, E, z), g.p(W, E, z), g.p(0, R - 0.1, z), g.p(0, R - 0.1, z), WALL);

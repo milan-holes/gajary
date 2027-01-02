@@ -35,8 +35,12 @@ export const zahorskaBystrica: Town = {
   zones: [{ id: 'voms', kind: 'fuel', name: 'VOMS — natankovať (€20, opraví aj auto)', en: 'VOMS — fill up (€20, mends the car too)', x: 8036, z: 26056 }],
   places: ZAHORSKA_BYSTRICA,
   landmarks: {
-    // Tower in the west before the nave: outline of the map; 35.4, 21 and 19.4 m from the lidar; the cap and the eaves are estimated
-    49173429: church({ front: [8504.4, 25076.3], altar: [8535.4, 25072.1], half: 7.1, eave: 11.4, ridge: 20.6, low: 6.4, tower: { at: [8501, 25076.8], half: 3.6, height: 24.5, cap: 'onion', capHeight: 9.5, colour: 0x7fb09a }, inside: 'through', plaster: 0xf3e3b4, trim: 0xfffaf0, roof: 0x9a4a34 }),
-    135758713: shrine([9038.9, 25034]), 480563732: shrine([8812, 26329], 0xb8443a),
+    // Nave with the tower standing in its broad front, and a narrower chancel: outline of the map; 35.4, 21 and 19.4 m from the lidar. White walls between ochre pilasters, windows, bands, red
+    // roof and curved shoulders beside the tower are seen in four Street View pictures of May 2025; the cap stood behind scaffolding then and is estimated after the aerial photo
+    49173429: church({
+      front: [8498.1, 25077.3], altar: [8526, 25073.4], half: 7.05, eave: 11.1, ridge: 20.6, low: 11.1, tower: { at: [8501, 25076.8], half: 3.6, height: 24.5, cap: 'onion', capHeight: 9.5, colour: 0x7fb09a },
+      arms: [[[8524.5, 25073.6], [8535.5, 25072.1], 5.75, 19.4, 5]], pilasters: { colour: 0xecd29a, apart: 7 }, shoulders: 16.5, inside: 'through', plaster: 0xf4f2ea, trim: 0xecd29a, roof: 0x7a3a30,
+    }),
+    135758713: shrine([9038.9, 25034]), 480563732: shrine([8812, 26329], 0xb8443a, 0xb0604f),
   },
 };

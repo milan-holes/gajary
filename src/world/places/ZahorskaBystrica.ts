@@ -6,7 +6,7 @@ import { openRoom, type PlaceSite, type RoomPlan, type TownPlaces } from './Room
  * 1314 under the name Pistrich. That a television station has its studios by the main road is on the map. Insides, prices and everybody one meets are invented.
  */
 const ROOMS = {
-  church: { sk: 'Kostol sv. Petra a Pavla', en: 'Church of Saints Peter and Paul', b: 49173429, door: [8497.4, 25077.2], w: 1.9, thick: 7.4, oak: true, x0: -6, x1: 6, deep: 28, top: 8.8, floor: 0xcabda4, wall: 0xf6efdf },
+  church: { sk: 'Kostol sv. Petra a Pavla', en: 'Church of Saints Peter and Paul', b: 49173429, door: [8497.4, 25077.2], w: 1.9, thick: 7.4, oak: true, x0: -6, x1: 6, deep: 20, top: 8.8, floor: 0xcabda4, wall: 0xf6efdf },
   pub: { sk: 'Hostinec U Muchu', en: 'U Muchu pub', b: 135758567, door: [8672.7, 25069.5], x0: -8, x1: 8, deep: 11, top: 3, oak: true, floor: 0x8f6a48, wall: 0xf1e6c8 },
 } satisfies Record<string, RoomPlan>;
 

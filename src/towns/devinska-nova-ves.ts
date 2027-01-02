@@ -1,4 +1,6 @@
 import { church } from '../world/landmarks/Churches';
+import { roundBank } from '../world/landmarks/RoundBank';
+import { shrine } from '../world/landmarks/Shrine';
 import { DEVINSKA_NOVA_VES } from '../world/places/DevinskaNovaVes';
 import { VILLAGE } from './common';
 import type { Town, TravelPlace } from './Town';
@@ -49,5 +51,8 @@ export const devinskaNovaVes: Town = {
   landmarks: {
     // Tower of 21.8 m before the nave, ridge 14.2 m from the lidar; white tower with a pale metal cap and orange tiles in the aerial photo, eaves and windows are estimated
     170458693: church({ front: [3757, 28877.3], altar: [3782, 28881], half: 5.3, eave: 7.6, ridge: 14, low: 5.4, tower: { at: [3754, 28877.7], half: 2.5, height: 15.6, cap: 'onion', capHeight: 6.2, colour: 0xc9d2d6 }, plaster: 0xfaf7ee, trim: 0xffffff, roof: 0xb0603c }),
+    // White chapel with a gable on a rosy base, its steps come up from the pavement of Eisnerova: seen in Street View in May 2025
+    245995124: shrine([3924.8, 29040], 0x8a5a44, 0xd9d4c8),
+    52675856: roundBank,
   },
 };

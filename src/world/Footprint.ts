@@ -594,7 +594,8 @@ function addDoor(b: BuildingData, x: number, z: number, dx: number, dz: number, 
 
 /** Garage door, or the two wings of a gate that leads through the house into the yard. `panel` draws a flat piece on the wall: from, to, foot, top, how far out. */
 function addGate(b: BuildingData, l: number, w: number, garage: boolean, panel: (l0: number, l1: number, y0: number, y1: number, o: number, c: THREE.Color) => void): void {
-  const top = Math.min(garage ? 2.25 : 2.6, b.h - 0.2), half = w / 2;
+  // A door wider than 3.2 m lets a fire engine through
+  const big = garage && w > 3.2, top = Math.min(big ? 3.2 : garage ? 2.25 : 2.6, b.h - (big ? 0.7 : 0.2)), half = w / 2;
   const colour = garage ? (b.garage ? tone(new THREE.Color(b.garage).getHex()) : GARAGES[b.id % GARAGES.length]) : HOUSE_GATES[b.id % HOUSE_GATES.length];
   const line = colour.clone().multiplyScalar(0.72);
   panel(l - half - 0.09, l + half + 0.09, 0, top + 0.1, 0.02, garage ? CAP : colour.clone().multiplyScalar(0.6));

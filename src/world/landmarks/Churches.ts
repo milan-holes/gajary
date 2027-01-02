@@ -27,6 +27,10 @@ export interface ChurchPlan {
   rounds?: [at: Pt, half: number, top: number][];
   /** Statues in niches on both sides of the front door. */
   niches?: boolean;
+  /** Flat double pilasters of this colour between the windows of the outline, with a base and two bands under the eaves; the windows then stand so many metres apart. */
+  pilasters?: { colour: number; apart: number };
+  /** Curved shoulders from the front up to the tower: how high they reach on it. */
+  shoulders?: number;
   plaster: number;
   trim: number;
   roof: number;
@@ -77,13 +81,22 @@ export const church = (o: ChurchPlan): Landmark => (b, kit) => {
   if (o.low > 7) for (const w of sides(kit, b.pts)) {
     if (w.length < 3) continue;
     w.g.box(w.length, 0.3, 0.25, 0, o.low - 0.3, 0.08, o.trim).box(w.length, 0.5, 0.1, 0, 0, 0.04, 0xa9a396);
-    const n = Math.round(w.length / 4.6);
+    const n = Math.round(w.length / (w.length > 12 ? o.pilasters?.apart ?? 4.6 : 4.6));
+    if (o.pilasters) {
+      const { colour } = o.pilasters, top = o.low - 2.3;
+      w.g.box(w.length, 1, 0.14, 0, 0, 0.06, colour).box(w.length, 0.5, 0.16, 0, o.low - 2, 0.07, colour).box(w.length, 0.8, 0.34, 0, o.low - 0.8, 0.14, colour);
+      for (let i = 0; i <= n; i++) for (const s of w.length > 12 ? [-0.72, 0.72] : [0]) {
+        const x = Math.max(0.6 - w.length / 2, Math.min(w.length / 2 - 0.6, (i / n - 0.5) * w.length + s));
+        w.g.box(1.1, top, 0.2, x, 0, 0.08, colour).box(1.34, 0.45, 0.34, x, top - 0.45, 0.12, colour).box(1.3, 0.9, 0.3, x, 0, 0.12, colour).box(1.1, 1.3, 0.2, x, top + 0.8, 0.08, colour);
+      }
+    }
     for (let i = 0; i < n; i++) {
       const x = ((i + 0.5) / n - 0.5) * w.length, q = w.g.p(x, 0, 0);
       // The front door keeps its place
       if (t && Math.hypot(q[0] - t.at[0], q[2] - t.at[1]) < t.half + 1.6) continue;
-      arch(kit, w.g, x, o.low * 0.36, 0.05, 1.7, o.low * 0.46, o.trim);
-      arch(kit, w.g, x, o.low * 0.36 + 0.15, 0.09, 1.3, o.low * 0.46 - 0.35, GLASS);
+      const wide = o.pilasters ? 2.2 : 1.7, tall = o.low * (o.pilasters ? 0.34 : 0.46);
+      arch(kit, w.g, x, o.low * 0.36, 0.05, wide, tall, o.trim);
+      arch(kit, w.g, x, o.low * 0.36 + 0.15, 0.09, wide - 0.4, tall - 0.35, GLASS);
     }
   }
   for (const [from, to, half, top, hip] of o.arms ?? []) {
@@ -100,7 +113,8 @@ export const church = (o: ChurchPlan): Landmark => (b, kit) => {
     kit.quad(g.p(s * (W + 0.35), E - 0.2, L + 0.2), g.p(s * (W + 0.35), E - 0.2, -L - 0.2), g.p(0, R, -L - 0.2), g.p(0, R, L + 0.2), o.roof);
     kit.quad(g.p(-W, E, s * L), g.p(W, E, s * L), g.p(0, R - 0.15, s * L), g.p(0, R - 0.15, s * L), o.plaster);
     g.box(0.3, 0.35, length + 0.2, s * (W + 0.1), E - 0.45, 0, o.trim);
-    const n = Math.max(2, Math.round(length / 5.2)), side = kit.at(...(([x, , z]) => [x, z] as const)(g.p(s * W, 0, 0) as [number, number, number]), Math.atan2(-dx, -dz) + (s * Math.PI) / 2);
+    // Walls of the outline that reach the eaves have their own windows
+    const n = o.pilasters ? 0 : Math.max(2, Math.round(length / 5.2)), side = kit.at(...(([x, , z]) => [x, z] as const)(g.p(s * W, 0, 0) as [number, number, number]), Math.atan2(-dx, -dz) + (s * Math.PI) / 2);
     for (let i = 0; i < n; i++) {
       const x = ((i + 0.5) / n - 0.5) * (length - 1.5);
       arch(kit, side, x, o.low * 0.62, 0.04, 1.7, E * 0.52, o.trim);
@@ -141,6 +155,14 @@ export const church = (o: ChurchPlan): Landmark => (b, kit) => {
     }
   }
   const u = kit.at(t.at[0], t.at[1], Math.atan2(-dx, -dz)), T = t.half, H = t.height;
+  if (o.shoulders) for (const s of [-1, 1]) {
+    const rise = o.shoulders - E, at = (i: number, z: number) => g.p(s * (W + 0.15 - (W + 0.15 - T) * (i / 6)), E + rise * (i / 6) ** 1.8, z);
+    for (let i = 0; i < 6; i++) {
+      const foot = (k: number, z: number) => { const [x, , y] = at(k, z); return [x, E - 0.1, y] as [number, number, number]; };
+      kit.quad(foot(i, L + 0.5), foot(i + 1, L + 0.5), at(i + 1, L + 0.5), at(i, L + 0.5), o.plaster);
+      kit.quad(at(i, L + 0.62), at(i + 1, L + 0.62), at(i + 1, L - 0.2), at(i, L - 0.2), o.trim);
+    }
+  }
   if (o.inside === 'through') hull(u, T, T, H, o.plaster, [-T, T]);
   else u.box(T * 2, H, T * 2, 0, 0, 0, o.plaster);
   for (const y of [H * 0.36, H * 0.68, H - 0.4]) u.box(T * 2 + 0.36, 0.34, T * 2 + 0.36, 0, y, 0, o.trim);

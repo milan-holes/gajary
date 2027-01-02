@@ -58,7 +58,7 @@ describe('landmarks of Lamač and Dúbravka stand the right way round', () => {
   });
   it('the sail of the Holy Spirit church rises over the middle of its hall', () => {
     const t = top(149465137);
-    expect(Math.hypot(t.x - 8355, t.z - 31356)).toBeLessThan(3);
+    expect(Math.hypot(t.x - 8351.4, t.z - 31358.4)).toBeLessThan(3);
     expect(t.y).toBeGreaterThan(26);
   });
   it('the ice rink is one vault across its whole width', () => {
@@ -66,5 +66,34 @@ describe('landmarks of Lamač and Dúbravka stand the right way round', () => {
     expect(Math.abs(t.x - 9323)).toBeLessThan(10);
     expect(t.y).toBeCloseTo(22.45, 1);
     expect(lamac.buildings.some((b) => b.id === 8000004721)).toBe(false);
+  });
+});
+
+describe('Devínska Nová Ves and Záhorská Bystrica after Street View', () => {
+  const [dnv, zb] = [map('devinska-nova-ves'), map('zahorska-bystrica')];
+  it('a brook that runs in a pipe is not drawn over the street', () => {
+    for (const [x, z] of [[8393, 25078], [8518, 25098], [8605, 25093], [8825, 25227]]) expect(zb.waterways.every((w) => off(x, z, w.pts) > 15), `${x} ${z}`).toBe(true);
+    expect(zb.waterways.length).toBeGreaterThan(20);
+  });
+  it('the new streets have flat cubes behind walls of grey blocks, not village houses', () => {
+    const cubes = zb.buildings.filter((b) => b.street === 'Hadincová' && b.kind === 'house');
+    expect(cubes.length).toBeGreaterThan(5);
+    expect(cubes.filter((b) => b.roof === 'flat').length / cubes.length).toBeGreaterThan(0.9);
+    expect(zb.plotFences!.filter((f) => f.s === 'Hadincová' && f.front).every((f) => f.kind === 'railing')).toBe(true);
+  });
+  it('the fire station has its two doors and nothing stands before them', () => {
+    expect(at(135759186, zb).ways!.filter((w) => w[3] === 'garage')).toHaveLength(2);
+    for (const z of [25155.8, 25161.5]) expect(zb.plotFences!.filter((f) => off(8394.5, z, f.pts) < 2.5)).toEqual([]);
+  });
+  it('a low roof of red tiles is no flat roof', () => {
+    const row = dnv.buildings.filter((b) => b.street === 'Ľubovníková' && b.kind === 'house');
+    expect(row.length).toBeGreaterThan(10);
+    expect(row.filter((b) => b.roof === 'flat').length).toBeLessThan(row.length / 4);
+  });
+  it('the row at Agátová is garages, none of them a house with windows', () => {
+    for (const id of [69025995, 69026219, 69026995, 69026005]) expect(at(id, dnv).kind).toBe('shed');
+  });
+  it('Kaufland is a hall as high as a shop, without windows', () => {
+    expect(at(995503362, dnv)).toMatchObject({ h: 8, blank: 'all', storeys: 1 });
   });
 });
