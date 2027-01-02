@@ -310,3 +310,7 @@ Parked cars and shop fronts in the boroughs, seven shopping centres with car par
 ## [2027-01-02] code | Ružinov and Nové Mesto compared with Street View
 
 74 pairs of pictures: blank ends of slabs, pale blocks with coloured balconies, windows above lower neighbours, a bare frame for the unfinished department store; 175 of 200 free pictures of January used.
+
+## [2027-01-02] code | Street View: Gajary, Malacky, Kostolište, Jakubov, Trnávka, Rača, Karlova Ves
+
+22 pictures and a metadata sweep of every street. Small flat-roofed houses were up to 5 m too tall (chimneys and aerials in the survey); lower_masts corrects them. Lost gajary_fences_seen.json worked back from the map.

@@ -2,7 +2,7 @@
 title: "Malacky: rooms, petrol stations, further places"
 type: place
 summary: "Malina, sports arena, hospital and park, station, stadium, Billa, Lidl, Hotel Atrium, police, Malavia and five petrol stations: what is published, what is guessed, what one can do there, and which places are still missing."
-updated: 2027-01-01
+updated: 2027-01-02
 tracks: [src/world/places/Malacky.ts, src/world/places/Fuel.ts, src/world/places/Fronts.ts]
 ---
 
@@ -67,3 +67,5 @@ Checked via free [Street View Metadata](../sources/street-view.md) (719 unique o
 - Čierna brána, a gate of the park that still stands; monument of the Slovak National Uprising (1970); statues of the 18th century ([e-obce.sk](https://www.e-obce.sk/obec/malacky/4-kulturne_dedicstvo.html)).
 - Šranecké piesky, dunes outside the map; artworks "Býk" and "Mesto Malacky".
 - Tesco, Kaufland and OC Neo Zona stand as buildings only.
+
+Street View was compared on 2027-01-02, with few pictures: [what was found](../sources/street-view.md#gajary-malacky-kostolište-jakubov-trnávka-rača-karlova-ves-2027-01-02). Small houses with flat roofs are lower since then.

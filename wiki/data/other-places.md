@@ -28,6 +28,10 @@ Runways, taxiways and aprons of an airfield become `surfaces` of concrete; islan
 
 The survey gives every outline only its **highest** point. Where it joined a tower and the terrace, garage or mall beside it into one outline, all of it stood as high as the tower. `scripts/place_parts.py` (2027-01-01) cuts such outlines along the parts OpenStreetMap knows, and gives the low ones a height of 3.05 m a floor (4.2 m in shops and offices up to four floors) and 1 m for the roof: **estimated**, `heightSource: 'floors'`. It acts only where height and floors contradict each other clearly, and never on churches, `keep` or `whole` (the main station, whose low and high parts the survey already has).
 
+### Highest points of small houses
+
+On a flat roof the highest point is the chimney or the aerial. Four small houses of 10.3 to 12.4 m by the survey were seen in Street View on 2027-01-02: two floors, walls of 6.5 to 7 m. `lower_masts` in `place_looks.py` therefore gives flat-roofed houses over 8.2 m that stand alone 6.8 m and two floors (**estimated** for each not seen), and scraps of roof beside them the height of the house. `masts` in the config is the largest footprint and height it touches: 230 m² and 16 m in Kostolište, Jakubov and Gajary, 170 m² and 11 m in Malacky, Trnávka and Rača, where real houses of three floors exist. Lowered: 4 houses in Gajary, 18 in Kostolište, 25 in Jakubov, 95 in Malacky, 40 in Trnávka, 105 in Rača. The same error is likely in every place without `masts`; Karlova Ves was left out because houses on its slopes do show three floors on the valley side.
+
 Checked on 2027-01-01 against floors and heights in OpenStreetMap, buildings that differ by more than 7 m and 45 %:
 
 | Borough | Before | After | Within 3 m, before and after |

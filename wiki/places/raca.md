@@ -2,13 +2,13 @@
 title: "Bratislava: Rača"
 type: place
 summary: "Village of wine growers with vineyards in rows, culture house, brewery and the railway museum: what is measured, published or invented, and what is missing."
-updated: 2027-01-01
+updated: 2027-01-02
 tracks: [src/towns/raca.ts, src/world/places/Raca.ts, src/world/landmarks/RailMuseum.ts, src/world/Vineyards.ts, scripts/vineyard_rows.py, tests/unit/raca.test.ts]
 ---
 
 # Bratislava: Rača
 
-Borough under the Little Carpathians, on a map of its own. 10,468 buildings, 81 % with a height from the [lidar](../data/other-places.md). No picture from the street was looked at.
+Borough under the Little Carpathians, on a map of its own. 10,468 buildings, 81 % with a height from the [lidar](../data/other-places.md). Four pictures from the street were [looked at on 2027-01-02](../sources/street-view.md#gajary-malacky-kostolište-jakubov-trnávka-rača-karlova-ves-2027-01-02).
 
 | Place | Known | In the game |
 |---|---|---|

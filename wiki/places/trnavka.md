@@ -8,7 +8,7 @@ tracks: [src/towns/trnavka.ts, src/world/places/Trnavka.ts, tests/unit/trnavka.t
 
 # Bratislava: Trnávka
 
-The northern half of the borough Ružinov, above the map of [Ružinov](ruzinov.md): Trnávka, Ostredky, the shopping streets, the western end of the airport and Zlaté piesky. 7,943 buildings, 86 % with a height from the [lidar](../data/other-places.md). No picture from the street was looked at.
+The northern half of the borough Ružinov, above the map of [Ružinov](ruzinov.md): Trnávka, Ostredky, the shopping streets, the western end of the airport and Zlaté piesky. 7,943 buildings, 86 % with a height from the [lidar](../data/other-places.md). Two pictures from the street were [looked at on 2027-01-02](../sources/street-view.md#gajary-malacky-kostolište-jakubov-trnávka-rača-karlova-ves-2027-01-02).
 
 | Place | Known | In the game |
 |---|---|---|

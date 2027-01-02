@@ -2,7 +2,7 @@
 title: "Plot fences from the cadastre"
 type: data
 summary: "Where fence and garden wall lines come from, how phantom fences are pruned, how gates and doors are decided, and how Street View overrides work."
-updated: 2026-12-31
+updated: 2027-01-02
 tracks: [scripts/derive_plot_fences.py, scripts/build_gajary_map.py, scripts/gajary_fences_seen.json]
 ---
 
@@ -39,5 +39,7 @@ All gates can be [opened in the game](../architecture/minigames.md#gates).
 **Parking spaces are no gardens:** the 28 spaces behind the block of flats by the community hall (map id 1463401347) are plots of 2.5 by 5 m, and each had a fence until 2026-12-30, when the user reported it. `parking_stalls` now makes painted spaces of them; the asphalt between them and which are taken is a **guess**. The orthophoto is older than the block, so only the wall between forecourt and garden, visible there, was left. No other plots of this kind have fences.
 
 A boundary is not always a fence. On 2026-12-31 a July 2026 Street View audit (48 ephemeral views across all 15 named streets; no images stored) caught hundreds of cadastre lines where reality is open. `prune_phantom_fences` in `build_gajary_map.py` now drops fences intersecting `farmland`, `meadow`, or `water` (7), fences on unbuilt parcels > 12 m from any building (696), giant field-edge front lines > 45 m and > 14 m from any house (17), and verified open frontages in `scripts/gajary_fences_seen.json` (60: Harmónia clinic, Hlavná 84–86, Gráfova Zmrzlina, COOP Jednota Záhradná, Pivovar 39–45, 1. mája north lawns, Na Riadku open green, Skuteckého 76/96/#511, Hlavná far-east fields, KOVIAN north parking).
+
+That file was never committed and was lost; on 2027-01-02 it was worked back from the finished map (26 fronts, 3 added, of which one was seen and the others only keep a line of the old map, 46 places without a fence), without the numbers of the panoramas and mostly with a radius of 0.5 m, so it fits only these outlines. A build from it gives the same 5,978 fences as before. The build now stops when the file is missing instead of silently losing the fences.
 
 `apply_seen_fences` applies `scripts/gajary_fences_seen.json` (23 verified street fronts updated, 1 added with `panoId` and date): exact `kind` (including `railing` on a low plinth), `wallColor`, `h`, `gate`, `gateW`, `colour`, and explicit pedestrian `door` position or `false` when no separate *bránka* exists. Unverified fences still fall back to street profiles (now tuned to July 2026 Gajary gate colours) and remain a **guess**. To remove or fix another fence, add it to `scripts/gajary_fences_seen.json` or an `open` area ([Correcting the map](../guides/correcting-the-map.md)).

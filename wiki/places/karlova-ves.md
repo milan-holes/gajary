@@ -2,13 +2,13 @@
 title: "Bratislava: Karlova Ves"
 type: place
 summary: "Zoo, dormitories, television tower, botanical garden, the arm of the Danube and Dlhé diely: what is measured, published or invented, and what is missing."
-updated: 2027-01-01
+updated: 2027-01-02
 tracks: [src/towns/karlova-ves.ts, src/world/places/KarlovaVes.ts]
 ---
 
 # Bratislava: Karlova Ves
 
-One of the [boroughs](../guides/bratislava.md), with Dlhé diely, Mlynská dolina and Patrónka, on line 29 to [Devín](devin.md), between [Lamač](lamac.md) and [Staré Mesto](stare-mesto.md). 6,630 buildings, 77 % with a height from the [lidar](../data/other-places.md); ground from 131 to 341 m, the steepest map so far. No picture from the street was looked at.
+One of the [boroughs](../guides/bratislava.md), with Dlhé diely, Mlynská dolina and Patrónka, on line 29 to [Devín](devin.md), between [Lamač](lamac.md) and [Staré Mesto](stare-mesto.md). 6,630 buildings, 77 % with a height from the [lidar](../data/other-places.md); ground from 131 to 341 m, the steepest map so far. Three pictures from the street were [looked at on 2027-01-02](../sources/street-view.md#gajary-malacky-kostolište-jakubov-trnávka-rača-karlova-ves-2027-01-02).
 
 | Place | Known | In the game |
 |---|---|---|
