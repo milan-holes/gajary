@@ -185,5 +185,14 @@
  "steps": true,
  "noTunnels": [
   "Tunel Sitina"
- ]
+ ],
+ "blocks": true,
+ "looks": {
+  "8000004236": {"h": 5.2},
+  "1021545410": {"facade": "bands", "wall": "#858a8e", "pano": "1l6piCqEAgRWPbG3gkYp-w"},
+  "79872718": {"facade": "loggia", "wall": "#eeedea", "accent": 1, "pano": "1l6piCqEAgRWPbG3gkYp-w"},
+  "8000003770": {"facade": "loggia", "wall": "#eeedea", "accent": 1, "pano": "1l6piCqEAgRWPbG3gkYp-w"},
+  "69234228": {"wall": "#d9d5cd", "ends": 1, "pano": "4ZSjTH_YOU2lOoZGPjzz6w"},
+  "84956589": {"wall": "#c9c8ca", "accent": 3, "pano": "wSbBBSK6JfNQZwzoHmEWVg"}
+ }
 }

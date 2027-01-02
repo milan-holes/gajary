@@ -346,5 +346,11 @@
     ]
    ]
   ]
+ },
+ "masts": [170, 11],
+ "blocks": true,
+ "looks": {
+  "60896992": {"wall": "#cfe0cf"},
+  "301853685": {"wall": "#eef0f1", "accent": 1, "pano": "N6wpH6eWOVFKtiVV9d4n-g"}
  }
 }

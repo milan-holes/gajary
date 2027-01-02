@@ -303,5 +303,12 @@
    29731.2,
    14.5
   ]
- ]
+ ],
+ "masts": [170, 11],
+ "blocks": true,
+ "looks": {
+  "481209953": {"wall": "#eeeeea", "h": 7.4, "storeys": 2, "pano": "XBQa7D9-1kLq1LLpmKvkng"},
+  "126206106": {"wall": "#e6c596", "ends": 1, "pano": "D3DE8ZWazZ4Bj1xhqIejhg"},
+  "119779904": {"wall": "#cfcbc2", "accent": 2, "pano": "f81wCC-W44_OuTVr1UdMIA"}
+ }
 }

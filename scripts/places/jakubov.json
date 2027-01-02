@@ -84,5 +84,10 @@
    "name": "Materská škola Jakubov",
    "kind": "kindergarten"
   }
+ },
+ "masts": [230, 16],
+ "looks": {
+  "723981221": {"wall": "#eeedea", "h": 9.6, "storeys": 3, "pano": "PDl6khWuV8j9uOltUQLBtQ"},
+  "71729157": {"wall": "#dcdccd", "h": 6.8, "storeys": 2, "pano": "D5BfbawjsYSeGQjYlJ3Rmg"}
  }
 }

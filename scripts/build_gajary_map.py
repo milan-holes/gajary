@@ -10,6 +10,8 @@ import math
 import os
 import sys
 
+import place_looks
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW_PATH = os.path.join(HERE, "gajary_osm_raw.json")
 WEST_PATH = os.path.join(HERE, "gajary_osm_west.json")   # Pivovar beyond the bus terminus, made by extend_west.py
@@ -115,7 +117,9 @@ OBSERVED = {
     69870519: {"wall": "#f0efea", "door": 0, "bays": 3, "roofColor": "#8b857d", "skylight": 2, "blank": "sides", "gable": "#7f8380", "chimney": [-167.6, -384.0, "#a4694f"]},   # Skuteckého 90
     309097121: {"wall": "#c9c8bb", "roofColor": "#86827a", "chimney": [-158.1, -391.8, "#a8806a"]},                       # Mládežnícka 2
     309097120: {"wall": "#ece6dd", "roofColor": "#a3614d", "chimney": [-149.0, -401.9, "#d5d5d2"]},                       # Mládežnícka 4
-    69872249: {"wall": "#ece9e1", "h": 6.4, "roof": "flat"},    # Skuteckého 46, flat-roofed two-storey cube
+    69872249: {"wall": "#ece9e1", "eave": 6.4, "storeys": 2},    # Skuteckého 46, flat-roofed two-storey cube
+    69872334: {"wall": "#ecebe7", "storeys": 1},                 # Pivovar 56, white, wooden gable, one floor under the roof (pano M-4Wd4I0U4bGsLKEL_RaBg)
+    308004685: {"wall": "#dedcd5"},                              # Športová 70, grey-white block of three floors
 }
 
 # The same for buildings OpenStreetMap does not have, by a point inside them.
@@ -141,6 +145,8 @@ _ROOF_32 = [84.5, -454.0, 99.5, -443.2, 93.4, -434.7, 78.4, -445.5, 2.9, 0]
 # Štúrova 25 & 27: shared symmetric gabled roof running NNW-SSE, eave 6.4 m + rise 3.6 m = 10.0 m peak (July 2026 Street View cFMaAIcPAUL1uppdVOyYmA)
 _STUROVA_25 = [-248.31, -290.76, -242.9, -303.85, -230.08, -298.51, -235.49, -285.42, 3.6, 64]
 SEEN_ROOFS = {
+    # Pivovar 56: the survey has a flat roof at 9.6 m, the picture a wide gable towards the street over one floor; eave and rise estimated
+    69872334: {"roof": "gable", "h": 3.2, "roofColor": "#6f625c", "wings": [[-1135.65, 60.79, -1134.52, 70.43, -1116.49, 68.29, -1117.62, 58.65, 4.3, 64]]},
     69871402: {"roof": "gable", "h": 6.4, "roofColor": "#b85e3e", "wings": [_STUROVA_25]},
     69870414: {"roof": "gable", "h": 6.4, "roofColor": "#b85e3e", "wings": [_STUROVA_25]},
     # FUČO: the gable is 9.45 m wide on the orthophoto, 0.8 m more than the survey gave; the roof itself is drawn in src/world/Fuco.ts. Heights: ridge line and doors in
@@ -1974,6 +1980,7 @@ def main():
     split_houses(buildings)
     apply_seen(buildings)
     seen_roofs(buildings)
+    place_looks.lower_masts(buildings, 230, 16, set(OBSERVED) | set(SEEN_ROOFS))
 
     buildings = newer_than_the_survey([b for b in buildings if b["id"] not in NOT_BUILDINGS])
     buildings = drop_doubles(buildings)
@@ -2110,7 +2117,8 @@ def main():
                    and not any(inside(*middle(f["pts"]), area) for area in NO_FENCES)]
     with open(OPENINGS_PATH, "r", encoding="utf-8") as f:
         openings = json.load(f)["openings"]
-    seen_fences = json.load(open(SEEN_FENCES_PATH, "r", encoding="utf-8")) if os.path.exists(SEEN_FENCES_PATH) else {}
+    with open(SEEN_FENCES_PATH, "r", encoding="utf-8") as f:
+        seen_fences = json.load(f)
     plot_fences = prune_phantom_fences(plot_fences, buildings, areas, seen_fences)
     plot_fences = close_yards(open_ways(plot_fences, roads, openings), buildings, barriers + EXTRA_BARRIERS, roads)
     plot_fences = [f for f in plot_fences if not any(s["kind"] == "open" and inside(*middle(f["pts"]), s["pts"]) for s in SURFACES)]

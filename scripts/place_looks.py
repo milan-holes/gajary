@@ -6,7 +6,7 @@ How buildings look from the street, for build_place.py: how many floors, what th
 Measured: the number of floors and the material of walls where OpenStreetMap has them (by way of Overture). Observed: `looks` in scripts/places/<id>.json, seen in
 single Street View pictures, with the number of the panorama; colours are set paler than in the picture, since light and the painted texture darken them in the game. Estimated: floors of buildings nobody counted, from the usual height of a floor of that kind in the
 same place; glass on offices of 45 m and more, as almost all of those looked at have it.
-Where the config says `blocks` (Ružinov and Nové Mesto) also: slabs with blank ends, white, grey and cream walls, and balconies in one colour for a whole block. That blocks look like that is
+Where the config says `blocks` also: slabs with blank ends, white, grey and cream walls, and balconies in one colour for a whole block. That blocks look like that is
 observed; which block has which colour is a guess, unless one of its parts was seen.
 """
 import colorsys
@@ -23,6 +23,8 @@ OF_GLASS = 45
 TALLEST = {"apartments": 4.4}
 COUNTED = ("apartments", "commercial", "municipal", "clinic", "school")
 PIECE = 10**13
+#: Walls of a house of two floors with a flat roof, as read from four pictures
+CUBE = 6.8
 #: Pieces the survey found beyond the outlines of OpenStreetMap
 OURS = range(8 * 10**9, 9 * 10**9)
 #: Shades of plaster from the villages, which no block or office looked at in Bratislava has
@@ -54,6 +56,30 @@ def plaster(colour):
 def usual(kind, h):
     """What the game takes without being told (floorPlan in src/world/Footprint.ts)."""
     return 1 if h < 5.7 else max(2, math.floor(h / (2.9 if kind == "apartments" else 3.4) + 0.5))
+
+
+def lower_masts(buildings, most_area, most_height, but=()):
+    """The survey gives every roof its highest point only: on a flat one that is the chimney or the aerial, and the whole house stood as high. In all four small
+    houses looked at in Street View (10.3 to 12.4 m by the survey) two floors ended 6.5 to 7 m above the ground. So flat-roofed houses that stand alone get that
+    height; `most_area` and `most_height` say where a place has real houses of three floors, which stay. Estimated for every house not seen."""
+    shapes = [Polygon(b["pts"]).buffer(0) for b in buildings]
+    tree, low, bits = STRtree(shapes), set(), 0
+    near = lambda i: [int(j) for j in tree.query(shapes[i].buffer(1.2), predicate="intersects") if int(j) != i]
+    tall = lambda b: b.get("heightSource") == "lidar" and b["kind"] in ("house", "apartments") and 8.2 < b["h"] and not b.get("name") and b["id"] not in but
+    for i, b in enumerate(buildings):
+        if tall(b) and b["roof"] == "flat" and 60 <= b["area"] < most_area and b["h"] < most_height and not any(buildings[j]["h"] > b["h"] - 2.5 and buildings[j]["area"] > 60 for j in near(i)):
+            low.add(i)
+    for i in low:
+        buildings[i].update(h=CUBE, heightSource="estimated", kind="house", storeys=2)
+    # Scraps of roof beside them stand no higher than the house they lean on
+    for i, b in enumerate(buildings):
+        if tall(b) and b["area"] < 60 and b["h"] < most_height:
+            by = max((buildings[j]["h"] for j in near(i) if buildings[j]["area"] >= 60), default=0)
+            if b["h"] > by + 1.5:
+                b.pop("wings", None)
+                b.update(h=by or 2.8, heightSource="estimated", kind="house" if by > 4 else "shed", roof="flat")
+                bits += 1
+    print(f"  {len(low)} houses and {bits} scraps of roof lowered from the tip of a chimney or an aerial")
 
 
 def blocks(buildings, shapes, tree, look):
@@ -106,7 +132,7 @@ def blocks(buildings, shapes, tree, look):
     return count
 
 
-def apply(buildings, told, looks, materials, city=False):
+def apply(buildings, told, looks, materials, city=False, modern=False):
     """`told`: number of floors by the number of the building."""
     heights = {}
     for b in buildings:
@@ -151,6 +177,11 @@ def apply(buildings, told, looks, materials, city=False):
         if n != usual(b["kind"], h):
             b["storeys"] = n
             count["floors"] += 1
+    if modern:
+        # High floors by the survey are chimneys and shafts here, not the old town houses with narrow windows that the game would make of them
+        for b in buildings:
+            if b["kind"] == "apartments" and "facade" not in b and b["h"] / (b.get("storeys") or usual(b["kind"], b["h"])) > 3.8:
+                b["facade"] = "wideWhite"
     if city:
         count |= blocks(buildings, shapes, tree, look)
     missing = set(looks) - {str(b["id"] % PIECE) for b in buildings}
