@@ -877,7 +877,7 @@ def build(ident, conf, bare=False):
     print(ident, {k: len(v) for k, v in out.items() if k != "meta"}, dict(Counter(b["kind"] for b in buildings)))
     # Last of all the second level: bridges, and the ramps that lead up to them
     if not bare and os.path.exists(at(ident, "_materials")):
-        place_looks.apply(out["buildings"], {b["id"]: b["floors"] for b in data["buildings"] if b.get("floors")}, conf.get("looks", {}), load(at(ident, "_materials")))
+        place_looks.apply(out["buildings"], {b["id"]: b["floors"] for b in data["buildings"] if b.get("floors")}, conf.get("looks", {}), load(at(ident, "_materials")), conf.get("blocks", False))
     if not bare and os.path.exists(at(ident, "_levels")):
         place_levels.apply(out, load(at(ident, "_levels")))
     save(os.path.join(OUT, f"{ident}-map.json"), out)

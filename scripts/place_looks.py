@@ -6,6 +6,8 @@ How buildings look from the street, for build_place.py: how many floors, what th
 Measured: the number of floors and the material of walls where OpenStreetMap has them (by way of Overture). Observed: `looks` in scripts/places/<id>.json, seen in
 single Street View pictures, with the number of the panorama; colours are set paler than in the picture, since light and the painted texture darken them in the game. Estimated: floors of buildings nobody counted, from the usual height of a floor of that kind in the
 same place; glass on offices of 45 m and more, as almost all of those looked at have it.
+Where the config says `blocks` (Ružinov and Nové Mesto) also: slabs with blank ends, white, grey and cream walls, and balconies in one colour for a whole block. That blocks look like that is
+observed; which block has which colour is a guess, unless one of its parts was seen.
 """
 import colorsys
 import math
@@ -13,6 +15,7 @@ import re
 import statistics
 
 from shapely.geometry import Point, Polygon
+from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
 OF_GLASS = 45
@@ -22,6 +25,12 @@ COUNTED = ("apartments", "commercial", "municipal", "clinic", "school")
 PIECE = 10**13
 #: Pieces the survey found beyond the outlines of OpenStreetMap
 OURS = range(8 * 10**9, 9 * 10**9)
+#: Shades of plaster from the villages, which no block or office looked at in Bratislava has
+RURAL = {"#e2bba4", "#e9cdb4", "#f0e3b6", "#b58a72", "#ddd0b4", "#c2b8a5", "#b9b2a6", "#dfe0c8", "#efe6c4", "#c9c4ba", "#d8d4cb", "#e6dfcf", "#ebe7dd", "#ece9e1", "#e4e4e1"}
+#: White five times, grey four, cream three: so many of the blocks and offices looked at
+URBAN = ["#f0efeb", "#eeeeec", "#e9e9e6", "#e6e8e9", "#f0eee6", "#d2d4d4", "#c8cacb", "#d9d9d6", "#cdd1d4", "#ece2c6", "#e8dfcb", "#efe6cf"]
+#: Balconies: numbers of ACCENTS in src/textures.ts, 0 for none. Six in eleven blocks looked at had coloured ones.
+BALCONIES = [0, 0, 0, 0, 0, 1, 2, 3, 6, 4, 5]
 
 
 def fetch(rows):
@@ -47,7 +56,57 @@ def usual(kind, h):
     return 1 if h < 5.7 else max(2, math.floor(h / (2.9 if kind == "apartments" else 3.4) + 0.5))
 
 
-def apply(buildings, told, looks, materials):
+def blocks(buildings, shapes, tree, look):
+    """Houses that touch and are as tall are one block: one plaster, one colour of balconies, one direction."""
+    big = [i for i, b in enumerate(buildings) if b["kind"] in COUNTED and b["h"] >= 9]
+    part, count = {}, {"ends": 0, "balconies": 0}
+    for i in big:
+        if i in part:
+            continue
+        group, todo = [], [i]
+        part[i] = i
+        while todo:
+            k = todo.pop()
+            group.append(k)
+            for j in tree.query(shapes[k].buffer(0.5), predicate="intersects"):
+                j = int(j)
+                if j not in part and buildings[j]["kind"] == buildings[k]["kind"] and abs(buildings[j]["h"] - buildings[k]["h"]) < 5 and buildings[j]["h"] >= 9:
+                    part[j] = i
+                    todo.append(j)
+        seen = max((k for k in group if "wall" in look.get(k, {})), key=lambda k: shapes[k].area, default=None)
+        pick = min(buildings[k]["id"] for k in group) * 2654435761 >> 9
+        wall = buildings[seen]["wall"] if seen is not None else URBAN[pick % len(URBAN)]
+        accent = look[seen].get("accent", 0) if seen is not None else BALCONIES[(pick >> 5) % len(BALCONIES)]
+        whole = unary_union([shapes[k].buffer(0.3) for k in group]).minimum_rotated_rectangle
+        flats = [k for k in group if buildings[k]["kind"] == "apartments"]
+        floors = max(buildings[k].get("storeys") or usual(buildings[k]["kind"], buildings[k]["h"]) for k in group)
+        low = buildings[group[0]]["h"] / floors <= 3.8
+        angle = None
+        if whole.geom_type == "Polygon" and floors >= 5 and (not flats or low) and buildings[i]["kind"] != "school":
+            c = list(whole.exterior.coords)
+            a, b = math.dist(c[0], c[1]), math.dist(c[1], c[2])
+            if max(a, b) > 1.8 * min(a, b) and 8 < min(a, b) < 20 and sum(shapes[k].area for k in group) > 0.66 * whole.area and (pick >> 11) % 5:
+                p, q = (c[0], c[1]) if a > b else (c[1], c[2])
+                angle = round(math.atan2(q[1] - p[1], q[0] - p[0]), 3)
+        for k in group:
+            b, mine = buildings[k], look.get(k, {})
+            if "wall" not in mine and b["wall"] in RURAL and (b["kind"] != "apartments" or low and floors >= 5) and b.get("facade") != "glass":
+                b["wall"] = wall
+            if b["kind"] == "apartments" and "accent" not in mine and "wall" not in mine and accent and low and floors >= 5:
+                b["accent"] = accent
+                count["balconies"] += 1
+            if mine.get("ends") == 1:
+                box = list(shapes[k].minimum_rotated_rectangle.exterior.coords)
+                p, q = (box[0], box[1]) if math.dist(box[0], box[1]) > math.dist(box[1], box[2]) else (box[1], box[2])
+                b["ends"] = round(math.atan2(q[1] - p[1], q[0] - p[0]), 3)
+                count["ends"] += 1
+            elif mine.get("ends", 1) and angle is not None and b.get("facade") not in ("glass", "frame"):
+                b["ends"] = angle
+                count["ends"] += 1
+    return count
+
+
+def apply(buildings, told, looks, materials, city=False):
     """`told`: number of floors by the number of the building."""
     heights = {}
     for b in buildings:
@@ -66,7 +125,7 @@ def apply(buildings, told, looks, materials):
             near = [j for j in tree.query(shapes[i].buffer(0.6), predicate="intersects") if j in look and str(buildings[j]["id"] % PIECE) in looks and "facade" in look[j]]
             if near:
                 best = max(near, key=lambda j: shapes[i].buffer(0.6).intersection(shapes[j]).area)
-                look[i] = {k: v for k, v in looks[str(buildings[best]["id"] % PIECE)].items() if k in ("facade", "wall")}
+                look[i] = {k: v for k, v in looks[str(buildings[best]["id"] % PIECE)].items() if k in ("facade", "wall", "accent")}
     count = {"glass": 0, "floors": 0, "seen": 0}
     for i, b in enumerate(buildings):
         seen = look.get(i, {})
@@ -77,7 +136,7 @@ def apply(buildings, told, looks, materials):
                 b["wall"] = ("#a9bccb", "#c3ced4", "#8fa3b2", "#b6c9c6")[b["id"] * 2654435761 >> 7 & 3]
         if seen.get("roof") == "flat" or "roof" in seen:
             b.pop("wings", None)
-        b.update({k: v for k, v in seen.items() if k in ("facade", "roof", "roofColor", "storeys", "h", "blank", "base")})
+        b.update({k: v for k, v in seen.items() if k in ("facade", "roof", "roofColor", "storeys", "h", "blank", "base", "accent")})
         if "h" in seen:
             b["heightSource"] = "observed-estimate"
         count["seen"] += bool(seen)
@@ -92,5 +151,7 @@ def apply(buildings, told, looks, materials):
         if n != usual(b["kind"], h):
             b["storeys"] = n
             count["floors"] += 1
+    if city:
+        count |= blocks(buildings, shapes, tree, look)
     missing = set(looks) - {str(b["id"] % PIECE) for b in buildings}
-    print(f"  looks: {count['seen']} seen, {count['glass']} of glass, {count['floors']} with other floors than usual, a floor of { {k: round(v, 2) for k, v in typical.items()} }" + (f"; not there: {sorted(missing)}" if missing else ""))
+    print(f"  looks: {count['seen']} seen, {count['glass']} of glass, {count['floors']} with other floors than usual, {count.get('ends', 0)} in slabs with blank ends, {count.get('balconies', 0)} with coloured balconies, a floor of { {k: round(v, 2) for k, v in typical.items()} }" + (f"; not there: {sorted(missing)}" if missing else ""))
