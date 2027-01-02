@@ -165,10 +165,12 @@ describe('from place to place', () => {
       return [far.trams.on !== null, cash - g.cash];
     });
     expect(paid).toEqual([true, 1]);
-    expect(await travel(() => { const far = window.game as unknown as Far; for (let i = 0; i < 9000 && far.trams.on; i++) far.trams.update(0.1, { x: 0, y: 0, z: 0 }, false); })).toBe('koliba');
+    // Everybody moves along: the tram never gives up waiting for a person on the track
+    expect(await travel(() => { const far = window.game as unknown as Far; for (let i = 0; i < 300 && far.trams.on; i++) window.pass(1); }, 45000)).toBe('koliba');
     const seen = await game.page.evaluate(() => {
       const g = window.game, far = g as unknown as Far, aboard = far.trams.on !== null;
-      for (let i = 0; i < 300 && (far.trams.on?.wait ?? 1) <= 0; i++) window.pass(0.5);
+      // 68 s on a free track, up to 167 s behind somebody slow (measured over 70 rides)
+      for (let i = 0; i < 600 && (far.trams.on?.wait ?? 1) <= 0; i++) window.pass(0.5);
       g.command('KeyF');
       window.pass(0.2);
       return { aboard, off: far.trams.on === null };
