@@ -183,7 +183,8 @@ describe('the game', () => {
       g.fastTravel(24, 32, 'park');
       window.pass(1);
       // One with nothing else to get into beside it
-      const alone = (a: { x: number; z: number }) => g.vehicleSystem.vehicles.every((o) => o === a || Math.hypot(o.x - a.x, o.z - a.z) > 7);
+      // and away from the pizzeria, whose job would be offered first
+      const alone = (a: { x: number; z: number }) => Math.hypot(a.x + 62.2, a.z + 15.6) > 12 && g.vehicleSystem.vehicles.every((o) => o === a || Math.hypot(o.x - a.x, o.z - a.z) > 7);
       const scooter = () => g.riders.list.find((q) => q.v.spec.kind === 'scooter' && alone(q.v));
       for (let i = 0; i < 60 && !scooter(); i++) window.pass(0.5);
       const one = scooter()!, { v } = one, riders = g.riders.list.length;
@@ -265,7 +266,8 @@ describe('the game', () => {
         g.command('KeyF');
         const { held } = v;
         let flew = 0, t = 0;
-        const out = () => g.playerPeds.others.find((p) => !before.has(p) && (p.air || p.knockedDown > 0));
+        // There are only so many officers: the one thrown out may be one who lay somewhere else a moment ago
+        const out = () => g.playerPeds.others.find((p) => (!before.has(p) || p.role === 'officer') && Math.hypot(p.x - from.x, p.z - from.z) < 12 && (p.air || p.knockedDown > 0));
         for (; t < 5 && g.activeVehicle !== v; t += 0.05) {
           window.pass(0.05);
           g.command('KeyF');
