@@ -45,6 +45,7 @@ $R pick $F <place> --ids 152781451,315374331 --at 4757,2206 --random 12
 ```
 
 `--at X,Z` is for what is no building: fence, lamp, stop, lake, square. `--street "Hlavná"` takes every numbered house of a street.
+`--along 20 --apart 250` looks down streets with houses: the best views for fences, walls, gates, lamps and verges. Take both kinds.
 
 ## 3. Look at the game first, then at reality
 
@@ -53,6 +54,14 @@ npm run dev &                                     # only if none runs; never sto
 node scripts/streetview_game.mjs $F <place>       # free
 $R fetch $F <place> --max 20                      # one process only, and after the game pictures: drop views that are useless anyway
 $R sheet $F <place>                               # Street View left, game right; the number leads back to <place>-views.json
+```
+
+`sheet --lines` draws our outlines over the real picture: walls yellow with their id, sheds orange, fences along the street red (low) and magenta (high),
+other fences cyan, barriers white. A line with nothing behind it is a fence too much, a fence without a line one too few, a wall beside the yellow one a wrong
+shape. `where` tells what stands behind a pixel of a picture, and the point on the wall or on the ground to put into `ways` and `fences`:
+
+```bash
+$R where $F <place> 8 355 310      # view 8, pixel 355, 310 of the 640 x 440 picture
 ```
 
 Open every sheet and look at it yourself. For each pair write down **before** correcting anything: id, pano id, date, and every difference along the

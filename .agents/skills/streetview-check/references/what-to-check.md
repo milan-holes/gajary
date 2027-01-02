@@ -18,8 +18,8 @@ need `git add -f`.
 | Walls | Main colour in even light, ground floor of another colour, brick, stone, panels | `wall`, `base`, `gable` | `wall`, `base` |
 | Windows | Single or wide, loggias, ribbons, all glass; **which walls have none** | `facade`, `bays`, `blank` | `facade`, `ends`, `blank` |
 | Balconies | Painted in one strong colour? Loggia or sticking out | `balcony` | `accent` (numbers in `ACCENTS`, `src/textures.ts`) |
-| Entry | On the street or in the yard, steps, roof over it, house number | `door`, `WAYS_SEEN` | read from the air; a gap if wrong |
-| Garages and gates | In the house, beside it, a row of them; gate through the house | `WAYS_SEEN`, `GARAGE_DOORS` | read from the air; a gap if wrong |
+| Entry | On the street or in the yard, steps, roof over it, house number | `door`, `WAYS_SEEN` | `ways`: a point on the wall; else read from the air |
+| Garages and gates | In the house, beside it, a row of them; gate through the house | `WAYS_SEEN`, `GARAGE_DOORS` | `ways` with `garage` or `gate` and the width |
 | Decorations | Painted signs, flower boxes, satellite dishes, air conditioning, solar panels | `SeenHouses.ts`, `SeenPlaces.ts` | landmarks only |
 
 `facade`: `doubleWhite`, `doubleBrown` (narrow windows of old houses), `wideWhite`, `wideBrown`, `raisedWhite`, `raisedBrown` (houses, flats), `loggia` (prefabricated block), `grid`, `bands`, `glass` (offices), `frame` (bare concrete).
@@ -31,11 +31,24 @@ Set colours **paler** than in the picture: light and texture darken them in the 
 |---|---|---|---|
 | Course and width | Sweep: cameras off the street; lanes, parked cars beside or on the road | `scripts/gajary_road_adjustments.json` | `widths` |
 | Surface, kerb, pavement | Which side, paved or asphalt, verge between | `streets` in `src/towns/gajary.ts`, `SURFACES` | `streets` in the town file, `ground` |
-| Fences | None at all? Then low or high, mesh, pickets, panels, wall on a plinth, hedge; colour; gate and its width; separate small gate | `scripts/gajary_fences_seen.json`, `SEEN_FENCES`, kind `open` in `SURFACES` | `streets` (mix of a street), `unfenced` (none) |
+| Fences | None at all? Then low or high, mesh, pickets, panels, wall on a plinth, hedge; colour; gate and its width; separate small gate | `scripts/gajary_fences_seen.json`, `SEEN_FENCES`, kind `open` in `SURFACES` | `fences`: `seen`, `open`, `remove`, `add`, and the mix `low` and `high` |
 | Trees and grass | Avenue, conifers, thujas, clipped hedges, mown or wild | `SEEN_TREES`, kind `open` in `SURFACES` | `noTrees` |
 | Lamps, poles, wires | Concrete, wood or steel; one side; lamp on the pole or of its own | `STREET_POLES` | power poles of the map; a gap if wrong |
 | Signs, bins, benches | Town sign, priority, crossings | `PROPS`, `SeenPlaces.ts` | `src/world/places/` |
 | Lakes, streams, bridges | Shore, reeds, beach, jetty, railing, height of the bridge | `Ponds.ts`, `SURFACES` | `waters`, `river`, [Bridges](../../../../wiki/architecture/bridges.md) |
+
+### Fences and entrances of other places
+
+Both keys stand in `scripts/places/<id>.json` and are explained at the head of `scripts/place_fences.py`. Points come from `streetview_views.py where`.
+
+```json
+"fences": {"open": ["Plachého"], "remove": [[6877, 21540, 3]],
+           "seen": [[9853, 31563, {"kind": "railing", "wallColor": "#8a5a48", "colour": "#9a4a3a", "h": 1.3}]]},
+"ways": {"8000002497": [[7963.9, 31464.4, "garage", 2.5], [7961.2, 31462.5, "garage", 2.5]]}
+```
+
+`ways` lists **all** entrances of a building: what is not named is not there, so write it only when you saw every side that matters, or the one door on a
+side you saw whole. After a change run `place_survey.py fences <id>` and then `build_place.py map <id>`. It prints points without a line near them.
 
 ## Places people know
 
@@ -55,7 +68,9 @@ Look at each from two sides if a second view is free. They deserve a model or a 
 - The laser survey gives the **highest** point of a roof: aerials, chimneys and trees make small houses 3 to 5 m too tall. Key `masts`.
 - A tower and the low wing beside it can be one outline of one height. See `place_parts.py`.
 - Houses built after the survey have estimated heights or none. Date of the picture against date of the survey.
-- Plot lines are not fences: in towns most of them are nothing.
+- Plot lines are not fences: in towns most of them are nothing. Along the gardens of houses they nearly always are: of 24 lines checked in Lamač, 21 stood there.
+- The aerial photo does not show whether a low fence stands: it refused 14 of 16 that did. Do not bring that test back.
+- The builder may start an outline at another corner and add small ones. A landmark finds its corners by their place, never by their number.
 - The camera stands 2.5 m high and its own position can be 2 to 5 m off. Things near by seem shifted, things far away do not.
 - Wide angle: what stands at the edge of a picture looks broader. Measure in the middle.
 - Winter pictures make hedges and trees vanish; panoramas whose number does not have 22 characters are visitors' pictures, often indoors.
