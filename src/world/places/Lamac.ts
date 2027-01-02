@@ -1,5 +1,7 @@
 import { ends } from './Fronts';
 import { openRoom, type PlaceSite, type RoomPlan, type TownPlaces } from './Rooms';
+import { buildMall, mallRoom } from './Mall';
+import { BORY } from './Malls';
 
 /**
  * Rooms and squares of Bratislava – Lamač and Dúbravka. Outlines are measured. Published (see the wiki): chapel of 1680 to 1682, the last battle of the war of 1866 on 22 July, fought although an
@@ -62,11 +64,12 @@ function estates(site: PlaceSite): void {
 }
 
 export const LAMAC: TownPlaces = {
-  rooms: ROOMS,
+  rooms: { ...ROOMS, 'bory-mall': mallRoom(BORY) },
   open: new Set(),
   bare: new Set(),
   signed: new Set(["Eagle's PUB"]),
   build(site) {
+    buildMall(site, BORY);
     pub(site);
     halt(site);
     battle(site);

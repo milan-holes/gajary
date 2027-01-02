@@ -210,7 +210,7 @@ export abstract class Scene<F extends Feast | null = Feast> {
 
   /** Those the player could pick a fight with. */
   public *guests(): Iterable<Guest> {
-    if (this.group.visible) for (const a of this.cast) if (!a.away) yield a;
+    if (this.group.visible) for (const a of this.cast) if (!a.away && Math.abs(a.y - this.host.peds.state.y) < 3) yield a;
   }
 
   /** The player has struck one of them: that one leaves the scene, and everybody around runs or steps in. */

@@ -1,9 +1,10 @@
 import { expect, it } from 'vitest';
 import { PITCH } from '../../src/world/Stadium';
-import { checkRooms, checkTown, townOnce } from './town-checks';
+import { checkCity, checkRooms, checkTown, townOnce } from './town-checks';
 
 checkTown(['nove-mesto']);
 checkRooms(['nove-mesto']);
+checkCity('nove-mesto', ['vivo-mall']);
 
 /** A point of the national stadium: metres along the pitch and across it. */
 const at = (along: number, across: number): [number, number] => [PITCH.x + Math.sin(PITCH.yaw) * along + Math.cos(PITCH.yaw) * across, PITCH.z + Math.cos(PITCH.yaw) * along - Math.sin(PITCH.yaw) * across];

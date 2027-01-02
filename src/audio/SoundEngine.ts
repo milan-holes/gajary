@@ -3,7 +3,7 @@ import { Samples, type Loop, type Play, type Sound } from './Samples';
 import { TEMPO, eighth, type Hit } from './Tunes';
 
 /** What is driven: it decides how the engine sounds. */
-export type Motor = 'car' | 'bike' | 'heavy' | 'boat' | 'cutter';
+export type Motor = 'car' | 'bike' | 'heavy' | 'boat' | 'cutter' | 'rotor';
 
 /** Speeds at which the gearbox changes up, m/s. */
 const GEARS = [0, 6, 12, 19, 28, 60];
@@ -115,13 +115,22 @@ export class SoundEngine {
     else this.due = 0;
   }
 
+  /** When the next blade of the rotor beats, in the time of the audio clock. */
+  private blade = 0;
+
   private engine(motor: Motor | null, speed: number): void {
     if (motor && !this.wasDriving) {
       this.play('car-door', { volume: motor === 'car' || motor === 'heavy' ? 0.4 : 0 });
-      this.play('start', { volume: 0.35, rate: motor === 'cutter' ? 1.9 : motor === 'bike' ? 1.4 : motor === 'heavy' ? 0.7 : 1, after: 0.25 });
+      this.play('start', { volume: 0.35, rate: motor === 'cutter' ? 1.9 : motor === 'rotor' ? 0.8 : motor === 'bike' ? 1.4 : motor === 'heavy' ? 0.7 : 1, after: 0.25 });
     }
     this.wasDriving = motor !== null;
-    const r = revs(speed), pitch = motor === 'cutter' ? 2.5 : motor === 'bike' ? 1.75 : motor === 'heavy' ? 0.62 : motor === 'boat' ? 1.15 : 1;
+    // The engine of a helicopter always turns at the same speed; what one hears are the blades
+    if (motor === 'rotor') {
+      const now = this.ctx!.currentTime;
+      if (this.blade < now) this.blade = now + 0.02;
+      for (; this.blade < now + 0.15; this.blade += 0.086) this.play('kick', { volume: 0.13, rate: 0.62, after: this.blade - now, spread: 0.01 });
+    }
+    const r = motor === 'rotor' ? 0.7 + Math.abs(speed) * 0.003 : revs(speed), pitch = motor === 'cutter' ? 2.5 : motor === 'rotor' ? 1.5 : motor === 'bike' ? 1.75 : motor === 'heavy' ? 0.62 : motor === 'boat' ? 1.15 : 1;
     // Under load it is louder than rolling
     const load = Math.min(1, Math.max(0, (Math.abs(speed) - Math.abs(this.lastSpeed)) * 6)), loud = motor ? 0.16 + r * 0.12 + load * 0.06 : 0;
     this.lastSpeed = speed;

@@ -75,10 +75,10 @@ export class Shopping {
     this.saying = 4;
   }
 
-  public update(dt: number, me: { x: number; z: number }): void {
+  public update(dt: number, me: { x: number; z: number; y?: number }): void {
     this.time += dt;
     this.saying -= dt;
-    const room = this.world.roomAt(me.x, me.z)?.id, now = this.world.shops.find((s) => s.id === room) ?? null;
+    const room = this.world.roomAt(me.x, me.z)?.id, now = this.world.shops.find((s) => s.id === room && Math.abs(s.clerk.y - (me.y ?? s.clerk.y)) < 2) ?? null;
     if (now !== this.inside) {
       const left = this.inside;
       if (left && this.basket.items.length) {

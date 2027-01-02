@@ -32,6 +32,8 @@ export const stareMesto: Town = {
     { id: 'pub', icon: 'beer', x: 13899.9, z: 35427.2, yaw: 3, sk: 'Slovak Pub na Obchodnej', en: 'Slovak Pub in Obchodná' },
     { id: 'eurovea', icon: 'basket', x: 14751, z: 36424, yaw: 3.1, sk: 'Eurovea a nábrežie Dunaja', en: 'Eurovea and the Danube embankment' },
     { id: 'nivy', icon: 'bus', x: 14930, z: 35590, yaw: 1.5, sk: 'Autobusová stanica Nivy', en: 'Nivy bus station' },
+    { id: 'eurovea-mall', icon: 'basket', x: 14853.2, z: 36314.5, yaw: -0.11, sk: 'Eurovea – nákupné centrum', en: 'Eurovea shopping centre' },
+    { id: 'nivy-mall', icon: 'basket', x: 15056.7, z: 35665.1, yaw: 2.99, sk: 'Nivy – nákupné centrum', en: 'Nivy shopping centre' },
   ],
   clinic: { x: 14211, z: 35134, yaw: 0 }, bench: { x: 13613, z: 35975 },
   hubs: [{ x: 13611, z: 35968 }, { x: 13489, z: 35830 }, { x: 13441, z: 34345 }, { x: 13636, z: 36052 }, { x: 13799, z: 35786 }, { x: 13680, z: 36150 }, { x: 13892, z: 35437 }, { x: 14874, z: 36420 }, { x: 12997, z: 36174 }],

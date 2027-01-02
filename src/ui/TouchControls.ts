@@ -1,7 +1,7 @@
 import { tr } from '../i18n';
 import { ICONS, type Hint } from './Icons';
 
-export type TouchMode = 'foot' | 'car' | 'bus' | 'drone' | 'duel';
+export type TouchMode = 'foot' | 'car' | 'bus' | 'drone' | 'duel' | 'heli';
 
 export interface TouchHooks {
   /** Finger moved over the picture, in CSS pixels. */
@@ -25,7 +25,7 @@ interface Button {
 }
 
 const BUTTONS: Button[] = [
-  { id: 'use', icon: ICONS.hand, sk: 'Použiť', en: 'Use', kind: 'tap', code: 'KeyF', modes: ['duel', 'foot', 'car', 'bus'] },
+  { id: 'use', icon: ICONS.hand, sk: 'Použiť', en: 'Use', kind: 'tap', code: 'KeyF', modes: ['heli', 'duel', 'foot', 'car', 'bus'] },
   { id: 'jump', icon: '<path d="M12 20V6M6 11l6-6 6 6"/>', sk: 'Skok / preliezť / strela', en: 'Jump / climb / shoot', kind: 'hold', modes: ['duel', 'foot'] },
   { id: 'fist', icon: '<path d="M6 12V8.5a1.5 1.5 0 0 1 3 0V7a1.5 1.5 0 0 1 3 0v.5a1.5 1.5 0 0 1 3 0V9a1.5 1.5 0 0 1 3 0v5a6 6 0 0 1-6 6h-1a5 5 0 0 1-5-5zM9 8.5V12M12 7.5V12M15 9v3"/>', sk: 'Úder / prihrávka', en: 'Punch / pass', kind: 'tap', code: 'KeyQ', modes: ['duel', 'foot'] },
   { id: 'kick', icon: '<path d="M8 3v8l-2 4v2h4l3-1h7a1 1 0 0 0 1-1c0-2-2-3-4-3l-4-2V3M6 20h15"/>', sk: 'Kopnúť', en: 'Kick', kind: 'tap', code: 'KeyL', modes: ['duel', 'foot'] },
@@ -36,12 +36,12 @@ const BUTTONS: Button[] = [
   { id: 'run', icon: '<circle cx="15" cy="4" r="1.7"/><path d="M7 9.5 11 7l3 2-2.5 5 3 2.5-1 5M11.5 14 9 17H4.5M14 9l2 2.5h3.5"/>', sk: 'Beh', en: 'Run', kind: 'switch', modes: ['foot'] },
   { id: 'horn', icon: '<path d="M4 10v4h3l7 5V5L7 10zM17.5 9a4 4 0 0 1 0 6M20 6.5a8 8 0 0 1 0 11"/>', sk: 'Klaksón', en: 'Horn', kind: 'tap', code: 'KeyH', modes: ['car'] },
   { id: 'torch', icon: ICONS.torch, sk: 'Baterka', en: 'Torch', kind: 'tap', code: 'KeyH', modes: ['foot'], extra: true },
-  { id: 'radio', icon: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="m7 8 10-5M14 12h4M14 16h4"/><circle cx="8" cy="14" r="2.6"/>', sk: 'Rádio', en: 'Radio', kind: 'tap', code: 'KeyR', modes: ['car'] },
-  { id: 'view', icon: '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 11 6-3.5v9L15 13"/>', sk: 'Pohľad kamery', en: 'Camera view', kind: 'tap', code: 'KeyC', modes: ['duel', 'foot', 'car', 'bus'] },
+  { id: 'radio', icon: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="m7 8 10-5M14 12h4M14 16h4"/><circle cx="8" cy="14" r="2.6"/>', sk: 'Rádio', en: 'Radio', kind: 'tap', code: 'KeyR', modes: ['heli', 'car'] },
+  { id: 'view', icon: '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 11 6-3.5v9L15 13"/>', sk: 'Pohľad kamery', en: 'Camera view', kind: 'tap', code: 'KeyC', modes: ['heli', 'duel', 'foot', 'car', 'bus'] },
   { id: 'dance', icon: ICONS.dance, sk: 'Tancovať', en: 'Dance', kind: 'tap', code: 'Period', modes: ['foot'], extra: true },
   { id: 'block', icon: '<path d="M12 3 5 5.5V11c0 5 3 8 7 10 4-2 7-5 7-10V5.5z"/>', sk: 'Kryt', en: 'Block', kind: 'hold', modes: ['duel'] },
-  { id: 'up', icon: '<path d="M12 21V8M6 13.5 12 7.5l6 6M5 3h14"/>', sk: 'Dron hore', en: 'Drone up', kind: 'hold', modes: ['drone'] },
-  { id: 'down', icon: '<path d="M12 3v13M6 10.5l6 6 6-6M5 21h14"/>', sk: 'Dron dole', en: 'Drone down', kind: 'hold', modes: ['drone'] },
+  { id: 'up', icon: '<path d="M12 21V8M6 13.5 12 7.5l6 6M5 3h14"/>', sk: 'Hore', en: 'Up', kind: 'hold', modes: ['drone', 'heli'] },
+  { id: 'down', icon: '<path d="M12 3v13M6 10.5l6 6 6-6M5 21h14"/>', sk: 'Dole', en: 'Down', kind: 'hold', modes: ['drone', 'heli'] },
   { id: 'photo', icon: ICONS.photo, sk: 'Odfotiť', en: 'Take a picture', kind: 'tap', code: 'KeyL', modes: ['drone'] },
   { id: 'home', icon: '<circle cx="6" cy="11.5" r="2.2"/><path d="M2.5 21c0-3.8 1.4-5.2 3.5-5.2S9.5 17.2 9.5 21M20 3.5v6a5 5 0 0 1-5 5h-2M16.5 11 13 14.5l3.5 3.5"/>', sk: 'Dron späť ku mne', en: 'Drone back to me', kind: 'tap', code: 'KeyF', modes: ['drone'] },
   { id: 'fast', icon: ICONS.turbo, sk: 'Rýchlo', en: 'Fast', kind: 'switch', modes: ['drone'] },

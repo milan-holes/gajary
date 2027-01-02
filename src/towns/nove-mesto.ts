@@ -22,6 +22,7 @@ export const noveMesto: Town = {
     { id: 'belasi', icon: 'beer', x: 15815, z: 33403, yaw: 1, sk: 'Šport Pub U Belasých', en: 'U Belasých sports pub' },
     { id: 'vivo', icon: 'basket', x: 15846, z: 33283, yaw: 2.5, sk: 'Vivo!, predtým Polus', en: 'Vivo!, formerly Polus' },
     { id: 'office', icon: 'office', x: 15799, z: 33333, yaw: 3, sk: 'Miestny úrad Nové Mesto', en: 'Nové Mesto borough office' },
+    { id: 'vivo-mall', icon: 'basket', x: 16036.1, z: 33240.1, yaw: -1.3, sk: 'Vivo! – vchod do obchodného centra', en: 'Vivo! – into the shopping centre' },
   ],
   clinic: { x: 16183, z: 32922, yaw: 0.5 }, bench: { x: 15799, z: 33333 },
   hubs: [{ x: 15785.5, z: 33820 }, { x: 15584, z: 34167.8 }, { x: 16183, z: 32922 }, { x: 15846, z: 33283 }, { x: 16384, z: 32878 }, { x: 15799, z: 33333 }],

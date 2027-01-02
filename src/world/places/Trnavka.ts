@@ -1,5 +1,7 @@
 import { ends } from './Fronts';
 import { openRoom, type PlaceSite, type RoomPlan, type TownPlaces } from './Rooms';
+import { buildMall, mallRoom } from './Mall';
+import { AVION } from './Malls';
 
 /**
  * Rooms and grounds of Bratislava – Trnávka with the airport and the lake Zlaté piesky. Outlines are measured; where aeroplanes park, where the slides and the beach lie is seen in the aerial
@@ -135,6 +137,12 @@ function apron(site: PlaceSite): void {
   airliner(site, 20418, 33147, -2.41, YELLOW);
   airliner(site, 20441.5, 33391, Math.PI, 0xb8342c);
   airliner(site, 20479, 33391, Math.PI, 0x3f7d3a);
+  // Where the stolen helicopter waits; invented like the machine itself, see `helicopters` in towns/trnavka.ts
+  const pad = site.out.at(20486, 33108, 0.8), line = 0xe2b72e;
+  for (let i = 0; i < 48; i++) {
+    const a = (i / 48) * Math.PI * 2, b = ((i + 1) / 48) * Math.PI * 2;
+    pad.bar([Math.sin(a) * 6.6, 0.1, Math.cos(a) * 6.6], [Math.sin(b) * 6.6, 0.1, Math.cos(b) * 6.6], 0.06, line, 4);
+  }
   sport(site, 20045, 33284, 2.8, 0xb8342c);
   sport(site, 19944, 33372, 0.5, 0x2f6fae);
   sport(site, 19958, 33379, 0.9, YELLOW);
@@ -188,12 +196,13 @@ function outdoors(site: PlaceSite): void {
 }
 
 export const TRNAVKA: TownPlaces = {
-  rooms: ROOMS,
+  rooms: { ...ROOMS, 'avion-mall': mallRoom(AVION) },
   open: new Set(),
   bare: new Set(),
   signed: new Set(['IKEA']),
   skins: { 4962541: { wall: BLUE, blank: true }, 429000017460906: { wall: 0xc9d3da, blank: true } },
   build(site) {
+    buildMall(site, AVION);
     terminal(site);
     ikea(site);
     climbing(site);

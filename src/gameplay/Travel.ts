@@ -1,7 +1,7 @@
 import { TOWNS, type TownId } from '../towns';
 
 /** How the player gets from one place to another. */
-export type Way = 'road' | 'bus' | 'train' | 'tram' | 'map';
+export type Way = 'road' | 'bus' | 'train' | 'tram' | 'map' | 'air';
 
 /**
  * What the player takes along. Every place is a map of its own and only one of them is in memory, so the page loads anew; money, crowns and
@@ -18,6 +18,8 @@ export interface Trip {
   at?: { x: number; z: number; yaw?: number; label: string };
   /** Where the road left the other map: all maps share their coordinates, so it goes on at the nearest way in. */
   gate?: { x: number; z: number };
+  /** Flown over the edge of the other map: it goes on here, this high. */
+  air?: { x: number; y: number; z: number; yaw: number };
   /** The vehicle the player sat in. */
   car?: { kind: string; colour: number; plate: string; hp: number; speed: number };
   /** Number of the bus or tram line. */
@@ -49,8 +51,8 @@ export function unpack(here: TownId, store: Store = sessionStorage): Trip | null
   }
 }
 
-/** Hours of the game for the road between two maps: 60 km/h, by bus 40, by stopping train 65, by tram 25. */
-export const hoursOnRoad = (km: number, way: Way): number => km / (way === 'bus' ? 40 : way === 'train' ? 65 : way === 'tram' ? 25 : 60);
+/** Hours of the game for the road between two maps: 60 km/h, by bus 40, by stopping train 65, by tram 25, by helicopter 170. */
+export const hoursOnRoad = (km: number, way: Way): number => km / (way === 'bus' ? 40 : way === 'train' ? 65 : way === 'tram' ? 25 : way === 'air' ? 170 : 60);
 
 /** Kilometres from one place to the other by the shortest way over the roads that lead on. */
 export function distance(from: TownId, to: TownId): number {
@@ -67,3 +69,7 @@ export function townAt(x: number, z: number): TownId {
   for (const t of Object.values(TOWNS)) if (!t.home && x >= t.area[0] && z >= t.area[1] && x <= t.area[2] && z <= t.area[3]) return t.id;
   return 'gajary';
 }
+
+/** The other place whose map goes on here; `null` over land nobody has drawn. */
+export const beyond = (x: number, z: number, here: TownId): TownId | null =>
+  Object.values(TOWNS).find((t) => t.id !== here && x >= t.area[0] && z >= t.area[1] && x <= t.area[2] && z <= t.area[3])?.id ?? null;

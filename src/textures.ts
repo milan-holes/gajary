@@ -18,7 +18,7 @@ function toTexture(c: HTMLCanvasElement, repeatX = 1, repeatY = 1, srgb = true):
   return tex;
 }
 
-export type WallStyle = 'doubleWhite' | 'doubleBrown' | 'wideWhite' | 'wideBrown' | 'raisedWhite' | 'raisedBrown' | 'civic' | TownWall;
+export type WallStyle = 'doubleWhite' | 'doubleBrown' | 'wideWhite' | 'wideBrown' | 'raisedWhite' | 'raisedBrown' | 'civic' | 'shop' | TownWall;
 /** Walls of towns: curtain walls, large panes in a frame, ribbons of windows, and prefabricated blocks with a loggia in every third bay. */
 export type TownWall = 'glass' | 'grid' | 'bands' | 'loggia';
 
@@ -407,6 +407,69 @@ export function createTextureBundle(): TextureBundle {
       ctx.fillRect(264, 246, 228, 6);
       g.fillStyle = '#000000';
       g.fillRect(264, 138, 228, 118);
+    }),
+    // Shop windows: clothes, food, café, pharmacy, things, and a door. World/Shopfronts.ts says which is where
+    shop: townWall(6, (ctx, g) => {
+      const box = (c: string, x: number, y: number, w: number, h: number) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+      const disc = (c: string, x: number, y: number, rx: number, ry = rx) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fill(); };
+      box('#3a3d42', 0, 0, 1536, 256);
+      for (let k = 0; k < 6; k++) {
+        const x = k * 256, back = ctx.createLinearGradient(0, 44, 0, 232);
+        back.addColorStop(0, ['#d8cfc2', '#e6e2d6', '#8d6a4c', '#e9f1ee', '#cfd6dd', '#b9b2a6'][k]);
+        back.addColorStop(1, ['#9d9284', '#a9a294', '#4d3829', '#a9bdb5', '#8d99a5', '#6f6a62'][k]);
+        ctx.fillStyle = back;
+        ctx.fillRect(x + 9, 44, 238, k === 5 ? 212 : 184);
+        g.fillStyle = ['#e0b070', '#d8c490', '#c98a45', '#b8d8c8', '#c0c8d0', '#c9a060'][k];
+        g.fillRect(x + 12, 48, 232, k === 5 ? 200 : 178);
+      }
+      // Mannequins
+      for (const [x, c, d] of [[56, '#8f2f3b', '#22262e'], [128, '#2c4a6e', '#c9b79a'], [200, '#d9c9a8', '#3c3f44']] as const) {
+        disc('#e9ddcb', x, 82, 9, 12);
+        box('#e9ddcb', x - 4, 92, 8, 10);
+        box(c, x - 19, 100, 38, 58);
+        box(c, x - 27, 102, 9, 48);
+        box(c, x + 18, 102, 9, 48);
+        box(d, x - 17, 158, 15, 62);
+        box(d, x + 2, 158, 15, 62);
+      }
+      // Shelves full of goods
+      const packs = ['#c8443a', '#d9a441', '#3b6ea8', '#4f8a4a', '#f0efe9', '#7a4a8a', '#e07a2c'];
+      for (let r = 0; r < 4; r++) {
+        box('#f4f4f0', 268, 92 + r * 38, 232, 4);
+        for (let i = 0; i < 14; i++) box(packs[(i * 5 + r * 3) % 7], 272 + i * 16, 92 + r * 38 - 24 + ((i * 7 + r) % 3) * 4, 13, 24 - ((i * 7 + r) % 3) * 4);
+      }
+      box('#c8302c', 276, 150, 70, 52);
+      box('#ffe25a', 284, 160, 54, 32);
+      // Lamps, tables and chairs
+      for (const x of [570, 640, 710]) { box('#2a2018', x - 1, 44, 2, 40); disc('#ffd996', x, 92, 15, 11); }
+      for (const x of [590, 690]) { box('#e7dcc8', x - 30, 164, 60, 7); box('#2b211a', x - 3, 170, 6, 48); for (const s of [-44, 44]) { box('#3c2c20', x + s - 11, 142, 7, 76); box('#3c2c20', x + s - 11, 178, 26, 6); } }
+      // White shelves and the green cross
+      for (let r = 0; r < 4; r++) { box('#ffffff', 784, 104 + r * 34, 224, 4); for (let i = 0; i < 16; i++) box(['#ffffff', '#9fd0c0', '#4f9f86', '#d7e6f0'][(i + r) % 4], 788 + i * 14, 104 + r * 34 - 18, 10, 18); }
+      box('#1f9a5a', 880, 58, 32, 88);
+      box('#1f9a5a', 852, 86, 88, 32);
+      // Books, bags, lamps on plinths
+      for (const [x, h, c] of [[1056, 60, '#3b6ea8'], [1106, 92, '#b3402f'], [1156, 48, '#2f6f4f'], [1206, 76, '#d9a441']] as const) { box('#f2f2ee', x - 20, 222 - h, 40, h); box(c, x - 15, 222 - h - 34, 30, 34); box('rgba(255,255,255,0.5)', x - 10, 222 - h - 28, 20, 6); }
+      box('#f6d84a', 1040, 56, 70, 24);
+      // Two leaves of a glass door with their handles
+      for (const x of [1320, 1409]) { box('#3a3d42', x - 4, 58, 92, 198); const pane = ctx.createLinearGradient(x, 64, x + 80, 250); pane.addColorStop(0, '#dfe6ea'); pane.addColorStop(1, '#8a949b'); ctx.fillStyle = pane; ctx.fillRect(x + 4, 64, 76, 186); }
+      box('#d6d9dc', 1393, 128, 5, 56);
+      box('#d6d9dc', 1418, 128, 5, 56);
+      box('#c8302c', 1336, 96, 40, 22);
+      box('#ffffff', 1342, 104, 28, 5);
+      for (let k = 0; k < 6; k++) {
+        const x = k * 256;
+        // Reflection of the sky, frame, plinth and the strip for the name
+        ctx.fillStyle = 'rgba(214,230,240,0.2)';
+        ctx.beginPath();
+        ctx.moveTo(x + 30, 44); ctx.lineTo(x + 110, 44); ctx.lineTo(x + 40, 228); ctx.lineTo(x + 9, 228); ctx.lineTo(x + 9, 100);
+        ctx.fill();
+        box('#26282c', x, 0, 9, 256);
+        box('#26282c', x + 247, 0, 9, 256);
+        box('#4a4e55', x, 0, 256, 38);
+        box('#26282c', x, 38, 256, 7);
+        if (k !== 5) box('#55504a', x, 230, 256, 26);
+        else box('#26282c', x, 250, 256, 6);
+      }
     }),
     doubleWhite: makeWall('#f6f6f2', 190, 200, 118, [0.5, 0.5], false),
     doubleBrown: makeWall('#6f4830', 176, 206, 116, [0.5, 0.5], false),

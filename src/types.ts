@@ -1,3 +1,4 @@
+import type { Shopfront } from './world/Shopfronts';
 import type { MoravaData } from './world/Morava';
 import type { RangeData } from './world/ShootingRange';
 
@@ -82,6 +83,8 @@ export interface BuildingData {
    * Read off the paved ground before the wall in the aerial photo (`scripts/derive_ways_in.py`); a few are estimated.
    */
   ways?: [side: number, at: number, width: number, kind: 'garage' | 'gate' | 'door'][];
+  /** Glass fronts of shops on the ground floor; not in the file, worked out by world/Shopfronts.ts. */
+  shops?: Shopfront[];
   /** Street walls whose ground the aerial photo shows clearly: without an entry in `ways` nobody goes in there. */
   seen?: number[];
   /** Colour of the walls under the ridge ends where a photo shows them unlike the street front. */

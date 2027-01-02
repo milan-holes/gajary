@@ -3,6 +3,8 @@ import type { Rink } from '../Ice';
 import { iceSheet } from './IceHall';
 import { lettering } from '../Lettering';
 import { openRoom, type PlaceSite, type RoomPlan, type TownPlaces } from './Rooms';
+import { buildMall, mallRoom } from './Mall';
+import { VIVO } from './Malls';
 
 type Pt = [number, number];
 
@@ -214,11 +216,12 @@ function outdoors(site: PlaceSite): void {
 }
 
 export const NOVE_MESTO: TownPlaces = {
-  rooms: ROOMS,
+  rooms: { ...ROOMS, 'vivo-mall': mallRoom(VIVO) },
   open: new Set(),
   bare: new Set(),
   signed: new Set(['Šport Pub U Belasých', 'Plzenská Piváreň na Zimáku']),
   build(site) {
+    buildMall(site, VIVO);
     stadium(site);
     arena(site);
     pub(site);

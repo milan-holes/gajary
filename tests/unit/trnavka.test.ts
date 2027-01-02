@@ -1,8 +1,9 @@
 import { expect, it } from 'vitest';
-import { checkRooms, checkTown, townOnce } from './town-checks';
+import { checkCity, checkRooms, checkTown, townOnce } from './town-checks';
 
 checkTown(['trnavka']);
 checkRooms(['trnavka']);
+checkCity('trnavka', ['avion-mall']);
 
 it('the airport has a runway, and its aeroplanes stand on concrete', async () => {
   const w = await townOnce('trnavka'), { surfaces = [] } = w.mapData;

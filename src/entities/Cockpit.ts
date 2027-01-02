@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PILOT } from './Helicopter';
 import { BUS, carModel } from './VehicleModels';
 import { CAR_BODY, type Vehicle } from './VehicleSystem';
 
@@ -26,6 +27,7 @@ function placeOf(v: Vehicle, passenger: boolean): Place {
   if (kind === 'bus') return { eye: [passenger ? -0.55 : 0.6, 2.1, BUS.len / 2 + 0.06], wheel: passenger ? undefined : [0.6, 1.5, BUS.len / 2 + 0.5], dash: [1.15, 1.42, BUS.len / 2 + 0.95, BUS.len / 2 + 0.5], glass: false };
   // The commander looks out of the hatch, over the gun
   if (kind === 'tank') return { eye: [0.2, 2.72, 0.02], dash: [0, 0, 0, 0], glass: false };
+  if (kind === 'helicopter') return { eye: [PILOT.x, 1.92, 1.25], dash: [0, 0, 0, 0], glass: true };
   // Its model has a wheel and a bonnet of its own
   if (kind === 'tractor') return { eye: [0, 2.2, -0.78], dash: [0.5, 1.62, 0.1, -0.08], glass: false };
   if (kind === 'garbage') return { eye: [0.5, 2.25, 3.15], wheel: [0.5, 1.75, 3.5], dash: [1.1, 1.66, 3.85, 3.5], glass: false };
@@ -67,6 +69,11 @@ export class Cockpit {
     this.group.removeFromParent();
     this.inside = v;
     if (!v || v.spec.bike || v.spec.open || v.tank) return;
+    if (v.rotor) {
+      this.hidden = v.mesh.children.filter((o) => o.userData.glass);
+      for (const o of this.hidden) o.visible = false;
+      return;
+    }
     const p = placeOf(v, passenger), [half, top, front, rear] = p.dash;
     this.dash.scale.set(half * 2, 0.16, front - rear);
     this.dash.position.set(0, top - 0.08, (front + rear) / 2);

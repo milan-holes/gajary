@@ -1,7 +1,7 @@
 /** What the button for "use" does at the moment, and what the others change to. */
 export type Icon =
   | 'castle' | 'eye' | 'board' | 'rollers' | 'drone' | 'bag' | 'photo' | 'dart' | 'pizza' | 'bin' | 'target' | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'train' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'longPass' | 'tackle' | 'party' | 'dog' | 'wake'
-  | 'weeds' | 'spray' | 'heart' | 'candle' | 'torch' | 'snowman' | 'scissors' | 'ambulance' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag' | 'dance' | 'talk' | 'basket' | 'enter' | 'key' | 'tv' | 'skate' | 'puck' | 'cards' | 'chess' | 'duel' | 'pig' | 'pot' | 'hose' | 'flower' | 'ring' | 'vote' | 'water' |
+  | 'weeds' | 'spray' | 'heart' | 'candle' | 'torch' | 'snowman' | 'scissors' | 'ambulance' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'helicopter' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag' | 'dance' | 'talk' | 'basket' | 'enter' | 'key' | 'tv' | 'skate' | 'puck' | 'cards' | 'chess' | 'duel' | 'pig' | 'pot' | 'hose' | 'flower' | 'ring' | 'vote' | 'water' |
   'fist' | 'kick' | 'turbo' | 'radio' | 'bass' | 'church' | 'school' | 'house' | 'office' | 'tree' | 'grave' | 'wrench' | 'swim' | 'map' | 'calendar' | 'gear' | 'bug' | 'ruler' | 'compare' | 'pin' | 'satellite' | 'pencil' | 'sun' | 'cloud' | 'rain' | 'snow' | 'moon' | 'dusk' | 'update' | 'people' | 'news' | 'gamepad' | 'trophy' | 'done' | 'todo' | 'jump' | 'less' | 'more' | 'wine' | 'play' | 'pause' | 'back' | 'next' | 'move' | 'close' | 'route' | 'search' | 'ahead' | 'left' | 'right' | 'turn' | 'alone' | 'lock' | 'trash' | 'here';
 
 /**
@@ -71,6 +71,7 @@ export const ICONS: Record<Icon, string> = {
   muscle: '<path d="M4 19c0-6 1-11 3-15l4 1-.5 3-2-.5V12c2-2 5-2.5 7-1 3 .5 5 3 5 5.5 0 3-3 4-6 4-4 0-7-.5-10.5-1.5z"/>',
   whip: '<path d="M4 21 10 13M10 13c1-4 4-7 9-9M10 13c4-1 7-4 9-9M12 9.5l2.5 2M15 6.5l2 2M19 4l2-1M19 4l1 2.5"/>',
   coaster: '<path d="M2 19c3 0 3-12 7-12s3 9 7 9 3-6 6-6M5 21v-6M9 21V7M13 21v-7M18 21v-5M22 21V10"/><path d="M7 4.5h4"/>',
+  helicopter: '<path d="M3 5h15M10.5 5v3M4 13c0-3 3-5 6.5-5 4 0 5 2.5 5.5 4l6-1v3l-7 1c-.6 1.6-2 2-4 2H8c-2.500 0-4-1.500-4-4zM10 8v4.500H4.200M5 20h11M8 17v3M13 17v3M21 8v6"/>',
   tank: '<path d="M5 14h14l2 2.5L19 20H5l-2-3.5zM7 14v-4h8v4M15 11.5h7M9 10V8h3v2"/><path d="M7.5 17h.01M12 17h.01M16.5 17h.01"/>',
   shell: '<path d="M4 16 13 7c2-2 5-2.5 7-2.5 0 2-.5 5-2.5 7l-9 9zM7.5 12.5l4.5 4.5M3 21l2.5-2.5"/>',
   pumpkin: '<path d="M12 7c-3-2-8-.5-8 5.5S8 20.5 12 19.5c4 1 8-1 8-7S15 5 12 7zM12 7c0-2 .5-3 2-4M7.5 12h2.5l-1.2-2zM14 12h2.5l-1.2-2zM8 15.5l1.5 1 1.5-1 1 1 1-1 1.5 1 1.5-1"/>',

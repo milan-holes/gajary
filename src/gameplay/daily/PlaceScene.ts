@@ -34,7 +34,7 @@ export class PlaceScene extends DailyScene {
   protected override readonly outdoor: boolean;
   private readonly movers: { a: Actor; p: Person }[] = [];
   /** What the player is at: seconds since it began and since the last press, good presses. */
-  private doing: { e: Errand; t: number; swing: number; done: number; from: { x: number; z: number; yaw: number }; note: string } | null = null;
+  private doing: { e: Errand; t: number; swing: number; done: number; from: { x: number; y: number; z: number; yaw: number }; note: string } | null = null;
   private turn = 0;
 
   constructor(host: DailyHost, private readonly plan: VenuePlan) {
@@ -76,7 +76,7 @@ export class PlaceScene extends DailyScene {
     d.t += dt;
     d.swing += dt;
     const { e } = d, k = this.progress;
-    const at = e.at ?? { ...d.from, y: this.host.world.floorHeight(d.from.x, d.from.z) }, to = e.to ?? at, y = at.y ?? 0;
+    const at = e.at ?? { ...d.from, y: this.host.world.floorHeight(d.from.x, d.from.z, d.from.y) }, to = e.to ?? at, y = at.y ?? 0;
     // One gets on in the same time as the bar fills, softly
     this.spot.position.set(at.x + (to.x - at.x) * k, y + ((to.y ?? y) - y) * k, at.z + (to.z - at.z) * k);
     if (k >= 1) this.finish();
@@ -94,7 +94,7 @@ export class PlaceScene extends DailyScene {
     let best: Errand | null = null, d = Infinity;
     for (const e of this.plan.errands) {
       const l = Math.hypot(e.x - x, e.z - z);
-      if (l < (e.r ?? 1.3) && l < d) [best, d] = [e, l];
+      if (l < (e.r ?? 1.3) && l < d && (e.y === undefined || Math.abs(e.y - this.host.peds.state.y) < 2)) [best, d] = [e, l];
     }
     return best;
   }
@@ -120,14 +120,14 @@ export class PlaceScene extends DailyScene {
       if (who) this.say(who, tr(...e.says[this.turn++ % e.says.length]), 4.5);
     }
     const s = host.peds.state;
-    this.doing = { e, t: 0, swing: 0, done: 0, from: { x: s.x, z: s.z, yaw: s.yaw }, note: '' };
+    this.doing = { e, t: 0, swing: 0, done: 0, from: { x: s.x, y: s.y, z: s.z, yaw: s.yaw }, note: '' };
     if (!e.seconds && !e.strokes) {
       this.finish();
       return true;
     }
     const at = e.at ?? { x: s.x, z: s.z, yaw: s.yaw, y: undefined }, pose = POSES[e.pose ?? 'stand'];
     this.hold(at.x, at.z, at.yaw, (b, t) => pose(b, t, this.progress));
-    if (at.y !== undefined) this.spot.position.y = at.y;
+    this.spot.position.y = at.y ?? host.world.floorHeight(at.x, at.z, s.y);
     this.spot.rotation.set(e.pose === 'lie' ? -Math.PI / 2 : e.pose === 'swim' ? 1.35 : 0, at.yaw, 0, 'YXZ');
     host.sound(e.pose === 'swim' ? 'splash' : 'beep');
     return true;
@@ -149,12 +149,13 @@ export class PlaceScene extends DailyScene {
     host.banner(tr(...e.title), `${e.text ? tr(...e.text) : ''}${e.hp ? ` • {heart} + ${e.hp}` : ''}${e.earn ? ` • + €${e.earn}` : ''}`, 3400);
   }
 
-  private putBack(from: { x: number; z: number; yaw: number }, away?: Errand['away']): void {
+  private putBack(from: { x: number; y: number; z: number; yaw: number }, away?: Errand['away']): void {
     if (this.held) {
       this.spot.rotation.set(0, from.yaw, 0);
-      this.spot.position.set(from.x, this.host.world.floorHeight(from.x, from.z), from.z);
+      this.spot.position.set(from.x, this.host.world.floorHeight(from.x, from.z, from.y), from.z);
       this.host.peds.figure.phone(false);
       this.free();
+      this.host.peds.state.y = this.spot.position.y;
     }
     if (away) this.host.place(away.x, away.z, away.yaw);
   }

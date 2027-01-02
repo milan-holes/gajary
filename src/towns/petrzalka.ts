@@ -21,6 +21,8 @@ export const petrzalka: Town = {
     { id: 'block', icon: 'house', x: 13600, z: 39300, yaw: 0, sk: 'Sídlisko Háje', en: 'Háje housing estate' },
     { id: 'culture', icon: 'radio', x: 13440, z: 40080, yaw: 0, sk: 'Dom kultúry Zrkadlový háj', en: 'Zrkadlový háj culture house' },
     { id: 'races', icon: 'ride', x: 14640, z: 39050, yaw: 1.5, sk: 'Závodisko', en: 'Racecourse' },
+    { id: 'aupark-mall', icon: 'basket', x: 13676.6, z: 37155.4, yaw: 0.12, sk: 'Aupark', en: 'Aupark' },
+    { id: 'galeria-mall', icon: 'basket', x: 12805.1, z: 39822.6, yaw: -1.58, sk: 'Galéria Petržalka', en: 'Galéria Petržalka' },
   ],
   clinic: { x: 14195, z: 40727, yaw: 0 }, bench: { x: 13612, z: 37108 },
   hubs: [{ x: 13608, z: 37112 }, { x: 12915, z: 38425 }, { x: 13770, z: 40080 }, { x: 13512, z: 39068 }, { x: 13600, z: 39300 }, { x: 13791, z: 39562 }],

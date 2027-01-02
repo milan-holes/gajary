@@ -28,6 +28,7 @@ export const lamac: Town = {
     { id: 'eagle', icon: 'beer', x: 9002.5, z: 31813.7, yaw: 2.26, sk: 'Eagle’s Pub', en: 'Eagle’s Pub' },
     { id: 'bory', icon: 'basket', x: 7985, z: 29050, yaw: 1, sk: 'Bory Mall', en: 'Bory Mall' },
     { id: 'hospital', icon: 'office', x: 7925, z: 28886, yaw: 2.7, sk: 'Nemocnica Bory', en: 'Bory hospital' },
+    { id: 'bory-mall', icon: 'basket', x: 8226.8, z: 29052.5, yaw: -1.07, sk: 'Bory Mall – vchod', en: 'Bory Mall – entrance' },
   ],
   clinic: { x: 7925, z: 28886, yaw: 2.7 }, bench: { x: 9345, z: 30558 },
   hubs: [{ x: 9327, z: 31347 }, { x: 9341, z: 30556 }, { x: 8166, z: 30500 }, { x: 9430, z: 30262 }, { x: 8434, z: 31232 }, { x: 7985, z: 29050 }],

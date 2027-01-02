@@ -2,6 +2,8 @@ import { ufoBridge } from '../landmarks/Bratislava';
 import { ends } from './Fronts';
 import { lettering } from '../Lettering';
 import { openRoom, type PlaceSite, type RoomPlan, type TownPlaces } from './Rooms';
+import { buildMall, mallRoom } from './Mall';
+import { EUROVEA, NIVY } from './Malls';
 
 /**
  * Rooms and squares of Bratislava – Staré Mesto. Outlines are measured. That the Peeper (1997), the Napoleonic soldier and Schöner Náci stand in the old town is published, their
@@ -130,11 +132,13 @@ function guards(site: PlaceSite): void {
 }
 
 export const STARE_MESTO: TownPlaces = {
-  rooms: ROOMS,
+  rooms: { ...ROOMS, 'eurovea-mall': mallRoom(EUROVEA), 'nivy-mall': mallRoom(NIVY) },
   // One walks through St Michael's Gate: its walls are made below
   open: new Set([39391573]),
   signed: new Set(['Slovak Pub, Bratislava', 'Bratislava hlavná stanica']),
   build(site) {
+    buildMall(site, EUROVEA);
+    buildMall(site, NIVY);
     station(site);
     pub(site);
     statues(site);

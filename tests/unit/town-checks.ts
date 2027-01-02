@@ -196,3 +196,88 @@ export function checkRooms(ids: TownId[]): void {
     }, 40000);
   });
 }
+
+/** Cars at the kerb, shop windows, and the shopping centres with what is under them. Only the boroughs of Bratislava have these. */
+export function checkCity(id: TownId, malls: string[]): void {
+  describe(`${id} as a part of the city`, () => {
+    const built = townOnce(id);
+
+    it('cars stand at the kerb, not on pavements, in houses or in junctions', async () => {
+      const w = await built, { bays } = w, { roads } = w.mapData, wrong: string[] = [];
+      expect(bays.length).toBeGreaterThan(100);
+      const near = new Map<string, typeof roads>(), key = (x: number, z: number) => `${Math.floor(x / 50)},${Math.floor(z / 50)}`;
+      for (const r of roads) for (let i = 1; i < r.pts.length; i++) {
+        const [a, b] = [r.pts[i - 1], r.pts[i]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 20) || 1;
+        for (let k = 0; k <= n; k++) for (const u of [-25, 25]) for (const v of [-25, 25]) {
+          const q = key(a[0] + ((b[0] - a[0]) * k) / n + u, a[1] + ((b[1] - a[1]) * k) / n + v), l = near.get(q);
+          if (!l) near.set(q, [r]);
+          else if (l[l.length - 1] !== r) l.push(r);
+        }
+      }
+      for (const b of bays) {
+        if (w.index.buildingAt(b.x, b.z, 0.5)) wrong.push(`in a house ${b.x.toFixed()},${b.z.toFixed()}`);
+        for (const r of near.get(key(b.x, b.z)) ?? []) {
+          const d = Math.min(...r.pts.slice(1).map((q, i) => { const c = closestOnSegment(b.x, b.z, r.pts[i], q); return Math.hypot(c.x - b.x, c.z - b.z); }));
+          if (d < (r.drivable ? (b.on ? 1.5 : r.width / 2) : r.width / 2 + 0.5)) wrong.push(`on ${r.name || r.type} ${d.toFixed(1)}/${r.width} ${b.x.toFixed()},${b.z.toFixed()}`);
+        }
+      }
+      expect(wrong).toEqual([]);
+    }, 60000);
+
+    it('shops have windows to the street, each on a wall of its own house', async () => {
+      const fronts = (await built).mapData.buildings.filter((b) => b.shops?.length);
+      expect(fronts.length).toBeGreaterThan(10);
+      for (const b of fronts) for (const s of b.shops!) {
+        const [p, q] = [b.pts[s.side], b.pts[(s.side + 1) % b.pts.length]];
+        expect(s.from, `${b.id}`).toBeGreaterThanOrEqual(0);
+        expect(s.to, `${b.id}`).toBeLessThanOrEqual(Math.hypot(q[0] - p[0], q[1] - p[1]) + 0.01);
+        expect(s.bays.length, `${b.id}`).toBeGreaterThan(0);
+      }
+    }, 60000);
+
+    it('only what is close becomes a car, and what was taken does not come back', async () => {
+      const w = await built, vs = new VehicleSystem(w, createTextureBundle()), b = w.bays[Math.floor(w.bays.length / 2)], idle = vs.vehicles.length;
+      const look = (x: number, z: number) => { for (let i = 0; i < 40; i++) vs.update(1 / 30, i / 30, null, { x, z }, 0, nothing); };
+      look(b.x, b.z);
+      const standing = vs.vehicles.filter((v) => v.parked && Math.hypot(v.x - b.x, v.z - b.z) < 76);
+      expect(standing.length).toBeGreaterThan(1);
+      const [mine] = standing, from = { x: mine.x, z: mine.z };
+      Object.assign(mine, { x: b.x + 2, z: b.z + 2, hp: 50 });
+      look(b.x, b.z);
+      look(b.x + 900, b.z);
+      expect(vs.vehicles).toContain(mine);
+      expect(vs.vehicles.length).toBeLessThan(idle + standing.length + 400);
+      look(b.x, b.z);
+      expect(vs.vehicles.filter((v) => Math.hypot(v.x - from.x, v.z - from.z) < 0.5)).toEqual([]);
+    }, 60000);
+
+    it.each(malls)('%s: escalators, two floors, and a car park below with room to drive', async (mall) => {
+      const w = await built, room = w.rooms.find((r) => r.id === mall)!, c = w.cellars.find((q) => q.id.startsWith(mall))!;
+      const mine = w.belts.filter((b) => w.roomAt(b.x, b.z) === room), tops: number[] = [];
+      expect(mine).toHaveLength(2);
+      for (const b of mine) {
+        const s = Math.sin(b.yaw), k = Math.cos(b.yaw), deck = w.platforms.find((p) => p.deck && p.y0 !== p.y1 && Math.hypot(p.x - b.x, p.z - b.z) < 0.1)!, high = Math.max(deck.y0, deck.y1);
+        // Somebody steps on at its start and only stands there
+        let d = -b.hd + 0.15, y = w.floorHeight(b.x + s * d, b.z + k * d, 0.2);
+        const from = y > 1 ? y : w.floorHeight(b.x + s * d, b.z + k * d, high);
+        y = from > high - 0.6 ? from : y;
+        const start = y;
+        for (; d < b.hd + 0.3; d += b.pace / 30) y = w.floorHeight(b.x + s * d, b.z + k * d, y);
+        expect(Math.abs(y - start), `${mall} ${start.toFixed(1)} → ${y.toFixed(1)}`).toBeGreaterThan(high - 1);
+        tops.push(y);
+      }
+      // One goes up, the other down
+      expect(Math.abs(tops[0] - tops[1])).toBeGreaterThan(3);
+      // A car gets from the street to the ramp, and from the foot of it to every free place
+      const way = (a: { x: number; z: number; yaw: number }, far: number) => [1.5, far / 2, far].every((d) => !w.resolveCircleCollision(a.x + Math.sin(a.yaw) * d, a.z + Math.cos(a.yaw) * d, 0.95).hit);
+      expect(way(c.gate, 6), 'ramp').toBe(true);
+      expect(way(c.foot, 12), 'foot').toBe(true);
+      expect(w.cellarAt(c.foot.x + 5, c.foot.z)).toBe(c);
+      expect(w.cellarAt(c.gate.x, c.gate.z)).toBeNull();
+      expect(c.stalls.length).toBeGreaterThan(20);
+      expect(c.stalls.filter((s) => w.resolveCircleCollision(s.x, s.z, 0.9).hit)).toEqual([]);
+      const street = w.index.nearestRoad(c.gate.x, c.gate.z, 90, (r) => r.drivable);
+      expect(street).toBeTruthy();
+    }, 60000);
+  });
+}

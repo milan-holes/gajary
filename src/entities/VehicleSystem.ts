@@ -8,9 +8,11 @@ import { BUS, bikeModel, busModel, carModel, carWheel, simpleBike, simpleCar, ty
 import { settings } from '../settings';
 import { tr } from '../i18n';
 import { planParkedFleet, type ParkedSpot } from './ParkedFleet';
+import { StreetFleet } from './StreetFleet';
 import type { Seat } from './Humanoid';
 import { Wreckage } from './Wreckage';
 import { Damage } from './Damage';
+import { fly, floorUnder, HELI, Rotor, type Air } from './Helicopter';
 import { TANK, TANK_PAINT, TankBody } from './Tank';
 import { HELM, HULL, Wake, buildBoat, float, isBoat, type BoatKind } from './Boats';
 import { BUGGY, BUGGY_SEAT, BUGGY_WHEELS, buildBuggy, stripDown } from './Racers';
@@ -23,7 +25,7 @@ import { lanesApart } from '../world/Islands';
 
 export type VehicleKind =
   | 'octavia' | 'felicia' | 'sport' | 'tractor' | 'police' | 'firetruck'
-  | 'fabia' | 'golf' | 'suv' | 'van' | 'bus' | 'tank' | 'buggy' | 'autocross' | 'taxi' | 'garbage' | 'ambulance'
+  | 'fabia' | 'golf' | 'suv' | 'van' | 'bus' | 'tank' | 'helicopter' | 'buggy' | 'autocross' | 'taxi' | 'garbage' | 'ambulance'
   | OldCar
   | BoatKind
   | BikeKind;
@@ -139,6 +141,8 @@ const SPECS: Record<VehicleKind, VehicleSpec> = {
   bus: { kind: 'bus', name: 'ARRIVA — linka 260', maxSpeed: 24, accel: 7, turnSpeed: 0.95, width: BUS.wid, length: BUS.len, height: BUS.high, maxHp: 320 },
   // The real one did 34 km/h; here 45, or the way from the bunker to the church would be long (guess)
   tank: { kind: 'tank', name: 'Tank LT vz. 35', maxSpeed: 12.5, accel: 6.5, turnSpeed: 1.15, width: TANK.width, length: TANK.length, height: TANK.height, maxHp: 900, tracks: true },
+  // A light four-seater goes about 200 km/h; a bit less here, a place is crossed in a minute as it is (guess)
+  helicopter: { kind: 'helicopter', name: 'Vrtuľník', maxSpeed: 48, accel: 11, turnSpeed: 1.25, width: HELI.width, length: HELI.length, height: HELI.height, maxHp: 160 },
   buggy: { kind: 'buggy', name: 'Autokrosová bugina', maxSpeed: 34, accel: 22, turnSpeed: 2.9, width: BUGGY.width, length: BUGGY.length, height: BUGGY.height, maxHp: 150, open: true, dirt: true },
   autocross: { kind: 'autocross', name: 'Škoda Felicia — autokros', maxSpeed: 32, accel: 19, turnSpeed: 2.75, width: 1.8, length: 4.1, height: 1.5, maxHp: 170, dirt: true },
   // A van of the kind the rescue service drives; livery of our own
@@ -238,6 +242,8 @@ export interface Vehicle {
   coat?: number;
   /** Turret, gun and tracks. */
   tank?: TankBody;
+  /** Helicopter: rotors, and how it lies in the air. */
+  rotor?: Rotor;
   /** Burnt out by a shell: seconds since. Nobody drives it until it has been towed away. */
   wreck?: number;
   /** Its colour before it burnt. */
@@ -297,7 +303,7 @@ export const vehicleName = (v: Vehicle): string => (v.spec.kind === 'tractor' &&
 export function kindName(kind: VehicleKind): string {
   const en: Partial<Record<VehicleKind, string>> = {
     tractor: 'Zetor 7211 Tractor', police: 'SLOVAK POLICE — Škoda Patrol', firetruck: 'DHZO Gajary — Tatra Fire Engine',
-    babetta: 'Babetta 210 Moped', bicycle: 'Bicycle', scooter: 'Electric scooter', bus: 'ARRIVA — line 260', tank: 'LT vz. 35 Tank', buggy: 'Autocross buggy',
+    babetta: 'Babetta 210 Moped', bicycle: 'Bicycle', scooter: 'Electric scooter', bus: 'ARRIVA — line 260', tank: 'LT vz. 35 Tank', helicopter: 'Helicopter', buggy: 'Autocross buggy',
     autocross: 'Škoda Felicia — autocross', motorboat: 'Motorboat', skiff: 'Fishing boat with outboard',
     garbage: 'Bin lorry', ambulance: 'Ambulance 155',
     tourer: 'Pre-war convertible', saloon: 'Pre-war saloon', beetle: 'Volkswagen Beetle',
@@ -311,6 +317,8 @@ export interface DriveControls {
   throttle: number; // -1..1
   steer: number;    // -1..1
   handbrake: boolean;
+  /** Helicopter: up and down, -1..1. */
+  lift?: number;
 }
 
 /** The gates of the fire station look at Gráfova; seven metres of grass lie between: the engine stands along them. */
@@ -458,6 +466,8 @@ export class VehicleSystem {
   public readonly damage = new Damage();
   /** Flames, smoke, wheels and doors of what was blown up. */
   public readonly wreckage: Wreckage;
+  /** Cars standing in the streets of a town. */
+  public fleet: StreetFleet | null = null;
   /** Distant vehicles: one instanced mesh per model. */
   private readonly distant = new Map<VehicleKind, THREE.InstancedMesh>();
 
@@ -484,7 +494,7 @@ export class VehicleSystem {
     for (const v of this.vehicles) {
       const kind = v.spec.kind;
       const d = Math.hypot(v.x - eye.x, v.z - eye.z);
-      const big = kind === 'garbage' || kind === 'tractor' || kind === 'firetruck' || kind === 'bus' || kind === 'police' || kind === 'ambulance' || kind === 'tank' || v.spec.boat;
+      const big = kind === 'garbage' || kind === 'tractor' || kind === 'firetruck' || kind === 'bus' || kind === 'police' || kind === 'ambulance' || kind === 'tank' || kind === 'helicopter' || v.spec.boat;
       const full = v.isPlayer || d < (big ? Math.max(near * 2, 70) : v.spec.bike ? near * 0.8 : near) || (kind === 'bus' && d < 260);
       if (full) {
         if (!v.mesh.parent) this.group.add(v.mesh);
@@ -496,7 +506,7 @@ export class VehicleSystem {
       const body = CAR_BODY[kind];
       if (!body && !v.spec.bike) {
         // Rare machines: keep their own model a little further
-        if (d < 160) this.group.add(v.mesh);
+        if (d < (v.rotor ? 420 : 160)) this.group.add(v.mesh);
         continue;
       }
       let far = this.distant.get(kind);
@@ -526,7 +536,9 @@ export class VehicleSystem {
   private spawnInitialVillageFleet(): void {
     const all = planParkedFleet(this.world), taken = new Set<ParkedSpot>();
     // The car parks of a borough have room for thousands: every so many-th place stays empty, each car costs memory and time
-    const plan = all.length > PARKED ? all.filter((_, i) => (i * PARKED) % all.length < PARKED) : all;
+    const light = this.world.town.city !== undefined;
+    if (light) this.fleet = new StreetFleet(this.world, this, this.group, DISTANT, all);
+    const plan = light ? [] : all.length > PARKED ? all.filter((_, i) => (i * PARKED) % all.length < PARKED) : all;
     if (this.world.town.home) this.spawnHome(plan, taken);
 
     // Boats on the river, and the cars of the motor club beside its track
@@ -539,6 +551,8 @@ export class VehicleSystem {
         this.spawnVehicle(kind, PADDOCK.x - 20 + i * 5.5, PADDOCK.z - 4, PADDOCK.yaw, [0xf97316, 0x1d4ed8, 0x16a34a, 0xeab308][i], `${[7, 24, 11, 86][i]}`);
       });
     }
+
+    for (const h of this.world.town.helicopters ?? []) this.spawnVehicle('helicopter', h.x, h.z, h.yaw, h.colour, 'OM-GTA');
 
     // Police at the roadblocks
     this.world.roadBlocks.flatMap((b) => b.cars.map((c) => ({ ...c, y: b.y }))).forEach((c, i) => {
@@ -691,6 +705,24 @@ export class VehicleSystem {
         root.add(lamp);
       }
       return this.register({ spec, mesh: root, bodyMat, wheels: [], frontWheels: [], headlights, taillights, x, z, yaw, wheelR: 0.3, tank });
+    }
+    if (kind === 'helicopter') {
+      Object.assign(bodyMat, { vertexColors: true });
+      const rotor = new Rotor(root, bodyMat, SHARED.trim, SHARED.glass);
+      for (const [mat, px, y, pz] of [[headlights, 0, 0.72, 2.25], [taillights, 0, 1.95, -5.86]] as const) {
+        const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), mat);
+        lamp.position.set(px, y, pz);
+        root.add(lamp);
+      }
+      for (const s of [1, -1]) {
+        // Its mark on the tail boom, both sides
+        const mark = this.plate('OM-GTA');
+        mark.scale.set(2.1, 1.7, 1);
+        mark.position.set(s * 0.31, 1.78, -2.55);
+        mark.rotation.set(0, (s * Math.PI) / 2, 0);
+        root.add(mark);
+      }
+      return this.register({ spec, mesh: root, bodyMat, wheels: [], frontWheels: [], headlights, taillights, x, z, yaw, wheelR: 0.3, rotor });
     }
     if (isBoat(kind)) {
       const helm = buildBoat(root, kind, bodyMat, SHARED.trim, SHARED.glass, headlights);
@@ -1129,6 +1161,11 @@ export class VehicleSystem {
       return;
     }
     if (v.tossed) return this.lieAbout(v, v.tossed);
+    if (v.rotor) {
+      v.mesh.position.set(v.x, Math.max(v.y, this.world.pavingHeight(v.x, v.z, v.y)) - v.sink, v.z);
+      v.mesh.rotation.set(v.rotor.pitch, v.yaw, v.rotor.roll);
+      return;
+    }
     const g = v.ground, base = this.world.groundUnder(v.x, v.z, v.y), flying = v.y > base + 0.12;
     if (g.x !== v.x || g.z !== v.z || g.yaw !== v.yaw || dt) {
       // Height of the drawn surface under each wheel; two-wheelers only have one track
@@ -1270,7 +1307,7 @@ export class VehicleSystem {
 
   /** Leave it standing where it is, for anyone to take. `fallen` drops a two-wheeler on its side. */
   public park(v: Vehicle, fallen = false): void {
-    Object.assign(v, { isPlayer: false, parked: true, ridden: false, aiRoad: undefined, speed: 0, lateralSpeed: 0, steerAngle: 0, vy: 0, y: v.spec.boat ? 0 : this.world.groundUnder(v.x, v.z, v.y) });
+    Object.assign(v, { isPlayer: false, parked: true, ridden: false, aiRoad: undefined, speed: 0, lateralSpeed: 0, steerAngle: 0, vy: 0, y: v.spec.boat ? 0 : v.rotor ? floorUnder(this.air, v.x, v.z, v.y) : this.world.groundUnder(v.x, v.z, v.y) });
     if (v.spec.bike) v.roll = fallen ? 1.2 : STAND_LEAN;
     this.pose(v);
   }
@@ -1418,6 +1455,7 @@ export class VehicleSystem {
     const flash = Math.floor(time * 9) % 2 === 0;
     this.step = dt;
     this.now = time;
+    this.fleet?.update(playerPos, Math.min(settings.view * 0.6, 260));
     this.moving = this.ghosts.concat(this.vehicles.filter((v) => !v.parked));
     this.near = this.vehicles.filter((v) => Math.abs(v.x - playerPos.x) < 75 && Math.abs(v.z - playerPos.z) < 75);
 
@@ -1432,6 +1470,7 @@ export class VehicleSystem {
         continue;
       }
       if (v.parked && !v.isPlayer) {
+        if (v.rotor) this.standStill(v, dt, Math.hypot(v.x - playerPos.x, v.z - playerPos.z));
         if (v.tossed && v.tossed.t < v.tossed.time + BOUNCE) this.tumble(v, v.tossed, dt);
         if (v.wreck !== undefined) this.smoulder(v, dt, Math.hypot(v.x - playerPos.x, v.z - playerPos.z));
         // Nudged cars settle; everything else about a parked car is static.
@@ -1456,7 +1495,7 @@ export class VehicleSystem {
       if (v.isPlayer && playerControls) {
         if (v.mounted !== undefined) v.mounted += dt;
         const ready = (v.mounted ?? 9) > MOUNTING;
-        const drifting = v.spec.boat ? this.steerBoat(v, dt, playerControls, onCrash) : this.updatePlayerVehicle(v, dt, ready ? playerControls : { throttle: 0, steer: 0, handbrake: false }, onCrash);
+        const drifting = v.spec.boat ? this.steerBoat(v, dt, playerControls, onCrash) : v.rotor ? this.steerAir(v, dt, playerControls, onCrash) : this.updatePlayerVehicle(v, dt, ready ? playerControls : { throttle: 0, steer: 0, handbrake: false }, onCrash);
         if (drifting) playerDrifting = true;
       } else if (v.isPolice && (wantedLevel > 0 || v.crewOut)) {
         this.updatePoliceChaseAI(v, dt, playerPos, wantedLevel);
@@ -1480,6 +1519,7 @@ export class VehicleSystem {
           v.crank.rotation.x = v.crankAngle;
         }
       }
+      if (v.puppet) v.rotor?.turn(dt, true);
       this.pose(v, dt);
       v.tank?.update(dt, v.yaw, v.speed, v.steerAngle * v.spec.turnSpeed * (v.speed >= -0.1 ? 1 : -1));
       const spin = (v.speed * dt) / v.wheelR;
@@ -1523,6 +1563,52 @@ export class VehicleSystem {
     }
 
     return { drifting: playerDrifting };
+  }
+
+  /** What a helicopter finds in its way. Trees, wires and lamps give way: nobody sees them in time. */
+  private readonly air: Air = {
+    roof: (x, z) => {
+      const b = this.world.index.buildingAt(x, z, 1);
+      return b ? Math.max(b.h + (b.roof === 'flat' ? 0.55 : 1.6), this.world.towerAt(x, z)) : 0;
+    },
+    ground: (x, z, y) => this.world.groundUnder(x, z, y),
+    cover: (x, z, y) => this.world.decks.ceiling(x, z, y),
+    wall: (x, z, y) => {
+      if (y > 3.2 || this.air.roof(x, z)) return null;
+      const c = this.world.resolveCircleCollision(x, z, 1.3, y);
+      return c.hit ? c : null;
+    },
+  };
+
+  /** Is it in the air, or on a roof? Nobody gets out of it there. */
+  public airborne(v: Vehicle): boolean {
+    return v.rotor !== undefined && v.y > this.world.groundUnder(v.x, v.z, v.y) + 0.4;
+  }
+
+  private steerAir(v: Vehicle, dt: number, ctrl: DriveControls, onCrash: (intensity: number) => void): boolean {
+    v.rotor!.turn(dt, true);
+    v.shaken = Math.max(0, (v.shaken ?? 0) - dt);
+    const hit = fly(v, dt, { throttle: ctrl.throttle, steer: ctrl.steer, lift: ctrl.lift ?? 0 }, this.air);
+    if (hit > 1.5 && !v.shaken) {
+      v.shaken = 0.4;
+      // In the air it never falls to pieces: it goes down, and is done for once it has landed
+      v.hp = Math.max(this.airborne(v) ? 1 : 0, v.hp - wear(hit) * 0.8);
+      onCrash(Math.min(0.5, hit / 28));
+    }
+    const water = this.world.lakes.depth(v.x, v.z);
+    if (water > DROWNS && v.y < 0.1 && !this.world.onDeck(v.x, v.z, v.y)) {
+      Object.assign(v, { sunk: 0, speed: 0, lateralSpeed: 0, vy: 0 });
+      this.onSink?.(v);
+    }
+    return false;
+  }
+
+  /** The rotor runs down; the airport mends it while nobody is near. */
+  private standStill(v: Vehicle, dt: number, away: number): void {
+    v.rotor!.turn(dt);
+    v.rotor!.pitch *= Math.exp(-dt * 4);
+    v.rotor!.roll *= Math.exp(-dt * 4);
+    if (away > 150 && v.wreck === undefined) v.hp = v.spec.maxHp;
   }
 
   /** Two bodies push each other apart over their whole length: a row of circles along each. The lighter one gives way, the bus never does. */

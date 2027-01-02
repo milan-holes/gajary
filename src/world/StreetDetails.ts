@@ -6,6 +6,7 @@ import { closestOnSegment, inAny, type MapIndex } from './Footprint';
 import type { AddWall } from './Fences';
 import { SegmentGrid, buildPlotFences, planPlotFences } from './PlotFences';
 import type { StreetProfile, Town } from '../towns/Town';
+import { BAY, drawBays, inBays, type Bay } from './StreetBays';
 import { directionBoard, roadSign, signPost, streetNamePlate, type SignKind } from './RoadSigns';
 
 /** Direction board and the Street View position it was read from. */
@@ -55,7 +56,8 @@ export function buildPhase1StreetDetails(
   addWall: AddWall,
   lamps: { x: number; y: number; z: number }[],
   deferFences = false,
-  raised: (r: RoadData, x: number, z: number) => boolean = () => false
+  raised: (r: RoadData, x: number, z: number) => boolean = () => false,
+  bays: readonly Bay[] = []
 ): THREE.Group {
   const group = new THREE.Group();
   group.name = 'Phase1StreetDetails';
@@ -71,7 +73,9 @@ export function buildPhase1StreetDetails(
   const surfaces = mapData.surfaces ?? [];
   const gardens = (mapData.barriers ?? []).filter((b) => b.kind === 'hedge' && b.pts.length > 3 && b.pts[0].join() === b.pts[b.pts.length - 1].join());
   /** Ground a photo shows as open: no generated sidewalk, fence or pole there. */
-  const paved = inAny([...surfaces, ...gardens].map((s) => s.pts));
+  const open = inAny([...surfaces, ...gardens].map((s) => s.pts)), parked = inBays(bays);
+  const paved = (x: number, z: number): boolean => open(x, z) || parked(x, z, 0.3);
+  if (bays.length) group.add(drawBays(bays, textures.asphaltSide));
 
   /** Plot boundaries along the streets: private ground begins there. */
   const fronts = new SegmentGrid((mapData.plotFences ?? []).filter((f) => f.front).map((f) => f.pts));
@@ -101,8 +105,9 @@ export function buildPhase1StreetDetails(
       for (const side of [-1, 1]) {
         const nx = -st.dz * side;
         const nz = st.dx * side;
-        const half = r.width / 2;
-        const clear = (o: number) => !onRoad(st.x + nx * o, st.z + nz * o, 0.2, r) && !index.buildingAt(st.x + nx * o, st.z + nz * o, 0.1) && !paved(st.x + nx * o, st.z + nz * o);
+        // The pavement gives way to the parked cars
+        const half = r.width / 2 + (parked(st.x + nx * (r.width / 2 + 0.6), st.z + nz * (r.width / 2 + 0.6)) ? BAY.wide + 0.1 : 0);
+        const clear = (o: number) => !onRoad(st.x + nx * o, st.z + nz * o, 0.2, r) && !index.buildingAt(st.x + nx * o, st.z + nz * o, 0.1) && !open(st.x + nx * o, st.z + nz * o);
         if (prof.kerb && clear(half + 0.1)) strips.kerb.push(strip(st, side, half - 0.02, 0.2, 0.165));
         if (!prof.walk) continue;
         if (prof.walk.side === 'N' && nz > 0) continue;
@@ -122,6 +127,7 @@ export function buildPhase1StreetDetails(
       }
     }
   }
+  for (const b of bays) for (let a = -2.5; a <= 2.5; a += 0.5) for (let o = -1; o <= 1; o += 0.5) walks.add(cellOf(b.x + b.nz * a + b.nx * o, b.z - b.nx * a + b.nz * o));
   const addStrips = (geos: THREE.BufferGeometry[], mat: THREE.Material) => {
     if (!geos.length) return;
     const mesh = new THREE.Mesh(mergeGeometries(geos, false), mat);
@@ -306,7 +312,7 @@ export function buildPhase1StreetDetails(
       const o = road.width / 2 + extra;
       const px = x - tz * o;
       const pz = z + tx * o;
-      if (raised(road, x, z) || onRoad(px, pz, 0.3) || index.buildingAt(px, pz, 0.4)) continue;
+      if (raised(road, x, z) || parked(px, pz, 0.3) || onRoad(px, pz, 0.3) || index.buildingAt(px, pz, 0.4)) continue;
       group.add(roadSign(kinds, px, pz, Math.atan2(-tx, -tz)));
       return true;
     }

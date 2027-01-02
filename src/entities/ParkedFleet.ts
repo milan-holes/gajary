@@ -2,6 +2,7 @@ import type { GajaryWorld } from '../world/GajaryWorld';
 import { closestOnSegment, pointInPolygon } from '../world/Footprint';
 import type { VehicleKind } from './VehicleSystem';
 import type { Gate } from '../world/Gates';
+import { fate } from '../world/StreetBays';
 import { amongRamps } from '../world/SkatePark';
 
 export interface ParkedSpot {
@@ -43,8 +44,8 @@ const RACKS: { x: number; z: number; bikes: number; scooters?: number; moto?: 'j
   { x: 158, z: -51, bikes: 1, scooters: 1 }, // FUČO Barber Studio
 ];
 
-const CAR_KINDS: VehicleKind[] = ['octavia', 'fabia', 'golf', 'suv', 'felicia', 'octavia', 'van', 'fabia', 'golf'];
-const CAR_COLOURS = [0xc9ccd0, 0x23272d, 0xeeeeec, 0x7d1a1d, 0x27405f, 0x5d6369, 0xa9acb0, 0x3f4a3d, 0xb3231f, 0x6f5d49, 0x1b2f52];
+export const CAR_KINDS: VehicleKind[] = ['octavia', 'fabia', 'golf', 'suv', 'felicia', 'octavia', 'van', 'fabia', 'golf'];
+export const CAR_COLOURS = [0xc9ccd0, 0x23272d, 0xeeeeec, 0x7d1a1d, 0x27405f, 0x5d6369, 0xa9acb0, 0x3f4a3d, 0xb3231f, 0x6f5d49, 0x1b2f52];
 export const SCOOTER_COLOURS = [0x24272b, 0xe4e4e0, 0x24272b, 0x4a5057, 0x1f8f88, 0xb43a2c];
 export const BIKE_COLOURS = [0x1f4f8f, 0xa52a22, 0x2c6b3f, 0x23262b, 0xd9d7cf, 0x7a3d86];
 
@@ -105,7 +106,8 @@ export function planParkedFleet(world: GajaryWorld): ParkedSpot[] {
   for (const s of SEEN_ON_DRIVES) if (fits(s.x, s.z, s.yaw, 0.3)) car(s.x, s.z, s.yaw, s.kind, s.color);
 
   // Surveyed car parks: rows square to the longest edge
-  for (const lot of world.mapData.parkings ?? []) {
+  // In a town these are worked out one by one as somebody comes near, see StreetFleet
+  for (const lot of world.town.city ? [] : world.mapData.parkings ?? []) {
     const pts = lot.pts;
     let long = 0, yaw = 0;
     pts.forEach((p, i) => {
@@ -186,4 +188,39 @@ export function planParkedFleet(world: GajaryWorld): ParkedSpot[] {
     }
   }
   return spots;
+}
+
+/**
+ * Places in a surveyed car park of a town. A strip as narrow as a car is parked along, everything else in rows square to its longest edge with lanes of six metres between them, as is usual; the
+ * marks themselves are on no map.
+ */
+export function planLot(world: GajaryWorld, lot: { cx: number; cz: number; pts: [number, number][] }): { x: number; z: number; yaw: number }[] {
+  const { pts } = lot, out: { x: number; z: number; yaw: number }[] = [];
+  let long = 0, yaw = 0;
+  pts.forEach((p, i) => {
+    const q = pts[(i + 1) % pts.length], d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (d > long) { long = d; yaw = Math.atan2(-(q[1] - p[1]), q[0] - p[0]); }
+  });
+  // u along the longest edge, v across
+  const c = Math.cos(yaw), s = Math.sin(yaw), us = pts.map(([x, z]) => x * c - z * s), vs = pts.map(([x, z]) => x * s + z * c);
+  const u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs), wide = v1 - v0;
+  if (wide < 2 || u1 - u0 < 4.5) return out;
+  const slim = wide < 4.1, at = (u: number, v: number): [number, number] => [u * c + v * s, -u * s + v * c];
+  const rows: number[] = [];
+  if (slim) rows.push((v0 + v1) / 2);
+  else for (let v = v0 + 2.5, k = 0; v < v1 - 1.9; v += k++ % 2 ? 4.9 : 11) rows.push(v);
+  const step = slim ? 5.7 : 2.6, [hu, hv] = slim ? [2.1, 0.8] : [0.85, 1.9];
+  for (const v of rows) for (let u = u0 + step / 2 + 0.2, k = 0; u < u1 - step / 2 + 0.3; u += step, k++) {
+    const [x, z] = at(u, v);
+    if (fate(x, z, 2) > 0.72 || out.length > 260) continue;
+    if (![[hu, hv], [hu, -hv], [-hu, hv], [-hu, -hv]].every(([a, b]) => pointInPolygon(...at(u + a, v + b), pts))) continue;
+    const face = slim ? yaw + Math.PI / 2 : yaw, fx = Math.sin(face), fz = Math.cos(face);
+    if (![-1.5, 0, 1.5].every((a) => {
+      const px = x + fx * a, pz = z + fz * a;
+      return !world.resolveCircleCollision(px, pz, 1).hit && world.index.nearestRoad(px, pz, 9, () => true, 0.5) === null && !world.roomAt(px, pz) && world.decks.at(px, pz, 0) < 0.3 && world.lakes.depth(px, pz) <= 0;
+    })) continue;
+    if (world.serviceZones.some((q) => Math.hypot(q.x - x, q.z - z) < 7)) continue;
+    out.push({ x, z, yaw: face + (fate(x, z, 3) < 0.5 ? Math.PI : 0) });
+  }
+  return out;
 }

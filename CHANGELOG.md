@@ -159,6 +159,11 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - More trains: from Petržalka over the Danube to Nové Mesto and back, from the main station to Nové Mesto, and from Vinohrady to Vajnory.
 - Motorways, streets, trams and footbridges pass over each other at last: in Bratislava and Malacky you can go over a bridge or under it, by car, bus, tram or on foot. From the SNP bridge you look down on the Danube, and a boat passes beneath.
 - Bratislava looks more like itself: office towers are made of glass, prefabricated blocks have loggias, old houses the right number of floors, the main station is a low hall and the Leberfinger inn has one floor under a red roof.
+- Parked cars line the streets of Bratislava: they stand at the kerb and can be taken, dented and repaired.
+- Shops on the ground floor have windows and doors to the street.
+- Go inside Eurovea, Nivy Station, Aupark, Galéria Petržalka, VIVO!, Bory Mall and Avion: two floors of shops, escalators, groceries and food.
+- There are underground car parks below the shopping centres: take the ramp by car, or the lift.
+- You can steal a helicopter at the airport, and fly it on into the next part of Bratislava.
 
 ### Fixed and improved
 
@@ -216,6 +221,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Long writing on small boards can be read.
 - Canals and streams in the boroughs by the Danube are no longer buried under grass.
 - Water in canals and on the wild water lies right on the ground where it slopes.
+- Windows beside gates and doors are no longer stretched.
 
 ## 1.1.0 (2026-12-25)
 

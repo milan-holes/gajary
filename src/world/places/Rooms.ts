@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { BuildingData, GajaryMapData } from '../../types';
 import type { AddWall } from '../Fences';
-import type { Platform, Room } from '../Interiors';
+import type { Belt, Cellar, Platform, Room } from '../Interiors';
 import type { Kit, Place } from '../Kit';
 import type { ShopPlan } from '../Shops';
 import type { BarPlan } from '../Venues';
@@ -58,6 +58,8 @@ export interface PlaceSite {
   shops: ShopPlan[];
   bars: BarPlan[];
   venues: VenuePlan[];
+  cellars: Cellar[];
+  belts: Belt[];
   /** Height over the plain of the topmost bridge, 0 where there is none. */
   deck: (x: number, z: number) => number;
 }

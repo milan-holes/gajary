@@ -1,6 +1,8 @@
 import { ufoBridge } from '../landmarks/Bratislava';
 import { ends } from './Fronts';
 import { openRoom, type PlaceSite, type RoomPlan, type TownPlaces } from './Rooms';
+import { buildMall, mallRoom } from './Mall';
+import { AUPARK, GALERIA } from './Malls';
 
 /**
  * Rooms and grounds of Bratislava – Petržalka. Outlines are measured; the viewpoint over the SNP bridge, the inn Leberfinger and the spire in the Janko Kráľ park are real, their insides,
@@ -72,13 +74,25 @@ function outdoors(site: PlaceSite): void {
     errands: [{ x: 13770, z: 40082, r: 2, icon: 'sun', sk: 'Opaľovať sa pri Draždiaku', en: 'Sunbathe at Draždiak', seconds: 8, pose: 'lie', hp: 30, title: ['PETRŽALSKÁ RIVIÉRA', 'THE PETRŽALKA RIVIERA'], text: ['Spálený nos, uterák plný piesku. Dovolenka splnená.', 'A burnt nose and a towel full of sand. Holiday done.'] }] });
 }
 
+/** The part before the entrance of Aupark is a block on the map; here it is a high roof on posts, so that one gets to the door (guess). */
+function portico(site: PlaceSite): void {
+  const g = site.out.at(0, 0, 0);
+  for (const [x, z] of [[13664.6, 37153.2], [13671, 37152.9], [13683.4, 37154.6], [13696.4, 37155.8]]) {
+    g.cyl(0.28, 0.28, 13.2, x, 0, z, 0xc9ced2, 10);
+    site.addWall(x - 0.2, z, x + 0.2, z, 0.5, 13);
+  }
+}
+
 export const PETRZALKA: TownPlaces = {
-  rooms: ROOMS,
+  rooms: { ...ROOMS, 'aupark-mall': mallRoom(AUPARK), 'galeria-mall': mallRoom(GALERIA) },
   // The saucer on its pylon is drawn below, and its outline on the map hangs over the bridge
-  open: new Set([378574918, 123233334, 123233335]),
+  open: new Set([378574918, 123233334, 123233335, 8000004229]),
   bare: new Set([378574918, 123233334, 123233335]),
   signed: new Set(['Leberfinger', 'UFO']),
   build(site) {
+    buildMall(site, AUPARK);
+    portico(site);
+    buildMall(site, GALERIA);
     ufoBridge(site, [36300, 36502]);
     inn(site);
     ufo(site);

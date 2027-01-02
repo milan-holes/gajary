@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { BuildingData, GajaryMapData, RoadData } from '../types';
 import type { WallStyle } from '../textures';
+import { PANES, frontTop } from './Shopfronts';
 
 type Pt = [number, number];
 
@@ -510,7 +511,7 @@ export function floorPlan(b: Pick<BuildingData, 'h' | 'kind' | 'storeys' | 'faca
 const WINDOW_AT: Record<WallStyle, [number, number]> = {
   doubleWhite: [0.37, 0.379], doubleBrown: [0.34, 0.371], wideWhite: [0.62, 0.371], wideBrown: [0.59, 0.379],
   raisedWhite: [0.58, 0.473], raisedBrown: [0.58, 0.473], civic: [0.4, 0.4],
-  glass: [0.96, 0.24], grid: [0.72, 0.16], bands: [0.97, 0.38], loggia: [0.55, 0.33],
+  glass: [0.96, 0.24], grid: [0.72, 0.16], bands: [0.97, 0.38], loggia: [0.55, 0.33], shop: [0.93, 0.1],
 };
 /** Bays one picture of a wall is wide. */
 const WIDE_TILE: Partial<Record<WallStyle, number>> = { loggia: 3 };
@@ -614,6 +615,8 @@ function addGate(b: BuildingData, l: number, w: number, garage: boolean, panel: 
 
 /** What stands on the plate of a house: its number in the street, and the one in the register if that is another. */
 export const plateOf = (b: BuildingData): string => (b.reg && b.reg !== b.num ? `${b.num}/${b.reg}` : b.num);
+
+const GLAZED = new THREE.Color(1, 1, 1), LEDGE = new THREE.Color(0x3a3d42);
 
 interface WallPiece { x: number; z: number; side: number; from: number }
 
@@ -790,6 +793,24 @@ export function addBuilding(
       if (w.kind !== 'door') addGate(b, w.at, w.w, w.kind === 'garage', wallPanel);
       if (w.kind !== 'door' || pathDoor) closed.push([w.at - w.w / 2 - 0.2, w.at + w.w / 2 + 0.2]);
     }
+    // Glass fronts of shops lie on the wall, over whatever window would be there
+    const shops = party || ownFront ? [] : (b.shops ?? []).filter((q) => q.side === sourceOf(i)).map((q) => {
+      const { side: s0, from } = pieces[i], [p, r] = [outline[s0], outline[(s0 + 1) % outline.length]], whole = Math.hypot(r[0] - p[0], r[1] - p[1]);
+      return signed > 0 ? { from: whole - q.to - from, to: whole - q.from - from, bays: [...q.bays].reverse() } : { from: q.from - from, to: q.to - from, bays: q.bays };
+    }).filter((q) => q.from > 0 && q.to < len);
+    for (const q of shops) {
+      const wide = (q.to - q.from) / q.bays.length, top = frontTop(b), at = (l: number, y: number, o: number) => [x1 + ((x2 - x1) * l) / len + nx * o, y, z1 + ((z2 - z1) * l) / len + nz * o];
+      q.bays.forEach((pane, k) => {
+        const [l0, l1] = [q.from + k * wide, q.from + (k + 1) * wide];
+        out.walls.shop.quad(at(l0, 0, 0.07), at(l1, 0, 0.07), at(l1, top, 0.07), at(l0, top, 0.07), 1 / PANES.count, 0, 1, GLAZED, pane / PANES.count);
+      });
+      // Ledge over it
+      const [p, r] = [q.from - 0.06, q.to + 0.06];
+      out.dark.quad(at(p, top, 0.34), at(r, top, 0.34), at(r, top + 0.14, 0.34), at(p, top + 0.14, 0.34), 1, 0, 1, LEDGE);
+      out.dark.quad(at(p, top + 0.14, 0.34), at(r, top + 0.14, 0.34), at(r, top + 0.14, 0), at(p, top + 0.14, 0), 1, 0, 1, LEDGE);
+      out.dark.quad(at(p, top, 0), at(r, top, 0), at(r, top, 0.34), at(p, top, 0.34), 1, 0, 1, LEDGE);
+      closed.push([q.from, q.to]);
+    }
     const report = facing && !party && !ownFront && b.blank !== 'all' && b.kind === 'house' && toRoad < 24 && len > 4 && b.h > 2.3;
     if (open) {
       const few = Math.max(1, Math.round(len / WINDOW_BAY));
@@ -828,11 +849,11 @@ export function addBuilding(
           low = [];
           const edges = [0, ...closed.sort((p, q) => p[0] - q[0]).flat(), len];
           for (let e = 0; e + 1 < edges.length; e++) {
-            const [from, to] = [Math.max(0, edges[e]), Math.min(len, edges[e + 1])], wide = to - from;
-            if (wide < 0.02) continue;
-            const n = e % 2 || wide < 1.7 ? 0 : Math.max(1, Math.round((bays * wide) / len));
-            if (!n) { strip(from, to, y0, y1, out.plain, wide / WINDOW_BAY, v0, 0, colour); continue; }
-            const step = wide / n, tileWide = Math.min(step, WINDOW_BAY), gap = (step - tileWide) / 2;
+            const [from, to] = [Math.max(0, edges[e]), Math.min(len, edges[e + 1])], rest = to - from;
+            if (rest < 0.02) continue;
+            const n = e % 2 || rest < 1.7 ? 0 : Math.max(1, Math.round((bays * rest) / len));
+            if (!n) { strip(from, to, y0, y1, out.plain, rest / WINDOW_BAY, v0, 0, colour); continue; }
+            const step = rest / n, tileWide = Math.min(step, WINDOW_BAY), gap = (step - tileWide) / 2;
             for (let k = 0; k < n; k++) {
               const at = from + k * step;
               strip(at + gap, at + step - gap, y0, y1, windowed, 1 / wide, v0, u0 + (k % wide) / wide, colour);
@@ -867,7 +888,7 @@ export function addBuilding(
         if (sill > 0.35 && toRoad > 7 && !occupied(px + nx * 1.1, pz + nz * 1.1)) doorY = sill;
         addDoor(b, px, pz, (x2 - x1) / len, (z2 - z1) / len, nx, nz, out.dark, doorY, doorAt > 0 ? -1 : 1);
       }
-      if (!door && facing && bays >= 2 && len > 4.5) {
+      if (!door && !shops.length && facing && bays >= 2 && len > 4.5) {
         // Between two window bays, off centre on longer fronts
         const t = Math.max(1, Math.min(bays - 1, Math.round(bays * (b.id % 2 ? 0.34 : 0.66)))) / bays;
         doorAt = (t - 0.5) * len;

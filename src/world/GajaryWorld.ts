@@ -23,6 +23,8 @@ import type { Edge } from '../gameplay/skate/SkateRules';
 import { buildBusStops } from './BusStops';
 import { buildCemetery } from './Cemetery';
 import { buildChurch, CHURCH } from './Church';
+import { planBays, type Bay } from './StreetBays';
+import { planShopfronts, type Mounted } from './Shopfronts';
 import { churchFrame } from './ChurchInterior';
 import { isSacristy } from './ChurchInterior';
 import { buildStadium, useGround } from './Stadium';
@@ -33,7 +35,7 @@ import { POST_OFFICE, TOWN_HALL, buildTownHall } from './TownHall';
 import { hollow } from './Flat';
 import { headroom, holesOf, within } from './places/Rooms';
 import type { VenuePlan } from './places/Venue';
-import { ENTERABLE, ENTERABLE_IDS, buildInteriors, type Door, type Platform, type PubPlan, type Room } from './Interiors';
+import { ENTERABLE, ENTERABLE_IDS, buildInteriors, type Belt, type Door, type Cellar, type Platform, type PubPlan, type Room } from './Interiors';
 import type { ShopPlan } from './Shops';
 import { buildRailings, buildPonds } from './Ponds';
 import { beds, bottles, type Bed } from '../entities/Drunks';
@@ -149,6 +151,14 @@ export class GajaryWorld {
   public readonly rooms: Room[] = [];
   /** Raised floors: the stage, its steps, the rows of the grandstand. */
   private readonly platforms: Platform[] = [];
+  /** Where the signs of the shops with a glass front hang. */
+  private fronted = new Map<PoiData, Mounted>();
+  /** Places to park along the streets of a town. */
+  public bays: Bay[] = [];
+  /** Rooms below the ground: car parks of the shopping centres. */
+  public cellars: Cellar[] = [];
+  /** Moving staircases. */
+  public belts: Belt[] = [];
   private readonly paving = new Paving();
   /** Embankment and humps of the race track; everything else is flat. */
   /** Bridges and their banks. */
@@ -276,13 +286,18 @@ export class GajaryWorld {
     const steps: (() => void)[] = [
       () => this.buildAreasAndWater(),
       () => this.buildRoads(),
-      () => this.buildBuildings(stream),
+      () => {
+        this.fronted = planShopfronts(this.town, this.mapData, this.index);
+        this.buildBuildings(stream);
+      },
       () => {
         this.buildHeroLandmarks();
         if (this.town.home) this.group.add(buildPhase2HeroLandmarks(this.mapData, this.textures));
       },
       () => {
-        const street = buildPhase1StreetDetails(this.town, this.mapData, this.textures, this.streetLampLights, this.index, this.addWall, this.lamps, stream, (r, x, z) => this.decks.of(r, x, z) > 0.3);
+        const raised = (r: RoadData, x: number, z: number) => this.decks.of(r, x, z) > 0.3;
+        this.bays = planBays(this.town, this.mapData, this.index, raised);
+        const street = buildPhase1StreetDetails(this.town, this.mapData, this.textures, this.streetLampLights, this.index, this.addWall, this.lamps, stream, raised, this.bays);
         street.userData.level = 1;
         walks = street.userData.walks as Set<string>;
         this.gates = street.userData.gates as Gates;
@@ -627,7 +642,7 @@ export class GajaryWorld {
 
     // World bounds soft fence
     const held = holdInside(this.mapData.meta, rx, rz);
-    if (held.x !== rx || held.z !== rz) {
+    if ((held.x !== rx || held.z !== rz) && !this.cellarAt(x, z)) {
       hit = true;
       if (held.x !== rx) hitNx = Math.sign(held.x - rx);
       if (held.z !== rz) hitNz = Math.sign(held.z - rz);
@@ -696,9 +711,23 @@ export class GajaryWorld {
       if (Math.abs(lx) > p.hw || Math.abs(lz) > p.hd) continue;
       let t = (p.hd - lz) / (2 * p.hd);
       if (p.steps) t = p.steps > 1 ? Math.min(p.steps - 1, Math.floor(t * p.steps)) / (p.steps - 1) : 1;
-      y = Math.max(y, p.y0 + (p.y1 - p.y0) * t);
+      const h = p.y0 + (p.y1 - p.y0) * t;
+      if (!p.deck || h <= from + 0.75) y = Math.max(y, h);
     }
     return y;
+  }
+
+  /** Underside of the next floor above somebody who stands at `y`. */
+  public under(x: number, z: number, y: number): number {
+    let low = Infinity;
+    for (const p of this.platforms) {
+      if (!p.deck) continue;
+      const dx = x - p.x, dz = z - p.z, s = Math.sin(p.yaw), c = Math.cos(p.yaw), lz = dx * s + dz * c;
+      if (Math.abs(dx * c - dz * s) > p.hw || Math.abs(lz) > p.hd) continue;
+      const h = p.y0 + ((p.y1 - p.y0) * (p.hd - lz)) / (2 * p.hd);
+      if (h > y + 0.75) low = Math.min(low, h - 0.35);
+    }
+    return low;
   }
 
   /** Rinks of this place: those on the ponds, or a hall. */
@@ -722,6 +751,11 @@ export class GajaryWorld {
   /** The room a point lies in, if that building can be entered. */
   public roomAt(x: number, z: number): Room | null {
     return this.rooms.find((r) => pointInPolygon(x, z, r.pts)) ?? null;
+  }
+
+  /** The underground car park a point lies in. */
+  public cellarAt(x: number, z: number): Cellar | null {
+    return this.cellars.find((c) => pointInPolygon(x, z, c.pts)) ?? null;
   }
 
   public toLatLon(x: number, z: number): { lat: number; lon: number } {
@@ -1244,8 +1278,13 @@ export class GajaryWorld {
         new THREE.BoxGeometry(5.6, 1.55, 0.2),
         new THREE.MeshLambertMaterial({ map: tex })
       );
-      const at = this.signMount(p);
-      if (at) {
+      const front = this.fronted.get(p), at = front ? null : this.signMount(p);
+      if (front) {
+        // In the band over the window
+        board.scale.set(0.5, 0.36, 0.5);
+        board.position.set(front.x, front.y - 0.26, front.z);
+        board.rotation.y = front.yaw;
+      } else if (at) {
         const k = Math.min(0.62, (at.h * 0.3) / 1.55);
         board.scale.set(k, k, 1);
         board.position.set(at.x, at.h - 0.95 * k, at.z);
@@ -1331,6 +1370,8 @@ export class GajaryWorld {
     const { mapData: map, index, addWall } = this;
     const inside = buildInteriors(map, addWall, this.lamps, this.town.places, (x, z) => this.decks.at(x, z, 1e3));
     this.venues = inside.venues;
+    this.cellars = inside.cellars;
+    this.belts = inside.belts;
     this.rooms.push(...inside.rooms);
     this.pub = inside.pub;
     this.shops = inside.shops;

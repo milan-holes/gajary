@@ -103,6 +103,8 @@ export interface Town {
   rail?: RailPlan;
   /** Roughly the middle of the channel rafts go down, from the top. */
   rapids?: [number, number][];
+  /** Helicopters anybody can take. */
+  helicopters?: { x: number; z: number; yaw: number; colour: number }[];
   zones: ZonePlan[];
   ramps: RampPlan[];
   /** Hidden golden crowns. */
