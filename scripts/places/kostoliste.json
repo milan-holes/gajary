@@ -111,6 +111,11 @@
    4658,
    2174,
    24
+  ],
+  [
+   4403.5,
+   2417.5,
+   3
   ]
  ],
  "keep": [
@@ -131,6 +136,62 @@
    "kind": "commercial",
    "wall": "#d8be6a",
    "roofColor": "#9c4d35"
+  }
+ },
+ "masts": [
+  230,
+  16
+ ],
+ "looks": {
+  "315374331": {
+   "wall": "#cf8a7c",
+   "base": "#b9b5b0",
+   "h": 6.8,
+   "storeys": 2,
+   "pano": "UmENZj7rH4hxoznX5FrQPg"
+  },
+  "152781029": {
+   "wall": "#d6d6d2",
+   "h": 6.8,
+   "storeys": 2,
+   "pano": "oBlPhQIpXCkaV55d6MrATA"
+  },
+  "910949558": {
+   "wall": "#f1f0ec",
+   "h": 6.8,
+   "storeys": 2,
+   "facade": "wideWhite",
+   "pano": "CPPyiZbWDIN_slqjOlto1Q"
+  },
+  "1385799371": {
+   "wall": "#f2f1ee",
+   "roofColor": "#4f5256",
+   "pano": "4_j8VbWNK0IUxWgznalalQ"
+  },
+  "1385799372": {
+   "wall": "#f2f1ee",
+   "roofColor": "#4f5256",
+   "pano": "4_j8VbWNK0IUxWgznalalQ"
+  },
+  "1222710739": {
+   "wall": "#f2f1ee",
+   "roofColor": "#4f5256",
+   "pano": "4_j8VbWNK0IUxWgznalalQ"
+  },
+  "1222710737": {
+   "wall": "#f2f1ee",
+   "roofColor": "#4f5256",
+   "pano": "4_j8VbWNK0IUxWgznalalQ"
+  },
+  "1222710744": {
+   "wall": "#f2f1ee",
+   "roofColor": "#4f5256",
+   "pano": "4_j8VbWNK0IUxWgznalalQ"
+  },
+  "1222710741": {
+   "wall": "#f2f1ee",
+   "roofColor": "#4f5256",
+   "pano": "4_j8VbWNK0IUxWgznalalQ"
   }
  }
 }

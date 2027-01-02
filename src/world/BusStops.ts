@@ -66,6 +66,13 @@ function timetable(line: string): THREE.Group {
 export function buildBusStops(stops: BusStopData[], index: MapIndex, kit: Kit, addWall: AddWall, net?: { town: string; lines: LineData[] }): THREE.Group {
   const signs = new THREE.Group();
   signs.userData.level = 1;
+  // Plates with the same words on them share one picture
+  const made = new Map<string, THREE.Group>();
+  const shared = (key: string, make: () => THREE.Group): THREE.Group => {
+    const old = made.get(key) ?? make();
+    made.set(key, old);
+    return old.clone();
+  };
   for (const s of stops) {
     const road = index.nearestRoad(s.x, s.z, 30, (r) => r.drivable && r.type === 'tertiary') ?? index.nearestRoad(s.x, s.z, 30, (r) => r.drivable);
     const look = s.face ?? (road ? [road.x, road.z] : [s.x, s.z + 1]);
@@ -95,8 +102,8 @@ export function buildBusStops(stops: BusStopData[], index: MapIndex, kit: Kit, a
     const px = 3.4, pz = Math.min(edge - 0.95, 1.5);
     g.cyl(0.045, 0.045, 3, px, 0.17, pz, DARK, 8).cyl(0.16, 0.16, 0.05, px, 0.17, pz, DARK, 10);
     for (const face of [1, -1]) {
-      const plate = stopPlate(net?.town ?? 'Gajary', name, line, to ?? 'IDS BK');
-      const box = timetable(line);
+      const plate = shared([name, line, to].join('|'), () => stopPlate(net?.town ?? 'Gajary', name, line, to ?? 'IDS BK'));
+      const box = shared(line, () => timetable(line));
       for (const [m, y] of [[plate, 2.72], [box, 1.6]] as const) {
         const at = g.p(px, y, pz + face * 0.07);
         m.position.set(at[0], at[1], at[2]);

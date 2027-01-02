@@ -65,6 +65,45 @@ export function mainLines(rails: RailData[]): Pt[][] {
   return lines;
 }
 
+/** The way of a train over the tracks of the map that passes these points, each taken at the nearest rail. */
+export function railPath(rails: RailData[], via: Pt[]): Pt[] {
+  const next = new Map<string, [Pt, number][]>(), key = ([x, z]: Pt) => `${Math.round(x * 2)},${Math.round(z * 2)}`, at = new Map<string, Pt>();
+  const join = (a: Pt, b: Pt) => {
+    const k = key(a);
+    at.set(k, at.get(k) ?? a);
+    next.set(k, [...(next.get(k) ?? []), [b, Math.hypot(a[0] - b[0], a[1] - b[1])]]);
+  };
+  for (const { pts } of rails) for (let i = 1; i < pts.length; i++) {
+    join(pts[i - 1], pts[i]);
+    join(pts[i], pts[i - 1]);
+  }
+  const all = [...at.values()], near = ([x, z]: Pt) => all.reduce((p, q) => (Math.hypot(q[0] - x, q[1] - z) < Math.hypot(p[0] - x, p[1] - z) ? q : p));
+  const out: Pt[] = [];
+  for (let i = 1; i < via.length; i++) {
+    const from = key(near(via[i - 1])), to = key(near(via[i])), far = new Map([[from, 0]]), back = new Map<string, string>(), open = new Set([from]);
+    while (open.size) {
+      const here = [...open].reduce((p, q) => (far.get(q)! < far.get(p)! ? q : p));
+      open.delete(here);
+      if (here === to) break;
+      const was = back.get(here), [x, z] = at.get(here)!;
+      for (const [p, d] of next.get(here) ?? []) {
+        const k = key(p), o = was ? at.get(was)! : null;
+        // No train turns round at a switch
+        if (o && (x - o[0]) * (p[0] - x) + (z - o[1]) * (p[1] - z) < 0) continue;
+        const sum = far.get(here)! + d;
+        if (sum >= (far.get(k) ?? Infinity)) continue;
+        far.set(k, sum);
+        back.set(k, here);
+        open.add(k);
+      }
+    }
+    const leg: Pt[] = [];
+    for (let k: string | undefined = to; k && (k === from || back.has(k)); k = k === from ? undefined : back.get(k)) leg.unshift(at.get(k)!);
+    out.push(...leg.slice(out.length ? 1 : 0));
+  }
+  return out;
+}
+
 const bend = (yaw: number, p: Pt[]): number => {
   const d = Math.atan2(p[1][0] - p[0][0], p[1][1] - p[0][1]) - yaw;
   return Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
@@ -129,6 +168,13 @@ export function buildRailway(map: GajaryMapData, name: string, addWall: AddWall,
 
   const signs = new THREE.Group();
   signs.userData.level = 1;
+  const plate = textPanel(2.6, 0.55, '#0b3f86', '#ffffff', (c, w, h) => {
+    c.fillStyle = '#ffffff';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = `bold ${h * 0.6}px Arial, sans-serif`;
+    c.fillText(name.toUpperCase(), w / 2, h * 0.53, w * 0.9);
+  });
   for (const ring of trimmed(map)) {
     const [p, q, r] = ring, long = Math.hypot(q[0] - p[0], q[1] - p[1]), wide = Math.hypot(r[0] - q[0], r[1] - q[1]), x = (p[0] + r[0]) / 2, z = (p[1] + r[1]) / 2, yaw = Math.atan2(q[0] - p[0], q[1] - p[1]);
     const g = kit.at(x, z, yaw);
@@ -142,14 +188,9 @@ export function buildRailway(map: GajaryMapData, name: string, addWall: AddWall,
       lamps.push({ x: lx, y: ly, z: lz });
       if (wide > 2.8) g.box(0.5, 0.06, 1.8, 0, PLATFORM + 0.42, o + 6, 0x7a5636).box(0.4, 0.42, 0.1, 0, PLATFORM, o + 5.4, 0x3a3d40).box(0.4, 0.42, 0.1, 0, PLATFORM, o + 6.6, 0x3a3d40);
     }
-    for (const o of [-long / 4, long / 4]) for (const s of [0, Math.PI]) {
-      const board = textPanel(2.6, 0.55, '#0b3f86', '#ffffff', (c, w, h) => {
-        c.fillStyle = '#ffffff';
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        c.font = `bold ${h * 0.6}px Arial, sans-serif`;
-        c.fillText(name.toUpperCase(), w / 2, h * 0.53, w * 0.9);
-      }), [bx, by, bz] = g.p(s ? -0.06 : 0.06, PLATFORM + 2.5, o);
+    // A platform that bends comes in short pieces: one board on each is enough
+    for (const o of long > 40 ? [-long / 4, long / 4] : [0]) for (const s of [0, Math.PI]) {
+      const board = plate.clone(), [bx, by, bz] = g.p(s ? -0.06 : 0.06, PLATFORM + 2.5, o);
       board.position.set(bx, by, bz);
       board.rotation.y = yaw + Math.PI / 2 + s;
       signs.add(board);
@@ -160,31 +201,51 @@ export function buildRailway(map: GajaryMapData, name: string, addWall: AddWall,
   return out;
 }
 
+/** Four corners with the long side first. */
+type Ring = Pt[];
+const mid = (p: Pt, q: Pt): Pt => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+
+/** What the rails leave of a platform `half` metres wide to each side of the line from `m` to `n`, over this share of its length. */
+function between(lines: Pt[][], m: Pt, n: Pt, half: number, from = 0, to = 1): { left: number; right: number; at: (p: Pt, o: number) => Pt } {
+  const l = Math.hypot(n[0] - m[0], n[1] - m[1]), nx = (n[1] - m[1]) / l, nz = -(n[0] - m[0]) / l;
+  let left = half, right = half;
+  for (let t = from; t <= to; t += 0.05) {
+    const x = m[0] + (n[0] - m[0]) * t, z = m[1] + (n[1] - m[1]) * t;
+    for (const line of lines) for (let i = 1; i < line.length; i++) {
+      const q = closestOnSegment(x, z, line[i - 1], line[i]);
+      if (q.d > 9) continue;
+      const o = (q.x - x) * nx + (q.z - z) * nz;
+      if (o > 0) left = Math.min(left, o - 1.6);
+      else right = Math.min(right, -o - 1.6);
+    }
+  }
+  return { left, right, at: (p, o) => [p[0] + nx * o, p[1] + nz * o] };
+}
+
 /**
  * The platforms of the map as four corners with the long side first, cut back to where no train passes. Those between
  * two tracks are left with little more than a metre, as the low platforms of old stations are.
  */
-export function trimmed(map: Pick<GajaryMapData, 'rails' | 'railPlatforms'>): Pt[][] {
-  const found: Pt[][] = [], lines = (map.rails ?? []).map((r) => r.pts);
+export function trimmed(map: Pick<GajaryMapData, 'rails' | 'railPlatforms'>): Ring[] {
+  const found: Ring[] = [], askew: [Pt, Pt, number][] = [], lines = (map.rails ?? []).map((r) => r.pts);
+  const add = (m: Pt, n: Pt, half: number): boolean => {
+    const { left, right, at } = between(lines, m, n, half);
+    if (left + right < 1.2) return false;
+    const ring = [at(m, left), at(n, left), at(n, -right), at(m, -right)], centre = mid(ring[0], ring[2]);
+    if (!found.some((f) => Math.hypot(mid(f[0], f[2])[0] - centre[0], mid(f[0], f[2])[1] - centre[1]) < 2)) found.push(ring);
+    return true;
+  };
   for (const raw of map.railPlatforms ?? []) {
     const first = Math.hypot(raw[1][0] - raw[0][0], raw[1][1] - raw[0][1]) > Math.hypot(raw[2][0] - raw[1][0], raw[2][1] - raw[1][1]), [a, b, c, d] = first ? raw : [...raw.slice(1), raw[0]];
-    const mid = (p: Pt, q: Pt): Pt => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], [m, n] = [mid(a, d), mid(b, c)], l = Math.hypot(n[0] - m[0], n[1] - m[1]), nx = (n[1] - m[1]) / l, nz = -(n[0] - m[0]) / l;
-    // Free room to either side of the middle line, over its whole length
-    let left = Math.hypot(a[0] - d[0], a[1] - d[1]) / 2, right = left;
-    for (let t = 0; t <= 1; t += 0.05) {
-      const x = m[0] + (n[0] - m[0]) * t, z = m[1] + (n[1] - m[1]) * t;
-      for (const line of lines) for (let i = 1; i < line.length; i++) {
-        const q = closestOnSegment(x, z, line[i - 1], line[i]);
-        if (q.d > 9) continue;
-        const o = (q.x - x) * nx + (q.z - z) * nz;
-        if (o > 0) left = Math.min(left, o - 1.6);
-        else right = Math.min(right, -o - 1.6);
-      }
-    }
-    if (left + right < 1.2) continue;
-    const at = (p: Pt, o: number): Pt => [p[0] + nx * o, p[1] + nz * o], ring = [at(m, left), at(n, left), at(n, -right), at(m, -right)], centre = mid(ring[0], ring[2]);
-    if (found.some((f) => Math.hypot(mid(f[0], f[2])[0] - centre[0], mid(f[0], f[2])[1] - centre[1]) < 2)) continue;
-    found.push(ring);
+    const [m, n] = [mid(a, d), mid(b, c)], half = Math.hypot(a[0] - d[0], a[1] - d[1]) / 2;
+    // Tracks bend along a very long one: cut back piece by piece, or the narrowest spot would take a metre from all of it
+    const long = Math.hypot(n[0] - m[0], n[1] - m[1]), parts = long > 240 ? Math.ceil(long / 70) : 1, at = (k: number): Pt => [m[0] + ((n[0] - m[0]) * k) / parts, m[1] + ((n[1] - m[1]) * k) / parts];
+    for (let k = 0; k < parts; k++) if (!add(at(k), at(k + 1), half)) askew.push([at(k), at(k + 1), half]);
+  }
+  // Mapped a little askew between its tracks: laid parallel to them, in the middle of what is free at either end
+  for (const [m, n, half] of askew) {
+    const [p, q] = [between(lines, m, n, half * 2, 0, 0.1), between(lines, m, n, half * 2, 0.9, 1)];
+    add(p.at(m, (p.left - p.right) / 2), q.at(n, (q.left - q.right) / 2), half);
   }
   return found;
 }

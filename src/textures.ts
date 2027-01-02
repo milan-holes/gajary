@@ -18,7 +18,13 @@ function toTexture(c: HTMLCanvasElement, repeatX = 1, repeatY = 1, srgb = true):
   return tex;
 }
 
-export type WallStyle = 'doubleWhite' | 'doubleBrown' | 'wideWhite' | 'wideBrown' | 'raisedWhite' | 'raisedBrown' | 'civic';
+export type WallStyle = 'doubleWhite' | 'doubleBrown' | 'wideWhite' | 'wideBrown' | 'raisedWhite' | 'raisedBrown' | 'civic' | 'shop' | TownWall;
+/** Walls of towns: curtain walls, large panes in a frame, ribbons of windows, and prefabricated blocks with a loggia in every third bay. */
+export type TownWall = 'glass' | 'grid' | 'bands' | 'loggia' | 'frame';
+/** Colours of balconies seen in Bratislava, paler than in the pictures: brick, orange, yellow, green, blue, rose, grey. Number 0 is none; scripts/place_looks.py counts the same way. */
+export const ACCENTS = [0xffffff, 0xbd8272, 0xe2b48e, 0xe8d59c, 0xb4c7a5, 0xa9c0d4, 0xcf9a9c, 0x8f9499];
+/** A wall of loggias keeps the number of its colour in whole steps of this in its texture coordinate, which the repeating picture does not see. */
+export const ACCENT_STEP = 512;
 
 export interface TextureBundle {
   asphaltSide: THREE.CanvasTexture;
@@ -47,7 +53,7 @@ export interface TextureBundle {
   fenceConcrete: THREE.CanvasTexture;
   fenceWood: THREE.CanvasTexture;
   fenceCorrugated: THREE.CanvasTexture;
-  createSignTexture: (title: string, subtitle: string, bg: string, fg: string, border?: string) => THREE.CanvasTexture;
+  createSignTexture: (title: string, subtitle: string, bg: string, fg: string, border?: string, size?: number) => THREE.CanvasTexture;
   createPlateTexture: (code: string) => THREE.CanvasTexture;
 }
 
@@ -323,7 +329,164 @@ export function createTextureBundle(): TextureBundle {
     ctx.fillRect(x0 - 10, top + h + 11, w + 20, 5);
     return { map: toTexture(c), glow: toTexture(cg) };
   };
+  /** One storey, and as many bays as the picture is wide. Proportions after Street View pictures of Bratislava (wiki/sources/street-view.md). */
+  const townWall = (bays: number, paint: (ctx: CanvasRenderingContext2D, g: CanvasRenderingContext2D, pane: (x: number, y: number, w: number, h: number, lit?: boolean) => void) => void) => {
+    const [c, ctx] = makeCanvas(bays * 256, 256);
+    const [cg, g] = makeCanvas(bays * 256, 256);
+    g.fillStyle = '#000000';
+    g.fillRect(0, 0, bays * 256, 256);
+    ctx.fillStyle = '#f4f4f1';
+    ctx.fillRect(0, 0, bays * 256, 256);
+    paint(ctx, g, (x, y, w, h, lit = true) => {
+      const sky = ctx.createLinearGradient(x, y, x + w * 0.5, y + h);
+      sky.addColorStop(0, '#a9b9c4');
+      sky.addColorStop(0.5, '#6d7d89');
+      sky.addColorStop(1, '#4c5962');
+      ctx.fillStyle = sky;
+      ctx.fillRect(x, y, w, h);
+      if (!lit) return;
+      g.fillStyle = '#d9a560';
+      g.fillRect(x + 2, y + 2, w - 4, h - 4);
+    });
+    return { map: toTexture(c), glow: toTexture(cg) };
+  };
   const walls: TextureBundle['walls'] = {
+    // Panes from edge to edge, a darker strip before the ceiling, thin light posts
+    glass: townWall(1, (ctx, g) => {
+      const sky = ctx.createLinearGradient(0, 0, 90, 256);
+      sky.addColorStop(0, '#f2f7fa');
+      sky.addColorStop(0.55, '#c3ced6');
+      sky.addColorStop(1, '#a3b0ba');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = 'rgba(30,42,54,0.42)';
+      ctx.fillRect(0, 196, 256, 60);
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.fillRect(0, 192, 256, 5);
+      for (const x of [0, 128]) { ctx.fillStyle = 'rgba(25,34,44,0.55)'; ctx.fillRect(x, 0, 7, 256); }
+      g.fillStyle = '#b9905c';
+      g.fillRect(10, 10, 114, 176);
+      g.fillRect(138, 10, 114, 176);
+    }),
+    grid: townWall(1, (ctx, g, pane) => {
+      ctx.fillStyle = 'rgba(30,30,32,0.5)';
+      ctx.fillRect(34, 26, 188, 196);
+      pane(42, 36, 84, 178);
+      pane(132, 36, 82, 178);
+      ctx.fillStyle = 'rgba(0,0,0,0.16)';
+      ctx.fillRect(0, 250, 256, 6);
+    }),
+    // A building never finished: floors and posts of bare concrete, and nothing behind them
+    frame: townWall(1, (ctx) => {
+      ctx.fillStyle = '#6b6964';
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.fillRect(0, 26, 256, 70);
+      ctx.fillStyle = '#b5b1a8';
+      ctx.fillRect(0, 0, 256, 26);
+      ctx.fillRect(0, 0, 32, 256);
+      ctx.fillStyle = 'rgba(60,52,44,0.3)';
+      for (const [x, y, w, h] of [[40, 4, 9, 22], [150, 8, 14, 18], [8, 60, 8, 130], [205, 2, 6, 24]]) ctx.fillRect(x, y, w, h);
+    }),
+    bands: townWall(1, (ctx, g, pane) => {
+      ctx.fillStyle = 'rgba(30,30,32,0.55)';
+      ctx.fillRect(0, 52, 256, 112);
+      pane(4, 60, 120, 96);
+      pane(132, 60, 120, 96);
+      ctx.fillStyle = 'rgba(0,0,0,0.13)';
+      ctx.fillRect(0, 164, 256, 7);
+      ctx.fillRect(0, 44, 256, 4);
+    }),
+    loggia: townWall(3, (ctx, g, pane) => {
+      // Joints of the panels
+      ctx.fillStyle = 'rgba(70,64,58,0.22)';
+      ctx.fillRect(0, 0, 768, 3);
+      for (const x of [0, 256, 512]) ctx.fillRect(x, 0, 3, 256);
+      for (const x of [58, 570]) {
+        ctx.fillStyle = '#fdfdfb';
+        ctx.fillRect(x - 6, 62, 152, 112);
+        pane(x, 68, 62, 100);
+        pane(x + 68, 68, 72, 100);
+      }
+      // The loggia: a shaded recess with a door and a window behind a parapet
+      ctx.fillStyle = '#8d8b86';
+      ctx.fillRect(270, 14, 216, 232);
+      ctx.fillStyle = 'rgba(25,25,28,0.5)';
+      ctx.fillRect(270, 14, 216, 34);
+      ctx.fillRect(270, 14, 16, 232);
+      pane(300, 54, 52, 160);
+      pane(362, 54, 104, 100);
+      ctx.fillStyle = '#cfccc4';
+      ctx.fillRect(264, 142, 228, 106);
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.fillRect(264, 138, 228, 5);
+      ctx.fillRect(264, 246, 228, 6);
+      g.fillStyle = '#000000';
+      g.fillRect(264, 138, 228, 118);
+    }),
+    // Shop windows: clothes, food, café, pharmacy, things, and a door. World/Shopfronts.ts says which is where
+    shop: townWall(6, (ctx, g) => {
+      const box = (c: string, x: number, y: number, w: number, h: number) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+      const disc = (c: string, x: number, y: number, rx: number, ry = rx) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fill(); };
+      box('#3a3d42', 0, 0, 1536, 256);
+      for (let k = 0; k < 6; k++) {
+        const x = k * 256, back = ctx.createLinearGradient(0, 44, 0, 232);
+        back.addColorStop(0, ['#d8cfc2', '#e6e2d6', '#8d6a4c', '#e9f1ee', '#cfd6dd', '#b9b2a6'][k]);
+        back.addColorStop(1, ['#9d9284', '#a9a294', '#4d3829', '#a9bdb5', '#8d99a5', '#6f6a62'][k]);
+        ctx.fillStyle = back;
+        ctx.fillRect(x + 9, 44, 238, k === 5 ? 212 : 184);
+        g.fillStyle = ['#e0b070', '#d8c490', '#c98a45', '#b8d8c8', '#c0c8d0', '#c9a060'][k];
+        g.fillRect(x + 12, 48, 232, k === 5 ? 200 : 178);
+      }
+      // Mannequins
+      for (const [x, c, d] of [[56, '#8f2f3b', '#22262e'], [128, '#2c4a6e', '#c9b79a'], [200, '#d9c9a8', '#3c3f44']] as const) {
+        disc('#e9ddcb', x, 82, 9, 12);
+        box('#e9ddcb', x - 4, 92, 8, 10);
+        box(c, x - 19, 100, 38, 58);
+        box(c, x - 27, 102, 9, 48);
+        box(c, x + 18, 102, 9, 48);
+        box(d, x - 17, 158, 15, 62);
+        box(d, x + 2, 158, 15, 62);
+      }
+      // Shelves full of goods
+      const packs = ['#c8443a', '#d9a441', '#3b6ea8', '#4f8a4a', '#f0efe9', '#7a4a8a', '#e07a2c'];
+      for (let r = 0; r < 4; r++) {
+        box('#f4f4f0', 268, 92 + r * 38, 232, 4);
+        for (let i = 0; i < 14; i++) box(packs[(i * 5 + r * 3) % 7], 272 + i * 16, 92 + r * 38 - 24 + ((i * 7 + r) % 3) * 4, 13, 24 - ((i * 7 + r) % 3) * 4);
+      }
+      box('#c8302c', 276, 150, 70, 52);
+      box('#ffe25a', 284, 160, 54, 32);
+      // Lamps, tables and chairs
+      for (const x of [570, 640, 710]) { box('#2a2018', x - 1, 44, 2, 40); disc('#ffd996', x, 92, 15, 11); }
+      for (const x of [590, 690]) { box('#e7dcc8', x - 30, 164, 60, 7); box('#2b211a', x - 3, 170, 6, 48); for (const s of [-44, 44]) { box('#3c2c20', x + s - 11, 142, 7, 76); box('#3c2c20', x + s - 11, 178, 26, 6); } }
+      // White shelves and the green cross
+      for (let r = 0; r < 4; r++) { box('#ffffff', 784, 104 + r * 34, 224, 4); for (let i = 0; i < 16; i++) box(['#ffffff', '#9fd0c0', '#4f9f86', '#d7e6f0'][(i + r) % 4], 788 + i * 14, 104 + r * 34 - 18, 10, 18); }
+      box('#1f9a5a', 880, 58, 32, 88);
+      box('#1f9a5a', 852, 86, 88, 32);
+      // Books, bags, lamps on plinths
+      for (const [x, h, c] of [[1056, 60, '#3b6ea8'], [1106, 92, '#b3402f'], [1156, 48, '#2f6f4f'], [1206, 76, '#d9a441']] as const) { box('#f2f2ee', x - 20, 222 - h, 40, h); box(c, x - 15, 222 - h - 34, 30, 34); box('rgba(255,255,255,0.5)', x - 10, 222 - h - 28, 20, 6); }
+      box('#f6d84a', 1040, 56, 70, 24);
+      // Two leaves of a glass door with their handles
+      for (const x of [1320, 1409]) { box('#3a3d42', x - 4, 58, 92, 198); const pane = ctx.createLinearGradient(x, 64, x + 80, 250); pane.addColorStop(0, '#dfe6ea'); pane.addColorStop(1, '#8a949b'); ctx.fillStyle = pane; ctx.fillRect(x + 4, 64, 76, 186); }
+      box('#d6d9dc', 1393, 128, 5, 56);
+      box('#d6d9dc', 1418, 128, 5, 56);
+      box('#c8302c', 1336, 96, 40, 22);
+      box('#ffffff', 1342, 104, 28, 5);
+      for (let k = 0; k < 6; k++) {
+        const x = k * 256;
+        // Reflection of the sky, frame, plinth and the strip for the name
+        ctx.fillStyle = 'rgba(214,230,240,0.2)';
+        ctx.beginPath();
+        ctx.moveTo(x + 30, 44); ctx.lineTo(x + 110, 44); ctx.lineTo(x + 40, 228); ctx.lineTo(x + 9, 228); ctx.lineTo(x + 9, 100);
+        ctx.fill();
+        box('#26282c', x, 0, 9, 256);
+        box('#26282c', x + 247, 0, 9, 256);
+        box('#4a4e55', x, 0, 256, 38);
+        box('#26282c', x, 38, 256, 7);
+        if (k !== 5) box('#55504a', x, 230, 256, 26);
+        else box('#26282c', x, 250, 256, 6);
+      }
+    }),
     doubleWhite: makeWall('#f6f6f2', 190, 200, 118, [0.5, 0.5], false),
     doubleBrown: makeWall('#6f4830', 176, 206, 116, [0.5, 0.5], false),
     wideWhite: makeWall('#f6f6f2', 316, 216, 106, [0.3, 0.4, 0.3], true),
@@ -458,9 +621,11 @@ export function createTextureBundle(): TextureBundle {
     subtitle: string,
     bg: string,
     fg: string,
-    border = '#ffffff'
+    border = '#ffffff',
+    size = 1
   ): THREE.CanvasTexture => {
-    const [c, ctx] = makeCanvas(512, 144);
+    const [c, ctx] = makeCanvas(512 * size, 144 * size);
+    ctx.scale(size, size);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 512, 144);
     ctx.strokeStyle = border;

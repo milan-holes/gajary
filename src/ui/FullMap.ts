@@ -29,7 +29,7 @@ export interface MapHost {
   travel: (x: number, z: number, label: string, yaw?: number) => void;
 }
 
-const CLAY = '#a2622f', PAPER = '#1d2122';
+const CLAY = '#a2622f', TRAM = '#d8574c', PAPER = '#1d2122';
 /** Kinds of places named from the start; the others appear closer up. */
 const KEY = new Set(['barber', 'harbour', 'autocross', 'church', 'restaurant', 'pub', 'car_repair', 'stadium', 'bunker', 'post_office', 'fire_station']);
 /** Pixels per metre from which on house numbers can be read, and all places are named. */
@@ -245,9 +245,14 @@ export class FullMap {
     ctx.lineCap = ctx.lineJoin = 'round';
 
     for (const a of map.areas) {
-      ctx.fillStyle = a.kind === 'pitch_soccer' ? '#3b5a34' : a.kind === 'cemetery' ? '#44474a' : a.kind === 'water' ? '#31586e' : a.kind === 'farmland' ? '#2f3029' : '#2f3a2b';
+      ctx.fillStyle = a.kind === 'pitch_soccer' ? '#3b5a34' : a.kind === 'cemetery' ? '#44474a' : a.kind === 'water' ? '#31586e' : a.kind === 'farmland' ? '#2f3029' : a.kind === 'vineyard' ? '#4a4a2c' : '#2f3a2b';
       path(a.pts);
       ctx.fill();
+      for (const h of a.holes ?? []) {
+        ctx.fillStyle = PAPER;
+        path(h);
+        ctx.fill();
+      }
     }
     ctx.fillStyle = '#7a5a38';
     for (const p of PLOTS) {
@@ -270,6 +275,12 @@ export class FullMap {
       ctx.strokeStyle = /primary|secondary|tertiary/.test(r.type) ? '#e4e2da' : r.drivable ? '#9b9c98' : '#5a5d5b';
       ctx.lineWidth = Math.max(r.drivable ? 1.1 : 0.6, r.width * s);
       path(r.pts);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = TRAM;
+    ctx.lineWidth = 1;
+    for (const t of map.trams?.tracks ?? []) {
+      path(t);
       ctx.stroke();
     }
     ctx.strokeStyle = CLAY;

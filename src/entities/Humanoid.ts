@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { LAND } from '../world/Land';
 import { climate, umbrella, WET } from './Climate';
 import type { Part } from './Gestures';
 import { groove, type Pose } from './Moves';
@@ -517,6 +518,7 @@ let headlessMaterial: THREE.Material | null = null;
 function withoutHead(): THREE.Material {
   const m = sharedMaterial.clone();
   m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, LAND);
     s.vertexShader = `varying float vHead;\n${s.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>\nvHead = (skinIndex.x == ${B.head}.0 || skinIndex.x >= ${B.lids}.0 ? skinWeight.x : 0.0) + (skinIndex.y == ${B.head}.0 || skinIndex.y >= ${B.lids}.0 ? skinWeight.y : 0.0);`)}`;
     s.fragmentShader = `varying float vHead;\n${s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vHead > 0.3) discard;')}`;
   };

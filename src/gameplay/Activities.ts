@@ -631,7 +631,7 @@ export class Activities {
     this.ambulance.update(dt, me);
     this.snow.update(dt, host.free && !this.busy);
     this.klakanica.update(dt, host.day, host.hour, { ...me, yaw: this.peds.state.yaw, outside: host.free && !this.world.roomAt(me.x, me.z), busy: this.busy || host.occupied || this.feasts.now !== null });
-    this.sports.update(dt, me, this.peds.state.y - this.world.floorHeight(me.x, me.z), host.free);
+    this.sports.update(dt, me, this.peds.state.y - this.world.floorHeight(me.x, me.z, this.peds.state.y), host.free);
     this.shopping.update(dt, me);
     this.bars.update(dt, me);
     this.pub.update(dt, me);

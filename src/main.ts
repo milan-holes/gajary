@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { climate } from './entities/Climate';
+import { spent } from './entities/Helicopter';
 import { Torch } from './entities/Torch';
 import { buildPeople, villagerLook } from './entities/Humanoid';
 import { SatelliteGround } from './world/SatelliteGround';
@@ -25,6 +26,8 @@ import { Cockpit } from './entities/Cockpit';
 import { Riders } from './entities/Riders';
 import { Drivers, seatOf, takeSeat } from './entities/Drivers';
 import { TICKET, Trains } from './entities/Trains';
+import { FARE, Trams } from './entities/Trams';
+import { Raft, RAFT_FEE } from './gameplay/outdoors/Raft';
 import { Runners } from './entities/Runners';
 import { WaterLife } from './entities/WaterLife';
 import { Buses, type LineStop } from './entities/BusLine';
@@ -65,6 +68,7 @@ import { GamePanel, type PanelState } from './ui/GamePanel';
 import { type Hint, type Icon } from './ui/Icons';
 import { CalendarPanel } from './ui/CalendarPanel';
 import { daysUntil, feastNow, feastOn, type Feast } from './gameplay/Calendar';
+import { Cities } from './ui/Cities';
 import { News } from './ui/News';
 import { Tags } from './gameplay/outdoors/Tags';
 import { Backpack } from './gameplay/Backpack';
@@ -82,7 +86,7 @@ import { lookFrom } from './ui/StreetView';
 import { Navigator, type Goal } from './gameplay/Navigator';
 import { tr, translatePage, type Lang } from './i18n';
 import { TOWNS, into, isTown, type Town, type TownId } from './towns';
-import { distance, hoursOnRoad, pack, townAt, unpack, type Trip, type Way } from './gameplay/Travel';
+import { beyond, distance, hoursOnRoad, pack, townAt, unpack, type Trip, type Way } from './gameplay/Travel';
 import { MARKET } from './gameplay/MarketRules';
 import { app, install, later, onApp, restart, startOffline } from './offline';
 import { UpdateWindow } from './ui/UpdateWindow';
@@ -96,7 +100,7 @@ import { lower, Pace, pixelRatio, tierOf } from './Pace';
 import { autoPreset, isTouchDevice, onSettings, setSettings, settings, softwareDrawing, touchOn, VIEWS, type Settings } from './settings';
 
 /** Sign of a vehicle on the button that takes it. */
-const vehicleIcon = (v: Vehicle): Icon => (v.spec.boat ? 'boat' : v.spec.kind === 'buggy' || v.spec.kind === 'autocross' ? 'flag' : v.spec.bike === 'bicycle' || v.spec.bike === 'scooter' ? v.spec.bike : v.spec.bike ? 'motorbike' : v.spec.kind === 'bus' || v.spec.kind === 'tractor' || v.spec.kind === 'tank' ? v.spec.kind : 'car');
+const vehicleIcon = (v: Vehicle): Icon => (v.spec.boat ? 'boat' : v.spec.kind === 'buggy' || v.spec.kind === 'autocross' ? 'flag' : v.spec.bike === 'bicycle' || v.spec.bike === 'scooter' ? v.spec.bike : v.spec.bike ? 'motorbike' : v.spec.kind === 'bus' || v.spec.kind === 'tractor' || v.spec.kind === 'tank' || v.spec.kind === 'helicopter' ? v.spec.kind : 'car');
 
 // Before the first material is compiled
 letItSnow();
@@ -167,6 +171,7 @@ class GtaGajaryGame {
   private lit = 0;
   private invited!: Invitation;
   private news!: News;
+  private cities!: Cities;
   private updates!: UpdateWindow;
   private calendar!: CalendarPanel;
   private calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -179,6 +184,8 @@ class GtaGajaryGame {
   private touch!: TouchControls;
   private panel!: SettingsPanel;
   private trains!: Trains;
+  private trams!: Trams;
+  private raft!: Raft;
   /** Bus the player rides as a passenger. */
   private riding: Vehicle | null = null;
   private wantsOff = false;
@@ -237,11 +244,18 @@ class GtaGajaryGame {
   private started = false;
   private clock = new THREE.Clock();
   private serviceCooldown = 0;
+  /** Until when the edge of the map is not mentioned again. */
+  private edgeSaid = 0;
 
   constructor() {
     this.setupSplashListeners();
     this.panel = new SettingsPanel(() => this.started && this.captureMouse(), () => this.online.forget(), this.playlist = new Playlist((title, text) => this.hud.showBanner(title, text, 3600)));
     this.news = new News(() => this.started && this.captureMouse());
+    this.cities = new Cities({ here: () => this.town, travel: (x, z, label, yaw) => this.fastTravel(x, z, label, yaw), onClose: () => this.started && this.captureMouse() });
+    document.getElementById('btn-cities')!.addEventListener('click', () => {
+      this.hud.toggleFullMap();
+      this.cities.open();
+    });
     this.tables = new TableWindow(() => this.started && this.captureMouse());
     this.invited = new Invitation(this.tables, this.friends, (game) => {
       if (game === 'futbal') this.friendsMatch.visit();
@@ -422,7 +436,7 @@ class GtaGajaryGame {
   }
 
   private paused(): boolean {
-    return this.updates.isOpen() || this.tables.isOpen() || this.hud.isOverlayOpen() || this.panel.isOpen() || this.news.isOpen() || this.calendar.isOpen() || this.online.isOpen() || this.survey.isOpen() || this.avatar.isOpen();
+    return this.updates.isOpen() || this.tables.isOpen() || this.hud.isOverlayOpen() || this.panel.isOpen() || this.news.isOpen() || this.cities.isOpen() || this.calendar.isOpen() || this.online.isOpen() || this.survey.isOpen() || this.avatar.isOpen();
   }
 
   private showSatellite(): void {
@@ -450,6 +464,7 @@ class GtaGajaryGame {
       this.drawPicker();
       const textures = createTextureBundle();
       this.world = new GajaryWorld(mapData, textures);
+      this.world.land?.intoShaders(this.scene, () => this.ahead());
       playBtn.removeAttribute('data-en');
       const progress = (share: number) => (playBtn.textContent = `${tr('Načítavam mapu…', 'Loading the map…')} ${Math.round(share * 90)} %`);
       await this.world.build(progress, this.middle);
@@ -479,16 +494,45 @@ class GtaGajaryGame {
           this.dayNight.set(this.dayNight.hour + 2);
           this.hud.showBanner(to.toUpperCase(), tr('Rožok, káva z automatu a späť — ubehli 2 hodiny', 'A roll, coffee from the machine and back — 2 hours have passed'), 3800);
         },
+        away: (to, km) => this.travel(to, 'train', km),
       });
-      this.scene.add(this.trains.group);
-      this.playerPeds.solid = (x, z, r) => this.vehicleSystem.keepOff(x, z, r);
-      this.playerPeds.barred = (x, z, r) => this.trains.keepOff(x, z, r);
+      this.trams = new Trams(this.world, this.vehicleSystem, {
+        hit: (from) => {
+          this.sound.playCrash(0.8);
+          this.jolt = 1;
+          this.hurt(70, from, 'kick');
+          this.hud.showBanner(tr('ELEKTRIČKA!', 'TRAM!'), tr('Tá neuhne — a aj tak pôjde načas', 'It will not swerve — and still be on time'), 2600);
+        },
+        bell: (away) => { if (away < 90) this.sound.playBell(); },
+        clack: (away) => this.sound.playClack(away),
+        chime: () => this.sound.playChime(),
+        stop: (name, board) => this.tramStops(name, board),
+        away: (to, line, drives) => this.travel(to, 'tram', 3, { line, drives }),
+      });
+      this.raft = new Raft(this.world, {
+        hour: () => this.dayNight.hour,
+        sound: (what) => {
+          if (what === 'splash') this.sound.playSplash(0.8);
+          else if (what === 'knock') this.sound.playThud();
+          else if (what === 'done') this.sound.playMissionComplete();
+          else this.sound.playBeep(what === 'gate');
+        },
+        banner: (title, text, ms) => this.hud.showBanner(title, text, ms),
+        ashore: (earned, hurt) => {
+          this.leaveTrain(true);
+          this.cash += earned;
+          if (hurt) this.hurt(hurt, { x: this.playerPeds.state.x + 1, z: this.playerPeds.state.z }, 'kick');
+        },
+      });
+      this.scene.add(this.trains.group, this.trams.group, this.raft.group);
+      this.playerPeds.solid = (x, z, r, y) => this.vehicleSystem.keepOff(x, z, r, y);
+      this.playerPeds.barred = (x, z, r, y) => ((y ?? 0) < 3 ? this.trains.keepOff(x, z, r) : null) ?? this.trams.keepOff(x, z, r, y);
       this.police = new Police(this.vehicleSystem, this.playerPeds);
       this.vehicleSystem.onSink = (v) => this.capsize(v);
       this.cannon = new Cannon({ solid: (x, y, z, own) => this.stopsShell(x, y, z, own) }, (at, by) => this.explode(at, by));
       this.scene.add(this.impacts.group, this.cannon.group);
       this.playerPeds.addDrunks(this.world.beds);
-      this.playerPeds.addOfficers(this.world.roadBlocks.flatMap((b) => b.officers));
+      this.playerPeds.addOfficers(this.world.roadBlocks.flatMap((b) => b.officers.map((o) => ({ ...o, y: b.y }))));
       this.riders = new Riders(this.world, this.vehicleSystem, (...who) => this.playerPeds.addRider(...who));
       this.carjack = new Carjack({
         world: this.world, peds: this.playerPeds,
@@ -829,10 +873,10 @@ class GtaGajaryGame {
     if (this.leaving) return;
     this.leaving = true;
     this.leaveTrain(true);
-    const v = way === 'road' ? this.activeVehicle : null, hour = this.dayNight.hour + hoursOnRoad(km, way);
+    const v = way === 'road' || way === 'air' ? this.activeVehicle : null, hour = this.dayNight.hour + hoursOnRoad(km, way);
     const packed = pack({
       from: this.town.id, to, way, hour: hour % 24, hp: this.playerPeds.state.hp, wanted: this.wantedLevel, ...more,
-      ...(v && { car: { kind: v.spec.kind, colour: v.bodyMat.color.getHex(), plate: v.plate ?? 'MA-420GJ', hp: v.hp, speed: Math.min(14, Math.abs(v.speed)) } }),
+      ...(v && { car: { kind: v.spec.kind, colour: v.bodyMat.color.getHex(), plate: v.plate ?? 'MA-420GJ', hp: v.hp, speed: way === 'air' ? v.speed : Math.min(14, Math.abs(v.speed)) } }),
     });
     setSettings({ town: to, spawn: TOWNS[to].spawns[0].id, day: this.dayNight.day + (hour >= 24 ? 1 : 0) });
     track('travel', { to, way });
@@ -856,6 +900,15 @@ class GtaGajaryGame {
       this.fastTravel(trip.at.x, trip.at.z, trip.at.label, trip.at.yaw);
       return;
     }
+    if (trip.air && trip.car?.kind === 'helicopter') {
+      const { x, y, z, yaw } = trip.air, v = this.vehicleSystem.spawnVehicle('helicopter', x, z, yaw, trip.car.colour, trip.car.plate);
+      Object.assign(v, { y, hp: trip.car.hp, speed: trip.car.speed });
+      v.rotor!.spool = 1;
+      this.climbInto(v);
+      this.playerPeds.state.y = y;
+      this.world.cull(x, z, true);
+      return say(tr(`Letíš ${town.into}`, `Flying to ${town.name}`));
+    }
     const bus = trip.way === 'bus' ? this.bus.enter(trip.from, trip.line ?? '') : null;
     if (bus) {
       this.riding = bus;
@@ -865,15 +918,31 @@ class GtaGajaryGame {
       this.cameraYaw = bus.yaw;
       return say(`${tr('Autobus', 'Bus')} ${trip.line} · ${tr('ďalšia zastávka', 'next stop')}: ${this.bus.nextStop(bus)?.name ?? ''}`);
     }
-    const e = this.world.exits.find((q) => q.link.to === trip.from) ?? this.world.exits[0];
+    if (trip.way === 'tram' && this.trams.arrive(trip.from, trip.line ?? '', trip.drives === true)) {
+      this.playerPeds.perch = this.trams.seat;
+      const { x, z } = this.trams.seat.position;
+      Object.assign(s, { x, z });
+      this.cameraYaw = this.trams.seat.rotation.y;
+      return say(`${tr('Električka', 'Tram')} ${trip.line} · ${tr('ďalšia zastávka', 'next stop')}: ${this.trams.heading}`);
+    }
+    if (trip.way === 'train' && this.trains.arrive(trip.from)) {
+      this.playerPeds.perch = this.trains.seat;
+      const { x, z } = this.trains.seat.position;
+      Object.assign(s, { x, z });
+      this.cameraYaw = this.trains.seat.rotation.y;
+      return say(`${tr('Vlak', 'Train')} · ${tr('ďalšia stanica', 'next stop')}: ${this.trains.heading}`);
+    }
+    const gate = trip.gate, far = (q: { x: number; z: number }) => (gate ? Math.hypot(q.x - gate.x, q.z - gate.z) : 0);
+    const e = this.world.exits.filter((q) => q.link.to === trip.from).sort((p, q) => far(p) - far(q))[0] ?? this.world.exits[0];
     if (!e) return;
     // In the right-hand lane, looking into the place
     const c = Math.cos(e.yaw), sn = Math.sin(e.yaw), u = -(e.width / 4), x = e.x + c * u + sn * 9, z = e.z - sn * u + c * 9;
-    Object.assign(s, { x, z, yaw: e.yaw, y: this.world.floorHeight(x, z) });
+    const high = e.y ? this.world.groundUnder(x, z, e.y + 0.6) : 0;
+    Object.assign(s, { x, z, yaw: e.yaw, y: this.world.floorHeight(x, z, high) });
     this.cameraYaw = e.yaw;
     if (trip.car && isVehicleKind(trip.car.kind)) {
       const v = this.vehicleSystem.spawnVehicle(trip.car.kind, x, z, e.yaw, trip.car.colour, trip.car.plate);
-      Object.assign(v, { hp: trip.car.hp, speed: trip.car.speed });
+      Object.assign(v, { hp: trip.car.hp, speed: trip.car.speed }, high ? { x, z, y: high } : {});
       this.climbInto(v);
     }
     say(tr(`${gendered('Prišiel', 'Prišla')} si ${town.into}`, `You have come to ${town.name}`));
@@ -900,8 +969,8 @@ class GtaGajaryGame {
       this.playerPeds.state.x = col.x;
       this.playerPeds.state.z = col.z;
     } else {
-      this.playerPeds.state.x = col.x;
-      this.playerPeds.state.z = col.z;
+      // Down from whatever bridge one stood on
+      Object.assign(this.playerPeds.state, { x: col.x, z: col.z, y: this.world.floorHeight(col.x, col.z), vy: 0 });
     }
     this.world.cull(col.x, col.z, true);
     this.hud.showBanner(tr('RÝCHLY PRESUN', 'FAST TRAVEL'), label, 2200);
@@ -1109,7 +1178,7 @@ class GtaGajaryGame {
   }
 
   private stopsShell(x: number, y: number, z: number, own: Vehicle): boolean {
-    if (y <= this.world.floorHeight(x, z) + 0.02) return true;
+    if (y <= this.world.floorHeight(x, z, y) + 0.02) return true;
     const house = this.world.index.buildingAt(x, z);
     // Over the roofs it flies on; halfway up the slope of a roof is near enough
     if (house) return y < house.h + (house.roof === 'flat' ? 0.1 : 1.2);
@@ -1187,8 +1256,9 @@ class GtaGajaryGame {
   private runDown(dt: number): void {
     this.bumped = Math.max(0, this.bumped - dt);
     if (this.playerPeds.perch) return;
-    const { state } = this.playerPeds, hit = this.vehicleSystem.keepOff(state.x, state.z, 0.42);
-    if (!hit || this.bumped > 0 || this.playerPeds.lying || state.y > 1.2) return;
+    const { state } = this.playerPeds, hit = this.vehicleSystem.keepOff(state.x, state.z, 0.42, state.y);
+    // Trams see to that themselves
+    if (!hit || hit.v.id < 0 || this.bumped > 0 || this.playerPeds.lying || state.y > 1.2) return;
     const speed = hit.v.speed * (Math.sin(hit.v.yaw) * hit.nx + Math.cos(hit.v.yaw) * hit.nz);
     if (speed < 3) return;
     this.bumped = 1;
@@ -1201,7 +1271,7 @@ class GtaGajaryGame {
   /** Officers on foot, and what comes of it. */
   private keepOrder(dt: number, x: number, z: number): void {
     const { playerPeds: me } = this, before = me.arrested;
-    const event = this.police.update(dt, this.wantedLevel, { x, z, vehicle: this.activeVehicle, free: !me.lying && me.state.y < 1.1 && !me.isClimbing && !this.trains.on && !this.activities.daily.sanctuary, within: !this.riding && !me.swimming && this.knockedOut <= 0 });
+    const event = this.police.update(dt, this.wantedLevel, { x, z, vehicle: this.activeVehicle, free: !me.lying && me.state.y < 1.1 && !me.isClimbing && !this.onRails && !this.activities.daily.sanctuary, within: !this.riding && !this.aloft && !me.swimming && this.knockedOut <= 0 });
     if (event === 'out') this.hud.showBanner(tr('STOJ, POLÍCIA!', 'STOP, POLICE!'), tr('Bežia za tebou — šprintuj, alebo ťa chytia', 'They are running after you — sprint or they will get you'), 2200);
     else if (event === 'pulled' && this.activeVehicle) {
       this.toggleEnterExitVehicle();
@@ -1264,12 +1334,20 @@ class GtaGajaryGame {
     this.hud.showBanner(tr('NAVIGÁCIA', 'DIRECTIONS'), `${goal.label} • ${tr('choď po ružovej čiare', 'follow the pink line')}`, 1800);
   }
 
+  /** How far before the camera the middle of the picture is: on hills the eye is turned so that it stays there. */
+  private ahead(): number {
+    const c = this.camera.position, to = this.started ? this.playerPeds.state : this.middle;
+    return Math.max(10, Math.hypot(c.x - to.x, c.z - to.z));
+  }
+
   /** What the camera sees at this share of the width and height of the picture: the wall of a house, or the ground. */
   private spotAt(u: number, v: number): FindingPlace {
-    const from = this.camera.position, way = new THREE.Vector3(u * 2 - 1, 1 - v * 2, 0.5).unproject(this.camera).sub(from).normalize(), me = this.playerPeds.state;
+    const { land } = this.world, me = this.playerPeds.state;
+    if (land) land.raise(this.camera, this.ahead());
+    const from = new THREE.Vector3().setFromMatrixPosition(this.camera.matrixWorld), way = new THREE.Vector3(u * 2 - 1, 1 - v * 2, 0.5).unproject(this.camera).sub(from).normalize();
     // Not what stands between the camera and the player, nor the player
     for (let s = Math.min(8, Math.hypot(me.x - from.x, me.z - from.z)) + 0.6; s < 260; s += 0.15) {
-      const x = from.x + way.x * s, y = from.y + way.y * s, z = from.z + way.z * s, b = this.world.index.buildingAt(x, z, 0.1);
+      const x = from.x + way.x * s, z = from.z + way.z * s, y = from.y + way.y * s - (land?.at(x, z) ?? 0), b = this.world.index.buildingAt(x, z, 0.1);
       if (b && y < b.h + (b.roof === 'flat' ? 0.3 : 1.8)) return this.placeOf(x, z, Math.max(0, y), b.id);
       if (y <= this.world.hill(x, z)) return this.placeOf(x, z, 0, 0);
     }
@@ -1315,9 +1393,9 @@ class GtaGajaryGame {
   private bindControls(): void {
     window.addEventListener('keydown', (e) => {
       const code = e.code;
-      if (code === 'Escape') for (const w of [this.updates, this.tables, this.panel, this.news, this.calendar, this.online, this.survey, this.avatar]) if (w.isOpen()) w.close();
+      if (code === 'Escape') for (const w of [this.updates, this.tables, this.panel, this.news, this.cities, this.calendar, this.online, this.survey, this.avatar]) if (w.isOpen()) w.close();
       if (this.tables.key(code)) e.preventDefault();
-      if (this.updates.isOpen() || this.tables.isOpen() || this.panel.isOpen() || this.news.isOpen() || this.survey.isOpen() || this.avatar.isOpen() || (this.calendar.isOpen() && code !== 'KeyI') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName ?? '')) return;
+      if (this.updates.isOpen() || this.tables.isOpen() || this.panel.isOpen() || this.news.isOpen() || this.cities.isOpen() || this.survey.isOpen() || this.avatar.isOpen() || (this.calendar.isOpen() && code !== 'KeyI') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName ?? '')) return;
       this.keys.add(code);
 
       if (!this.started) {
@@ -1328,7 +1406,7 @@ class GtaGajaryGame {
 
       if (code === 'Space' || code.startsWith('Arrow')) e.preventDefault();
 
-      if (code === 'Tab' || code === 'Enter') e.preventDefault();
+      if (code === 'Tab' || code === 'Enter' || code === 'F2') e.preventDefault();
       if (e.repeat && code !== 'KeyH') return;
       this.command(code);
     });
@@ -1439,6 +1517,8 @@ class GtaGajaryGame {
       this.hud.toggleFullMap();
       if (this.hud.isOverlayOpen()) document.exitPointerLock?.();
       else this.captureMouse();
+    } else if (code === 'F2') {
+      this.cities.open();
     } else if (code === 'Digit0') {
       this.bag.open();
     } else if (/^Digit[789]$/.test(code)) {
@@ -1555,14 +1635,23 @@ class GtaGajaryGame {
   }
 
   /** Step out by the front door, on the right-hand side of the bus. */
+  /** Where one stands after getting out at the left, `side` metres beside the middle and `on` metres ahead; on a bridge at the right, behind or in front if the railing is in the way. */
+  private stepOut(v: Vehicle, side: number, on: number, r: number): { x: number; z: number } {
+    const { world } = this, s = Math.sin(v.yaw), c = Math.cos(v.yaw), high = world.decks.at(v.x, v.z, v.y), end = v.spec.length / 2 + 0.7;
+    const at = (u: number, w: number) => world.resolveCircleCollision(v.x + s * w + c * u, v.z + c * w - s * u, r, high);
+    const left = at(-side, on);
+    if (high < 1) return left;
+    const up = (p: { x: number; z: number }): boolean => Math.abs(world.decks.at(p.x, p.z, high) - high) < 1;
+    return [left, at(side, on), at(0, -end), at(0, end)].find(up) ?? { x: v.x, z: v.z };
+  }
+
   private leaveBus(stop: LineStop | null): void {
     const v = this.riding;
     if (!v) return;
     this.riding = null;
     this.wantsOff = false;
-    const s = Math.sin(v.yaw), c = Math.cos(v.yaw), side = v.spec.width / 2 + 0.8;
-    const col = this.world.resolveCircleCollision(v.x + s * 4.6 - c * side, v.z + c * 4.6 + s * side, 0.45);
-    Object.assign(this.playerPeds.state, { x: col.x, y: 0, z: col.z, inVehicle: false, yaw: v.yaw - Math.PI / 2 });
+    const col = this.stepOut(v, v.spec.width / 2 + 0.8, 4.6, 0.45);
+    Object.assign(this.playerPeds.state, { x: col.x, y: this.world.decks.at(col.x, col.z, v.y), z: col.z, inVehicle: false, yaw: v.yaw - Math.PI / 2 });
     this.lastFoot = { x: col.x, z: col.z };
     if (stop) this.hud.showBanner(stop.name.toUpperCase(), tr(`${gendered('Vystúpil', 'Vystúpila')} si z autobusu`, 'You got off the bus'), 1800);
   }
@@ -1583,12 +1672,62 @@ class GtaGajaryGame {
     this.hud.showBanner(tr('VLAK', 'TRAIN'), `${this.town.name} → ${to}`, 2600);
   }
 
+  /** The train, tram or raft the player is in. */
+  private get onRails(): Trains | Trams | Raft | null {
+    return this.trains.on ? this.trains : this.trams.on ? this.trams : this.raft.on ? this.raft : null;
+  }
+
+  private takeRaft(): void {
+    if (this.cash < RAFT_FEE) return this.hud.showBanner(tr('CHÝBA TI NA RAFT', 'NOT ENOUGH FOR THE RAFT'), `€${RAFT_FEE}`, 1800);
+    if (!this.raft.enter()) return;
+    this.cash -= RAFT_FEE;
+    this.stopMission();
+    this.playerPeds.perch = this.raft.seat;
+    this.playerPeds.perched = (body) => this.raft.paddle(body, 0);
+    this.cameraYaw = this.raft.seat.rotation.y;
+    track('raft');
+  }
+
+  /** Nobody asks for a ticket at the door of a tram. That comes later. */
+  private blackRider = false;
+
+  private takeTram(x: number, z: number): void {
+    const t = this.trams.enter(x, z);
+    if (!t) return;
+    this.blackRider = !t.driven && this.cash < FARE;
+    if (!t.driven && !this.blackRider) this.cash -= FARE;
+    this.stopMission();
+    this.playerPeds.perch = this.trams.seat;
+    this.cameraYaw = this.trams.seat.rotation.y;
+    track('tram', { drives: t.driven ? 1 : 0 });
+    if (t.driven) {
+      this.sound.playBell();
+      this.addWanted(Math.min(3, this.wantedLevel + 2));
+      return this.hud.showBanner(tr('ELEKTRIČKA JE TVOJA', 'THE TRAM IS YOURS'), tr('Plyn a brzda — zatáčať netreba', 'Throttle and brake — no steering needed'), 3000);
+    }
+    this.sound.playChime();
+    this.hud.showBanner(`${tr('ELEKTRIČKA', 'TRAM')} ${t.no}`, this.blackRider ? tr('Bez lístka… len nech nejde revízor', 'No ticket… let us hope no inspector gets on') : `→ ${t.to}`, 2600);
+  }
+
+  /** The doors open at a stop, and sometimes an inspector gets on. */
+  private tramStops(name: string, board: string): void {
+    this.sound.playChime();
+    if (!this.blackRider || Math.random() > 0.4) return this.hud.showBanner(name.toUpperCase(), `${tr('Smer', 'Towards')} ${board}`, 2000);
+    this.blackRider = false;
+    this.leaveTrain(true);
+    this.cash = 0;
+    this.sound.playGong();
+    this.hud.showBanner(tr('REVÍZOR!', 'INSPECTOR!'), tr('„Cestovný lístok, prosím.“ Vzal ti aj posledné drobné a vysadil ťa', '“Ticket, please.” Took your last coins and put you out'), 3600);
+  }
+
   /** Out of the train; `anyhow`: also while it is moving, because the player is taken somewhere else. */
   private leaveTrain(anyhow = false): void {
-    if (!this.trains.on) return;
-    if (!anyhow && !this.trains.prompt(0, 0)) return this.hud.showBanner(tr('POČKAJ NA STANICU', 'WAIT FOR THE STATION'), tr('Za jazdy sa nevystupuje', 'Nobody gets off a moving train'), 1800);
-    const to = this.trains.leave()!;
+    const on = this.onRails;
+    if (!on) return;
+    if (!anyhow && on !== this.raft && !on.prompt(0, 0)) return this.hud.showBanner(on === this.trams ? tr('POČKAJ NA ZASTÁVKU', 'WAIT FOR THE STOP') : tr('POČKAJ NA STANICU', 'WAIT FOR THE STATION'), tr('Za jazdy sa nevystupuje', 'Nobody gets off while it is moving'), 1800);
+    const to = on.leave()!;
     this.playerPeds.perch = null;
+    this.playerPeds.perched = null;
     Object.assign(this.playerPeds.state, { x: to.x, z: to.z, yaw: to.yaw, y: this.world.floorHeight(to.x, to.z) });
     this.lastFoot = { x: to.x, z: to.z };
     this.cameraYaw = to.yaw;
@@ -1600,10 +1739,12 @@ class GtaGajaryGame {
     if (this.bag.flying.on) return this.bag.flying.land();
     if (this.bag.skating.busy) return;
     if (this.activities.home.busy) return void this.activities.use(x, z, 0, false);
-    if (this.trains.on) return this.leaveTrain();
+    if (this.onRails) return this.leaveTrain();
     if (this.playerPeds.lying || this.playerPeds.isClimbing) return;
     if (!this.activeVehicle && !this.riding) {
       if (this.trains.prompt(x, z)) return this.takeTrain(x, z);
+      if (this.trams.prompt(x, z)) return this.takeTram(x, z);
+      if (this.raft.prompt(x, z)) return this.takeRaft();
       if (this.match.benched) return this.season.cheer();
       if (this.playerPeds.perch) return void this.activities.use(x, z, 0, false);
       if (this.bag.skating.use(x, z)) return;
@@ -1625,12 +1766,13 @@ class GtaGajaryGame {
       // Out of the water one can only climb into a boat
       if (this.playerPeds.depth > 0.5 && !this.vehicleSystem.findNearestVehicle(x, z, 4)?.spec.boat) return;
       if (this.activities.use(x, z, this.playerPeds.state.yaw, this.vehicleSystem.findNearestVehicle(x, z, 6) !== null)) return;
-      const free = !this.vehicleSystem.findNearestVehicle(x, z, 5.5);
+      const free = !this.vehicleSystem.findNearestVehicle(x, z, 5.5, this.playerPeds.state.y);
       if (this.football.held && free) return this.longPass();
       const other = free ? this.opponent() : null;
       if (other) return this.challenge(other);
       if (free && this.activities.snow.use(x, z)) return;
     }
+    if (this.aloft) return this.hud.showBanner(tr('TERAZ NIE!', 'NOT NOW!'), tr('Najprv pristaň na zemi', 'Land on the ground first'), 1600);
     this.toggleEnterExitVehicle();
   }
 
@@ -1755,6 +1897,77 @@ class GtaGajaryGame {
     });
   }
 
+  /** Into an underground car park and out of it, by car or on foot. */
+  private useRamp(x: number, z: number): void {
+    const { world, playerPeds: { state } } = this, v = this.activeVehicle;
+    if (v?.rotor || !world.cellars.length || this.riding || this.onRails || this.activities.home.busy || this.playerPeds.arrested !== null) return;
+    for (const c of world.cellars) for (const [from, to, below] of [[c.gate, c.foot, true], [c.foot, c.gate, false]] as const) {
+      const dx = x - from.x, dz = z - from.z, s = Math.sin(from.yaw), k = Math.cos(from.yaw), out = dx * s + dz * k;
+      if (Math.abs(dx * k - dz * s) > 2.3 || out < -1 || out > (v ? v.spec.length / 2 + 1.2 : 1.1)) continue;
+      const yaw = v && v.speed < -0.2 ? v.yaw + Math.PI : (v?.yaw ?? state.yaw);
+      if (Math.sin(yaw) * s + Math.cos(yaw) * k > -0.4) continue;
+      if (v && below && (v.spec.width > 2.25 || v.spec.height > 2.4 || v.spec.length > 6)) {
+        v.speed = 0;
+        return void this.hud.showBanner(tr('TAM SA NEZMESTÍŠ', 'YOU WILL NOT FIT'), tr('Garáž je len pre autá do výšky 2,4 m', 'The car park is only for cars up to 2.4 m high'), 2400);
+      }
+      if (v) v.speed = 0;
+      this.activities.home.fade(() => {
+        const far = v ? v.spec.length / 2 + 2.2 : 2, at = { x: to.x + Math.sin(to.yaw) * far, z: to.z + Math.cos(to.yaw) * far };
+        if (v) {
+          Object.assign(v, { ...at, yaw: to.yaw, speed: 2.5, lateralSpeed: 0, vy: 0, y: world.groundUnder(at.x, at.z) });
+          v.ground.x = NaN;
+        }
+        Object.assign(state, { ...at, yaw: to.yaw, vy: 0, y: world.floorHeight(at.x, at.z) });
+        this.cameraYaw = to.yaw;
+        this.lastFoot = at;
+        world.cull(at.x, at.z, true);
+        if (below) track('garage');
+        this.hud.showBanner(below ? tr(c.sk, c.en).toUpperCase() : tr('SPÄŤ NA SVETLE', 'BACK IN THE LIGHT'), below ? tr('Zelená šípka VÝJAZD vedie von, výťah hore do obchodov', 'The green sign VÝJAZD leads out, the lift goes up to the shops') : tr(c.sk, c.en), 2600);
+      });
+      return;
+    }
+  }
+
+  /** In the air, or on a roof: nobody on the ground has anything to do with the player then. */
+  private get aloft(): boolean {
+    return this.activeVehicle !== null && this.vehicleSystem.airborne(this.activeVehicle);
+  }
+
+  /** What the pilot has to know: how high, and which keys go up and down. */
+  private flightSays(v: Vehicle): string {
+    if (v.rotor!.spool < 0.92) return tr('Rotor sa roztáča…', 'The rotor is spinning up…');
+    if (spent(v)) return tr('Motor dohorieva — pristaň!', 'The engine is giving up — land!');
+    const keys = touchOn() ? tr('↑ hore · ↓ dole', '↑ up · ↓ down') : tr('[Space] hore · [Q] dole', '[Space] up · [Q] down');
+    return this.aloft ? `${Math.round(v.y)} m · ${keys}` : `${keys} · ${touchOn() ? '' : '[F] '}${tr('Vystúpiť', 'Get out')}`;
+  }
+
+  /** Over the edge of the map the next place begins; where nobody has drawn one, the helicopter stays. */
+  private flyOn(v: Vehicle): void {
+    const [w, n, e, s] = this.town.area, dx = v.x < w + 4 ? -1 : v.x > e - 4 ? 1 : 0, dz = v.z < n + 4 ? -1 : v.z > s - 4 ? 1 : 0;
+    if (!dx && !dz) return;
+    const x = v.x + dx * 24, z = v.z + dz * 24, to = this.leaving ? null : beyond(x, z, this.town.id);
+    if (to && v.hp > 0 && !spent(v)) return this.travel(to, 'air', 0.3, { air: { x, y: Math.max(25, v.y), z, yaw: v.yaw } });
+    v.x = THREE.MathUtils.clamp(v.x, w + 4, e - 4);
+    v.z = THREE.MathUtils.clamp(v.z, n + 4, s - 4);
+    if (this.leaving || this.edgeSaid > performance.now()) return;
+    this.edgeSaid = performance.now() + 5000;
+    this.hud.showBanner(tr('TU SA MAPA KONČÍ', 'THE MAP ENDS HERE'), tr('Ďalej zatiaľ nikto nič nenakreslil. Otoč to.', 'Nobody has drawn anything beyond yet. Turn round.'), 2400);
+  }
+
+  /** Moving staircases carry whoever stands on them. */
+  private moveOnBelt(dt: number): void {
+    const { state } = this.playerPeds, { world } = this;
+    for (const b of world.belts) {
+      const dx = state.x - b.x, dz = state.z - b.z, s = Math.sin(b.yaw), c = Math.cos(b.yaw);
+      if (Math.abs(dx * c - dz * s) > b.hw || Math.abs(dx * s + dz * c) > b.hd || this.playerPeds.perch) continue;
+      const floor = world.floorHeight(state.x, state.z, state.y);
+      // Not below it, and not in the middle of a jump
+      if (floor < 0.2 || Math.abs(state.y - floor) > 0.3) continue;
+      state.x += s * b.pace * dt;
+      state.z += c * b.pace * dt;
+    }
+  }
+
   private toggleEnterExitVehicle(): void {
     if (this.playerPeds.arrested !== null) return;
     if (this.riding) {
@@ -1772,12 +1985,10 @@ class GtaGajaryGame {
       const v = this.activeVehicle;
       // Left where it stops, free to take again
       this.vehicleSystem.park(v);
-      const exitX = v.x - Math.cos(v.yaw) * (v.spec.width * 0.9 + 0.6);
-      const exitZ = v.z + Math.sin(v.yaw) * (v.spec.width * 0.9 + 0.6);
-      const col = v.spec.boat ? this.ashore(v) : this.world.resolveCircleCollision(exitX, exitZ, 0.6);
+      const col = v.spec.boat ? this.ashore(v) : this.stepOut(v, v.spec.width * 0.9 + 0.6, 0, 0.6);
       this.playerPeds.state.x = col.x;
       this.playerPeds.state.z = col.z;
-      this.playerPeds.state.y = this.world.lakes.under(col.x, col.z) && !this.world.onDeck(col.x, col.z) ? 0 : this.world.floorHeight(col.x, col.z);
+      this.playerPeds.state.y = this.world.lakes.under(col.x, col.z) && !this.world.onDeck(col.x, col.z, v.y) ? 0 : this.world.floorHeight(col.x, col.z, v.y);
       this.playerPeds.state.inVehicle = false;
       this.activeVehicle = null;
       return;
@@ -1791,7 +2002,8 @@ class GtaGajaryGame {
     const nearest = this.vehicleSystem.findNearestVehicle(
       this.playerPeds.state.x,
       this.playerPeds.state.z,
-      6.0
+      6.0,
+      this.playerPeds.state.y
     );
     if (this.vehicleSystem.taxiAt(nearest) && this.fare) return this.takeTaxi();
     if (nearest && manned(nearest)) {
@@ -1823,10 +2035,12 @@ class GtaGajaryGame {
         : nearest.spec.boat ? tr('Hore-dolu Moravou. Čln nemá brzdy.', 'Up and down the Morava. A boat has no brakes.') + (keys ? tr(' W = plyn, S = spiatočka', ' W = throttle, S = reverse') : '')
         : nearest.spec.dirt ? tr('Voľná jazda! Na hline sa kĺže.', 'Free driving! Clay is slippery.') + (keys ? tr(' Space = ručná brzda', ' Space = handbrake') : '')
         : nearest.tank ? tr('Pohľad = veža.', 'Look = turret.') + (keys ? tr(' [Q] alebo ľavé tlačidlo = výstrel', ' [Q] or left button = fire') : tr(' {shell} = výstrel', ' {shell} = fire'))
+        : nearest.rotor ? (keys ? tr('[Space] hore, [Q] dole, W a S dopredu a dozadu', '[Space] up, [Q] down, W and S forward and back') : tr('↑ hore, ↓ dole, páčka = smer', '↑ up, ↓ down, stick = direction'))
         : nearest.spec.kind === 'bus' ? tr('Dvanásť metrov — pozor v zákrutách', 'Twelve metres long — mind the corners')
         : tr('Plný plyn po Gajaroch!', 'Full throttle through Gajary!') + (keys ? ' [Space = Drift]' : '');
-      this.hud.showBanner(vehicleName(nearest), stolen && !nearest.spec.dirt ? `${tr('Ukradnuté!', 'Stolen!')} ${tip}` : tip, nearest.tank ? 4200 : 1900);
+      this.hud.showBanner(vehicleName(nearest), stolen && !nearest.spec.dirt ? `${tr('Ukradnuté!', 'Stolen!')} ${tip}` : tip, nearest.tank || nearest.rotor ? 4200 : 1900);
       if (nearest.tank) this.addWanted(1);
+      if (nearest.rotor && stolen) this.addWanted(3);
     }
   }
 
@@ -2046,7 +2260,8 @@ class GtaGajaryGame {
     this.swim();
     this.camera.updateMatrixWorld();
     if (!this.paused()) this.weatherNow(dt, elapsed);
-    this.bubbles.update(this.cameraSnapTarget ? [] : [...this.playerPeds.speeches(), ...this.riders.speeches(this.playerPeds.state), ...this.drivers.speeches(this.playerPeds.state), ...this.animals.speeches(), ...[...this.match.labels()].map((l) => ({ x: l.x, y: 2.1, z: l.z, text: l.name })), ...this.season.speeches(this.playerPeds.state), ...this.jobs.speeches(this.playerPeds.state), ...this.activities.speeches(this.playerPeds.state), ...this.online.speeches(this.playerPeds.state)], this.camera);
+    this.world.land?.raise(this.camera, this.ahead());
+    this.bubbles.update(this.cameraSnapTarget ? [] : [...this.playerPeds.speeches(), ...this.riders.speeches(this.playerPeds.state), ...this.drivers.speeches(this.playerPeds.state), ...this.animals.speeches(), ...[...this.match.labels()].map((l) => ({ x: l.x, y: 2.1, z: l.z, text: l.name })), ...this.season.speeches(this.playerPeds.state), ...this.jobs.speeches(this.playerPeds.state), ...this.activities.speeches(this.playerPeds.state), ...this.online.speeches(this.playerPeds.state)], this.camera, this.world.land);
     this.world.cull(this.camera.position.x, this.camera.position.z);
     this.draw();
   };
@@ -2124,7 +2339,7 @@ class GtaGajaryGame {
                        (this.keys.has('KeyD') || this.keys.has('ArrowRight') ? 1 : 0));
     const space = this.keys.has('Space') || stick.jump;
     const shift = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || stick.run;
-    stick.setMode(this.duel.running ? 'duel' : this.riding ? 'bus' : this.activeVehicle ? 'car' : this.bag.flying.on ? 'drone' : 'foot');
+    stick.setMode(this.duel.running ? 'duel' : this.riding ? 'bus' : this.activeVehicle ? (this.activeVehicle.rotor ? 'heli' : 'car') : this.bag.flying.on ? 'drone' : 'foot');
     stick.mark('home', this.bag.flying.on && this.bag.flying.drone.homing);
     stick.offer('turbo', this.activities.race.running && this.activities.race.boosts);
     stick.offer('fire', Boolean(this.activeVehicle?.tank));
@@ -2152,7 +2367,7 @@ class GtaGajaryGame {
       this.activities.range.choose();
       this.season.cheer();
     }
-    if (this.playerPeds.perch && !this.trains.on) this.followRide(dt);
+    if (this.playerPeds.perch && !this.onRails) this.followRide(dt);
     else this.rideYaw = null;
 
     // Update Player on foot or Vehicle driving
@@ -2215,7 +2430,7 @@ class GtaGajaryGame {
       dt,
       elapsed,
       this.activeVehicle
-        ? this.activities.race.locked ? { throttle: 0, steer: 0, handbrake: true } : { throttle: fwd, steer: clamp(steerInput + this.activities.drinking.drift * Math.min(1, Math.abs(this.activeVehicle.speed) / 6)), handbrake: space }
+        ? this.activities.race.locked ? { throttle: 0, steer: 0, handbrake: true } : { throttle: fwd, steer: clamp(steerInput + this.activities.drinking.drift * Math.min(1, Math.abs(this.activeVehicle.speed) / 6)), handbrake: space, lift: (space || stick.held('up') ? 1 : 0) - (this.keys.has('KeyQ') || stick.held('down') ? 1 : 0) }
         : null,
       { x: playerX, z: playerZ },
       this.wantedLevel,
@@ -2229,9 +2444,14 @@ class GtaGajaryGame {
       }
     );
     if (onFoot) this.runDown(dt);
+    this.useRamp(playerX, playerZ);
+    if (onFoot) this.moveOnBelt(dt);
     this.trains.update(dt, this.playerPeds.state, onFoot && !this.playerPeds.perch && !this.playerPeds.lying);
-    const out = this.riding || this.activeVehicle?.spec.boat || this.playerPeds.arrested !== null || this.knockedOut > 0 ? null : this.world.exitAt(playerX, playerZ);
-    if (out) this.travel(out.link.to, 'road', out.link.km);
+    this.trams.update(dt, this.playerPeds.state, onFoot && !this.playerPeds.perch && !this.playerPeds.lying, fwd);
+    this.cameraYaw += this.raft.update(dt, steerInput, fwd);
+    const out = this.riding || this.onRails || this.activeVehicle?.spec.boat || this.activeVehicle?.rotor || this.playerPeds.arrested !== null || this.knockedOut > 0 ? null : this.world.exitAt(playerX, playerZ, this.world.land ? (this.activeVehicle ?? this.playerPeds.state).y : undefined);
+    if (out) this.travel(out.link.to, 'road', out.link.km, { gate: { x: out.x, z: out.z } });
+    if (this.activeVehicle?.rotor) this.flyOn(this.activeVehicle);
     this.impacts.update(dt);
     this.cannon.update(dt, this.activeVehicle);
 
@@ -2246,7 +2466,7 @@ class GtaGajaryGame {
 
       // Vehicle destroyed check
       if (this.activeVehicle.hp <= 0) {
-        this.hud.showBanner(this.activeVehicle.spec.boat ? tr('ČLN ROZBITÝ!', 'BOAT WRECKED!') : tr('AUTO ZNIČENÉ!', 'CAR WRECKED!'), this.activeVehicle.spec.boat ? tr('Ďalej už len pomaly alebo plávať', 'Slowly from here, or swim') : tr(`${gendered('Vystúpil', 'Vystúpila')} si na poslednú chvíľu — choď do RAJA PNEU!`, 'You got out just in time — go to RAJA PNEU!'), 3000);
+        this.hud.showBanner(this.activeVehicle.spec.boat ? tr('ČLN ROZBITÝ!', 'BOAT WRECKED!') : this.activeVehicle.rotor ? tr('VRTUĽNÍK ZNIČENÝ!', 'HELICOPTER WRECKED!') : tr('AUTO ZNIČENÉ!', 'CAR WRECKED!'), this.activeVehicle.spec.boat ? tr('Ďalej už len pomaly alebo plávať', 'Slowly from here, or swim') : tr(`${gendered('Vystúpil', 'Vystúpila')} si na poslednú chvíľu — choď do RAJA PNEU!`, 'You got out just in time — go to RAJA PNEU!'), 3000);
         this.activeVehicle.hp = 12;
         this.toggleEnterExitVehicle();
       }
@@ -2368,7 +2588,7 @@ class GtaGajaryGame {
     // Collectibles
     for (const c of this.world.collectibles) {
       if (c.collected) continue;
-      if (Math.hypot(c.x - playerX, c.z - playerZ) < 4.2) {
+      if (Math.hypot(c.x - playerX, c.z - playerZ) < 4.2 && !this.aloft) {
         c.collected = true;
         c.mesh.visible = false;
         setSettings({ crowns: this.world.collectibles.filter((q) => q.collected).map((q) => q.id).join(',') });
@@ -2390,9 +2610,10 @@ class GtaGajaryGame {
       this.action = { use, text };
       return touchOn() ? text : `[F] ${text}`;
     };
-    if (this.trains.on) {
-      const off = this.trains.prompt(playerX, playerZ);
-      prompt = off ? offer(off.use, off.text) : `${tr('Smer', 'Towards')} ${this.trains.heading}`;
+    const rolling = this.onRails;
+    if (rolling) {
+      const off = rolling.prompt(playerX, playerZ);
+      prompt = off ? offer(off.use, off.text) : rolling === this.raft ? rolling.heading : `${rolling === this.trams ? tr('Ďalšia zastávka', 'Next stop') + ':' : tr('Smer', 'Towards')} ${rolling.heading}`;
     } else if (this.riding) {
       const next = this.bus.nextStop(this.riding)?.name ?? '', off = offer('exit', tr('Vystúpiť', 'Get off'));
       prompt = this.bus.stoppedAt(this.riding) ? `${off}: ${next}`
@@ -2400,13 +2621,14 @@ class GtaGajaryGame {
         : `${tr('Ďalšia zastávka', 'Next stop')}: ${next} · ${off}`;
     } else if (this.activeVehicle) {
       this.action = { use: 'exit', text: tr('Vystúpiť', 'Get out') };
+      if (this.activeVehicle.rotor) prompt = this.flightSays(this.activeVehicle);
       if (this.activeVehicle.tank) prompt = this.cannon.loading > 0 ? tr('Nabíjam…', 'Loading…') : `${touchOn() ? '' : '[Q] '}${tr('Výstrel do červeného kruhu', 'Fire at the red ring')}`;
     }
     else {
       const coach = this.vehicleSystem.busBeside(playerX, playerZ, 2.6);
       const standing = coach && this.bus.stoppedAt(coach);
-      const wet = this.playerPeds.depth > 0.5, rails = this.trains.prompt(playerX, playerZ);
-      const beside = standing ? null : this.vehicleSystem.findNearestVehicle(playerX, playerZ, wet ? 4 : 5.5), nearCar = wet && !beside?.spec.boat ? null : beside;
+      const wet = this.playerPeds.depth > 0.5, rails = this.trains.prompt(playerX, playerZ) ?? this.trams.prompt(playerX, playerZ) ?? this.raft.prompt(playerX, playerZ);
+      const beside = standing ? null : this.vehicleSystem.findNearestVehicle(playerX, playerZ, wet ? 4 : 5.5, this.playerPeds.state.y), nearCar = wet && !beside?.spec.boat ? null : beside;
       const sleeper = this.playerPeds.sleeper(playerX, playerZ);
       const here = this.match.running || wet ? null : this.activities.prompt(playerX, playerZ, playerYaw, false);
       const last = this.match.running || wet ? null : this.activities.prompt(playerX, playerZ, playerYaw, true);
@@ -2458,7 +2680,7 @@ class GtaGajaryGame {
       }
       else {
         const snow = wet ? null : this.activities.snow.prompt(playerX, playerZ), due = snow ? null : this.bus.arrival(playerX, playerZ);
-        const line = this.trains.board(playerX, playerZ);
+        const line = this.trains.board(playerX, playerZ) ?? this.trams.board(playerX, playerZ);
         if (snow) prompt = offer(snow.use, snow.text);
         else if (line) prompt = line;
         else if (due && due.seconds < 900) {
@@ -2471,7 +2693,7 @@ class GtaGajaryGame {
     // In a fight the fists come first, but the button goes on showing what it does
     if (!this.activeVehicle && !this.riding && !this.match.running && !this.fishing.active && this.playerPeds.underAttack) prompt = `${touchOn() ? '{fist} {kick} ' : `[Q] ${tr('úder', 'punch')} · [L] ${tr('kop', 'kick')} · `}${tr('stoj a kryješ sa — alebo utekaj!', 'stand still to block — or run!')}`;
 
-    for (const sz of this.world.serviceZones) {
+    for (const sz of this.aloft ? [] : this.world.serviceZones) {
       if (Math.hypot(sz.x - playerX, sz.z - playerZ) < sz.radius) {
         prompt = tr(sz.name, sz.en);
         if (this.serviceCooldown <= 0) {
@@ -2509,8 +2731,8 @@ class GtaGajaryGame {
       }
     }
 
-    if (!this.riding && this.world.roadBlocks.some((b) => Math.hypot(b.x - playerX, b.z - playerZ) < 17)) prompt = `${tr('Policajná uzávera — tadiaľto ďalej neprejdeš', 'Police roadblock — this is as far as you can go')}`;
-    const on = this.riding || this.match.running ? undefined : this.world.exits.find((e) => Math.hypot(e.x - playerX, e.z - playerZ) < 22);
+    if (!this.riding && !this.aloft && this.world.roadBlocks.some((b) => Math.hypot(b.x - playerX, b.z - playerZ) < 17)) prompt = `${tr('Policajná uzávera — tadiaľto ďalej neprejdeš', 'Police roadblock — this is as far as you can go')}`;
+    const on = this.riding || this.match.running || this.activeVehicle?.rotor ? undefined : this.world.exits.find((e) => Math.hypot(e.x - playerX, e.z - playerZ) < 22);
     if (on) prompt = `${tr('Cesta pokračuje', 'The road goes on')} ${into(TOWNS[on.link.to])} (${on.link.km} km)`;
     if (this.activities.busy && !this.activeVehicle) {
       prompt = null;
@@ -2572,6 +2794,9 @@ class GtaGajaryGame {
     const going = feastNow(this.dayNight.day, this.dayNight.hour), today = going ?? feastOn(this.dayNight.day);
 
     // Update HUD, Minimap, GPS & Real Street Name
+    // Whoever is in an underground car park is on the map where its ramp is
+    const below = this.world.cellarAt(playerX, playerZ);
+    if (below) [playerX, playerZ] = [below.gate.x, below.gate.z];
     const { lat, lon } = this.world.toLatLon(playerX, playerZ);
     const { street, zone } = this.world.getNearestStreet(playerX, playerZ);
 
@@ -2687,9 +2912,9 @@ class GtaGajaryGame {
       return this.bag.flying.film(this.camera, this.cameraYaw, this.cameraPitch);
     }
 
-    if (this.trains.on) {
+    if (this.onRails) {
       this.playerPeds.hideHead(first);
-      return this.trains.film(this.camera, this.cameraYaw, this.cameraPitch, first);
+      return this.onRails.film(this.camera, this.cameraYaw, this.cameraPitch, first);
     }
 
     const { eye } = this.activities.home;
@@ -2757,8 +2982,9 @@ class GtaGajaryGame {
       pitch = Math.max(pitch, 0.8);
     }
     dist *= this.cameraZoom;
-    const indoors = !v && this.world.roomAt(px, pz) !== null;
-    if (indoors) dist = Math.min(dist, 5);
+    const indoors = this.world.roomAt(px, pz) !== null && (!v || this.world.cellarAt(px, pz) !== null);
+    if (indoors) dist = Math.min(dist, v ? 6.5 : 5);
+    if (indoors && v) pitch = Math.min(pitch, 0.16);
 
     // Orbit round a point at shoulder height (above the roof line for cars)
     const ty = Math.max(0.95, py + (v ? (bike ? 1.35 : 0.5 + v.spec.height * 0.75) : 1.55));
@@ -2775,21 +3001,22 @@ class GtaGajaryGame {
       if (indoors) {
         // Rooms: stop at walls, ceilings and the rows of the stand, but look out through open doors
         const room = this.world.roomAt(cx, cz);
-        if (y < this.world.floorHeight(cx, cz) + 0.3 || (room && y > room.top - 0.25) || this.world.resolveCircleCollision(cx, cz, 0.22, y > 0.7 ? Math.max(y, 2.2) : y).hit) {
+        if (y < this.world.floorHeight(cx, cz, py) + 0.3 || y > this.world.under(cx, cz, py) - 0.2 || (room && y > room.top - 0.25) || this.world.resolveCircleCollision(cx, cz, 0.22, y > 0.7 ? Math.max(y, 2.2) : y).hit) {
           free = Math.max(0.5, s - 0.3);
           break;
         }
         if (room) continue;
       }
       const b = this.world.index.buildingAt(cx, cz, 0.3);
-      if (y < this.world.hill(cx, cz) + 0.35 || (b && y < b.h + (b.roof === 'flat' ? 0.6 : 2.2))) {
+      const over = this.world.decks.ceiling(cx, cz, py);
+      if (y < this.world.hill(cx, cz, py) + 0.35 || (y > over - 0.35 && y < over + 1.2) || (b && y < b.h + (b.roof === 'flat' ? 0.6 : 2.2))) {
         free = Math.max(0.6, s - 0.35);
         break;
       }
     }
     // Close in at once so walls never cut the view, ease back out
     this.camDist = free < this.camDist ? free : this.camDist + (free - this.camDist) * Math.min(1, dt * 5);
-    this.camera.position.set(px + dx * this.camDist, Math.max(this.world.hill(px + dx * this.camDist, pz + dz * this.camDist) + 0.35, ty + dy * this.camDist), pz + dz * this.camDist);
+    this.camera.position.set(px + dx * this.camDist, Math.max(this.world.hill(px + dx * this.camDist, pz + dz * this.camDist, py) + 0.35, ty + dy * this.camDist), pz + dz * this.camDist);
     this.camera.lookAt(px, ty, pz);
   }
 

@@ -1,7 +1,7 @@
 /** What the button for "use" does at the moment, and what the others change to. */
 export type Icon =
-  | 'board' | 'rollers' | 'drone' | 'bag' | 'photo' | 'dart' | 'pizza' | 'bin' | 'target' | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'train' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'longPass' | 'tackle' | 'party' | 'dog' | 'wake'
-  | 'weeds' | 'spray' | 'heart' | 'candle' | 'torch' | 'snowman' | 'scissors' | 'ambulance' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag' | 'dance' | 'talk' | 'basket' | 'enter' | 'key' | 'tv' | 'skate' | 'puck' | 'cards' | 'chess' | 'duel' | 'pig' | 'pot' | 'hose' | 'flower' | 'ring' | 'vote' | 'water' |
+  | 'castle' | 'eye' | 'board' | 'rollers' | 'drone' | 'bag' | 'photo' | 'dart' | 'pizza' | 'bin' | 'target' | 'hand' | 'car' | 'motorbike' | 'bicycle' | 'scooter' | 'bus' | 'train' | 'tractor' | 'exit' | 'rod' | 'hook' | 'reel' | 'gate' | 'bell' | 'beer' | 'ride' | 'ball' | 'pass' | 'longPass' | 'tackle' | 'party' | 'dog' | 'wake'
+  | 'weeds' | 'spray' | 'heart' | 'candle' | 'torch' | 'snowman' | 'scissors' | 'ambulance' | 'egg' | 'maypole' | 'tear' | 'muscle' | 'climb' | 'whip' | 'coaster' | 'tank' | 'helicopter' | 'shell' | 'pumpkin' | 'sweet' | 'rocket' | 'boat' | 'flag' | 'dance' | 'talk' | 'basket' | 'enter' | 'key' | 'tv' | 'skate' | 'puck' | 'cards' | 'chess' | 'duel' | 'pig' | 'pot' | 'hose' | 'flower' | 'ring' | 'vote' | 'water' |
   'fist' | 'kick' | 'turbo' | 'radio' | 'bass' | 'church' | 'school' | 'house' | 'office' | 'tree' | 'grave' | 'wrench' | 'swim' | 'map' | 'calendar' | 'gear' | 'bug' | 'ruler' | 'compare' | 'pin' | 'satellite' | 'pencil' | 'sun' | 'cloud' | 'rain' | 'snow' | 'moon' | 'dusk' | 'update' | 'people' | 'news' | 'gamepad' | 'trophy' | 'done' | 'todo' | 'jump' | 'less' | 'more' | 'wine' | 'play' | 'pause' | 'back' | 'next' | 'move' | 'close' | 'route' | 'search' | 'ahead' | 'left' | 'right' | 'turn' | 'alone' | 'lock' | 'trash' | 'here';
 
 /**
@@ -9,6 +9,8 @@ export type Icon =
  * with the keyboard. Kept side by side so that button and hint always show the same thing.
  */
 export const ICONS: Record<Icon, string> = {
+  castle: '<path d="M5 9h14v11H5zM3.5 20V6l1.7-2.5L7 6v3M17 9V6l1.8-2.5L20.5 6v14M10 20v-4a2 2 0 0 1 4 0v4M9 12.5h.01M15 12.5h.01"/>',
+  eye: '<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/>',
   candle: '<path d="M8 11h8v10H8zM12 11V8.5M12 8.5c-1.7 0-2.4-1.4-1.6-2.8L12 3l1.6 2.7c.8 1.4.1 2.8-1.6 2.8zM6 21h12"/>',
   weeds: '<path d="M4 3l10.5 13.5M2.5 5.5l3-4M7 10l4-2.5M14.5 16.5a3 3 0 1 0 1 .5M12 21h9M18 21c0-3 .6-5.5 2-8M20.5 21c0-2 .4-4 1.5-6"/>',
   spray: '<path d="M7 10h8v11H7zM8.5 10V7h5v3M10 7V4.5h2.5V7M7 14h8M16 5h.01M19 3.5h.01M19 6.5h.01M21.5 5h.01"/>',
@@ -69,6 +71,7 @@ export const ICONS: Record<Icon, string> = {
   muscle: '<path d="M4 19c0-6 1-11 3-15l4 1-.5 3-2-.5V12c2-2 5-2.5 7-1 3 .5 5 3 5 5.5 0 3-3 4-6 4-4 0-7-.5-10.5-1.5z"/>',
   whip: '<path d="M4 21 10 13M10 13c1-4 4-7 9-9M10 13c4-1 7-4 9-9M12 9.5l2.5 2M15 6.5l2 2M19 4l2-1M19 4l1 2.5"/>',
   coaster: '<path d="M2 19c3 0 3-12 7-12s3 9 7 9 3-6 6-6M5 21v-6M9 21V7M13 21v-7M18 21v-5M22 21V10"/><path d="M7 4.5h4"/>',
+  helicopter: '<path d="M3 5h15M10.5 5v3M4 13c0-3 3-5 6.5-5 4 0 5 2.5 5.5 4l6-1v3l-7 1c-.6 1.6-2 2-4 2H8c-2.500 0-4-1.500-4-4zM10 8v4.500H4.200M5 20h11M8 17v3M13 17v3M21 8v6"/>',
   tank: '<path d="M5 14h14l2 2.5L19 20H5l-2-3.5zM7 14v-4h8v4M15 11.5h7M9 10V8h3v2"/><path d="M7.5 17h.01M12 17h.01M16.5 17h.01"/>',
   shell: '<path d="M4 16 13 7c2-2 5-2.5 7-2.5 0 2-.5 5-2.5 7l-9 9zM7.5 12.5l4.5 4.5M3 21l2.5-2.5"/>',
   pumpkin: '<path d="M12 7c-3-2-8-.5-8 5.5S8 20.5 12 19.5c4 1 8-1 8-7S15 5 12 7zM12 7c0-2 .5-3 2-4M7.5 12h2.5l-1.2-2zM14 12h2.5l-1.2-2zM8 15.5l1.5 1 1.5-1 1 1 1-1 1.5 1 1.5-1"/>',

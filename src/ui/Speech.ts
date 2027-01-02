@@ -7,10 +7,10 @@ export class SpeechBubbles {
   private readonly pool: HTMLElement[] = [];
   private readonly at = new THREE.Vector3();
 
-  public update(list: Speech[], camera: THREE.Camera): void {
+  public update(list: Speech[], camera: THREE.Camera, land: { at(x: number, z: number): number } | null = null): void {
     let n = 0;
     for (const s of list) {
-      this.at.set(s.x, s.y, s.z).project(camera);
+      this.at.set(s.x, s.y + (land?.at(s.x, s.z) ?? 0), s.z).project(camera);
       if (this.at.z > 1 || Math.abs(this.at.x) > 1.05 || Math.abs(this.at.y) > 1.05) continue;
       const e = (this.pool[n] ??= this.root.appendChild(document.createElement('div')));
       n++;

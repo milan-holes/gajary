@@ -14,6 +14,23 @@ import { buildVenues, type BarPlan, type BarberPlan, type HomePlan } from './Ven
 type Pt = [number, number];
 
 /** Raised floor: a rectangle whose height goes from its front (+Z) edge to its back, in steps if wanted. */
+/**
+ * An underground car park. Everything in the game is reckoned on one plain, so it does not lie under the building but far outside the map; a ramp at the street and one inside belong together, and
+ * the picture is dark for the moment in between.
+ */
+export interface Cellar {
+  id: string;
+  sk: string;
+  en: string;
+  pts: [number, number][];
+  /** The ramp at the street: the middle of its mouth, `yaw` looks out of it. */
+  gate: { x: number; z: number; yaw: number };
+  /** The same at the lower end of the ramp; `yaw` looks into the car park. */
+  foot: { x: number; z: number; yaw: number };
+  /** Places for cars. */
+  stalls: { x: number; z: number; yaw: number }[];
+}
+
 export interface Platform {
   x: number;
   z: number;
@@ -23,7 +40,12 @@ export interface Platform {
   y0: number;
   y1: number;
   steps?: number;
+  /** A storey over another one, or a moving staircase: it only carries whoever is already about as high. */
+  deck?: boolean;
 }
+
+/** A moving staircase: whoever stands on it is carried along `yaw` by `pace` metres a second. */
+export interface Belt { x: number; z: number; yaw: number; hw: number; hd: number; pace: number }
 
 export interface Room {
   id: string;
@@ -195,11 +217,11 @@ export function block(g: Place, addWall: AddWall, w: number, h: number, d: numbe
  * photographs where those show them. What is known from inside: the hall has a stage where balls are held, a kitchen
  * renovated in grey tiles and steel, and the village library; how they lie inside the walls is a reconstruction.
  */
-export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x: number; y: number; z: number }[], places?: TownPlaces): { venues: VenuePlan[]; kits: { kit: Kit; near: boolean }[]; rooms: Room[]; platforms: Platform[]; pub: PubPlan | null; doors: Door[]; shops: ShopPlan[]; bars: BarPlan[]; home: HomePlan | null; flat: HomePlan | null; barber: BarberPlan | null; signs: THREE.Group } {
+export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x: number; y: number; z: number }[], places?: TownPlaces, deck: (x: number, z: number) => number = () => 0): {cellars: Cellar[]; belts: Belt[]; venues: VenuePlan[]; kits: { kit: Kit; near: boolean }[]; rooms: Room[]; platforms: Platform[]; pub: PubPlan | null; doors: Door[]; shops: ShopPlan[]; bars: BarPlan[]; home: HomePlan | null; flat: HomePlan | null; barber: BarberPlan | null; signs: THREE.Group } {
   doors = [];
   const signs = new THREE.Group();
   const out = new Kit(), inn = new Kit(true);
-  const rooms: Room[] = [], platforms: Platform[] = [];
+  const rooms: Room[] = [], platforms: Platform[] = [], cellars: Cellar[] = [], belts: Belt[] = [];
   const outline = (id: number): Pt[] | null => map.buildings.find((b) => b.id === id)?.pts ?? null;
 
   const hall = outline(ENTERABLE.hall);
@@ -235,8 +257,8 @@ export function buildInteriors(map: GajaryMapData, addWall: AddWall, lamps: { x:
     doors.push(church.door);
   }
   const bars = venues.bars, own: VenuePlan[] = [];
-  places?.build({ map, out, inn, addWall, signs, platforms, lamps, rooms, shops, bars, venues: own });
-  return { venues: own, kits: [{ kit: out, near: false }, { kit: inn, near: true }], rooms, platforms, pub: plan, doors, shops, bars, home: venues.home, flat: flat?.plan ?? null, barber: venues.barber, signs };
+  places?.build({ map, out, inn, addWall, signs, platforms, lamps, rooms, shops, bars, venues: own, deck, cellars, belts });
+  return { cellars, belts, venues: own, kits: [{ kit: out, near: false }, { kit: inn, near: true }], rooms, platforms, pub: plan, doors, shops, bars, home: venues.home, flat: flat?.plan ?? null, barber: venues.barber, signs };
 }
 
 /** Spoločenský dom, Skuteckého 59. Local frame: X from the west gable eastwards, Z from the north side southwards. */

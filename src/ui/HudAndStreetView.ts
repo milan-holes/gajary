@@ -16,7 +16,7 @@ import { getEnvGoogleMapsApiKey, getGoogleMapsApiKey, setStoredGoogleMapsApiKey 
 
 /** Map pixels per metre on the radar, before the sharpness of the screen. */
 const RADAR = 0.56;
-const CLAY = '#a2622f';
+const CLAY = '#a2622f', TRAM = '#d8574c';
 
 export interface HudCallbacks {
   onStartMission: () => void;
@@ -511,6 +511,12 @@ export class HudAndStreetView {
       ctx.strokeStyle = /primary|secondary|tertiary/.test(r.type) ? '#e4e2da' : r.drivable ? '#9b9c98' : '#5f6261';
       ctx.lineWidth = Math.max(r.drivable ? 1.4 : 0.8, r.width * s);
       line(r.pts);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = TRAM;
+    ctx.lineWidth = 1;
+    for (const t of this.mapData.trams?.tracks ?? []) {
+      line(t);
       ctx.stroke();
     }
     ctx.strokeStyle = CLAY;

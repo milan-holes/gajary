@@ -2,7 +2,7 @@
 title: "Drivers, tractors and fire engine"
 type: architecture
 summary: "People at the wheel, how they lose their temper with somebody in the road, people run over by a running player, the Zetor and New Holland tractors, and the fire engine."
-updated: 2026-12-30
+updated: 2027-01-02
 tracks: [src/entities/Drivers.ts, src/entities/FarmTractor.ts, src/entities/FireEngine.ts]
 ---
 

@@ -70,10 +70,10 @@ export class Skating {
       return false;
     }
     this.rider = new Rider(gear, {
-      floor: (x, z) => w.floorHeight(x, z),
-      rough: (x, z) => !w.onDeck(x, z) && w.pavingHeight(x, z) <= 0.055 && !w.index.nearestRoad(x, z, 9, () => true, 0),
+      floor: (x, z) => w.floorHeight(x, z, state.y),
+      rough: (x, z) => !w.onDeck(x, z, state.y) && w.pavingHeight(x, z, state.y) <= 0.055 && !w.index.nearestRoad(x, z, 9, () => true, 0),
       walls: (x, z, y) => {
-        const to = w.resolveCircleCollision(x, z, 0.32, Math.max(0, y)), car = y < 1.2 ? this.peds.solid?.(to.x, to.z, 0.36) : null;
+        const to = w.resolveCircleCollision(x, z, 0.32, Math.max(0, y)), car = y < 1.2 ? this.peds.solid?.(to.x, to.z, 0.36, y) : null;
         return car ? { ...to, x: car.x, z: car.z, hit: true, nx: car.nx, nz: car.nz } : to;
       },
       edge: (x, z, y, but) => w.edgeAt(x, z, y, but),
@@ -130,7 +130,7 @@ export class Skating {
     const { state } = this.peds;
     // Somebody has put the player elsewhere
     if (Math.hypot(state.x - r.x, state.z - r.z) > 1) r.place(state.x, state.z, state.yaw);
-    if (this.world.lakes.depth(r.x, r.z) > 0.15 || this.world.roomAt(r.x, r.z)) {
+    if ((r.y < 1 && this.world.lakes.depth(r.x, r.z) > 0.15) || this.world.roomAt(r.x, r.z)) {
       this.putAway();
       return false;
     }

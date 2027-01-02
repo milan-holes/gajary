@@ -48,10 +48,10 @@ export class Bars {
     this.saying = 4;
   }
 
-  public update(dt: number, me: { x: number; z: number }): void {
+  public update(dt: number, me: { x: number; z: number; y?: number }): void {
     this.time += dt;
     this.saying -= dt;
-    const room = this.world.roomAt(me.x, me.z)?.id, now = this.world.bars.find((b) => b.id === room) ?? null;
+    const room = this.world.roomAt(me.x, me.z)?.id, now = this.world.bars.find((b) => b.id === room && Math.abs(b.keeper.y - (me.y ?? b.keeper.y)) < 2) ?? null;
     if (now !== this.inside) {
       this.inside = now;
       if (now) this.say(now.hello ? tr(...now.hello) : now.id === 'kino' ? tr('Dobrý deň! Dáte si pizzu?', 'Good day! Would you like a pizza?') : tr('Vitaj! Čo to bude?', 'Welcome! What will it be?'));

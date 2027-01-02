@@ -1,0 +1,295 @@
+{
+ "name": "Bratislava – Nové Mesto",
+ "bounds": [
+  15400,
+  31500,
+  17600,
+  34600
+ ],
+ "lines": [
+  {
+   "no": "50",
+   "from": "koliba",
+   "to": "ruzinov",
+   "boards": [
+    "Dulovo námestie",
+    "Kukučínova"
+   ],
+   "out": [
+    [
+     15395,
+     32806
+    ],
+    [
+     15508,
+     32839
+    ],
+    [
+     15842,
+     33049
+    ],
+    [
+     16393,
+     32891
+    ],
+    [
+     16696,
+     33427
+    ],
+    [
+     16771,
+     33647
+    ],
+    [
+     16993,
+     33737
+    ],
+    [
+     17290,
+     33870
+    ],
+    [
+     17568,
+     34115
+    ],
+    [
+     17462,
+     34416
+    ],
+    [
+     17078,
+     34458
+    ],
+    [
+     16743,
+     34494
+    ],
+    [
+     16145,
+     34579
+    ],
+    [
+     16011,
+     34601
+    ]
+   ],
+   "back": [
+    [
+     16121,
+     34640
+    ],
+    [
+     16824,
+     34524
+    ],
+    [
+     17126,
+     34491
+    ],
+    [
+     17513,
+     34447
+    ],
+    [
+     17593,
+     34218
+    ],
+    [
+     17096,
+     33802
+    ],
+    [
+     16771,
+     33647
+    ],
+    [
+     16436,
+     32897
+    ],
+    [
+     15822,
+     33053
+    ],
+    [
+     15400,
+     32800
+    ]
+   ]
+  },
+  {
+   "no": "61",
+   "from": "stare-mesto",
+   "to": "trnavka",
+   "boards": [
+    "Letisko",
+    "Hlavná stanica"
+   ],
+   "out": [
+    [
+     15420,
+     34318
+    ],
+    [
+     15688,
+     34197
+    ],
+    [
+     16068,
+     33963
+    ],
+    [
+     16342,
+     33798
+    ],
+    [
+     16607,
+     33636
+    ],
+    [
+     17117,
+     33577
+    ],
+    [
+     17471,
+     33592
+    ],
+    [
+     17640,
+     33597
+    ]
+   ],
+   "back": [
+    [
+     17640,
+     33588
+    ],
+    [
+     17382,
+     33575
+    ],
+    [
+     17082,
+     33565
+    ],
+    [
+     16637,
+     33572
+    ],
+    [
+     16316,
+     33774
+    ],
+    [
+     16043,
+     33938
+    ],
+    [
+     15538,
+     34258
+    ],
+    [
+     15420,
+     34293
+    ]
+   ]
+  }
+ ],
+ "keep": [
+  22723269
+ ],
+ "unnamed": [
+  "459fffaa56",
+  "bad2ffd500",
+  "9030239079",
+  "1c3b9dcfbf"
+ ],
+ "unfenced": [
+  [
+   15705,
+   33771,
+   100
+  ],
+  [
+   15586,
+   34166,
+   25
+  ]
+ ],
+ "notPlaces": [
+  "Тель-Авиа",
+  "KBT Piešťany, s.r.o.",
+  "Bratislava Avion Shopping Park",
+  "Svet Skríň",
+  "Filipko Hračkárstvo",
+  "Aluman",
+  "Lekáreň v Tesco"
+ ],
+ "plain": [],
+ "beyond": [
+  "koliba",
+  "ruzinov",
+  "stare-mesto",
+  "trnavka"
+ ],
+ "district": "Bratislava",
+ "sure": 0.85,
+ "steps": true,
+ "modelled": {
+  "9000016330583": {
+   "at": [
+    15708,
+    33765
+   ],
+   "r": 130,
+   "floors": 9
+  }
+ },
+ "buildings": {
+  "22723269": {
+   "h": 25.3
+  }
+ },
+ "blocks": true,
+ "looks": {
+  "25245523": {"facade": "glass", "wall": "#8ea3a0", "pano": "LFhEZENVy2D_Y48w6DPpqQ"},
+  "277023733": {"facade": "bands", "wall": "#dfe7ec", "pano": "kx7xBaU_QGJE_TtKBZaEBQ"},
+  "8034326": {"facade": "bands", "wall": "#eef0f1", "pano": "h-hw_2StJt8cYqMvGuCzCA", "storeys": 3},
+  "31966420": {"wall": "#ece2b6", "pano": "ZqbR5SKFpJZZBH8Cmsk9EQ"},
+  "1337479095": {"wall": "#f0eee6", "accent": 0, "pano": "d7kNc1Jve2dqcb4POnxwpA"},
+  "495968746": {"wall": "#e9eceb", "accent": 7, "pano": "-nZiSgaT4wV7WZExGh9oJw"},
+  "272052282": {"wall": "#bcbebf", "pano": "sdZ4wkokmhktVk69YhjE1Q"},
+  "22751861": {"facade": "bands", "wall": "#eedccf", "storeys": 3, "pano": "XW2yAnKF-6whTQ2dEJzFIg"},
+  "1160541511": {"facade": "glass", "wall": "#a9c4dc", "pano": "hVo0uNMtRTsGI6HI42_t5Q"},
+  "60802032": {"wall": "#eeece6", "pano": "en0r2ec5jHCUGW-wr7eUBg"},
+  "187001022": {"facade": "bands", "wall": "#cfd3d5", "storeys": 3, "pano": "KU8hs3ibMYUONsEhFSXuHA"},
+  "229676250": {"facade": "glass", "wall": "#93b6dc", "pano": "2bjEvF42HJwBULPCklI-lA"},
+  "24997119": {"facade": "grid", "wall": "#cf9a92", "pano": "FAclRWpMPb4oNXMYIAXt6Q", "ends": 1},
+  "25245519": {"wall": "#e6e6e4", "accent": 6, "pano": "K5jJXHrAXiPJMd1IQrZ6zg"},
+  "477267253": {"facade": "grid", "wall": "#eef0ef", "pano": "K-NQwcJerLF2n328nVIWQg"},
+  "878859004": {"wall": "#efe7d5", "accent": 0, "pano": "QtMHt8F6kkBx7LPoUNmkHQ"},
+  "509286646": {"facade": "bands", "wall": "#ced1d3", "pano": "kfpzasYTrW0YmOYTST6uPA"},
+  "8000000797": {"facade": "bands", "wall": "#dfe7ec", "pano": "qBOHMF-sEhEbNMLaeykxmA"},
+  "9000016330583": {"facade": "bands", "wall": "#f0f1ef", "pano": "Q2StmzpjJl8DuuTdgChl0w"},
+  "1377618466": {"facade": "grid", "wall": "#dfe5ea", "pano": "3R3wlRT20EwoNIekRZwl0w"},
+  "1463405285": {"wall": "#d6d7d6", "accent": 0, "pano": "6bXkyPqydcGMwC42F1epAQ"},
+  "60898241": {"facade": "bands", "wall": "#f1f2f2", "pano": "I77uYxjpk0EfuGbUWk-W8Q"},
+  "60897093": {"facade": "bands", "wall": "#d8d9d6", "storeys": 5, "pano": "BIuezq7hdvyYS4jD1O-mgg"},
+  "225624035": {"facade": "wideWhite", "wall": "#b3aa9b", "pano": "BA6z35QRtmB4RT8p9FQWLg"},
+  "157313273": {"wall": "#efe4c2", "accent": 0, "ends": 0, "pano": "FZupeYhFi4oMeTLLKI18OQ"},
+  "60894640": {"wall": "#c9c5c4", "pano": "pGYF6TEovH9fFzOH3SYukQ"},
+  "8000000919": {"facade": "grid", "wall": "#b3b1ad", "storeys": 1, "pano": "1NZFF2PH4OuYALgkMDX4YQ"},
+  "69041695": {"facade": "loggia", "wall": "#eadbd6", "accent": 6, "storeys": 5, "pano": "SR6GJ0at3KkUA7CEXv8S-g"},
+  "158600748": {"wall": "#cfd1d3", "accent": 0, "pano": "NR_IyfLVoijnNAVZ1wtFig"},
+  "60802400": {"wall": "#efe6e2", "pano": "a3Ib1jo-4yH4Iu6iP2OzIA"},
+  "638862554": {"wall": "#f3f1ea", "pano": "YSVQ_3S8A1sROadltKKliw"},
+  "25245520": {"wall": "#eceeee", "accent": 6, "pano": "yQ5REIhs-bepH4VEnWzdyg"},
+  "61398453": {"wall": "#e2e5e6", "accent": 0, "pano": "Jf6WMzQk3jhz9kOLAkXpCw"},
+  "167402119": {"wall": "#eeede9", "pano": "DOuQvJ9t9EEEcnUuTRqseg"},
+  "8000000028": {"wall": "#f1efeb", "accent": 6, "pano": "j_QDOr8LwVuZfSz44w2ncw"},
+  "24997118": {"facade": "grid", "wall": "#cf9a92", "pano": "FAclRWpMPb4oNXMYIAXt6Q", "ends": 1},
+  "8000000800": {"facade": "bands", "wall": "#dfe7ec", "pano": "qBOHMF-sEhEbNMLaeykxmA"},
+  "8000000796": {"facade": "bands", "wall": "#dfe7ec", "pano": "qBOHMF-sEhEbNMLaeykxmA"},
+  "25245521": {"wall": "#eceeee", "accent": 6, "pano": "yQ5REIhs-bepH4VEnWzdyg"},
+  "272052283": {"facade": "grid", "wall": "#e4d8c8", "pano": "sdZ4wkokmhktVk69YhjE1Q"}
+ }
+}

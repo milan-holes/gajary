@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import type { MapBounds, MapMeta } from '../types';
+import { groundTiles } from './GroundTiles';
 import { weathered } from './Weather';
 import { settings } from '../settings';
+import type { Land } from './Land';
 
 function lonToTileX(lon: number, z: number): number {
   return Math.floor(((lon + 180) / 360) * Math.pow(2, z));
@@ -44,7 +46,9 @@ function send(upload: () => void): void {
 }
 
 interface ActiveBlock {
-  mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial>;
+  mesh: THREE.Group;
+  mat: THREE.Material;
+  shapes: THREE.BufferGeometry[];
   tex: THREE.CanvasTexture;
   canvas: HTMLCanvasElement;
   imgs: HTMLImageElement[];
@@ -78,7 +82,7 @@ export class SatelliteGround {
   private slots: BlockSlot[] = [];
   private last = { x: Infinity, z: Infinity, loadR: 0 };
 
-  constructor(private readonly meta: MapMeta) {
+  constructor(private readonly meta: MapMeta, private readonly land: Land | null = null) {
     this.group.name = 'SatelliteGround';
     this.loadAll();
     // Played without the internet: fetch the photograph as soon as there is a connection
@@ -95,8 +99,8 @@ export class SatelliteGround {
     active.imgs.length = 0;
     active.canvas.width = active.canvas.height = 1;
     active.tex.dispose();
-    active.mesh.material.dispose();
-    active.mesh.geometry.dispose();
+    active.mat.dispose();
+    for (const g of active.shapes) g.dispose();
     this.group.remove(active.mesh);
   }
 
@@ -211,13 +215,21 @@ export class SatelliteGround {
       );
     };
     mat.customProgramCacheKey = () => 'sat-rgb565';
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), mat);
-    mesh.rotation.x = -Math.PI / 2;
-    mesh.position.set((x0 + x1) / 2, height, (z0 + z1) / 2);
-    mesh.receiveShadow = true;
+    if (this.land) mat.defines = { ...mat.defines, BARE_GROUND: '' };
+    const shapes = this.land ? groundTiles(this.land.sheet(x0, x1, z0, z1), 'y', this.land.top) : [new THREE.PlaneGeometry(x1 - x0, z1 - z0)], mesh = new THREE.Group();
+    for (const g of shapes) {
+      const m = new THREE.Mesh(g, mat);
+      m.receiveShadow = true;
+      mesh.add(m);
+    }
+    if (this.land) mesh.position.y = height;
+    else {
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set((x0 + x1) / 2, height, (z0 + z1) / 2);
+    }
     this.group.add(mesh);
 
-    const active: ActiveBlock = { mesh, tex, canvas, imgs: [], timer: 0, disposed: false };
+    const active: ActiveBlock = { mesh, mat, shapes, tex, canvas, imgs: [], timer: 0, disposed: false };
 
     // Show tiles as they come in, batching uploads; a tile that fails just stays meadow-coloured,
     // and a block without any gives way to the drawn ground beneath.

@@ -6,6 +6,18 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 
 ### New
 
+- Bratislava is in the game. The first two boroughs are Staré Mesto with the castle, St Martin's Cathedral, Michael's Gate, the Blue Church, Slavín and Čumil, and Petržalka with its blocks of flats, the Draždiak lakes and the UFO viewpoint. Each has a map of its own, so the game loads quickly.
+- Take the train from Malacky to Bratislava and get off at the main station. Petržalka is across the bridges or on bus 93, Marianka is reached by car.
+- Three more parts of Bratislava: Záhorská Bystrica, Lamač with Dúbravka, and Karlova Ves. From Marianka you can now drive through them all the way to Staré Mesto, or take bus 37.
+- Be an extra in an endless serial, finish the war of 1866 by the chapel of St Rosalia, have a staring contest with a chimpanzee in the zoo, study for an exam in Klub 39 and forecast the weather on television.
+- At Bratislava-Lamač station you can board trains to Malacky and to the main station.
+- A new list of places: F2, or the Cities and villages button on the big map, takes you straight to any village, town or borough.
+- Staré Mesto has its real hills: it is a climb to the castle and to Slavín.
+- Stupava and Marianka have their real hills, and vines grow in rows at Koliba, Devín, Stupava and Staré Mesto, the way the aerial photo shows them.
+- You can drive and walk through the archways, gateways and under the canopies of Bratislava, Malacky and Stupava: streets no longer end at the wall of a house.
+- Two new places: the town of Stupava and the pilgrimage village of Marianka, with streets, houses and heights as in reality. Get there from Malacky by road or on bus 299, and between the two on bus 216.
+- In Stupava you can tread cabbage at the Cabbage Days, throw jugs in the Ferdiš Kostka museum, take seven-metre throws in the sports hall, shop at Billa, eat sauerkraut soup in the pub, feed the ducks in the château park and visit St Stephen's church.
+- Marianka has its basilica, the Holy Well to fill a bottle at, the Way of the Cross with fourteen stations, the Lourdes grotto with its candles, slate to split, the Pútnický mlyn inn and the U zeleného stromu pub.
 - The Gajary shooting range stands by the wood outside the village: choose one of five guns and shoot at targets at 25, 50 and 100 metres.
 - Directions to a real address: tap the map or find a street and number, and a pink line leads you there and says where to turn.
 - In the settings you can switch on noting what differs from reality: point at the place, add details and pictures, and make a GitHub issue of it.
@@ -131,9 +143,37 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - In Kostolište you can milk a cow at Jakos, eat at Pizzeria Žaba and enter St Martin's church
 - In Jakubov the primary school with its gym and the church of St Philip and St James are open
 - You can play football at the grounds of Malacky, Kostolište and Jakubov too, with stands and clubhouses
+- Bratislava has two new maps, Nové Mesto and Koliba: the National Football Stadium where you can play, an ice arena open all year, Kuchajda lake, Polus, the TV tower on Kamzík, the chairlift to Železná studnička and the Slamená búda inn. Get there by road, by train, on buses 44 and 50 or from the list of places.
+- Bratislava has two new maps, Ružinov and Trnávka: the Miletičova market with its langoš, the Vladimír Dzurilla ice arena open all year, the Delfín pool, the Komín brewery, Prievoz and the Winter Harbour, and a little further the airport, an IKEA that is hard to leave, the K2 climbing wall and the lake Zlaté piesky with its slides. Get there by road, on buses 50 and 61 or from the list of places.
+- New borough Devín: the castle on its rock built from laser measurements, the Maiden Tower, an exhibition, currant wine, the lookout tower on Devínska Kobyla and the confluence of the Morava and the Danube.
+- New borough Devínska Nová Ves: a station with trains to Malacky and the main station, the Freedom cycle bridge, Sandberg with its shark teeth, the Croatian museum, two pubs and the car works. Line 29 runs by way of Devín.
+- New borough Rača: vineyards in rows that run as they really do, the vintage feast in the amphitheatre, the brewery U Ábela, a restaurant called Hell, the German culture house and the railway museum with its turntable and steam engines. Trains run from Rača to the main station.
+- New borough Vajnory: the folk house with its open hearth and painted ornament, goose with lokše, trampolines at Hangair, kites on the old airfield and a brass band under the lime trees.
+- Bratislava has two more boroughs: Vrakuňa with its forest park, lookout tower, hanging bridge and the weir on the Little Danube, and Podunajské Biskupice with the Museum of Trade, its brewery and a goulash contest on Trinity Square.
+- The train to Dunajská Streda runs from Nové Mesto through Vrakuňa to Podunajské Biskupice, and bus 67 goes from Trnávka all the way to Ovčiarska.
+- Bratislava is complete. The last three boroughs are Jarovce, Rusovce and Čunovo: a manor under scaffolding, Roman Gerulata, houseboats on the Danube, the dam, the gallery Danubiana and the wild water centre.
+- Put on a Krampus fur in Jarovce, dance in the circle in the SĽUK hall in Rusovce, ride the rapids on a raft, try the dirt track, play paintball and stir the fish soup at the feast of Čunovo.
+- A train runs from Petržalka to Rusovce, and buses 90 and 91 go all the way to Čunovo and the Danubiana.
+- Trams run in Bratislava. Lines 1, 3, 4 and 9 follow their real tracks and call at their stops, and there is the tunnel under the castle as well. Get on at the back for a euro, or throw the driver out at the front door and drive it yourself. Without a ticket, mind the inspector.
+- You steer the raft in Čunovo yourself now: go through the gates, paddle, hold back and keep off the boulders, or your crew ends up in the water.
+- More trains: from Petržalka over the Danube to Nové Mesto and back, from the main station to Nové Mesto, and from Vinohrady to Vajnory.
+- Motorways, streets, trams and footbridges pass over each other at last: in Bratislava and Malacky you can go over a bridge or under it, by car, bus, tram or on foot. From the SNP bridge you look down on the Danube, and a boat passes beneath.
+- Bratislava looks more like itself: office towers are made of glass, prefabricated blocks have loggias, old houses the right number of floors, the main station is a low hall and the Leberfinger inn has one floor under a red roof.
+- Parked cars line the streets of Bratislava: they stand at the kerb and can be taken, dented and repaired.
+- Shops on the ground floor have windows and doors to the street.
+- Go inside Eurovea, Nivy Station, Aupark, Galéria Petržalka, VIVO!, Bory Mall and Avion: two floors of shops, escalators, groceries and food.
+- There are underground car parks below the shopping centres: take the ramp by car, or the lift.
+- You can steal a helicopter at the airport, and fly it on into the next part of Bratislava.
+- Stupava has its Calvary chapel, and the statues and the grotto below the church of St Sebastian.
 
 ### Fixed and improved
 
+- Windows, balconies and doors of some houses in Devínska Nová Ves and Záhorská Bystrica are measured from photographs: they are where they really are and as large as they really are. Elsewhere windows are no longer stretched wide.
+- The Church of the Holy Spirit, St Margaret's, the culture house and the ice rink in Lamač and Dúbravka are built anew after views from several sides.
+- Devínska Nová Ves and Záhorská Bystrica look like the real ones: the parish church with its wall, the fire station with red doors, the round bank, rows of garages, new houses with flat roofs, and fences and walls where they really stand.
+- In the new towns and boroughs trees no longer grow in the middle of the road or through roofs, and hilly places are drawn with half the triangles, so the game runs more smoothly.
+- You can now walk out of the courtyard of the Franciscan monastery in Malacky, and treetops no longer grow into shops and halls.
+- On Halloween pumpkins glow and doors give sweets all over the village again, not only where the feast began.
 - Key buildings in Malacky now match Google Street View: Billa (grey hall with red entrance canopy), Lidl (modern grey fascia with corner logo), Malina sports hall (white fluted hall and slate-grey wing), Šport aréna (off-white with copper-rust slatted cladding), hospital, Hotel Atrium, police HQ, OC Malavia, Neo Zona, Kaufland, Tesco and the Black Monastery church.
 - Houses, fences, house details and fine aerial tiles now stream only within a radius around the player and are freed when moving away, cutting desktop RAM use and keeping performance steady in larger towns.
 - The Calypso is what it should be: a leaning plate, crosses turning against it, tubs for two and a painted wall behind.
@@ -178,6 +218,22 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Refined real facade and roof colours across Malacky, Kostolište and Jakubov from Street View: the sky-blue town hall, police tower block, new Šport aréna, railway station, Hotel Atrium, Billa, Lidl, Kulturňák, post office, churches, Pizzeria Žaba and Martin Benka's birthplace.
 - Removed over 750 non-existent fences across Gajary from fields, unbuilt plots and open frontages (Harmónia pharmacy, COOP on Záhradná, KOVIAN, 1. mája, Pivovar and the east end of Hlavná), and gave verified walls, fences and yard gates their real materials and colours from Street View.
 - The semi-detached house at Štúrova 25 (with no. 27) now has its real two-storey height, symmetric terracotta gabled roof, twin garages with ramp curbs, balconies, attic windows and an open front driveway without phantom fences.
+- Hundreds of buildings in Bratislava were as tall as the tower beside them. Terraces, garages and the Incheba exhibition grounds are low again, while the towers keep their height.
+- Stands at the football grounds now rise away from the pitch under your feet, not towards it.
+- Islands in lakes and in the Danube are no longer under water.
+- Large halls are no longer drawn twice over each other, so their roofs do not flicker.
+- Long writing on small boards can be read.
+- Canals and streams in the boroughs by the Danube are no longer buried under grass.
+- Water in canals and on the wild water lies right on the ground where it slopes.
+- Windows beside gates and doors are no longer stretched.
+- Ružinov and Nové Mesto follow reality: pale blocks with coloured balconies, blank end walls and the department store never finished.
+- Towers have windows above a lower neighbour too.
+- Houses with flat roofs in Gajary, Kostolište, Jakubov and Malacky are no longer a floor or two taller than in reality.
+- Blocks of flats in Malacky, Trnávka, Rača and Karlova Ves have pale walls, coloured balconies and blank ends as in reality.
+- Stupava and Marianka look more like the real ones: château, churches, hotel, culture centre, inn, blocks and houses have the right floors, roofs and colours.
+- The Ferdiš Kostka museum in Stupava is in the house with the memorial plaque, not in the garage next door.
+- Outside Gajary houses finally have fences and walls where they really stand: masonry, boards, bars and wire mesh, not all alike. Where the green is open in reality, there is no fence.
+- Lamač and Dúbravka after Street View: the Holy Spirit church with its sail, the vaulted ice rink, the culture house with its yellow tower, St Margaret's church turned the right way, and over a hundred buildings with their real colours, floors, roofs and entrances.
 
 ## 1.1.0 (2026-12-25)
 

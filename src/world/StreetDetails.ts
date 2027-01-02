@@ -2,10 +2,11 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { GajaryMapData, RoadData } from '../types';
 import type { TextureBundle } from '../textures';
-import { closestOnSegment, pointInPolygon, type MapIndex } from './Footprint';
+import { closestOnSegment, inAny, type MapIndex } from './Footprint';
 import type { AddWall } from './Fences';
 import { SegmentGrid, buildPlotFences, planPlotFences } from './PlotFences';
 import type { StreetProfile, Town } from '../towns/Town';
+import { BAY, drawBays, inBays, type Bay } from './StreetBays';
 import { directionBoard, roadSign, signPost, streetNamePlate, type SignKind } from './RoadSigns';
 
 /** Direction board and the Street View position it was read from. */
@@ -54,7 +55,9 @@ export function buildPhase1StreetDetails(
   index: MapIndex,
   addWall: AddWall,
   lamps: { x: number; y: number; z: number }[],
-  deferFences = false
+  deferFences = false,
+  raised: (r: RoadData, x: number, z: number) => boolean = () => false,
+  bays: readonly Bay[] = []
 ): THREE.Group {
   const group = new THREE.Group();
   group.name = 'Phase1StreetDetails';
@@ -70,7 +73,9 @@ export function buildPhase1StreetDetails(
   const surfaces = mapData.surfaces ?? [];
   const gardens = (mapData.barriers ?? []).filter((b) => b.kind === 'hedge' && b.pts.length > 3 && b.pts[0].join() === b.pts[b.pts.length - 1].join());
   /** Ground a photo shows as open: no generated sidewalk, fence or pole there. */
-  const paved = (x: number, z: number): boolean => surfaces.some((s) => pointInPolygon(x, z, s.pts)) || gardens.some((g) => pointInPolygon(x, z, g.pts));
+  const open = inAny([...surfaces, ...gardens].map((s) => s.pts)), parked = inBays(bays);
+  const paved = (x: number, z: number): boolean => open(x, z) || parked(x, z, 0.3);
+  if (bays.length) group.add(drawBays(bays, textures.asphaltSide));
 
   /** Plot boundaries along the streets: private ground begins there. */
   const fronts = new SegmentGrid((mapData.plotFences ?? []).filter((f) => f.front).map((f) => f.pts));
@@ -96,12 +101,13 @@ export function buildPhase1StreetDetails(
     const prof = profile(r);
     if (!prof.walk && !prof.kerb) continue;
     for (const st of walkRoad(r, STEP)) {
-      if (!inMap(st.x, st.z)) continue;
+      if (!inMap(st.x, st.z) || raised(r, st.x, st.z)) continue;
       for (const side of [-1, 1]) {
         const nx = -st.dz * side;
         const nz = st.dx * side;
-        const half = r.width / 2;
-        const clear = (o: number) => !onRoad(st.x + nx * o, st.z + nz * o, 0.2, r) && !index.buildingAt(st.x + nx * o, st.z + nz * o, 0.1) && !paved(st.x + nx * o, st.z + nz * o);
+        // The pavement gives way to the parked cars
+        const half = r.width / 2 + (parked(st.x + nx * (r.width / 2 + 0.6), st.z + nz * (r.width / 2 + 0.6)) ? BAY.wide + 0.1 : 0);
+        const clear = (o: number) => !onRoad(st.x + nx * o, st.z + nz * o, 0.2, r) && !index.buildingAt(st.x + nx * o, st.z + nz * o, 0.1) && !open(st.x + nx * o, st.z + nz * o);
         if (prof.kerb && clear(half + 0.1)) strips.kerb.push(strip(st, side, half - 0.02, 0.2, 0.165));
         if (!prof.walk) continue;
         if (prof.walk.side === 'N' && nz > 0) continue;
@@ -121,6 +127,7 @@ export function buildPhase1StreetDetails(
       }
     }
   }
+  for (const b of bays) for (let a = -2.5; a <= 2.5; a += 0.5) for (let o = -1; o <= 1; o += 0.5) walks.add(cellOf(b.x + b.nz * a + b.nx * o, b.z - b.nx * a + b.nz * o));
   const addStrips = (geos: THREE.BufferGeometry[], mat: THREE.Material) => {
     if (!geos.length) return;
     const mesh = new THREE.Mesh(mergeGeometries(geos, false), mat);
@@ -157,6 +164,10 @@ export function buildPhase1StreetDetails(
   for (const r of streets) {
     let prev: { x: number; z: number } | null = null;
     for (const st of walkRoad(r, 38)) {
+      if (raised(r, st.x, st.z)) {
+        prev = null;
+        continue;
+      }
       let placed: { x: number; z: number } | null = null;
       const real = seenPoles.find((p) => p.type === 0 && Math.hypot(p.x - st.x, p.z - st.z) < 22);
       if (real) {
@@ -240,7 +251,7 @@ export function buildPhase1StreetDetails(
   const whiteMat = new THREE.MeshLambertMaterial({ color: 0xefede6 });
   for (const [x, z] of mapData.crossings ?? []) {
     const on = index.nearestRoad(x, z, 6, (r) => r.drivable);
-    if (!on) continue;
+    if (!on || raised(on.road, on.x, on.z)) continue;
     const [dx, dz] = heading(on.x, on.z, on.road);
     const w = on.road.width;
     const bars = Math.floor(w / 1.0);
@@ -266,7 +277,7 @@ export function buildPhase1StreetDetails(
   for (const r of streets) {
     for (const atStart of [true, false]) {
       const [ex, ez] = atStart ? r.pts[0] : r.pts[r.pts.length - 1];
-      if (!inMap(ex, ez)) continue;
+      if (!inMap(ex, ez) || raised(r, ex, ez)) continue;
       const meets = index.nearestRoad(ex, ez, 1.5, (o) => o.drivable && o.name !== '' && o.name !== r.name);
       if (!meets || done.some((d) => d.name === r.name && Math.hypot(d.x - ex, d.z - ez) < 12)) continue;
       done.push({ x: ex, z: ez, name: r.name });
@@ -301,7 +312,7 @@ export function buildPhase1StreetDetails(
       const o = road.width / 2 + extra;
       const px = x - tz * o;
       const pz = z + tx * o;
-      if (onRoad(px, pz, 0.3) || index.buildingAt(px, pz, 0.4)) continue;
+      if (raised(road, x, z) || parked(px, pz, 0.3) || onRoad(px, pz, 0.3) || index.buildingAt(px, pz, 0.4)) continue;
       group.add(roadSign(kinds, px, pz, Math.atan2(-tx, -tz)));
       return true;
     }

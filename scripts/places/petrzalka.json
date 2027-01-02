@@ -1,0 +1,397 @@
+{
+ "tramBed": "grass",
+ "tramsFrom": [
+  "jarovce"
+ ],
+ "name": "Bratislava – Petržalka",
+ "bounds": [
+  11700,
+  36560,
+  16100,
+  41800
+ ],
+ "lines": [
+  {
+   "no": "93",
+   "from": "stare-mesto",
+   "to": "",
+   "boards": [
+    "Vyšehradská",
+    "Hlavná stanica"
+   ],
+   "out": [
+    [
+     13322,
+     36560
+    ],
+    [
+     13327,
+     37116
+    ],
+    [
+     13346,
+     37658
+    ],
+    [
+     13177,
+     38201
+    ],
+    [
+     12987,
+     38530
+    ],
+    [
+     12744,
+     39045
+    ],
+    [
+     12905,
+     39442
+    ],
+    [
+     12858,
+     39985
+    ],
+    [
+     13045,
+     39841
+    ],
+    [
+     12969,
+     40540
+    ],
+    [
+     13078,
+     40717
+    ],
+    [
+     13218,
+     41159
+    ],
+    [
+     13486,
+     41360
+    ]
+   ],
+   "back": [
+    [
+     13486,
+     41360
+    ],
+    [
+     13363,
+     41344
+    ],
+    [
+     13243,
+     41241
+    ],
+    [
+     13102,
+     40844
+    ],
+    [
+     12962,
+     40486
+    ],
+    [
+     13069,
+     39794
+    ],
+    [
+     12879,
+     40041
+    ],
+    [
+     12934,
+     39504
+    ],
+    [
+     12857,
+     38752
+    ],
+    [
+     13045,
+     38492
+    ],
+    [
+     13228,
+     38179
+    ],
+    [
+     13374,
+     37646
+    ],
+    [
+     13360,
+     37114
+    ],
+    [
+     13331,
+     36560
+    ]
+   ]
+  },
+  {
+   "no": "91",
+   "from": "",
+   "to": "jarovce",
+   "boards": [
+    "Čunovo",
+    "Most SNP"
+   ],
+   "out": [
+    [
+     13327,
+     37116
+    ],
+    [
+     13346,
+     37658
+    ],
+    [
+     13177,
+     38201
+    ],
+    [
+     12987,
+     38530
+    ],
+    [
+     12691,
+     39286
+    ],
+    [
+     12648,
+     40257
+    ],
+    [
+     13162,
+     41275
+    ],
+    [
+     13666,
+     41448
+    ],
+    [
+     14323,
+     41484
+    ],
+    [
+     14620,
+     41800
+    ]
+   ],
+   "back": [
+    [
+     14620,
+     41800
+    ],
+    [
+     14359,
+     41515
+    ],
+    [
+     13694,
+     41480
+    ],
+    [
+     13224,
+     41372
+    ],
+    [
+     12677,
+     40194
+    ],
+    [
+     12721,
+     39290
+    ],
+    [
+     13045,
+     38492
+    ],
+    [
+     13228,
+     38179
+    ],
+    [
+     13374,
+     37646
+    ],
+    [
+     13360,
+     37114
+    ]
+   ]
+  },
+  {
+   "no": "90",
+   "from": "",
+   "to": "jarovce",
+   "boards": [
+    "Čunovo – Danubiana",
+    "Ekonom. univerzita"
+   ],
+   "out": [
+    [
+     15279,
+     37961
+    ],
+    [
+     14456,
+     41285
+    ],
+    [
+     14342,
+     41433
+    ],
+    [
+     14323,
+     41484
+    ],
+    [
+     14620,
+     41800
+    ]
+   ],
+   "back": [
+    [
+     14620,
+     41800
+    ],
+    [
+     14359,
+     41515
+    ],
+    [
+     14522,
+     41158
+    ],
+    [
+     15279,
+     37896
+    ]
+   ]
+  }
+ ],
+ "keep": [
+  378574918
+ ],
+ "unnamed": [
+  "1fe65245ce",
+  "bd48961b78",
+  "bc9fa131d2",
+  "b14a7d865c",
+  "38db435013",
+  "3d357186d9",
+  "f6a9981ecb",
+  "61294919d7",
+  "4f467abbb3"
+ ],
+ "unfenced": [
+  [
+   13500,
+   37100,
+   30
+  ],
+  [
+   12915,
+   38425,
+   25
+  ],
+  [
+   13770,
+   40080,
+   25
+  ],
+  [
+   13350,
+   36745,
+   20
+  ],
+  [
+   13990,
+   37030,
+   20
+  ],
+  [
+   13779,
+   39560,
+   20
+  ],
+  [
+   13600,
+   39300,
+   20
+  ]
+ ],
+ "notPlaces": [
+  "SOS Autoservis Non-Stop",
+  "Poštová schránka Slovenská Pošta",
+  "Zdravotná podprsenka spol s r.o.",
+  "autoslužby 4x4"
+ ],
+ "plain": true,
+ "district": "Bratislava",
+ "river": "Dunaj",
+ "sure": 0.85,
+ "beyond": [
+  "ruzinov",
+  "stare-mesto",
+  "jarovce"
+ ],
+ "drawn": [
+  9000014610630,
+  19000014610630
+ ],
+ "buildings": {
+  "1153991757": {
+   "h": 9,
+   "kind": "commercial"
+  },
+  "9000003221527": {
+   "h": 4,
+   "kind": "commercial",
+   "name": "Incheba"
+  }
+ },
+ "looks": {
+  "599459201": {"facade": "glass", "wall": "#6b757e", "pano": "chqgXWzVORj6Ac1iWRdsWg"},
+  "447450480": {"facade": "loggia", "wall": "#e5ded8", "pano": "XDY2kvLTGrFDkmwfIFVSVw"},
+  "68425615": {"facade": "loggia", "wall": "#dac0b7", "pano": "ecwJ6bKzXGpPdKThorJeeA"},
+  "61741169": {"facade": "bands", "wall": "#eceae4", "pano": "II3QUfRlMTT80WTgXzO5dQ"},
+  "278958952": {"facade": "loggia", "wall": "#cecbc4", "pano": "XqPYVYVDYbn6NZC9CE-X-g"},
+  "61592571": {"facade": "loggia", "wall": "#ece9e4", "pano": "s8G_Vz0Yms03Uo61xhhqog"},
+  "8000001748": {"wall": "#cfd1cd", "pano": "J4zt04lhrFukoYtN3jTh_g"},
+  "157593240": {"wall": "#e7d1a0", "pano": "cycvwOt_lrSpsEtA4-TENw"},
+  "109457401": {"wall": "#f3f3f1", "pano": "iZTrsBEH89OczU0R9WIScA"},
+  "231512055": {"wall": "#cfcdcb", "pano": "FAY7Yf92s9Y0gMaxnqNdkw"},
+  "61741371": {"facade": "loggia", "wall": "#e9eadc", "pano": "qwH8hMgsoNdmRQ_kuyxopQ"},
+  "138937624": {"wall": "#c5d3cc", "pano": "u_bcOwoVklhdVUQ8PU6WsQ"},
+  "161026345": {"facade": "loggia", "wall": "#d7d3cd", "pano": "u5HU88g687W5fkHzIVMD2w"},
+  "231588569": {"wall": "#cfada5", "pano": "h_y6uwIqScsqoPLhoKM1WA"},
+  "61741206": {"wall": "#ebd6a3", "pano": "Q18Ii8xH8b90LYYeI72seg"},
+  "8000004885": {"facade": "loggia", "wall": "#e5aaa2", "pano": "XDY2kvLTGrFDkmwfIFVSVw"},
+  "138937644": {"wall": "#b2b9c2", "pano": "bU-ZMVmPmHvK8zATLRo61A"},
+  "231515651": {"wall": "#c0c0c2", "pano": "mruM1J2DPhxb60qgkVQZDA"},
+  "27865768": {"facade": "loggia", "wall": "#d7d7d8", "pano": "3XCdpNl5ZL_Y3ryjakJ4Hw"},
+  "139016713": {"wall": "#e7decb", "pano": "f0pGj_juH-qPNPXSuEC_pQ"},
+  "8000004916": {"wall": "#daccb3", "pano": "SWW6_GVct7tJsFiGDZGl0A"},
+  "24397999": {"wall": "#d8a58d", "pano": "XjAA6jYi_2rneDf_uMmfjw"},
+  "8000004208": {"facade": "glass", "wall": "#d9e9e3", "pano": "TkWeV7_G7tyX5X6gWweAbw"},
+  "1487824664": {"facade": "bands", "wall": "#a3a4a5", "pano": "NBSWVyrrU5Dkfc2St2vsgg"},
+  "175027341": {"facade": "glass", "wall": "#bbc1c6", "pano": "dxJgTa9t4iE7ZW5tnHuLQw"},
+  "8000005951": {"wall": "#dad7d1", "pano": "EOqMt8hBkaftuc2ILJvxzQ"},
+  "8000004125": {"facade": "glass", "wall": "#7f9eb9", "pano": "FsTTawAoVyrNyX9ZWpb8XQ"},
+  "8000001971": {"facade": "loggia", "wall": "#dabbad", "pano": "993oAcZoc_zSsTaF0zAZLQ"},
+  "1117344631": {"facade": "loggia", "wall": "#e6e7e3", "pano": "U6lDi4QSrdvOVfQrC7MJPA"},
+  "1015677533": {"wall": "#ebebe9", "pano": "W9aUw1YhS__u08ujMoz6wg"},
+  "135885929": {"facade": "grid", "wall": "#beb3a6", "pano": "alnpU8rZiDfFC0IUPHtPaQ"},
+  "27280677": {"wall": "#f4f0e7", "h": 4.7, "storeys": 1, "roof": "hip", "roofColor": "#8f3f2c", "pano": "4vFohp2B-hY4-au8ZLw3vg"},
+  "1124490918": {"wall": "#bbbcbb", "blank": "all", "pano": "hxbqH-3MBSQ7dqsY4htSBA"},
+  "53778780": {"facade": "glass", "wall": "#d9e9e3", "pano": "TkWeV7_G7tyX5X6gWweAbw"},
+  "53774993": {"facade": "glass", "wall": "#7f9eb9", "pano": "FsTTawAoVyrNyX9ZWpb8XQ"},
+  "135885927": {"facade": "grid", "wall": "#beb3a6", "pano": "alnpU8rZiDfFC0IUPHtPaQ"}
+ }
+}

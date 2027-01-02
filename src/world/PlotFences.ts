@@ -69,6 +69,8 @@ const RAIL_IRON = tone(0x32363a);
 const POST = tone(0x2b5437);
 const BELL = tone(0xf0eee6);
 
+/** The ribs of the sheet picture are darker than the sheet: a colour seen in a photo is lifted by as much. */
+const lit = (c: THREE.Color) => c.multiplyScalar(1.7);
 const FENCE_MAT_NAMES = ['plain', 'concrete', 'wood', 'corrugated', 'mesh', 'picket', 'leaves'] as const;
 type FenceMatName = (typeof FENCE_MAT_NAMES)[number];
 type ResolvedFenceKind = FenceKind | 'mesh' | 'picket' | 'railing';
@@ -277,8 +279,14 @@ export function buildPlotFenceMeshes(planned: PlannedFence[], fenceMats: FenceMa
         const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
         const c = cell((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
         if (kind === 'concrete') slab(c.concrete, a, b, 0, top, 0.1, wallTint ?? WHITE, l / 4);
-        else if (kind === 'wood') slab(c.wood, a, b, 0, top, 0.12, wallTint ?? WHITE, l / 4.8);
-        else if (kind === 'corrugated') slab(c.corrugated, a, b, 0, top, 0.06, wallTint ?? pick(GATES, 7).clone().lerp(WHITE, 0.45), l / 6);
+        else if (kind === 'wood' && f.colour) {
+          // Boards of a colour somebody saw, on a low wall and between posts of their own colour; the brown timber of the picture would swallow it
+          const posts = wallTint ?? pick(PLASTER, 3), bays = Math.max(1, Math.round(l / 2.6));
+          slab(c.plain, a, b, 0, 0.3, 0.2, posts, 1);
+          slab(c.corrugated, a, b, 0.3, top, 0.06, lit(new THREE.Color(f.colour)), l / 2.6);
+          for (let k = 0; k <= bays; k++) post(c.plain, [a[0] + ((b[0] - a[0]) * k) / bays, a[1] + ((b[1] - a[1]) * k) / bays], top + 0.06, 0.16, posts);
+        } else if (kind === 'wood') slab(c.wood, a, b, 0, top, 0.12, wallTint ?? WHITE, l / 4.8);
+        else if (kind === 'corrugated') slab(c.corrugated, a, b, 0, top, 0.06, (wallTint && lit(wallTint.clone())) ?? pick(GATES, 7).clone().lerp(WHITE, 0.45), l / 6);
         else if (kind === 'hedge') addHedge(c.leaves, a, b, top, 0.6);
         else if (kind === 'masonry') {
           slab(c.plain, a, b, 0, top, 0.24, wallTint ?? pick(PLASTER), 1);
@@ -292,10 +300,11 @@ export function buildPlotFenceMeshes(planned: PlannedFence[], fenceMats: FenceMa
           const bays = Math.max(1, Math.round(l / 2.6));
           for (let k = 0; k <= bays; k++) post(c.plain, [a[0] + ((b[0] - a[0]) * k) / bays, a[1] + ((b[1] - a[1]) * k) / bays], top + 0.06, 0.22, baseCol);
         } else if (kind === 'picket') {
-          slab(c.plain, a, b, 0, 0.42, 0.22, pick(PLASTER, 3), 1);
-          slab(c.picket, a, b, 0.42, top, 0, wallTint ?? pick(PICKETS), l / 1.1);
+          const foot = (f.colour && wallTint) || pick(PLASTER, 3);
+          slab(c.plain, a, b, 0, 0.42, 0.22, foot, 1);
+          slab(c.picket, a, b, 0.42, top, 0, f.colour ? new THREE.Color(f.colour) : wallTint ?? pick(PICKETS), l / 1.1);
           const bays = Math.max(1, Math.round(l / 2.6));
-          for (let k = 0; k <= bays; k++) post(c.plain, [a[0] + ((b[0] - a[0]) * k) / bays, a[1] + ((b[1] - a[1]) * k) / bays], top + 0.05, 0.14, pick(PLASTER, 3));
+          for (let k = 0; k <= bays; k++) post(c.plain, [a[0] + ((b[0] - a[0]) * k) / bays, a[1] + ((b[1] - a[1]) * k) / bays], top + 0.05, 0.14, foot);
         } else {
           slab(c.mesh, a, b, 0.05, top, 0, WHITE, l / 2.5);
           const bays = Math.max(1, Math.round(l / 2.8));

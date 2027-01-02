@@ -128,7 +128,7 @@ export class Carjack {
       this.stop();
       return false;
     }
-    const put = (x: number, z: number, y = host.world.floorHeight(x, z)): void => {
+    const put = (x: number, z: number, y = host.world.floorHeight(x, z, Math.max(state.y, v.y))): void => {
       Object.assign(state, { x, z, y, vy: 0 });
       n.last = { x, z };
     };
@@ -216,7 +216,7 @@ export class Carjack {
       return;
     }
     const s = this.inside(n), hands = this.hands(n), back = Math.atan2(-n.out.x, -n.out.z);
-    const x = s.x + (hands.x - s.x) * k, z = s.z + (hands.z - s.z) * k, floor = this.host.world.floorHeight(hands.x, hands.z);
+    const x = s.x + (hands.x - s.x) * k, z = s.z + (hands.z - s.z) * k, floor = this.host.world.floorHeight(hands.x, hands.z, n.v.y);
     d.flail(t * 0.8);
     tipped(d.root, x, s.y * (1 - k) + floor * k + Math.sin(k * Math.PI) * 0.12 + k * 0.1, z, v.yaw + near(back - v.yaw) * k, TIPPED * k);
   }

@@ -242,3 +242,95 @@ Replaced guessed colours/facades with July 2026 / Oct 2022 Google Street View ob
 ## [2026-12-31] code | Malacky: 1:1 Lidl, Billa, Malina and Police HQ refinements
 
 Fixed build_place.py h overrides, added paintSign, matched Lidl sloped silver fascia + logo, Billa Sasinkova west entrance + overpass billboard, Malina fluted white hall + borderless logo, and 5-storey Police HQ against user Street View screenshots, and sped up MeshBucket and Paving.read.
+
+## [2027-01-01] code | Bratislava evaluated
+
+Possible as 17 places, one loaded at a time; hills are the largest missing piece. Counts and slopes per borough in guides/bratislava.md. Nothing built.
+
+## [2027-01-01] code | Stupava and Marianka
+
+Fifth and sixth place, with rooms, outdoor places, lines 299 and 216. Ground flat, Street View check still to do. New unit test walks from every fast-travel place to a street; it found the locked monastery yard in Malacky.
+
+## [2027-01-01] code | Bratislava: Staré Mesto and Petržalka
+
+First two boroughs, one map each; hills drawn in the vertex shader; far houses of the neighbour; train from Malacky to the main station; list of places on F2. Pictures on the graphics card of Staré Mesto 673 to 254 MB, start 21.8 to 14.0 s headless. Found by the browser test: an arriving train was taken for a car leaving for Marianka.
+
+## [2027-01-01] code | Záhorská Bystrica, Lamač with Dúbravka, Karlova Ves
+
+Three more maps close the gap between Marianka and Staré Mesto: bus 37 over four maps, trains from Lamač, three churches, pubs and errands. Links got a radius of their own (within), ways of trains the stations they pass (past). The pub U Paviána could not be separated from its row in the lidar; Eagle's Pub took its place.
+
+## [2027-01-01] code | Bratislava: heights checked, Nové Mesto and Koliba
+
+Heights of the five borough maps compared with floors and published towers; outlines that joined a tower with its terrace are cut (place_parts.py). Two new maps: Nové Mesto on the plain with the national stadium, Koliba on the hills with Kamzík. Found on the way: stands of all grounds rose towards the pitch underfoot, and exits at the seam of two road pieces had no room. Not compared with Street View: no key in this environment.
+
+## [2027-01-01] code | Bratislava: Ružinov and Trnávka
+
+Eighth borough, on two maps: market, Dzurilla arena, Delfín, brewery, Prievoz and harbour in the south; airport, IKEA, K2 and Zlaté piesky in the north. Bus 50 extended, 61 new. Aprons and runways are surfaces, pieces and ground in the place files are traced from the aerial photo, islands are holes of a water, broad lakes lie on a level of their own.
+
+## [2027-01-01] code | Devín and Devínska Nová Ves: two more boroughs
+
+Castle built from the lidar pieces over its walls (build_devin_castle.py), rock from 37 measured or mapped points (heights), cycle bridge after the aerial photo, line 29, trains. New rule drop_hidden takes away halls traced twice. The road Michala Bučiča as a link between Lamač and Devínska Nová Ves was dropped: it runs askew through the corner of three maps.
+
+## [2027-01-01] code | Rača and Vajnory: two more boroughs
+
+Vineyards get vines whose rows run as in the aerial photo (vineyard_rows.py, Vineyards.ts), railway museum with its turntable, culture house in three traced pieces, folk house, Hangair, old airfield, bus 52, trains from both. Boards with several texts stack them when that is easier to read. Not compared with Street View: no key in this environment.
+
+## [2027-01-01] code | Vrakuňa and Podunajské Biskupice
+
+Two more boroughs, built from lidar, cadastre and Overture as the others: Little Danube with weir and hanging bridge, forest park, Museum of Trade, Trinity Square. Single railway track with one train at a time, bus 67. A river mapped with its banks no longer gets a ditch along its middle.
+
+## [2027-01-01] code | Jarovce, Rusovce and Čunovo: all 17 boroughs of Bratislava are built
+
+Three maps with landmarks, rooms and activities, buses 90 and 91, trains between Petržalka and Rusovce. Waters may lie on levels of their own (waters in scripts/places), canals on maps with a river are visible again, and a room no longer fills the river beside it with ground.
+
+## [2027-01-01] code | Trams, raft and more trains in Bratislava
+
+Lines 1, 3, 4 and 9 run on measured tracks through nine boroughs, with stops after imhd.sk; they can be ridden or driven. The raft in Čunovo is steered, its channel falls evenly. Trains take turns between destinations: Petržalka - Nové Mesto, main station - Nové Mesto, Vinohrady - Vajnory. The sheet of canals and wild water is now cut along the land. Motorways on their own level were looked at and left.
+
+## [2027-01-01] code | Streets through houses, hills of Stupava and Marianka, vines
+
+An audit of all new maps found some 1,500 crossings of lanes with shut walls and trees standing in streets; place_passages.py opens houses, trunks move beside the road. Stupava and Marianka are built on their hills, vines stand in Koliba, Devín, Stupava and Staré Mesto. The ground is drawn in tiles, which halves the triangles of hilly places. streetview_check.py is ready but had no key.
+
+## [2027-01-01] code | Bridges: streets, trams and footbridges pass over each other
+
+New Decks.ts and place_levels.py: 1,643 crossings of ways on 23 maps, 78 of them still level. Every asker for a height gives its own; the hand-made bridge of Malacky is gone. Landmark bridges (Most SNP, blue bridge, Cyklomost) stand on the new decks. Roads that leave the map on a bridge are entered at that height. The browser tests no longer see the real maps key.
+
+## [2027-01-01] decision | Bridges get a second level
+
+The user asked to start with the motorway bridges. Stateless rule: a bridge carries whoever is already at its height.
+
+## [2027-01-01] code | Staré Mesto and Petržalka compared with Street View
+
+6,794 panoramas by free metadata, 101 pictures looked at and deleted. New walls glass, grid, bands and loggia, floors from OpenStreetMap (place_looks.py) on all maps, 84 buildings as seen from the street.
+
+## [2027-01-02] decision | City life: cars, shops, malls, helicopter
+
+Parked cars and shop fronts in the boroughs, seven shopping centres with car parks below, a helicopter at the airport. The escalators sloped the wrong way until a test rode them; kerb parking no longer touches any mapped pavement or cycle lane.
+
+## [2027-01-02] code | Ružinov and Nové Mesto compared with Street View
+
+74 pairs of pictures: blank ends of slabs, pale blocks with coloured balconies, windows above lower neighbours, a bare frame for the unfinished department store; 175 of 200 free pictures of January used.
+
+## [2027-01-02] code | Street View: Gajary, Malacky, Kostolište, Jakubov, Trnávka, Rača, Karlova Ves
+
+22 pictures and a metadata sweep of every street. Small flat-roofed houses were up to 5 m too tall (chimneys and aerials in the survey); lower_masts corrects them. Lost gajary_fences_seen.json worked back from the map.
+
+## [2027-01-02] decision | Skill streetview-check
+
+One way for all three agents to compare a place with Street View: free sweep, chosen views, pairs with the game, rules before single houses, checklist for every kind of thing. Tools moved into scripts/.
+
+## [2027-01-02] code | Stupava and Marianka compared with Street View
+
+117 pictures; 198 flat-roofed houses lowered, looks for the buildings seen, Kostka museum moved to the house with the plaque, Calvary chapel, St Sebastian, Holy Well roof. Own picture limit raised to 1,000 a month by the user.
+
+## [2027-01-02] code | Fences as they stand, Lamač and Dúbravka compared
+
+Fences towards the street had been lost in every place but Gajary: front gardens counted as public verge, lines near pavements were cut, the aerial photo refused real ones. New rule checked in 61 street views, inputs fences and ways per place (scripts/place_fences.py), overlay and where in streetview_views.py. Lamač: St Margaret turned round, ice rink as a vault, Holy Spirit church, culture house, looks of 113 buildings. 418 of 1,000 pictures of January used.
+
+## [2027-01-02] code | Devínska Nová Ves and Záhorská Bystrica after Street View, landmarks of Lamač again
+
+98 pictures, 516 of 1,000 this month. The user saw that four landmarks did not match: shapes read from one side. Rebuilt from fitted cameras, 14 views compared. New keys noFences, piped, plant, newFlat, tiled, garages, streets.
+
+## [2027-01-02] code | Windows measured from Street View
+
+streetview_views.py got grid, measure and todo: the camera is fitted to known corners, windows, doors and heights come out in metres. New input windows (place_windows.py), new drawing addWindow; seven houses of Devínska Nová Ves and Záhorská Bystrica done. The skill streetview-check now asks for a record of every view, measuring instead of judging by eye, and a second comparison.

@@ -11,7 +11,7 @@ import { Silvester } from '../../src/gameplay/feasts/Silvester';
 import { village } from './map';
 
 let world: GajaryWorld, notes: string[] = [], earned = 0;
-const peds = { perch: null, perched: null } as unknown as PlayerAndPeds;
+const peds = { perch: null, perched: null, state: { y: 0 } } as unknown as PlayerAndPeds;
 const host = (): FeastHost => ({
   world, peds, vehicles: { closeStreets: () => undefined } as unknown as VehicleSystem, hour: 12, setHour: () => undefined, earn: (e) => (earned += e), heal: () => undefined, banner: () => undefined, place: () => undefined,
   sound: () => undefined, bang: () => undefined, music: (part, semitone) => notes.push(`${part}${semitone}`),

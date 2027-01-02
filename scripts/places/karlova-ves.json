@@ -1,0 +1,198 @@
+{
+ "name": "Bratislava – Karlova Ves",
+ "bounds": [
+  8150,
+  32900,
+  11450,
+  36560
+ ],
+ "lines": [
+  {
+   "no": "37",
+   "from": "stare-mesto",
+   "to": "lamac",
+   "boards": [
+    "Záhorská Bystrica",
+    "Most SNP"
+   ],
+   "out": [
+    [
+     11490,
+     35862
+    ],
+    [
+     11264,
+     35234
+    ],
+    [
+     11273,
+     34736
+    ],
+    [
+     11251,
+     34101
+    ],
+    [
+     11261,
+     33540
+    ],
+    [
+     11225,
+     33125
+    ],
+    [
+     10956,
+     32901
+    ]
+   ],
+   "back": [
+    [
+     10920,
+     32885
+    ],
+    [
+     11240,
+     33155
+    ],
+    [
+     11246,
+     33563
+    ],
+    [
+     11221,
+     33968
+    ],
+    [
+     11226,
+     34615
+    ],
+    [
+     11194,
+     35331
+    ],
+    [
+     11285,
+     35726
+    ],
+    [
+     11500,
+     35889
+    ]
+   ]
+  },
+  {
+   "no": "29",
+   "from": "stare-mesto",
+   "to": "devin",
+   "boards": [
+    "Devínska Nová Ves",
+    "Malá scéna"
+   ],
+   "out": [
+    [
+     11490,
+     35862
+    ],
+    [
+     10927,
+     35438
+    ],
+    [
+     10279,
+     35459
+    ],
+    [
+     9515,
+     35596
+    ],
+    [
+     8402,
+     35189
+    ],
+    [
+     8133,
+     35108
+    ]
+   ],
+   "back": [
+    [
+     8133,
+     35108
+    ],
+    [
+     8429,
+     35206
+    ],
+    [
+     9515,
+     35596
+    ],
+    [
+     10350,
+     35459
+    ],
+    [
+     10947,
+     35481
+    ],
+    [
+     11500,
+     35889
+    ]
+   ]
+  }
+ ],
+ "keep": [
+  62030627,
+  153866332,
+  25298070,
+  79872763
+ ],
+ "unnamed": [
+  "24f7178355",
+  "c693867928",
+  "6e82e5e3aa",
+  "722c111579",
+  "4ed97f5a46"
+ ],
+ "unfenced": [
+  [
+   10515,
+   34352.5,
+   14
+  ]
+ ],
+ "notPlaces": [
+  "gardenium s.r.o. a EXCLUSIVE Garden servis s.r.o.",
+  "Skimex Europe sro",
+  "Bratislava OC Central",
+  "Code Blue Cam Merch",
+  "ant s.r.o.",
+  "Lactovito1",
+  "BILLA Slovensko",
+  "Garage lounge new",
+  "Top Značky"
+ ],
+ "district": "Bratislava",
+ "sure": 0.85,
+ "beyond": [
+  "lamac",
+  "stare-mesto",
+  "koliba",
+  "devin"
+ ],
+ "river": "Dunaj",
+ "steps": true,
+ "noTunnels": [
+  "Tunel Sitina"
+ ],
+ "blocks": true,
+ "looks": {
+  "8000004236": {"h": 5.2},
+  "1021545410": {"facade": "bands", "wall": "#858a8e", "pano": "1l6piCqEAgRWPbG3gkYp-w"},
+  "79872718": {"facade": "loggia", "wall": "#eeedea", "accent": 1, "pano": "1l6piCqEAgRWPbG3gkYp-w"},
+  "8000003770": {"facade": "loggia", "wall": "#eeedea", "accent": 1, "pano": "1l6piCqEAgRWPbG3gkYp-w"},
+  "69234228": {"wall": "#d9d5cd", "ends": 1, "pano": "4ZSjTH_YOU2lOoZGPjzz6w"},
+  "84956589": {"wall": "#c9c8ca", "accent": 3, "pano": "wSbBBSK6JfNQZwzoHmEWVg"}
+ }
+}

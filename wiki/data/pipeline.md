@@ -2,7 +2,7 @@
 title: "Data pipeline"
 type: data
 summary: "Which script makes which file, in which order to run them, what they need, and which inputs are hand-made."
-updated: 2026-12-31
+updated: 2027-01-02
 tracks: [scripts/extend_west.py, scripts/check_buildings.py, scripts/build_gajary_map.py, scripts/derive_aerial_attributes.py, scripts/derive_graves.py]
 ---
 
@@ -66,6 +66,8 @@ x = -818 fence gates were decided on the Esri picture, because the state orthoph
 ## Steps the builder adds itself
 
 - `close_yards` closes yards behind an open front lawn: a fence at the house line, from the house corner to the neighbour. **Estimated**, see [Plot fences](plot-fences.md).
+- `lower_masts` (from `place_looks.py`) lowers small flat-roofed houses whose measured height is that of a chimney or an aerial, see [Heights](other-places.md#highest-points-of-small-houses); houses corrected by hand are left alone. In `OBSERVED` a height is `eave`, never `h`: the survey overwrites `h`.
+- `place_windows.apply` sets windows measured in a picture from `gajary_windows_seen.json`; still empty for Gajary on 2027-01-02.
 - `tidy_fences` removes fences inside houses, doubles and stubs; `prune_phantom_fences` drops fences on farmland/meadow/water, unbuilt lots, field edges, and verified open zones in `gajary_fences_seen.json`; `apply_seen_fences` applies Street View–verified materials, colours, gates, and yard doors. See [Plot fences](plot-fences.md).
 - `clear_barriers` ends hand-placed fences and hedges at the walls of buildings.
 - `wall_sides` marks which walls look on a street and which on a neighbour (`front`, `cold`); `properties` finds out which plots belong to the same house. See [Windows and doors](../architecture/world-building.md#windows-and-doors).

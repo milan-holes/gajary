@@ -76,6 +76,8 @@ interface Run {
 export class BusLine {
   public readonly stops: LineStop[] = [];
   private readonly path: Pt[] = [];
+  /** Height over the plain so many metres along the path: bridges. */
+  private readonly rise: (s: number) => number;
   private readonly at: number[] = [];
   /** Highest speed at every path point, from its curvature. */
   private readonly limit: number[] = [];
@@ -103,6 +105,7 @@ export class BusLine {
       total += d;
     }
     this.length = total;
+    this.rise = world.decks.along([...this.path, this.path[0]]);
     const turn = route.turn, off = (p: Pt) => Math.hypot(p[0] - turn[0], p[1] - turn[1]);
     this.edge = this.at[this.path.reduce((m, p, i) => (off(p) < off(this.path[m]) ? i : m), 0)];
     this.far = { ...route.far, s: this.edge };
@@ -125,11 +128,14 @@ export class BusLine {
       });
       return best;
     };
+    // The stop where it turns: the last one on the way out or the first one back, for a terminus has one post on one side of the street
+    const home = route.stops.findIndex((q) => !q[3]), away = (i: number) => (route.stops[i] ? off([route.stops[i][1], route.stops[i][2]]) : Infinity);
+    const terminus = route.far.leaves ? -1 : home < 0 ? route.stops.length - 1 : away(home - 1) <= away(home) ? home - 1 : home;
     let s = 0;
     route.stops.forEach(([name, x, z, out], i, all) => {
       s = near(x, z, s + 15, out ? this.edge : this.length);
       const p = this.point(s);
-      const last = out ? !route.far.leaves && !all[i + 1]?.[3] : !route.near.leaves && i === all.length - 1;
+      const last = i === terminus || (!out && !route.near.leaves && i === all.length - 1);
       this.stops.push({ name, s, out, x: p.x, z: p.z, no: route.no, to: last ? route.boards[out ? 1 : 0] : !out && world.town.home ? 'Garáže' : route.boards[out ? 0 : 1], last });
     });
 
@@ -328,12 +334,12 @@ export class BusLine {
     v.x = p.x + Math.cos(p.yaw) * left;
     v.z = p.z - Math.sin(p.yaw) * left;
     v.yaw = p.yaw + sway;
-    v.y = 0;
+    v.y = this.rise(((s % this.length) + this.length) % this.length);
   }
 
   /** Metres from the front bumper to the first person standing where the bus is about to drive. It looks along its own path, also round bends. */
   private personAhead(s: number, left: number): number {
-    const at = this.point(s), close = this.fleet.people.filter((p) => Math.abs(p.x - at.x) < 45 && Math.abs(p.z - at.z) < 45);
+    const at = this.point(s), level = this.rise(((s % this.length) + this.length) % this.length), close = this.fleet.people.filter((p) => Math.abs((p.y ?? 0) - level) < 2.6 && Math.abs(p.x - at.x) < 45 && Math.abs(p.z - at.z) < 45);
     if (close.length) for (let k = 0; k < 34; k += 1) {
       const q = this.point(s + 6 + k), x = q.x + Math.cos(q.yaw) * left, z = q.z - Math.sin(q.yaw) * left;
       if (close.some((p) => Math.hypot(p.x - x, p.z - z) < 1.75)) return k;
@@ -458,7 +464,7 @@ function mappedRoute(world: GajaryWorld, l: LineData): Route {
   });
   const out = lane(cut(l.out)), back = lane(cut(l.back)), town = (id: string) => (isTown(id) ? id : null), [there, home] = TERMINI[l.no] ?? [TOWNS[l.to as TownId]?.name ?? world.town.name, TOWNS[l.from as TownId]?.name ?? world.town.name];
   return {
-    no: l.no, way: [...out, ...back], turn: back[0], boards: [edge(out[out.length - 1]) ? there : 'Žel. stanica', home],
+    no: l.no, way: [...out, ...back], turn: back[0], boards: l.boards ?? [edge(out[out.length - 1]) ? there : 'Žel. stanica', home],
     far: { leaves: edge(out[out.length - 1]), town: town(l.to) }, near: { leaves: edge(out[0]), town: town(l.from) },
     stops: [...l.stopsOut.map((p): Route['stops'][0] => [...p, true]), ...l.stopsBack.map((p): Route['stops'][0] => [...p, false])],
   };

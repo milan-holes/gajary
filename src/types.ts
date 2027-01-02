@@ -1,3 +1,4 @@
+import type { Shopfront } from './world/Shopfronts';
 import type { MoravaData } from './world/Morava';
 import type { RangeData } from './world/ShootingRange';
 
@@ -40,8 +41,12 @@ export interface RoadData {
   surface: string;
   /** 1 = only in the direction of its points, -1 = only against it. */
   oneway?: 1 | -1;
-  /** Drawn on the ground like any other road, because the ground is flat. */
+  /** A bridge on the map. Only with `up` does it leave the ground. */
   bridge?: 1;
+  /** Height of each point above the zero of the terrain where the road passes over something or leads up to that, null where it lies on the ground (scripts/place_levels.py). */
+  up?: (number | null)[];
+  /** Pieces one can pass under, by the number of their first point; the other lifted ones are banks. */
+  open?: number[];
   pts: [number, number][];
 }
 
@@ -65,7 +70,11 @@ export interface BuildingData {
   wings?: number[][];
   /** Observed roof rise/run ratio, before the roof-type adjustment. */
   roofSlope?: number;
-  facade?: 'raisedWhite' | 'raisedBrown' | 'wideWhite' | 'wideBrown';
+  facade?: 'doubleWhite' | 'doubleBrown' | 'raisedWhite' | 'raisedBrown' | 'wideWhite' | 'wideBrown' | 'glass' | 'grid' | 'bands' | 'loggia' | 'frame';
+  /** Colour of the balconies of a block, a number in `ACCENTS` (textures.ts): seen in a picture, or a guess. */
+  accent?: number;
+  /** Which way a long slab runs, as an angle from +X to +Z: its two ends are walls without windows. */
+  ends?: number;
   /** A roof window in its own little gable on the street side, seen in Street View. */
   dormer?: 1;
   /** 0 = a street photo shows no door on the street side, 1 = it shows one. Without it the door is on the yard side, unless the house has none. */
@@ -78,6 +87,8 @@ export interface BuildingData {
    * Read off the paved ground before the wall in the aerial photo (`scripts/derive_ways_in.py`); a few are estimated.
    */
   ways?: [side: number, at: number, width: number, kind: 'garage' | 'gate' | 'door'][];
+  /** Glass fronts of shops on the ground floor; not in the file, worked out by world/Shopfronts.ts. */
+  shops?: Shopfront[];
   /** Street walls whose ground the aerial photo shows clearly: without an entry in `ways` nobody goes in there. */
   seen?: number[];
   /** Colour of the walls under the ridge ends where a photo shows them unlike the street front. */
@@ -88,6 +99,15 @@ export interface BuildingData {
   garage?: string;
   /** Walls that get no generated windows, because a street photo shows them otherwise; SeenHouses.ts draws what is really there. */
   blank?: 'sides' | 'all';
+  /**
+   * Windows of a wall measured in a street photo (`scripts/place_windows.py`): side, middle in metres from its first corner, sill above the ground, width, height, kind.
+   * Such a wall has these windows and no generated ones; one entry of width 0 is a wall seen without windows.
+   */
+  windows?: [side: number, at: number, sill: number, width: number, height: number, kind?: 'balcony' | 'loggia'][];
+  /** Frames of those windows; white if not given. */
+  frame?: 'brown' | 'dark';
+  /** Foot of those walls in a colour of its own, and how high it reaches. */
+  plinth?: [colour: string, height: number];
   /** Windows in the ground floor of the street front, counted in a street photo. */
   bays?: number;
   /** Colour of the foot of the wall, or of the whole ground floor of a taller building, seen in a street photo. */
@@ -96,14 +116,14 @@ export interface BuildingData {
   balcony?: 1;
   /** Number of roof windows a street photo shows on the street side. */
   skylight?: number;
-  /** Floors counted in a street photo; else taken from the wall height. */
+  /** Floors counted in a street photo or by OpenStreetMap, or estimated from others like it (`scripts/place_looks.py`); else taken from the wall height. */
   storeys?: number;
   /** Roof colour sampled from aerial imagery. */
   roofColor: string;
   kind: string;
   h: number;
   source?: 'osm' | 'aerial-detection' | 'lidar' | 'orthophoto';
-  heightSource?: 'estimate' | 'observed-estimate' | 'osm' | 'aerial-height-estimate' | 'aerial-estimate' | 'lidar';
+  heightSource?: 'estimate' | 'observed-estimate' | 'osm' | 'aerial-height-estimate' | 'aerial-estimate' | 'lidar' | 'floors';
   cx: number;
   cz: number;
   area: number;
@@ -116,6 +136,12 @@ export interface AreaData {
   cx: number;
   cz: number;
   pts: [number, number][];
+  /** Islands in a lake or river. */
+  holes?: [number, number][][];
+  /** Water with a level of its own, metres above the sea: a reservoir and the river below its dam. */
+  level?: number;
+  /** Vineyard: the way its rows run, as read from the aerial photo. Without it none are seen there. */
+  rows?: number;
 }
 
 export interface WaterwayData {
@@ -207,7 +233,7 @@ export interface ParkingData {
 
 /** Paved ground outside the carriageways; "open" only keeps generated fences and poles away. */
 export interface SurfaceData {
-  kind: 'asphalt' | 'concrete' | 'gravel' | 'grassPaver' | 'open';
+  kind: 'asphalt' | 'concrete' | 'gravel' | 'grassPaver' | 'paver' | 'sand' | 'open';
   pts: [number, number][];
 }
 
@@ -222,6 +248,31 @@ export interface LineData {
   back: [number, number][];
   stopsOut: [name: string, x: number, z: number][];
   stopsBack: [name: string, x: number, z: number][];
+  /** What the front of the bus says on the way out and back, if it is not the next place. */
+  boards?: [out: string, back: string];
+}
+
+/** One way of a tram through a place, along its real tracks (scripts/tram_lines.py). */
+export interface TramWay {
+  no: string;
+  /** Places it comes from and goes on to; '' where it ends here. */
+  from: string;
+  to: string;
+  pts: [number, number][];
+  /** In the order they are served: metres along the way, and what the front says there. */
+  stops: [name: string, at: number, board: string][];
+  /** Its end meets its beginning. */
+  loop?: 1;
+}
+
+export interface TramData {
+  tracks: [number, number][][];
+  lines: TramWay[];
+  /** Portals. */
+  tunnel?: [[number, number], [number, number]];
+  bed?: 'grass';
+  /** Tracks on bridges, by their number: as `up` and `open` of a road. */
+  up?: Record<string, { up?: (number | null)[]; open?: number[] }>;
 }
 
 export interface RailData {
@@ -230,12 +281,31 @@ export interface RailData {
   pts: [number, number][];
 }
 
+/** Height of the ground (scripts/build_terrain.py): rows from north to south, in centimetres above `low`, metres above the sea. */
+export interface TerrainData {
+  x0: number;
+  z0: number;
+  step: number;
+  nx: number;
+  nz: number;
+  low: number;
+  /** Level of the river above `low`. */
+  river?: number;
+  h: number[];
+}
+
 export interface GajaryMapData {
+  /** Only places with hills have it. */
+  terrain?: TerrainData;
+  /** Tall houses of the boroughs next door: middle, turn, width, depth, height, and the ground under them in metres above the sea. */
+  beyond?: [x: number, z: number, yaw: number, w: number, d: number, h: number, y: number][];
   meta: MapMeta;
   roads: RoadData[];
   buildings: BuildingData[];
   areas: AreaData[];
   waterways: WaterwayData[];
+  /** What stands over a street that goes through a house: outline, underside and top in metres, colours. Written by scripts/place_passages.py. */
+  overhead?: { pts: [number, number][]; from: number; h: number; wall: string; roofColor: string }[];
   barriers?: BarrierData[];
   plotFences?: PlotFenceData[];
   parkings?: ParkingData[];
@@ -261,6 +331,7 @@ export interface GajaryMapData {
   spek?: SpekData;
   lines?: LineData[];
   rails?: RailData[];
+  trams?: TramData;
   /** Outlines of the platforms. */
   railPlatforms?: [number, number][][];
   /** Traffic lights. */
@@ -298,6 +369,10 @@ export interface ColliderBox {
   holes?: [number, number][][];
   /** Height of a fence or wall; a jumping person clears it. */
   top?: number;
+  /** Underside of something that hangs in the air: who is lower walks under it. */
+  base?: number;
+  /** Belongs to a bridge or its banks. Nothing else stops those who are on one. */
+  deck?: boolean;
   /** The bank of a pond, or the railing of a bridge over it: neither stops a swimmer. `boat`: edge of a jetty, which stops nothing but boats. */
   wet?: 'shore' | 'rail' | 'boat';
   /** An open gate stops nobody. */

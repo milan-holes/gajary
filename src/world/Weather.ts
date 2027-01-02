@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { LAND } from './Land';
 import { coverAt, gripOf, skyAt, type Sky, type WeatherChoice } from '../gameplay/WeatherRules';
 import { settings } from '../settings';
 
@@ -8,7 +9,7 @@ const LYING = { uSnow: { value: 0 }, uWet: { value: 0 } };
 /** For materials that change their own shader as well. */
 export function weathered(shader: { uniforms: Record<string, THREE.IUniform> }, material: THREE.Material): void {
   // 0 a roof or a meadow, 1 stays free of snow, between them trodden and driven on; below 0 twigs with hoarfrost all round
-  Object.assign(shader.uniforms, LYING, { uBare: { value: (material.userData.bare as number | undefined) ?? 0 } });
+  Object.assign(shader.uniforms, LYING, LAND, { uBare: { value: (material.userData.bare as number | undefined) ?? 0 } });
 }
 
 /**
@@ -41,9 +42,11 @@ const BOX = new THREE.Vector3(34, 20, 34);
 const DROPS = { low: 2600, high: 6000 }, FLAKES = { low: 5000, high: 12000 };
 
 const WRAP = `
+  #include <land>
   uniform float time, share, clear;
   uniform vec3 box, eye;
-  vec3 around(vec3 p) { return eye + mod(p - eye, box) - box * 0.5; }`;
+  vec3 around(vec3 p) { return eye + mod(p - eye, box) - box * 0.5; }
+  vec4 seen(vec3 p) { return viewMatrix * vec4(p.x, p.y + landAt(p.xz), p.z, 1.0); }`;
 
 /** Rain and snow around the camera. They fall in the shader, so the processor has nothing to do for them. */
 export class Weather {
@@ -80,17 +83,17 @@ export class Weather {
     this.drops = new THREE.LineSegments(spread(DROPS.high, 2), look(`
       void main() {
         vec3 p = around(position + vec3(1.6, -13.0 - own.x * 4.0, 0.7) * time);
-        vec4 far = viewMatrix * vec4(p, 1.0);
+        vec4 far = seen(p);
         p -= vec3(1.6, -13.0, 0.7) * 0.06 * own.y;
         vSeen = step(fract(own.x * 91.7), share) * step(clear, -far.z) * step(0.0, p.y) * (1.0 - own.y * 0.8) * smoothstep(box.x * 0.5, box.x * 0.2, length(far.xz));
-        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * seen(p);
       }`, 'void main() { if (vSeen < 0.01) discard; gl_FragColor = vec4(tint, vSeen * 0.62); }'));
     this.flakes = new THREE.Points(spread(FLAKES.high, 1), look(`
       uniform float size;
       void main() {
         float t = time * (0.8 + own.x * 0.5);
         vec3 p = around(position + vec3(0.5 * time + sin(t * 1.3 + own.x * 40.0) * 0.5, -1.25 * t, 0.25 * time + cos(t + own.x * 70.0) * 0.5));
-        vec4 far = viewMatrix * vec4(p, 1.0);
+        vec4 far = seen(p);
         vSeen = step(fract(own.x * 91.7), share) * step(clear, -far.z) * step(0.0, p.y) * smoothstep(box.x * 0.5, box.x * 0.3, length(far.xz));
         gl_Position = projectionMatrix * far;
         gl_PointSize = clamp(size * (0.028 + own.x * 0.03) / max(0.4, -far.z), 1.5, size * 0.02);
@@ -104,7 +107,7 @@ export class Weather {
         vAge = fract(t);
         vec3 p = around(position + vec3(floor(t) * 7.31, 0.0, floor(t) * 3.17));
         p.y = 0.17;
-        vec4 far = viewMatrix * vec4(p, 1.0);
+        vec4 far = seen(p);
         vSeen = step(fract(own.x * 91.7), share) * step(clear, -far.z) * smoothstep(box.x * 0.45, 4.0, -far.z);
         gl_Position = projectionMatrix * far;
         gl_PointSize = size * (0.03 + 0.13 * vAge) / max(1.0, -far.z);

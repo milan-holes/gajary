@@ -6,7 +6,7 @@ Map of a village or town other than Gajary, in the format of public/data/gajary-
     uv run --with shapely --with numpy --with pillow scripts/build_place.py aerial malacky                  # roofs and trees from the aerial photo
     uv run --with shapely --with numpy scripts/build_place.py map malacky                                   # write public/data/malacky-map.json
 
-`fetch` keeps what it needs of Overture Maps (OpenStreetMap, Microsoft, state register of addresses) in scripts/places/<id>_overture.json,
+`levels` fetches which road passes over which, see place_levels.py. `materials` fetches what walls are of, see place_looks.py. `parts` fetches heights and floors of parts of buildings for towns with towers, see place_parts.py. `fetch` keeps what it needs of Overture Maps (OpenStreetMap, Microsoft, state register of addresses) in scripts/places/<id>_overture.json,
 `aerial` writes scripts/places/<id>_aerial.json, and `map` works from those two alone. What only one place has stands in scripts/places/<id>.json.
 Every place counts its metres from the same point, the one of Gajary: so nothing that stands at a fixed place in one of them can ever get in the way in another.
 
@@ -15,6 +15,7 @@ Guess: colours of walls.
 """
 
 import hashlib
+import glob
 import json
 import math
 import os
@@ -24,11 +25,18 @@ from collections import Counter, defaultdict
 
 import shapely
 from shapely.geometry import LineString, Point, Polygon, box, shape
+from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
 from build_gajary_map import PLASTER, drop_doubles, paint_annexes, road_width, roof_colour, squareness
+import place_levels
+import place_looks
+import place_windows
+import place_parts
+import place_passages
 import place_survey
 from overture import COS, K, LAT0, LON0, RELEASE, parts, reader, ring
+from tram_lines import trams
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "../public/data")
@@ -42,8 +50,10 @@ def load(path):
 
 
 def save(path, data):
-    with open(path, "w", encoding="utf-8") as f:
+    # In one go: another place may be reading this one for its skyline
+    with open(path + ".part", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(path + ".part", path)
     print(f"  {os.path.relpath(path, HERE)}: {os.path.getsize(path) // 1024} KB")
 
 
@@ -89,7 +99,7 @@ def fetch(ident, conf):
     out["land"] = [{"class": r["class"], "g": geo(g)} for r, g in rows("base", "land") if r["class"] in ("forest", "tree", "tree_row", "wood", "scrub", "wetland")]
     out["use"] = [{k: v for k, v in {"class": r["class"], "name": name(r), "sport": tags(r).get("sport"), "surface": r.get("surface"), "g": geo(g)}.items() if v} for r, g in rows("base", "land_use")]
     wanted = {"bus_stop", "platform", "railway_station", "crossing", "traffic_signals", "parking", "parking_space", "power_pole", "power_tower", "street_lamp", "gate", "lift_gate", "swing_gate", "bench", "fence", "wall", "hedge",
-              "retaining_wall", "city_wall", "fountain", "artwork", "water_tower", "communication_tower", "bridge", "post_box", "level_crossing"}
+              "retaining_wall", "city_wall", "fountain", "artwork", "water_tower", "communication_tower", "bridge", "post_box", "level_crossing", "apron", "runway", "taxiway", "helipad"}
     keep = ("shelter", "route_ref", "local_ref", "crossing", "crossing:markings", "ref", "height", "barrier", "material", "tunnel", "layer", "railway")
     out["things"] = [{k: v for k, v in {"class": r["class"], "name": name(r), "tags": {k: v for k, v in tags(r).items() if k in keep}, "g": geo(g)}.items() if v} for r, g in rows("base", "infrastructure") if r["class"] in wanted]
     # Shops and pubs only, and only their kind, name and place: no telephone numbers, nothing about people
@@ -320,14 +330,14 @@ def shapes(raw, conf):
                 ident = number(b.get("id"), serial) + n * 10**13
                 xs = [q[0] for q in pts]
                 zs = [q[1] for q in pts]
-                buildings.append({"id": ident, "name": "" if b.get("name") in conf.get("notPlaces", []) else b.get("name", ""), "class": b.get("class") or b.get("sub") or "", "floors": b.get("floors"), "height": b.get("h"), "roofTag": b.get("roof"), "wallTag": b.get("colour"), "roofPaint": b.get("roofColour"),
+                buildings.append({"id": ident, "name": "" if b.get("name") in conf.get("notPlaces", []) or re.match(r"(TS|RS|PS|Blok)[ -]?\d", b.get("name") or "") else b.get("name", ""), "class": b.get("class") or b.get("sub") or "", "floors": b.get("floors"), "height": b.get("h"), "roofTag": b.get("roof"), "wallTag": b.get("colour"), "roofPaint": b.get("roofColour"),
                                   "source": "osm" if re.match(r"[wr]\d", b.get("id") or "") else "aerial-detection", "cx": round(sum(xs) / len(xs), 2), "cz": round(sum(zs) / len(zs), 2), "area": round(area, 1), "pts": pts, **fix.get(str(ident), {})})
     roads = []
     rename = conf.get("streetNames", {})
     for r in raw["roads"]:
         cls, sub = r["class"], r.get("sub")
         flags = r.get("flags", [])
-        if "is_tunnel" in flags and cls in WALK or cls == "steps" or r.get("shut") and cls in WALK or "is_abandoned" in flags:
+        if cls in conf.get("without", []) or "is_tunnel" in flags and (cls in WALK or conf.get("district") and (not r.get("name") or r["name"] in conf.get("noTunnels", []))) or cls == "steps" and not conf.get("steps") or r.get("shut") and cls in WALK or "is_abandoned" in flags:
             continue
         kind = WAY.get(cls, cls)
         drivable = cls not in WALK
@@ -370,13 +380,55 @@ def shapes(raw, conf):
     for w in raw["water"]:
         for p in parts(G(w), "Polygon"):
             if p.area > 30 and w["class"] != "swimming_pool":
-                areas.append({"name": w["name"], "kind": "water", "cx": round(p.centroid.x, 2), "cz": round(p.centroid.y, 2), "pts": ring(p.exterior.coords[:-1], 1)})
+                river = not w["name"] and w["class"] == "river" and p.area > 50_000
+                areas.append({"name": river_name(conf, p) if river else w["name"], "kind": "water", "cx": round(p.centroid.x, 2), "cz": round(p.centroid.y, 2), "pts": ring(p.exterior.coords[:-1], 1)})
+                told = next((h for x, z, h in conf.get("waters", []) if p.contains(Point(x, z))), None)
+                if told is not None:
+                    areas[-1]["level"] = told
+                islands = [ring(h.coords[:-1], 1) for h in p.interiors if Polygon(h).area > 40]
+                if islands:
+                    areas[-1]["holes"] = islands
         for p in parts(G(w), "LineString"):
             waterways.append({"name": w["name"], "type": w["class"], "pts": ring(p.coords, 1)})
     return {"buildings": buildings, "roads": roads, "rails": own, "areas": areas, "waterways": waterways}
 
 
-def addresses(buildings, raw, streets):
+def drop_hidden(buildings, keep):
+    """Large halls are traced several times over, by the map and by more than one pass of the survey. What stands inside another building and is no higher cannot be seen, or flickers with it."""
+    polys = [Polygon(b["pts"]).buffer(0) for b in buildings]
+    tree, gone = STRtree(polys), set()
+    # Names and numbers stay; of two alike the one of the map, whose numbers are the smaller ones
+    for i in sorted(range(len(buildings)), key=lambda i: (polys[i].area, -buildings[i]["id"])):
+        b = buildings[i]
+        if b["num"] or b["name"] or b["id"] in keep:
+            continue
+        for j in tree.query(polys[i]):
+            c = buildings[j]
+            if j == i or j in gone:
+                continue
+            shared = polys[i].intersection(polys[j]).area / polys[i].area
+            twin = shared > 0.8 and polys[j].area < 1.25 * polys[i].area
+            if twin and not c["num"] and not c["name"] and c["id"] not in keep and b["id"] < c["id"]:
+                continue
+            if twin and b["area"] > 250 and abs(b["h"] - c["h"]) > 0.4 and c["id"] not in keep:
+                # Masts and chimneys on a roof count as its height in one pass and not in the other
+                c["h"] = min(b["h"], c["h"])
+                gone.add(i)
+                break
+            if b["h"] <= c["h"] + 0.4 and shared > (0.8 if twin else 0.92):
+                gone.add(i)
+                break
+    print(f"  dropped {len(gone)} hidden inside another building")
+    return [b for i, b in enumerate(buildings) if i not in gone]
+
+
+def river_name(conf, water):
+    """Broad rivers have no name of their own in the source. Where two meet, `river` of the place says which square belongs to which; the first that holds the middle counts."""
+    river = conf.get("river", "")
+    return river if isinstance(river, str) else next((name for name, sq in river.items() if box(*sq).contains(water.representative_point())), "")
+
+
+def addresses(buildings, raw, streets, rename):
     """Every number of the register of addresses goes to the building it stands in, or else to the nearest within 14 m that has none and can be a house."""
     polys = [Polygon(b["pts"]).buffer(0) for b in buildings]
     tree, found = STRtree(polys), defaultdict(list)
@@ -391,7 +443,7 @@ def addresses(buildings, raw, streets):
         if hit is None:
             loose += 1
             continue
-        name = plain_street(street)
+        name = rename.get(street, plain_street(street))
         found[hit].append((shortest.get(name.lower(), name), str(num)))
     order = lambda n: (int(re.match(r"\d*", n)[0] or 0), n)
     for k, list_ in found.items():
@@ -401,6 +453,21 @@ def addresses(buildings, raw, streets):
         if len({n for _, n in list_}) > 2:
             buildings[k]["doors"] = len({n for _, n in list_})
     print(f"  {len(raw['addresses'])} addresses, {len(found)} buildings have one, {loose} stand where no building is")
+
+
+def vineyards(ident, raw):
+    """Vineyards with the way their rows run, if vineyard_rows.py has looked at them. Where the photo shows no rows the vineyard lies fallow."""
+    if not os.path.exists(at(ident, "_rows")):
+        return []
+    told = {(r["x"], r["z"]): r for r in load(at(ident, "_rows"))}
+    out = []
+    for u in raw["use"]:
+        if u["class"] != "vineyard":
+            continue
+        for p in parts(shape(u["g"]), "Polygon"):
+            r = told.get((round(p.centroid.x, 1), round(p.centroid.y, 1)))
+            out.append({"name": u.get("name", ""), "kind": "vineyard", "cx": round(p.centroid.x, 2), "cz": round(p.centroid.y, 2), "pts": ring(p.exterior.coords[:-1], 1), **({"rows": r["yaw"]} if r and r["sure"] >= 0.15 else {})})
+    return out
 
 
 def classify(buildings, areas, roads):
@@ -571,7 +638,7 @@ def lines(conf, roads, stops):
                     if (q.x - p.x) * (s["z"] - p.y) - (q.y - p.y) * (s["x"] - p.x) > 0:
                         got.append((at_, s))
             served[side] = [[s["name"], s["x"], s["z"]] for _, s in sorted(got, key=lambda t: t[0])]
-        out.append({"no": l["no"], "to": l["to"], "from": l["from"], "out": ways["out"], "back": ways["back"], "stopsOut": served["out"], "stopsBack": served["back"], "loop": l.get("loop", 0)})
+        out.append({"no": l["no"], "to": l["to"], "from": l["from"], "out": ways["out"], "back": ways["back"], "stopsOut": served["out"], "stopsBack": served["back"], "loop": l.get("loop", 0), **({"boards": l["boards"]} if "boards" in l else {})})
         print(f"  line {l['no']}: {round(LineString(ways['out']).length)} m there, {[s[0] for s in served['out']]}; {round(LineString(ways['back']).length)} m back, {[s[0] for s in served['back']]}")
     return out
 
@@ -582,8 +649,8 @@ def build(ident, conf, bare=False):
     data = shapes(raw, conf)
     x0, z0, x1, z1 = conf["bounds"]
     inside = lambda x, z, pad=0: x0 - pad <= x <= x1 + pad and z0 - pad <= z <= z1 + pad
-    roads, areas = data["roads"], data["areas"]
-    addresses(data["buildings"], raw, {r["name"] for r in roads if r["name"]})
+    roads, areas = data["roads"], data["areas"] + vineyards(ident, raw)
+    addresses(data["buildings"], raw, {r["name"] for r in roads if r["name"]}, conf.get("streetNames", {}))
     buildings = []
     for b, _ in classify(data["buildings"], areas, roads):
         look = air["roofs"].get(str(b["id"]), ["#8a7a6c", 0, 0])
@@ -597,7 +664,7 @@ def build(ident, conf, bare=False):
         b.pop("roofTag", None)
         ov = conf.get("buildings", {}).get(str(b["id"]))
         if ov:
-            for k in ("name", "kind", "wall", "roofColor"):
+            for k in ("name", "kind", "wall", "roofColor", "blank"):
                 if k in ov:
                     b[k] = ov[k]
             if ov.get("roof") == "flat" and b["roof"] != "flat":
@@ -610,7 +677,38 @@ def build(ident, conf, bare=False):
                 b["heightSource"] = "observed"
                 if b["roof"] == "flat":
                     b.pop("wings", None)
-    buildings = drop_doubles(buildings)
+    if os.path.exists(at(ident, "_parts")):
+        told = load(at(ident, "_parts"))["parts"]
+        buildings = place_parts.split(place_parts.towers_of(buildings, told, conf.get("modelled", {})), told, conf.get("keep", []) + conf.get("whole", []))
+    # Outlines drawn by hand from the aerial picture; an empty list takes away what the survey took for a house, such as a dense tree
+    for i, pieces in conf.get("pieces", {}).items():
+        whole = next((b for b in buildings if b["id"] == int(i)), None)
+        if not whole:
+            print(f"  {i} has pieces but is not there")
+            continue
+        buildings.remove(whole)
+        for n, q in enumerate(pieces):
+            g = Polygon(q["pts"])
+            buildings.append({**{k: v for k, v in whole.items() if (n == 0 or k not in ("num", "reg")) and not (k == "wings" and "roof" in q)}, **{k: q[k] for k in ("roof", "roofColor") if k in q}, "id": whole["id"] + n * 10**13, "num": whole["num"] if n == 0 else "", "pts": ring(q["pts"]), "h": q["h"], "heightSource": "estimated",
+                              "cx": round(g.centroid.x, 2), "cz": round(g.centroid.y, 2), "area": round(g.area, 1)})
+    buildings = drop_hidden(drop_doubles(buildings), set(conf.get("keep", [])) | {int(i) for i in conf.get("buildings", {})})
+    # Two pieces of one building may come back from the cutting with the same number
+    used = set()
+    for b in buildings:
+        while b["id"] in used:
+            b["id"] += 30 * 10**13
+        used.add(b["id"])
+    # Rows of garages are single houses with a number of their own in OpenStreetMap: small, flat, no street in the address, wall to wall with two others (seen in Agátová)
+    small = [b for b in buildings if b["kind"] in ("house", "shed") and 12 < b["area"] < 46 and b["h"] < 4.6 and b["roof"] == "flat" and not b["street"]]
+    if small and conf.get("garages"):
+        row = STRtree([Polygon(b["pts"]).buffer(0.3) for b in small])
+        beside = [set(row.query(g, predicate="intersects")) for g in row.geometries]
+        rows = {i for i, n in enumerate(beside) if len(n) > 2}
+        # The last one of a row has a neighbour on one side only
+        lined = [b for i, b in enumerate(small) if b["kind"] == "house" and (i in rows or beside[i] & (rows - {i}))]
+        for b in lined:
+            b["kind"] = "shed"
+        print(f"  {len(lined)} garages in rows")
     # Remove unverified ML footprints and tiny lidar street-glitches blocking named drivable roads (after IDs are fixed)
     named_dr = [(r, LineString(r["pts"]), LineString(r["pts"]).buffer(r["width"] / 2 - 0.3)) for r in roads if r["drivable"] and r["name"] and len(r["pts"]) > 1]
     keep_ids = set(conf.get("keep", []))
@@ -632,6 +730,9 @@ def build(ident, conf, bare=False):
         if dropped_r:
             print(f"  dropped {dropped_r} road-blocking unnumbered footprints")
         buildings = clean_b
+    # Houses a street goes through, and lanes that end inside a hall; what src/ knows by its number stays whole
+    rooms = {int(i) for f in glob.glob(os.path.join(OUT, "../../src/**/*.ts"), recursive=True) for i in re.findall(r"(?<![\d.])\d{6,16}(?![\d.])", open(f, encoding="utf-8").read().replace("_", ""))}
+    buildings, roads, overhead = place_passages.apply(buildings, roads, rooms | keep_ids | set(conf.get("whole", [])) | {int(i) for i in conf.get("buildings", {})})
     # Narrow default-width residential lanes where real buildings stand closer than half the default carriageway
     b_polys_all = [Polygon(b["pts"]).buffer(0) for b in buildings]
     b_tree_all = STRtree(b_polys_all)
@@ -651,18 +752,21 @@ def build(ident, conf, bare=False):
     stops = [{"name": short(t.get("name", "")) or conf["name"], "x": round(g.centroid.x, 2), "z": round(g.centroid.y, 2), "shelter": t.get("tags", {}).get("shelter") == "yes", "route": t.get("tags", {}).get("route_ref", "")}
              for t, g in things("bus_stop") if inside(g.centroid.x, g.centroid.y)]
     crossings = []
+    named_lines = STRtree([LineString(r["pts"]) for r in roads if r["drivable"] and r["name"]])
     for p in points("crossing"):
-        if all(math.dist(p, q) > 5 for q in crossings) and any(r["drivable"] and r["name"] and LineString(r["pts"]).distance(Point(p)) < 2.5 for r in roads):
+        if all(math.dist(p, q) > 5 for q in crossings) and len(named_lines.query(Point(p), predicate="dwithin", distance=2.5)):
             crossings.append(p)
     barriers = []
-    solid = shapely.unary_union([Polygon(b["pts"]).buffer(0.05) for b in buildings])
-    ways = shapely.unary_union([LineString(r["pts"]).buffer(r["width"] / 2 if r["drivable"] else 1.1) for r in roads if r.get("sub") != "crosswalk"])
+    # Only what is near a fence is taken from it: a whole city in one piece takes minutes
+    solid = STRtree([Polygon(b["pts"]).buffer(0.05) for b in buildings])
+    ways = STRtree([LineString(r["pts"]).buffer(r["width"] / 2 if r["drivable"] else 1.1) for r in roads if r.get("sub") != "crosswalk"])
+    less = lambda g, tree: g.difference(shapely.unary_union(tree.geometries[tree.query(g)]))
     open_ground = shapely.unary_union([Point(x, z).buffer(r) for x, z, r in conf.get("unfenced", [])]) if conf.get("unfenced") else None
     for t, g in things("fence", "wall", "hedge", "retaining_wall"):
         if g.geom_type == "Polygon":
             g = g.exterior
         # Where a street or a path goes through there is a gate, whether the map knows it or not
-        cut = g.difference(ways).difference(solid)
+        cut = less(less(g, ways), solid)
         if open_ground is not None:
             cut = cut.difference(open_ground)
         for p in parts(cut, "LineString"):
@@ -671,7 +775,7 @@ def build(ident, conf, bare=False):
     fences = place_survey.yards(ident, buildings, barriers, roads, bare)
     if fences is None:
         fronts(buildings, roads)
-    parkings = [{"cx": round(g.centroid.x, 2), "cz": round(g.centroid.y, 2), "pts": ring(p.exterior.coords[:-1])} for t, g in things("parking") for p in parts(g.difference(solid), "Polygon") if p.area > 25]
+    parkings = [{"cx": round(g.centroid.x, 2), "cz": round(g.centroid.y, 2), "pts": ring(p.exterior.coords[:-1])} for t, g in things("parking") for p in parts(less(g, solid), "Polygon") if p.area > 25]
     stalls = [ring(g.minimum_rotated_rectangle.exterior.coords[:4]) for t, g in things("parking_space") if g.geom_type == "Polygon" and g.area < 40]
 
     pois, locker = [], 0
@@ -696,7 +800,7 @@ def build(ident, conf, bare=False):
             named[b["id"]] = 1
     for x, z, cat, name, sure in sorted(raw["places"], key=lambda p: -p[4]):
         kind = SHOPS[cat]
-        if not inside(x, z) or sure < 0.6 or name in conf.get("notPlaces", []) or len(name) > 34:
+        if not inside(x, z) or sure < conf.get("sure", 0.6) or name in conf.get("notPlaces", []) or len(name) > 34:
             continue
         if kind == "locker":
             kind = "alzabox" if "alza" in name.lower() else "zbox"
@@ -711,38 +815,196 @@ def build(ident, conf, bare=False):
     for p in conf.get("pois", []):
         pois.append({**p, **geo(p["x"], p["z"])})
 
-    trees = [t for t in air["trees"]]
+    # Bare rock, where the picture takes scrub and shadows for trees
+    bald = conf.get("noTrees", [])
+    trees = [t for t in air["trees"] if not any(math.hypot(t[0] - x, t[1] - z) < r for x, z, r in bald)]
+    # Seen in Street View and missing in the aerial photo: x, z, half the width of the crown
+    trees += [t for t in conf.get("plant", []) if all(math.dist(t[:2], o[:2]) > 2.5 for o in trees)]
+    # Fences and walls of OpenStreetMap that look otherwise and stand in `fences` instead: every line within a metre of such a point
+    for x, z in conf.get("noFences", []):
+        barriers = [b for b in barriers if LineString(b["pts"]).distance(Point(x, z)) > 1]
+    # Brooks in a pipe under the streets: inside these circles, and wherever the line leads through houses
+    pipes = shapely.unary_union([Point(x, z).buffer(r) for x, z, r in conf.get("piped", [])] + [g.buffer(3) for g in houses.geometries])
+    data["waterways"] = [{**w, "pts": ring(p.coords, 1)} for w in data["waterways"] for p in parts(LineString(w["pts"]).difference(pipes), "LineString") if p.length > 4]
+    # Railings of a bridge that has a model of its own
+    for i in conf.get("noBarriers", []):
+        deck = LineString(next(r["pts"] for r in roads if r["id"] == i)).buffer(4)
+        barriers = [b for b in barriers if not deck.contains(LineString(b["pts"]))]
     road_ground = shapely.unary_union([LineString(r["pts"]).buffer(r["width"] / 2 + 0.8) for r in roads if r["drivable"] and len(r["pts"]) > 1])
     walk_ground = shapely.unary_union([LineString(r["pts"]).buffer(r["width"] / 2 + 0.45) for r in roads if not r["drivable"] and r["type"] in ("footway", "cycleway", "pedestrian") and r["surface"] not in ("ground", "dirt", "grass", "unpaved") and len(r["pts"]) > 1])
     shapely.prepare(road_ground)
     shapely.prepare(walk_ground)
-    shapely.prepare(solid)
     trees = [t for t in trees if not walk_ground.contains(Point(t[:2]))]
+    # A crown over the street or over a roof has its trunk beside it: moved there if that is near, else it is no tree of its own
+    taken = STRtree([road_ground.buffer(-0.6), *(Polygon(b["pts"]).buffer(0.3) for b in buildings)] if not road_ground.is_empty else [Polygon(b["pts"]).buffer(0.3) for b in buildings])
+    pieces = STRtree([g for t in taken.geometries for g in (t.geoms if hasattr(t, "geoms") else [t])])
+    beside = []
+    for t in trees:
+        p = Point(t[:2])
+        for _ in range(3):
+            k = pieces.query(p, predicate="within")
+            if not len(k):
+                beside.append([round(p.x, 1), round(p.y, 1), *t[2:]])
+                break
+            edge = pieces.geometries[k[0]].boundary
+            q = edge.interpolate(edge.project(p))
+            d = p.distance(q)
+            if d > 3.5:
+                break
+            p = Point(q.x + (q.x - p.x) / max(d, 0.01) * 0.25, q.y + (q.y - p.y) / max(d, 0.01) * 0.25)
+    trees = beside
+    cells = defaultdict(list)
+    for q in trees:
+        cells[int(q[0] // 3), int(q[1] // 3)].append(q)
+    alone = lambda p: all(math.dist(p.coords[0], q[:2]) > 2.5 for i in (-1, 0, 1) for k in (-1, 0, 1) for q in cells.get((int(p.x // 3) + i, int(p.y // 3) + k), ()))
     for t in raw["land"]:
         g = shape(t["g"])
         spots = [g] if t["class"] == "tree" and g.geom_type == "Point" else [g.interpolate(d) for d in range(3, int(g.length), 8)] if t["class"] == "tree_row" and g.geom_type == "LineString" else []
         for p in spots:
-            if inside(p.x, p.y) and not road_ground.contains(p) and not walk_ground.contains(p) and not solid.contains(p) and all(math.dist(p.coords[0], q[:2]) > 2.5 for q in trees):
+            if inside(p.x, p.y) and not road_ground.contains(p) and not walk_ground.contains(p) and not len(solid.query(p, predicate="within")) and alone(p):
                 trees.append([round(p.x, 1), round(p.y, 1), 2.6])
+                cells[int(p.x // 3), int(p.y // 3)].append(trees[-1])
     # Woods are drawn as thick as the photo shows them only near streets; further in every second tree will do
     near = shapely.unary_union([LineString(r["pts"]).buffer(45) for r in roads if r["name"]])
     shapely.prepare(near)
-    rail_ground = shapely.unary_union([LineString(r["pts"]).buffer(3.2) for r in data["rails"]])
+    tram = trams(ident, conf, raw)
+    rail_ground = shapely.unary_union([LineString(r["pts"]).buffer(3.2) for r in data["rails"]] + [LineString(t).buffer(1.9) for t in (tram or {"tracks": []})["tracks"]])
     trees = [t for i, t in enumerate(trees) if (i % 2 == 0 or near.contains(Point(t[:2]))) and not rail_ground.intersects(Point(t[:2]))]
 
-    platforms = [ring(p.minimum_rotated_rectangle.exterior.coords[:4]) for t, g in things("platform") for p in parts(g if g.geom_type != "LineString" else g.buffer(1.8, cap_style=2), "Polygon") if any(LineString(r["pts"]).distance(p) < 6 for r in data["rails"])]
+    platforms = [q for t, g in things("platform") for p in parts(g if g.geom_type != "LineString" else g.buffer(1.8, cap_style=2), "Polygon") if any(LineString(r["pts"]).distance(p) < 6 for r in data["rails"]) for q in straight(p)]
     for r in roads:
         r.pop("sub", None)
+    # Concrete of an airfield; the widths of runway and taxiways are the usual ones, not measured
+    concrete = shapely.unary_union([g if g.geom_type == "Polygon" else g.buffer(22.5 if t["class"] == "runway" else 11.5, cap_style=2) for t, g in things("apron", "runway", "taxiway", "helipad") if g.geom_type != "Point"] + [Polygon(q) for q in conf.get("ground", {}).get("concrete", [])])
+    concrete = less(concrete.intersection(box(x0, z0, x1, z1)).simplify(0.3), solid) if not concrete.is_empty else concrete
+    airfield = [{"kind": "concrete", "pts": ring(q.exterior.coords[:-1], 1)} for p in parts(concrete, "Polygon") for q in simple(p) if q.area > 30]
+    # Other ground drawn by hand from the aerial picture
+    airfield += [{"kind": k, "pts": ring(q)} for k, l in conf.get("ground", {}).items() if k != "concrete" for q in l]
+    hills = load(at(ident, "_terrain")) if os.path.exists(at(ident, "_terrain")) else None
     out = {
-        "meta": {"village": conf["name"], "district": "Malacky", "region": "Záhorie / Bratislavský kraj, Slovakia", "lat0": LAT0, "lon0": LON0, "cosLat": COS, "metersPerDeg": K, "bounds": {"minX": x0, "maxX": x1, "minZ": z0, "maxZ": z1}, "place": ident},
+        "meta": {"village": conf["name"], "district": conf.get("district", "Malacky"), "region": "Záhorie / Bratislavský kraj, Slovakia", "lat0": LAT0, "lon0": LON0, "cosLat": COS, "metersPerDeg": K, "bounds": {"minX": x0, "maxX": x1, "minZ": z0, "maxZ": z1}, "place": ident},
         "roads": roads, "buildings": buildings, "areas": areas, "waterways": data["waterways"], "barriers": barriers, "plotFences": fences or [], "parkings": parkings, "stalls": stalls, "crossings": crossings, "powerPoles": points("power_pole"), "pois": pois,
         "benches": points("bench"), "busStops": stops, "cityLimits": limits(conf, raw, roads), "trees": trees, "lines": lines(conf, roads, stops), "rails": data["rails"], "railPlatforms": platforms, "signals": points("traffic_signals"),
     }
+    if overhead:
+        out["overhead"] = overhead
+    if tram:
+        out["trams"] = tram
+    if airfield:
+        out["surfaces"] = airfield
+    if hills:
+        out["terrain"] = hills
     print(ident, {k: len(v) for k, v in out.items() if k != "meta"}, dict(Counter(b["kind"] for b in buildings)))
+    # Last of all the second level: bridges, and the ramps that lead up to them
+    if not bare and os.path.exists(at(ident, "_materials")):
+        if conf.get("newFlat"):
+            place_looks.new_houses(out["buildings"], conf.get("looks", {}))
+        if conf.get("tiled"):
+            place_looks.tiled(out["buildings"], conf.get("looks", {}))
+        if conf.get("masts"):
+            place_looks.lower_masts(out["buildings"], *conf["masts"])
+        place_looks.apply(out["buildings"], {b["id"]: b["floors"] for b in data["buildings"] if b.get("floors")}, conf.get("looks", {}), load(at(ident, "_materials")), conf.get("blocks", False), conf.get("modern", False))
+        if conf.get("windows"):
+            place_windows.apply(out["buildings"], conf["windows"])
+    if not bare and os.path.exists(at(ident, "_levels")):
+        place_levels.apply(out, load(at(ident, "_levels")))
     save(os.path.join(OUT, f"{ident}-map.json"), out)
+
+
+def straight(p):
+    """A platform as four corners. One that bends with its tracks comes in straight pieces of about 24 m that overlap a little."""
+    whole = p.minimum_rotated_rectangle
+    if p.area > 0.75 * whole.area:
+        return [ring(whole.exterior.coords[:4])]
+    c = list(whole.exterior.coords[:4])
+    if math.dist(c[0], c[1]) < math.dist(c[1], c[2]):
+        c = c[1:] + c[:1]
+    long, n = math.dist(c[0], c[1]), max(1, round(math.dist(c[0], c[1]) / 24))
+    ux, uz, found = (c[1][0] - c[0][0]) / long, (c[1][1] - c[0][1]) / long, []
+    side = (c[3][0] - c[0][0], c[3][1] - c[0][1])
+    at = lambda d, k: (c[0][0] + ux * d + side[0] * k, c[0][1] + uz * d + side[1] * k)
+    for i in range(n):
+        d0, d1 = i * long / n - 0.4, (i + 1) * long / n + 0.4
+        for q in parts(p.intersection(Polygon([at(d0, -0.1), at(d1, -0.1), at(d1, 1.1), at(d0, 1.1)])), "Polygon"):
+            if q.area > 12:
+                found.append(ring(q.minimum_rotated_rectangle.exterior.coords[:4]))
+    return found
+
+
+def squares(ident, m):
+    """Paved ground of a city: the squares of the map, and what lies within 9 m of a pedestrian street and is not green. The width of 9 m is estimated."""
+    raw = load(os.path.join(HERE, "places", f"{ident}_overture.json"))
+    G = lambda r: shape(r["g"]).buffer(0)
+    paved = [G(u).simplify(0.3) for u in raw["use"] if u["class"] in ("plaza", "pedestrian")] + [LineString(r["pts"]).buffer(r["width"] / 2 + 9, 3).simplify(0.4) for r in m["roads"] if r["type"] == "pedestrian" and len(r["pts"]) > 1]
+    if not paved:
+        return []
+    green = unary_union([Polygon(a["pts"]).buffer(0) for a in m["areas"] if a["kind"] in ("grass", "park", "forest", "playground", "cemetery", "water")])
+    ground, found = unary_union(paved).difference(green).buffer(-0.4).buffer(0.4), []
+
+    def cut(p, left=12):
+        """The game draws outlines without holes, so a piece with a hole is cut through it."""
+        if p.area < 12:
+            return
+        if not p.interiors or not left:
+            found.append({"kind": "paver", "pts": ring(p.exterior.coords[:-1], 1)})
+            return
+        c, (x0, z0, x1, z1) = Polygon(p.interiors[0]).centroid, p.bounds
+        halves = (box(x0, z0, c.x, z1), box(c.x, z0, x1, z1)) if x1 - x0 > z1 - z0 else (box(x0, z0, x1, c.y), box(x0, c.y, x1, z1))
+        for h in halves:
+            for q in parts(p.intersection(h), "Polygon"):
+                cut(q, left - 1)
+
+    for p in parts(ground, "Polygon"):
+        cut(p)
+    print(f"  {len(found)} pieces of paved ground, {sum(Polygon(s['pts']).area for s in found):.0f} m²")
+    return found
+
+
+def beyond(ident, conf):
+    """The tall houses of the boroughs next door as plain boxes, so that a city does not end at the edge of its map: middle, turn, sides, height, ground above the sea."""
+    path = os.path.join(HERE, "..", "public", "data", f"{ident}-map.json")
+    m, found, (x0, z0, x1, z1) = load(path), [], conf["bounds"]
+    for other in conf.get("beyond", []):
+        o = load(os.path.join(HERE, "..", "public", "data", f"{other}-map.json"))
+        t = o["terrain"]
+        for b in o["buildings"]:
+            away = math.hypot(max(x0 - b["cx"], 0, b["cx"] - x1), max(z0 - b["cz"], 0, b["cz"] - z1))
+            # Only what stands out over the others from so far away
+            if away > 2400 or b["area"] < 90 or b["h"] < 11 + away / 90 or b["id"] in conf.get("drawn", []):
+                continue
+            p, q = max(zip(b["pts"], b["pts"][1:] + b["pts"][:1]), key=lambda e: math.dist(*e))
+            yaw = -math.atan2(q[1] - p[1], q[0] - p[0])
+            c, s = math.cos(yaw), math.sin(yaw)
+            us, vs = [x * c - z * s for x, z in b["pts"]], [x * s + z * c for x, z in b["pts"]]
+            w, d, u, v = max(us) - min(us), max(vs) - min(vs), (max(us) + min(us)) / 2, (max(vs) + min(vs)) / 2
+            k = math.sqrt(b["area"] / (w * d))
+            i, j = (max(0, min(n - 1, round((a - o_) / t["step"]))) for a, o_, n in ((b["cx"], t["x0"], t["nx"]), (b["cz"], t["z0"], t["nz"])))
+            found.append([round(u * c + v * s, 1), round(-u * s + v * c, 1), round(yaw, 2), round(w * k, 1), round(d * k, 1), round(b["h"], 1), round(t["low"] + t["h"][j * t["nx"] + i] / 100, 1)])
+    m["beyond"] = found
+    m["surfaces"] = [s for s in m.get("surfaces", []) if s["kind"] != "paver"] + squares(ident, m)
+    save(path, m)
+    print(f"  {len(found)} houses beyond the edge of {ident}")
+
+
+def levels(ident, conf):
+    found = place_levels.fetch(reader(box(*conf["bounds"]).buffer(60)), parts)
+    save(at(ident, "_levels"), found)
+    print(f"  {len(found)} stretches of ways off the ground")
+
+
+def materials(ident, conf):
+    found = place_looks.fetch(reader(box(*conf["bounds"])))
+    save(at(ident, "_materials"), found)
+    print(f"  {len(found)} walls")
+
+
+def heights(ident, conf):
+    found = place_parts.fetch(reader(box(*conf["bounds"])))
+    save(at(ident, "_parts"), {"release": RELEASE, "parts": found})
+    print(f"  {len(found)} outlines with a height or floors")
 
 
 if __name__ == "__main__":
     step, ids = sys.argv[1], sys.argv[2:]
     for one in ids or ["kostoliste", "jakubov", "malacky"]:
-        {"fetch": fetch, "aerial": aerial, "map": build, "bare": lambda *a: build(*a, bare=True)}[step](one, load(at(one, "")))
+        {"fetch": fetch, "parts": heights, "levels": levels, "materials": materials, "aerial": aerial, "map": build, "bare": lambda *a: build(*a, bare=True), "beyond": beyond}[step](one, load(at(one, "")))

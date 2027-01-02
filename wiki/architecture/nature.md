@@ -2,7 +2,7 @@
 title: "Swimming, fishing and animals"
 type: architecture
 summary: "Ponds one can swim and fish in, fish, stray dogs, chickens, pigeons, swallows and ducks, and the wild animals of the woods: rules, places, drawing cost, and what is invented."
-updated: 2026-12-30
+updated: 2027-01-01
 tracks: [src/world/Lakes.ts, src/entities/WaterLife.ts, src/entities/FishModels.ts, src/gameplay/Fishing.ts, src/entities/Animals.ts, src/entities/Shapes.ts, src/entities/Wildlife.ts]
 ---
 
@@ -24,6 +24,8 @@ banks carry the same colliders as a pond (`closeCanals` in `GajaryWorld.ts`).
 - The [Morava](../places/morava.md) (`RIVER`) is deeper, up to 3.2 m, and has a `current` that carries swimmers and boats; both a **guess**. Boats use the water mode `boat` of `resolveCircleCollision`: banks stop them, water does not.
 
 - In winter the ponds [freeze](winter-and-night.md#ice): no water, no fishing, no ducks.
+- Islands are `holes` of a water (`AreaData`): `under`, the shore, the sheets of water and ice and the big map know them.
+- On hilly maps a lake of more than 150,000 m² ([Zlaté piesky](../places/trnavka.md), Veľký Draždiak, the winter harbour) lies on the level `build_terrain.py` gives it, like the Danube, not on the slope of its banks. A river that is mapped with its banks has no ditch along its middle line (`Lakes.broadly`), and the Little Danube through [Vrakuňa](../places/vrakuna.md) flows, is as deep as the Morava (**guess**) and never freezes (**guess**). By the dam of [Čunovo](../places/cunovo.md) waters lie on [several levels](hills-and-skyline.md#several-levels-of-water). Bridges over both arms of the Danube, and there also over the Morava (the [cycle bridge](../places/devinska-nova-ves.md)), carry a dry deck (`Lakes.bridges`).
 
 ## Fishing
 

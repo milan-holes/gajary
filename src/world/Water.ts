@@ -1,19 +1,23 @@
 import * as THREE from 'three';
+import type { AreaData } from '../types';
 
 /**
  * Water of ponds and canals: dark when looked into from above, mirroring the sky towards the far shore, with a slow ripple.
+ * `river`: height of a surface that is level while the land beside it is not.
  * The colour of the sky is taken from the fog, so it follows the time of day.
  */
-export function waterMaterial(): THREE.ShaderMaterial {
+export function waterMaterial(river: number | null = null): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     fog: true,
     side: THREE.DoubleSide,
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { time: { value: 0 }, deep: { value: new THREE.Color(0x1c2a2c) } }]),
     vertexShader: `
       varying vec3 vWorld;
+      #include <land>
       #include <fog_pars_vertex>
       void main() {
         vec4 world = modelMatrix * vec4(position, 1.0);
+        world.y += ${river === null ? 'landAt(world.xz)' : river.toFixed(3)};
         vWorld = world.xyz;
         vec4 mvPosition = viewMatrix * world;
         gl_Position = projectionMatrix * mvPosition;
@@ -44,12 +48,18 @@ export function waterMaterial(): THREE.ShaderMaterial {
   });
 }
 
+type Sheet = Pick<AreaData, 'pts' | 'holes'>;
+
+/** The corners of the triangles of a water, three by three, without its islands. */
+export function triangles({ pts, holes = [] }: Sheet): [number, number][] {
+  const all = [pts, ...holes].flat(), flat = (ring: [number, number][]) => ring.map(([x, z]) => new THREE.Vector2(x, -z));
+  return THREE.ShapeUtils.triangulateShape(flat(pts), holes.map(flat)).flatMap((f) => f.map((i) => all[i]));
+}
+
 /** Flat sheet of water from outlines. */
-export function waterSheet(outlines: [number, number][][], y: number): THREE.BufferGeometry {
+export function waterSheet(waters: Sheet[], y: number): THREE.BufferGeometry {
   const pos: number[] = [];
-  for (const pts of outlines) {
-    for (const f of THREE.ShapeUtils.triangulateShape(pts.map(([x, z]) => new THREE.Vector2(x, -z)), [])) for (const i of f) pos.push(pts[i][0], y, pts[i][1]);
-  }
+  for (const w of waters) for (const [x, z] of triangles(w)) pos.push(x, y, z);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   return geo;

@@ -2,7 +2,7 @@
 title: "Lunch, mass, confession, barber, candles, tags, snow, ambulance"
 type: place
 summary: "Lessons and lunch at the school, Sunday mass, confession, FUČO Barber Studio with haircuts, candles and flowers on graves, the torch, tags sprayed on walls, snowballs and snowmen, and the ambulance: when, where, how it works, what is invented."
-updated: 2026-12-31
+updated: 2027-01-01
 tracks: [src/world/Fuco.ts, src/gameplay/daily/Lessons.ts, src/gameplay/daily/Canteen.ts, src/gameplay/daily/CanteenRules.ts, src/gameplay/daily/Mass.ts, src/gameplay/daily/Confession.ts, src/gameplay/daily/Barber.ts, src/entities/Haircuts.ts, src/gameplay/outdoors/*.ts, src/entities/Torch.ts, src/gameplay/Ambulance.ts, src/gameplay/AmbulanceRules.ts]
 ---
 

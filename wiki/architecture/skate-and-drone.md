@@ -2,7 +2,7 @@
 title: "Backpack: skateboard, roller skates, drone"
 type: architecture
 summary: "What the player carries about: tricks on wheels and the ramps by Hlavná, and a camera drone with pictures for the municipality. What is real and what is invented."
-updated: 2026-12-29
+updated: 2027-01-01
 tracks: [src/gameplay/Backpack.ts, src/gameplay/skate/*.ts, src/gameplay/drone/*.ts, src/world/SkatePark.ts]
 ---
 

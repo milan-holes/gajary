@@ -2,7 +2,7 @@
 title: "Decisions"
 type: overview
 summary: "What the user asked for or ruled out, and technical choices with their reasons. Read before proposing something new."
-updated: 2026-12-31
+updated: 2027-01-02
 ---
 
 # Decisions
@@ -11,7 +11,16 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2027-01-02, one way of checking places:** a skill for Claude Code, Codex and Antigravity, [`streetview-check`](../.agents/skills/streetview-check/SKILL.md), so that every agent compares places with [Street View](sources/street-view.md) alike: house shapes, colours, fences, doors, windows, floors, garages, decorations, roofs, walls, streets, lakes, grass, trees, lamps, entries, shops, churches, sports grounds, schools and public transport. The goal is a place as near to reality as possible.
+- **2027-01-02, city life:** parked cars, shop windows, [shopping centres](architecture/shopping-centres.md) to enter with their car parks below ground, and a [helicopter](architecture/helicopter.md) to steal at the airport.
 - **2026-12-31, Street View API validation (free tier only) and place-research skill:** official Google Maps / Street View API calls with `VITE_GOOGLE_MAPS_API_KEY` may be used for reality validation strictly within Google's free tier (unlimited free Embed and Metadata APIs; targeted, hard-capped ephemeral Static API spot-checks well below the 10,000/month free cap, never storing images or incurring charges), codified in `AGENTS.md` and [Google Street View](sources/street-view.md). Added the `.agents/skills/place-research/` skill to gather online facts, local traditions, landmarks, measured surveys, and street-by-street validation for any added village or town.
+- **2027-01-01, Jarovce, Rusovce and Čunovo:** the user answered "yes continue with another districts", so the last three [boroughs](guides/bratislava.md) were built. Our choices: a map each, Krampuses and the feast of Čunovo all year round, no politics at the manor of Rusovce, and sculptures of our own instead of copies at the Danubiana.
+- **2027-01-01, Vrakuňa and Podunajské Biskupice:** the user answered "yes continu3 with your syggestion" to the proposal of [Vrakuňa](places/vrakuna.md) and [Podunajské Biskupice](places/podunajske-biskupice.md), and with the same "yes" had a pull request opened. Our choices: two maps cut along a straight line at z 36900, the train line as a single track with one train at a time, and no joke about the hospital, the convent or the cemetery.
+- **2027-01-01, Rača and Vajnory:** the user answered "continue with raca and vajnory". Our choices: two maps, vines drawn only where the photo shows rows, kites over the old airfield, and no joke about Titus Zeman or the saints.
+- **2027-01-01, Devín and Devínska Nová Ves:** the user answered "continue with next" to the proposal of [Devín](places/devin.md) and [Devínska Nová Ves](places/devinska-nova-ves.md). Our choices: two maps, the castle built from the lidar, and no joke about the Iron Curtain.
+- **2027-01-01, Bratislava goes on:** the user answered "continue" to the proposal of [Záhorská Bystrica](places/zahorska-bystrica.md), [Lamač with Dúbravka](places/lamac.md) and [Karlova Ves](places/karlova-ves.md). That Dúbravka shares the map of Lamač is our choice. Later that day: "continue and double check with reality". [Heights beside towers](data/other-places.md#towers-and-what-stands-at-their-feet) were corrected, and Nové Mesto followed on two maps. Then "continue with Ružinov": [Ružinov](places/ruzinov.md) and [Trnávka](places/trnavka.md), cut along Ružinovská, which is our choice.
+- **2027-01-01, Bratislava by boroughs:** the city goes on, one map for each borough so that it stays fast, with a train to it and a quick way to other places: [Staré Mesto](places/stare-mesto.md), [Petržalka](places/petrzalka.md), [list of places](architecture/places-and-travel.md) on F2. Which two come first, and that hills are only drawn and not reckoned, are our choices.
+- **2027-01-01, towards Bratislava:** first [Stupava](places/stupava.md) and [Marianka](places/marianka.md), before any [borough of Bratislava](guides/bratislava.md).
 - **2026-12-31, places to enter:** in [Malacky](places/malacky.md): Malina, sports arena, hospital and park, station, stadium, Billa, Lidl, Hotel Atrium, police, Malavia and the petrol stations; in [Kostolište and Jakubov](places/kostoliste-jakubov.md): stadiums, churches, Jakos, Pizzeria Žaba, the school. With real data from the web, things to do inside, and further places written down.
 - **2026-12-31, more places:** [Kostolište, Jakubov and Malacky](architecture/places-and-travel.md) as precise as possible, the bus through Kostolište to Malacky, a [train](architecture/railway.md) in Malacky, and code in which a difference applies to one place only. Each place is a map of its own that is loaded on arrival (our choice, for memory); missions and feasts stay in Gajary.
 - **2026-12-30, yard of the flats, trees:** no invented [fences](data/plot-fences.md) behind the block by the church, and more realistic [trees](architecture/rendering-performance.md).
@@ -138,7 +147,12 @@ Newest first inside each part. Add the date and the reason.
 - **An update never restarts the game by itself (2026-12-25).** A running mission is not saved, so the player decides when; money and progress are, since 2026-12-27.
 - **Aerial photo tiles are not stored for offline play (2026-12-25).** Esri's terms do not clearly allow it; the drawn ground takes over.
 - **Fonts lie in the project (2026-12-25)**, not at Google: offline play, and no request to a third party at start.
+- ~~**Motorways stay on one level for now (2027-01-01).**~~ Overtaken the same day by the next entry. The user asked for the missing pieces of Bratislava; trams, the raft and trains over the Danube were built. A second level needs two heights at one place in walking, driving, walls and traffic, and bridges the map data do not carry, so it was left rather than faked.
+- **Bridges get a second level (2027-01-01).** The user asked to start with the motorway bridges. The levels are real (OpenStreetMap carries them after all, in `level_rules`), only clearance and ramps are estimated. Chosen: a stateless rule (a bridge carries whoever is already at its height) instead of a floor remembered for each mover, because nothing can then get out of step when somebody travels, falls or is carried. Given up: the hand-made bridge of Na Brehu in Malacky, now one of many. See [Bridges](architecture/bridges.md).
+- **Underground car parks lie beside the map, not below it (2027-01-02).** Negative heights would have touched every rule about ground, walls and cameras; a room far away behind a dark picture touches none.
+- **Trams need no steering (2027-01-01):** they keep to real tracks even when stolen, and cross into the next borough as trains do.
 - **Characters are invented types**, never people from the village.
+- **Up to 1,000 Street View pictures a month (2027-01-02).** The user raised the project's own limit from 200; Google gives 10,000 free, so the rest stays for players. `scripts/streetview_check.py` counts and stops at it.
 - **Street View is a check, not a source of geometry.** Google refuses automated browsers and that is not worked around. Shapes
   come from open [state data](sources/state-survey-data.md) with a licence that allows it.
 - **Lidar replaced drawn outlines and predicted heights (2026-12-25).** The Microsoft height predictions did not correlate with

@@ -190,7 +190,7 @@ describe('knocked out beside a wall', () => {
 describe('verified Gajary fences and yard doors', () => {
   it('respects explicit kind, wallColor, door: false, and numeric door position in PlotFences', () => {
     const tex = createTextureBundle();
-    const dummyWall = () => ({ cx: 0, cz: 0, halfW: 0.1, halfD: 0.1, cos: 1, sin: 0, top: 1.8 });
+    const dummyWall = () => ({ cx: 0, cz: 0, halfW: 0.1, halfD: 0.1, cos: 1, sin: 0, top: 1.8, minX: -0.1, maxX: 0.1, minZ: -0.1, maxZ: 0.1, kind: 'wall' as const });
     const built = buildPlotFences([
       { pts: [[0, 0], [10, 0]], front: 'high', kind: 'concrete', wallColor: '#c8cbc9', gate: 4, colour: '#5e6468', door: false },
       { pts: [[0, 10], [10, 10]], front: 'high', kind: 'railing', wallColor: '#cfc9bd', h: 1.45, gate: 3, colour: '#32363a', door: 7.5 },

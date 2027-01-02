@@ -57,6 +57,7 @@ export class Fireworks {
       uniforms: { at: { value: new THREE.Vector3() }, t: { value: 0 }, life: { value: 1 }, reach: { value: 1 }, fall: { value: 1 }, glitter: { value: 0 }, one: { value: new THREE.Color() }, two: { value: new THREE.Color() }, size: { value: 1 }, burst: { value: 0 }, down: { value: new THREE.Vector3() } },
       vertexShader: `
         attribute vec2 own;
+        #include <land>
         uniform vec3 at, one, two, down;
         uniform float t, life, reach, fall, glitter, size, burst;
         varying vec4 vCol;
@@ -76,7 +77,7 @@ export class Fireworks {
             bright = own.y < 0.1 && own.x < 0.6 ? 0.5 * (1.0 - own.x * 1.6) : 0.0;
           }
           vCol = vec4(burst > 0.5 ? mix(one, two, smoothstep(0.1, 0.7, t / life)) : vec3(1.0, 0.7, 0.35), bright);
-          vec4 far = viewMatrix * vec4(p, 1.0);
+          vec4 far = viewMatrix * vec4(p.x, p.y + landAt(at.xz), p.z, 1.0);
           gl_Position = projectionMatrix * far;
           gl_PointSize = bright < 0.01 ? 0.0 : clamp(size * (burst > 0.5 ? 0.42 - 0.18 * own.y : 0.16) / max(1.0, -far.z), 1.6, burst > 0.5 ? 20.0 : 7.0);
         }`,

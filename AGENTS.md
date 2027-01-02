@@ -24,7 +24,7 @@ the single set of instructions for all three (`CLAUDE.md` only imports it).
   - Maps Embed API (`maps/embed/v1/streetview`) and Street View Metadata API (`/streetview/metadata`) are free and unlimited;
     always query `/metadata` before any Static API call.
   - Street View Static API (`/streetview` images) has a 10,000 requests/month free cap: use only for targeted, hard-capped
-    spot-checks (never bulk-fetch whole towns; keep dev audits well below the cap, e.g. ≤ 200 calls per audit, leaving headroom
+    spot-checks (never bulk-fetch whole towns; keep dev audits well below the cap, ≤ 1,000 pictures a month in all, leaving headroom
     for live players). Per Google Maps Platform ToS, never save, cache, commit or ship Static API images — inspect ephemerally
     and record only `pano_id` and derived factual notes (storeys, roof shape, colours, fences, signs).
   - No scraping, no bulk download, no way around automated-browser refusal. Do not run `scripts/capture_streetview_frames.mjs`.
@@ -76,8 +76,8 @@ log entry when the change is worth remembering. Stamp only pages you have really
 Record decisions and preferences of the user in [decisions](wiki/decisions.md).
 
 **Workflows:** `wiki-ingest` (new source), `wiki-query` (question; good answers become pages), `wiki-lint` (health check),
-`place-research` (gather real data, traditions, known places and 1:1 validation for another city or village).
-Claude Code and Antigravity: `/wiki-ingest`, `/place-research`. Codex: `$wiki-ingest`, `$place-research`.
+`place-research` (gather real data, traditions, known places and 1:1 validation for another city or village), `streetview-check` (compare a built place with Street View and correct the game).
+Claude Code and Antigravity: `/wiki-ingest`, `/streetview-check`. Codex: `$wiki-ingest`, `$streetview-check`.
 
 ### Page format
 

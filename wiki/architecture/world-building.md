@@ -2,8 +2,8 @@
 title: "World building"
 type: architecture
 summary: "How map data becomes roads, houses, fences, signs and colliders; which file draws what; how collisions and floors work."
-updated: 2026-12-31
-tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/RegionStreamer.ts, src/world/Footprint.ts, src/world/HeroLandmarks.ts, src/world/StreetDetails.ts, src/world/Fences.ts, src/world/PlotFences.ts, src/world/Hedge.ts, src/world/RoadSigns.ts, src/world/Kit.ts, src/world/Decorations.ts, src/world/HouseDetails.ts, src/world/Ponds.ts, src/world/SeenPlaces.ts, src/textures.ts, src/world/RoadBlocks.ts, src/world/SeenHouses.ts, src/world/Water.ts, src/world/Church.ts, src/world/TownHall.ts, src/world/Lettering.ts]
+updated: 2027-01-02
+tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/RegionStreamer.ts, src/world/Footprint.ts, src/world/Overhead.ts, src/world/HeroLandmarks.ts, src/world/StreetDetails.ts, src/world/Fences.ts, src/world/PlotFences.ts, src/world/Hedge.ts, src/world/RoadSigns.ts, src/world/Kit.ts, src/world/Decorations.ts, src/world/HouseDetails.ts, src/world/Ponds.ts, src/world/SeenPlaces.ts, src/textures.ts, src/world/RoadBlocks.ts, src/world/SeenHouses.ts, src/world/Water.ts, src/world/Church.ts, src/world/TownHall.ts, src/world/Lettering.ts, scripts/place_looks.py, scripts/place_windows.py]
 ---
 
 # World building
@@ -12,14 +12,16 @@ tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/RegionStreamer
 
 | Step | Draws | File |
 |---|---|---|
-| Areas, water, roads | Fields, canal, carriageways | `GajaryWorld.ts` |
+| Areas, water, roads | Fields, canal, carriageways; waters on [several levels](hills-and-skyline.md#several-levels-of-water) | `GajaryWorld.ts` |
+| Bridges | Slabs, pillars, railings and banks of everything that passes over something else ([Bridges](bridges.md)) | `Decks.ts` |
 | Buildings | Walls on the exact outline, fitted roofs, windows, numbers | `Footprint.ts` (`addBuilding`) |
+| Passages | What stands over a street that goes through a house, and canopies ([why](../data/other-places.md#streets-through-houses)) | `Overhead.ts` |
 | Landmarks | Shop fronts, fire station tower, chapel, kiosk, signs; [church](../places/landmarks.md); municipal and post office | `HeroLandmarks.ts`, `Church.ts` (inside: `ChurchInterior.ts`), `TownHall.ts` |
 | Street details | Pavements, poles and wires, crossings, traffic signs, name plates (one picture for each street), mirrors | `StreetDetails.ts`, `RoadSigns.ts` |
-| Fences | Mapped and seen barriers; plot boundaries (with optional Street View–verified `kind`, `wallColor`, `railing`, `door`); [gates that open](minigames.md#gates) | `Fences.ts`, `PlotFences.ts`, `Gates.ts` |
+| Fences | Mapped and seen barriers; plot boundaries (with optional Street View–verified `kind`, `wallColor`, `railing`, `door`); [gates that open](minigames.md#gates); boards and pickets take the seen `colour`, their wall and posts `wallColor` | `Fences.ts`, `PlotFences.ts`, `Gates.ts` |
 | Places | [Rooms](../places/enterable-buildings.md), [cemetery](../places/cemetery.md), [stadium](../places/stadium.md), [bus stops](bus-line-260.md), playground, beds, house decorations | `Interiors.ts`, `Cemetery.ts`, `Stadium.ts`, `BusStops.ts`, `Decorations.ts` |
 | Shops | Both COOP shops and the butcher from inside, with their walls | `Shops.ts` |
-| Lettering | Boards with Slovak text, outside or lit in rooms; used by the football ground and the shops | `Lettering.ts` |
+| Lettering | Boards with Slovak text, outside or lit in rooms; used by the football ground and the shops. Several texts stand side by side, or one under the other when that makes the letters clearly bigger; letters are never squeezed below three quarters of their width | `Lettering.ts` |
 | House details | Downpipes, plinths, sills, meter boxes, door canopies, paved strips, roof windows, balconies, aerials | `HouseDetails.ts` |
 | Ponds | Shore, water, reeds; a collider along the shore; dam and bridges of [Špek](../places/spek.md) | `Ponds.ts`, `Water.ts` |
 | Roadblocks | Barriers, cones and boards at the edge of the map | `RoadBlocks.ts` |
@@ -50,6 +52,8 @@ bins. What a house gets depends only on its id, so it never changes between visi
 
 Only 16 street pictures exist, so most windows stay a **guess**. The rules below are counted in those pictures; the user had found houses without windows, with too many, and with doors on the street that do not exist.
 
+- **Measured windows come first.** `windows` of a building (`addWindow`, filled by [`place_windows.py`](../../scripts/place_windows.py)) gives side, place, sill, size and kind of each window read from a street picture. Such a wall has these and no generated ones, nor the usual attic window; other walls follow the rules below. Each is a cut-out of the painted tile, so it has panes, lights up at night and needs no draw call of its own. Kinds: window, `balcony` (slab and railing stick out), `loggia`.
+- Generated windows outside houses were stretched as wide as their bay, up to 4.6 m; since 2027-01-02 they keep the 3.1 m of their picture with plain wall between, as on houses.
 - `frontBays`: street fronts of 9 to 12.4 m have two windows, one of 13.7 m has three. Other lengths follow from that (estimated).
 - `wallSide`: walls on the boundary to a neighbour have no windows (`cold`), street and yard walls do. Since 2026-12-26 a wall is `cold` only where the property of **somebody else** begins within 0.9 m. Cadastre plots are joined to the numbered house
   they share the longest border with (borders measured, ownership estimated). Before, the line between a house and its own garden counted too, and 66 houses had no window at all. A house with nothing but cold walls keeps windows in its most open one.
@@ -63,9 +67,11 @@ Only 16 street pictures exist, so most windows stay a **guess**. The rules below
 - A shed towards a street that is neither garage nor entrance gets small windows instead of a blind wall (**guess**).
 - Sheds get a plank door and a small window towards the yard, long ones a window every 5 m, halls bands of windows: which wall has them is a **guess**. `tests/unit/windows.test.ts` finds every inhabited building without a window.
 
+Walls with a [shop front](shopping-centres.md#shop-windows) have panes and a door of their own on the ground floor. Until 2027-01-02 the windows beside gates and doors were stretched to fill the piece of wall that was left.
+
 ## Roadblocks
 
-Roads to a neighbouring place (`town.links`) are open and have a blue board instead, see [Four places](places-and-travel.md).
+Roads to a neighbouring place (`town.links`) are open and have a blue board instead, see [Thirteen maps](places-and-travel.md). Both stand `SETBACK` metres inside the edge; where the map has the street in pieces, the setback goes on along the straightest next one.
 
 `planRoadBlocks` finds every place where a drivable road leaves the map and puts a police roadblock 13 m before it: 25 on 2026-12-25. Named streets get two cars and two officers, paved
 lanes one of each, field tracks only a barrier. They are invented. Roads that go on into the land by the [Morava](../places/morava.md) and to the [shooting range](../places/shooting-range.md) have none; those at the far edges do, and there only main roads get cars and officers. 
@@ -75,7 +81,8 @@ lanes one of each, field tracks only a barrier. They are invented. Roads that go
 - Add everything to a `Kit` **before** its `build()`. What comes later is silently lost; that hid the flower wall, the solar panels and once the whole front of the municipal office. Such a front gets a `Kit` of its own.
 - `Kit` collects many small coloured parts into three meshes (solids, glass, plants). Use it for anything small and still.
 - `MapIndex` finds the nearest road or building quickly (`nearestRoad`).
-- `StreetDetails.PROFILES` holds pavement side, verge and usual fences per street.
+- `streets` and `plain` of a town file (`src/towns/`) hold pavement side, verge and usual fences per street. Outside Gajary the map already names the [kind of every street fence](../data/plot-fences.md#places-other-than-gajary), so the usual ones of the town file count only for a few without one.
+- A building whose `ways` name a door has that door alone; the guessed one on the street side is left out, for shops and blocks too.
 - `textures.ts` paints all textures on canvases; there are no image files.
 
 ## Collisions and floors
@@ -90,6 +97,18 @@ lanes one of each, field tracks only a barrier. They are invented. Roads that go
 - Colliders with `wet` belong to ponds, see [Swimming](nature.md). `roomAt(x, z)` tells in which room a point lies.
 - `edges` and `edgeAt` give what a [skateboard](skate-and-drone.md#on-wheels) can slide along; `towerAt` is the height of the church tower, for the drone.
 - `addWall` makes a thin solid strip; it is passed to every builder that needs one.
+
+## Walls of towns
+
+Each kind of wall is one painted tile (`textures.ts`), one storey high: `glass` (curtain wall), `grid` (large panes in a frame), `bands` (ribbons of windows) `loggia` (three bays, the middle one a loggia) and `frame` (bare concrete of a building never finished) came after [comparing Bratislava with Street View](../sources/street-view.md#staré-mesto-and-petržalka-2027-01-01). Loggias are painted, they do not stick out.
+
+- `facade` in the map data wins: observed in a picture, or glass where OpenStreetMap says so. Offices of 45 m and more without either are glass too (**estimated**: almost all of those looked at are).
+- Flats without it follow their floors: five or more low ones make a prefabricated block with loggias and plain windows at its narrow ends; floors over 3.8 m make an old town house with narrow windows. Both are **estimated** rules.
+- `storeys` comes from a picture, from OpenStreetMap, or from the usual height of a floor of that kind in the same borough (flats: 3.97 m in Staré Mesto, attic included, 3.26 m in Petržalka). All of it is worked out by `scripts/place_looks.py`, last step but one of `build_place.py map`. A look may also set `kind`, and `wings` or `dormer` for a roof read off a picture (Kostka museum in Stupava).
+- `ends` is the direction of a long slab: its two narrow walls are blank, offices keep one column of windows there. `accent` is the colour of its balconies, a number in `ACCENTS`; the wall carries it in whole steps of 512 in the texture coordinate, which a repeating picture does not see, so that it costs no further draw call.
+- Where the config says `"blocks": true` (Ružinov, Nové Mesto, Trnávka, Rača, Karlova Ves, Malacky and Stupava), `blocks()` in `place_looks.py` takes houses that touch and are as tall as one block with one plaster, one accent and one direction. That blocks look like that is observed; which one has which colour, and which one in five keeps windows at its ends, is a **guess** unless a part of it was seen. The other boroughs still have the old rule. `"modern": true` (Malacky, Stupava, Marianka) gives flats with high floors wide windows instead of the narrow ones of an old town.
+- A wall above a lower neighbour has windows from the next whole floor on, everywhere.
+- Wall colours called "green" or "navy" in OpenStreetMap become pale plaster; colours seen in pictures are set paler than they look there, because light and texture darken them in the game.
 
 ## Floors of a house
 

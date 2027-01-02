@@ -2,13 +2,13 @@
 title: "Streets"
 type: place
 summary: "All 15 named streets: length, look, landmarks, stored street picture, and what is still missing on each."
-updated: 2026-12-31
+updated: 2027-01-02
 ---
 
 # Streets
 
 Looks were read from Street View images of July 2026 ([source](../sources/street-view.md)); lengths from OpenStreetMap. Only Hlavná and the northern
-bend of Športová have lane markings. Pavements and usual fences are coded in `PROFILES` in `src/world/StreetDetails.ts`.
+bend of Športová have lane markings. Pavements and usual fences are coded in `streets` in `src/towns/gajary.ts`.
 
 | Street | Length | Look | Picture |
 |---|---:|---|---|

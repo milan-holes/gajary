@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { LAND } from './Land';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Feast } from '../gameplay/Calendar';
 import type { GajaryMapData } from '../types';
@@ -91,6 +92,7 @@ function crownPicture(bare: boolean): THREE.CanvasTexture {
 function leafy(map: THREE.Texture, color = 0xffffff, cards = false): THREE.MeshLambertMaterial {
   const m = new THREE.MeshLambertMaterial({ map, color, alphaTest: 0.42, side: THREE.DoubleSide, vertexColors: true });
   m.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, LAND);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'))
       .replace('#include <map_fragment>', '#include <map_fragment>\n\tdiffuseColor.rgb /= max( sampledDiffuseColor.a, 0.05 );'
@@ -188,7 +190,8 @@ const needles = () => picture(256, 128, (ctx) => {
 export class Trees {
   private readonly summer = crownPicture(false);
   private readonly winter = crownPicture(true);
-  private readonly leaves = leafy(this.summer, 0xffffff, true);
+  /** Of crowns and vines: it changes with the season. */
+  public readonly leaves = leafy(this.summer, 0xffffff, true);
   private readonly extraTextures: THREE.CanvasTexture[] = [];
 
   /** Upload painted tree textures to the graphics card and release their backing canvases (~8 MB). */

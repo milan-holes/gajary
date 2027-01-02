@@ -87,6 +87,11 @@ def biggest(g):
     return max(parts, key=lambda p: p.area) if parts else Polygon()
 
 
+def sound(p):
+    """Without the crossing that rounding can leave in an outline."""
+    return p if p.is_valid else biggest(p.buffer(0))
+
+
 def ring(p):
     return [(x, z) for x, z in p.exterior.coords[:-1]]
 
@@ -793,7 +798,7 @@ def give_back_numbers(out, osm, op):
     for o, p in zip(osm, op):
         if not o["num"] or all((o["street"], x) in have for x in o["num"].split(",")):
             continue
-        spot = [(Polygon(b["pts"]), b) for b in out if abs(b["cx"] - o["cx"]) < 60 and abs(b["cz"] - o["cz"]) < 60]
+        spot = [(sound(Polygon(b["pts"])), b) for b in out if abs(b["cx"] - o["cx"]) < 60 and abs(b["cz"] - o["cz"]) < 60]
         spot = sorted(((q.intersection(p).area, k) for k, (q, _) in enumerate(spot)), reverse=True), spot
         free = [spot[1][k][1] for a, k in spot[0] if a > 2 and not spot[1][k][1]["num"]]
         a, k = spot[0][0]

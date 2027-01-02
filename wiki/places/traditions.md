@@ -2,7 +2,7 @@
 title: "Traditions of the village"
 type: place
 summary: "The ten customs and feasts in the game: when and where, what one does there, what happens when a fight breaks out, and what is invented."
-updated: 2026-12-31
+updated: 2027-01-02
 tracks: [src/entities/Moves.ts, src/gameplay/Calendar.ts, src/gameplay/daily/Disko.ts, src/gameplay/feasts/Feasts.ts, src/gameplay/feasts/Scene.ts, src/gameplay/feasts/Podium.ts, src/gameplay/feasts/Easter.ts, src/gameplay/feasts/Maypole.ts, src/gameplay/feasts/Hody.ts, src/gameplay/feasts/Ficak.ts, src/gameplay/feasts/StrongRules.ts, src/gameplay/feasts/Strongmen.ts, src/gameplay/feasts/Halloween.ts, src/gameplay/feasts/Silvester.ts, src/gameplay/feasts/Basa.ts, src/gameplay/feasts/Props.ts, src/gameplay/Rides.ts, src/gameplay/CoasterRules.ts, src/entities/RideModels.ts, src/world/Fair.ts, src/entities/Masks.ts, src/entities/Fireworks.ts, src/entities/Kroj.ts, src/entities/Veterans.ts, src/gameplay/RideRules.ts]
 ---
 
@@ -50,6 +50,8 @@ squeal and give an egg (€1, once each), men protest. No star, nobody is hurt, 
 `Halloween.ts`. Groups of three to five children, each with a grown-up, go up and down the longer named streets. At most five groups exist at once, those nearest to the player: they appear within 95 m and go home beyond 125 m, so the
 village seems full without the cost. Seven costumes (`Masks.ts`). Pumpkins glow by about a hundred doors, at least 34 m apart; ringing there gives a sweet and some health, every fifth door a fright, ten sweets €50. Giving a group sweets costs €1.
 The lanterns take their turn among the lights of the street lamps, so no light is added to the scene.
+
+Since houses are [loaded around the player](../architecture/rendering-performance.md#radius-based-streaming-and-memory-cap-2026-12-31), doorbells appear bit by bit; `lightUp` gives the new ones their pumpkins (fixed on 2027-01-01, before that only the surroundings of the starting place had any).
 
 ## New Year's Eve
 

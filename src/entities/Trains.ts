@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { tr } from '../i18n';
 import type { Hint } from '../ui/Icons';
+import type { MapBounds } from '../types';
 import type { GajaryWorld } from '../world/GajaryWorld';
 import { Kit } from '../world/Kit';
-import { mainLines, trimmed } from '../world/Railway';
+import type { TownId } from '../towns';
+import { mainLines, railPath, trimmed } from '../world/Railway';
 
 type Pt = [number, number];
 export type TrainKind = 'passenger' | 'freight';
@@ -15,18 +17,23 @@ const DWELL = 18, PAUSE = [14, 40];
 export const TICKET = 2;
 const LONG = 26.4, HALF = 1.42;
 
+interface Goal { to: string; town?: TownId; km: number }
+
 interface Track {
   pts: Pt[];
   at: number[];
   length: number;
   /** Where the middle of a train stands at the platform. */
   stop: number;
-  to: string;
+  /** Where its trains go, in turn. */
+  goals: Goal[];
+  past: TownId[];
 }
 
 interface Train {
   kind: TrainKind;
   track: number;
+  goal: Goal;
   /** Middle of the train, metres along its track. */
   s: number;
   v: number;
@@ -44,6 +51,8 @@ export interface TrainHost {
   chime: () => void;
   /** The train with the player in it has left the map. */
   edge: (to: string) => void;
+  /** The same, and there it goes on. */
+  away: (to: TownId, km: number) => void;
 }
 
 /** One car of a double-deck unit in white, red and blue. The livery is our own; that such units run here is known, not measured. */
@@ -99,38 +108,46 @@ export class Trains {
   public readonly group = new THREE.Group();
   public readonly tracks: Track[];
   public readonly list: Train[] = [];
+  /** Both ways use the same rails for a stretch: then only one train at a time is under way. */
+  public readonly single: boolean;
   /** The one the player sits in. */
   public on: Train | null = null;
   /** Where the player's body is, in the coordinates of the car. */
   public readonly seat = new THREE.Object3D();
   private readonly due: { left: number; kind: TrainKind }[];
-  private readonly platform: { x: number; z: number };
+  /** Where the trains of each track stop. */
+  private readonly platforms: { x: number; z: number }[];
   private readonly models = new Map<string, THREE.Object3D>();
   private made = 0;
+  /** Passenger trains sent on each track so far. */
+  private readonly sent = [0, 0];
   private knock = 0;
   private struck = 0;
 
   constructor(private readonly world: GajaryWorld, private readonly host: TrainHost) {
-    const { rails, meta: { bounds: b } } = world.mapData, rings = trimmed(world.mapData), first = rings[0];
-    this.platform = first ? { x: (first[0][0] + first[2][0]) / 2, z: (first[0][1] + first[2][1]) / 2 } : { x: 0, z: 0 };
+    const { rails, meta: { bounds: b } } = world.mapData, ways = world.town.rail?.ways, rings = trimmed(world.mapData);
+    const halts = rings.map((r) => ({ x: (r[0][0] + r[2][0]) / 2, z: (r[0][1] + r[2][1]) / 2 })), nearest = ([x, z]: Pt) => halts.reduce((p, q) => (Math.hypot(q.x - x, q.z - z) < Math.hypot(p.x - x, p.z - z) ? q : p));
+    this.platforms = !rings.length ? [] : [0, 1].map((i) => { const at = ways?.[i].platform; return at ? nearest(at) : halts[0]; });
     // The western line leads south, the eastern one north
-    const lines = mainLines(rails ?? []).slice(0, 2);
-    this.tracks = !first ? [] : lines.map((l, i) => {
-      const pts = i ? [...l].reverse() : l, at = pts.reduce<number[]>((all, p, k) => [...all, k ? all[k - 1] + Math.hypot(p[0] - pts[k - 1][0], p[1] - pts[k - 1][1]) : 0], []);
-      const t: Track = { pts, at, length: at[at.length - 1], stop: 0, to: i ? 'Kúty' : 'Bratislava hl. st.' };
+    const lines: Pt[][] = ways?.[0].via ? ways.map((w) => railPath(rails ?? [], w.via!)) : mainLines(rails ?? []).slice(0, 2).map((l, i) => (i ? [...l].reverse() : l));
+    this.tracks = !rings.length ? [] : lines.map((pts, i) => {
+      const at = pts.reduce<number[]>((all, p, k) => [...all, k ? all[k - 1] + Math.hypot(p[0] - pts[k - 1][0], p[1] - pts[k - 1][1]) : 0], []);
+      const t: Track = { pts, at, length: at[at.length - 1], stop: 0, goals: [{ to: ways?.[i].to ?? (i ? 'Kúty' : 'Bratislava hl. st.'), town: ways?.[i].town, km: ways?.[i].km ?? 0 }, ...(ways?.[i].also ?? [])], past: ways?.[i].past ?? [] };
       let best = Infinity;
       for (let s = 0; s < t.length; s += 2) {
-        const p = this.point(t, s), d = Math.hypot(p.x - this.platform.x, p.z - this.platform.z);
+        const p = this.point(t, s), d = Math.hypot(p.x - this.platforms[i].x, p.z - this.platforms[i].z);
         if (d < best) [best, t.stop] = [d, s];
       }
       return t;
     });
+    const [one, other] = this.tracks;
+    this.single = one !== undefined && other !== undefined && one.pts.filter(([x, z]) => other.pts.some(([u, v]) => Math.hypot(u - x, v - z) < 1)).length > 5;
     this.due = this.tracks.map((_, i) => ({ left: 3 + i * 25, kind: 'passenger' }));
-    this.edgeZ = [b.minZ, b.maxZ];
+    this.edge = b;
     this.group.visible = this.tracks.length > 0;
   }
 
-  private readonly edgeZ: [number, number];
+  private readonly edge: MapBounds;
 
   private point(t: Track, s: number): { x: number; z: number; yaw: number } {
     let i = 1;
@@ -147,6 +164,12 @@ export class Trains {
     return { group: m.clone(), long: kind === 'passenger' ? LONG : n === 0 ? 16.8 : 14 };
   }
 
+  /** The destination of the next passenger train on this track. */
+  private goal(track: number): Goal {
+    const { goals } = this.tracks[track];
+    return goals[this.sent[track] % goals.length];
+  }
+
   public send(track: number, kind: TrainKind): Train {
     const of = kind === 'passenger' ? 3 : 11, cars: Train['cars'] = [];
     let off = 0;
@@ -159,7 +182,9 @@ export class Trains {
     }
     const whole = -off, half = whole / 2;
     for (const c of cars) c.off += half - cars[0].long / 2;
-    const t: Train = { kind, track, s: -half, v: kind === 'passenger' ? FAST : SLOW, wait: -1, called: false, cars, half };
+    const goal = this.goal(track);
+    if (kind === 'passenger') this.sent[track]++;
+    const t: Train = { kind, track, goal, s: -half, v: kind === 'passenger' ? FAST : SLOW, wait: -1, called: false, cars, half };
     this.list.push(t);
     this.pose(t);
     return t;
@@ -174,7 +199,7 @@ export class Trains {
       c.yaw = Math.atan2(b.x - a.x, b.z - a.z);
       c.group.position.set(c.x, 0.05, c.z);
       c.group.rotation.y = c.yaw;
-      c.group.visible = c.z > this.edgeZ[0] - 40 && c.z < this.edgeZ[1] + 40;
+      c.group.visible = c.z > this.edge.minZ - 40 && c.z < this.edge.maxZ + 40 && c.x > this.edge.minX - 40 && c.x < this.edge.maxX + 40;
     }
     if (this.on === t) this.sit(t);
   }
@@ -190,13 +215,13 @@ export class Trains {
     if (!this.tracks.length) return;
     this.struck = Math.max(0, this.struck - dt);
     this.due.forEach((d, i) => {
-      if (this.list.some((t) => t.track === i)) return;
+      if (this.list.some((t) => this.single || t.track === i)) return;
       d.left -= dt;
       if (d.left > 0) return;
       this.send(i, d.kind);
-      // Every third train carries goods
+      // Every third train carries goods; where there is one track for both ways the wait would be too long
       this.made++;
-      this.due[i] = { left: PAUSE[0] + ((this.made * 17) % (PAUSE[1] - PAUSE[0])), kind: this.made % 3 === 2 ? 'freight' : 'passenger' };
+      this.due[i] = { left: PAUSE[0] + ((this.made * 17) % (PAUSE[1] - PAUSE[0])), kind: this.made % 3 === 2 && !this.single ? 'freight' : 'passenger' };
     });
     for (const t of [...this.list]) {
       const track = this.tracks[t.track], stops = t.kind === 'passenger' && t.wait === -1, left = track.stop - t.s;
@@ -241,12 +266,26 @@ export class Trains {
     for (const c of t.cars) this.group.remove(c.group);
     this.list.splice(this.list.indexOf(t), 1);
     if (this.on !== t) return;
+    const { to, town, km } = t.goal;
+    if (town) return this.host.away(town, km);
     // There and back again: the player comes home on the other track
-    this.host.edge(this.tracks[t.track].to);
+    this.host.edge(to);
     for (const o of this.list.filter((q) => q.track === 1 - t.track)) this.leaveMap(o);
     this.on = this.send(1 - t.track, 'passenger');
     this.on.s = 60;
     this.pose(this.on);
+  }
+
+  /** Somebody comes by train from another place: they sit in it as it enters the map. */
+  public arrive(from: TownId): boolean {
+    const back = this.tracks.findIndex((t) => t.goals.some((g) => g.town === from) || t.past.includes(from));
+    if (back < 0 || this.tracks.length < 2) return false;
+    this.on = this.send(1 - back, 'passenger');
+    this.on.s = 60;
+    this.pose(this.on);
+    // On a single track the next one goes the other way
+    if (this.single) this.due[1 - back].left = PAUSE[1];
+    return true;
   }
 
   private distance(t: Train, p: { x: number; z: number }): number {
@@ -279,7 +318,9 @@ export class Trains {
     const all = this.tracks.map((t, i) => {
       const now = this.list.find((q) => q.track === i), way = (s: number) => Math.max(0, (t.stop - s) / FAST) + 9;
       const seconds = now?.kind === 'passenger' && now.wait === -1 ? way(now.s) : (now ? (t.length - now.s) / FAST : 0) + this.due[i].left + way(0) + (this.due[i].kind === 'freight' ? t.length / SLOW + 40 : 0);
-      return { to: t.to, seconds };
+      // On a single track the one coming the other way has to be gone first
+      const against = this.single && !now ? this.list[0] : undefined;
+      return { to: now?.kind === 'passenger' && now.wait === -1 ? now.goal.to : this.goal(i).to, seconds: seconds + (against ? (this.tracks[against.track].length - against.s) / FAST : 0) };
     });
     return all.sort((a, b) => a.seconds - b.seconds)[0] ?? null;
   }
@@ -287,12 +328,12 @@ export class Trains {
   public prompt(x: number, z: number): Hint | null {
     if (this.on) return this.on.wait > 0 ? { use: 'exit', text: tr('Vystúpiť z vlaku', 'Get off the train') } : null;
     const t = this.open(x, z);
-    return t && { use: 'train', text: `${tr('Nastúpiť do vlaku', 'Board the train')} → ${this.tracks[t.track].to} (€${TICKET})` };
+    return t && { use: 'train', text: `${tr('Nastúpiť do vlaku', 'Board the train')} → ${t.goal.to} (€${TICKET})` };
   }
 
   /** On the platform: which train comes next. */
   public board(x: number, z: number): string | null {
-    if (!this.tracks.length || Math.hypot(x - this.platform.x, z - this.platform.z) > 125 || !this.world.onDeck(x, z)) return null;
+    if (!this.tracks.length || this.platforms.every((p) => Math.hypot(x - p.x, z - p.z) > 125) || !this.world.onDeck(x, z)) return null;
     const n = this.next();
     return n && `${tr('Vlak', 'Train')} → ${n.to} · ${tr('o', 'in')} ${Math.floor(n.seconds / 60)}:${String(Math.floor(n.seconds) % 60).padStart(2, '0')}`;
   }
@@ -302,7 +343,7 @@ export class Trains {
     if (!t) return null;
     this.on = t;
     this.sit(t);
-    return this.tracks[t.track].to;
+    return t.goal.to;
   }
 
   /** Down to the platform, or wherever the train stands. */
@@ -310,8 +351,9 @@ export class Trains {
     const t = this.on;
     if (!t) return null;
     this.on = null;
-    const c = t.cars[1], side = [1, -1].sort((a, b) => Number(this.world.onDeck(c.x + Math.cos(c.yaw) * 2.1 * b, c.z - Math.sin(c.yaw) * 2.1 * b)) - Number(this.world.onDeck(c.x + Math.cos(c.yaw) * 2.1 * a, c.z - Math.sin(c.yaw) * 2.1 * a)))[0];
-    return { x: c.x + Math.cos(c.yaw) * 2.1 * side, z: c.z - Math.sin(c.yaw) * 2.1 * side, yaw: c.yaw + (side * Math.PI) / 2 };
+    // The edge of a mapped platform lies 1.6 to 2.9 m from the middle of its track
+    const c = t.cars[1], at = (d: number) => ({ x: c.x + Math.cos(c.yaw) * d, z: c.z - Math.sin(c.yaw) * d }), out = [2.1, -2.1, 2.6, -2.6, 3.1, -3.1].find((d) => this.world.onDeck(at(d).x, at(d).z)) ?? 2.1;
+    return { ...at(out), yaw: c.yaw + (Math.sign(out) * Math.PI) / 2 };
   }
 
   public get speed(): number {
@@ -320,7 +362,7 @@ export class Trains {
 
   public get heading(): string {
     const t = this.on;
-    return !t ? '' : t.wait >= 0 ? this.tracks[t.track].to : this.world.town.name;
+    return !t ? '' : t.wait >= 0 ? t.goal.to : this.world.town.name;
   }
 
   /** From outside round the train, or through its window. */

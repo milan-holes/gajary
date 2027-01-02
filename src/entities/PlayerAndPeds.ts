@@ -68,6 +68,8 @@ const TAKE_OFF = 6;
 type Role = 'villager' | 'drunk' | 'officer';
 
 export interface Pedestrian extends Fighter {
+  /** Height of the feet, kept for those who have to know which level of the street they are on. */
+  y?: number;
   role: Role;
   mesh: THREE.Group;
   body: Humanoid;
@@ -223,9 +225,9 @@ export class PlayerAndPeds {
   /** Keeps people out of cars, see VehicleSystem.keepOff. */
   /** A short scene that moves and poses the player by itself (gameplay/Carjack.ts); ends when it returns false. */
   public scene: ((dt: number, body: Humanoid) => boolean) | null = null;
-  public solid: ((x: number, z: number, r: number) => Contact | null) | null = null;
+  public solid: ((x: number, z: number, r: number, y?: number) => Contact | null) | null = null;
   /** The same for a train, which is no vehicle one could take. */
-  public barred: ((x: number, z: number, r: number) => { x: number; z: number; nx: number; nz: number } | null) | null = null;
+  public barred: ((x: number, z: number, r: number, y?: number) => { x: number; z: number; nx: number; nz: number } | null) | null = null;
   /** Seized by an officer: nothing can be done any more but walk along. */
   private captive: { by: Pedestrian; t: number; yaw: number; car: { x: number; z: number } | null; at: [number, number]; told: boolean } | null = null;
   /** Fist or foot has arrived; also told when it hit nobody. */
@@ -397,7 +399,7 @@ export class PlayerAndPeds {
     Object.assign(p, { tended: false, carried: null, aboard: false, hp: 100 });
     if (!at) return;
     p.mesh.rotation.set(0, at.yaw, 0);
-    p.mesh.position.set(at.x, this.world.floorHeight(at.x, at.z), at.z);
+    p.mesh.position.set(at.x, this.world.floorHeight(at.x, at.z, p.mesh.position.y), at.z);
     this.say(p, LINES.mended(), 4);
   }
 
@@ -500,7 +502,7 @@ export class PlayerAndPeds {
     const to = this.world.resolveCircleCollision(p.x + a.vx * dt, p.z + a.vz * dt, 0.4, Math.max(0, a.y));
     if (to.hit) a.vx = a.vz = 0;
     [p.x, p.z] = [to.x, to.z];
-    const floor = this.world.floorHeight(p.x, p.z), k = Math.min(1, a.t / a.time);
+    const floor = this.world.floorHeight(p.x, p.z, a.y), k = Math.min(1, a.t / a.time);
     if (a.vy < 0 && a.y <= floor) {
       // Down flat on the back, sliding on a little; from now on the feet are where they are, not the waist
       p.air = null;
@@ -559,8 +561,12 @@ export class PlayerAndPeds {
     }
   }
 
-  public addOfficers(posts: { x: number; z: number; yaw: number }[]): void {
-    posts.forEach((post, i) => (this.officer(i, post.x, post.z, post.yaw).post = post));
+  public addOfficers(posts: { x: number; z: number; yaw: number; y?: number }[]): void {
+    posts.forEach((post, i) => {
+      const p = this.officer(i, post.x, post.z, post.yaw);
+      p.post = post;
+      if (post.y) p.mesh.position.y = this.world.decks.at(post.x, post.z, post.y + 0.6);
+    });
   }
 
   private officer(i: number, x: number, z: number, yaw: number): Pedestrian {
@@ -629,13 +635,13 @@ export class PlayerAndPeds {
       if (Math.hypot(dx, dz) > 1.9) {
         c.yaw += turnTo(c.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 3);
         speed = 1.3;
-        const to = this.world.resolveCircleCollision(state.x + Math.sin(c.yaw) * speed * dt, state.z + Math.cos(c.yaw) * speed * dt, 0.4), off = this.solid?.(to.x, to.z, 0.4);
+        const to = this.world.resolveCircleCollision(state.x + Math.sin(c.yaw) * speed * dt, state.z + Math.cos(c.yaw) * speed * dt, 0.4, Math.max(0, state.y)), off = this.solid?.(to.x, to.z, 0.4, state.y);
         [state.x, state.z] = off ? [off.x, off.z] : [to.x, to.z];
       }
     }
     c.at = [state.x, state.z];
     state.yaw += turnTo(state.yaw, c.yaw) * Math.min(1, dt * 8);
-    state.y = this.world.floorHeight(state.x, state.z);
+    state.y = this.world.floorHeight(state.x, state.z, state.y);
     state.vy = 0;
     state.animTime += dt * 6.2;
     this.body.walk(state.animTime, speed, dt);
@@ -651,7 +657,7 @@ export class PlayerAndPeds {
     by.phase += dt * 6.2;
     by.body.walk(by.phase + 0.6, speed, dt);
     by.body.seize(Math.min(1, c.t / 0.35), lead);
-    by.mesh.position.set(by.x, this.world.floorHeight(by.x, by.z), by.z);
+    by.mesh.position.set(by.x, this.world.floorHeight(by.x, by.z, by.mesh.position.y), by.z);
     by.mesh.rotation.set(0, by.yaw, 0);
     return true;
   }
@@ -662,9 +668,17 @@ export class PlayerAndPeds {
   }
 
   /** Everybody on foot who could stand in the street, for the traffic. */
-  public *inStreet(player: boolean): Iterable<{ x: number; z: number }> {
+  public *inStreet(player: boolean): Iterable<{ x: number; z: number; y?: number }> {
     if (player) yield this.state;
-    for (const p of this.everybody()) if (p.mood !== 'asleep') yield p;
+    for (const p of this.everybody()) if (p.mood !== 'asleep') {
+      p.y = p.mesh.position.y;
+      yield p;
+    }
+  }
+
+  /** Height of the bridge somebody is on, 0 on the ground. */
+  private aloft(p: Pedestrian): number {
+    return this.world.decks.at(p.x, p.z, p.mesh.position.y);
   }
 
   /**
@@ -834,9 +848,9 @@ export class PlayerAndPeds {
     const { state } = this, v = slideSpeed(s.what, s.t);
     if (v > 0) {
       const to = this.world.resolveCircleCollision(state.x + Math.sin(s.yaw) * v * dt, state.z + Math.cos(s.yaw) * v * dt, 0.4, Math.max(0, state.y));
-      if (this.world.floorHeight(to.x, to.z) <= state.y + 0.5) [state.x, state.z] = [to.x, to.z];
+      if (this.world.floorHeight(to.x, to.z, state.y) <= state.y + 0.5) [state.x, state.z] = [to.x, to.z];
     }
-    Object.assign(state, { y: this.world.floorHeight(state.x, state.z), vy: 0, yaw: s.yaw });
+    Object.assign(state, { y: this.world.floorHeight(state.x, state.z, state.y), vy: 0, yaw: s.yaw });
     if (s.what === 'hop') {
       this.body.walk(state.animTime, 0, dt);
       this.body.dance(s.t * 1.3, true);
@@ -1078,7 +1092,7 @@ export class PlayerAndPeds {
     if (move && left > 0 && this.aim && this.depth < 0.3) {
       const dx = this.aim.x - state.x, dz = this.aim.z - state.z, d = Math.hypot(dx, dz), v = d < 2.7 ? stepIn(move, d, left) : 0;
       const to = this.world.resolveCircleCollision(state.x + ((dx * v) / (d || 1)) * dt, state.z + ((dz * v) / (d || 1)) * dt, 0.4, Math.max(0, state.y));
-      if (this.world.floorHeight(to.x, to.z) <= state.y + 0.5) [state.x, state.z] = [to.x, to.z];
+      if (this.world.floorHeight(to.x, to.z, state.y) <= state.y + 0.5) [state.x, state.z] = [to.x, to.z];
       if (d > 0.3) state.yaw += turnTo(state.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 14);
     }
     // Whoever has just been hit, or is hitting, does not run
@@ -1116,7 +1130,7 @@ export class PlayerAndPeds {
       const nz = state.z + Math.cos(targetYaw) * speed * dt;
       const col = this.world.resolveCircleCollision(nx, nz, 0.4, Math.max(0, state.y), this.depth > 0 ? 'in' : 'enter');
       // Too high to step onto: the side of a stage or of a ramp
-      if (this.depth > 0 || this.world.floorHeight(col.x, col.z) <= state.y + 0.5) {
+      if (this.depth > 0 || this.world.floorHeight(col.x, col.z, state.y) <= state.y + 0.5) {
         state.x = col.x;
         state.z = col.z;
       }
@@ -1131,7 +1145,7 @@ export class PlayerAndPeds {
     if (this.faceCamera) state.yaw = cameraYaw;
 
     // Cars are solid
-    const off = (this.solid?.(state.x, state.z, 0.36) ?? this.barred?.(state.x, state.z, 0.36));
+    const off = (this.solid?.(state.x, state.z, 0.36, state.y) ?? this.barred?.(state.x, state.z, 0.36, state.y));
     if (off) {
       const to = this.world.resolveCircleCollision(off.x, off.z, 0.36, Math.max(0, state.y), this.depth > 0 ? 'in' : 'enter');
       [state.x, state.z] = [to.x, to.z];
@@ -1139,11 +1153,11 @@ export class PlayerAndPeds {
 
     // Whoever is in the water stays in it below a bridge; whoever walks on the bridge stays dry
     const before = this.depth;
-    this.depth = state.y < 1 && (before > 0 || !this.world.onDeck(state.x, state.z)) ? this.world.lakes.depth(state.x, state.z) : 0;
+    this.depth = state.y < 1 && (before > 0 || !this.world.onDeck(state.x, state.z, state.y)) ? this.world.lakes.depth(state.x, state.z) : 0;
     if (before < 0.5 && this.depth >= 0.5) this.onWater?.('in', state.x, state.z);
 
     // Jump & gravity
-    const groundY = this.depth > 0 ? -Math.min(this.depth, SWIM_DEPTH) : this.world.floorHeight(state.x, state.z);
+    const groundY = this.depth > 0 ? -Math.min(this.depth, SWIM_DEPTH) : this.world.floorHeight(state.x, state.z, state.y);
     if (!jump) this.jumped = false;
     else if (!this.jumped && state.y <= groundY + 0.06 && this.depth < 0.6) {
       state.vy = TAKE_OFF;
@@ -1287,7 +1301,7 @@ export class PlayerAndPeds {
   private slide(dt: number): void {
     if (Math.hypot(this.px, this.pz) < 0.1) return;
     const { state } = this, to = this.world.resolveCircleCollision(state.x + this.px * dt, state.z + this.pz * dt, 0.4, Math.max(0, state.y));
-    if (this.world.floorHeight(to.x, to.z) <= state.y + 0.5) [state.x, state.z] = [to.x, to.z];
+    if (this.world.floorHeight(to.x, to.z, state.y) <= state.y + 0.5) [state.x, state.z] = [to.x, to.z];
     const k = Math.exp(-dt * 7);
     this.px *= k;
     this.pz *= k;
@@ -1298,7 +1312,7 @@ export class PlayerAndPeds {
     this.down += dt;
     this.slide(dt);
     const { state } = this, k = fallen(this.down);
-    state.y = this.world.floorHeight(state.x, state.z);
+    state.y = this.world.floorHeight(state.x, state.z, state.y);
     this.body.fall(k);
     this.playerMesh.position.set(state.x, state.y + 0.16 * k, state.z);
     this.playerMesh.quaternion.slerpQuaternions(UPRIGHT.setFromEuler(EULER.set(0, state.yaw, 0)), LYING.setFromEuler(EULER.set(-Math.PI / 2, 0, state.yaw)), k);
@@ -1310,7 +1324,7 @@ export class PlayerAndPeds {
     if (this.lookAgain <= 0) {
       this.lookAgain = 0.15;
       const { x, y, z, yaw } = this.state;
-      this.facingWall = !this.climbing && this.depth < 0.3 && y < this.world.floorHeight(x, z) + 0.2 && wallAhead(this.world, x, z, yaw) !== null;
+      this.facingWall = !this.climbing && this.depth < 0.3 && y < this.world.floorHeight(x, z, y) + 0.2 && wallAhead(this.world, x, z, yaw) !== null;
     }
     return this.facingWall;
   }
@@ -1393,7 +1407,7 @@ export class PlayerAndPeds {
   /** Pushed back by a blow. */
   private shove(p: Pedestrian, dt: number): void {
     if (Math.hypot(p.px, p.pz) < 0.1) return;
-    const to = this.world.resolveCircleCollision(p.x + p.px * dt, p.z + p.pz * dt, 0.45), k = Math.exp(-dt * 6);
+    const to = this.world.resolveCircleCollision(p.x + p.px * dt, p.z + p.pz * dt, 0.45, this.aloft(p)), k = Math.exp(-dt * 6);
     [p.x, p.z, p.px, p.pz] = [to.x, to.z, p.px * k, p.pz * k];
   }
 
@@ -1445,7 +1459,7 @@ export class PlayerAndPeds {
       // Down with a thud, up again slowly
       const k = Math.min(fallen(p.fallen), Math.max(0, Math.min(1, p.knockedDown / 0.9)));
       p.mesh.quaternion.slerpQuaternions(UPRIGHT.setFromEuler(EULER.set(0, p.yaw, 0)), LYING.setFromEuler(EULER.set(-Math.PI / 2, 0, p.yaw)), k);
-      p.mesh.position.set(p.x, 0.16 * k + this.world.floorHeight(p.x, p.z), p.z);
+      p.mesh.position.set(p.x, 0.16 * k + this.world.floorHeight(p.x, p.z, p.mesh.position.y), p.z);
       if (shown) p.body.fall(k);
       if (p.knockedDown <= 0) {
         p.fallen = 9;
@@ -1470,14 +1484,14 @@ export class PlayerAndPeds {
       p.mesh.quaternion.slerpQuaternions(UPRIGHT, LYING, k);
       p.mesh.position.set(p.x, (p.bed?.y ?? 0.2) * k, p.z);
       if (p.rising <= 0) {
-        const free = this.world.resolveCircleCollision(p.x, p.z, 0.5);
+        const free = this.world.resolveCircleCollision(p.x, p.z, 0.5, this.aloft(p));
         [p.x, p.z] = [free.x, free.z];
       }
       return;
     }
 
     // Cars are solid for them as well, and hurt when they are fast
-    const car = shown ? this.solid?.(p.x, p.z, 0.42) ?? null : null;
+    const car = shown ? this.solid?.(p.x, p.z, 0.42, p.mesh.position.y) ?? null : null;
     if (car) {
       [p.x, p.z] = [car.x, car.z];
       if (!car.v.isPlayer && Math.abs(car.v.speed) > 6 && (Math.sin(car.v.yaw) * car.nx + Math.cos(car.v.yaw) * car.nz) * car.v.speed > 5) return this.runOver(p, car);
@@ -1624,7 +1638,7 @@ export class PlayerAndPeds {
     if (spd !== 0 || aside !== 0) {
       const nx = p.x + (Math.sin(p.yaw) * spd + Math.cos(p.yaw) * aside) * dt;
       const nz = p.z + (Math.cos(p.yaw) * spd - Math.sin(p.yaw) * aside) * dt;
-      const col = this.world.resolveCircleCollision(nx, nz, p.chase ? 0.36 : 0.5, p.hop > 0 ? HOP : 0);
+      const col = this.world.resolveCircleCollision(nx, nz, p.chase ? 0.36 : 0.5, (p.hop > 0 ? HOP : 0) + this.aloft(p));
       if (p.chase && spd) {
         // Measured over a whole frame: a car pushes back only in the next one
         const got = Math.hypot(p.x - p.trail[0], p.z - p.trail[1]);
@@ -1663,7 +1677,7 @@ export class PlayerAndPeds {
     if (p.roamer && spd > 0 && p.mood !== 'angry') p.yaw += Math.sin(this.clock * 1.1 + i * 2.3) * 0.6 * dt;
     const sway = !drunk ? 0 : p.roamer ? Math.sin(this.clock * 1.9 + i * 1.7) * 0.13 : spd > 0 ? Math.sin(p.phase * 0.5) * 0.09 : 0;
     // Kerbs in one soft step
-    const floor = this.world.floorHeight(p.x, p.z), now = p.mesh.position.y;
+    const floor = this.world.floorHeight(p.x, p.z, p.mesh.position.y), now = p.mesh.position.y;
     if (p.hop > 0) p.mesh.position.set(p.x, floor + Math.sin((1 - p.hop / HOP_TIME) * Math.PI) * 1.35, p.z);
     else p.mesh.position.set(p.x, Math.abs(floor - now) > 0.3 ? floor : now + (floor - now) * Math.min(1, dt * 9), p.z);
     p.mesh.rotation.set(0, p.yaw, sway);

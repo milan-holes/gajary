@@ -1,4 +1,5 @@
-import type { GajaryMapData, SpekData } from '../types';
+import type { GajaryMapData, RoadData, SpekData } from '../types';
+import type { Lakes } from './Lakes';
 import type { AddWall } from './Fences';
 import { pointInPolygon } from './Footprint';
 import type { Platform } from './Interiors';
@@ -36,70 +37,93 @@ function outsideBridges(a: Pt, b: Pt, bridges: SpekData['bridges']): [Pt, Pt][] 
   return out;
 }
 
+/** Railings along both sides of the bridges over the river, wherever there is water beside them and not the next carriageway. */
+export function buildRailings(lakes: Lakes, kit: Kit, addWall: AddWall): void {
+  for (const r of lakes.bridges) for (let i = 1; i < r.pts.length; i++) {
+    const [a, b] = [r.pts[i - 1], r.pts[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / 4), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l;
+    for (const s of [-1, 1]) {
+      const at = (k: number, o: number): Pt => [a[0] + (b[0] - a[0]) * (k / n) + uz * s * (r.width / 2 + o), a[1] + (b[1] - a[1]) * (k / n) - ux * s * (r.width / 2 + o)];
+      for (let k = 0; k < n; k++) {
+        const out = at(k + 0.5, 1.4);
+        if (!lakes.under(...out) || lakes.bridged(...out)) continue;
+        const [p, q] = [at(k, 0.2), at(k + 1, 0.2)];
+        addWall(p[0], p[1], q[0], q[1], 0.15, 1.3);
+        const g = kit.at(0, 0, 0);
+        g.cyl(0.05, 0.05, 1.1, p[0], 0.1, p[1], 0x59666b, 5);
+        for (const y of [0.55, 1.15]) g.bar([p[0], y, p[1]], [q[0], y, q[1]], 0.035, 0x59666b, 4);
+      }
+    }
+  }
+}
+
 /**
  * Ponds: Habán, the fishing lake behind Pivovar, and Špek with its fire-water basin, channel and dam. Shorelines from OpenStreetMap, reeds,
  * duckweed and colours after the aerial photo. The bank stops cars and villagers but not the player, who can swim
  * (Lakes.ts); bridges leave a gap in it.
  * The water itself is one sheet, see Water.ts.
  */
-export function buildPonds(map: GajaryMapData, kit: Kit, small: Kit, addWall: AddWall, platforms: Platform[]): void {
+export function buildPonds(map: GajaryMapData, kit: Kit, small: Kit, addWall: AddWall, platforms: Platform[], over: RoadData[] = []): void {
   const g = kit.at(0, 0, 0);
   const s = small.at(0, 0, 0);
-  const bridges = map.spek?.bridges ?? [];
+  const bridges: SpekData['bridges'] = [...(map.spek?.bridges ?? []), ...over.flatMap((r) => r.pts.slice(1).map((b, i): SpekData['bridges'][number] => [...r.pts[i], ...b, r.width + 1]))];
   const water = map.areas.filter((a) => a.kind === 'water' && a.pts.length > 2);
   water.forEach((pond, n) => {
-    const { pts, cx, cz } = pond;
+    const { pts, cx, cz, holes = [] } = pond;
+    const wet = (x: number, z: number) => pointInPolygon(x, z, pts) && !holes.some((h) => pointInPolygon(x, z, h));
     const others = water.filter((o) => o !== pond);
     const channel = pts.length < 5 && Math.hypot(cx + 110, cz + 830) < 110;
     const overgrown = pond.name === 'Špek' || pond.name === 'Zohorský kanál';
-    let turn = 0;
-    pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length]; turn += a[0] * b[1] - b[0] * a[1]; });
-    const side = Math.sign(turn) || 1;
-    pts.forEach((a, i) => {
-      const b = pts[(i + 1) % pts.length];
-      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      if (len < 0.05) return;
-      // Outwards, seen from the water
-      const nx = (side * (b[1] - a[1])) / len, nz = (-side * (b[0] - a[0])) / len;
-      const joined = (x: number, z: number) => others.some((o) => pointInPolygon(x + nx * 0.4, z + nz * 0.4, o.pts));
-      if (!joined((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) for (const [p, q] of outsideBridges(a, b, bridges)) addWall(p[0], p[1], q[0], q[1], 0.3, 3, 'shore');
-      // The straight south-west side of the fire-water basin is concrete
-      const concrete = pond.name === 'Požiarna nádrž' && a[0] < -148 && b[0] < -148 && len > 40;
-      if (concrete) {
-        const mx = (a[0] + b[0]) / 2 + nx * 0.25, mz = (a[1] + b[1]) / 2 + nz * 0.25;
-        g.box(0.5, 0.24, len, mx, 0, mz, 0xc9c5b8, 0, Math.atan2(b[0] - a[0], b[1] - a[1]));
-        return;
-      }
-      if (channel) return;
-      // Muddy bank
-      const e = 0.9;
-      kit.quad([a[0], 0.1, a[1]], [b[0], 0.1, b[1]], [b[0] + nx * e, 0.085, b[1] + nz * e], [a[0] + nx * e, 0.085, a[1] + nz * e], 0x5c6240);
-      for (let t = 0.5; t < len; t += pond.name === RIVER ? 2.2 : 0.9) {
-        const k = Math.round(a[0] * 7 + a[1] * 3 + t * 10);
-        const x = a[0] + ((b[0] - a[0]) * t) / len, z = a[1] + ((b[1] - a[1]) * t) / len;
-        if (joined(x, z) || bridges.some(([x1, z1, x2, z2]) => Math.abs((x - x1) * (z2 - z1) - (z - z1) * (x2 - x1)) / Math.hypot(x2 - x1, z2 - z1) < 2.2 && Math.hypot(x - (x1 + x2) / 2, z - (z1 + z2) / 2) < 10)) continue;
-        // Duckweed collects along the shore
-        if (overgrown && hash(k, 8) < 0.6) s.cyl(0.5 + hash(k, 9) * 0.9, 0.5 + hash(k, 9) * 0.9, 0.01, x - nx * (0.8 + hash(k, 10) * 1.4), 0.1, z - nz * (0.8 + hash(k, 10) * 1.4), hash(k, 11) < 0.5 ? 0x8fae4c : 0x7d9c43, 7);
-        // Reeds in stretches, with open shore between them
-        if (Math.sin((a[0] + t) * 0.13 + n) + Math.cos((a[1] - t) * 0.11) < -0.35) continue;
-        const o = (hash(k, 1) - 0.65) * 1.4;
-        // Open bank at the harbour
-        if (pond.name === RIVER && Math.hypot(x - HARBOUR.x, z - HARBOUR.z) < 66) continue;
-        g.plant('grass', x + nx * o, 0.06, z + nz * o, 1.1 + hash(k, 2) * 0.5, 1.2 + hash(k, 3) * 0.9, hash(k, 4) * 3, 0.72 + hash(k, 5) * 0.2);
-      }
-    });
+    for (const ring of [pts, ...holes]) {
+      let turn = 0;
+      ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length]; turn += a[0] * b[1] - b[0] * a[1]; });
+      // The bank of an island lies on its inside
+      const side = (Math.sign(turn) || 1) * (ring === pts ? 1 : -1);
+      ring.forEach((a, i) => {
+        const b = ring[(i + 1) % ring.length];
+        const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (len < 0.05) return;
+        // Outwards, seen from the water
+        const nx = (side * (b[1] - a[1])) / len, nz = (-side * (b[0] - a[0])) / len;
+        const joined = (x: number, z: number) => others.some((o) => pointInPolygon(x + nx * 0.4, z + nz * 0.4, o.pts));
+        if (!joined((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) for (const [p, q] of outsideBridges(a, b, bridges)) addWall(p[0], p[1], q[0], q[1], 0.3, 3, 'shore');
+        // The straight south-west side of the fire-water basin is concrete
+        const concrete = pond.name === 'Požiarna nádrž' && a[0] < -148 && b[0] < -148 && len > 40;
+        if (concrete) {
+          const mx = (a[0] + b[0]) / 2 + nx * 0.25, mz = (a[1] + b[1]) / 2 + nz * 0.25;
+          g.box(0.5, 0.24, len, mx, 0, mz, 0xc9c5b8, 0, Math.atan2(b[0] - a[0], b[1] - a[1]));
+          return;
+        }
+        if (channel) return;
+        // Muddy bank
+        const e = 0.9;
+        kit.quad([a[0], 0.1, a[1]], [b[0], 0.1, b[1]], [b[0] + nx * e, 0.085, b[1] + nz * e], [a[0] + nx * e, 0.085, a[1] + nz * e], 0x5c6240);
+        for (let t = 0.5; t < len; t += pond.name === RIVER ? 2.2 : 0.9) {
+          const k = Math.round(a[0] * 7 + a[1] * 3 + t * 10);
+          const x = a[0] + ((b[0] - a[0]) * t) / len, z = a[1] + ((b[1] - a[1]) * t) / len;
+          if (joined(x, z) || bridges.some(([x1, z1, x2, z2]) => Math.abs((x - x1) * (z2 - z1) - (z - z1) * (x2 - x1)) / Math.hypot(x2 - x1, z2 - z1) < 2.2 && Math.hypot(x - (x1 + x2) / 2, z - (z1 + z2) / 2) < 10)) continue;
+          // Duckweed collects along the shore
+          if (overgrown && hash(k, 8) < 0.6) s.cyl(0.5 + hash(k, 9) * 0.9, 0.5 + hash(k, 9) * 0.9, 0.01, x - nx * (0.8 + hash(k, 10) * 1.4), 0.1, z - nz * (0.8 + hash(k, 10) * 1.4), hash(k, 11) < 0.5 ? 0x8fae4c : 0x7d9c43, 7);
+          // Reeds in stretches, with open shore between them
+          if (Math.sin((a[0] + t) * 0.13 + n) + Math.cos((a[1] - t) * 0.11) < -0.35) continue;
+          const o = (hash(k, 1) - 0.65) * 1.4;
+          // Open bank at the harbour
+          if (pond.name === RIVER && Math.hypot(x - HARBOUR.x, z - HARBOUR.z) < 66) continue;
+          g.plant('grass', x + nx * o, 0.06, z + nz * o, 1.1 + hash(k, 2) * 0.5, 1.2 + hash(k, 3) * 0.9, hash(k, 4) * 3, 0.72 + hash(k, 5) * 0.2);
+        }
+      });
+    }
     // Floating leaves: a few on the ponds, whole patches on Špek
     const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
     const [x0, z0] = [Math.min(...xs), Math.min(...zs)], [w, h] = [Math.max(...xs) - x0, Math.max(...zs) - z0];
     const patches = pond.name === RIVER ? 0 : pond.name === 'Špek' ? 110 : pond.name === 'Požiarna nádrž' || channel || overgrown ? 0 : 7;
     for (let i = 0; i < patches; i++) {
       const x = x0 + hash(i, n + 50) * w, z = z0 + hash(i, n + 60) * h;
-      if (!pointInPolygon(x, z, pts)) continue;
+      if (!wet(x, z)) continue;
       const r = 1 + hash(i, 72) * 2.2;
       for (let j = 0; j < 5 + r * 4; j++) {
         const t = hash(i * 31 + j, 73) * 6.283, d = Math.sqrt(hash(i * 31 + j, 74)) * r;
         const [px, pz] = [x + Math.cos(t) * d, z + Math.sin(t) * d];
-        if (pointInPolygon(px, pz, pts)) s.cyl(0.3 + hash(j, 75) * 0.35, 0.3 + hash(j, 75) * 0.35, 0.012, px, 0.102, pz, [0x5d7a3a, 0x6f8c45, 0x7c9a4c][j % 3], 7);
+        if (wet(px, pz)) s.cyl(0.3 + hash(j, 75) * 0.35, 0.3 + hash(j, 75) * 0.35, 0.012, px, 0.102, pz, [0x5d7a3a, 0x6f8c45, 0x7c9a4c][j % 3], 7);
       }
     }
   });

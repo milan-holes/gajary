@@ -1,0 +1,297 @@
+{
+ "name": "Bratislava – Ružinov",
+ "bounds": [
+  15400,
+  34600,
+  18800,
+  36560
+ ],
+ "lines": [
+  {
+   "no": "50",
+   "from": "nove-mesto",
+   "to": "",
+   "boards": [
+    "Dulovo námestie",
+    "Kukučínova"
+   ],
+   "out": [
+    [
+     16011,
+     34594
+    ],
+    [
+     15652,
+     34863
+    ],
+    [
+     15517,
+     35311
+    ]
+   ],
+   "back": [
+    [
+     15545,
+     35309
+    ],
+    [
+     15653,
+     34954
+    ],
+    [
+     16121,
+     34603
+    ]
+   ]
+  }
+ ],
+ "unnamed": [
+  "9a056fc982",
+  "b201ca78c7",
+  "4c2cf5e04e",
+  "a4f0917b64",
+  "0ae6490d83",
+  "831e696de7",
+  "3d0f95a4d7",
+  "b5100ea3f7",
+  "661fa298e6",
+  "fab3f11a88",
+  "42aea38825",
+  "e5e9582adf",
+  "cb26bb3d7f",
+  "460e0c0ea1",
+  "f46510498f",
+  "0f8e0f8ead",
+  "6d99f32a4c",
+  "a2052fa1d5",
+  "468b10453e"
+ ],
+ "beyond": [
+  "stare-mesto",
+  "nove-mesto",
+  "trnavka",
+  "petrzalka",
+  "vrakuna",
+  "podunajske-biskupice"
+ ],
+ "district": "Bratislava",
+ "sure": 0.85,
+ "steps": true,
+ "plain": [],
+ "river": "Dunaj",
+ "keep": [
+  15104547,
+  61397837
+ ],
+ "pieces": {
+  "1077234565": [
+   {
+    "h": 109.1,
+    "pts": [
+     [
+      15431,
+      36016
+     ],
+     [
+      15462,
+      36021
+     ],
+     [
+      15466,
+      36036
+     ],
+     [
+      15470,
+      36058
+     ],
+     [
+      15469,
+      36077
+     ],
+     [
+      15464,
+      36094
+     ],
+     [
+      15458,
+      36107
+     ],
+     [
+      15448,
+      36106
+     ],
+     [
+      15441,
+      36090
+     ],
+     [
+      15436,
+      36070
+     ],
+     [
+      15431,
+      36045
+     ]
+    ]
+   },
+   {
+    "h": 109.1,
+    "pts": [
+     [
+      15409,
+      35984
+     ],
+     [
+      15424,
+      35982
+     ],
+     [
+      15430,
+      36000
+     ],
+     [
+      15430.8,
+      36024
+     ],
+     [
+      15421,
+      36047.8
+     ],
+     [
+      15409,
+      36046
+     ],
+     [
+      15405,
+      36025
+     ],
+     [
+      15406,
+      36000
+     ]
+    ]
+   },
+   {
+    "h": 5,
+    "pts": [
+     [
+      15421,
+      36048
+     ],
+     [
+      15431,
+      36045.2
+     ],
+     [
+      15436,
+      36070.2
+     ],
+     [
+      15441,
+      36090.2
+     ],
+     [
+      15447.8,
+      36105
+     ],
+     [
+      15447,
+      36100
+     ],
+     [
+      15402,
+      36094
+     ],
+     [
+      15409,
+      36046.2
+     ]
+    ]
+   }
+  ],
+  "410000061398569": []
+ },
+ "buildings": {
+  "144869922": {
+   "roof": "flat",
+   "h": 13,
+   "roofColor": "#2a3242"
+  },
+  "15104547": {
+   "h": 13.7,
+   "kind": "industrial"
+  },
+  "61397837": {
+   "h": 7.5
+  }
+ },
+ "unfenced": [
+  [
+   15726,
+   34946,
+   14
+  ],
+  [
+   16690,
+   34588,
+   14
+  ],
+  [
+   16100,
+   35262,
+   55
+  ],
+  [
+   16729,
+   34634,
+   10
+  ]
+ ],
+ "blocks": true,
+ "looks": {
+  "771481920": {"facade": "grid", "wall": "#dfe2e3", "pano": "mxs0aFRgpqNHIxK2BRHaFQ"},
+  "53725337": {"facade": "glass", "wall": "#d3dde2", "pano": "yWQZwNpPhxepnhOTYQoARw"},
+  "75801327": {"facade": "glass", "wall": "#b9cfdc", "pano": "rtZW-DQNWN7nwvlVYMindA"},
+  "1082657678": {"facade": "grid", "wall": "#d8cfae", "pano": "4LkhEtk5R8lcd51sDA36Nw"},
+  "765241395": {"wall": "#e6eaec", "accent": 5, "pano": "mMilRlVquvZ-4Cepywd20A"},
+  "172996914": {"facade": "grid", "wall": "#d9dad8", "pano": "0VJwfUbPz0sV-QjxsPk_Wg"},
+  "662693465": {"wall": "#efede7", "accent": 0, "pano": "BEb6mRnrJ88m1-0Y-nhqxA"},
+  "25945645": {"wall": "#e9e7e0", "pano": "1ofI4UYkO0VZh0o3Nd25oA", "ends": 1},
+  "61396870": {"wall": "#e6e6e3", "pano": "pEVmT0Lf8eA3Pkq0qZCHFQ", "ends": 1},
+  "1037234004": {"wall": "#bd9084", "accent": 0, "pano": "fmUGxlW-7UCH-mfnlPaMEw"},
+  "229676253": {"facade": "glass", "wall": "#b9c6cd", "pano": "3tJWm_jL2QE0iB4cgRRtXA"},
+  "60896935": {"facade": "frame", "wall": "#d6d3cc", "pano": "4KxT0-AeB3Eqq1fv7HDQHg"},
+  "60788848": {"wall": "#c9cdd1", "facade": "bands", "pano": "LBdXKyX76gzkiiYC0CsFzw", "ends": 1},
+  "8000000278": {"facade": "glass", "wall": "#6f7c8a", "pano": "ei5ZhEZS_EIgHwOGasvGtA"},
+  "61396142": {"wall": "#eeeeec", "accent": 0, "pano": "KPQcUnxdZ_-XwUZiFIUPRg"},
+  "60895088": {"facade": "glass", "wall": "#b4cfe4", "pano": "l1JZ8vIhTRBS7TLPpo7SkA"},
+  "60895150": {"wall": "#d5d6d4", "accent": 0, "pano": "hbqF6U5wKot4hqF69qI26w"},
+  "25945633": {"facade": "grid", "wall": "#e3ddca", "pano": "LGWD1G0-pYSsaF11PCNvSQ"},
+  "171993252": {"wall": "#e8dfcb", "accent": 0, "pano": "0ACzH2dJ3gSGdaQpN1wlXQ"},
+  "8000000371": {"wall": "#f2f2f0", "pano": "weV0BOMFeNXm54EYDWGzbw"},
+  "104363214": {"wall": "#dcdcda", "accent": 2, "pano": "Y5Z3NIuCR4X-NfEABQDvIw"},
+  "8000005380": {"wall": "#c8cacb", "accent": 1, "pano": "pYbGADB1-JOs9s1HrN8XfQ"},
+  "9000002723455": {"wall": "#eeeeed", "pano": "TYG40YLiNex1l2LNlb1QAQ"},
+  "180606697": {"wall": "#f0dfda", "pano": "agDxywVUezuR42cycbSikg"},
+  "75801341": {"wall": "#ecdcba", "storeys": 6, "pano": "XLbPrmwa5HlwBy1hUURJqA"},
+  "61397474": {"wall": "#efede6", "ends": 1, "pano": "JrEaQPDXgM7jzxcl4U_OdA"},
+  "60898468": {"facade": "grid", "wall": "#ccd1d5", "storeys": 7, "pano": "aaTygf_gkiTNC3QEVBaMeA"},
+  "161025465": {"wall": "#efe9d4", "accent": 2, "pano": "jDMkzYoaPiXvMzRUKSocjg"},
+  "61399298": {"wall": "#d3d8e0", "facade": "wideWhite", "pano": "0M5B9GOI_bn7gBE6qPARIA"},
+  "765241391": {"wall": "#e6eaec", "accent": 5, "pano": "mMilRlVquvZ-4Cepywd20A"},
+  "8000005378": {"wall": "#c8cacb", "accent": 1, "pano": "pYbGADB1-JOs9s1HrN8XfQ"},
+  "8000005379": {"wall": "#c8cacb", "accent": 1, "pano": "pYbGADB1-JOs9s1HrN8XfQ"},
+  "25945630": {"facade": "glass", "wall": "#dbe5ec", "pano": "LGWD1G0-pYSsaF11PCNvSQ"},
+  "954762811": {"facade": "grid", "wall": "#eef0f2", "pano": "Ba4PRhjXgvfLDjJYfuAixA"},
+  "8000005595": {"facade": "frame", "wall": "#d6d3cc", "pano": "4KxT0-AeB3Eqq1fv7HDQHg"},
+  "8000005591": {"facade": "frame", "wall": "#d6d3cc", "pano": "4KxT0-AeB3Eqq1fv7HDQHg"},
+  "8000005592": {"facade": "frame", "wall": "#d6d3cc", "pano": "4KxT0-AeB3Eqq1fv7HDQHg"},
+  "8000005593": {"facade": "frame", "wall": "#d6d3cc", "pano": "4KxT0-AeB3Eqq1fv7HDQHg"},
+  "8000005598": {"facade": "frame", "wall": "#d6d3cc", "pano": "4KxT0-AeB3Eqq1fv7HDQHg"},
+  "8000005590": {"facade": "frame", "wall": "#d6d3cc", "pano": "4KxT0-AeB3Eqq1fv7HDQHg"},
+  "8000005597": {"facade": "frame", "wall": "#d6d3cc", "pano": "4KxT0-AeB3Eqq1fv7HDQHg"},
+  "8000005599": {"facade": "frame", "wall": "#d6d3cc", "pano": "4KxT0-AeB3Eqq1fv7HDQHg"},
+  "8000005601": {"facade": "frame", "wall": "#d6d3cc", "pano": "4KxT0-AeB3Eqq1fv7HDQHg"},
+  "8000002164": {"h": 24, "storeys": 7, "wall": "#d0d3d8", "facade": "wideWhite", "pano": "mMilRlVquvZ-4Cepywd20A"}
+ }
+}

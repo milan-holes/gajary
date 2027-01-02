@@ -6,7 +6,7 @@ import type { Around, Motor, SoundEngine } from './SoundEngine';
 export function motorOf(v: Vehicle | null, riding: boolean): Motor | null {
   if (riding) return 'heavy';
   if (!v || v.spec.bike === 'bicycle' || v.spec.bike === 'scooter') return null;
-  return v.spec.boat ? 'boat' : v.spec.bike ? 'bike' : v.tank || v.spec.kind === 'tractor' || v.spec.kind === 'bus' ? 'heavy' : 'car';
+  return v.rotor ? 'rotor' : v.spec.boat ? 'boat' : v.spec.bike ? 'bike' : v.tank || v.spec.kind === 'tractor' || v.spec.kind === 'bus' ? 'heavy' : 'car';
 }
 
 export interface Moment {

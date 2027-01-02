@@ -10,6 +10,9 @@ type Pt = [number, number];
 export interface RoadBlock {
   /** The road goes on into the next place: no barrier, only a board. */
   link?: Link;
+  road: number;
+  /** Height over the plain: some roads leave the map on a bridge. */
+  y: number;
   x: number;
   z: number;
   /** Direction from the barrier back into the village. */
@@ -30,7 +33,8 @@ const rank = (r: RoadData): 0 | 1 | 2 => (r.name || ['primary', 'secondary', 'te
 export function planRoadBlocks(map: Pick<GajaryMapData, 'roads' | 'meta'>, links: Link[] = []): RoadBlock[] {
   const inside = ([x, z]: Pt) => insideWorld(map.meta, x, z);
   const found: RoadBlock[] = [];
-  const roads = map.roads.filter((r) => r.drivable).sort((p, q) => rank(q) - rank(p));
+  // Of two that meet at the edge the street with a name counts, not the slip road that joins it
+  const roads = map.roads.filter((r) => r.drivable).sort((p, q) => rank(q) - rank(p) || Number(!p.name) - Number(!q.name));
   for (const road of roads) for (let i = 0; i + 1 < road.pts.length; i++) {
     if (inside(road.pts[i]) === inside(road.pts[i + 1])) continue;
     const forward = inside(road.pts[i]);
@@ -51,19 +55,32 @@ export function planRoadBlocks(map: Pick<GajaryMapData, 'roads' | 'meta'>, links
       const t = Math.min(1, left / d);
       at = [at[0] + (p[0] - at[0]) * t, at[1] + (p[1] - at[1]) * t];
       left -= d;
+      if (left > 0 && (forward ? k === 0 : k === road.pts.length - 1)) {
+        // The way ends here, the street goes on: in the piece that leads on straightest
+        const ahead = [at[0] - from[0], at[1] - from[1]], size = Math.hypot(ahead[0], ahead[1]) || 1;
+        const on = roads.filter((r) => r !== road).flatMap((r) => [[r.pts[0], r.pts[1]], [r.pts[r.pts.length - 1], r.pts[r.pts.length - 2]]])
+          .filter(([q]) => Math.hypot(q[0] - at[0], q[1] - at[1]) < 0.3)
+          .map(([q, n]) => { const long = Math.hypot(n[0] - q[0], n[1] - q[1]) || 1; return { n, long, straight: ((n[0] - q[0]) * ahead[0] + (n[1] - q[1]) * ahead[1]) / long / size }; })
+          .sort((p, q) => q.straight - p.straight)[0];
+        if (on && on.straight > 0.8) {
+          const t = Math.min(1, left / on.long);
+          from = at;
+          at = [at[0] + (on.n[0] - at[0]) * t, at[1] + (on.n[1] - at[1]) * t];
+        }
+      }
     }
     if (found.some((f) => Math.hypot(f.x - at[0], f.z - at[1]) < 20)) continue;
     const yaw = Math.atan2(at[0] - from[0], at[1] - from[1]);
     // Out in the fields a barrier will do, except on the main roads
     const size = within(map.meta.bounds, a[0], a[1]) || /primary|secondary|tertiary/.test(road.type) ? rank(road) : 0;
-    const link = size === 2 ? links.find((l) => Math.hypot(l.x - at[0], l.z - at[1]) < 60) : undefined;
+    const link = size === 2 ? links.find((l) => Math.hypot(l.x - at[0], l.z - at[1]) < (l.within ?? 60)) : undefined;
     if (link) {
-      found.push({ link, x: at[0], z: at[1], yaw, width: road.width, size, cars: [], officers: [] });
+      found.push({ link, road: road.id, y: 0, x: at[0], z: at[1], yaw, width: road.width, size, cars: [], officers: [] });
       continue;
     }
     const place = (u: number, v: number, turn: number) => ({ x: at[0] + Math.cos(yaw) * u + Math.sin(yaw) * v, z: at[1] - Math.sin(yaw) * u + Math.cos(yaw) * v, yaw: yaw + turn });
     found.push({
-      x: at[0], z: at[1], yaw, width: road.width, size,
+      road: road.id, y: 0, x: at[0], z: at[1], yaw, width: road.width, size,
       cars: size === 2 ? [place(-2.6, -3.6, 1.25), place(2.7, -5.6, -1.3)] : size === 1 ? [place(0.3, -4, 1.3)] : [],
       officers: size === 2 ? [place(-road.width / 2 - 0.9, 1.5, 0.15), place(1.6, 1.3, -0.1)] : size === 1 ? [place(-road.width / 2 - 0.7, 1.4, 0.2)] : [],
     });
@@ -72,13 +89,14 @@ export function planRoadBlocks(map: Pick<GajaryMapData, 'roads' | 'meta'>, links
 }
 
 /** Barriers, cones and boards. The blocks are part of the game, not of the real village. */
-export function buildRoadBlocks(blocks: RoadBlock[], kit: Kit, small: Kit, addWall: AddWall, board: (x: number, z: number, y: number, yaw: number) => void, lift: (x: number, z: number) => number = () => 0): void {
+export function buildRoadBlocks(blocks: RoadBlock[], kit: Kit, small: Kit, addWall: AddWall, board: (x: number, z: number, y: number, yaw: number) => void, lift: (b: RoadBlock) => number = () => 0): void {
   const RED = 0xcf2230, WHITE = 0xf4f3ee;
   for (const b of blocks) {
-    const up = lift(b.x, b.z), g = kit.at(b.x, b.z, b.yaw, up), s = small.at(b.x, b.z, b.yaw, up);
+    const up = lift(b), g = kit.at(b.x, b.z, b.yaw, up), s = small.at(b.x, b.z, b.yaw, up);
     const half = b.width / 2 + 1.6;
     const [p, q] = [g.p(-half, 0, 0), g.p(half, 0, 0)];
-    addWall(p[0], p[2], q[0], q[2], 0.5, up + 3);
+    const wall = addWall(p[0], p[2], q[0], q[2], 0.5, up + 3);
+    if (up > 1) Object.assign(wall, { deck: true, base: up - 1 });
     const count = Math.max(2, Math.round((half * 2) / 2.3)), w = (half * 2) / count;
     for (let i = 0; i < count; i++) {
       const x = -half + (i + 0.5) * w, z = i % 2 ? 0.12 : -0.12;

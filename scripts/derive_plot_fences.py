@@ -141,7 +141,7 @@ def visible(photo, a, b):
     return float(np.max(np.abs(prof[mid] - base)) / spread), float(abs(np.median(prof[o < -0.9]) - np.median(prof[o > 0.9])) / spread)
 
 
-def fences(png, meta, west=None):
+def fences(png, meta, west=None, gardens=False):
     photo = png if isinstance(png, Photo) else Photo(png, meta)
     with open(MAP, encoding="utf-8") as f:
         game = json.load(f)
@@ -166,6 +166,8 @@ def fences(png, meta, west=None):
                            + [Polygon(s["pts"]).buffer(0.3) for s in game.get("surfaces", [])] + [Polygon(p["pts"]).buffer(0.3) for p in game["parkings"]]
                            + [Polygon(a["pts"]).buffer(0).buffer(1.5) for a in game["areas"] if a["kind"] in ("park", "playground", "cemetery", "forest", "water") or a["kind"].startswith("pitch")]
                            + [LineString(b["pts"]).buffer(3.5) for b in game["barriers"] if len(b["pts"]) > 1])
+
+    edge = Near([LineString(r["pts"]).buffer(r["width"] / 2 + 1.1 if r["drivable"] else 1.1) for r in game["roads"]])
 
     # Built-up share and use of every parcel
     built = [[(k, P[i].intersection(B[k]).area) for k in BT.query(P[i])] for i in range(len(P))]
@@ -193,9 +195,16 @@ def fences(png, meta, west=None):
         ln = sum(s.length for s in g)
         near.setdefault(i, []).append((j, ln))
         near.setdefault(j, []).append((i, ln))
+    # Outside Gajary a house and the garden before it are often two plots. Such a garden lies along the street like a verge, but it ends at the wall of one
+    # single house; taken for a verge it lost its fence, and the house got one at its wall (found in Lamač and Dúbravka with Street View)
+    yard = [False] * len(P)
+    if gardens:
+        for i, p in enumerate(P):
+            walls = [ln for j, ln in near.get(i, []) if house[j] and covered[j] > 0.5 * P[j].area and ln > 3]
+            yard[i] = not pub[i] and len(walls) == 1 and p.area < 1500 and walls[0] > 0.08 * p.length
     for _ in range(3):
         for i, p in enumerate(P):
-            if pub[i] or covered[i] > 0.04 * p.area:
+            if pub[i] or yard[i] or covered[i] > 0.04 * p.area:
                 continue
             beside = sum(ln for j, ln in near.get(i, []) if pub[j])
             homes = sum(1 for j, _ in near.get(i, []) if house[j] or covered[j] > 40)
@@ -240,7 +249,7 @@ def fences(png, meta, west=None):
     todo.sort(key=lambda t: t[:2])
     covered_lines, lawns = Grid(), Grid()
     for _, _, s, one, tight, front, name in todo:
-        rest = keep_out.cut(s.simplify(0.12))
+        rest = keep_out.cut(set_back(s.simplify(0.12), edge, street_of) if front and gardens else s.simplify(0.12))
         rest = blds.cut(rest, 2.2 if tight and not front else 0.45)
         pieces = lines(rest)
         if front:
@@ -303,7 +312,7 @@ def fences(png, meta, west=None):
                 # Lawns in front of newer houses are often open: a fence shows as a thin line in the photo
                 a = [visible(photo, (u.x, u.y), (v.x, v.y))[0] for u, v in ((q.interpolate(t), q.interpolate(min(q.length, t + 3))) for t in np.arange(0, q.length - 2, 3))]
                 score = float(np.median(a))
-                scores.append((round(score, 2), name, round(c.x), round(c.y)))
+                scores.append((round(score, 2), name, round(c.x), round(c.y), round(float(np.median(deep)), 1), [[round(x, 1), round(z, 1)] for x, z in q.coords]))
                 if score < SHOWS.get(name, SHOWS_ELSEWHERE):
                     stats["open"] = stats.get("open", 0) + q.length
                     lawns.add(q.buffer(float(np.median(deep)) + 0.8))
@@ -347,6 +356,32 @@ def off_the_wall(q, street_of, BT, B, kinds, lawns):
             out.append(substring(q, k / n, e / n, normalized=True))
         k = e + 1
     return [g for g in out if g.geom_type == "LineString"]
+
+
+def set_back(q, edge, street_of, most=1.7):
+    """Streets and pavements are mapped to a metre or so: a boundary that lies just inside one moves back to its edge, and is not lost."""
+    n = max(1, int(q.length))
+    push = 0.0
+    for k in range(n + 1):
+        c = q.interpolate(k / n, normalized=True)
+        _, _, road = street_of(c.x, c.y)
+        w = road.interpolate(road.project(c))
+        ln = math.hypot(c.x - w.x, c.y - w.y) or 1
+        t = 0.0
+        while t <= most and edge.around(Point(c.x + (c.x - w.x) / ln * t, c.y + (c.y - w.y) / ln * t), 0):
+            t += 0.2
+        # Where a street or a path runs through, no step aside helps
+        if t <= most:
+            push = max(push, t)
+    if not push:
+        return q
+    out = []
+    for x, z in q.coords:
+        _, _, road = street_of(x, z)
+        w = road.interpolate(road.project(Point(x, z)))
+        ln = math.hypot(x - w.x, z - w.y) or 1
+        out.append((x + (x - w.x) / ln * push, z + (z - w.y) / ln * push))
+    return LineString(out)
 
 
 def driveway(photo, q):

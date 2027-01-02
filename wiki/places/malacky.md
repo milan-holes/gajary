@@ -2,7 +2,7 @@
 title: "Malacky: rooms, petrol stations, further places"
 type: place
 summary: "Malina, sports arena, hospital and park, station, stadium, Billa, Lidl, Hotel Atrium, police, Malavia and five petrol stations: what is published, what is guessed, what one can do there, and which places are still missing."
-updated: 2026-12-31
+updated: 2027-01-02
 tracks: [src/world/places/Malacky.ts, src/world/places/Fuel.ts, src/world/places/Fronts.ts]
 ---
 
@@ -55,7 +55,7 @@ Checked via free [Street View Metadata](../sources/street-view.md) (719 unique o
   - **Hospital / Poliklinika** (`9000010245628`, `19000010245628`, `48910894`–`49000021`; pano `CAoSFkNJSE0wb2dLRUlDQWdJRHNndWplSnc.`, 2020-02): sky-blue bays (`#9ec0dc`) with white vertical pilasters & eaves, grey-beige entrance canopy with dark-red `POLIKLINIKA` sign, and crisp white upper pavilions (`#f0f2f4`).
   - **Hotel Atrium** (`61518563`; panos `uAj0yiXHsLw5MqDzxh1__w` 2026-07, `CAoSF0NJSE0wb2dLRUlDQWdJRFM0WU9HX2dF` 2020-12): warm tan-ochre ground podium (`#9e7b56`), stone-beige upper walls (`#cfc9bc`) with continuous light-grey balcony bands & dark bronze vertical dividers, and sky-blue/white `Hotel ATRIUM` rooftop sign.
   - **Police HQ** (`166275000`, `8000005906`, `8000005908`, `8000005909`, `8000005905`; panos `oy0H_kL0veM-qObiVcO6Ng` 2022-10, `uAqvkSkp-lNFko_nBJ0ivg` 2026-07): 5-storey sage-green plaster block (`#93ac8c`, observed 17.2 m main / 14.5 m annex, replacing a 25–32 m lidar antenna spike), maroon-burgundy roof mansard rim & silver lattice mast, and matching maroon entrance porch canopy (`#752d2a`) with white `POLÍCIA` sign.
-  - **Franciscan church & monastery** (*Čierny kláštor*, `61520509`, `61519040`; panos `CAoSF0NJSE0wb2dLRUlDQWdJQ01vSl9JeHdF`, `CAoSFkNJSE0wb2dLRUlDQWdJQ01vTS1UWWc.`, 2019-10): weathered slate-grey church facade (`#7a808c`) with white window trim and terracotta roof (`#c55233`); off-white monastery (`#dedcd6`).
+  - **Franciscan church & monastery** (*Čierny kláštor*, `61520509`, `61519040`; panos `CAoSF0NJSE0wb2dLRUlDQWdJQ01vSl9JeHdF`, `CAoSFkNJSE0wb2dLRUlDQWdJQ01vTS1UWWc.`, 2019-10): weathered slate-grey church facade (`#7a808c`) with white window trim and terracotta roof (`#c55233`); off-white monastery (`#dedcd6`). The narrow roof over the way into its yard (`8200012169`, lidar) is walked under since 2027-01-01; that it is a passage is **estimated**.
   - **Synagogue** (`162141501`; pano `uAj0yiXHsLw5MqDzxh1__w`, 2026-07): cream side walls, salmon-terracotta (`#cf7a63`) and cream striped towers under dark charcoal onion domes.
   - **Other verified buildings:** Mestský úrad / Inkubátor (`48958437`, sky-blue `#9ec4d8`); Railway station (`61519981`, `fmHxQjqTBvkS_HmHRxDy-w`, pale blue-grey `#d3dbe0`, dark brown-grey gable `#5a5047`); Holy Trinity church (`61517894`, `I4MMFWHPBw7_Um3dm0NVJw`, white + terracotta); Severín (`1134628641`, `VZ0QP12y3dy4TsEvRzpoGA`, medium grey `#969a9c`); OC Stred (`61520478`, light silver-grey `#d8dcde`); AFK (`61519298`, `NsXh6D41ia_8ie5Gh-fYIg`, dark blue-grey glass curtain wall `#4f626e`); Okresný súd (`48958439`, `XVYfL3ZGG0Te70o66VrGag`, sandstone-ochre `#c8b08a` + terracotta roof); Sokolovňa (`61517913`, `XOfRiUAKjcdQ07DA0aTPLw`, peach-apricot `#dfc2a2`, flat roof); Fire station HaZZ (`61520409`, `8000005980`, `dkqUq-GCAfMpKeYtp7_dSA`, white + light grey hall).
 
@@ -67,3 +67,5 @@ Checked via free [Street View Metadata](../sources/street-view.md) (719 unique o
 - Čierna brána, a gate of the park that still stands; monument of the Slovak National Uprising (1970); statues of the 18th century ([e-obce.sk](https://www.e-obce.sk/obec/malacky/4-kulturne_dedicstvo.html)).
 - Šranecké piesky, dunes outside the map; artworks "Býk" and "Mesto Malacky".
 - Tesco, Kaufland and OC Neo Zona stand as buildings only.
+
+Street View was compared on 2027-01-02, with few pictures: [what was found](../sources/street-view.md#gajary-malacky-kostolište-jakubov-trnávka-rača-karlova-ves-2027-01-02). Small houses with flat roofs are lower since then.

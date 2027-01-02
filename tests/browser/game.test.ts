@@ -183,7 +183,8 @@ describe('the game', () => {
       g.fastTravel(24, 32, 'park');
       window.pass(1);
       // One with nothing else to get into beside it
-      const alone = (a: { x: number; z: number }) => g.vehicleSystem.vehicles.every((o) => o === a || Math.hypot(o.x - a.x, o.z - a.z) > 7);
+      // and away from the pizzeria, whose job would be offered first
+      const alone = (a: { x: number; z: number }) => Math.hypot(a.x + 62.2, a.z + 15.6) > 12 && g.vehicleSystem.vehicles.every((o) => o === a || Math.hypot(o.x - a.x, o.z - a.z) > 7);
       const scooter = () => g.riders.list.find((q) => q.v.spec.kind === 'scooter' && alone(q.v));
       for (let i = 0; i < 60 && !scooter(); i++) window.pass(0.5);
       const one = scooter()!, { v } = one, riders = g.riders.list.length;
@@ -252,15 +253,21 @@ describe('the game', () => {
       const rob = (police: boolean) => {
         const v = g.vehicleSystem.vehicles.find((q) => q.aiRoad && !q.parked && !q.ridden && q.spec.kind === (police ? 'police' : 'octavia') && !q.isPlayer)!;
         g.wantedLevel = 0;
-        // On the side of the passenger, with nothing else to get into
-        for (const o of g.vehicleSystem.vehicles) if (o !== v && Math.hypot(o.x - v.x, o.z - v.z) < 9) o.x += 40;
-        Object.assign(s, { x: v.x - Math.cos(v.yaw) * 1.8, z: v.z + Math.sin(v.yaw) * 1.8, y: 0 });
-        window.pass(0.05);
-        const hint = document.getElementById('interaction-prompt')!.textContent, from = { x: v.x, z: v.z }, before = new Set(g.playerPeds.others.filter((p) => p.knockedDown > 0));
+        // On the side of the passenger, with nothing else to get into; past the weeds by the road, which take the same key
+        let hint: string | null = '';
+        for (let i = 0; i < 20 && !/vodiča/i.test(hint ?? ''); i++) {
+          if (i) window.pass(0.5);
+          for (const o of g.vehicleSystem.vehicles) if (o !== v && Math.hypot(o.x - v.x, o.z - v.z) < 9) o.x += 40;
+          Object.assign(s, { x: v.x - Math.cos(v.yaw) * 1.8, z: v.z + Math.sin(v.yaw) * 1.8, y: 0 });
+          window.pass(0.05);
+          hint = document.getElementById('interaction-prompt')!.textContent;
+        }
+        const from = { x: v.x, z: v.z }, before = new Set(g.playerPeds.others.filter((p) => p.knockedDown > 0));
         g.command('KeyF');
         const { held } = v;
         let flew = 0, t = 0;
-        const out = () => g.playerPeds.others.find((p) => !before.has(p) && (p.air || p.knockedDown > 0));
+        // There are only so many officers: the one thrown out may be one who lay somewhere else a moment ago
+        const out = () => g.playerPeds.others.find((p) => (!before.has(p) || p.role === 'officer') && Math.hypot(p.x - from.x, p.z - from.z) < 12 && (p.air || p.knockedDown > 0));
         for (; t < 5 && g.activeVehicle !== v; t += 0.05) {
           window.pass(0.05);
           g.command('KeyF');

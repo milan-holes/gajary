@@ -4,6 +4,7 @@ import { settings } from '../settings';
 import type { GajaryWorld } from '../world/GajaryWorld';
 import { TRACTOR } from './FarmTractor';
 import { gesture, type Gesture } from './Gestures';
+import { PILOT } from './Helicopter';
 import { Humanoid, villagerLook, type Look } from './Humanoid';
 import { officerLook, type Pedestrian, type PlayerAndPeds, type Speech } from './PlayerAndPeds';
 import { BUS, carModel } from './VehicleModels';
@@ -21,6 +22,7 @@ export function seatOf(v: Pick<Vehicle, 'spec'>): DriverSeat | null {
     return { x: 0.36, y: Math.min(s.roof - 1.5, s.belt - 0.9), z: front - 1.02, wheel: [0.36, s.belt + 0.06, front - 0.52] };
   }
   if (kind === 'tractor') return { x: 0, y: TRACTOR.seat.y, z: TRACTOR.seat.z, wheel: null };
+  if (kind === 'helicopter') return { ...PILOT, wheel: null };
   if (kind === 'bus') return { x: 0.6, y: 0.6, z: BUS.len / 2 - 1.05, wheel: [0.6, 1.5, BUS.len / 2 - 0.55] };
   return null;
 }

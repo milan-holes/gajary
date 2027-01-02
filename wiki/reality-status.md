@@ -2,7 +2,7 @@
 title: "Real or guessed"
 type: overview
 summary: "For every kind of thing in the village: measured, observed, estimated or guessed, with source and typical error."
-updated: 2026-12-29
+updated: 2027-01-02
 ---
 
 # Real or guessed
@@ -18,9 +18,12 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | Wall (eave) height | Estimated | Ridge minus slope, roof shadows, photos | Median 0.34 m off on 19 measured walls, up to 0.8 m; west of x = -860 less certain |
 | Roof colour | Measured | Orthophoto | Shade varies with light |
 | Wall colour, about 40 buildings | Observed | [Street View pictures](sources/street-view.md) | |
+| About 110 buildings, 30 fences and the entrances of 9 houses in Lamač and Dúbravka | Observed | [Street View](sources/street-view.md#lamač-and-dúbravka-2027-01-02) | The four landmarks from 3 to 4 sides |
+| About 100 buildings and 300 fences in Devínska Nová Ves and Záhorská Bystrica | Observed | [Street View](sources/street-view.md#devínska-nová-ves-and-záhorská-bystrica-2027-01-02) | Fences of eight streets follow what most houses there have |
+| Towers, blocks and about 85 other buildings of Staré Mesto and Petržalka | Observed | [Street View](sources/street-view.md#staré-mesto-and-petržalka-2027-01-01) | Kind of wall and colour by eye; the rest of Bratislava by [rule](architecture/world-building.md#walls-of-towns) |
 | Wall colour, 463 houses | Estimated | Strip of wall visible from the air | White, light or tinted is reliable, the shade is not |
 | Wall colour, the rest | **Guess** | Drawn from the measured mix | |
-| Windows and doors: which wall, how many | Estimated | [Rules](architecture/world-building.md#windows-and-doors) counted in the street pictures | Real only where a photo shows the house |
+| Windows and doors: which wall, how many | Estimated | [Rules](architecture/world-building.md#windows-and-doors) counted in the street pictures | Real only where a photo shows the house; 50 windows on seven houses of Devínska Nová Ves and Záhorská Bystrica are measured, ± 0.2 m |
 | Windows and doors: form and colour; chimneys | **Guess** | Style by age and house id | |
 | [Church](places/landmarks.md): front, tower, gate, chapels | Observed | Open photos, lidar outline | About 5 %; choir estimated |
 | Municipal office and post office: front | Observed | Photos on gajary.sk | About 0.2 m; short sides estimated |
@@ -60,7 +63,8 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | [Reputation, courting, election](architecture/reputation.md) | Invented | | Nothing to do with real people or the real mayor |
 | [Lunch, lessons, mass, snowmen, ambulance](places/village-days.md) | Invented | Wishes of the user | Hour of the mass, menu and prices are a **guess** |
 | [FUČO Barber Studio](places/village-days.md#fučo-barber-studio) | Name, doors, windows, colours, roofs: pictures of July 2026 from the user; width and ridge: orthophoto | Heights ± 0.4 m | Inside, prices and hours are a **guess** |
-| [Kostolište, Jakubov, Malacky](data/other-places.md): outlines, ridges, plots, streets, numbers, stops, tracks | Measured | Lidar and cadastre of ÚGKK SR, Overture Maps, December 2026 | Eaves and gates estimated; walls, windows and kinds of fence a **guess** |
+| [Hills of Staré Mesto](architecture/hills-and-skyline.md) | Measured beside houses | Lidar of ÚGKK SR | Between houses **estimated** to some 2 m |
+| [Kostolište, Jakubov, Malacky, Stupava, Marianka, Záhorská Bystrica, Lamač, Karlova Ves, Devín, Devínska Nová Ves, Koliba, Nové Mesto, Ružinov, Trnávka, Rača, Vajnory, Vrakuňa, Podunajské Biskupice, Jarovce, Rusovce, Čunovo, Staré Mesto, Petržalka](data/other-places.md): outlines, ridges, plots, streets, numbers, stops, tracks | Measured | Lidar and cadastre of ÚGKK SR, Overture Maps, December 2026 | Eaves, gates and low parts beside towers estimated; walls, windows and kinds of fence a **guess** |
 | [Trains](architecture/railway.md) | Tracks measured, trains **invented** | OpenStreetMap | Timetable, livery and speed are ours |
 | Police roadblocks, drunks, match | Invented | Part of the game | |
 | Kits of the footballers | Observed, shorts by wish | Photographs of the club, 2019 | Real shorts were black |
@@ -71,6 +75,9 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | Solar panels on the gym and municipal office | Real | Municipality | Number and layout **guessed** |
 | Decorations at house fronts | **Guess** | Fixed per house id | |
 | Parked vehicles | **Guess** | In driveways behind real gates and in car parks; five cars were seen in photos | |
+| Cars at the kerb, shop windows in Bratislava | **Observed** in general, each one a **guess** | [Spaces and fronts](architecture/shopping-centres.md) by rules; shops are on the map | |
+| Shopping centres of Bratislava | Building measured, inside **invented** | That they have a car park below ground is published, except for Galéria Petržalka | |
+| Helicopter at the airport | **Invented** | Wish of the user | |
 | People on bicycles and scooters | **Guess** | Wish of the user; number, looks and ways invented | |
 | Traffic signs | Mostly **guess** | Placed by Slovak practice; crossings and `GAJARY` signs are from OSM | |
 

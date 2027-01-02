@@ -1,0 +1,1078 @@
+{
+ "name": "Bratislava – Záhorská Bystrica",
+ "bounds": [
+  6900,
+  24900,
+  10100,
+  28600
+ ],
+ "lines": [
+  {
+   "no": "37",
+   "from": "lamac",
+   "to": "",
+   "boards": [
+    "Záhorská Bystrica",
+    "Most SNP"
+   ],
+   "out": [
+    [
+     8599,
+     28600
+    ],
+    [
+     8161,
+     27420
+    ],
+    [
+     8008,
+     26475
+    ],
+    [
+     7942,
+     25888
+    ],
+    [
+     8165,
+     25483
+    ],
+    [
+     8329,
+     25062
+    ],
+    [
+     8452,
+     25091
+    ],
+    [
+     8828,
+     25248
+    ]
+   ],
+   "back": [
+    [
+     8828,
+     25248
+    ],
+    [
+     8452,
+     25091
+    ],
+    [
+     8329,
+     25062
+    ],
+    [
+     8208,
+     25519
+    ],
+    [
+     7949,
+     25866
+    ],
+    [
+     8020,
+     26441
+    ],
+    [
+     8168,
+     27394
+    ],
+    [
+     8599,
+     28600
+    ]
+   ]
+  }
+ ],
+ "keep": [
+  49173429,
+  135758713,
+  480563732
+ ],
+ "unnamed": [
+  "fcc4a965cc",
+  "58036a2b9a"
+ ],
+ "unfenced": [
+  [
+   8670,
+   25069.5,
+   3.5
+  ]
+ ],
+ "notPlaces": [
+  "KRISTL s.r.o.",
+  "Kerimax"
+ ],
+ "district": "Bratislava",
+ "sure": 0.85,
+ "beyond": [
+  "lamac",
+  "devinska-nova-ves"
+ ],
+ "looks": {
+  "279464101": {
+   "wall": "#a9aeb2",
+   "roofColor": "#8f9496",
+   "h": 5.5,
+   "storeys": 1,
+   "blank": "all",
+   "pano": "_UtkzbAPfvy4twKIn31HYQ"
+  },
+  "8000002072": {
+   "wall": "#a3a6a8",
+   "storeys": 2,
+   "pano": "f98Ky6d82sA8KEg_kFBjOw"
+  },
+  "8000002074": {
+   "wall": "#b96a50",
+   "roof": "flat",
+   "roofColor": "#e6e6e4",
+   "h": 5.2,
+   "blank": "all",
+   "pano": "f98Ky6d82sA8KEg_kFBjOw"
+  },
+  "49173426": {
+   "wall": "#eceae4",
+   "roofColor": "#eeeeee",
+   "pano": "f98Ky6d82sA8KEg_kFBjOw"
+  },
+  "49173417": {
+   "wall": "#b4b6b6",
+   "facade": "wideWhite",
+   "storeys": 2,
+   "pano": "wW-Wk1k5wHY3lCSrY2Z0UA"
+  },
+  "135759186": {
+   "wall": "#eceae4",
+   "base": "#8f9294",
+   "roofColor": "#a8694e",
+   "h": 4.8,
+   "storeys": 1,
+   "pano": "5Q5QJw4FCOQ8m6jP48vI2Q"
+  },
+  "8000002252": {
+   "wall": "#eceae4",
+   "roofColor": "#8f5c4a",
+   "storeys": 1,
+   "pano": "5YP5CAaMvcbbKw3QEjJQRA"
+  },
+  "135759192": {
+   "wall": "#dedbd0",
+   "h": 4.3,
+   "storeys": 1,
+   "facade": "raisedWhite",
+   "pano": "5YP5CAaMvcbbKw3QEjJQRA"
+  },
+  "135758567": {
+   "wall": "#e3c0b2",
+   "roofColor": "#b0654c",
+   "storeys": 2,
+   "facade": "doubleBrown",
+   "pano": "n5JwUap8tMYzgIxggQjakg"
+  },
+  "135758449": {
+   "wall": "#e4e2dc",
+   "base": "#a5564a",
+   "storeys": 2,
+   "facade": "doubleWhite",
+   "pano": "5YP5CAaMvcbbKw3QEjJQRA"
+  },
+  "135759196": {
+   "wall": "#cbdcc2",
+   "roofColor": "#a3463e",
+   "storeys": 1,
+   "pano": "M2WeR0ZfJ5bgA21bgibPUg"
+  },
+  "135758349": {
+   "wall": "#cfc6ba",
+   "roofColor": "#b5714f",
+   "pano": "PRc9B5i0lMVwb8bW_v46cg"
+  },
+  "135757570": {
+   "wall": "#e9e6df",
+   "roofColor": "#b98d66",
+   "storeys": 1,
+   "pano": "PRc9B5i0lMVwb8bW_v46cg"
+  },
+  "135758931": {
+   "wall": "#e6c48f",
+   "roofColor": "#b0573f",
+   "storeys": 2,
+   "pano": "dFmfjYRwt2M3DmSM1e-kQQ"
+  },
+  "135758583": {
+   "wall": "#eeece6",
+   "roofColor": "#a9533e",
+   "kind": "house",
+   "h": 3,
+   "storeys": 1,
+   "pano": "dFmfjYRwt2M3DmSM1e-kQQ"
+  },
+  "135761221": {
+   "wall": "#d3d6d6",
+   "roofColor": "#b9684c",
+   "h": 3.3,
+   "storeys": 1,
+   "blank": "all",
+   "pano": "ndtxPsjJ8HazAz4S1zLD5Q"
+  },
+  "135760912": {
+   "wall": "#e6e6e2",
+   "storeys": 4,
+   "pano": "ndtxPsjJ8HazAz4S1zLD5Q"
+  },
+  "285990430": {
+   "wall": "#d9cfc2",
+   "storeys": 2,
+   "pano": "t2mR4LBQH1X1phYGYwMdMw"
+  },
+  "558447950": {
+   "wall": "#eceeee",
+   "roofColor": "#4c5054",
+   "storeys": 1,
+   "pano": "t2mR4LBQH1X1phYGYwMdMw"
+  },
+  "135757745": {
+   "wall": "#bcc2de",
+   "roofColor": "#8c8f95",
+   "storeys": 2,
+   "pano": "IKn9BSt2H8ViIyxS9Sg1wg"
+  },
+  "135759029": {
+   "wall": "#e5b8a8",
+   "storeys": 2,
+   "h": 6.6,
+   "pano": "IKn9BSt2H8ViIyxS9Sg1wg"
+  },
+  "135758896": {
+   "wall": "#dcdad3",
+   "storeys": 2,
+   "pano": "IKn9BSt2H8ViIyxS9Sg1wg"
+  },
+  "135754835": {
+   "wall": "#e6cfae",
+   "roofColor": "#7a5548",
+   "h": 3.6,
+   "storeys": 1,
+   "pano": "_oN_3dvskjGpXphQ0n0djQ"
+  },
+  "135759156": {
+   "wall": "#cfdcb9",
+   "roofColor": "#6f5a50",
+   "h": 5.2,
+   "storeys": 2,
+   "facade": "doubleBrown",
+   "pano": "558NXUcEcmuNoPEYoSurpQ"
+  },
+  "135758921": {
+   "wall": "#d3dda6",
+   "pano": "A79r_-wbOMTcjcQBhwG2Jg"
+  },
+  "135755123": {
+   "wall": "#ecd3ae",
+   "storeys": 2,
+   "facade": "doubleBrown",
+   "pano": "A79r_-wbOMTcjcQBhwG2Jg"
+  },
+  "135754974": {
+   "wall": "#eeeeec",
+   "roofColor": "#6a4c42",
+   "storeys": 1,
+   "pano": "A79r_-wbOMTcjcQBhwG2Jg"
+  },
+  "135758488": {
+   "wall": "#d9dcdf",
+   "storeys": 2,
+   "pano": "UYqQvOQDg3367ofHMaVRgQ"
+  },
+  "135758497": {
+   "wall": "#e9e9e6",
+   "roofColor": "#4a3d38",
+   "storeys": 1,
+   "pano": "UYqQvOQDg3367ofHMaVRgQ"
+  },
+  "135758780": {
+   "wall": "#e8c49b",
+   "roofColor": "#8a6a54",
+   "storeys": 1,
+   "pano": "rkWS9zntBE8XJ_nAnipXgQ"
+  },
+  "135754947": {
+   "wall": "#eac7a0",
+   "storeys": 1,
+   "pano": "rkWS9zntBE8XJ_nAnipXgQ"
+  },
+  "135758603": {
+   "wall": "#f0eeea",
+   "roofColor": "#87503f",
+   "h": 6.5,
+   "storeys": 2,
+   "pano": "ybIQy5YKTTUZdT8QZO9Y4g",
+   "wings": [
+    [
+     8519.25,
+     25421.7,
+     8506.18,
+     25421.9,
+     8505.98,
+     25407.99,
+     8519.04,
+     25407.79,
+     4.38,
+     0
+    ]
+   ]
+  },
+  "1236716994": {
+   "wall": "#c9bfa9",
+   "roof": "flat",
+   "roofColor": "#b5b3ae",
+   "h": 6.4,
+   "storeys": 2,
+   "pano": "M51fly2Q2ifygOx1fWOZfA"
+  },
+  "1236716996": {
+   "wall": "#f0efec",
+   "roof": "flat",
+   "roofColor": "#b5b3ae",
+   "h": 6.2,
+   "storeys": 2,
+   "pano": "M51fly2Q2ifygOx1fWOZfA"
+  },
+  "1110390969": {
+   "wall": "#f0efec",
+   "roof": "flat",
+   "roofColor": "#9ea1a3",
+   "h": 3.4,
+   "storeys": 1,
+   "pano": "O8rs0dkr_kImX6U10A4hUQ"
+  },
+  "1035596850": {
+   "wall": "#918d86",
+   "roof": "flat",
+   "roofColor": "#8f9294",
+   "h": 6.2,
+   "storeys": 2,
+   "pano": "O8rs0dkr_kImX6U10A4hUQ"
+  },
+  "1110397944": {
+   "wall": "#eeeeec",
+   "facade": "loggia",
+   "pano": "MGSFXlTdEj7Li7gEKOoYiQ"
+  }
+ },
+ "fences": {
+  "streets": {
+   "Hadincová": {
+    "kind": "railing",
+    "wallColor": "#a7a7a4",
+    "colour": "#8d9499",
+    "h": 1.4
+   },
+   "Skalníková": {
+    "kind": "railing",
+    "wallColor": "#a7a7a4",
+    "colour": "#8d9499",
+    "h": 1.4
+   },
+   "Orešianková": {
+    "kind": "railing",
+    "wallColor": "#a7a7a4",
+    "colour": "#8d9499",
+    "h": 1.4
+   },
+   "Rudavská": {
+    "kind": "railing",
+    "wallColor": "#a7a7a4",
+    "colour": "#8d9499",
+    "h": 1.4
+   },
+   "Dobrienková": {
+    "kind": "railing",
+    "wallColor": "#a7a7a4",
+    "colour": "#8d9499",
+    "h": 1.4
+   },
+   "Belicová": {
+    "kind": "railing",
+    "wallColor": "#a7a7a4",
+    "colour": "#8d9499",
+    "h": 1.4
+   }
+  },
+  "open": [
+   "Ollarekova"
+  ],
+  "remove": [
+   [
+    8395.9,
+    25157,
+    5.5
+   ],
+   [
+    8394.9,
+    25163.4,
+    1.5
+   ]
+  ],
+  "seen": [
+   [
+    8821.3,
+    25248.5,
+    {
+     "kind": "railing",
+     "wallColor": "#9a5a4a",
+     "colour": "#8a4a3c",
+     "h": 1.3
+    }
+   ],
+   [
+    8503.8,
+    25493.1,
+    {
+     "kind": "railing",
+     "wallColor": "#a5705c",
+     "colour": "#4a3028",
+     "h": 1.3
+    }
+   ],
+   [
+    8513.1,
+    25505.9,
+    {
+     "kind": "railing",
+     "wallColor": "#d6cdc8",
+     "colour": "#5a5f66",
+     "h": 1.3
+    }
+   ],
+   [
+    9199,
+    25129,
+    {
+     "kind": "masonry",
+     "wallColor": "#d0b3a0",
+     "h": 1.4
+    }
+   ],
+   [
+    9165.6,
+    25113.9,
+    {
+     "kind": "wood",
+     "wallColor": "#6f7a86",
+     "colour": "#6f7a86",
+     "h": 1.7
+    }
+   ],
+   [
+    8930,
+    25485.6,
+    {
+     "kind": "masonry",
+     "wallColor": "#a5a49f",
+     "h": 1.7
+    }
+   ],
+   [
+    7922.7,
+    25047.2,
+    {
+     "kind": "corrugated",
+     "wallColor": "#a0673f",
+     "colour": "#a0673f",
+     "h": 2
+    }
+   ],
+   [
+    8807.3,
+    26966.3,
+    {
+     "kind": "mesh",
+     "colour": "#3f6b57",
+     "h": 1.6
+    }
+   ],
+   [
+    9703.7,
+    25479.3,
+    {
+     "kind": "picket",
+     "wallColor": "#eceae5",
+     "colour": "#4a332c",
+     "h": 1.5
+    }
+   ],
+   [
+    8183.4,
+    26920.2,
+    {
+     "kind": "railing",
+     "wallColor": "#b9b9b5",
+     "colour": "#3a3d3f",
+     "h": 1.6
+    }
+   ],
+   [
+    8966.7,
+    26334.7,
+    {
+     "kind": "masonry",
+     "wallColor": "#8f8d86",
+     "h": 1
+    }
+   ]
+  ],
+  "add": [
+   {
+    "pts": [
+     [
+      8487.6,
+      25079.5
+     ],
+     [
+      8488.7,
+      25082.1
+     ],
+     [
+      8491.9,
+      25086
+     ],
+     [
+      8495.6,
+      25088.1
+     ],
+     [
+      8504.1,
+      25091
+     ],
+     [
+      8511.5,
+      25090.2
+     ],
+     [
+      8518.5,
+      25088.9
+     ],
+     [
+      8524.6,
+      25086.8
+     ],
+     [
+      8531.3,
+      25084.3
+     ],
+     [
+      8542.4,
+      25078.6
+     ]
+    ],
+    "kind": "railing",
+    "front": "low",
+    "s": "Námestie sv. Petra a Pavla",
+    "wallColor": "#8e897c",
+    "colour": "#2e2e30",
+    "h": 1.7
+   },
+   {
+    "pts": [
+     [
+      8396,
+      25128.5
+     ],
+     [
+      8398.8,
+      25128.8
+     ],
+     [
+      8399.8,
+      25121
+     ]
+    ],
+    "kind": "railing",
+    "front": "low",
+    "s": "Gbelská",
+    "wallColor": "#b9b5aa",
+    "colour": "#3f62a0",
+    "h": 1.2
+   },
+   {
+    "pts": [
+     [
+      8399.8,
+      25121
+     ],
+     [
+      8400.9,
+      25111.7
+     ],
+     [
+      8401.5,
+      25104.1
+     ]
+    ],
+    "kind": "railing",
+    "front": "low",
+    "s": "Gbelská",
+    "wallColor": "#a5604f",
+    "colour": "#2a2a2a",
+    "h": 1.5
+   },
+   {
+    "pts": [
+     [
+      8979,
+      26221.5
+     ],
+     [
+      8982.7,
+      26216.4
+     ],
+     [
+      8992.2,
+      26205.2
+     ]
+    ],
+    "kind": "picket",
+    "front": "low",
+    "s": "Strmý vŕšok",
+    "wallColor": "#a5a196",
+    "colour": "#a0664a",
+    "h": 1.6
+   },
+   {
+    "pts": [
+     [
+      8600.4,
+      25387.7
+     ],
+     [
+      8679.0,
+      25385.0
+     ]
+    ],
+    "kind": "wood",
+    "front": "low",
+    "s": "Hargašova",
+    "wallColor": "#a9a9a6",
+    "colour": "#b08a5c",
+    "h": 1.8
+   },
+   {
+    "pts": [
+     [
+      8203.4,
+      25176
+     ],
+     [
+      8201.6,
+      25186
+     ],
+     [
+      8198.9,
+      25195
+     ],
+     [
+      8196.6,
+      25202
+     ]
+    ],
+    "kind": "masonry",
+    "front": "high",
+    "s": "Bratislavská",
+    "wallColor": "#e0b783",
+    "h": 2.3,
+    "gate": 22,
+    "gateW": 3.2,
+    "colour": "#3c4044",
+    "door": 15.5
+   },
+   {
+    "pts": [
+     [
+      8667.1,
+      25059.9
+     ],
+     [
+      8670.2,
+      25068
+     ]
+    ],
+    "kind": "hedge",
+    "front": "low",
+    "s": "Československých tankistov",
+    "h": 1.4
+   },
+   {
+    "pts": [
+     [
+      8671.8,
+      25072.2
+     ],
+     [
+      8674.8,
+      25080.4
+     ]
+    ],
+    "kind": "hedge",
+    "front": "low",
+    "s": "Československých tankistov",
+    "h": 1.4
+   },
+   {
+    "pts": [
+     [
+      8921,
+      25488.4
+     ],
+     [
+      8927.5,
+      25488
+     ]
+    ],
+    "kind": "hedge",
+    "front": "low",
+    "s": "Tatranská",
+    "h": 1.5
+   },
+   {
+    "pts": [
+     [
+      8914.8,
+      25488.6
+     ],
+     [
+      8921,
+      25488.4
+     ]
+    ],
+    "kind": "masonry",
+    "front": "low",
+    "s": "Tatranská",
+    "wallColor": "#a5a49f",
+    "h": 1.6
+   },
+   {
+    "pts": [
+     [
+      8929,
+      25496.5
+     ],
+     [
+      8937,
+      25496.6
+     ]
+    ],
+    "kind": "wood",
+    "front": "low",
+    "s": "Tatranská",
+    "wallColor": "#8f8577",
+    "colour": "#6b4a3c",
+    "h": 1.5
+   },
+   {
+    "pts": [
+     [
+      8477.4,
+      25405.5
+     ],
+     [
+      8486,
+      25405.2
+     ]
+    ],
+    "kind": "railing",
+    "front": "low",
+    "s": "Hargašova",
+    "wallColor": "#d8cdb8",
+    "colour": "#7a4f3c",
+    "h": 1.5
+   },
+   {
+    "pts": [
+     [
+      8492.5,
+      25405.2
+     ],
+     [
+      8506,
+      25405
+     ]
+    ],
+    "kind": "masonry",
+    "front": "low",
+    "s": "Hargašova",
+    "wallColor": "#d8cdb8",
+    "h": 1.6
+   }
+  ]
+ },
+ "ways": {
+  "135759186": [
+   [
+    8391.4,
+    25161.5,
+    "garage",
+    3.4
+   ],
+   [
+    8391.8,
+    25155.8,
+    "garage",
+    3.4
+   ]
+  ],
+  "135758931": [],
+  "135758603": [
+   [
+    8511.4,
+    25407.9,
+    "door"
+   ]
+  ]
+ },
+ "newFlat": true,
+ "garages": true,
+ "noFences": [
+  [
+   8400.9,
+   25111.7
+  ],
+  [
+   8632.1,
+   25386.6
+  ],
+  [
+   8506.7,
+   25404.3
+  ]
+ ],
+ "piped": [
+  [
+   8215,
+   25077,
+   30
+  ],
+  [
+   8255,
+   25075,
+   30
+  ],
+  [
+   8300,
+   25074,
+   30
+  ],
+  [
+   8345,
+   25076,
+   30
+  ],
+  [
+   8393,
+   25078,
+   30
+  ],
+  [
+   8435,
+   25081,
+   30
+  ],
+  [
+   8478,
+   25089,
+   30
+  ],
+  [
+   8520,
+   25098,
+   30
+  ],
+  [
+   8560,
+   25094,
+   30
+  ],
+  [
+   8605,
+   25093,
+   30
+  ],
+  [
+   8645,
+   25097,
+   30
+  ],
+  [
+   8680,
+   25110,
+   30
+  ],
+  [
+   8715,
+   25130,
+   30
+  ],
+  [
+   8750,
+   25158,
+   30
+  ],
+  [
+   8786,
+   25191,
+   30
+  ],
+  [
+   8825,
+   25227,
+   30
+  ],
+  [
+   8845,
+   25262,
+   30
+  ],
+  [
+   8864,
+   25295,
+   30
+  ],
+  [
+   8880,
+   25322,
+   30
+  ]
+ ],
+ "pieces": {
+  "8000002252": [
+   {
+    "pts": [
+     [
+      8379.74,
+      25151.22
+     ],
+     [
+      8392.38,
+      25152.13
+     ],
+     [
+      8393.05,
+      25151.88
+     ],
+     [
+      8393.91,
+      25139.75
+     ],
+     [
+      8380.63,
+      25138.79
+     ]
+    ],
+    "h": 4.4,
+    "roof": "hip"
+   },
+   {
+    "pts": [
+     [
+      8390.6,
+      25143.6
+     ],
+     [
+      8393.9,
+      25143.8
+     ],
+     [
+      8393.7,
+      25147.1
+     ],
+     [
+      8390.4,
+      25146.9
+     ]
+    ],
+    "h": 13.5,
+    "roof": "flat"
+   }
+  ],
+  "8000004172": [],
+  "8000000474": []
+ },
+ "plant": [
+  [
+   8492,
+   25081,
+   2.4
+  ],
+  [
+   8538.5,
+   25081.5,
+   3
+  ],
+  [
+   8545,
+   25072,
+   3.2
+  ]
+ ],
+ "windows": {
+  "135758603": {
+   "pano": "ybIQy5YKTTUZdT8QZO9Y4g",
+   "frame": "brown",
+   "at": [
+    [
+     8508.1,
+     25408.0,
+     4.0,
+     1.9,
+     1.71
+    ],
+    [
+     8507.9,
+     25408.0,
+     1.18,
+     1.68,
+     1.48
+    ],
+    [
+     8506.0,
+     25412.3,
+     3.92,
+     1.77,
+     2.39
+    ],
+    [
+     8506.0,
+     25411.2,
+     7.05,
+     0.67,
+     0.74
+    ],
+    [
+     8515.9,
+     25407.8,
+     4.16,
+     2.07,
+     1.55
+    ],
+    [
+     8511.4,
+     25407.9,
+     3.91,
+     2.29,
+     1.89,
+     "balcony"
+    ],
+    [
+     8515.9,
+     25407.8,
+     1.0,
+     2.0,
+     1.5
+    ]
+   ]
+  }
+ }
+}

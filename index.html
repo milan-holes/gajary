@@ -40,7 +40,7 @@
       </div>
       <p class="splash-credits">
         Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> ·
-        <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft building footprints</a> · Buildings: LLS: ÚGKK SR (<a href="https://www.freemap.sk/" target="_blank" rel="noopener">Freemap Slovakia</a>, CC BY) · Ortofotomozaika SR, GKÚ, NLC · Plot boundaries: ÚGKK SR (CC BY 4.0) · Esri World Imagery
+        <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft building footprints</a> · Buildings: LLS: ÚGKK SR (<a href="https://www.freemap.sk/" target="_blank" rel="noopener">Freemap Slovakia</a>, CC BY) · Ortofotomozaika SR, GKÚ, NLC · Plot boundaries: ÚGKK SR (CC BY 4.0) · Esri World Imagery · Hills: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen terrain tiles</a>, produced using Copernicus data and information funded by the European Union (EU-DEM)
       </p>
       <div id="consent" class="splash-consent hidden" role="group">
         <span data-en="May Google Analytics count your visits, with cookies? No name, no advertising.">Môže tvoje návštevy počítať Google Analytics, s cookies? Bez mena a bez reklamy.</span>
@@ -108,7 +108,8 @@
         <div data-en="<kbd>F by the water</kbd> Fishing: hold to wind in, let go when it pulls • walk in and you swim"><kbd>F pri vode</kbd> Rybačka: drž a navíjaj, pusti, keď ťahá • vojdi do vody a plávaš</div>
         <div data-en="<kbd>F in the snow</kbd> Snowballs, then <kbd>Q</kbd> throw or <kbd>F</kbd> build a snowman"><kbd>F na snehu</kbd> Snehové gule, potom <kbd>Q</kbd> hodiť alebo <kbd>F</kbd> postaviť snehuliaka</div>
         <div data-en="<kbd>V</kbd> Real Google Street View"><kbd>V</kbd> Skutočný Google Street View</div>
-        <div data-en="<kbd>Tab</kbd> Map of the whole village"><kbd>Tab</kbd> Celá mapa Gajar</div>
+        <div data-en="<kbd>Tab</kbd> Large map"><kbd>Tab</kbd> Veľká mapa</div>
+        <div data-en="<kbd>F2</kbd> Cities and villages: travel at once"><kbd>F2</kbd> Mestá a obce: rýchly presun</div>
         <div data-en="<kbd>M</kbd> Change the weather (rain, snow, by season)"><kbd>M</kbd> Zmeniť počasie (dážď, sneh, podľa obdobia)</div>
         <div data-en="<kbd>T</kbd> Skip time (day and night change by themselves)"><kbd>T</kbd> Posunúť čas (deň a noc sa striedajú samy)</div>
         <div data-en="<kbd>I</kbd> Calendar: customs and feasts, skip to any of their days"><kbd>I</kbd> Kalendár: zvyky a slávnosti, preskočiť na ktorýkoľvek deň</div>
@@ -187,7 +188,7 @@
         <button id="btn-reality-check" class="tool-btn" data-ico="compare" title="1:1 porovnanie s uloženými Street View snímkami [B]" data-en-title="Compare 1:1 with the stored Street View frames [B]"></button>
         <button id="btn-streetview" class="tool-btn" data-ico="pin" title="Zobraziť reálny Google Street View na tvojej pozícii [V]" data-en-title="Show the real Google Street View where you stand [V]"></button>
         <button id="btn-satellite" class="tool-btn active" data-ico="satellite" title="Letecká snímka na zemi [G]" data-en-title="Aerial photo on the ground [G]"></button>
-        <button id="btn-map" class="tool-btn" data-ico="map" title="Veľká mapa Gajar [Tab]" data-en-title="Large map of Gajary [Tab]"></button>
+        <button id="btn-map" class="tool-btn" data-ico="map" title="Veľká mapa [Tab]" data-en-title="Large map [Tab]"></button>
         <button id="btn-bag" class="tool-btn" data-ico="bag" title="Batoh: skejtbord, korčule, dron [0]" data-en-title="Backpack: skateboard, roller skates, drone [0]"></button>
         <button id="btn-calendar" class="tool-btn" title="Zvyky a slávnosti v Gajaroch [I]" data-en-title="Customs and feasts in Gajary [I]"></button>
         <button id="btn-update-hud" class="tool-btn active hidden" data-ico="update" title="Je tu nová verzia hry" data-en-title="A new version of the game is ready"></button>
@@ -276,6 +277,17 @@
         <button id="btn-close-news" class="close-btn" aria-label="Zavrieť" data-ico="close"></button>
       </div>
       <div id="news-body"></div>
+    </div>
+  </div>
+
+  <!-- All cities and villages -->
+  <div id="cities-modal" class="modal hidden">
+    <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="cities-title">
+      <div class="fullmap-header">
+        <h3 id="cities-title" data-en="Cities and villages">Mestá a obce</h3>
+        <button id="btn-close-cities" class="close-btn" aria-label="Zavrieť" data-ico="close"></button>
+      </div>
+      <div id="cities-body"></div>
     </div>
   </div>
 
@@ -418,6 +430,7 @@
         <div>
           <h3 data-en="Map">Mapa</h3>
         </div>
+        <button id="btn-cities" class="mini-btn go" data-en="Cities and villages">Mestá a obce</button>
         <button id="btn-close-map" class="close-btn" data-ico="close"></button>
       </div>
       <div class="fullmap-content">

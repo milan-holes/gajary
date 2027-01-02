@@ -2,7 +2,7 @@
 title: "Rendering and performance"
 type: architecture
 summary: "Baking into cells, distance levels, quality presets, ground photo, day and night, and measured draw calls."
-updated: 2026-12-31
+updated: 2027-01-02
 tracks: [src/world/Trees.ts, src/world/StaticScene.ts, src/world/RegionStreamer.ts, src/world/SatelliteGround.ts, src/world/DayNight.ts, src/world/LightShader.ts, src/settings.ts, src/Pace.ts]
 ---
 
@@ -18,6 +18,8 @@ the cells near enough. A group says what it is through `userData`:
 - `bare` belongs to a material, not a group: how much [snow](weather.md#how-it-is-drawn) it takes. Materials that differ in it are not merged.
 
 Trees (`Trees.ts`) and utility poles (`StreetDetails.ts`) stay instanced per 160 m cell. Trees have three crowns: tufts of leaves on cards within about 30 m of a cell (46 cards, 1 to 3 % more triangles on 2026-12-30), a lumpy ball with a picture of foliage, and a simple ball from afar. All share one picture with holes; in winter another with bare twigs takes its place. Attribute arrays and index buffers are freed after GPU upload (`dropAfterUpload`) to save memory; as a result geometry can no longer be read back. `GajaryWorld.hangUp` uploads and shrinks static, tree (`Trees.hangUp`), and streamed (`RegionStreamer.hangUp`) canvases after startup.
+
+Vines ([Rača](../places/raca.md), `Vineyards.ts`) use the picture of the leaves and one draw call for each of hedge and posts: at most 9,000 pieces within 130 m of the player, laid anew after every 22 m.
 
 ## Presets
 
@@ -48,6 +50,8 @@ The user reported on 2026-12-28 that the game was not fluent on a desktop comput
 - The blocks of the aerial photo went to the card again with each few tiles; now once when complete, one after the other.
 
 Time of one picture on high at the church, drawn by the processor (SwiftShader), so only the proportion counts: 639 to 570 ms at 1920 × 1080, 501 on medium; 1,889 to 888 ms at 3840 × 2160. Processor time per frame fell by some 10 %.
+- The ground of a hilly place was one sheet with a corner every 16 m, 330,000 triangles, drawn twice in every frame whichever way one looked. `GroundTiles.ts` cuts it, and the blocks of the orthophoto, into squares of 420 m that share their corners. Measured 2027-01-01 at 640 × 360, "medium", looking one way from the start: Čunovo 1,080,000 → 467,000 triangles, Devín 1,143,000 → 638,000, Staré Mesto 1,133,000 → 723,000, for 20 to 40 more draw calls.
+
 **Not measured:** frames per second on a real graphics card, and what the blurred panels cost there. "Show frames per second" in the settings gives frames, calls, triangles and picture size.
 
 ## Stutter and memory
@@ -70,6 +74,8 @@ Old and new version on the same walk of 776 frames through the village on high, 
 | Peak while loading | 3,289 MB | 1,529 MB |
 
 The time without the drawing itself. **Not measured:** the same on a computer with a graphics card.
+
+- **One picture for the same words (2027-01-01):** boards of stations and bus stops are made once and cloned; shop signs are half the size where a map has more than 250. Staré Mesto went from 673 to 254 MB on the card. Hills and far houses: [their own page](hills-and-skyline.md).
 
 ## Measured on 2026-12-25
 

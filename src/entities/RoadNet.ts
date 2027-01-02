@@ -10,7 +10,8 @@ export interface Leg {
 
 /** An end of a road this close to another one joins it. */
 const JOIN = 4;
-const key = ([x, z]: Pt): string => `${Math.round(x * 4)},${Math.round(z * 4)}`;
+/** One number per quarter of a metre: a city asks for it millions of times. */
+const key = ([x, z]: Pt): number => Math.round(x * 4) * 1048576 + Math.round(z * 4);
 
 /**
  * The streets as cars use them: joined at the junctions, and without anything that leads to a dead end. A car that had to turn round there
@@ -19,7 +20,7 @@ const key = ([x, z]: Pt): string => `${Math.round(x * 4)},${Math.round(z * 4)}`;
 export class RoadNet {
   /** Copies of the streets, with a point of their own wherever another one joins. */
   public readonly roads: RoadData[];
-  private readonly at = new Map<string, Leg[]>();
+  private readonly at = new Map<number, Leg[]>();
   private readonly known = new Set<RoadData>();
 
   constructor(roads: RoadData[]) {
@@ -30,7 +31,7 @@ export class RoadNet {
     const gone = new Set<string>(), id = (r: number, i: number) => `${r}/${i}`;
     for (let cut = true; cut;) {
       cut = false;
-      const degree = new Map<string, number>();
+      const degree = new Map<number, number>();
       const each = (what: (r: RoadData, n: number, i: number) => void) => this.roads.forEach((r, n) => { for (let i = 0; i + 1 < r.pts.length; i++) if (!gone.has(id(n, i))) what(r, n, i); });
       each((r, _, i) => { for (const p of [r.pts[i], r.pts[i + 1]]) degree.set(key(p), (degree.get(key(p)) ?? 0) + 1); });
       each((r, n, i) => {
@@ -54,11 +55,14 @@ export class RoadNet {
   /** Put the ends of a road onto the road they meet. */
   private join(r: RoadData): void {
     for (const e of [0, r.pts.length - 1]) {
-      const end = r.pts[e];
-      if (this.roads.some((o) => o !== r && o.pts.some((p) => key(p) === key(end)))) continue;
+      const end = r.pts[e], here = key(end);
+      if (this.roads.some((o) => o !== r && o.pts.some((p) => key(p) === here))) continue;
       let best = JOIN, into: { o: RoadData; i: number; p: Pt } | null = null;
-      for (const o of this.roads) for (let i = 0; o !== r && i + 1 < o.pts.length; i++) {
-        const [ax, az] = o.pts[i], [bx, bz] = o.pts[i + 1], dx = bx - ax, dz = bz - az;
+      // The bank of a bridge in the way is no street to turn into
+      for (const o of this.roads) for (let i = 0; o !== r && i + 1 < o.pts.length && (r.up || !o.up); i++) {
+        const [ax, az] = o.pts[i], [bx, bz] = o.pts[i + 1];
+        if (Math.min(ax, bx) > end[0] + JOIN || Math.max(ax, bx) < end[0] - JOIN || Math.min(az, bz) > end[1] + JOIN || Math.max(az, bz) < end[1] - JOIN) continue;
+        const dx = bx - ax, dz = bz - az;
         const t = Math.max(0, Math.min(1, ((end[0] - ax) * dx + (end[1] - az) * dz) / (dx * dx + dz * dz || 1))), p: Pt = [ax + dx * t, az + dz * t], d = Math.hypot(p[0] - end[0], p[1] - end[1]);
         if (d < best) [best, into] = [d, { o, i, p }];
       }

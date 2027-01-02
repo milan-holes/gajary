@@ -2,7 +2,7 @@
 title: "Kostolište and Jakubov: rooms and further places"
 type: place
 summary: "Football grounds, Jakos, Pizzeria Žaba, both churches and the school of Jakubov: what is published, what is guessed, what one can do there, and which places are still missing."
-updated: 2026-12-31
+updated: 2027-01-02
 tracks: [src/world/places/Kostoliste.ts, src/world/places/Jakubov.ts, src/world/places/Fittings.ts]
 ---
 
@@ -37,3 +37,5 @@ Checked via free [Street View Metadata](../sources/street-view.md) (Kostolište:
 
 - **Kostolište (July 2026):** St Martin's church (`152780460`, `hvvIL6GqDUNfkOOnmOKMqQ`) warm cream plaster, terracotta gable roof, dark green onion dome, open paved steps; Martin Benka's birthplace (`320482644`, `5OJfOrJQfQDxhWYte4aF5g`) weathered cream plaster with aged red-clay roof; Pizzeria Žaba (`152781451`, `eEyt8s_FIauPVMDEZAfKuQ`) yellow-ochre walls with brown-red tiled roof.
 - **Jakubov (2022–2026):** Church of Sts Philip and James (`34722931`, `C-D17flkHpHmHlVQg92vzQ`) peach-cream plaster with terracotta buttresses (matches model); Kultúrny dom (`71729561`, `XoAVOT5HKA5k1-4LV7Bp3w`) muted beige-grey plaster, dark grey-brown low gable roof, open unfenced lawn; Obecný úrad (`681928691`, `9Pmu8qVWGH8GHIDoKG2BjQ`) off-white with terracotta roof; Pošta Jakubov (`71729526`, `9Pmu8qVWGH8GHIDoKG2BjQ`) white 1-storey flat roof; Primary school (`71729111`, `ArlE50PxsYydXv_dc2ZFrA`) 2-storey cream with terracotta roof behind metal fence.
+
+Street View was compared on 2027-01-02, with few pictures: [what was found](../sources/street-view.md#gajary-malacky-kostolište-jakubov-trnávka-rača-karlova-ves-2027-01-02). Small houses with flat roofs are lower since then.

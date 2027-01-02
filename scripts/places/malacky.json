@@ -120,6 +120,59 @@
      2505
     ]
    ]
+  },
+  {
+   "no": "299",
+   "from": "stupava",
+   "to": "",
+   "boards": [
+    "Malacky",
+    "Bratislava"
+   ],
+   "out": [
+    [
+     7075,
+     5380
+    ],
+    [
+     7092,
+     5107
+    ],
+    [
+     7156,
+     4374
+    ],
+    [
+     7068,
+     3382
+    ],
+    [
+     7286,
+     3766
+    ]
+   ],
+   "back": [
+    [
+     7286,
+     3766
+    ],
+    [
+     7068,
+     3382
+    ],
+    [
+     7156,
+     4374
+    ],
+    [
+     7092,
+     5107
+    ],
+    [
+     7075,
+     5380
+    ]
+   ]
   }
  ],
  "unfenced": [
@@ -473,5 +526,14 @@
   "738449441": {
    "kind": "commercial"
   }
+ },
+ "masts": [170, 11],
+ "modern": true,
+ "blocks": true,
+ "looks": {
+  "61520073": {"wall": "#efe4cf", "accent": 1, "storeys": 9, "pano": "ayvAKumf-2rKDnG9Bfg3gA"},
+  "61517468": {"wall": "#cfdae1", "h": 17.6, "storeys": 6, "roof": "flat", "facade": "wideWhite", "accent": 0, "pano": "VjBG67G6qtmEcIeR8ADcag"},
+  "61518687": {"wall": "#eebfae", "storeys": 4, "facade": "wideWhite", "pano": "NOUfBPKWAWTDrYFFyGm9CQ"},
+  "61518047": {"wall": "#dcb7a2", "storeys": 3, "facade": "wideWhite", "ends": 1, "pano": "XmGZyzZnXXRy3vwi_gAPFQ"}
  }
 }

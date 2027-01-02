@@ -2,7 +2,7 @@
 title: "Source: recorded sounds"
 type: source
 summary: "Which free recordings the game uses since 2026-12-27, their licences and the credit that must be shown, and how the files are made."
-updated: 2026-12-30
+updated: 2027-01-02
 tracks: [scripts/make_sounds.py, src/audio/Samples.ts, src/audio/Ears.ts, src/audio/Tunes.ts]
 ---
 

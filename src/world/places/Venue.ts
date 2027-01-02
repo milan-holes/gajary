@@ -11,6 +11,8 @@ export type Pose = 'stand' | 'sit' | 'lie' | 'kneel' | 'swim' | 'climb' | 'press
 export interface Errand {
   x: number;
   z: number;
+  /** Height of the floor, where there is another one below or above. */
+  y?: number;
   /** Within this many metres; 1.3 if not given. */
   r?: number;
   icon: Icon;
