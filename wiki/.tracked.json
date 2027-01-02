@@ -168,7 +168,7 @@
   "src/towns/common.ts": "9bef1fdfc120fb49",
   "src/towns/cunovo.ts": "4fddae99ba54b3ef",
   "src/towns/devin.ts": "cc19bde844722d51",
-  "src/towns/devinska-nova-ves.ts": "bb54a3cf58c29b83",
+  "src/towns/devinska-nova-ves.ts": "0cf0bd5bf1fff79b",
   "src/towns/gajary.ts": "01536d70122a591e",
   "src/towns/index.ts": "1dcbf2d6c8360fb4",
   "src/towns/jakubov.ts": "a1c98119438cadf6",
@@ -176,7 +176,7 @@
   "src/towns/karlova-ves.ts": "14c9781bd4631835",
   "src/towns/koliba.ts": "6f9dc6a68fa2f044",
   "src/towns/kostoliste.ts": "98e9b7760bb831b4",
-  "src/towns/lamac.ts": "39406066baf58e44",
+  "src/towns/lamac.ts": "e96aab4c9f0f1f2e",
   "src/towns/malacky.ts": "41354c5b271cbb5d",
   "src/towns/marianka.ts": "126c1f4abce30649",
   "src/towns/nove-mesto.ts": "b9a58b499fc3d8ad",
@@ -190,12 +190,12 @@
   "src/towns/trnavka.ts": "3c7ebae850b82c68",
   "src/towns/vajnory.ts": "ce7a9a07c4822921",
   "src/towns/vrakuna.ts": "a2a58f5049ab6822",
-  "src/towns/zahorska-bystrica.ts": "c6af876be9f168e9",
+  "src/towns/zahorska-bystrica.ts": "5cb1f4ebf7e5a218",
   "src/ui/Cities.ts": "33088a0c82192ddf",
   "src/world/landmarks/Biskupice.ts": "ef053e746e33d8c6",
   "src/world/landmarks/Bratislava.ts": "104096cd76877a9e",
   "src/world/landmarks/Calvary.ts": "63e4a11534caeb4a",
-  "src/world/landmarks/Churches.ts": "bc7f51cebf1b5961",
+  "src/world/landmarks/Churches.ts": "ad246ee02d58eca1",
   "src/world/landmarks/Crag.ts": "17ba56e08d3601ba",
   "src/world/landmarks/Cunovo.ts": "f6186f07deaf7ec9",
   "src/world/landmarks/Cyklomost.ts": "0a1c109c7449c209",
@@ -203,11 +203,12 @@
   "src/world/landmarks/DevinWalls.ts": "3345a3383e0c905a",
   "src/world/landmarks/HolyWell.ts": "3e14d2a31b3375e9",
   "src/world/landmarks/Koliba.ts": "c2f134acab3e8322",
-  "src/world/landmarks/Lamac.ts": "0e03281b128e38e0",
+  "src/world/landmarks/Lamac.ts": "1025bb1e594fe72c",
   "src/world/landmarks/Landmark.ts": "1262e814092b48b6",
   "src/world/landmarks/RailMuseum.ts": "1bd49a1c9ac2f288",
+  "src/world/landmarks/RoundBank.ts": "bb2609c93943823b",
   "src/world/landmarks/Rusovce.ts": "1c63256bef8d90d5",
-  "src/world/landmarks/Shrine.ts": "a25bd9c0e7f525f3",
+  "src/world/landmarks/Shrine.ts": "ad071208599e86db",
   "src/world/landmarks/Synagogue.ts": "05998a79debddba4",
   "src/world/landmarks/Vrakuna.ts": "569223edddc14831",
   "src/world/places/Decor.ts": "301ab0572bd60a3c",
@@ -341,12 +342,12 @@
   "src/world/Ice.ts": "d3891060eb092876"
  },
  "wiki/architecture/world-building.md": {
-  "scripts/place_looks.py": "164950e46c7ee989",
+  "scripts/place_looks.py": "6b55cf6cdb4902f8",
   "src/textures.ts": "83f292f2000fcdcd",
   "src/world/Church.ts": "34aef05d7520a5ac",
   "src/world/Decorations.ts": "e1ce6a427f6898b6",
   "src/world/Fences.ts": "de8b599cf02f8d4a",
-  "src/world/Footprint.ts": "debe9cc11bd3028b",
+  "src/world/Footprint.ts": "a4f250b7ae60278e",
   "src/world/GajaryWorld.ts": "43387602c1d6cbba",
   "src/world/Hedge.ts": "fd6cf8f634b21963",
   "src/world/HeroLandmarks.ts": "516ede896d084dde",
@@ -355,7 +356,7 @@
   "src/world/Lettering.ts": "3e96ab6192ac40fd",
   "src/world/Overhead.ts": "48fb88b17ad4b0d3",
   "src/world/Paving.ts": "a7978770e5cc4b00",
-  "src/world/PlotFences.ts": "c502a8cb35fabcaf",
+  "src/world/PlotFences.ts": "f0a21eb1a54297e0",
   "src/world/Ponds.ts": "cd7566710e4e23ac",
   "src/world/RegionStreamer.ts": "7518ae3bafaba967",
   "src/world/RoadBlocks.ts": "2c63b27d6f58aeaf",
@@ -378,7 +379,7 @@
  },
  "wiki/data/other-places.md": {
   "public/data/devin-map.json": "2673599a920f843a",
-  "public/data/devinska-nova-ves-map.json": "1f119f1668ad2027",
+  "public/data/devinska-nova-ves-map.json": "13cb5fe1cfcf1849",
   "public/data/jakubov-map.json": "a9dc9383ded31714",
   "public/data/koliba-map.json": "ba5471a625ea64ae",
   "public/data/kostoliste-map.json": "9fdbade808a5e352",
@@ -394,7 +395,7 @@
   "public/data/trnavka-map.json": "a57d059d550011fd",
   "public/data/vajnory-map.json": "7d816e38c8032bd5",
   "public/data/vrakuna-map.json": "336354bdfdaedea0",
-  "scripts/build_place.py": "11f4a0f3c372e0bd",
+  "scripts/build_place.py": "073d8a9e504bf308",
   "scripts/place_parts.py": "1c96cf4d3cdc044f",
   "scripts/place_passages.py": "1ed5787428dd7442",
   "scripts/place_survey.py": "d80d9c33d4243b09",
@@ -421,9 +422,9 @@
   "scripts/places/devin_rows.json": "6550ac123211d069",
   "scripts/places/devin_terrain.json": "8aacfcdda6043130",
   "scripts/places/devin_ways.json": "4991a1d3b6a2d876",
-  "scripts/places/devinska-nova-ves.json": "23a463f174ce1394",
+  "scripts/places/devinska-nova-ves.json": "bfb1884ecbe2051b",
   "scripts/places/devinska-nova-ves_aerial.json": "e320ce9e6fec6d41",
-  "scripts/places/devinska-nova-ves_fences.json": "04bf77cc0cc358cc",
+  "scripts/places/devinska-nova-ves_fences.json": "bc6d3fadcdcbf3f2",
   "scripts/places/devinska-nova-ves_levels.json": "556bb5e5f9064823",
   "scripts/places/devinska-nova-ves_lidar.json": "f826d042d23132be",
   "scripts/places/devinska-nova-ves_materials.json": "76ead083f5e51b45",
@@ -431,7 +432,7 @@
   "scripts/places/devinska-nova-ves_parts.json": "43eb748695503ab4",
   "scripts/places/devinska-nova-ves_plots.json": "2e01e7c96490b12a",
   "scripts/places/devinska-nova-ves_terrain.json": "649a2f6aed53b999",
-  "scripts/places/devinska-nova-ves_ways.json": "7744543c63c2d0a3",
+  "scripts/places/devinska-nova-ves_ways.json": "634dfab240a8701d",
   "scripts/places/jakubov.json": "a4eebc9ec19e1eaa",
   "scripts/places/jakubov_aerial.json": "2e58685440a9a2b1",
   "scripts/places/jakubov_fences.json": "ea622e5d166fe285",
@@ -484,9 +485,9 @@
   "scripts/places/kostoliste_overture.json": "475ae980903b30dd",
   "scripts/places/kostoliste_plots.json": "63616fc9a65d60be",
   "scripts/places/kostoliste_ways.json": "be12b8084114b1c3",
-  "scripts/places/lamac.json": "58d483a671734ca5",
+  "scripts/places/lamac.json": "9a3a2b1399d8129e",
   "scripts/places/lamac_aerial.json": "1cdb8f6d55f3640b",
-  "scripts/places/lamac_fences.json": "d09852de937aa653",
+  "scripts/places/lamac_fences.json": "8e42bfbfa0e556d6",
   "scripts/places/lamac_levels.json": "01e59a86b135d12e",
   "scripts/places/lamac_lidar.json": "d5ec120637acfeea",
   "scripts/places/lamac_materials.json": "245052834a9bd860",
@@ -639,9 +640,9 @@
   "scripts/places/vrakuna_plots.json": "c41162213e4af09c",
   "scripts/places/vrakuna_terrain.json": "a7abb150953db69a",
   "scripts/places/vrakuna_ways.json": "205c27438969046d",
-  "scripts/places/zahorska-bystrica.json": "1cac8e17bec10d7e",
+  "scripts/places/zahorska-bystrica.json": "1a08d073b62b2e58",
   "scripts/places/zahorska-bystrica_aerial.json": "284a0feef111d744",
-  "scripts/places/zahorska-bystrica_fences.json": "a1a9bc78592d7611",
+  "scripts/places/zahorska-bystrica_fences.json": "e55fc12ba065f5f0",
   "scripts/places/zahorska-bystrica_levels.json": "b300a697da30b533",
   "scripts/places/zahorska-bystrica_lidar.json": "ab8f7bb7ca0806e0",
   "scripts/places/zahorska-bystrica_materials.json": "d00b108edc3c1455",
@@ -649,7 +650,7 @@
   "scripts/places/zahorska-bystrica_parts.json": "0172b71f6dcd1982",
   "scripts/places/zahorska-bystrica_plots.json": "8d45e9a90838e7eb",
   "scripts/places/zahorska-bystrica_terrain.json": "bb89d0c6c1171ba4",
-  "scripts/places/zahorska-bystrica_ways.json": "a57552cf85ce1337",
+  "scripts/places/zahorska-bystrica_ways.json": "f38b7b8f6c990128",
   "scripts/vineyard_rows.py": "717c44fb05a78868"
  },
  "wiki/data/pipeline.md": {
@@ -663,7 +664,7 @@
   "scripts/build_gajary_map.py": "d442fe2f40248b30",
   "scripts/derive_plot_fences.py": "e06de9578313af23",
   "scripts/gajary_fences_seen.json": "ff8309759b758596",
-  "scripts/place_fences.py": "6e41ad934a15ab1a"
+  "scripts/place_fences.py": "6255d30abbbd0564"
  },
  "wiki/data/ways-in.md": {
   "scripts/derive_ways_in.py": "5fe8427a77831941",
@@ -769,7 +770,7 @@
   "tests/unit/rusovce.test.ts": "55a6fe9270240d78",
   "tests/unit/ruzinov.test.ts": "f159a057db1280fd",
   "tests/unit/school.test.ts": "5ee58b9073f5e702",
-  "tests/unit/seen-fences.test.ts": "629b6eca023ac688",
+  "tests/unit/seen-fences.test.ts": "ffc513dfedb81973",
   "tests/unit/server.test.ts": "346e7a0a8d5a7203",
   "tests/unit/setup.ts": "2d09eeb1928a57a0",
   "tests/unit/shops.test.ts": "ceed6545325f1766",
@@ -826,8 +827,9 @@
   "src/world/places/Devin.ts": "1f7b9f5308df20d4"
  },
  "wiki/places/devinska-nova-ves.md": {
-  "src/towns/devinska-nova-ves.ts": "bb54a3cf58c29b83",
+  "src/towns/devinska-nova-ves.ts": "0cf0bd5bf1fff79b",
   "src/world/landmarks/Cyklomost.ts": "0a1c109c7449c209",
+  "src/world/landmarks/RoundBank.ts": "bb2609c93943823b",
   "src/world/places/DevinskaNovaVes.ts": "98b764949886ec3a"
  },
  "wiki/places/enterable-buildings.md": {
@@ -877,8 +879,8 @@
   "src/world/Sportova.ts": "b4558838620e8219"
  },
  "wiki/places/lamac.md": {
-  "src/towns/lamac.ts": "39406066baf58e44",
-  "src/world/landmarks/Lamac.ts": "0e03281b128e38e0",
+  "src/towns/lamac.ts": "e96aab4c9f0f1f2e",
+  "src/world/landmarks/Lamac.ts": "1025bb1e594fe72c",
   "src/world/places/Lamac.ts": "a2eaa17a5ffc6ff8"
  },
  "wiki/places/landmarks.md": {},
@@ -890,7 +892,7 @@
  "wiki/places/marianka.md": {
   "src/towns/marianka.ts": "126c1f4abce30649",
   "src/world/landmarks/HolyWell.ts": "3e14d2a31b3375e9",
-  "src/world/landmarks/Shrine.ts": "a25bd9c0e7f525f3",
+  "src/world/landmarks/Shrine.ts": "ad071208599e86db",
   "src/world/places/Marianka.ts": "93fb76bbe3e03e06"
  },
  "wiki/places/morava.md": {
@@ -1052,8 +1054,8 @@
   "tests/unit/vrakuna.test.ts": "2441f740e464ac02"
  },
  "wiki/places/zahorska-bystrica.md": {
-  "src/towns/zahorska-bystrica.ts": "c6af876be9f168e9",
-  "src/world/places/ZahorskaBystrica.ts": "6afd1d45cefb27e4"
+  "src/towns/zahorska-bystrica.ts": "5cb1f4ebf7e5a218",
+  "src/world/places/ZahorskaBystrica.ts": "45898cc3f9631bba"
  },
  "wiki/reality-status.md": {},
  "wiki/sources/bus-line-260.md": {},
@@ -1080,7 +1082,7 @@
  "wiki/sources/state-survey-data.md": {},
  "wiki/sources/street-view.md": {
   ".agents/skills/streetview-check/SKILL.md": "ba99ce69ae23fd7b",
-  ".agents/skills/streetview-check/references/what-to-check.md": "6abe61a201f37488",
+  ".agents/skills/streetview-check/references/what-to-check.md": "8163fa7fb2cea780",
   "references/streetview/dense-manifest.json": "3cf79096dc637296",
   "references/streetview/manifest.json": "065929b48da63eb1",
   "scripts/capture_streetview_frames.mjs": "0a58ef9fccc73a28",

@@ -48,7 +48,9 @@ Both keys stand in `scripts/places/<id>.json` and are explained at the head of `
 ```
 
 `ways` lists **all** entrances of a building: what is not named is not there, so write it only when you saw every side that matters, or the one door on a
-side you saw whole. After a change run `place_survey.py fences <id>` and then `build_place.py map <id>`. It prints points without a line near them.
+side you saw whole. After a change run `place_survey.py fences <id>` and then `build_place.py map <id>`. It prints points without a line near them. `"streets": {"Hadincová": {"kind": "railing", …}}` sets the kind of a whole street where at least three
+houses in a row have the same. Barriers of OpenStreetMap that are not there go with `noFences`, missing trees with `plant`, brooks under the street with `piped`;
+`newFlat`, `tiled` and `garages` switch on rules for cubes, tiled terraces and rows of garages ([all keys](../../../../wiki/data/other-places.md)).
 
 ## Places people know
 
@@ -64,6 +66,9 @@ Look at each from two sides if a second view is free. They deserve a model or a 
 - Signs in the village stay Slovak. Advertising and firms with the name of a private person are left out.
 
 ## Traps met so far
+
+- **A landmark modelled from one picture is half invented.** Look from 3 or 4 sides before modelling, fit the camera from corners the map knows (its place can be several
+  metres off), work out heights from the picture, and compare the finished model from each of those sides. The user found four that were wrong.
 
 - The laser survey gives the **highest** point of a roof: aerials, chimneys and trees make small houses 3 to 5 m too tall. Key `masts`.
 - A tower and the low wing beside it can be one outline of one height. See `place_parts.py`.

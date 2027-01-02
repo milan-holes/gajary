@@ -326,3 +326,7 @@ One way for all three agents to compare a place with Street View: free sweep, ch
 ## [2027-01-02] code | Fences as they stand, Lamač and Dúbravka compared
 
 Fences towards the street had been lost in every place but Gajary: front gardens counted as public verge, lines near pavements were cut, the aerial photo refused real ones. New rule checked in 61 street views, inputs fences and ways per place (scripts/place_fences.py), overlay and where in streetview_views.py. Lamač: St Margaret turned round, ice rink as a vault, Holy Spirit church, culture house, looks of 113 buildings. 418 of 1,000 pictures of January used.
+
+## [2027-01-02] code | Devínska Nová Ves and Záhorská Bystrica after Street View, landmarks of Lamač again
+
+98 pictures, 516 of 1,000 this month. The user saw that four landmarks did not match: shapes read from one side. Rebuilt from fitted cameras, 14 views compared. New keys noFences, piped, plant, newFlat, tiled, garages, streets.

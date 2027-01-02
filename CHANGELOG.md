@@ -168,6 +168,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 
 ### Fixed and improved
 
+- The Church of the Holy Spirit, St Margaret's, the culture house and the ice rink in Lamač and Dúbravka are built anew after views from several sides.
+- Devínska Nová Ves and Záhorská Bystrica look like the real ones: the parish church with its wall, the fire station with red doors, the round bank, rows of garages, new houses with flat roofs, and fences and walls where they really stand.
 - In the new towns and boroughs trees no longer grow in the middle of the road or through roofs, and hilly places are drawn with half the triangles, so the game runs more smoothly.
 - You can now walk out of the courtyard of the Franciscan monastery in Malacky, and treetops no longer grow into shops and halls.
 - On Halloween pumpkins glow and doors give sweets all over the village again, not only where the feast began.

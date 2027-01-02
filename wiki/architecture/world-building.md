@@ -18,7 +18,7 @@ tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/RegionStreamer
 | Passages | What stands over a street that goes through a house, and canopies ([why](../data/other-places.md#streets-through-houses)) | `Overhead.ts` |
 | Landmarks | Shop fronts, fire station tower, chapel, kiosk, signs; [church](../places/landmarks.md); municipal and post office | `HeroLandmarks.ts`, `Church.ts` (inside: `ChurchInterior.ts`), `TownHall.ts` |
 | Street details | Pavements, poles and wires, crossings, traffic signs, name plates (one picture for each street), mirrors | `StreetDetails.ts`, `RoadSigns.ts` |
-| Fences | Mapped and seen barriers; plot boundaries (with optional Street View–verified `kind`, `wallColor`, `railing`, `door`); [gates that open](minigames.md#gates) | `Fences.ts`, `PlotFences.ts`, `Gates.ts` |
+| Fences | Mapped and seen barriers; plot boundaries (with optional Street View–verified `kind`, `wallColor`, `railing`, `door`); [gates that open](minigames.md#gates); boards and pickets take the seen `colour`, their wall and posts `wallColor` | `Fences.ts`, `PlotFences.ts`, `Gates.ts` |
 | Places | [Rooms](../places/enterable-buildings.md), [cemetery](../places/cemetery.md), [stadium](../places/stadium.md), [bus stops](bus-line-260.md), playground, beds, house decorations | `Interiors.ts`, `Cemetery.ts`, `Stadium.ts`, `BusStops.ts`, `Decorations.ts` |
 | Shops | Both COOP shops and the butcher from inside, with their walls | `Shops.ts` |
 | Lettering | Boards with Slovak text, outside or lit in rooms; used by the football ground and the shops. Several texts stand side by side, or one under the other when that makes the letters clearly bigger; letters are never squeezed below three quarters of their width | `Lettering.ts` |

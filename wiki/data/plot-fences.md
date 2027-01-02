@@ -54,4 +54,4 @@ That file was never committed and was lost; on 2027-01-02 it was worked back fro
 
 Of 16 further views in Stupava and Rača, lines and reality agreed but for two stretches in Stupava, now removed by hand: an error of some percent is left everywhere. That the rule holds in places not looked at is **estimated**.
 
-`scripts/place_fences.py` then sets what was seen (`fences` and `ways` in `scripts/places/<id>.json`, explained at its head). All other fences on the street get a kind from a mix of 38 seen ones, mostly bars on a low wall, then boards, walls and wire: **estimated** for Lamač, a **guess** elsewhere. Gates stand where the ground is least green, as in Gajary.
+`scripts/place_fences.py` then sets what was seen (`fences` and `ways` in `scripts/places/<id>.json`, explained at its head; `streets` sets the kind for a whole street where most houses have the same). All other fences on the street get a kind from a mix of 38 seen ones, mostly bars on a low wall, then boards, walls and wire: **estimated** for Lamač, a **guess** elsewhere. Gates stand where the ground is least green, as in Gajary.
