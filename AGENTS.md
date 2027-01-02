@@ -24,7 +24,7 @@ the single set of instructions for all three (`CLAUDE.md` only imports it).
   - Maps Embed API (`maps/embed/v1/streetview`) and Street View Metadata API (`/streetview/metadata`) are free and unlimited;
     always query `/metadata` before any Static API call.
   - Street View Static API (`/streetview` images) has a 10,000 requests/month free cap: use only for targeted, hard-capped
-    spot-checks (never bulk-fetch whole towns; keep dev audits well below the cap, e.g. ≤ 200 calls per audit, leaving headroom
+    spot-checks (never bulk-fetch whole towns; keep dev audits well below the cap, ≤ 1,000 pictures a month in all, leaving headroom
     for live players). Per Google Maps Platform ToS, never save, cache, commit or ship Static API images — inspect ephemerally
     and record only `pano_id` and derived factual notes (storeys, roof shape, colours, fences, signs).
   - No scraping, no bulk download, no way around automated-browser refusal. Do not run `scripts/capture_streetview_frames.mjs`.

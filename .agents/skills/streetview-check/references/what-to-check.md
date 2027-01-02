@@ -4,7 +4,7 @@ Two kinds of input: **Gajary** has lists in `scripts/build_gajary_map.py` ([all 
 place** has `scripts/places/<id>.json` ([its keys](../../../../wiki/data/other-places.md)) and `src/towns/<id>.ts`. `scripts/` is in `.gitignore`: new files there
 need `git add -f`.
 
-`looks` in the config of a place, by building id, takes `wall`, `base`, `roof`, `roofColor`, `h`, `storeys`, `facade`, `accent`, `ends`, `blank`, and always
+`looks` in the config of a place, by building id, takes `wall`, `base`, `roof`, `roofColor`, `h`, `storeys`, `facade`, `accent`, `ends`, `blank`, `kind`, `wings`, `dormer`, and always
 `pano`. `accent` and `ends` (1 blank narrow ends, 0 none) work only where the config says `"blocks": true`. `buildings` corrects `kind`, `name`, `pts` and what the survey got wrong before rules run.
 
 ## Buildings
@@ -22,7 +22,7 @@ need `git add -f`.
 | Garages and gates | In the house, beside it, a row of them; gate through the house | `WAYS_SEEN`, `GARAGE_DOORS` | read from the air; a gap if wrong |
 | Decorations | Painted signs, flower boxes, satellite dishes, air conditioning, solar panels | `SeenHouses.ts`, `SeenPlaces.ts` | landmarks only |
 
-`facade`: `wideWhite`, `wideBrown`, `raisedWhite`, `raisedBrown` (houses, flats), `loggia` (prefabricated block), `grid`, `bands`, `glass` (offices), `frame` (bare concrete).
+`facade`: `doubleWhite`, `doubleBrown` (narrow windows of old houses), `wideWhite`, `wideBrown`, `raisedWhite`, `raisedBrown` (houses, flats), `loggia` (prefabricated block), `grid`, `bands`, `glass` (offices), `frame` (bare concrete).
 Set colours **paler** than in the picture: light and texture darken them in the game. Compare them in the next sheet, not by their number.
 
 ## Streets and what stands along them

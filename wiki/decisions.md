@@ -152,6 +152,7 @@ Newest first inside each part. Add the date and the reason.
 - **Underground car parks lie beside the map, not below it (2027-01-02).** Negative heights would have touched every rule about ground, walls and cameras; a room far away behind a dark picture touches none.
 - **Trams need no steering (2027-01-01):** they keep to real tracks even when stolen, and cross into the next borough as trains do.
 - **Characters are invented types**, never people from the village.
+- **Up to 1,000 Street View pictures a month (2027-01-02).** The user raised the project's own limit from 200; Google gives 10,000 free, so the rest stays for players. `scripts/streetview_check.py` counts and stops at it.
 - **Street View is a check, not a source of geometry.** Google refuses automated browsers and that is not worked around. Shapes
   come from open [state data](sources/state-survey-data.md) with a licence that allows it.
 - **Lidar replaced drawn outlines and predicted heights (2026-12-25).** The Microsoft height predictions did not correlate with

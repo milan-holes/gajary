@@ -186,7 +186,7 @@
   "src/towns/rusovce.ts": "59261e39e7de054e",
   "src/towns/ruzinov.ts": "52a6450fc80a3bfa",
   "src/towns/stare-mesto.ts": "0527cb8b4ce5817e",
-  "src/towns/stupava.ts": "6756e6eacc5f5e94",
+  "src/towns/stupava.ts": "1e483de393134348",
   "src/towns/trnavka.ts": "3c7ebae850b82c68",
   "src/towns/vajnory.ts": "ce7a9a07c4822921",
   "src/towns/vrakuna.ts": "a2a58f5049ab6822",
@@ -194,13 +194,14 @@
   "src/ui/Cities.ts": "33088a0c82192ddf",
   "src/world/landmarks/Biskupice.ts": "ef053e746e33d8c6",
   "src/world/landmarks/Bratislava.ts": "104096cd76877a9e",
-  "src/world/landmarks/Churches.ts": "549f941d8c615c36",
+  "src/world/landmarks/Calvary.ts": "63e4a11534caeb4a",
+  "src/world/landmarks/Churches.ts": "bc7f51cebf1b5961",
   "src/world/landmarks/Crag.ts": "17ba56e08d3601ba",
   "src/world/landmarks/Cunovo.ts": "f6186f07deaf7ec9",
   "src/world/landmarks/Cyklomost.ts": "0a1c109c7449c209",
   "src/world/landmarks/Devin.ts": "e7cc665e74f00aa5",
   "src/world/landmarks/DevinWalls.ts": "3345a3383e0c905a",
-  "src/world/landmarks/HolyWell.ts": "8e7779da849fe98a",
+  "src/world/landmarks/HolyWell.ts": "3e14d2a31b3375e9",
   "src/world/landmarks/Koliba.ts": "c2f134acab3e8322",
   "src/world/landmarks/Lamac.ts": "9d19c6067fc6af06",
   "src/world/landmarks/Landmark.ts": "1262e814092b48b6",
@@ -340,7 +341,7 @@
   "src/world/Ice.ts": "d3891060eb092876"
  },
  "wiki/architecture/world-building.md": {
-  "scripts/place_looks.py": "39b6ae9048f79e5f",
+  "scripts/place_looks.py": "164950e46c7ee989",
   "src/textures.ts": "83f292f2000fcdcd",
   "src/world/Church.ts": "34aef05d7520a5ac",
   "src/world/Decorations.ts": "e1ce6a427f6898b6",
@@ -373,7 +374,7 @@
  },
  "wiki/data/map-format.md": {
   "public/data/gajary-map.json": "57720d6daab1a910",
-  "src/types.ts": "16da5f0a35bbfe32"
+  "src/types.ts": "296e800e64f63126"
  },
  "wiki/data/other-places.md": {
   "public/data/devin-map.json": "8e6920bb40121916",
@@ -382,14 +383,14 @@
   "public/data/koliba-map.json": "ec593030962f9839",
   "public/data/kostoliste-map.json": "e0e31f0c600754f8",
   "public/data/malacky-map.json": "1292db04b1c94d73",
-  "public/data/marianka-map.json": "9ad6a9975ac23443",
+  "public/data/marianka-map.json": "ced6cd4b24cc0336",
   "public/data/nove-mesto-map.json": "dd78fb2d8a7e6634",
   "public/data/petrzalka-map.json": "1238474cd35e0a58",
   "public/data/podunajske-biskupice-map.json": "e56781a2a9b9c6be",
   "public/data/raca-map.json": "c294d869cf797087",
   "public/data/ruzinov-map.json": "622a5cb6ac09b96f",
   "public/data/stare-mesto-map.json": "533bb6fb6130014f",
-  "public/data/stupava-map.json": "d501b543a1640add",
+  "public/data/stupava-map.json": "b3118462b39f2168",
   "public/data/trnavka-map.json": "b5972a1f2441fbc9",
   "public/data/vajnory-map.json": "251676156028f469",
   "public/data/vrakuna-map.json": "5edd71f739e0c415",
@@ -503,7 +504,7 @@
   "scripts/places/malacky_overture.json": "e66232207edd5e64",
   "scripts/places/malacky_plots.json": "8f992ffcc45161cb",
   "scripts/places/malacky_ways.json": "16ea38a89ed8a847",
-  "scripts/places/marianka.json": "3657501d3f93d907",
+  "scripts/places/marianka.json": "79f9bb9107915231",
   "scripts/places/marianka_aerial.json": "2c74f44a1599065a",
   "scripts/places/marianka_fences.json": "173caecb0b1b76a2",
   "scripts/places/marianka_levels.json": "830cffb8b2f0ebeb",
@@ -592,7 +593,7 @@
   "scripts/places/stare-mesto_rows.json": "520c94d2b63aad88",
   "scripts/places/stare-mesto_terrain.json": "ca403138cba42b60",
   "scripts/places/stare-mesto_ways.json": "4852f9ad76cd3416",
-  "scripts/places/stupava.json": "b7fe2fa86c0ea087",
+  "scripts/places/stupava.json": "10dbe022f0bdfba2",
   "scripts/places/stupava_aerial.json": "a5ce0d3d85681c1f",
   "scripts/places/stupava_fences.json": "16820ec4407f8a43",
   "scripts/places/stupava_levels.json": "591a3c335a726d3a",
@@ -734,7 +735,7 @@
   "tests/unit/league.test.ts": "cd83b580e54a9257",
   "tests/unit/levels.test.ts": "0d49461947fd1341",
   "tests/unit/life.test.ts": "72a69080d6e0736f",
-  "tests/unit/looks.test.ts": "d3b69378075252ae",
+  "tests/unit/looks.test.ts": "f8683f424cae2997",
   "tests/unit/manners.test.ts": "25a11666dfcddae9",
   "tests/unit/map-data.test.ts": "b925c03dfdb6f82a",
   "tests/unit/map-view.test.ts": "ef8e8b754d0315e5",
@@ -886,9 +887,9 @@
  },
  "wiki/places/marianka.md": {
   "src/towns/marianka.ts": "126c1f4abce30649",
-  "src/world/landmarks/HolyWell.ts": "8e7779da849fe98a",
+  "src/world/landmarks/HolyWell.ts": "3e14d2a31b3375e9",
   "src/world/landmarks/Shrine.ts": "a25bd9c0e7f525f3",
-  "src/world/places/Marianka.ts": "078d063c172c673f"
+  "src/world/places/Marianka.ts": "93fb76bbe3e03e06"
  },
  "wiki/places/morava.md": {
   "public/data/morava.json": "f39e84dd68a7a833",
@@ -979,9 +980,10 @@
  },
  "wiki/places/streets.md": {},
  "wiki/places/stupava.md": {
-  "src/towns/stupava.ts": "6756e6eacc5f5e94",
+  "src/towns/stupava.ts": "1e483de393134348",
+  "src/world/landmarks/Calvary.ts": "63e4a11534caeb4a",
   "src/world/landmarks/Synagogue.ts": "05998a79debddba4",
-  "src/world/places/Stupava.ts": "c1f3261a5a001b70"
+  "src/world/places/Stupava.ts": "f7e5331c8c4c3805"
  },
  "wiki/places/traditions.md": {
   "src/entities/Fireworks.ts": "cc34d5bd784e1d14",
@@ -1075,16 +1077,16 @@
  },
  "wiki/sources/state-survey-data.md": {},
  "wiki/sources/street-view.md": {
-  ".agents/skills/streetview-check/SKILL.md": "3787866256eeadec",
-  ".agents/skills/streetview-check/references/what-to-check.md": "0df1eb1915a3564e",
+  ".agents/skills/streetview-check/SKILL.md": "68bfb1a6de1485bf",
+  ".agents/skills/streetview-check/references/what-to-check.md": "b377108749e4e159",
   "references/streetview/dense-manifest.json": "3cf79096dc637296",
   "references/streetview/manifest.json": "065929b48da63eb1",
   "scripts/capture_streetview_frames.mjs": "0a58ef9fccc73a28",
   "scripts/fetch_dense_gsv_metadata.py": "e31dd8b7d6ea9f66",
   "scripts/plan_streetview_frames.py": "ed66f4a0c44c0fd6",
-  "scripts/streetview_check.py": "21dfce0c050fdc9d",
+  "scripts/streetview_check.py": "1db005b3619fc40f",
   "scripts/streetview_game.mjs": "bb61203e417716f1",
-  "scripts/streetview_views.py": "fecb1b83a5bb838c",
+  "scripts/streetview_views.py": "9fe62b2448ffdf60",
   "src/ui/StreetView.ts": "644aa37f329e3f32"
  },
  "wiki/sources/streetview-audit.md": {

@@ -5,7 +5,7 @@
     python3 scripts/streetview_check.py look <folder> stupava X Z LOOKX LOOKZ [PITCH]   # one picture of a spot, for the eye only
 
 `streets` asks the Metadata API only, which is free without limit. `look` asks it first as well, and then for one picture out of the free monthly amount of
-10,000: this script stops at 200 pictures a month by itself, counted in ~/.cache/gajary-streetview.json. Pictures are never kept: look at them and delete
+10,000: this script stops at 1,000 pictures a month by itself (the user agreed on 2027-01-02), counted in ~/.cache/gajary-streetview.json. Pictures are never kept: look at them and delete
 the folder, which must lie outside the repository. Write down only the pano id and what was seen.
 The key comes from VITE_GOOGLE_MAPS_API_KEY (environment, .env.local or .env) and is never printed.
 """
@@ -24,7 +24,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://maps.googleapis.com/maps/api/streetview"
 LEDGER = os.path.expanduser("~/.cache/gajary-streetview.json")
-MONTHLY = 200
+MONTHLY = 1000
 STEP = 40
 
 

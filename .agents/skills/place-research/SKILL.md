@@ -106,7 +106,7 @@ Validate every named street and key landmark before finishing:
    - **Targeted Static API spot-checks (strictly capped free tier):** Only for
      ambiguous landmarks or problem intersections, after `/metadata` confirms a
      pano exists. Hard-cap every run well below the 10,000/month free limit
-     (e.g. ≤ 200 calls per audit; never bulk-fetch a town). Per Google ToS,
+     (≤ 1,000 a month in all; never bulk-fetch a town). Per Google ToS,
      **never save, cache, commit, or ship fetched images** — inspect ephemerally
      and record only `pano_id` and factual observations (storeys, roof shape,
      plaster colour, fence kind, signage) in `scripts/places/<id>.json` and the

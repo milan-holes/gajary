@@ -13,7 +13,8 @@ place in `wiki/places/`. Open [what to look at and where to correct it](./refere
 
 ## Limits that hold always
 
-- **It stays free.** Metadata questions are free without limit; pictures cost from the monthly amount. `streetview_check.py` stops at 200 a month.
+- **It stays free.** Metadata questions are free without limit; pictures cost from the monthly amount. `streetview_check.py` stops at 1,000 a month
+  (agreed with the user on 2027-01-02; Google gives 10,000).
   Never raise that number, call Google by another way, or ask for a picture twice without the user's consent. The count lies on one computer only
   (`~/.cache/gajary-streetview.json`) while the key is shared: read in the wiki how many were used this month, and add yours there.
 - **No picture is kept.** Work in a folder outside the repository, delete the pictures before you finish, write down only the pano id and what was seen.

@@ -318,3 +318,7 @@ Parked cars and shop fronts in the boroughs, seven shopping centres with car par
 ## [2027-01-02] decision | Skill streetview-check
 
 One way for all three agents to compare a place with Street View: free sweep, chosen views, pairs with the game, rules before single houses, checklist for every kind of thing. Tools moved into scripts/.
+
+## [2027-01-02] code | Stupava and Marianka compared with Street View
+
+117 pictures; 198 flat-roofed houses lowered, looks for the buildings seen, Kostka museum moved to the house with the plaque, Calvary chapel, St Sebastian, Holy Well roof. Own picture limit raised to 1,000 a month by the user.

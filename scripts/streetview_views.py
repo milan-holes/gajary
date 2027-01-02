@@ -45,12 +45,14 @@ def pick(a):
     def camera(shape, h, own=None):
         """The newest camera at a good distance with nothing between it and the thing."""
         c, want, best = shape.centroid, min(70, max(14 if own is not None else 9, h * 1.1 + 6, math.sqrt(shape.area) * 0.75)), None
+        # Its own annexes hide nothing
+        mine = {int(j) for j in tree.query(shape.buffer(1), predicate="intersects")} if own is not None else set()
         for ident, (street, date, x, z) in panos.items():
             away = shape.distance(Point(x, z))
             if away < (6 if own is not None else 3) or away > (want * 2.2 if own is not None else 30):
                 continue
             sight = LineString([(x, z), (c.x, c.y)])
-            if any(j != own and buildings[j]["h"] > 3 and shapes[j].intersection(sight).length > 1 for j in tree.query(sight)):
+            if any(j not in mine and buildings[j]["h"] > 3 and shapes[j].intersection(sight).length > 1 for j in tree.query(sight)):
                 continue
             score = abs(math.log(away / want)) + (newest - int(date[:4] or 2010)) * 0.08
             if best is None or score < best[0]:
@@ -60,13 +62,13 @@ def pick(a):
 
     out = []
 
-    def add(i):
+    def add(i, quiet=False):
         b = buildings[i]
         seen = camera(shapes[i], b["h"], i)
         name = b.get("name") or f"{b.get('street', '')} {b.get('num', '')}".strip()
         if seen:
             out.append({"id": b["id"], "name": name, "kind": b["kind"], "h": b["h"], "roof": b["roof"], **seen})
-        else:
+        elif not quiet:
             print(f"no free view of {b['id']} {name}")
         return bool(seen)
 
@@ -94,7 +96,7 @@ def pick(a):
     for i in pool:
         if len(got) >= a.random:
             break
-        if all(shapes[i].centroid.distance(shapes[j].centroid) > apart for j in got) and add(i):
+        if all(shapes[i].centroid.distance(shapes[j].centroid) > apart for j in got) and add(i, True):
             got.append(i)
     with open(os.path.join(a.folder, f"{a.place}-views.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
@@ -122,7 +124,9 @@ def fetch(a):
 
 
 def picture(folder, place, v, game=False):
-    return os.path.join(folder, f"{'game' if game else 'real'}-{place}-{v['pano']}-{round(v['tx'])}-{round(v['tz'])}.{'png' if game else 'jpg'}")
+    # Halves are rounded up, as in JavaScript: streetview_game.mjs writes the same names
+    x, z = (math.floor(v[k] + 0.5) for k in ("tx", "tz"))
+    return os.path.join(folder, f"{'game' if game else 'real'}-{place}-{v['pano']}-{x}-{z}.{'png' if game else 'jpg'}")
 
 
 def sheet(a):

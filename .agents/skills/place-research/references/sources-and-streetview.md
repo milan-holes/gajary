@@ -70,7 +70,7 @@ replaces the legacy \$200 credit):
 |---|---|---|---|
 | **Maps Embed API** (`/maps/embed/v1/streetview`) | **Free, unlimited** | \$0 | In-game live view & report mode (`src/ui/StreetView.ts`). |
 | **Street View Static Metadata** (`/maps/api/streetview/metadata`) | **Free, unlimited** | \$0 | Road centerline snap checks, coverage checks, `pano_id` + capture date manifests. |
-| **Street View Static API** (`/maps/api/streetview` images, Essentials) | **10,000 req/month** | \$7.00 / 1,000 | **Targeted, hard-capped spot-checks only** (e.g. ≤ 200 req/audit). |
+| **Street View Static API** (`/maps/api/streetview` images, Essentials) | **10,000 req/month** | \$7.00 / 1,000 | **Targeted, hard-capped spot-checks only** (≤ 1,000 pictures a month in all). |
 
 ### Mandatory safeguards
 1. **Never print, copy, or commit `.env` or `.env.local`.** Read
@@ -83,7 +83,7 @@ replaces the legacy \$200 credit):
    View car `pano_id`s (not starting with `CAoS`) before requesting a Static
    image.
 3. **Hard-cap every script:** Any validation script that calls `/streetview`
-   must enforce an explicit `--max-images` limit (default ≤ 50–200) and abort
+   must enforce an explicit `--max-images` limit (default ≤ 50–200 a run) and abort
    before exceeding it. Never run bulk loops over all streets of a town.
 4. **No image caching or storage (Google Maps Platform ToS 3.2.3(b)):**
    - Do **not** save, archive, commit, or ship Static Street View images.
