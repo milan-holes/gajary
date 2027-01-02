@@ -735,7 +735,7 @@
   "tests/unit/league.test.ts": "cd83b580e54a9257",
   "tests/unit/levels.test.ts": "0d49461947fd1341",
   "tests/unit/life.test.ts": "72a69080d6e0736f",
-  "tests/unit/looks.test.ts": "f8683f424cae2997",
+  "tests/unit/looks.test.ts": "a4ecaf334e3d03e9",
   "tests/unit/manners.test.ts": "25a11666dfcddae9",
   "tests/unit/map-data.test.ts": "b925c03dfdb6f82a",
   "tests/unit/map-view.test.ts": "ef8e8b754d0315e5",

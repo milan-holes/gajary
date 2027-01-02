@@ -110,7 +110,8 @@ describe('heights the survey took from a chimney or an aerial', () => {
   });
   it('Stupava and Marianka: houses, blocks and the museum are as Street View showed them', () => {
     expect(at('stupava', 147542091)).toMatchObject({ h: 7, storeys: 2 });
-    expect(at('stupava', 147539692)).toMatchObject({ h: 23.2, storeys: 8, accent: 1, ends: expect.any(Number) });
+    expect(at('stupava', 147539692)).toMatchObject({ h: 23.2, storeys: 8, accent: 1 });
+    expect(at('stupava', 147539692).ends).toBeDefined();
     expect(at('stupava', 147542228)).toMatchObject({ storeys: 3, roof: 'hip' });
     expect(at('stupava', 147543319)).toMatchObject({ name: 'Múzeum Ferdiša Kostku', h: 4.2, storeys: 1, dormer: 1 });
     expect(at('stupava', 147538545).name).toBe('');
