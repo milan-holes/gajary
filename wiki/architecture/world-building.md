@@ -79,7 +79,7 @@ lanes one of each, field tracks only a barrier. They are invented. Roads that go
 - Add everything to a `Kit` **before** its `build()`. What comes later is silently lost; that hid the flower wall, the solar panels and once the whole front of the municipal office. Such a front gets a `Kit` of its own.
 - `Kit` collects many small coloured parts into three meshes (solids, glass, plants). Use it for anything small and still.
 - `MapIndex` finds the nearest road or building quickly (`nearestRoad`).
-- `StreetDetails.PROFILES` holds pavement side, verge and usual fences per street.
+- `streets` and `plain` of a town file (`src/towns/`) hold pavement side, verge and usual fences per street.
 - `textures.ts` paints all textures on canvases; there are no image files.
 
 ## Collisions and floors

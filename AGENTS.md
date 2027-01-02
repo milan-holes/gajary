@@ -76,8 +76,8 @@ log entry when the change is worth remembering. Stamp only pages you have really
 Record decisions and preferences of the user in [decisions](wiki/decisions.md).
 
 **Workflows:** `wiki-ingest` (new source), `wiki-query` (question; good answers become pages), `wiki-lint` (health check),
-`place-research` (gather real data, traditions, known places and 1:1 validation for another city or village).
-Claude Code and Antigravity: `/wiki-ingest`, `/place-research`. Codex: `$wiki-ingest`, `$place-research`.
+`place-research` (gather real data, traditions, known places and 1:1 validation for another city or village), `streetview-check` (compare a built place with Street View and correct the game).
+Claude Code and Antigravity: `/wiki-ingest`, `/streetview-check`. Codex: `$wiki-ingest`, `$streetview-check`.
 
 ### Page format
 

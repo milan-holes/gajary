@@ -1,0 +1,64 @@
+# What to look at, and where to correct it
+
+Two kinds of input: **Gajary** has lists in `scripts/build_gajary_map.py` ([all of them](../../../../wiki/guides/correcting-the-map.md)); every **other
+place** has `scripts/places/<id>.json` ([its keys](../../../../wiki/data/other-places.md)) and `src/towns/<id>.ts`. `scripts/` is in `.gitignore`: new files there
+need `git add -f`.
+
+`looks` in the config of a place, by building id, takes `wall`, `base`, `roof`, `roofColor`, `h`, `storeys`, `facade`, `accent`, `ends`, `blank`, and always
+`pano`. `accent` and `ends` (1 blank narrow ends, 0 none) work only where the config says `"blocks": true`. `buildings` corrects `kind`, `name`, `pts` and what the survey got wrong before rules run.
+
+## Buildings
+
+| Look at | How to read it | Gajary | Other places |
+|---|---|---|---|
+| Floors | Count rows of windows; cellar windows and dormers are no floor | `storeys` in `OBSERVED` | `storeys` in `looks` |
+| Height of the wall | Floors × 2.9 m (flats), 3.1 m (houses), 3.5 to 4.5 m (shops, offices, old town houses); compare with a door (2 m) beside it | `eave` in `OBSERVED`; `h` is overwritten | `h` in `looks` |
+| Shape | Wings, set-back top floor, passage, porch. The outline is measured: doubt the picture first | `SEEN_ROOFS`, `SPLITS`, `ONE_ROOF` | `pts` in `buildings`, `pieces` |
+| Roof | Flat, gable, hip; which way the ridge runs; steep or shallow; tiles or sheet; colour; dormers, chimneys | `roof`, `SEEN_ROOFS`, `dormer`, `chimney` | `roof`, `roofColor` |
+| Walls | Main colour in even light, ground floor of another colour, brick, stone, panels | `wall`, `base`, `gable` | `wall`, `base` |
+| Windows | Single or wide, loggias, ribbons, all glass; **which walls have none** | `facade`, `bays`, `blank` | `facade`, `ends`, `blank` |
+| Balconies | Painted in one strong colour? Loggia or sticking out | `balcony` | `accent` (numbers in `ACCENTS`, `src/textures.ts`) |
+| Entry | On the street or in the yard, steps, roof over it, house number | `door`, `WAYS_SEEN` | read from the air; a gap if wrong |
+| Garages and gates | In the house, beside it, a row of them; gate through the house | `WAYS_SEEN`, `GARAGE_DOORS` | read from the air; a gap if wrong |
+| Decorations | Painted signs, flower boxes, satellite dishes, air conditioning, solar panels | `SeenHouses.ts`, `SeenPlaces.ts` | landmarks only |
+
+`facade`: `wideWhite`, `wideBrown`, `raisedWhite`, `raisedBrown` (houses, flats), `loggia` (prefabricated block), `grid`, `bands`, `glass` (offices), `frame` (bare concrete).
+Set colours **paler** than in the picture: light and texture darken them in the game. Compare them in the next sheet, not by their number.
+
+## Streets and what stands along them
+
+| Look at | How to read it | Gajary | Other places |
+|---|---|---|---|
+| Course and width | Sweep: cameras off the street; lanes, parked cars beside or on the road | `scripts/gajary_road_adjustments.json` | `widths` |
+| Surface, kerb, pavement | Which side, paved or asphalt, verge between | `streets` in `src/towns/gajary.ts`, `SURFACES` | `streets` in the town file, `ground` |
+| Fences | None at all? Then low or high, mesh, pickets, panels, wall on a plinth, hedge; colour; gate and its width; separate small gate | `scripts/gajary_fences_seen.json`, `SEEN_FENCES`, kind `open` in `SURFACES` | `streets` (mix of a street), `unfenced` (none) |
+| Trees and grass | Avenue, conifers, thujas, clipped hedges, mown or wild | `SEEN_TREES`, kind `open` in `SURFACES` | `noTrees` |
+| Lamps, poles, wires | Concrete, wood or steel; one side; lamp on the pole or of its own | `STREET_POLES` | power poles of the map; a gap if wrong |
+| Signs, bins, benches | Town sign, priority, crossings | `PROPS`, `SeenPlaces.ts` | `src/world/places/` |
+| Lakes, streams, bridges | Shore, reeds, beach, jetty, railing, height of the bridge | `Ponds.ts`, `SURFACES` | `waters`, `river`, [Bridges](../../../../wiki/architecture/bridges.md) |
+
+## Places people know
+
+Look at each from two sides if a second view is free. They deserve a model or a room of their own sooner than any house.
+
+- **Shops, pubs, post office, petrol station:** sign (words, colours), shop window, entrance, terrace, parking. Is it still there? The newest picture wins over
+  the map; write the date. `src/world/Shopfronts.ts`, `src/world/places/<Place>.ts`, `notPlaces` for what closed.
+- **Church, chapel:** side and number of towers, form and colour of the cap, clock, windows, plaster and trim, steps, wall round it, cross or statue.
+  `church()` in `src/world/landmarks/Churches.ts`, called from `landmarks` in the town file.
+- **Stadium, playground, sports hall:** direction of the pitch, stand and its roof, benches, fence, floodlights, track, colours of the club. `pitch`, `track`, `places`.
+- **School, kindergarten, town hall, health centre:** floors, colours, entrance, yard, playground, sign.
+- **Public transport:** real stop names, shelter (glass, brick, none), on which side, platform, rails, station building, tram wires. `lines`, `tramStops`, `rail`.
+- Signs in the village stay Slovak. Advertising and firms with the name of a private person are left out.
+
+## Traps met so far
+
+- The laser survey gives the **highest** point of a roof: aerials, chimneys and trees make small houses 3 to 5 m too tall. Key `masts`.
+- A tower and the low wing beside it can be one outline of one height. See `place_parts.py`.
+- Houses built after the survey have estimated heights or none. Date of the picture against date of the survey.
+- Plot lines are not fences: in towns most of them are nothing.
+- The camera stands 2.5 m high and its own position can be 2 to 5 m off. Things near by seem shifted, things far away do not.
+- Wide angle: what stands at the edge of a picture looks broader. Measure in the middle.
+- Winter pictures make hedges and trees vanish; panoramas whose number does not have 22 characters are visitors' pictures, often indoors.
+- OpenStreetMap says "green" for a wall that is pale green. Only a picture gives a shade.
+- A correction that has no effect is worse than none, since the next agent believes it. Look it up in the rebuilt map.
+- Taking a generated fence away can make the builder draw another beside it. Compare the finished lists.

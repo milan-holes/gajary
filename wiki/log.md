@@ -314,3 +314,7 @@ Parked cars and shop fronts in the boroughs, seven shopping centres with car par
 ## [2027-01-02] code | Street View: Gajary, Malacky, Kostolište, Jakubov, Trnávka, Rača, Karlova Ves
 
 22 pictures and a metadata sweep of every street. Small flat-roofed houses were up to 5 m too tall (chimneys and aerials in the survey); lower_masts corrects them. Lost gajary_fences_seen.json worked back from the map.
+
+## [2027-01-02] decision | Skill streetview-check
+
+One way for all three agents to compare a place with Street View: free sweep, chosen views, pairs with the game, rules before single houses, checklist for every kind of thing. Tools moved into scripts/.

@@ -15,7 +15,7 @@ included). Earlier versions invented fences between houses, which the user notic
 - **Gate:** where the ground along the line is least green in the orthophoto. Estimated.
 - **Low front fence** before a set-back house: only where a line shows in the orthophoto. The threshold was set on the open lawns in
   the pictures of 1. mája and Gagarinova (`SHOWS`).
-- **Kind of fence:** a **guess** from the street's usual look (`PROFILES` in `src/world/StreetDetails.ts`), drawn by
+- **Kind of fence:** a **guess** from the street's usual look (`streets` in `src/towns/gajary.ts`), drawn by
   [PlotFences](../architecture/world-building.md).
 
 **Closed at the house line:** where the lawn before a house is open, the yard still closes from the corner of the house to the neighbour or the plot

@@ -3,12 +3,13 @@ title: "Source: Google Street View"
 type: source
 summary: "16 stored pictures, 932 camera positions of July 2026, free-tier-only rules, and what comparing each place with the game showed, Bratislava included."
 updated: 2027-01-02
-tracks: [references/streetview/manifest.json, references/streetview/dense-manifest.json, scripts/plan_streetview_frames.py, scripts/capture_streetview_frames.mjs, scripts/fetch_dense_gsv_metadata.py, scripts/streetview_check.py, src/ui/StreetView.ts]
+tracks: [references/streetview/manifest.json, references/streetview/dense-manifest.json, scripts/plan_streetview_frames.py, scripts/capture_streetview_frames.mjs, scripts/fetch_dense_gsv_metadata.py, scripts/streetview_check.py, scripts/streetview_views.py, scripts/streetview_game.mjs, .agents/skills/streetview-check/**/*.md, src/ui/StreetView.ts]
 ---
 
 # Source: Google Street View
 
 - [`scripts/streetview_check.py`](../../scripts/streetview_check.py) compares any place at no cost: `streets <id>` asks only the free Metadata API (coverage, dates, cameras beside our streets or inside our houses), `look` fetches one picture to look at and stops by itself at 200 a month. Free questions are asked again when the line breaks, a picture never is, so that the count stays true. First used on [Staré Mesto and Petržalka](#staré-mesto-and-petržalka-2027-01-01); then on [Ružinov and Nové Mesto](#ružinov-and-nové-mesto-2027-01-02); and on [the places around Gajary, Trnávka, Rača and Karlova Ves](#gajary-malacky-kostolište-jakubov-trnávka-rača-karlova-ves-2027-01-02); Stupava, Marianka and the other 10 boroughs are still to come.
+- **How to do it:** the skill [`streetview-check`](../../.agents/skills/streetview-check/SKILL.md), with [what to look at and where to correct it](../../.agents/skills/streetview-check/references/what-to-check.md). [`streetview_views.py`](../../scripts/streetview_views.py) chooses cameras, fetches, lays the pairs side by side and deletes them; [`streetview_game.mjs`](../../scripts/streetview_game.mjs) takes the same views in the game.
 - `references/streetview/manifest.json`: 155 planned views, 16 of them stored in `frames/` (not in git, never shipped).
 - `references/streetview/dense-manifest.json`: 932 camera positions every 15 m with dates, no pictures. Good for checking street lines.
 
@@ -73,3 +74,4 @@ Still different: window sizes and spacing, shrubs, paving of driveways, wooden o
 - **Main find:** small houses with flat roofs stood 3 to 5 m too tall, because the survey measured their chimney or aerial. See [Heights](../data/other-places.md#highest-points-of-small-houses).
 - **Also right now:** Pivovar 56 in Gajary (one floor under a wide gable, not a cube of three floors) and Skuteckého 46 (its correction had stood in the script without effect); a strip of 148 m in Karlova Ves that stood 97.7 m high; blocks in Malacky and the three boroughs, which follow the rules of [Ružinov and Nové Mesto](#ružinov-and-nové-mesto-2027-01-02); the dormitory Ľudovíta Štúra, dark grey and white with red balconies, not glass.
 - **Seen and still different:** blank gable of Športová 70, third floor set back on Borová 2, brick-coloured bays of Javorová, shop front of Sasinkova 1A, yellow side of Karolína, walls in two colours.
+- **One more picture, for trying out the tools:** Hlavná 42 in Kostolište, the house of Pizzeria Žaba from the back: turquoise ground floor under the yellow one, a shallow roof, a balcony, and a wall of concrete panels with a brown gate on the road where the game has a lawn. Not corrected yet. **198 of the 200 of January are used.**

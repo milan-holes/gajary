@@ -93,7 +93,9 @@ Validate every named street and key landmark before finishing:
 2. **Visual walk-through in headless Chromium:** Inspect key streets, centre,
    church, station, stadium, and map borders in the running game; fix floating
    or clipped geometry, wrong roof types, blocked doors, and missing signs.
-3. **Google Street View API validation (FREE TIER ONLY):**
+3. **Google Street View API validation (FREE TIER ONLY):** follow the skill
+   [`streetview-check`](../streetview-check/SKILL.md), which has the tools and
+   the checklist. Its limits in short:
    - Load `VITE_GOOGLE_MAPS_API_KEY` from `.env` / `.env.local` (never print,
      copy, or commit it).
    - **Metadata first (free, unlimited):** Call `/maps/api/streetview/metadata`

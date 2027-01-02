@@ -1075,12 +1075,16 @@
  },
  "wiki/sources/state-survey-data.md": {},
  "wiki/sources/street-view.md": {
+  ".agents/skills/streetview-check/SKILL.md": "3787866256eeadec",
+  ".agents/skills/streetview-check/references/what-to-check.md": "0df1eb1915a3564e",
   "references/streetview/dense-manifest.json": "3cf79096dc637296",
   "references/streetview/manifest.json": "065929b48da63eb1",
   "scripts/capture_streetview_frames.mjs": "0a58ef9fccc73a28",
   "scripts/fetch_dense_gsv_metadata.py": "e31dd8b7d6ea9f66",
   "scripts/plan_streetview_frames.py": "ed66f4a0c44c0fd6",
   "scripts/streetview_check.py": "21dfce0c050fdc9d",
+  "scripts/streetview_game.mjs": "bb61203e417716f1",
+  "scripts/streetview_views.py": "fecb1b83a5bb838c",
   "src/ui/StreetView.ts": "644aa37f329e3f32"
  },
  "wiki/sources/streetview-audit.md": {

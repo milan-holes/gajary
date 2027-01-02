@@ -2,7 +2,7 @@
 title: "Correcting the map"
 type: guide
 summary: "Which list to change when a house, fence, tree, sign or paved area is wrong, and how to rebuild and check."
-updated: 2026-12-27
+updated: 2027-01-02
 ---
 
 # Correcting the map
@@ -30,7 +30,7 @@ Change the inputs in `scripts/build_gajary_map.py`, then rebuild. Never edit `ga
 | Paved or gravel ground | `SURFACES` |
 | Flower bed, bus stop | `BEDS`, `STOP_LOOKS` |
 | Street too wide or beside its place | `scripts/gajary_road_adjustments.json`; joined ways share their end points, move them together |
-| Pavement side, usual fences of a street | `PROFILES` in `src/world/StreetDetails.ts` |
+| Pavement side, usual fences of a street | `streets` in `src/towns/gajary.ts` |
 | Shop front, landmark | `src/world/HeroLandmarks.ts`, church `Church.ts`, municipal office `TownHall.ts`; a single sign or object: `src/world/SeenPlaces.ts` |
 
 Write next to each entry what it was read from (picture, orthophoto, the user). The id of a building is in the map file; search by

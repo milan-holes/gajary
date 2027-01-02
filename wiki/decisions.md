@@ -2,7 +2,7 @@
 title: "Decisions"
 type: overview
 summary: "What the user asked for or ruled out, and technical choices with their reasons. Read before proposing something new."
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # Decisions
@@ -11,6 +11,7 @@ Newest first inside each part. Add the date and the reason.
 
 ## Asked for or ruled out by the user
 
+- **2027-01-02, one way of checking places:** a skill for Claude Code, Codex and Antigravity, [`streetview-check`](../.agents/skills/streetview-check/SKILL.md), so that every agent compares places with [Street View](sources/street-view.md) alike: house shapes, colours, fences, doors, windows, floors, garages, decorations, roofs, walls, streets, lakes, grass, trees, lamps, entries, shops, churches, sports grounds, schools and public transport. The goal is a place as near to reality as possible.
 - **2027-01-02, city life:** parked cars, shop windows, [shopping centres](architecture/shopping-centres.md) to enter with their car parks below ground, and a [helicopter](architecture/helicopter.md) to steal at the airport.
 - **2026-12-31, Street View API validation (free tier only) and place-research skill:** official Google Maps / Street View API calls with `VITE_GOOGLE_MAPS_API_KEY` may be used for reality validation strictly within Google's free tier (unlimited free Embed and Metadata APIs; targeted, hard-capped ephemeral Static API spot-checks well below the 10,000/month free cap, never storing images or incurring charges), codified in `AGENTS.md` and [Google Street View](sources/street-view.md). Added the `.agents/skills/place-research/` skill to gather online facts, local traditions, landmarks, measured surveys, and street-by-street validation for any added village or town.
 - **2027-01-01, Jarovce, Rusovce and Čunovo:** the user answered "yes continue with another districts", so the last three [boroughs](guides/bratislava.md) were built. Our choices: a map each, Krampuses and the feast of Čunovo all year round, no politics at the manor of Rusovce, and sculptures of our own instead of copies at the Danubiana.
