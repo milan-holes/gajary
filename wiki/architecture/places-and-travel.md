@@ -2,7 +2,7 @@
 title: "Twenty-four maps and the way between them"
 type: architecture
 summary: "Six towns and villages and the 17 boroughs of Bratislava: one map each, one file for what is true of one place only, and how the player gets from one to another by road, bus, train, map and list."
-updated: 2027-01-01
+updated: 2027-01-02
 tracks: [src/towns/*.ts, src/gameplay/Travel.ts, src/ui/Cities.ts, src/world/landmarks/*.ts, src/world/places/Rooms.ts, src/world/places/Decor.ts, src/world/places/Venue.ts, src/world/places/Ground.ts, src/gameplay/daily/PlaceScene.ts, tests/browser/towns.test.ts, tests/unit/towns.test.ts, tests/unit/places.test.ts, tests/unit/town-checks.ts]
 ---
 
@@ -19,7 +19,7 @@ How to add one more: [Another village](../guides/another-village.md).
 
 ## One map at a time
 
-All count metres from the same point, so what stands at a fixed spot in Gajary can never get in the way elsewhere. Only one map is in memory: a change of place loads the page anew. Money, crowns and settings are saved as always; the rest of the journey (hour, health, stars, vehicle with plate and damage, bus line) goes through the session storage as a `Trip`. `unpack` takes it only once, so that a reload shows the start screen.
+All count metres from the same point, so what stands at a fixed spot in Gajary can never get in the way elsewhere. Only one map is in memory: a change of place loads the page anew. Money, crowns and settings are saved as always; the rest of the journey (hour, health, stars, vehicle with plate and damage, bus line) goes through the session storage as a `Trip`. `unpack` takes it only once, so that a reload shows the start screen. A [helicopter](helicopter.md) needs no road: it goes on where it crossed the edge (`Trip.air`).
 
 - **Road:** a main road that leads on is open (`world.exits`, a blue board with the distance), all others end at a [roadblock](world-building.md#roadblocks). An exit knows its height `y`, as some roads leave the map on a [bridge](bridges.md). 5 m behind the edge `exitAt` starts the journey, with or without a vehicle. A link counts for every main road within 60 m of it, or `within` metres where other streets leave close by. Two places may be joined by several roads. Where a slip road and a street with a name leave within 20 m of each other, the named one counts.
 - **Bus:** [260, 240, 299, 216, 93, 37, 29, 44, 50, 52, 61, 67, 90 and 91](bus-line-260.md) keep their passenger.

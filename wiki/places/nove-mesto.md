@@ -2,7 +2,7 @@
 title: "Bratislava: Nové Mesto"
 type: place
 summary: "National stadium, ice arena, Kuchajda, Polus and the station on the plain: what is measured, published or invented, and what is missing."
-updated: 2027-01-01
+updated: 2027-01-02
 tracks: [src/towns/nove-mesto.ts, src/world/places/NoveMesto.ts, src/world/places/IceHall.ts, tests/unit/nove-mesto.test.ts]
 ---
 
@@ -19,6 +19,8 @@ The flat half of the [borough](../guides/bratislava.md) of that name; the hills 
 | Borough office, U Belasých, station | On the map | What one does there is **invented** |
 
 Ways in: Vajnorská and Trnavská cesta from [Staré Mesto](stare-mesto.md), roads from Koliba, buses 50 and 61, streets from [Ružinov](ruzinov.md) and [Trnávka](trnavka.md), [trams](../architecture/trams.md) 4 and 9, and the train at Bratislava-Nové Mesto, also from [Petržalka](petrzalka.md). The two lines of the train share the points west of the station, some 170 m; which tracks the real trains take is a **guess**. The train to Dunajská Streda leads on to [Vrakuňa](vrakuna.md).
+
+VIVO! can be entered: an invented [hall with shops and a car park](../architecture/shopping-centres.md).
 
 ## Missing
 

@@ -2,7 +2,7 @@
 title: "World building"
 type: architecture
 summary: "How map data becomes roads, houses, fences, signs and colliders; which file draws what; how collisions and floors work."
-updated: 2027-01-01
+updated: 2027-01-02
 tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/RegionStreamer.ts, src/world/Footprint.ts, src/world/Overhead.ts, src/world/HeroLandmarks.ts, src/world/StreetDetails.ts, src/world/Fences.ts, src/world/PlotFences.ts, src/world/Hedge.ts, src/world/RoadSigns.ts, src/world/Kit.ts, src/world/Decorations.ts, src/world/HouseDetails.ts, src/world/Ponds.ts, src/world/SeenPlaces.ts, src/textures.ts, src/world/RoadBlocks.ts, src/world/SeenHouses.ts, src/world/Water.ts, src/world/Church.ts, src/world/TownHall.ts, src/world/Lettering.ts, scripts/place_looks.py]
 ---
 
@@ -64,6 +64,8 @@ Only 16 street pictures exist, so most windows stay a **guess**. The rules below
 - Garages, gates through the house and doors at a garden path come from `ways` in the map data ([how they are read](../data/ways-in.md)). Windows of the ground floor share what a gate leaves of the wall (`HouseFront.low`). `seen` lists walls whose ground the photo shows clearly: no garage is guessed there.
 - A shed towards a street that is neither garage nor entrance gets small windows instead of a blind wall (**guess**).
 - Sheds get a plank door and a small window towards the yard, long ones a window every 5 m, halls bands of windows: which wall has them is a **guess**. `tests/unit/windows.test.ts` finds every inhabited building without a window.
+
+Walls with a [shop front](shopping-centres.md#shop-windows) have panes and a door of their own on the ground floor. Until 2027-01-02 the windows beside gates and doors were stretched to fill the piece of wall that was left.
 
 ## Roadblocks
 

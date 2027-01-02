@@ -302,3 +302,7 @@ The user asked to start with the motorway bridges. Stateless rule: a bridge carr
 ## [2027-01-01] code | Staré Mesto and Petržalka compared with Street View
 
 6,794 panoramas by free metadata, 101 pictures looked at and deleted. New walls glass, grid, bands and loggia, floors from OpenStreetMap (place_looks.py) on all maps, 84 buildings as seen from the street.
+
+## [2027-01-02] decision | City life: cars, shops, malls, helicopter
+
+Parked cars and shop fronts in the boroughs, seven shopping centres with car parks below, a helicopter at the airport. The escalators sloped the wrong way until a test rode them; kerb parking no longer touches any mapped pavement or cycle lane.

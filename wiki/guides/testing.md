@@ -2,7 +2,7 @@
 title: "Testing"
 type: guide
 summary: "Lint, unit tests and the browser tests: what each one checks, how to run them, how to add one, and their traps."
-updated: 2027-01-01
+updated: 2027-01-02
 tracks: [tests/**/*.ts, eslint.config.js, vitest.config.ts, vitest.browser.config.ts]
 ---
 
@@ -25,6 +25,7 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `map-data`: 15 streets, sound outlines, buildings that can be entered still at their ids, [Špek](../places/spek.md) in several parts, the roofs of Mládežnícka, no tree in the water.
 - `walking`: from the church one reaches every starting and travel place, every street, every room, every mission step, every bridge and every table in the [shed at the football ground](../places/stadium.md).
 - `towns`: roads between places lead both ways, everything one can start at lies on free ground, no collapsed wide buildings, narrow residential streets or case-duplicate street names, buses and trains go round, the bridge is smooth. `browser/towns` drives to Kostolište, takes the bus to Malacky and a train, and returns over the map (40 s).
+- `checkCity` in `town-checks.ts`: cars at the kerb touch no pavement, house or junction; a taken car does not come back; every escalator carries somebody up or down; the [car parks](../architecture/shopping-centres.md) have room. `helicopter`: climbing, landing, roofs, walls, the edge of the map. `browser/city` plays both.
 - `passages`: no named street of the other places runs into a wall, a van fits under what stands over a street, and the ground in tiles covers what it did as one sheet.
 - `driving`: the same by car for streets and missions; [roadblocks](../architecture/world-building.md#roadblocks) close every road out of the map from side to side.
 - `ground`: wheels of every parked vehicle touch the drawn surface, and no bicycle stands in anything. It reads the finished scenery, not the lookup under test.
@@ -47,6 +48,7 @@ The browser test needs Chromium once: `npx playwright install chromium`.
 - `school`: every room of the school can be reached, the track is free and 120 m long, rules of the lap and the long jump, the small goal counts, free ways for the children. `windows` also holds the village-wide check: no window behind a neighbour, sheds with a door one can get to, no fence across a lane.
 - `report`: what the report function accepts and refuses, that pictures are shown in the issue and taken back if it fails, that the token stays out of the log. `sound`: the siren behind the map.
 - The browser tests of one file share a page. Clear what an earlier one may leave behind (`wantedLevel`, `calmDown()`, the place of the ball), or a test fails now and then.
+- Never move only one system for long: with the trams alone stepping, a villager frozen on the track held the tram for ever (2027-01-02). Use `pass`, which moves everybody.
 - `match` also holds the slide tackle (ball, foul, once per slide), where a long pass comes down and who gathers after a goal. `updates`: the hourly check and that one is asked once; `browser/feasts` opens the window.
 - `weather`: snow only in winter, rain only outside it, no feast is rained off, and roads stay drivable.
 - `damage`: bodywork is dented where it was hit, and a repair makes it whole. `dialect`: every Slovak word of the game that sounds different in Záhoráčtina is in the dictionary of `src/zahoractina.ts`; new texts often need new words there. `feasts`: the calendar, the rides and the places of the traditions. `coaster`: it gets round, how fast, how long and at how many g. `tank`: its place, turning, aim, reloading and what a shell does. `windows`: no inhabited building without any.

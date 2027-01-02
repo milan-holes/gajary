@@ -2,7 +2,7 @@
 title: "Bratislava: Staré Mesto"
 type: place
 summary: "Old town, castle, cathedral, main station and hills of the first borough of Bratislava: what is measured, published or guessed, and what is missing."
-updated: 2027-01-01
+updated: 2027-01-02
 tracks: [src/towns/stare-mesto.ts, src/world/places/StareMesto.ts, src/world/landmarks/Bratislava.ts]
 ---
 
@@ -38,5 +38,6 @@ Main station with tickets, buffet and a board full of delays; Slovak Pub with du
 
 - Trolleybuses; their stops stand without traffic. [Trams](../architecture/trams.md) 1, 3, 4 and 9 run.
 - About 50 buildings look as [seen in Street View](../sources/street-view.md#staré-mesto-and-petržalka-2027-01-01). Most others have plain fronts with the same windows; shop windows, portals and baroque gables of the old town are missing.
-- Rooms of the cathedral, castle museum, theatre, Eurovea, Nivy.
+- Rooms of the cathedral, castle museum, theatre.
+- Eurovea and Nivy have a [hall with shops and a car park](../architecture/shopping-centres.md), but an invented one; the market, the bus platforms and the roof track of Nivy are missing.
 - Most Apollo passes over the harbour tracks as in reality ([Bridges](../architecture/bridges.md)), but its arch is not built.

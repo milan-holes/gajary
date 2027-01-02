@@ -2,7 +2,7 @@
 title: "Vehicles"
 type: architecture
 summary: "Vehicle kinds, models near and far, traffic and overtaking, solid bodies, sinking, how one sits on two wheels, villagers on bicycles and scooters, stealing, the tank, boats, autocross cars, vintage cars, taxis, the view from the driver's seat, and how parked vehicles are placed."
-updated: 2027-01-01
+updated: 2027-01-02
 tracks: [src/entities/VehicleSystem.ts, src/entities/RoadNet.ts, src/entities/Overtaking.ts, src/entities/VehicleModels.ts, src/entities/ParkedFleet.ts, src/entities/Riders.ts, src/entities/Cockpit.ts, src/entities/Tank.ts, src/gameplay/Cannon.ts, src/entities/Damage.ts, src/gameplay/Taxi.ts, src/gameplay/Carjack.ts, src/entities/Wreckage.ts]
 ---
 
@@ -10,7 +10,7 @@ tracks: [src/entities/VehicleSystem.ts, src/entities/RoadNet.ts, src/entities/Ov
 
 - `VehicleSystem` owns every vehicle: specification, driving, traffic, police, number plates and what is drawn at which distance.
 - `VehicleModels` builds the shapes: five car bodies, a Jawa motorbike, a Babetta moped, a bicycle, an electric scooter (kolobežka) and the [bus](bus-line-260.md).
-- `ParkedFleet` plans what stands around: about 200 vehicles in Gajary, all of which can be taken. A town stops at 1,500 (`PARKED`); beyond that parking spaces stay empty, evenly.
+- `ParkedFleet` plans what stands around: about 200 vehicles in Gajary, all of which can be taken. A town stops at 1,500 (`PARKED`); beyond that parking spaces stay empty, evenly. The boroughs have [thousands along the kerb](shopping-centres.md#cars-at-the-kerb) instead, which become vehicles only close by.
 
 ## Near and far
 
@@ -95,6 +95,8 @@ instead of 34. Range, blast and loading time are a **guess**.
   each their own way. Wish of the user of 2026-12-29; no blood. Children only run, animals only take fright. Officers stay down as well since 2026-12-30.
 - **Police:** one star for taking it, two for a shot, three for a hit, four for a police car.
 - Online the others see the tank, but not its turret or its shells.
+
+There is also a [helicopter](helicopter.md).
 
 ## Boats
 

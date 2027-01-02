@@ -2,7 +2,7 @@
 title: "Real or guessed"
 type: overview
 summary: "For every kind of thing in the village: measured, observed, estimated or guessed, with source and typical error."
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # Real or guessed
@@ -73,6 +73,9 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | Solar panels on the gym and municipal office | Real | Municipality | Number and layout **guessed** |
 | Decorations at house fronts | **Guess** | Fixed per house id | |
 | Parked vehicles | **Guess** | In driveways behind real gates and in car parks; five cars were seen in photos | |
+| Cars at the kerb, shop windows in Bratislava | **Observed** in general, each one a **guess** | [Spaces and fronts](architecture/shopping-centres.md) by rules; shops are on the map | |
+| Shopping centres of Bratislava | Building measured, inside **invented** | That they have a car park below ground is published, except for Galéria Petržalka | |
+| Helicopter at the airport | **Invented** | Wish of the user | |
 | People on bicycles and scooters | **Guess** | Wish of the user; number, looks and ways invented | |
 | Traffic signs | Mostly **guess** | Placed by Slovak practice; crossings and `GAJARY` signs are from OSM | |
 

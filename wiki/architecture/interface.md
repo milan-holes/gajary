@@ -2,7 +2,7 @@
 title: "Interface, touch and languages"
 type: architecture
 summary: "Look of the interface, HUD and map, settings window, on-screen gamepad, phone layout, Slovak and English texts, comparison view, keys."
-updated: 2027-01-01
+updated: 2027-01-02
 tracks: [src/ui/HeroPicker.ts, src/ui/HudAndStreetView.ts, src/ui/SettingsPanel.ts, src/ui/TouchControls.ts, src/ui/Icons.ts, src/ui/Rich.ts, src/ui/Dom.ts, src/fonts/fonts.css, src/ui/RealityCheckOverlay.ts, src/i18n.ts, src/style.css, index.html, src/ui/Report.ts, src/ui/StreetView.ts, src/ui/News.ts, src/ui/FullMap.ts, src/ui/MapView.ts, src/ui/CalendarPanel.ts, src/gameplay/Navigator.ts, src/gameplay/Routes.ts, src/ui/Survey.ts, src/ui/SurveyStore.ts, src/ui/ReportSender.ts, api/report.ts, server/report.ts, src/world/Addresses.ts]
 ---
 
@@ -32,6 +32,7 @@ on touch devices and can be switched with the gamepad button (setting `touch`: a
 `style.css`. Upright, sideways and narrow windows have rules of their own. The game can be [installed and played offline](offline-app.md).
 
 **The use button shows what it does here** (since 2026-12-26; before, it was a door for everything): car, bicycle, bus, rod, beer, gate, bell, dog and so on, a pale hand where there is nothing to do, red when a fish bites.
+The [helicopter](helicopter.md) has two arrows, up and down, in place of brake and horn.
 Every offer in the game is a `Hint` (`{ use, text }`, `Icons.ts`): the same icon stands on the button and in the hint. A new thing to do needs an `Icon` there. While the [drone](skate-and-drone.md#the-drone) flies the gamepad has its own set of buttons, and so it has in a [fight na férovku](fair-fight.md). Buttons that only sometimes make sense are offered (`extra`, `offer`): dancing goes away while fists are up. Held sideways a phone has no room under the money, so there dance and torch stand left of the others and "you and the village" beside the clock; a browser test checks in five phone sizes that no button lies on another. The strike button shows the [korbáč](../places/traditions.md#the-korbáč) while one holds it, and in the [tank](vehicles.md#the-tank) there is one more button to fire. Physical gamepads are not supported.
 
 ## The big map

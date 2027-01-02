@@ -2,7 +2,7 @@
 title: "People, missions, football, sound"
 type: architecture
 summary: "Player's character and name, villagers, joggers, drunks in the park and after midnight, fights, the arrest, the five missions and how they are stopped or skipped, service zones, the football match, and sound with the own playlist."
-updated: 2027-01-01
+updated: 2027-01-02
 tracks: [src/audio/YouTube.ts, src/ui/Playlist.ts, src/entities/Climbing.ts, src/entities/Stunts.ts, src/entities/Characters.ts, src/entities/Runners.ts, src/entities/Gestures.ts, src/entities/Face.ts, src/entities/Personality.ts, src/entities/Manners.ts, src/gameplay/Greetings.ts, src/entities/Humanoid.ts, src/entities/Ape.ts, src/entities/PlayerAndPeds.ts, src/gameplay/MissionSystem.ts, src/gameplay/Football.ts, src/audio/SoundEngine.ts, src/entities/Drunks.ts, src/gameplay/Fight.ts, src/gameplay/Police.ts, src/entities/Impact.ts, src/gameplay/FootballMatch.ts, src/gameplay/MatchRules.ts, src/ui/Speech.ts]
 ---
 

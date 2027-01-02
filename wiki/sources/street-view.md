@@ -2,7 +2,7 @@
 title: "Source: Google Street View"
 type: source
 summary: "16 stored pictures, 932 camera positions of July 2026, free-tier-only rules, and what comparing each place with the game showed, Bratislava included."
-updated: 2027-01-01
+updated: 2027-01-02
 tracks: [references/streetview/manifest.json, references/streetview/dense-manifest.json, scripts/plan_streetview_frames.py, scripts/capture_streetview_frames.mjs, scripts/fetch_dense_gsv_metadata.py, scripts/streetview_check.py, src/ui/StreetView.ts]
 ---
 
@@ -54,4 +54,5 @@ Still different: window sizes and spacing, shrubs, paving of driveways, wooden o
 - **Pictures: 101 of the 200 a month** (63 pairs with the same view in the game, 38 more large buildings), looked at and deleted. What was seen stands with the number of each panorama under `looks` in `scripts/places/stare-mesto.json` and `petrzalka.json`.
 - **Wrong everywhere, now right:** office towers were plaster with small windows (they are glass), blocks had no loggias, old houses one or two floors too many. See [Walls of towns](../architecture/world-building.md#walls-of-towns).
 - **Wrong in single places, now right:** main station (low hall with ribbons of windows), Leberfinger (one floor, red roof), Galéria Petržalka (blank grey wall on its back), Koreničova 5 (four floors; the survey says 5.45 m), roof of Blumentál (grey-green) and walls of St Martin's (white).
-- **Still different:** cars parked along almost every street, shop windows in ground floors, coloured bands and accents on insulated blocks, balconies that stick out, stone walls and hedges along hillside streets, tall spruces in gardens, glass noise barriers on the motorway, dormers of Leberfinger, the transept and rose window of Blumentál.
+- **Built on 2027-01-02:** [cars at the kerb and shop windows](../architecture/shopping-centres.md).
+- **Still different:** coloured bands and accents on insulated blocks, balconies that stick out, stone walls and hedges along hillside streets, tall spruces in gardens, glass noise barriers on the motorway, dormers of Leberfinger, the transept and rose window of Blumentál.

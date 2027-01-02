@@ -2,7 +2,7 @@
 title: "Bratislava: Lamač and Dúbravka"
 type: place
 summary: "Two boroughs on one map: station, three old churches, the last battle of 1866, a pub, blocks of flats and Bory; what is measured, published or invented, and what is missing."
-updated: 2027-01-01
+updated: 2027-01-02
 tracks: [src/towns/lamac.ts, src/world/places/Lamac.ts, src/world/landmarks/Lamac.ts]
 ---
 
@@ -18,11 +18,13 @@ West of it lies [Devínska Nová Ves](devinska-nova-ves.md). Two [boroughs](../g
 | Church of Sts Cosmas and Damian, Dúbravka | Tower 29.5 m; 1723 ([Wikipedia](https://en.wikipedia.org/wiki/D%C3%BAbravka,_Bratislava)) | Model from outside |
 | Bratislava-Lamač station | Tracks and platforms | Trains to Malacky and the main station, see [Railway](../architecture/railway.md) |
 | Eagle's Pub | On the map | Pub, inside **invented** |
-| Saratov, Bory Mall, Bory hospital, culture house, ice hall, villa rustica | On the map | From outside; neighbours and husbands in waiting, **invented** |
+| Saratov, Bory hospital, culture house, ice hall, villa rustica | On the map | From outside; neighbours and husbands in waiting, **invented** |
 
 The pub U Paviána was the first choice for a room, but the lidar merges its house with the next ones, so its walls cannot be told apart.
 
 Ways in: Hodonínska, Lamačská cesta, M. Schneidera-Trnavského, bus 37, [tram 4](../architecture/trams.md), train, the [list of places](../architecture/places-and-travel.md).
+
+Bory Mall can be entered: an invented [hall with shops and a car park](../architecture/shopping-centres.md).
 
 ## Missing
 

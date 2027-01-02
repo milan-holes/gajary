@@ -2,7 +2,7 @@
 title: "Runtime and main loop"
 type: architecture
 summary: "How the page starts, what main.ts owns, the frame loop, keys, saving of settings, and names the test harness relies on."
-updated: 2027-01-01
+updated: 2027-01-02
 tracks: [src/main.ts, src/vite-env.d.ts, vite.config.ts, src/config/mapsKey.ts]
 ---
 

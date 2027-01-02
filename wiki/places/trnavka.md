@@ -2,7 +2,7 @@
 title: "Bratislava: Trnávka"
 type: place
 summary: "Northern Ružinov with the airport, IKEA, Avion, the climbing wall K2 and the lake Zlaté piesky: what is measured, published or invented, and what is missing."
-updated: 2027-01-01
+updated: 2027-01-02
 tracks: [src/towns/trnavka.ts, src/world/places/Trnavka.ts, tests/unit/trnavka.test.ts]
 ---
 
@@ -20,8 +20,10 @@ The northern half of the borough Ružinov, above the map of [Ružinov](ruzinov.m
 
 Ways in: Ružinovská, Trnavská cesta, Rožňavská and Vajnorská from [Nové Mesto](nove-mesto.md), three streets from Ružinov, one from [Rača](raca.md), two from [Vajnory](vajnory.md), three from [Vrakuňa](vrakuna.md), bus 67 from there, [trams](../architecture/trams.md) 4 and 9, and bus 61 from Staré Mesto, whose streets follow the stops that carry its number.
 
+Avion Shopping Park has an invented [hall with shops and a car park](../architecture/shopping-centres.md). On the apron stands a [helicopter](../architecture/helicopter.md), invented too.
+
 ## Missing
 
 - The rest of the runways and the east of the airport, flights that take off.
-- Rooms of Avion Shopping Park, trains on the line that crosses Trnávka.
+- Trains on the line that crosses Trnávka.
 - The concrete of an airfield, its `surfaces`, comes from the map or from `ground` in `scripts/places/trnavka.json`; markings are missing.

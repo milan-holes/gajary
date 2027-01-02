@@ -15,7 +15,7 @@
   "src/world/BusStops.ts": "81dcae6afa95d3bc"
  },
  "wiki/architecture/drivers.md": {
-  "src/entities/Drivers.ts": "0a8964c1c7692a2c",
+  "src/entities/Drivers.ts": "114e915dfde5c469",
   "src/entities/FarmTractor.ts": "7a5ce6f84733d3fa",
   "src/entities/FireEngine.ts": "78d51c4bda9c4bc9"
  },
@@ -38,6 +38,10 @@
   "src/gameplay/league/Season.ts": "7b2827ac8de1ed4d",
   "src/gameplay/league/Training.ts": "09db03178b0b56a3"
  },
+ "wiki/architecture/helicopter.md": {
+  "src/entities/Helicopter.ts": "db5143920500eaff",
+  "tests/unit/helicopter.test.ts": "e5e4b24dd69b4101"
+ },
  "wiki/architecture/hills-and-skyline.md": {
   "scripts/build_terrain.py": "a573e16b5fb8364d",
   "src/world/GroundTiles.ts": "5d04be66948febaa",
@@ -58,7 +62,7 @@
   "src/ui/FullMap.ts": "6f59decc39677517",
   "src/ui/HeroPicker.ts": "b5aa9bbf365a5cfc",
   "src/ui/HudAndStreetView.ts": "b304d92ce2f3cc98",
-  "src/ui/Icons.ts": "5d24a2ec05909d9e",
+  "src/ui/Icons.ts": "135e2c38072865ba",
   "src/ui/MapView.ts": "6cd105037f15b607",
   "src/ui/News.ts": "c8be648d836e2348",
   "src/ui/RealityCheckOverlay.ts": "b7d99b054e5784f2",
@@ -69,7 +73,7 @@
   "src/ui/StreetView.ts": "644aa37f329e3f32",
   "src/ui/Survey.ts": "20fbc6f870545d57",
   "src/ui/SurveyStore.ts": "ddc3e7c7306c24ac",
-  "src/ui/TouchControls.ts": "05a5fd50628c5e9e",
+  "src/ui/TouchControls.ts": "f32f8c86ca561226",
   "src/world/Addresses.ts": "d5a079979d967d43"
  },
  "wiki/architecture/jobs.md": {
@@ -132,7 +136,7 @@
   "src/online/server.ts": "90575685b2c8fd72"
  },
  "wiki/architecture/people-and-play.md": {
-  "src/audio/SoundEngine.ts": "b164985d4cdcd4bd",
+  "src/audio/SoundEngine.ts": "a62f6b39c22ae2c5",
   "src/audio/YouTube.ts": "c7e3e9cf520ea68e",
   "src/entities/Ape.ts": "486159c069664fd5",
   "src/entities/Characters.ts": "8282a5dde3cc6ff3",
@@ -158,9 +162,9 @@
   "src/ui/Speech.ts": "3bf53f009a53665f"
  },
  "wiki/architecture/places-and-travel.md": {
-  "src/gameplay/Travel.ts": "c5c0e12d3f902adb",
-  "src/gameplay/daily/PlaceScene.ts": "0d4af7f25f2ea960",
-  "src/towns/Town.ts": "9eb10921f2d8d4e0",
+  "src/gameplay/Travel.ts": "667827d5ba4c87bd",
+  "src/gameplay/daily/PlaceScene.ts": "4ecc7f4f7fa1432c",
+  "src/towns/Town.ts": "6c8dfe524c04e3b6",
   "src/towns/common.ts": "9bef1fdfc120fb49",
   "src/towns/cunovo.ts": "4fddae99ba54b3ef",
   "src/towns/devin.ts": "cc19bde844722d51",
@@ -172,18 +176,18 @@
   "src/towns/karlova-ves.ts": "14c9781bd4631835",
   "src/towns/koliba.ts": "6f9dc6a68fa2f044",
   "src/towns/kostoliste.ts": "98e9b7760bb831b4",
-  "src/towns/lamac.ts": "01ecb4aa827829a3",
+  "src/towns/lamac.ts": "e96afd50a4b91f03",
   "src/towns/malacky.ts": "41354c5b271cbb5d",
   "src/towns/marianka.ts": "126c1f4abce30649",
-  "src/towns/nove-mesto.ts": "4ce260f5b404fcc9",
-  "src/towns/petrzalka.ts": "3bdd9b413f1eed46",
+  "src/towns/nove-mesto.ts": "b9a58b499fc3d8ad",
+  "src/towns/petrzalka.ts": "6f37aff035ec9502",
   "src/towns/podunajske-biskupice.ts": "7905493271e39d3e",
   "src/towns/raca.ts": "176bf185f1efd204",
   "src/towns/rusovce.ts": "59261e39e7de054e",
   "src/towns/ruzinov.ts": "52a6450fc80a3bfa",
-  "src/towns/stare-mesto.ts": "411c0f88cfc772ca",
+  "src/towns/stare-mesto.ts": "0527cb8b4ce5817e",
   "src/towns/stupava.ts": "6756e6eacc5f5e94",
-  "src/towns/trnavka.ts": "66c08893dc49a8a4",
+  "src/towns/trnavka.ts": "3c7ebae850b82c68",
   "src/towns/vajnory.ts": "ce7a9a07c4822921",
   "src/towns/vrakuna.ts": "a2a58f5049ab6822",
   "src/towns/zahorska-bystrica.ts": "c6af876be9f168e9",
@@ -207,11 +211,11 @@
   "src/world/landmarks/Vrakuna.ts": "569223edddc14831",
   "src/world/places/Decor.ts": "301ab0572bd60a3c",
   "src/world/places/Ground.ts": "ee9ab6df749f692c",
-  "src/world/places/Rooms.ts": "7b57a058e7dd69b0",
-  "src/world/places/Venue.ts": "f2d5f2b84fb370a7",
-  "tests/browser/towns.test.ts": "da09dcb028b9bd8c",
+  "src/world/places/Rooms.ts": "8dd3156735b58e59",
+  "src/world/places/Venue.ts": "062767d1e0649e92",
+  "tests/browser/towns.test.ts": "22b39f0086618b39",
   "tests/unit/places.test.ts": "019f7a701d7c7a6c",
-  "tests/unit/town-checks.ts": "32963766b4e50405",
+  "tests/unit/town-checks.ts": "3d96e697c35c818f",
   "tests/unit/towns.test.ts": "dfa4b759fdb7fd18"
  },
  "wiki/architecture/playing-with-friends.md": {
@@ -263,9 +267,17 @@
  },
  "wiki/architecture/runtime.md": {
   "src/config/mapsKey.ts": "bd0ab616410b646a",
-  "src/main.ts": "1f47891818d18b20",
+  "src/main.ts": "f879ca7c36705be2",
   "src/vite-env.d.ts": "097532c0eaa9c7fa",
   "vite.config.ts": "2a32c2e8053dd2f6"
+ },
+ "wiki/architecture/shopping-centres.md": {
+  "src/entities/StreetFleet.ts": "6e30c66fa53928d2",
+  "src/world/Shopfronts.ts": "a2b55fd6c0d217d2",
+  "src/world/StreetBays.ts": "55d52ecd70004107",
+  "src/world/places/Mall.ts": "efb6c5d0fa4c6de1",
+  "src/world/places/Malls.ts": "56b24714e527a14b",
+  "tests/browser/city.test.ts": "b003d01c7a33d3f6"
  },
  "wiki/architecture/skate-and-drone.md": {
   "src/gameplay/Backpack.ts": "396af9b9cc9fed9f",
@@ -283,15 +295,15 @@
   "src/world/Tramway.ts": "b64140b6fb4bf030"
  },
  "wiki/architecture/vehicles.md": {
-  "src/entities/Cockpit.ts": "35c0f7f108bc514e",
+  "src/entities/Cockpit.ts": "f6e32ba8f754620e",
   "src/entities/Damage.ts": "635d591b47819b36",
   "src/entities/Overtaking.ts": "b1dfbd4d8b305e7e",
-  "src/entities/ParkedFleet.ts": "4f9b0767aebdb58f",
+  "src/entities/ParkedFleet.ts": "af2a9e2328db2d77",
   "src/entities/Riders.ts": "39ad4823f97dee9c",
   "src/entities/RoadNet.ts": "e3ecbe5362b908c7",
   "src/entities/Tank.ts": "17271239ec3a44a4",
   "src/entities/VehicleModels.ts": "deb512b9c491bcdd",
-  "src/entities/VehicleSystem.ts": "d2dbe8ccf7089bc4",
+  "src/entities/VehicleSystem.ts": "b57439d182e0f274",
   "src/entities/Wreckage.ts": "3fe08b00fe41e4df",
   "src/gameplay/Cannon.ts": "54c368a99136ca9f",
   "src/gameplay/Carjack.ts": "d01583d980c83e29",
@@ -321,7 +333,7 @@
   "src/gameplay/daily/Lessons.ts": "ab24f9fa87728f39",
   "src/gameplay/daily/Mass.ts": "03b476cc945aecba",
   "src/gameplay/daily/NightOwls.ts": "b132e120e00c5d25",
-  "src/gameplay/daily/PlaceScene.ts": "0d4af7f25f2ea960",
+  "src/gameplay/daily/PlaceScene.ts": "4ecc7f4f7fa1432c",
   "src/gameplay/daily/SchoolKids.ts": "37d0c1a9c038df50",
   "src/gameplay/daily/Supporters.ts": "15009ed7a712198e",
   "src/gameplay/daily/Zabava.ts": "aa54f44b711fe698",
@@ -329,12 +341,12 @@
  },
  "wiki/architecture/world-building.md": {
   "scripts/place_looks.py": "a658c00300be909a",
-  "src/textures.ts": "57abcf23f04ba129",
+  "src/textures.ts": "a1c52bc0b67bfd3b",
   "src/world/Church.ts": "34aef05d7520a5ac",
   "src/world/Decorations.ts": "e1ce6a427f6898b6",
   "src/world/Fences.ts": "de8b599cf02f8d4a",
-  "src/world/Footprint.ts": "d4d32fc9707b11c6",
-  "src/world/GajaryWorld.ts": "f4b601270fa48d03",
+  "src/world/Footprint.ts": "07cf31a797b63aff",
+  "src/world/GajaryWorld.ts": "333b552047fcb6e9",
   "src/world/Hedge.ts": "fd6cf8f634b21963",
   "src/world/HeroLandmarks.ts": "516ede896d084dde",
   "src/world/HouseDetails.ts": "067fd5af1e0ba616",
@@ -349,7 +361,7 @@
   "src/world/RoadSigns.ts": "5403868c0d89f7a3",
   "src/world/SeenHouses.ts": "bde9984d5cf8c58e",
   "src/world/SeenPlaces.ts": "a3113e733687536d",
-  "src/world/StreetDetails.ts": "084e91311129447d",
+  "src/world/StreetDetails.ts": "e2dce3c4ecf09eba",
   "src/world/TownHall.ts": "62753e5755f57819",
   "src/world/Water.ts": "e9112a7f60caf48f"
  },
@@ -361,7 +373,7 @@
  },
  "wiki/data/map-format.md": {
   "public/data/gajary-map.json": "0bc0a9ba4c717634",
-  "src/types.ts": "691d80fc8afc7474"
+  "src/types.ts": "fdbd61b58700b65b"
  },
  "wiki/data/other-places.md": {
   "public/data/devin-map.json": "8e6920bb40121916",
@@ -673,6 +685,7 @@
  },
  "wiki/guides/testing.md": {
   "eslint.config.js": "95d8092120443926",
+  "tests/browser/city.test.ts": "b003d01c7a33d3f6",
   "tests/browser/days.test.ts": "f1007add40087092",
   "tests/browser/feasts.test.ts": "a853c6222709933d",
   "tests/browser/friends.test.ts": "8447c38252bf8bee",
@@ -684,7 +697,7 @@
   "tests/browser/places.test.ts": "b82a03279cf61866",
   "tests/browser/server.ts": "fc54229af698a526",
   "tests/browser/temper.test.ts": "68ec480436d7e6bd",
-  "tests/browser/towns.test.ts": "da09dcb028b9bd8c",
+  "tests/browser/towns.test.ts": "22b39f0086618b39",
   "tests/browser/village.test.ts": "d70032d713261e4a",
   "tests/browser/work.test.ts": "f625a3b95948925b",
   "tests/unit/analytics.test.ts": "7afb75afb7ca627d",
@@ -711,11 +724,12 @@
   "tests/unit/friends.test.ts": "3666f5d4038fd604",
   "tests/unit/gates.test.ts": "fdfa8704628142f0",
   "tests/unit/ground.test.ts": "56def0837b7f6bd2",
+  "tests/unit/helicopter.test.ts": "e5e4b24dd69b4101",
   "tests/unit/jarovce.test.ts": "7358f4bf363ad0bc",
   "tests/unit/jobs.test.ts": "042a588b5441cf99",
   "tests/unit/karlova-ves.test.ts": "e8de10d4655f4869",
   "tests/unit/koliba.test.ts": "ed8c4409cfa69355",
-  "tests/unit/lamac.test.ts": "47bc3431de5e834a",
+  "tests/unit/lamac.test.ts": "fe42ea9658adbc15",
   "tests/unit/lanes.test.ts": "eca3277a2d25162e",
   "tests/unit/league.test.ts": "cd83b580e54a9257",
   "tests/unit/levels.test.ts": "0d49461947fd1341",
@@ -730,15 +744,15 @@
   "tests/unit/morava.test.ts": "e17824f81702a0a9",
   "tests/unit/moves.test.ts": "b2533f9bfd2b9491",
   "tests/unit/nature.test.ts": "3d50c8c3f81d4c5e",
-  "tests/unit/nove-mesto.test.ts": "063abaf7a386494d",
+  "tests/unit/nove-mesto.test.ts": "41571bcfbda405ee",
   "tests/unit/online.test.ts": "88214cf1d7d42f03",
   "tests/unit/overtaking.test.ts": "152eb2073dee420a",
   "tests/unit/pace.test.ts": "1ddb314574196945",
   "tests/unit/passages.test.ts": "68dbdb79e926df34",
-  "tests/unit/petrzalka.test.ts": "75954a9bac83c2f2",
+  "tests/unit/petrzalka.test.ts": "b453342cefbea57d",
   "tests/unit/places.test.ts": "019f7a701d7c7a6c",
   "tests/unit/playlist.test.ts": "3123aac460be9373",
-  "tests/unit/podium.test.ts": "b751949dac65de44",
+  "tests/unit/podium.test.ts": "917b7c978c2c92ee",
   "tests/unit/podunajske-biskupice.test.ts": "befb4a1d53efae9f",
   "tests/unit/pub-games.test.ts": "fd8f988d1f456619",
   "tests/unit/pub.test.ts": "00f64e6f0d1305a4",
@@ -758,7 +772,7 @@
   "tests/unit/shops.test.ts": "ceed6545325f1766",
   "tests/unit/skate.test.ts": "f662e769dcbf3ad9",
   "tests/unit/sound.test.ts": "3849306b7cfa79ac",
-  "tests/unit/stare-mesto.test.ts": "8a20ae04e794bce1",
+  "tests/unit/stare-mesto.test.ts": "527f1d520c046f24",
   "tests/unit/streaming.test.ts": "d90c82b56aca7a79",
   "tests/unit/street.test.ts": "8d06aceb00389b9e",
   "tests/unit/streetview.test.ts": "f3a0387cc270f4d2",
@@ -766,11 +780,11 @@
   "tests/unit/tags.test.ts": "3baa13c97d0f4442",
   "tests/unit/tank.test.ts": "efe5e042b969fbf8",
   "tests/unit/texts.test.ts": "bbb374a8610b1c64",
-  "tests/unit/town-checks.ts": "32963766b4e50405",
+  "tests/unit/town-checks.ts": "3d96e697c35c818f",
   "tests/unit/towns.test.ts": "dfa4b759fdb7fd18",
   "tests/unit/trains.test.ts": "7590681e2111c32d",
   "tests/unit/trams.test.ts": "82218989504011cf",
-  "tests/unit/trnavka.test.ts": "eb5d7f9b237a18c2",
+  "tests/unit/trnavka.test.ts": "70233d4eabbfda6b",
   "tests/unit/updates.test.ts": "09bea6fe8351b828",
   "tests/unit/vajnory.test.ts": "82a30c60b05e1f85",
   "tests/unit/venues.test.ts": "753ab8286ed045dd",
@@ -815,12 +829,12 @@
  },
  "wiki/places/enterable-buildings.md": {
   "src/gameplay/BarRules.ts": "07da9c2881e3bc5e",
-  "src/gameplay/Bars.ts": "45e417d930422f76",
+  "src/gameplay/Bars.ts": "7b4b7a62699175a3",
   "src/gameplay/ShopRules.ts": "a0780105df26376b",
-  "src/gameplay/Shopping.ts": "501a983a3f0b818e",
+  "src/gameplay/Shopping.ts": "071fc4ff3920750f",
   "src/world/ChurchInterior.ts": "aac4743158f6b39a",
   "src/world/Fuco.ts": "438f335cb6de2f6c",
-  "src/world/Interiors.ts": "306a056c7ba6c79f",
+  "src/world/Interiors.ts": "9451624e65ccd1a1",
   "src/world/Shell.ts": "3d6b87464cb60d96",
   "src/world/Shops.ts": "397d09df09e84bd9",
   "src/world/Venues.ts": "715dcc63431ac9e7"
@@ -860,9 +874,9 @@
   "src/world/Sportova.ts": "b4558838620e8219"
  },
  "wiki/places/lamac.md": {
-  "src/towns/lamac.ts": "01ecb4aa827829a3",
+  "src/towns/lamac.ts": "e96afd50a4b91f03",
   "src/world/landmarks/Lamac.ts": "9d19c6067fc6af06",
-  "src/world/places/Lamac.ts": "1f5fc023e22285fd"
+  "src/world/places/Lamac.ts": "a2eaa17a5ffc6ff8"
  },
  "wiki/places/landmarks.md": {},
  "wiki/places/malacky.md": {
@@ -898,14 +912,14 @@
   "src/gameplay/fire/FireTrack.ts": "b2bf95aee75b3c08"
  },
  "wiki/places/nove-mesto.md": {
-  "src/towns/nove-mesto.ts": "4ce260f5b404fcc9",
+  "src/towns/nove-mesto.ts": "b9a58b499fc3d8ad",
   "src/world/places/IceHall.ts": "50ddd184769695db",
-  "src/world/places/NoveMesto.ts": "1335c5c78090dbab",
-  "tests/unit/nove-mesto.test.ts": "063abaf7a386494d"
+  "src/world/places/NoveMesto.ts": "94393c3b162e54d4",
+  "tests/unit/nove-mesto.test.ts": "41571bcfbda405ee"
  },
  "wiki/places/petrzalka.md": {
-  "src/towns/petrzalka.ts": "3bdd9b413f1eed46",
-  "src/world/places/Petrzalka.ts": "7e0fa3bf9266ad48"
+  "src/towns/petrzalka.ts": "6f37aff035ec9502",
+  "src/world/places/Petrzalka.ts": "f0be644d056daac3"
  },
  "wiki/places/podunajske-biskupice.md": {
   "src/towns/podunajske-biskupice.ts": "7905493271e39d3e",
@@ -959,9 +973,9 @@
   "src/world/Stadium.ts": "5bd5aced9769814b"
  },
  "wiki/places/stare-mesto.md": {
-  "src/towns/stare-mesto.ts": "411c0f88cfc772ca",
+  "src/towns/stare-mesto.ts": "0527cb8b4ce5817e",
   "src/world/landmarks/Bratislava.ts": "104096cd76877a9e",
-  "src/world/places/StareMesto.ts": "2cde7f45d0722fb0"
+  "src/world/places/StareMesto.ts": "3846476db7e41eac"
  },
  "wiki/places/streets.md": {},
  "wiki/places/stupava.md": {
@@ -990,16 +1004,16 @@
   "src/gameplay/feasts/Maypole.ts": "aaed894697cc0f40",
   "src/gameplay/feasts/Podium.ts": "e8001194173e5c3a",
   "src/gameplay/feasts/Props.ts": "02863736e1743ab3",
-  "src/gameplay/feasts/Scene.ts": "6a3a6722ba18831d",
+  "src/gameplay/feasts/Scene.ts": "0076e44460980d9c",
   "src/gameplay/feasts/Silvester.ts": "cc3f402bb321f67f",
   "src/gameplay/feasts/StrongRules.ts": "94932e8d3f9aff5e",
   "src/gameplay/feasts/Strongmen.ts": "f3ab0c8469315e40",
   "src/world/Fair.ts": "a4b58abc4859f710"
  },
  "wiki/places/trnavka.md": {
-  "src/towns/trnavka.ts": "66c08893dc49a8a4",
-  "src/world/places/Trnavka.ts": "e7e0a1d95f76b02a",
-  "tests/unit/trnavka.test.ts": "eb5d7f9b237a18c2"
+  "src/towns/trnavka.ts": "3c7ebae850b82c68",
+  "src/world/places/Trnavka.ts": "2caeb6040396a68a",
+  "tests/unit/trnavka.test.ts": "70233d4eabbfda6b"
  },
  "wiki/places/vajnory.md": {
   "src/towns/vajnory.ts": "ce7a9a07c4822921",
@@ -1055,7 +1069,7 @@
  },
  "wiki/sources/sounds.md": {
   "scripts/make_sounds.py": "77b3330c35c1b779",
-  "src/audio/Ears.ts": "48a269ba62f89ab5",
+  "src/audio/Ears.ts": "f920918f13562c1e",
   "src/audio/Samples.ts": "b75727df35271e94",
   "src/audio/Tunes.ts": "b98c44588da5d911"
  },
@@ -1077,6 +1091,6 @@
   "src/world/TownHall.ts": "62753e5755f57819"
  },
  "wiki/sources/zahorie-dialect.md": {
-  "src/zahoractina.ts": "07e08b534fe51617"
+  "src/zahoractina.ts": "81f49c637ab7d72e"
  }
 }

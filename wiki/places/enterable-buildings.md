@@ -2,7 +2,7 @@
 title: "Buildings you can enter"
 type: place
 summary: "Church, U Čermáka, Pizzeria Kino, the house one can buy, COOP shops, school, culture house, Dom smútku, Matelko and the football ground: what is known about the inside, what is invented, how rooms are built."
-updated: 2027-01-01
+updated: 2027-01-02
 tracks: [src/world/Interiors.ts, src/world/Shell.ts, src/world/Venues.ts, src/world/Fuco.ts, src/world/ChurchInterior.ts, src/gameplay/Bars.ts, src/gameplay/BarRules.ts, src/world/Shops.ts, src/gameplay/Shopping.ts, src/gameplay/ShopRules.ts]
 ---
 
