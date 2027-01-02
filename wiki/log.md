@@ -322,3 +322,7 @@ One way for all three agents to compare a place with Street View: free sweep, ch
 ## [2027-01-02] code | Stupava and Marianka compared with Street View
 
 117 pictures; 198 flat-roofed houses lowered, looks for the buildings seen, Kostka museum moved to the house with the plaque, Calvary chapel, St Sebastian, Holy Well roof. Own picture limit raised to 1,000 a month by the user.
+
+## [2027-01-02] code | Fences as they stand, Lamač and Dúbravka compared
+
+Fences towards the street had been lost in every place but Gajary: front gardens counted as public verge, lines near pavements were cut, the aerial photo refused real ones. New rule checked in 61 street views, inputs fences and ways per place (scripts/place_fences.py), overlay and where in streetview_views.py. Lamač: St Margaret turned round, ice rink as a vault, Holy Spirit church, culture house, looks of 113 buildings. 418 of 1,000 pictures of January used.

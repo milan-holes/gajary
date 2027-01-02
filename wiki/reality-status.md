@@ -18,6 +18,7 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | Wall (eave) height | Estimated | Ridge minus slope, roof shadows, photos | Median 0.34 m off on 19 measured walls, up to 0.8 m; west of x = -860 less certain |
 | Roof colour | Measured | Orthophoto | Shade varies with light |
 | Wall colour, about 40 buildings | Observed | [Street View pictures](sources/street-view.md) | |
+| About 110 buildings, 30 fences and the entrances of 9 houses in Lamač and Dúbravka | Observed | [Street View](sources/street-view.md#lamač-and-dúbravka-2027-01-02) | The sail church and the ice rink from one side only |
 | Towers, blocks and about 85 other buildings of Staré Mesto and Petržalka | Observed | [Street View](sources/street-view.md#staré-mesto-and-petržalka-2027-01-01) | Kind of wall and colour by eye; the rest of Bratislava by [rule](architecture/world-building.md#walls-of-towns) |
 | Wall colour, 463 houses | Estimated | Strip of wall visible from the air | White, light or tinted is reliable, the shade is not |
 | Wall colour, the rest | **Guess** | Drawn from the measured mix | |

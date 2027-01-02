@@ -76,6 +76,15 @@ Still different: window sizes and spacing, shrubs, paving of driveways, wooden o
 - **Seen and still different:** blank gable of Športová 70, third floor set back on Borová 2, brick-coloured bays of Javorová, shop front of Sasinkova 1A, yellow side of Karolína, walls in two colours.
 - **One more picture, for trying out the tools:** Hlavná 42 in Kostolište, the house of Pizzeria Žaba from the back: turquoise ground floor under the yellow one, a shallow roof, a balcony, and a wall of concrete panels with a brown gate on the road where the game has a lawn. Not corrected yet. **198 of the 200 of January are used.**
 
+## Lamač and Dúbravka (2027-01-02)
+
+- **Metadata sweep (free):** 2,131 panoramas on 132 of 133 streets (none in Kačínska dolina), the newest of May 2025. Beside our streets: Havelkova near (9558, 29873) 12.5 m, Tavaríkova osada near (8094, 32246) 6.7 m, Pri štadióne 5.1 m. Camera in one of our houses: M. Schneidra Trnavského (8529, 31400), Na barine (9213, 29872), Zhorínska (9870, 30550), Plánky (9421, 29485). Not corrected yet.
+- **Pictures: 87** (42 of buildings, 45 along streets), and **16** more for the fences of Stupava and Rača, looked at and deleted; **418 of the 1,000 of January are used**. The panorama of each look stands in `scripts/places/lamac.json`.
+- **Main find:** of some 2,300 houses only 202 had a fence towards the street. Front gardens that are plots of their own were taken for public verges, lines within a metre of a pavement were cut away, and the aerial photo refused fences that stand there. See [Fences of other places](../data/plot-fences.md#places-other-than-gajary). The rule now holds in all places but Gajary.
+- **Also right now:** St Margaret stood with its tower at the wrong end; the ice rink was six flat blocks; the Holy Spirit church had no model; kinds, colours and heights of 30 fences; entrances or garages of 9 buildings; looks of 110.
+- **Still different:** hedges and ivy, signs and advertising, blocks in several colours, houses of two colours, heights of some small houses on slopes, steps before the blocks on Bullova.
+- **Could not be seen:** Sts Cosmas and Damian and St Rosalia, no panorama close by.
+
 ## Stupava and Marianka (2027-01-02)
 
 - **Metadata sweep (free):** Stupava 1,172 panoramas on 137 of 142 streets, Marianka 568 on 52 of 53, the newest of June and May 2025. Beside our streets: Slovenská near (8330, 21297) 14.1 m, Športová near (10683, 24163) 10.9 m, Borinská near (10532, 23959) 8.6 m. Camera in one of our houses: Duklianska near (8299, 21169), Václava Honzu near (8432, 20860), Štúrova near (10295, 24830). None of these spots is corrected yet.

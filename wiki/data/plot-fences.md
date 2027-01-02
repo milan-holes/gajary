@@ -3,7 +3,7 @@ title: "Plot fences from the cadastre"
 type: data
 summary: "Where fence and garden wall lines come from, how phantom fences are pruned, how gates and doors are decided, and how Street View overrides work."
 updated: 2027-01-02
-tracks: [scripts/derive_plot_fences.py, scripts/build_gajary_map.py, scripts/gajary_fences_seen.json]
+tracks: [scripts/derive_plot_fences.py, scripts/place_fences.py, scripts/build_gajary_map.py, scripts/gajary_fences_seen.json]
 ---
 
 # Plot fences from the cadastre
@@ -43,3 +43,15 @@ A boundary is not always a fence. On 2026-12-31 a July 2026 Street View audit (4
 That file was never committed and was lost; on 2027-01-02 it was worked back from the finished map (26 fronts, 3 added, of which one was seen and the others only keep a line of the old map, 46 places without a fence), without the numbers of the panoramas and mostly with a radius of 0.5 m, so it fits only these outlines. A build from it gives the same 5,978 fences as before. The build now stops when the file is missing instead of silently losing the fences.
 
 `apply_seen_fences` applies `scripts/gajary_fences_seen.json` (23 verified street fronts updated, 1 added with `panoId` and date): exact `kind` (including `railing` on a low plinth), `wallColor`, `h`, `gate`, `gateW`, `colour`, and explicit pedestrian `door` position or `false` when no separate *bránka* exists. Unverified fences still fall back to street profiles (now tuned to July 2026 Gajary gate colours) and remain a **guess**. To remove or fix another fence, add it to `scripts/gajary_fences_seen.json` or an `open` area ([Correcting the map](../guides/correcting-the-map.md)).
+
+## Places other than Gajary
+
+`derive_plot_fences.py` runs there with `gardens=True`, called by `place_survey.py fences`. Since 2027-01-02 (87 pictures of [Lamač and Dúbravka](../sources/street-view.md#lamač-and-dúbravka-2027-01-02)):
+
+- a plot without a house that ends at the wall of exactly one house is its **front garden**, not a public verge, and is fenced towards the street;
+- a line just inside a street or pavement moves back to its edge, at most 1.7 m, and is not lost;
+- the aerial photo no longer decides whether a low fence stands. Of 16 lines it refused, 14 stood there; of 8 it accepted, 7.
+
+Of 16 further views in Stupava and Rača, lines and reality agreed but for two stretches in Stupava, now removed by hand: an error of some percent is left everywhere. That the rule holds in places not looked at is **estimated**.
+
+`scripts/place_fences.py` then sets what was seen (`fences` and `ways` in `scripts/places/<id>.json`, explained at its head). All other fences on the street get a kind from a mix of 38 seen ones, mostly bars on a low wall, then boards, walls and wire: **estimated** for Lamač, a **guess** elsewhere. Gates stand where the ground is least green, as in Gajary.
