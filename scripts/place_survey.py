@@ -23,6 +23,8 @@ import zipfile
 import numpy as np
 from shapely.geometry import Polygon
 
+import place_fences
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAT0, LON0, COS, K = 48.46667, 16.92399, 0.66305562, 111320.0
 at = lambda ident, what: os.path.join(HERE, "places", f"{ident}{what}.json")
@@ -113,7 +115,10 @@ def fences(ident):
     photo = lines.Photo.__new__(lines.Photo)
     photo.im, photo.x0, photo.y0, photo.n = sharp.arr, sharp.u0, sharp.v0, sharp.world
     lines.MAP, lines.PARCELS, lines.FENCES, lines.SHOWS = MAP(ident), at(ident, "_plots"), at(ident, "_fences"), {}
-    lines.fences(photo, None)
+    # Of 16 fences the photo did not show, 14 stood there in Street View, and of 8 it showed 7 (Lamač and Dúbravka): it does not tell, so every garden before a
+    # house is closed but for what somebody has seen open
+    lines.SHOWS_ELSEWHERE = 0
+    lines.fences(photo, None, gardens=True)
     private(ident)
     ways.MAP, ways.OUT, ways.CACHE = MAP(ident), at(ident, "_ways"), CACHE
     # The same tiles under the name the other script gives them
@@ -128,7 +133,7 @@ def fences(ident):
 def private(ident):
     """Keep only fences of homes. A town has more plots than gardens: verges, squares, church grounds and the lawns between blocks of flats are divided in the
     cadastre as well, and nothing stands on those lines. One side has to be the plot of a house, or a garden or shed that borders on one; towards the street
-    the house has to be on that very plot, or on it a shed. That such a home is fenced at all stays a guess."""
+    the house has to be on that very plot or at its edge, or on it a shed. That such a home is fenced at all stays a guess."""
     from shapely.geometry import LineString, Point
     from shapely.strtree import STRtree
     buildings, kept, dropped = load(MAP(ident))["buildings"], [], 0.0
@@ -139,6 +144,8 @@ def private(ident):
     home = [bool({"house"} & kinds) for kinds in on]
     beside = lambda i: any(home[j] and plots[i].boundary.intersection(plots[j].boundary).length > 3 for j in tree.query(plots[i]) if j != i)
     garden = [not home[i] and on[i] <= {"shed"} and p.area < 4000 and beside(i) for i, p in enumerate(plots)]
+    # A garden on a plot of its own right at the wall of a house closes towards the street too, with nothing built on it
+    own = lambda i: garden[i] and any(home[j] and plots[i].boundary.intersection(plots[j].boundary).length > 3 and sum(plots[j].intersection(solid[k]).area for k in walls.query(plots[j])) > 0.5 * plots[j].area for j in tree.query(plots[i]) if j != i)
     # Forecourts one drives onto from the street: petrol stations stand on plots of their own beside those of houses
     open_ground = [Point(x, z).buffer(r) for x, z, r in load(at(ident, "")).get("unfenced", [])]
     for f in load(at(ident, "_fences")):
@@ -150,7 +157,7 @@ def private(ident):
         d = m.distance(n) or 1
         nx, nz = (m.y - n.y) / d, (n.x - m.x) / d
         sides = [i for s in (1.2, -1.2) for i in tree.query(Point(m.x + nx * s, m.y + nz * s), predicate="within")]
-        if any(home[i] or garden[i] and (not f.get("front") or on[i]) for i in sides):
+        if any(home[i] or garden[i] and (not f.get("front") or on[i] or own(i)) for i in sides):
             kept.append(f)
         else:
             dropped += line.length
@@ -273,7 +280,9 @@ def yards(ident, buildings, barriers, roads, bare=False):
     open_ground = [Point(x, z).buffer(r) for x, z, r in load(at(ident, "")).get("unfenced", [])]
     if open_ground:
         out = [f for f in out if not any(LineString(f["pts"]).intersects(q) for q in open_ground)]
-    return out
+    conf = load(at(ident, ""))
+    place_fences.entrances(buildings, conf.get("ways", {}))
+    return place_fences.apply(out, conf.get("fences", {}))
 
 
 if __name__ == "__main__":

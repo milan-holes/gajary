@@ -726,6 +726,8 @@ export function addBuilding(
     // Through a gate in the house one gets into the yard
     if (yardDoor >= 0 || b.ways?.length) door = true;
   }
+  // An entrance that somebody has seen, or that a path leads to, is the only one in the walls of a shop or a block of flats
+  if (pathDoor) door = true;
   /** Wall of a shed with its door and on which side of the middle it is: the longest free one that looks on the yard, else the longest free one a
    * garage gate does not fill. Walls with room to step out go first; a shed shut in on every side keeps its door where it would be. */
   let entry = -1, entrySide = b.id % 2 ? 0.22 : -0.22;

@@ -229,6 +229,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Blocks of flats in Malacky, Trnávka, Rača and Karlova Ves have pale walls, coloured balconies and blank ends as in reality.
 - Stupava and Marianka look more like the real ones: château, churches, hotel, culture centre, inn, blocks and houses have the right floors, roofs and colours.
 - The Ferdiš Kostka museum in Stupava is in the house with the memorial plaque, not in the garage next door.
+- Outside Gajary houses finally have fences and walls where they really stand: masonry, boards, bars and wire mesh, not all alike. Where the green is open in reality, there is no fence.
+- Lamač and Dúbravka after Street View: the Holy Spirit church with its sail, the vaulted ice rink, the culture house with its yellow tower, St Margaret's church turned the right way, and over a hundred buildings with their real colours, floors, roofs and entrances.
 
 ## 1.1.0 (2026-12-25)
 
