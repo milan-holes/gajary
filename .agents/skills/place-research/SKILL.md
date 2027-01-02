@@ -111,6 +111,9 @@ Validate every named street and key landmark before finishing:
      and record only `pano_id` and factual observations (storeys, roof shape,
      plaster colour, fence kind, signage) in `scripts/places/<id>.json` and the
      wiki.
+   - The comparison itself follows the skill `streetview-check`: a record for
+     every view, walls and windows measured with `streetview_views.py measure`
+     rather than judged by eye, and every pair compared again after the rebuild.
    - Never scrape Street View or run `scripts/capture_streetview_frames.mjs`.
 
 ## 4. Wire, test, and document

@@ -22,6 +22,7 @@ Change the inputs in `scripts/build_gajary_map.py`, then rebuild. Never edit `ga
 | Fence where there is none | `SURFACES` with kind `open`, then the three-step rebuild below |
 | Fence, wall, hedge or gate missing | `EXTRA_BARRIERS` (`panel` with colour, height and `frame`, `wall`, `hedge`, `railing`, `mesh`, `gate`) |
 | Fence keeps people out of a house or path | `scripts/gajary_fence_openings.json`, a point on the fence |
+| Windows seen well in a picture: size, place, number | `scripts/gajary_windows_seen.json`, [measured](../../.agents/skills/streetview-check/references/measuring.md) |
 | Number of windows, balcony, roof window, colour of the ground floor | `bays`, `balcony`, `skylight`, `base` in `OBSERVED` |
 | Gable of another colour than the front, place and colour of the chimney | `gable`, `chimney` in `OBSERVED` |
 | Fence with a gate that opens, seen in a picture | `SEEN_FENCES`; `open` in `SURFACES` takes the generated one away |

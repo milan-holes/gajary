@@ -3,7 +3,7 @@ title: "World building"
 type: architecture
 summary: "How map data becomes roads, houses, fences, signs and colliders; which file draws what; how collisions and floors work."
 updated: 2027-01-02
-tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/RegionStreamer.ts, src/world/Footprint.ts, src/world/Overhead.ts, src/world/HeroLandmarks.ts, src/world/StreetDetails.ts, src/world/Fences.ts, src/world/PlotFences.ts, src/world/Hedge.ts, src/world/RoadSigns.ts, src/world/Kit.ts, src/world/Decorations.ts, src/world/HouseDetails.ts, src/world/Ponds.ts, src/world/SeenPlaces.ts, src/textures.ts, src/world/RoadBlocks.ts, src/world/SeenHouses.ts, src/world/Water.ts, src/world/Church.ts, src/world/TownHall.ts, src/world/Lettering.ts, scripts/place_looks.py]
+tracks: [src/world/Paving.ts, src/world/GajaryWorld.ts, src/world/RegionStreamer.ts, src/world/Footprint.ts, src/world/Overhead.ts, src/world/HeroLandmarks.ts, src/world/StreetDetails.ts, src/world/Fences.ts, src/world/PlotFences.ts, src/world/Hedge.ts, src/world/RoadSigns.ts, src/world/Kit.ts, src/world/Decorations.ts, src/world/HouseDetails.ts, src/world/Ponds.ts, src/world/SeenPlaces.ts, src/textures.ts, src/world/RoadBlocks.ts, src/world/SeenHouses.ts, src/world/Water.ts, src/world/Church.ts, src/world/TownHall.ts, src/world/Lettering.ts, scripts/place_looks.py, scripts/place_windows.py]
 ---
 
 # World building
@@ -52,6 +52,8 @@ bins. What a house gets depends only on its id, so it never changes between visi
 
 Only 16 street pictures exist, so most windows stay a **guess**. The rules below are counted in those pictures; the user had found houses without windows, with too many, and with doors on the street that do not exist.
 
+- **Measured windows come first.** `windows` of a building (`addWindow`, filled by [`place_windows.py`](../../scripts/place_windows.py)) gives side, place, sill, size and kind of each window read from a street picture. Such a wall has these and no generated ones, nor the usual attic window; other walls follow the rules below. Each is a cut-out of the painted tile, so it has panes, lights up at night and needs no draw call of its own. Kinds: window, `balcony` (slab and railing stick out), `loggia`.
+- Generated windows outside houses were stretched as wide as their bay, up to 4.6 m; since 2027-01-02 they keep the 3.1 m of their picture with plain wall between, as on houses.
 - `frontBays`: street fronts of 9 to 12.4 m have two windows, one of 13.7 m has three. Other lengths follow from that (estimated).
 - `wallSide`: walls on the boundary to a neighbour have no windows (`cold`), street and yard walls do. Since 2026-12-26 a wall is `cold` only where the property of **somebody else** begins within 0.9 m. Cadastre plots are joined to the numbered house
   they share the longest border with (borders measured, ownership estimated). Before, the line between a house and its own garden counted too, and 66 houses had no window at all. A house with nothing but cold walls keeps windows in its most open one.

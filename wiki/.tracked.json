@@ -342,12 +342,13 @@
   "src/world/Ice.ts": "d3891060eb092876"
  },
  "wiki/architecture/world-building.md": {
-  "scripts/place_looks.py": "6b55cf6cdb4902f8",
+  "scripts/place_looks.py": "434c7d1dd4a23e15",
+  "scripts/place_windows.py": "c18ad7ead2698d20",
   "src/textures.ts": "83f292f2000fcdcd",
   "src/world/Church.ts": "34aef05d7520a5ac",
   "src/world/Decorations.ts": "e1ce6a427f6898b6",
   "src/world/Fences.ts": "de8b599cf02f8d4a",
-  "src/world/Footprint.ts": "a4f250b7ae60278e",
+  "src/world/Footprint.ts": "fc595cd4739d9ee8",
   "src/world/GajaryWorld.ts": "43387602c1d6cbba",
   "src/world/Hedge.ts": "fd6cf8f634b21963",
   "src/world/HeroLandmarks.ts": "516ede896d084dde",
@@ -375,11 +376,11 @@
  },
  "wiki/data/map-format.md": {
   "public/data/gajary-map.json": "57720d6daab1a910",
-  "src/types.ts": "296e800e64f63126"
+  "src/types.ts": "c931090c01df033b"
  },
  "wiki/data/other-places.md": {
   "public/data/devin-map.json": "2673599a920f843a",
-  "public/data/devinska-nova-ves-map.json": "13cb5fe1cfcf1849",
+  "public/data/devinska-nova-ves-map.json": "baa4cbb0c5cc636f",
   "public/data/jakubov-map.json": "a9dc9383ded31714",
   "public/data/koliba-map.json": "ba5471a625ea64ae",
   "public/data/kostoliste-map.json": "9fdbade808a5e352",
@@ -395,7 +396,7 @@
   "public/data/trnavka-map.json": "a57d059d550011fd",
   "public/data/vajnory-map.json": "7d816e38c8032bd5",
   "public/data/vrakuna-map.json": "336354bdfdaedea0",
-  "scripts/build_place.py": "073d8a9e504bf308",
+  "scripts/build_place.py": "0a47d89e0d586976",
   "scripts/place_parts.py": "1c96cf4d3cdc044f",
   "scripts/place_passages.py": "1ed5787428dd7442",
   "scripts/place_survey.py": "d80d9c33d4243b09",
@@ -422,7 +423,7 @@
   "scripts/places/devin_rows.json": "6550ac123211d069",
   "scripts/places/devin_terrain.json": "8aacfcdda6043130",
   "scripts/places/devin_ways.json": "4991a1d3b6a2d876",
-  "scripts/places/devinska-nova-ves.json": "bfb1884ecbe2051b",
+  "scripts/places/devinska-nova-ves.json": "67669c6d91bba2a4",
   "scripts/places/devinska-nova-ves_aerial.json": "e320ce9e6fec6d41",
   "scripts/places/devinska-nova-ves_fences.json": "bc6d3fadcdcbf3f2",
   "scripts/places/devinska-nova-ves_levels.json": "556bb5e5f9064823",
@@ -640,9 +641,9 @@
   "scripts/places/vrakuna_plots.json": "c41162213e4af09c",
   "scripts/places/vrakuna_terrain.json": "a7abb150953db69a",
   "scripts/places/vrakuna_ways.json": "205c27438969046d",
-  "scripts/places/zahorska-bystrica.json": "1a08d073b62b2e58",
+  "scripts/places/zahorska-bystrica.json": "12d59215681f35b5",
   "scripts/places/zahorska-bystrica_aerial.json": "284a0feef111d744",
-  "scripts/places/zahorska-bystrica_fences.json": "e55fc12ba065f5f0",
+  "scripts/places/zahorska-bystrica_fences.json": "d540ff742176cce2",
   "scripts/places/zahorska-bystrica_levels.json": "b300a697da30b533",
   "scripts/places/zahorska-bystrica_lidar.json": "ab8f7bb7ca0806e0",
   "scripts/places/zahorska-bystrica_materials.json": "d00b108edc3c1455",
@@ -654,14 +655,14 @@
   "scripts/vineyard_rows.py": "717c44fb05a78868"
  },
  "wiki/data/pipeline.md": {
-  "scripts/build_gajary_map.py": "d442fe2f40248b30",
+  "scripts/build_gajary_map.py": "e6ee1b41662525e8",
   "scripts/check_buildings.py": "0f46c51c3e376f7c",
   "scripts/derive_aerial_attributes.py": "b418837fc04898b3",
   "scripts/derive_graves.py": "499e0b6270906fba",
   "scripts/extend_west.py": "5abe2d38b75a2e3e"
  },
  "wiki/data/plot-fences.md": {
-  "scripts/build_gajary_map.py": "d442fe2f40248b30",
+  "scripts/build_gajary_map.py": "e6ee1b41662525e8",
   "scripts/derive_plot_fences.py": "e06de9578313af23",
   "scripts/gajary_fences_seen.json": "ff8309759b758596",
   "scripts/place_fences.py": "6255d30abbbd0564"
@@ -693,7 +694,7 @@
   "tests/browser/feasts.test.ts": "28ea1492500bf7fa",
   "tests/browser/friends.test.ts": "8447c38252bf8bee",
   "tests/browser/fun.test.ts": "fb3127eda0d0efd7",
-  "tests/browser/game.test.ts": "f6d54a59027fe912",
+  "tests/browser/game.test.ts": "526d4fdb109ebe90",
   "tests/browser/leisure.test.ts": "f8ab0c6a42553815",
   "tests/browser/life.test.ts": "3bc3cc58a3486a7b",
   "tests/browser/open.ts": "7029e300f3b988db",
@@ -770,7 +771,7 @@
   "tests/unit/rusovce.test.ts": "55a6fe9270240d78",
   "tests/unit/ruzinov.test.ts": "f159a057db1280fd",
   "tests/unit/school.test.ts": "5ee58b9073f5e702",
-  "tests/unit/seen-fences.test.ts": "ffc513dfedb81973",
+  "tests/unit/seen-fences.test.ts": "f129e66a7ecef994",
   "tests/unit/server.test.ts": "346e7a0a8d5a7203",
   "tests/unit/setup.ts": "2d09eeb1928a57a0",
   "tests/unit/shops.test.ts": "ceed6545325f1766",
@@ -799,7 +800,7 @@
   "tests/unit/weather-clothes.test.ts": "1f4fe52ba4fb10eb",
   "tests/unit/weather.test.ts": "9dc39eb1931dd2c9",
   "tests/unit/weeds.test.ts": "cf08466bcd59710d",
-  "tests/unit/windows.test.ts": "9cdcb6fdd78d8fc1",
+  "tests/unit/windows.test.ts": "bd3f11fe2b63ae8f",
   "tests/unit/zahorska-bystrica.test.ts": "59ce790f695c7930",
   "vitest.browser.config.ts": "f17977a9ded2680a",
   "vitest.config.ts": "016accd681b45f71"
@@ -1081,8 +1082,9 @@
  },
  "wiki/sources/state-survey-data.md": {},
  "wiki/sources/street-view.md": {
-  ".agents/skills/streetview-check/SKILL.md": "ba99ce69ae23fd7b",
-  ".agents/skills/streetview-check/references/what-to-check.md": "8163fa7fb2cea780",
+  ".agents/skills/streetview-check/SKILL.md": "4a0f0faad9f9d325",
+  ".agents/skills/streetview-check/references/measuring.md": "a7390c5675ff2e1d",
+  ".agents/skills/streetview-check/references/what-to-check.md": "3e4245bdf54584db",
   "references/streetview/dense-manifest.json": "3cf79096dc637296",
   "references/streetview/manifest.json": "065929b48da63eb1",
   "scripts/capture_streetview_frames.mjs": "0a58ef9fccc73a28",
@@ -1090,7 +1092,7 @@
   "scripts/plan_streetview_frames.py": "ed66f4a0c44c0fd6",
   "scripts/streetview_check.py": "1db005b3619fc40f",
   "scripts/streetview_game.mjs": "bb61203e417716f1",
-  "scripts/streetview_views.py": "cb0ba4b297248db9",
+  "scripts/streetview_views.py": "73443e03e9240993",
   "src/ui/StreetView.ts": "644aa37f329e3f32"
  },
  "wiki/sources/streetview-audit.md": {

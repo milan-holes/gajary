@@ -11,6 +11,9 @@ correct the **inputs** of the map, rebuild, and compare the same pairs again.
 Read first: `AGENTS.md`, [Street View](../../../wiki/sources/street-view.md) (what was compared already, what is known to differ), the page of the
 place in `wiki/places/`. Open [what to look at and where to correct it](./references/what-to-check.md) before looking at the first picture.
 
+What is written down stays useful: a later check, by you or another agent, starts from it. So look first at what `looks`, `windows`, `ways` and `fences` of the place say already, and
+when a newer picture (compare the dates of the panos) shows something else, replace the entry together with its `pano`. Never keep both.
+
 ## Limits that hold always
 
 - **It stays free.** Metadata questions are free without limit; pictures cost from the monthly amount. `streetview_check.py` stops at 1,000 a month
@@ -40,7 +43,7 @@ buildings; what looks odd in the data (a lone small house over 8 m, a wall witho
 because rules are judged by ordinary houses. 20 to 40 views are enough for a borough, 5 to 15 for a village.
 
 ```bash
-R="uv run --with shapely --with pillow scripts/streetview_views.py"
+R="uv run --with shapely --with numpy --with pillow scripts/streetview_views.py"
 $R pick $F <place> --ids 152781451,315374331 --at 4757,2206 --random 12
 ```
 
@@ -64,11 +67,27 @@ shape. `where` tells what stands behind a pixel of a picture, and the point on t
 $R where $F <place> 8 355 310      # view 8, pixel 355, 310 of the 640 x 440 picture
 ```
 
-Open every sheet and look at it yourself. For each pair write down **before** correcting anything: id, pano id, date, and every difference along the
-checklist, also those you will not correct. Trees in the way or a picture from before 2020: say "not visible" or "old", do not conclude anything.
+Open every sheet and look at it yourself. **Before** correcting anything write one record for each view, outside the repository, and fill in every line; "not visible"
+and "old picture" are answers, an empty line is not. This is what was forgotten most when only the striking differences were noted:
+
+```
+view 4   170454282   pano aCGZ…   2025-05   from 17 m
+shape     outline, wings, which side has the gable, set-back floor:
+height    floors, eave against the door beside it:
+roof      form, which way the ridge runs, colour, dormers:
+walls     main colour, ground floor, plinth and its height:
+windows   for EACH wall seen: number on each floor, one size or several, evenly spread or in groups, frames, blind walls:
+entry     which wall, left / middle / right, steps, roof over it; garage, gate:
+extras    balconies (out or cut in), signs, chimney:
+fence     for EACH side of the plot: none? kind, height, wall under it, colour, gate; hedge:
+ground    pavement, verge, trees (leaf or needle), lamps, cars:
+```
 
 Example, Hlavná 42 in Kostolište, July 2026. Game: one yellow wall, steep gable, lawn up to the road. Reality: yellow upper floor over a pale turquoise
 ground floor, flat-pitched roof, a balcony along the upper floor, a wall of concrete panels with a brown sheet gate on the road, garages opposite.
+
+Then **measure** every wall that fills a good part of its picture: [how to measure windows, doors and heights](./references/measuring.md). Do not judge the number, size or place of
+windows by eye, and do not take the position of the camera as true. A landmark is looked at from 3 or 4 sides before it is modelled.
 
 ## 4. One house, or a rule?
 
@@ -98,8 +117,9 @@ with the one before (`git show HEAD:public/data/<place>-map.json`): only what yo
 
 ## 6. Compare again and finish
 
-1. `node scripts/streetview_game.mjs` and `$R sheet` once more: the Street View pictures are still there and cost nothing. Every pair has to be nearer
-   to reality than before; what got worse is taken back.
+1. `node scripts/streetview_game.mjs` and `$R sheet` once more: the Street View pictures are still there and cost nothing. Go through the records line by line. A pair is
+   done when floors, windows on each floor, entry, form and direction of the roof, colours and fences agree; what does not goes under "still different". What got worse is taken back. Two rounds are normal.
+   `$R todo $F <place>` lists views of which nothing was written down on looks, windows, entrances or fences: a picture costs once, so take everything out of it.
 2. `$R clean $F`. Stop the server if it was yours.
 3. Test for each new rule (`tests/unit/looks.test.ts` has examples), then `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:browser`.
 4. Entry in `next` of `changelog.json`, Slovak and English, if players can notice it.

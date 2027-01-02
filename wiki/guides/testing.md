@@ -102,6 +102,7 @@ render, read the canvas. Not covered by tests: draw calls ([Performance](../arch
 ## Traps
 
 - Days in tests count feasts: with a new feast in `FEASTS` every fixed day number after it moves (`day: 8` is New Year's Eve since 2026-12-27).
+- The same few officers stand in for every policeman, and the scooter in the traffic may pass the pizzeria with its own prompt: tests find a person by place and keep away from other prompts (two failed now and then until 2027-01-02).
 - Prices follow the reputation, which earlier tests of the same page have changed. Set `respect` before counting money.
 - Now and then a picture taken with `page.screenshot` never comes back although the page answers. Take it again, or read the page instead.
 - Without a graphics card blurred panels, animations and frames eat all time; the browser test switches them off. Remove `DISPLAY` and `WAYLAND_DISPLAY` under WSL.

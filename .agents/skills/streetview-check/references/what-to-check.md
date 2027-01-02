@@ -4,7 +4,7 @@ Two kinds of input: **Gajary** has lists in `scripts/build_gajary_map.py` ([all 
 place** has `scripts/places/<id>.json` ([its keys](../../../../wiki/data/other-places.md)) and `src/towns/<id>.ts`. `scripts/` is in `.gitignore`: new files there
 need `git add -f`.
 
-`looks` in the config of a place, by building id, takes `wall`, `base`, `roof`, `roofColor`, `h`, `storeys`, `facade`, `accent`, `ends`, `blank`, `kind`, `wings`, `dormer`, and always
+`looks` in the config of a place, by building id, takes `wall`, `base`, `roof`, `roofColor`, `h`, `storeys`, `facade`, `accent`, `ends`, `blank`, `kind`, `wings`, `dormer`, `garage` (colour of its door), and always
 `pano`. `accent` and `ends` (1 blank narrow ends, 0 none) work only where the config says `"blocks": true`. `buildings` corrects `kind`, `name`, `pts` and what the survey got wrong before rules run.
 
 ## Buildings
@@ -16,8 +16,9 @@ need `git add -f`.
 | Shape | Wings, set-back top floor, passage, porch. The outline is measured: doubt the picture first | `SEEN_ROOFS`, `SPLITS`, `ONE_ROOF` | `pts` in `buildings`, `pieces` |
 | Roof | Flat, gable, hip; which way the ridge runs; steep or shallow; tiles or sheet; colour; dormers, chimneys | `roof`, `SEEN_ROOFS`, `dormer`, `chimney` | `roof`, `roofColor` |
 | Walls | Main colour in even light, ground floor of another colour, brick, stone, panels | `wall`, `base`, `gable` | `wall`, `base` |
-| Windows | Single or wide, loggias, ribbons, all glass; **which walls have none** | `facade`, `bays`, `blank` | `facade`, `ends`, `blank` |
-| Balconies | Painted in one strong colour? Loggia or sticking out | `balcony` | `accent` (numbers in `ACCENTS`, `src/textures.ts`) |
+| Windows of a wall seen well | [Measured](./measuring.md): number on each floor, size, sill, place, frames, blind walls | `scripts/gajary_windows_seen.json` | `windows` |
+| Windows of all others | The kind only: single or wide, loggias, ribbons, all glass; **which walls have none** | `facade`, `bays`, `blank` | `facade`, `ends`, `blank` |
+| Balconies | Painted in one strong colour? Loggia or sticking out | `balcony`, or measured | `accent` (numbers in `ACCENTS`, `src/textures.ts`), or measured |
 | Entry | On the street or in the yard, steps, roof over it, house number | `door`, `WAYS_SEEN` | `ways`: a point on the wall; else read from the air |
 | Garages and gates | In the house, beside it, a row of them; gate through the house | `WAYS_SEEN`, `GARAGE_DOORS` | `ways` with `garage` or `gate` and the width |
 | Decorations | Painted signs, flower boxes, satellite dishes, air conditioning, solar panels | `SeenHouses.ts`, `SeenPlaces.ts` | landmarks only |
@@ -70,6 +71,9 @@ Look at each from two sides if a second view is free. They deserve a model or a 
 - **A landmark modelled from one picture is half invented.** Look from 3 or 4 sides before modelling, fit the camera from corners the map knows (its place can be several
   metres off), work out heights from the picture, and compare the finished model from each of those sides. The user found four that were wrong.
 
+- **Windows judged by eye are wrong.** They come out evenly spread and equally large. Measure them; in the first seven houses measured the windows were 1.4 to 2.4 m wide on one and the same wall.
+- **A height given by eye is a guess**, also if a picture was open: 9.2 m was written down for a house that measures 11.9 m.
+- On a nearly square house the survey cannot tell which way the ridge runs. The picture can: gable or eave towards the street?
 - The laser survey gives the **highest** point of a roof: aerials, chimneys and trees make small houses 3 to 5 m too tall. Key `masts`.
 - A tower and the low wing beside it can be one outline of one height. See `place_parts.py`.
 - Houses built after the survey have estimated heights or none. Date of the picture against date of the survey.

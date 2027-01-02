@@ -330,3 +330,7 @@ Fences towards the street had been lost in every place but Gajary: front gardens
 ## [2027-01-02] code | Devínska Nová Ves and Záhorská Bystrica after Street View, landmarks of Lamač again
 
 98 pictures, 516 of 1,000 this month. The user saw that four landmarks did not match: shapes read from one side. Rebuilt from fitted cameras, 14 views compared. New keys noFences, piped, plant, newFlat, tiled, garages, streets.
+
+## [2027-01-02] code | Windows measured from Street View
+
+streetview_views.py got grid, measure and todo: the camera is fitted to known corners, windows, doors and heights come out in metres. New input windows (place_windows.py), new drawing addWindow; seven houses of Devínska Nová Ves and Záhorská Bystrica done. The skill streetview-check now asks for a record of every view, measuring instead of judging by eye, and a second comparison.

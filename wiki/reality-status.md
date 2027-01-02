@@ -23,7 +23,7 @@ row, change it here. What to do about the weak rows is in [Open gaps](open-gaps.
 | Towers, blocks and about 85 other buildings of Staré Mesto and Petržalka | Observed | [Street View](sources/street-view.md#staré-mesto-and-petržalka-2027-01-01) | Kind of wall and colour by eye; the rest of Bratislava by [rule](architecture/world-building.md#walls-of-towns) |
 | Wall colour, 463 houses | Estimated | Strip of wall visible from the air | White, light or tinted is reliable, the shade is not |
 | Wall colour, the rest | **Guess** | Drawn from the measured mix | |
-| Windows and doors: which wall, how many | Estimated | [Rules](architecture/world-building.md#windows-and-doors) counted in the street pictures | Real only where a photo shows the house |
+| Windows and doors: which wall, how many | Estimated | [Rules](architecture/world-building.md#windows-and-doors) counted in the street pictures | Real only where a photo shows the house; 50 windows on seven houses of Devínska Nová Ves and Záhorská Bystrica are measured, ± 0.2 m |
 | Windows and doors: form and colour; chimneys | **Guess** | Style by age and house id | |
 | [Church](places/landmarks.md): front, tower, gate, chapels | Observed | Open photos, lidar outline | About 5 %; choir estimated |
 | Municipal office and post office: front | Observed | Photos on gajary.sk | About 0.2 m; short sides estimated |

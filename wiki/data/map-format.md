@@ -34,6 +34,7 @@ hand. The exact fields are in `src/types.ts` (`GajaryMapData`). Points are `[x, 
 - `h` is the wall (eave) height; roofs come on top as `wings`: four corners, ridge height above the eave, flags.
 - `bays`, `base`, `balcony`, `skylight`, `gable` (colour of the walls under the ridge ends), `chimney` (x, z, colour) are set only where a picture shows them: number of window bays, colour of the ground floor, balcony, roof window.
 - `facade`, `storeys`, `ends` and `accent` of other places say what walls are of, how many floors there are, which way a slab with blank ends runs and what colour its balconies have, see [Walls of towns](../architecture/world-building.md#walls-of-towns).
+- `windows` lists measured windows as side, middle, sill, width, height, kind, with `frame` and `plinth` of their walls; a width of 0 marks a wall seen blind: [Windows](../architecture/world-building.md#windows-and-doors).
 - `ways` lists garages, gates and front doors as side, middle, width, kind; `seen` the street walls the photo shows clearly: [Garages, gates and paths](ways-in.md).
 - `front` and `cold` list sides of the outline, by number: those with a named street straight ahead, and those with a neighbour's property within 0.9 m. They decide
   [where windows and doors go](../architecture/world-building.md#windows-and-doors). `door` is 0 or 1 where a picture shows the street side.
