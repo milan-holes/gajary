@@ -523,6 +523,39 @@ export const wallBuckets = (): Record<WallStyle, MeshBucket> => Object.fromEntri
 
 export const WINDOW_BAY = 3.1;
 
+/** Where the window lies in the painted wall tiles of 512 pixels: left, top, width, height. Measured windows are this piece of the picture, so they have panes and light up. */
+const PAINTED = { doubleWhite: [161, 118, 190, 200], doubleBrown: [168, 116, 176, 206], wideWhite: [98, 106, 316, 216], wideBrown: [106, 106, 300, 212] } as const;
+const FRAMES = { white: new THREE.Color(1, 1, 1), brown: new THREE.Color(1, 1, 1), dark: new THREE.Color(0x6e747a) };
+
+/** One measured window on a wall. `at(l, y, o)`: point l metres along, y high and o before the wall. Under 0.9 m a single leaf, from 1.7 m on three. */
+function addWindow(b: BuildingData, w: NonNullable<BuildingData['windows']>[number], l: number, n: number, at: (l: number, y: number, o: number) => number[], out: BuildingBuckets, wall: THREE.Color): void {
+  const [, , sill, wide, tall, kind] = w, [l0, l1] = [l - wide / 2, l + wide / 2];
+  const skin = `${wide < 1.7 ? 'double' : 'wide'}${b.frame === 'brown' ? 'Brown' : 'White'}` as const, [px, py, pw, ph] = PAINTED[skin], part = wide < 0.9 ? 0.5 : 1;
+  const pane = (y0: number, y1: number, o: number, tint: THREE.Color) =>
+    out.walls[skin].quad(at(l0, y0, o), at(l1, y0, o), at(l1, y1, o), at(l0, y1, o), (pw * part) / 512, 1 - (py + ph) / 512, 1 - py / 512, tint, ((b.id * 7 + n * 31) % 400) + px / 512);
+  const flat = (a: number, c: number, y0: number, y1: number, o: number, colour: THREE.Color) => out.dark.quad(at(a, y0, o), at(c, y0, o), at(c, y1, o), at(a, y1, o), 1, 0, 1, colour);
+  const tint = FRAMES[b.frame ?? 'white'];
+  if (kind === 'loggia') {
+    // A room cut into the wall: dark inside, the door behind a parapet
+    flat(l0, l1, sill, sill + tall, 0.02, wall.clone().multiplyScalar(0.42));
+    pane(sill, sill + Math.min(tall, 2.2), 0.03, tint.clone().multiplyScalar(0.55));
+    flat(l0, l1, sill, sill + 1, 0.045, wall.clone().multiplyScalar(0.72));
+    return;
+  }
+  // Reveal and sill
+  flat(l0 - 0.05, l1 + 0.05, sill - 0.03, sill + tall + 0.05, 0.015, wall.clone().multiplyScalar(0.6));
+  pane(sill, sill + tall, 0.03, tint);
+  if (kind !== 'balcony') {
+    flat(l0 - 0.08, l1 + 0.08, sill - 0.09, sill - 0.02, 0.05, CAP);
+    return;
+  }
+  const [x, , z] = at(l, 0, 0.55), [p, q] = [at(0, 0, 0), at(1, 0, 0)], [dx, dz] = [q[0] - p[0], q[2] - p[2]], half = wide / 2 + 0.35;
+  out.dark.box(x, z, dx, dz, half, 0.55, sill - 0.18, sill - 0.02, STEP);
+  const rail = (o: number, c: number, along: boolean, y0: number, y1: number, thin = 0.02) => { const [rx, , rz] = at(l + c, 0, o); out.dark.box(rx, rz, along ? dx : -dz, along ? dz : dx, along ? half : 0.55, thin, y0, y1, DARK); };
+  for (const y of [0.5, 1]) { rail(1.08, 0, true, sill + y - 0.04, sill + y); for (const c of [-half, half]) rail(0.55, c, false, sill + y - 0.04, sill + y); }
+  for (let c = -half; c <= half + 0.01; c += half / 4) { const [rx, , rz] = at(l + c, 0, 1.08); out.dark.box(rx, rz, dx, dz, 0.015, 0.015, sill, sill + 1, DARK); }
+}
+
 /**
  * Windows in one storey of a street front. Counted in the stored pictures: fronts of 9 to 12.4 m have two, one of 13.7 m has three
  * (Továrenská 2, Gagarinova 36, Štefánikova 12, Hlavná 217). Everything else follows from that and is estimated.
@@ -781,6 +814,7 @@ export function addBuilding(
       && !(modelled && nx * modelled[0] + nz * modelled[1] > 0.5) && !end;
     const quad = (y0: number, y1: number, bucket: MeshBucket, u: number, v0: number, u0 = 0, colour = wall) =>
       bucket.quad([x1, y0, z1], [x2, y0, z2], [x2, y1, z2], [x1, y1, z1], u, v0, 1, colour, u0);
+    const measuredWall = !noWalls && b.windows?.some((w) => w[0] === sourceOf(i));
     if (party) {
       const over = Math.max(...Array.from({ length: Math.ceil(len) + 1 }, (_, k) => {
         const [x, z] = [x1 + ((x2 - x1) * k) / Math.ceil(len), z1 + ((z2 - z1) * k) / Math.ceil(len)];
@@ -821,7 +855,28 @@ export function addBuilding(
       closed.push([q.from, q.to]);
     }
     const report = facing && !party && !ownFront && b.blank !== 'all' && b.kind === 'house' && toRoad < 24 && len > 4 && b.h > 2.3;
-    if (open) {
+    if (measuredWall) {
+      const foot = b.base && storeys > 1 ? sill + tile : 0;
+      const raised = sill > 0.05 ? sill : 0.4;
+      cellar(raised);
+      if (foot) quad(raised, foot, out.plain, len / WINDOW_BAY, 0.14, 0, new THREE.Color(b.base));
+      quad(foot || raised, b.h, out.plain, len / WINDOW_BAY, 0.14);
+      if (b.plinth) wallPanel(0, len, 0, b.plinth[1], 0.012, new THREE.Color(b.plinth[0]));
+      const at = (l: number, y: number, o: number) => [x1 + ((x2 - x1) * l) / len + nx * o, y, z1 + ((z2 - z1) * l) / len + nz * o];
+      const { side: s0, from } = pieces[i], [p, r] = [outline[s0], outline[(s0 + 1) % outline.length]], whole = Math.hypot(r[0] - p[0], r[1] - p[1]);
+      b.windows!.forEach((w, n) => {
+        const l = (signed > 0 ? whole - w[1] : w[1]) - from;
+        if (w[0] !== sourceOf(i) || !w[3] || l < 0 || l > len) return;
+        const [x, , z] = at(l, 0, 0.45);
+        if (besideAt(x, z) < w[2] + 0.2) addWindow(b, w, l, n, at, out, wall);
+      });
+      const way = pathDoor ? ways.find((w) => w.kind === 'door') : undefined;
+      if (way) {
+        const [x, , z] = at(way.at, 0, 0);
+        addDoor(b, x, z, (x2 - x1) / len, (z2 - z1) / len, nx, nz, out.dark, 0, 1);
+      }
+      if (report) out.fronts?.push({ id: b.id, x: mx, z: mz, nx, nz, len, h: b.h, bays: 0, window: 0, sill: 0, low: [], gates: ways.filter((w) => w.kind !== 'door').map((w): [number, number] => [w.at - w.w / 2 - len / 2, w.at + w.w / 2 - len / 2]), door: way ? way.at - len / 2 : null, doorY: 0, upper: [], toRoad });
+    } else if (open) {
       const few = Math.max(1, Math.round(len / WINDOW_BAY));
       // The narrow ends of a block have windows only
       const skin = style === 'loggia' && few < 5 ? 'wideWhite' : style, windowed = out.walls[skin], wide = WIDE_TILE[skin] ?? 1, town = TOWN_WALLS.has(skin);
@@ -843,7 +898,7 @@ export function addBuilding(
         pane(0.35, sill - 0.44, sill - 0.14, 0.035, GLASS);
       }
       // The painted tile keeps its natural width, plain wall fills the space between the windows
-      const pitch = len / bays, glazed = b.kind === 'house' ? Math.min(pitch, WINDOW_BAY) : pitch;
+      const pitch = len / bays, glazed = b.kind === 'house' || (!town && pitch > WINDOW_BAY * 1.12) ? Math.min(pitch, WINDOW_BAY) : pitch;
       const strip = (l0: number, l1: number, y0: number, y1: number, bucket: MeshBucket, u: number, v0: number, u0: number, colour: THREE.Color) => {
         const at = (l: number, y: number) => [x1 + ((x2 - x1) * l) / len, y, z1 + ((z2 - z1) * l) / len];
         bucket.quad(at(l0, y0), at(l1, y0), at(l1, y1), at(l0, y1), u, v0, 1, colour, u0);
@@ -1266,6 +1321,11 @@ function addDormer(b: BuildingData, w: number[], roof: THREE.Color, front: { x: 
  * neighbour have a single small window or hatch in all four pictures that show one, so every such gable gets one.
  */
 function atticWindows(b: BuildingData, m: Pt, dx: number, dz: number, nx: number, nz: number, span: number, rise: number, front: { x: number; z: number } | null, out: BuildingBuckets): void {
+  // Where the windows were measured, those in the gable are among them
+  if (b.windows?.some(([side]) => {
+    const [p, q] = [b.pts[side], b.pts[(side + 1) % b.pts.length]], l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    return Math.abs((m[0] - p[0]) * (q[1] - p[1]) - (m[1] - p[1]) * (q[0] - p[0])) / l < 0.6 && Math.abs((q[0] - p[0]) * dx + (q[1] - p[1]) * dz) / l > 0.94;
+  })) return;
   if (b.kind !== 'house' || rise <= 1.5 || b.blank) return;
   const d = front ? Math.hypot(front.x - m[0], front.z - m[1]) : 99;
   const street = front !== null && d < 24 && (nx * (front.x - m[0]) + nz * (front.z - m[1])) / Math.max(d, 0.1) > 0.6;

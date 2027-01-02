@@ -11,6 +11,7 @@ import os
 import sys
 
 import place_looks
+import place_windows
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW_PATH = os.path.join(HERE, "gajary_osm_raw.json")
@@ -25,6 +26,7 @@ GRAVES_PATH = os.path.join(os.path.dirname(PLOT_FENCES_PATH), "gajary_graves.jso
 PARCELS_PATH = os.path.join(HERE, "gajary_parcels.json")
 OPENINGS_PATH = os.path.join(HERE, "gajary_fence_openings.json")
 SEEN_FENCES_PATH = os.path.join(HERE, "gajary_fences_seen.json")
+SEEN_WINDOWS_PATH = os.path.join(HERE, "gajary_windows_seen.json")
 WEST_TREES_PATH = os.path.join(HERE, "gajary_trees_west.json")   # derive_aerial_attributes.py on the wider map, x < WEST_EDGE
 WAYS_IN_PATH = os.path.join(HERE, "gajary_ways_in.json")   # derive_ways_in.py: paved ground before the walls on a street
 WEST_EDGE = -818.0
@@ -2115,6 +2117,8 @@ def main():
     middle = lambda pts: [(pts[0][k] + pts[-1][k]) / 2 for k in (0, 1)]
     plot_fences = [f for f in plot_fences if not any(s["kind"] == "open" and inside(*middle(f["pts"]), s["pts"]) for s in SURFACES)
                    and not any(inside(*middle(f["pts"]), area) for area in NO_FENCES)]
+    with open(SEEN_WINDOWS_PATH, "r", encoding="utf-8") as f:
+        place_windows.apply(buildings, json.load(f))
     with open(OPENINGS_PATH, "r", encoding="utf-8") as f:
         openings = json.load(f)["openings"]
     with open(SEEN_FENCES_PATH, "r", encoding="utf-8") as f:

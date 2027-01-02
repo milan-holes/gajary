@@ -194,7 +194,7 @@ def apply(buildings, told, looks, materials, city=False, modern=False):
                 b["wall"] = ("#a9bccb", "#c3ced4", "#8fa3b2", "#b6c9c6")[b["id"] * 2654435761 >> 7 & 3]
         if seen.get("roof") == "flat" or "roof" in seen:
             b.pop("wings", None)
-        b.update({k: v for k, v in seen.items() if k in ("facade", "roof", "roofColor", "storeys", "h", "blank", "base", "accent", "kind", "wings", "dormer")})
+        b.update({k: v for k, v in seen.items() if k in ("facade", "roof", "roofColor", "storeys", "h", "blank", "base", "accent", "kind", "wings", "dormer", "garage")})
         if "h" in seen:
             b["heightSource"] = "observed-estimate"
         count["seen"] += bool(seen)

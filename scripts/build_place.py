@@ -31,6 +31,7 @@ from shapely.strtree import STRtree
 from build_gajary_map import PLASTER, drop_doubles, paint_annexes, road_width, roof_colour, squareness
 import place_levels
 import place_looks
+import place_windows
 import place_parts
 import place_passages
 import place_survey
@@ -903,6 +904,8 @@ def build(ident, conf, bare=False):
         if conf.get("masts"):
             place_looks.lower_masts(out["buildings"], *conf["masts"])
         place_looks.apply(out["buildings"], {b["id"]: b["floors"] for b in data["buildings"] if b.get("floors")}, conf.get("looks", {}), load(at(ident, "_materials")), conf.get("blocks", False), conf.get("modern", False))
+        if conf.get("windows"):
+            place_windows.apply(out["buildings"], conf["windows"])
     if not bare and os.path.exists(at(ident, "_levels")):
         place_levels.apply(out, load(at(ident, "_levels")))
     save(os.path.join(OUT, f"{ident}-map.json"), out)

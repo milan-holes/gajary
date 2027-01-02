@@ -168,6 +168,7 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 
 ### Fixed and improved
 
+- Windows, balconies and doors of some houses in Devínska Nová Ves and Záhorská Bystrica are measured from photographs: they are where they really are and as large as they really are. Elsewhere windows are no longer stretched wide.
 - The Church of the Holy Spirit, St Margaret's, the culture house and the ice rink in Lamač and Dúbravka are built anew after views from several sides.
 - Devínska Nová Ves and Záhorská Bystrica look like the real ones: the parish church with its wall, the fire station with red doors, the round bank, rows of garages, new houses with flat roofs, and fences and walls where they really stand.
 - In the new towns and boroughs trees no longer grow in the middle of the road or through roofs, and hilly places are drawn with half the triangles, so the game runs more smoothly.

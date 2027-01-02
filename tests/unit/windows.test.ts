@@ -174,3 +174,38 @@ describe('the map', () => {
     expect(shut).toEqual([]);
   }, 60_000);
 });
+
+describe('windows measured in a street photo', () => {
+  const house = (more: Partial<BuildingData>): BuildingData => ({ id: 7, name: '', street: '', num: '', wall: '#ffffff', roof: 'flat', roofColor: '#888888', kind: 'commercial', h: 12, storeys: 3, cx: 6, cz: 5, area: 120, pts: [[0, 0], [12, 0], [12, 10], [0, 10]], door: 0, ...more });
+  /** Glass on the wall at z = 0: left, right, foot and top of each piece of a window wall. */
+  function glass(b: BuildingData): number[][] {
+    const found: number[][] = [], none = { quad: () => {}, box: () => {}, tri: () => {} };
+    const walls = { ...none, quad: (...a: unknown[]) => { const [p, q, r] = a as number[][]; if (Math.abs(p[2]) < 0.1 && Math.abs(q[2]) < 0.1) found.push([Math.min(p[0], q[0]), Math.max(p[0], q[0]), p[1], r[1]]); } };
+    addBuilding(b, null, { walls: new Proxy({}, { get: () => walls }), plain: none, dark: none, roof: none, flatRoof: none, addresses: none, addressUV: new Map(), fronts: [] } as unknown as BuildingBuckets, () => false, false, false, null);
+    return found.sort((p, q) => p[0] - q[0]);
+  }
+  const windows: BuildingData['windows'] = [[0, 2, 1.4, 1.2, 1.6], [0, 9, 5, 2.4, 1.5]];
+
+  it('stand where and as large as they were measured, and no others on that wall', () => {
+    const [p, q, ...more] = glass(house({ windows }));
+    [1.4, 2.6, 1.4, 3].forEach((v, k) => expect(p[k]).toBeCloseTo(v, 5));
+    [7.8, 10.2, 5, 6.5].forEach((v, k) => expect(q[k]).toBeCloseTo(v, 5));
+    expect(more).toEqual([]);
+  });
+
+  it('do not change places when the outline runs the other way round', () => {
+    const b = house({ windows: windows.map(([, at, ...rest]) => [2, 12 - at, ...rest]) });
+    b.pts.reverse();
+    expect(glass(b).map(([l, r]) => (l + r) / 2).map((x) => Math.round(x * 10) / 10)).toEqual([2, 9]);
+  });
+
+  it('a wall seen without any stays blind, the others keep theirs', () => {
+    expect(glass(house({ windows: [[0, 0, 0, 0, 0]] }))).toEqual([]);
+    expect(glass(house({ windows: [[1, 0, 0, 0, 0]] })).length).toBeGreaterThan(0);
+  });
+
+  it('generated ones are never stretched over a wide bay', () => {
+    // One bay of 4.6 m: the picture of a window keeps its 3.1 m
+    for (const [l, r] of glass(house({ kind: 'clinic', pts: [[0, 0], [4.6, 0], [4.6, 10], [0, 10]] }))) expect(r - l).toBeLessThan(3.2);
+  });
+});

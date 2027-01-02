@@ -96,4 +96,19 @@ describe('Devínska Nová Ves and Záhorská Bystrica after Street View', () => 
   it('Kaufland is a hall as high as a shop, without windows', () => {
     expect(at(995503362, dnv)).toMatchObject({ h: 8, blank: 'all', storeys: 1 });
   });
+  it('windows measured in the pictures are on the walls they were seen on, floors a real distance apart', () => {
+    const measured = [...dnv.buildings, ...zb.buildings].filter((b) => b.windows);
+    expect(measured.length).toBeGreaterThanOrEqual(7);
+    for (const b of measured) for (const [side, along, sill, w, h] of b.windows!) {
+      const [p, q] = [b.pts[side], b.pts[(side + 1) % b.pts.length]], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      expect(along - w / 2, `${b.id}`).toBeGreaterThanOrEqual(0);
+      expect(along + w / 2, `${b.id}`).toBeLessThanOrEqual(len + 0.01);
+      expect(sill + h, `${b.id}`).toBeLessThan(b.h + (b.roof === 'flat' ? 0.1 : 5));
+    }
+    const office = at(8000001523, dnv);
+    expect(office.h).toBe(11.9);
+    expect(office.windows).toHaveLength(8);
+    expect(office.ways!.map((w) => w[3])).toEqual(['door']);
+    expect(at(170454271, dnv).windows).toHaveLength(4);
+  });
 });

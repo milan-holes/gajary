@@ -99,6 +99,15 @@ export interface BuildingData {
   garage?: string;
   /** Walls that get no generated windows, because a street photo shows them otherwise; SeenHouses.ts draws what is really there. */
   blank?: 'sides' | 'all';
+  /**
+   * Windows of a wall measured in a street photo (`scripts/place_windows.py`): side, middle in metres from its first corner, sill above the ground, width, height, kind.
+   * Such a wall has these windows and no generated ones; one entry of width 0 is a wall seen without windows.
+   */
+  windows?: [side: number, at: number, sill: number, width: number, height: number, kind?: 'balcony' | 'loggia'][];
+  /** Frames of those windows; white if not given. */
+  frame?: 'brown' | 'dark';
+  /** Foot of those walls in a colour of its own, and how high it reaches. */
+  plinth?: [colour: string, height: number];
   /** Windows in the ground floor of the street front, counted in a street photo. */
   bays?: number;
   /** Colour of the foot of the wall, or of the whole ground floor of a taller building, seen in a street photo. */
