@@ -2,7 +2,7 @@
 title: "Maps of the other places"
 type: data
 summary: "How build_place.py and place_survey.py make the maps of all places but Gajary, and what in them is measured, estimated or guessed."
-updated: 2027-01-01
+updated: 2027-01-02
 tracks: [scripts/build_place.py, scripts/place_survey.py, scripts/place_parts.py, scripts/place_passages.py, scripts/vineyard_rows.py, scripts/places/*.json, public/data/kostoliste-map.json, public/data/jakubov-map.json, public/data/malacky-map.json, public/data/stupava-map.json, public/data/marianka-map.json, public/data/stare-mesto-map.json, public/data/petrzalka-map.json, public/data/koliba-map.json, public/data/nove-mesto-map.json, public/data/ruzinov-map.json, public/data/trnavka-map.json, public/data/raca-map.json, public/data/vajnory-map.json, public/data/vrakuna-map.json, public/data/podunajske-biskupice-map.json, public/data/devin-map.json, public/data/devinska-nova-ves-map.json]
 ---
 

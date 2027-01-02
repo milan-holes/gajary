@@ -2,13 +2,13 @@
 title: "Bratislava: Ružinov"
 type: place
 summary: "Ružinov south of Ružinovská with Nivy, the Miletičova market, the Dzurilla arena, Delfín, Prievoz and the harbour: what is measured, published or invented, and what is missing."
-updated: 2027-01-01
+updated: 2027-01-02
 tracks: [src/towns/ruzinov.ts, src/world/places/Ruzinov.ts, tests/unit/ruzinov.test.ts]
 ---
 
 # Bratislava: Ružinov
 
-The southern half of the [borough](../guides/bratislava.md); the northern one with the airport is on the map of [Trnávka](trnavka.md). Cut in two because of its size. The south-east with Vlčie hrdlo and the refinery Slovnaft is on neither. 7,626 buildings, 87 % with a height from the [lidar](../data/other-places.md). No picture from the street was looked at.
+The southern half of the [borough](../guides/bratislava.md); the northern one with the airport is on the map of [Trnávka](trnavka.md). Cut in two because of its size. The south-east with Vlčie hrdlo and the refinery Slovnaft is on neither. 7,626 buildings, 87 % with a height from the [lidar](../data/other-places.md). [35 pictures from the street](../sources/street-view.md#ružinov-and-nové-mesto-2027-01-02) were compared with the game on 2027-01-02.
 
 The name comes from Ružový ostrov, in German Rosenheim; Prievoz and Trnávka joined the city in 1946, most estates are of the 1950s and 1960s ([Wikipedia](https://sk.wikipedia.org/wiki/Bratislava_-_mestsk%C3%A1_%C4%8Das%C5%A5_Ru%C5%BEinov), [Ružinovské echo](https://www.ruzinovskeecho.sk/clanok/takyto-bol-ruzinov-strkovec-pred-50-rokmi)).
 

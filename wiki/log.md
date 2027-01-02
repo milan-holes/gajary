@@ -306,3 +306,7 @@ The user asked to start with the motorway bridges. Stateless rule: a bridge carr
 ## [2027-01-02] decision | City life: cars, shops, malls, helicopter
 
 Parked cars and shop fronts in the boroughs, seven shopping centres with car parks below, a helicopter at the airport. The escalators sloped the wrong way until a test rode them; kerb parking no longer touches any mapped pavement or cycle lane.
+
+## [2027-01-02] code | Ružinov and Nové Mesto compared with Street View
+
+74 pairs of pictures: blank ends of slabs, pale blocks with coloured balconies, windows above lower neighbours, a bare frame for the unfinished department store; 175 of 200 free pictures of January used.

@@ -8,7 +8,7 @@ tracks: [references/streetview/manifest.json, references/streetview/dense-manife
 
 # Source: Google Street View
 
-- [`scripts/streetview_check.py`](../../scripts/streetview_check.py) compares any place at no cost: `streets <id>` asks only the free Metadata API (coverage, dates, cameras beside our streets or inside our houses), `look` fetches one picture to look at and stops by itself at 200 a month. Free questions are asked again when the line breaks, a picture never is, so that the count stays true. First used on [Staré Mesto and Petržalka](#staré-mesto-and-petržalka-2027-01-01); Stupava, Marianka and the other boroughs are still to come.
+- [`scripts/streetview_check.py`](../../scripts/streetview_check.py) compares any place at no cost: `streets <id>` asks only the free Metadata API (coverage, dates, cameras beside our streets or inside our houses), `look` fetches one picture to look at and stops by itself at 200 a month. Free questions are asked again when the line breaks, a picture never is, so that the count stays true. First used on [Staré Mesto and Petržalka](#staré-mesto-and-petržalka-2027-01-01); then on [Ružinov and Nové Mesto](#ružinov-and-nové-mesto-2027-01-02); Stupava, Marianka and the other 13 boroughs are still to come.
 - `references/streetview/manifest.json`: 155 planned views, 16 of them stored in `frames/` (not in git, never shipped).
 - `references/streetview/dense-manifest.json`: 932 camera positions every 15 m with dates, no pictures. Good for checking street lines.
 
@@ -56,3 +56,12 @@ Still different: window sizes and spacing, shrubs, paving of driveways, wooden o
 - **Wrong in single places, now right:** main station (low hall with ribbons of windows), Leberfinger (one floor, red roof), Galéria Petržalka (blank grey wall on its back), Koreničova 5 (four floors; the survey says 5.45 m), roof of Blumentál (grey-green) and walls of St Martin's (white).
 - **Built on 2027-01-02:** [cars at the kerb and shop windows](../architecture/shopping-centres.md).
 - **Still different:** coloured bands and accents on insulated blocks, balconies that stick out, stone walls and hedges along hillside streets, tall spruces in gardens, glass noise barriers on the motorway, dormers of Leberfinger, the transept and rose window of Blumentál.
+
+## Ružinov and Nové Mesto (2027-01-02)
+
+- **Metadata sweep (free):** 1,771 panoramas on all 152 named streets of Ružinov and 1,476 on 116 of 117 of Nové Mesto (none on Laborecká), the newest of August 2026 and March 2025. Our streets lie right; only on Sv. Vincenta near (17931, 34977) does the camera stand 21.6 m off.
+- Two places where the camera stood in one of our houses: Ďatelinová near (17352, 35108) and (17393, 35103), where a path of the map data runs through a row of garages, and Odborárska 42 (15676, 31937). Not settled which of the two is out of place.
+- **Pictures: 74** (35 and 39 pairs with the same view in the game), looked at and deleted; **175 of the 200 of January are used**. What was seen stands with the number of each panorama under `looks` in `scripts/places/ruzinov.json` and `nove-mesto.json`.
+- **Wrong everywhere, now right** (rules in [Walls of towns](../architecture/world-building.md#walls-of-towns)): about eight of ten narrow ends of slabs are blank, often with one column of windows; blocks are white, grey or cream with balconies in one strong colour, where the game painted whole blocks pink and brown; walls of towers above a lower neighbour had no windows at all.
+- **Wrong in single places, now right:** the department store Ružinov on Tomášikova, a bare concrete frame never finished; the two brick-red offices of the ministry on Drieňová; Tri Veže and its neighbour with white bands; frames of Rosum, Discovery Residence, The Mill and Olivia Residence; dark glass of Slovenská sporiteľňa; Jarabinková 8, seven floors where the survey, older than the house, says 7.6 m.
+- **Still different:** round corners and curved roofs (Tri Veže, the pool Pasienky), balconies that stick out, blocks in two or three colours, open ground floors on posts, shops of one floor that the survey makes tall, walls of concrete panels round yards, mansard roofs, old plaster with narrow windows on Odbojárov.

@@ -8,7 +8,7 @@ tracks: [src/towns/nove-mesto.ts, src/world/places/NoveMesto.ts, src/world/place
 
 # Bratislava: Nové Mesto
 
-The flat half of the [borough](../guides/bratislava.md) of that name; the hills are on the map of [Koliba](koliba.md). Cut in two because of its size. 6,299 buildings, 88 % with a height from the [lidar](../data/other-places.md); ground from 131 to 154 m. No picture from the street was looked at.
+The flat half of the [borough](../guides/bratislava.md) of that name; the hills are on the map of [Koliba](koliba.md). Cut in two because of its size. 6,299 buildings, 88 % with a height from the [lidar](../data/other-places.md); ground from 131 to 154 m. [39 pictures from the street](../sources/street-view.md#ružinov-and-nové-mesto-2027-01-02) were compared with the game on 2027-01-02.
 
 | Place | Known | In the game |
 |---|---|---|

@@ -97,11 +97,14 @@ lanes one of each, field tracks only a barrier. They are invented. Roads that go
 
 ## Walls of towns
 
-Each kind of wall is one painted tile (`textures.ts`), one storey high: `glass` (curtain wall), `grid` (large panes in a frame), `bands` (ribbons of windows) and `loggia` (three bays, the middle one a loggia) came after [comparing Bratislava with Street View](../sources/street-view.md#staré-mesto-and-petržalka-2027-01-01). Loggias are painted, they do not stick out.
+Each kind of wall is one painted tile (`textures.ts`), one storey high: `glass` (curtain wall), `grid` (large panes in a frame), `bands` (ribbons of windows) `loggia` (three bays, the middle one a loggia) and `frame` (bare concrete of a building never finished) came after [comparing Bratislava with Street View](../sources/street-view.md#staré-mesto-and-petržalka-2027-01-01). Loggias are painted, they do not stick out.
 
 - `facade` in the map data wins: observed in a picture, or glass where OpenStreetMap says so. Offices of 45 m and more without either are glass too (**estimated**: almost all of those looked at are).
 - Flats without it follow their floors: five or more low ones make a prefabricated block with loggias and plain windows at its narrow ends; floors over 3.8 m make an old town house with narrow windows. Both are **estimated** rules.
 - `storeys` comes from a picture, from OpenStreetMap, or from the usual height of a floor of that kind in the same borough (flats: 3.97 m in Staré Mesto, attic included, 3.26 m in Petržalka). All of it is worked out by `scripts/place_looks.py`, last step but one of `build_place.py map`.
+- `ends` is the direction of a long slab: its two narrow walls are blank, offices keep one column of windows there. `accent` is the colour of its balconies, a number in `ACCENTS`; the wall carries it in whole steps of 512 in the texture coordinate, which a repeating picture does not see, so that it costs no further draw call.
+- Where the config says `"blocks": true` (Ružinov and Nové Mesto), `blocks()` in `place_looks.py` takes houses that touch and are as tall as one block with one plaster, one accent and one direction. That blocks look like that is observed; which one has which colour, and which one in five keeps windows at its ends, is a **guess** unless a part of it was seen. The other boroughs still have the old rule.
+- A wall above a lower neighbour has windows from the next whole floor on, everywhere.
 - Wall colours called "green" or "navy" in OpenStreetMap become pale plaster; colours seen in pictures are set paler than they look there, because light and texture darken them in the game.
 
 ## Floors of a house
