@@ -212,7 +212,9 @@
     { "type": "feat", "sk": "Vojdi do Eurovey, Stanice Nivy, Auparku, Galérie Petržalka, VIVO!, Bory Mallu a Avionu: dve poschodia obchodov, eskalátory, potraviny a jedlo.", "en": "Go inside Eurovea, Nivy Station, Aupark, Galéria Petržalka, VIVO!, Bory Mall and Avion: two floors of shops, escalators, groceries and food." },
     { "type": "feat", "sk": "Pod nákupnými centrami sú podzemné garáže: zíď rampou autom alebo výťahom.", "en": "There are underground car parks below the shopping centres: take the ramp by car, or the lift." },
     { "type": "feat", "sk": "Na letisku sa dá ukradnúť vrtuľník a letieť s ním aj do susednej časti Bratislavy.", "en": "You can steal a helicopter at the airport, and fly it on into the next part of Bratislava." },
-    { "type": "fix", "sk": "Okná vedľa brán a dverí už nie sú roztiahnuté.", "en": "Windows beside gates and doors are no longer stretched." }
+    { "type": "fix", "sk": "Okná vedľa brán a dverí už nie sú roztiahnuté.", "en": "Windows beside gates and doors are no longer stretched." },
+    { "type": "fix", "sk": "Ružinov a Nové Mesto sú podľa skutočnosti: svetlé paneláky s farebnými balkónmi, slepé štíty a nedostavaný obchodný dom.", "en": "Ružinov and Nové Mesto follow reality: pale blocks with coloured balconies, blank end walls and the department store never finished." },
+    { "type": "fix", "sk": "Veže majú okná aj nad nižším susedom.", "en": "Towers have windows above a lower neighbour too." }
   ],
   "releases": [
     {

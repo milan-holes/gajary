@@ -71,6 +71,7 @@ export interface RegionStreamerHost {
   buildingMats: SharedBuildingMaterials;
   fenceMats: FenceMaterials;
   occupied: (x: number, z: number, self: BuildingData) => boolean;
+  besideAt: (x: number, z: number, self: BuildingData) => number;
   fenced: (x: number, z: number) => boolean;
   roomAt: (x: number, z: number) => number;
   isFree: (x: number, z: number, r: number) => boolean;
@@ -250,7 +251,8 @@ export class RegionStreamer {
           item.modelled,
           this.host.fenced,
           item.ownRoof,
-          this.host.roomAt
+          this.host.roomAt,
+          (x, z) => this.host.besideAt(x, z, item.b)
         );
         if (slope) standLevel(item.shown, slope, all, had, buckets.plain);
       }

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { ColliderBox, GajaryMapData, PoiData, RoadData, AreaData } from '../types';
+import { ACCENTS, ACCENT_STEP } from '../textures';
 import type { TextureBundle, WallStyle } from '../textures';
 import type { Feast } from '../gameplay/Calendar';
 import { LAND, Land, levelsOf, slopeOf } from './Land';
@@ -364,6 +365,7 @@ export class GajaryWorld {
         buildingMats: this.buildingMats,
         fenceMats: plannedFences.mats,
         occupied: (x, z, self) => { const o = this.index.buildingAt(x, z); return o !== null && o !== self; },
+        besideAt: (x, z, self) => { const o = this.index.buildingAt(x, z); return o !== null && o !== self ? o.h : 0; },
         fenced: (x, z) => this.index.fenceNear(x, z, 0.35),
         roomAt: this.roomHeadroom,
         isFree,
@@ -1077,7 +1079,7 @@ export class GajaryWorld {
     const mat = (map: THREE.Texture | null) =>
       new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide });
     const sharedMats: SharedBuildingMaterials = {
-      walls: Object.fromEntries(Object.entries(t.walls).map(([k, w]) => [k, this.litWall(w)])) as SharedBuildingMaterials['walls'],
+      walls: Object.fromEntries(Object.entries(t.walls).map(([k, w]) => [k, this.litWall(w, k === 'loggia')])) as SharedBuildingMaterials['walls'],
       plain: mat(t.wallPlain),
       roof: mat(t.roofTiles),
       flatRoof: mat(t.roofFelt),
@@ -1195,7 +1197,7 @@ export class GajaryWorld {
   }
 
   /** Wall whose windows light up after dark, each on its own: every bay has a different integer U. */
-  private litWall(tex: { map: THREE.Texture; glow: THREE.Texture }): THREE.MeshLambertMaterial {
+  private litWall(tex: { map: THREE.Texture; glow: THREE.Texture }, accents = false): THREE.MeshLambertMaterial {
     const mat = new THREE.MeshLambertMaterial({ map: tex.map, vertexColors: true, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: tex.glow });
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, LAND);
@@ -1208,8 +1210,20 @@ export class GajaryWorld {
           float bay = fract(sin(floor(vEmissiveMapUv.x) * 12.9898) * 43758.5453);
           totalEmissiveRadiance *= windowGlow * step(0.62, bay) * (0.45 + 0.75 * fract(bay * 17.0));`
         );
+      if (!accents) return;
+      // Balconies in the colour of their block: where the parapet is in the picture, see `loggia` in textures.ts
+      sh.uniforms.accents = { value: ACCENTS.map((c) => new THREE.Color(c)) };
+      sh.fragmentShader = sh.fragmentShader
+        .replace('void main() {', `uniform vec3 accents[${ACCENTS.length}];\nvoid main() {`)
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+          int accent = int(floor(vMapUv.x / ${ACCENT_STEP}.0 + 0.0001));
+          vec2 bayAt = vec2(fract(vMapUv.x) * 768.0, fract(1.0 - vMapUv.y) * 256.0);
+          if (accent > 0 && bayAt.x > 264.0 && bayAt.x < 492.0 && bayAt.y > 142.0 && bayAt.y < 246.0) diffuseColor.rgb = accents[accent] * sampledDiffuseColor.g * 1.5;`
+        );
     };
-    mat.customProgramCacheKey = () => 'lit-wall';
+    mat.customProgramCacheKey = () => (accents ? 'lit-wall-accents' : 'lit-wall');
     return mat;
   }
 

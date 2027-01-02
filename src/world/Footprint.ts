@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { BuildingData, GajaryMapData, RoadData } from '../types';
 import type { WallStyle } from '../textures';
+import { ACCENT_STEP } from '../textures';
 import { PANES, frontTop } from './Shopfronts';
 
 type Pt = [number, number];
@@ -511,12 +512,12 @@ export function floorPlan(b: Pick<BuildingData, 'h' | 'kind' | 'storeys' | 'faca
 const WINDOW_AT: Record<WallStyle, [number, number]> = {
   doubleWhite: [0.37, 0.379], doubleBrown: [0.34, 0.371], wideWhite: [0.62, 0.371], wideBrown: [0.59, 0.379],
   raisedWhite: [0.58, 0.473], raisedBrown: [0.58, 0.473], civic: [0.4, 0.4],
-  glass: [0.96, 0.24], grid: [0.72, 0.16], bands: [0.97, 0.38], loggia: [0.55, 0.33], shop: [0.93, 0.1],
+  glass: [0.96, 0.24], grid: [0.72, 0.16], bands: [0.97, 0.38], loggia: [0.55, 0.33], frame: [0.9, 0.1], shop: [0.93, 0.1],
 };
 /** Bays one picture of a wall is wide. */
 const WIDE_TILE: Partial<Record<WallStyle, number>> = { loggia: 3 };
 /** Pictures without a plinth in their foot. */
-const TOWN_WALLS: ReadonlySet<WallStyle> = new Set<WallStyle>(['glass', 'grid', 'bands', 'loggia']);
+const TOWN_WALLS: ReadonlySet<WallStyle> = new Set<WallStyle>(['glass', 'grid', 'bands', 'loggia', 'frame']);
 /** An empty mesh for every kind of wall. */
 export const wallBuckets = (): Record<WallStyle, MeshBucket> => Object.fromEntries(Object.keys(WINDOW_AT).map((k) => [k, new MeshBucket()])) as Record<WallStyle, MeshBucket>;
 
@@ -673,7 +674,9 @@ export function addBuilding(
   /** Its roof is drawn elsewhere (Fuco.ts). */
   ownRoof = false,
   /** How high a room at this point reaches (places/Rooms.ts): the wall between two buildings begins above it. 0: none. */
-  roomAt: (x: number, z: number) => number = () => 0
+  roomAt: (x: number, z: number) => number = () => 0,
+  /** Height of the other building at a point, 0 where there is none. */
+  besideAt: (x: number, z: number) => number = () => 0
 ): void {
   const pts = b.pts;
   let signed = 0;
@@ -693,7 +696,7 @@ export function addBuilding(
   const hasWindows = (!ownFront || modelled !== null) && b.kind !== 'shed' && b.kind !== 'bastion' && b.kind !== 'industrial';
   const { storeys, foot: sill, tile, head } = floorPlan(b);
   const style = wallStyle(b);
-  let door = ownFront || b.door === 0 || b.blank === 'all' || b.kind === 'shed' || b.kind === 'industrial' || b.kind === 'bastion';
+  let door = ownFront || b.door === 0 || b.blank === 'all' || b.facade === 'frame' || b.kind === 'shed' || b.kind === 'industrial' || b.kind === 'bastion';
   /** Wall of the map data a piece belongs to. */
   const sourceOf = (i: number): number => (signed > 0 ? (2 * pts.length - 2 - pieces[i].side) % pts.length : pieces[i].side);
   const sideOf = (i: number): WallSide => wallSide(b, sourceOf(i));
@@ -706,7 +709,9 @@ export function addBuilding(
   const pathDoor = !door && b.ways?.some((w) => w[3] === 'door');
   const free = ring.map(([x1, z1], i) => {
     const [x2, z2] = ring[(i + 1) % ring.length], l = Math.hypot(x2 - x1, z2 - z1) || 1;
-    return !occupied((x1 + x2) / 2 - ((z2 - z1) / l) * 0.45, (z1 + z2) / 2 + ((x2 - x1) / l) * 0.45);
+    const clear = (t: number) => !occupied(x1 + (x2 - x1) * t - ((z2 - z1) / l) * 0.45, z1 + (z2 - z1) * t + ((x2 - x1) / l) * 0.45);
+    // A stairwell or a shaft before the middle of a long wall does not hide the wall
+    return clear(0.5) || (b.kind !== 'house' && l > 9 && clear(0.2) && clear(0.8));
   });
   // The pictures show the way in through the yard: gate, then a door in the long side. A door on the street stays for houses without a yard wall.
   let yardDoor = -1;
@@ -768,8 +773,9 @@ export function addBuilding(
     if (noWalls) continue;
     const wall = gableTone(b, nx, nz) ?? plaster;
     const party = !free[i], side = sideOf(i);
+    const end = b.ends !== undefined && len > 2.2 && Math.abs(nx * Math.cos(b.ends) + nz * Math.sin(b.ends)) > 0.94;
     const open = hasWindows && !party && len > 2.2 && !(b.blank === 'all' || (b.blank && !facing)) && (b.kind !== 'house' && !ownFront || side !== 'cold' || (!b.front && facing))
-      && !(modelled && nx * modelled[0] + nz * modelled[1] > 0.5);
+      && !(modelled && nx * modelled[0] + nz * modelled[1] > 0.5) && !end;
     const quad = (y0: number, y1: number, bucket: MeshBucket, u: number, v0: number, u0 = 0, colour = wall) =>
       bucket.quad([x1, y0, z1], [x2, y0, z2], [x2, y1, z2], [x1, y1, z1], u, v0, 1, colour, u0);
     if (party) {
@@ -843,7 +849,7 @@ export function addBuilding(
       let low: [number, number][] = Array.from({ length: bays }, (_, k) => [((k + 0.5) / bays - 0.5) * len, part * glazed]);
       for (let s = 0; s < storeys; s++) {
         const [y0, y1, v0, colour] = [sill + tile * s, sill + tile * (s + 1), town ? 0 : s || raised ? 0.14 : 0, s ? wall : foot];
-        const u0 = (b.id * 7 + i * 31 + s * 57) % 400;
+        const u0 = ((b.id * 7 + i * 31 + s * 57) % 400) + (skin === 'loggia' ? (b.accent ?? 0) * ACCENT_STEP : 0);
         if (!s && closed.length) {
           // Windows only in what the gates and doors leave of the wall
           low = [];
@@ -907,10 +913,21 @@ export function addBuilding(
         out.fronts?.push({ id: b.id, x: mx, z: mz, nx, nz, len, h: b.h, bays, window: part * glazed, low, gates: ways.filter((w) => w.kind !== 'door').map((w): [number, number] => [w.at - w.w / 2 - len / 2, w.at + w.w / 2 - len / 2]), sill: sill + (tile * (v - v0)) / (1 - v0), door: doorAt, doorY, upper, toRoad });
       }
     } else {
-      quad(0, b.h, out.plain, len / WINDOW_BAY, 0);
+      // A tower looks out over its lower neighbour
+      const beside = party && hasWindows && b.kind !== 'house' && !b.blank && !end && len > 2.2 && storeys > 1
+        ? Math.max(...[0.1, 0.3, 0.5, 0.7, 0.9].map((t) => besideAt(x1 + (x2 - x1) * t + nx * 0.45, z1 + (z2 - z1) * t + nz * 0.45))) : 0;
+      const over = beside > 0 ? Math.ceil((beside + 0.4) / tile) : storeys;
+      if (over < storeys) {
+        const few = Math.max(1, Math.round(len / WINDOW_BAY)), skin = style === 'loggia' && few < 5 ? 'wideWhite' : style, wide = WIDE_TILE[skin] ?? 1, town = TOWN_WALLS.has(skin);
+        const u0 = ((b.id * 7 + i * 31) % 400) + (skin === 'loggia' ? (b.accent ?? 0) * ACCENT_STEP : 0);
+        quad(0, tile * over, out.plain, len / WINDOW_BAY, 0);
+        for (let s = over; s < storeys; s++) quad(tile * s, tile * (s + 1), out.walls[skin], Math.max(1, Math.round(few / wide)), town ? 0 : 0.14, u0);
+      } else quad(0, b.h, out.plain, len / WINDOW_BAY, 0);
       if (report) out.fronts?.push({ id: b.id, x: mx, z: mz, nx, nz, len, h: b.h, bays: 0, window: 0, sill: 0, low: [], gates: [], door: null, doorY: 0, upper: [], toRoad });
       const at = (l: number, y: number, o: number) => [mx + ((x2 - x1) / len) * l + nx * o, y, mz + ((z2 - z1) / len) * l + nz * o];
       const panel = (l0: number, l1: number, y0: number, y1: number, o: number, colour: THREE.Color) => out.dark.quad(at(l0, y0, o), at(l1, y0, o), at(l1, y1, o), at(l0, y1, o), 1, 0, 1, colour);
+      // One row of windows lights the corridor of an office at its end
+      if (end && !party && b.kind !== 'apartments' && len > 7) for (let s = 1; s < storeys; s++) panel(-0.6, 0.6, tile * s + 0.9, tile * s + Math.min(tile - 0.4, 2.5), 0.03, GLASS);
       // Sheds and halls: plank door and a small window towards the yard, a band of windows in halls. Which wall has them is a guess.
       const gate = ways.some((w) => w.kind !== 'door'), measured = b.seen?.includes(sourceOf(i));
       const garage = b.kind === 'shed' && !gate && !measured && facing && !party && toRoad < 14 && len > 2.6 && len < 8 && b.h > 2;

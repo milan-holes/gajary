@@ -70,7 +70,11 @@ export interface BuildingData {
   wings?: number[][];
   /** Observed roof rise/run ratio, before the roof-type adjustment. */
   roofSlope?: number;
-  facade?: 'raisedWhite' | 'raisedBrown' | 'wideWhite' | 'wideBrown' | 'glass' | 'grid' | 'bands' | 'loggia';
+  facade?: 'raisedWhite' | 'raisedBrown' | 'wideWhite' | 'wideBrown' | 'glass' | 'grid' | 'bands' | 'loggia' | 'frame';
+  /** Colour of the balconies of a block, a number in `ACCENTS` (textures.ts): seen in a picture, or a guess. */
+  accent?: number;
+  /** Which way a long slab runs, as an angle from +X to +Z: its two ends are walls without windows. */
+  ends?: number;
   /** A roof window in its own little gable on the street side, seen in Street View. */
   dormer?: 1;
   /** 0 = a street photo shows no door on the street side, 1 = it shows one. Without it the door is on the yard side, unless the house has none. */

@@ -222,6 +222,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Canals and streams in the boroughs by the Danube are no longer buried under grass.
 - Water in canals and on the wild water lies right on the ground where it slopes.
 - Windows beside gates and doors are no longer stretched.
+- Ružinov and Nové Mesto follow reality: pale blocks with coloured balconies, blank end walls and the department store never finished.
+- Towers have windows above a lower neighbour too.
 
 ## 1.1.0 (2026-12-25)
 

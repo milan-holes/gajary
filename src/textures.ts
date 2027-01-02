@@ -20,7 +20,11 @@ function toTexture(c: HTMLCanvasElement, repeatX = 1, repeatY = 1, srgb = true):
 
 export type WallStyle = 'doubleWhite' | 'doubleBrown' | 'wideWhite' | 'wideBrown' | 'raisedWhite' | 'raisedBrown' | 'civic' | 'shop' | TownWall;
 /** Walls of towns: curtain walls, large panes in a frame, ribbons of windows, and prefabricated blocks with a loggia in every third bay. */
-export type TownWall = 'glass' | 'grid' | 'bands' | 'loggia';
+export type TownWall = 'glass' | 'grid' | 'bands' | 'loggia' | 'frame';
+/** Colours of balconies seen in Bratislava, paler than in the pictures: brick, orange, yellow, green, blue, rose, grey. Number 0 is none; scripts/place_looks.py counts the same way. */
+export const ACCENTS = [0xffffff, 0xbd8272, 0xe2b48e, 0xe8d59c, 0xb4c7a5, 0xa9c0d4, 0xcf9a9c, 0x8f9499];
+/** A wall of loggias keeps the number of its colour in whole steps of this in its texture coordinate, which the repeating picture does not see. */
+export const ACCENT_STEP = 512;
 
 export interface TextureBundle {
   asphaltSide: THREE.CanvasTexture;
@@ -371,6 +375,18 @@ export function createTextureBundle(): TextureBundle {
       pane(132, 36, 82, 178);
       ctx.fillStyle = 'rgba(0,0,0,0.16)';
       ctx.fillRect(0, 250, 256, 6);
+    }),
+    // A building never finished: floors and posts of bare concrete, and nothing behind them
+    frame: townWall(1, (ctx) => {
+      ctx.fillStyle = '#6b6964';
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.fillRect(0, 26, 256, 70);
+      ctx.fillStyle = '#b5b1a8';
+      ctx.fillRect(0, 0, 256, 26);
+      ctx.fillRect(0, 0, 32, 256);
+      ctx.fillStyle = 'rgba(60,52,44,0.3)';
+      for (const [x, y, w, h] of [[40, 4, 9, 22], [150, 8, 14, 18], [8, 60, 8, 130], [205, 2, 6, 24]]) ctx.fillRect(x, y, w, h);
     }),
     bands: townWall(1, (ctx, g, pane) => {
       ctx.fillStyle = 'rgba(30,30,32,0.55)';
