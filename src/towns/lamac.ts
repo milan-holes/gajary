@@ -1,6 +1,6 @@
 import { LAMAC } from '../world/places/Lamac';
 import { church } from '../world/landmarks/Churches';
-import { rosalia } from '../world/landmarks/Lamac';
+import { holySpirit, rink, rosalia, stageTower } from '../world/landmarks/Lamac';
 import { VILLAGE } from './common';
 import type { Town, TravelPlace } from './Town';
 
@@ -54,8 +54,12 @@ export const lamac: Town = {
   zones: [],
   places: LAMAC,
   landmarks: {
-    // Axis, tower of 29.8 m in the south-west corner and ridge of 23.3 m from the lidar; eaves, cap and windows are estimated
-    61818039: church({ front: [9350.6, 30546.6], altar: [9358.9, 30522.2], half: 5.6, eave: 12.6, ridge: 22.8, low: 6.6, tower: { at: [9343.2, 30545.2], half: 2.8, height: 22.6, cap: 'spire', capHeight: 7, colour: 0x7a4a3a }, plaster: 0xefe3c2, trim: 0xfffaf0, roof: 0x8f4a36 }),
+    // Axis and ridge of 23.3 m from the lidar. Tower of 29.8 m beside the door at the north end, towards the street: Street View of April 2025 and the floors in Overture Maps
+    // agree on it. Eaves, cap and windows are estimated
+    61818039: church({ front: [9358.9, 30522.2], altar: [9350.6, 30546.6], half: 5.6, eave: 12.6, ridge: 22.8, low: 6.6, tower: { at: [9351.6, 30523.4], half: 2.5, height: 20.6, cap: 'spire', capHeight: 9, colour: 0x66717a }, plaster: 0xefe3c2, trim: 0xfffaf0, roof: 0x8f4a36 }),
+    149465137: holySpirit,
+    25055971: rink,
+    8000003988: stageTower,
     25340244: rosalia,
     // Broad nave, tower of 29.5 m before its east end
     34371782: church({ front: [7451, 31383.6], altar: [7427.6, 31386.9], half: 7.4, eave: 11, ridge: 21.4, low: 9.4, tower: { at: [7452.9, 31383.4], half: 2.9, height: 20.5, cap: 'onion', capHeight: 7.6, colour: 0x86b8a4 }, plaster: 0xf2dfa6, trim: 0xfffaf0, roof: 0x9a4a34 }),
