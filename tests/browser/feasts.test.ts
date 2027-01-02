@@ -874,11 +874,12 @@ describe('customs, rides and what else is new', () => {
       window.pass(2);
       Object.assign(s, at(2.2));
       window.pass(0.5);
-      const waits = Math.abs(taxi.speed) < 0.6, hour = g.dayNight.hour;
+      // Without a price, or with the police about, the same key steals the taxi: say which, should it ever happen
+      const waits = Math.abs(taxi.speed) < 0.6, hour = g.dayNight.hour, wanted = g.wantedLevel, far = g.navigator.left > 60;
       g.command('KeyF');
       window.pass(2.5);
-      return { many: taxis.length, idle, waits, paid: g.cash <= 97 && g.cash > 80, later: g.dayNight.hour > hour + 0.3, near: Math.hypot(s.x - house.x, s.z - house.z) < 45, goal: g.navigator.goal, foot: g.activeVehicle === null, taxi: taxi.isPlayer };
+      return { many: taxis.length, idle, wanted, far, waits, paid: g.cash <= 97 && g.cash > 80, later: g.dayNight.hour > hour + 0.3, near: Math.hypot(s.x - house.x, s.z - house.z) < 45, goal: g.navigator.goal, foot: g.activeVehicle === null, taxi: taxi.isPlayer };
     });
-    expect(r).toEqual({ many: 2, idle: null, waits: true, paid: true, later: true, near: true, goal: null, foot: true, taxi: false });
+    expect(r).toEqual({ many: 2, idle: null, wanted: 0, far: true, waits: true, paid: true, later: true, near: true, goal: null, foot: true, taxi: false });
   });
 });

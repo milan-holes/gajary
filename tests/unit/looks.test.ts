@@ -84,3 +84,28 @@ describe('blocks of Bratislava', () => {
     expect(used(block({ kind: 'commercial', facade: 'frame' }))).toEqual(['frame']);
   });
 });
+
+describe('heights the survey took from a chimney or an aerial', () => {
+  const at = (id: string, n: number) => map(id).buildings.find((b) => b.id === n)!;
+  it('houses seen with two floors have two, and no more wall than that', () => {
+    for (const [id, n] of [['kostoliste', 315374331], ['kostoliste', 152781029], ['jakubov', 71729157], ['gajary', 69872249], ['raca', 481209953]] as const) {
+      const b = at(id, n);
+      expect(b.h, `${id} ${n}`).toBeLessThan(7.5);
+      expect(floorPlan(b).storeys, `${id} ${n}`).toBe(2);
+    }
+  });
+  it('no small house of the villages stands over 8.2 m alone under a flat roof', () => {
+    for (const id of ['kostoliste', 'jakubov']) {
+      const B = map(id).buildings, wrong = B.filter((b) => b.heightSource === 'lidar' && b.roof === 'flat' && !b.name && (b.kind === 'house' || b.kind === 'apartments') && b.h > 8.2 && b.area >= 60 && b.area < 230
+        && !B.some((o) => o !== b && o.area > 60 && o.h > b.h - 2.5 && o.pts.some((p) => b.pts.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 14))));
+      expect(wrong.map((b) => b.id)).toEqual([]);
+    }
+  });
+  it('Pivovar 56 is a low house under a wide gable, and no wall in Karlova Ves is 98 m high', () => {
+    expect(at('gajary', 69872334)).toMatchObject({ roof: 'gable', h: 3.2, storeys: 1 });
+    expect(Math.max(...map('karlova-ves').buildings.map((b) => b.h))).toBeLessThan(75);
+  });
+  it('the fences of Gajary checked in Street View are still there', () => {
+    expect(map('gajary').plotFences.filter((f) => f.front && f.kind).length).toBeGreaterThanOrEqual(24);
+  });
+});

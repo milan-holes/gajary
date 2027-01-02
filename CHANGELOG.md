@@ -224,6 +224,8 @@ Generated from `changelog.json` by `npm run release`. Do not edit by hand.
 - Windows beside gates and doors are no longer stretched.
 - Ružinov and Nové Mesto follow reality: pale blocks with coloured balconies, blank end walls and the department store never finished.
 - Towers have windows above a lower neighbour too.
+- Houses with flat roofs in Gajary, Kostolište, Jakubov and Malacky are no longer a floor or two taller than in reality.
+- Blocks of flats in Malacky, Trnávka, Rača and Karlova Ves have pale walls, coloured balconies and blank ends as in reality.
 
 ## 1.1.0 (2026-12-25)
 

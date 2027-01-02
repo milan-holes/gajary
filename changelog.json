@@ -214,7 +214,9 @@
     { "type": "feat", "sk": "Na letisku sa dá ukradnúť vrtuľník a letieť s ním aj do susednej časti Bratislavy.", "en": "You can steal a helicopter at the airport, and fly it on into the next part of Bratislava." },
     { "type": "fix", "sk": "Okná vedľa brán a dverí už nie sú roztiahnuté.", "en": "Windows beside gates and doors are no longer stretched." },
     { "type": "fix", "sk": "Ružinov a Nové Mesto sú podľa skutočnosti: svetlé paneláky s farebnými balkónmi, slepé štíty a nedostavaný obchodný dom.", "en": "Ružinov and Nové Mesto follow reality: pale blocks with coloured balconies, blank end walls and the department store never finished." },
-    { "type": "fix", "sk": "Veže majú okná aj nad nižším susedom.", "en": "Towers have windows above a lower neighbour too." }
+    { "type": "fix", "sk": "Veže majú okná aj nad nižším susedom.", "en": "Towers have windows above a lower neighbour too." },
+    { "type": "fix", "sk": "Domy s plochou strechou v Gajaroch, Kostolišti, Jakubove a Malackách už nie sú o poschodie či dve vyššie než v skutočnosti.", "en": "Houses with flat roofs in Gajary, Kostolište, Jakubov and Malacky are no longer a floor or two taller than in reality." },
+    { "type": "fix", "sk": "Paneláky v Malackách, Trnávke, Rači a Karlovej Vsi majú svetlé steny, farebné balkóny a slepé štíty ako naozaj.", "en": "Blocks of flats in Malacky, Trnávka, Rača and Karlova Ves have pale walls, coloured balconies and blank ends as in reality." }
   ],
   "releases": [
     {
