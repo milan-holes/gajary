@@ -697,6 +697,17 @@ def build(ident, conf, bare=False):
         while b["id"] in used:
             b["id"] += 30 * 10**13
         used.add(b["id"])
+    # Rows of garages are single houses with a number of their own in OpenStreetMap: small, flat, no street in the address, wall to wall with two others (seen in Agátová)
+    small = [b for b in buildings if b["kind"] in ("house", "shed") and 12 < b["area"] < 46 and b["h"] < 4.6 and b["roof"] == "flat" and not b["street"]]
+    if small and conf.get("garages"):
+        row = STRtree([Polygon(b["pts"]).buffer(0.3) for b in small])
+        beside = [set(row.query(g, predicate="intersects")) for g in row.geometries]
+        rows = {i for i, n in enumerate(beside) if len(n) > 2}
+        # The last one of a row has a neighbour on one side only
+        lined = [b for i, b in enumerate(small) if b["kind"] == "house" and (i in rows or beside[i] & (rows - {i}))]
+        for b in lined:
+            b["kind"] = "shed"
+        print(f"  {len(lined)} garages in rows")
     # Remove unverified ML footprints and tiny lidar street-glitches blocking named drivable roads (after IDs are fixed)
     named_dr = [(r, LineString(r["pts"]), LineString(r["pts"]).buffer(r["width"] / 2 - 0.3)) for r in roads if r["drivable"] and r["name"] and len(r["pts"]) > 1]
     keep_ids = set(conf.get("keep", []))
@@ -806,6 +817,14 @@ def build(ident, conf, bare=False):
     # Bare rock, where the picture takes scrub and shadows for trees
     bald = conf.get("noTrees", [])
     trees = [t for t in air["trees"] if not any(math.hypot(t[0] - x, t[1] - z) < r for x, z, r in bald)]
+    # Seen in Street View and missing in the aerial photo: x, z, half the width of the crown
+    trees += [t for t in conf.get("plant", []) if all(math.dist(t[:2], o[:2]) > 2.5 for o in trees)]
+    # Fences and walls of OpenStreetMap that look otherwise and stand in `fences` instead: every line within a metre of such a point
+    for x, z in conf.get("noFences", []):
+        barriers = [b for b in barriers if LineString(b["pts"]).distance(Point(x, z)) > 1]
+    # Brooks in a pipe under the streets: inside these circles, and wherever the line leads through houses
+    pipes = shapely.unary_union([Point(x, z).buffer(r) for x, z, r in conf.get("piped", [])] + [g.buffer(3) for g in houses.geometries])
+    data["waterways"] = [{**w, "pts": ring(p.coords, 1)} for w in data["waterways"] for p in parts(LineString(w["pts"]).difference(pipes), "LineString") if p.length > 4]
     # Railings of a bridge that has a model of its own
     for i in conf.get("noBarriers", []):
         deck = LineString(next(r["pts"] for r in roads if r["id"] == i)).buffer(4)
@@ -877,6 +896,10 @@ def build(ident, conf, bare=False):
     print(ident, {k: len(v) for k, v in out.items() if k != "meta"}, dict(Counter(b["kind"] for b in buildings)))
     # Last of all the second level: bridges, and the ramps that lead up to them
     if not bare and os.path.exists(at(ident, "_materials")):
+        if conf.get("newFlat"):
+            place_looks.new_houses(out["buildings"], conf.get("looks", {}))
+        if conf.get("tiled"):
+            place_looks.tiled(out["buildings"], conf.get("looks", {}))
         if conf.get("masts"):
             place_looks.lower_masts(out["buildings"], *conf["masts"])
         place_looks.apply(out["buildings"], {b["id"]: b["floors"] for b in data["buildings"] if b.get("floors")}, conf.get("looks", {}), load(at(ident, "_materials")), conf.get("blocks", False), conf.get("modern", False))

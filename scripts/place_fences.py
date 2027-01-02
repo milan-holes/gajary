@@ -4,6 +4,7 @@ In scripts/places/<id>.json, all points in metres of the map (`streetview_views.
 
     "fences": {
       "open":   ["Street"],                          houses there stand behind open ground: no fence along the pavement
+      "streets": {"Street": {"kind": "railing"}},   what stands before the houses of a street where all seen there look alike; `seen` goes before it
       "remove": [[x, z, r]],                         nothing stands within r metres
       "seen":   [[x, z, {"kind": "railing"}]],       the line nearest to the point, within 6 m. Also h, wallColor, colour (bars, gate), gate (metres along the
                                                      line, or null for none), gateW, door (the same, or false), doorColor; see PlotFenceData in src/types.ts
@@ -28,7 +29,8 @@ TALL = {"railing": 1.5, "wood": 1.5, "masonry": 1.6, "mesh": 1.5, "picket": 1.4,
 def apply(fences, seen):
     from shapely.geometry import LineString, Point
     from shapely.strtree import STRtree
-    count, lost = {"open": 0, "removed": 0, "seen": 0, "added": 0}, []
+    count, lost = {"open": 0, "removed": 0, "streets": 0, "seen": 0, "added": 0}, []
+    alike = seen.get("streets", {})
     bare, spots = set(seen.get("open", [])), [Point(x, z).buffer(r) for x, z, r in seen.get("remove", [])]
     out = []
     for f in fences:
@@ -42,6 +44,10 @@ def apply(fences, seen):
         assert f.get("kind") in KINDS, f
         out.append(dict(f))
         count["added"] += 1
+    for f in out:
+        if f.get("front") and "kind" not in f and f.get("s") in alike:
+            f.update(alike[f["s"]])
+            count["streets"] += 1
     lines = [LineString(f["pts"]) for f in out]
     tree = STRtree(lines)
     for x, z, look in seen.get("seen", []):

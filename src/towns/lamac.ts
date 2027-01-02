@@ -1,6 +1,6 @@
 import { LAMAC } from '../world/places/Lamac';
 import { church } from '../world/landmarks/Churches';
-import { holySpirit, rink, rosalia, stageTower } from '../world/landmarks/Lamac';
+import { cultureHouse, holySpirit, hungCorner, margaret, rink, rinkFront, rosalia, stageBack, stageTower } from '../world/landmarks/Lamac';
 import { VILLAGE } from './common';
 import type { Town, TravelPlace } from './Town';
 
@@ -51,15 +51,22 @@ export const lamac: Town = {
       { to: 'Bratislava hl. st.', town: 'stare-mesto', km: 8, platform: [9371, 31396], via: [[6940, 29284], [9133, 31023], [9717, 31661], [10960, 32501]] },
     ],
   },
+  // The ice rink stands on one floor with the pub before it
+  levels: [{ x: 9332, z: 32052, r: 46, soft: 24 }],
   zones: [],
   places: LAMAC,
   landmarks: {
-    // Axis and ridge of 23.3 m from the lidar. Tower of 29.8 m beside the door at the north end, towards the street: Street View of April 2025 and the floors in Overture Maps
-    // agree on it. Eaves, cap and windows are estimated
-    61818039: church({ front: [9358.9, 30522.2], altar: [9350.6, 30546.6], half: 5.6, eave: 12.6, ridge: 22.8, low: 6.6, tower: { at: [9351.6, 30523.4], half: 2.5, height: 20.6, cap: 'spire', capHeight: 9, colour: 0x66717a }, plaster: 0xefe3c2, trim: 0xfffaf0, roof: 0x8f4a36 }),
+    61818039: margaret,
     149465137: holySpirit,
     25055971: rink,
+    8000004719: rinkFront,
+    8000004722: rinkFront,
+    // Culture house of Dúbravka: its wings, the piece in the middle of the west front, and three parts of the stage
+    30970165: cultureHouse,
+    8000003985: cultureHouse,
+    8000003984: hungCorner,
     8000003988: stageTower,
+    8000003990: stageBack,
     25340244: rosalia,
     // Broad nave, tower of 29.5 m before its east end
     34371782: church({ front: [7451, 31383.6], altar: [7427.6, 31386.9], half: 7.4, eave: 11, ridge: 21.4, low: 9.4, tower: { at: [7452.9, 31383.4], half: 2.9, height: 20.5, cap: 'onion', capHeight: 7.6, colour: 0x86b8a4 }, plaster: 0xf2dfa6, trim: 0xfffaf0, roof: 0x9a4a34 }),

@@ -29,6 +29,10 @@ CUBE = 6.8
 OURS = range(8 * 10**9, 9 * 10**9)
 #: Shades of plaster from the villages, which no block or office looked at in Bratislava has
 RURAL = {"#e2bba4", "#e9cdb4", "#f0e3b6", "#b58a72", "#ddd0b4", "#c2b8a5", "#b9b2a6", "#dfe0c8", "#efe6c4", "#c9c4ba", "#d8d4cb", "#e6dfcf", "#ebe7dd", "#ece9e1", "#e4e4e1"}
+#: Houses drawn in OpenStreetMap since 2021, after the survey from the air
+NEW = 9 * 10**8
+#: Their plaster in the pictures: white most often, then greys and a brownish grey
+CUBES = ["#eeeeec", "#f0efeb", "#e9e9e6", "#eeeeec", "#d9d9d6", "#c9c3b8", "#e6e2d9", "#b9b4ac"]
 #: White five times, grey four, cream three: so many of the blocks and offices looked at
 URBAN = ["#f0efeb", "#eeeeec", "#e9e9e6", "#e6e8e9", "#f0eee6", "#d2d4d4", "#c8cacb", "#d9d9d6", "#cdd1d4", "#ece2c6", "#e8dfcb", "#efe6cf"]
 #: Balconies: numbers of ACCENTS in src/textures.ts, 0 for none. Six in eleven blocks looked at had coloured ones.
@@ -130,6 +134,34 @@ def blocks(buildings, shapes, tree, look):
                 b["ends"] = angle
                 count["ends"] += 1
     return count
+
+
+def new_houses(buildings, looks):
+    """Houses younger than the survey came with a guessed eave of 3 to 4 m and the gable of an old village house. In Záhorská Bystrica all 20 and more of them that seven
+    pictures show (Hadincová, Skalníková, Orešianková, Rudavská, Dobrienková, Ollarekova) are white or grey boxes with a flat roof, and all but one have two floors. So every such
+    house gets that roof, and two floors where its outline is that of a house and not of a shed; which of them have one floor only is not known."""
+    count = 0
+    for b in buildings:
+        if b["kind"] != "house" or not NEW <= b["id"] % PIECE < OURS.start or b.get("heightSource") not in ("estimate", "osm") or str(b["id"] % PIECE) in looks:
+            continue
+        b.pop("wings", None)
+        b.update(roof="flat", roofColor="#a3a5a6", wall=CUBES[(b["id"] * 2654435761 >> 9) % len(CUBES)])
+        if b["area"] >= 70:
+            b.update(h=6.4, storeys=2, heightSource="estimated")
+        count += 1
+    print(f"  {count} new houses with flat roofs")
+
+
+def tiled(buildings, looks):
+    """A house the survey calls flat although the roof in the aerial photo has the colour of tiles has a roof the survey did not understand, mostly of a terrace with
+    dormers: so it was with all three seen (Bleduľová 18, Ľubovníková 20, Mečíková 50). Its height is that of the ridge."""
+    count = 0
+    for b in buildings:
+        h, s, v = colorsys.rgb_to_hsv(*(int(b["roofColor"][k:k + 2], 16) / 255 for k in (1, 3, 5)))
+        if b["kind"] == "house" and b["roof"] == "flat" and b.get("heightSource") == "lidar" and b["area"] > 45 and h < 0.085 and s > 0.32 and "roof" not in looks.get(str(b["id"] % PIECE), {}):
+            b.update(roof="gable", h=round(max(2.9, b["h"] - 2.7), 2), heightSource="estimated")
+            count += 1
+    print(f"  {count} roofs of tiles instead of flat ones")
 
 
 def apply(buildings, told, looks, materials, city=False, modern=False):
